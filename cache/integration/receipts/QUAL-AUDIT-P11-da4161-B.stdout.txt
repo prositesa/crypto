@@ -1,0 +1,178 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/binance/test_parse_archive.py tests/unit/lab tests/unit/learn/test_learn_properties_stats.py tests/unit/learn/test_records.py tests/unit/learn/test_stats.py tests/unit/position
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+.................................................................F...... [ 14%]
+.......................................................................F [ 18%]
+.............................F.......................................... [ 21%]
+........................................................................ [ 25%]
+.......................................F................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_ test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service _
+
+    def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service() -> None:
+        assert {"trader.sys.preflight", "trader.sys.marketcheck"} <= P5_TRADE_FACE_SOURCES
+        assert "trader.sys.**" not in P5_TRADE_FACE_SOURCES
+        assert "trader.**" not in P5_TRADE_FACE_SOURCES
+        assert not any(
+            _phase_5_pattern_covers("trader.sys.service.wiring", pattern)
+            for pattern in P5_TRADE_FACE_SOURCES
+        )
+        assert not any(
+            _phase_5_pattern_covers("trader.sys.service_extra.wiring", pattern)
+            for pattern in P5_TRADE_FACE_SOURCES
+        )
+        paths = python_files("src/trader")
+        assert paths
+        for path in paths:
+            parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
+            if parts[-1] == "__init__":
+                parts.pop()
+            module = ".".join(parts)
+            if module == "trader.sys.service" or module.startswith("trader.sys.service."):
+                continue
+>           assert any(
+                _phase_5_pattern_covers(module, pattern)
+                for pattern in P5_TRADE_FACE_SOURCES | P11_FRONTIER_SOURCES
+            ), module
+E           AssertionError: trader.labdata
+E           assert False
+E            +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x78472c4f7e20>)
+
+tests/architecture/test_import_contracts.py:422: AssertionError
+_____ test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier ______
+
+    def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> None:
+        assert {"trader.intel", "trader.plans"} == P10_ENGINE_PACKAGES
+        assert "trader.plans" in CORE_PACKAGES
+        configured = _configured_contracts()
+        for leaf, home in (("INTEL", "trader.intel"), ("PLANS", "trader.plans")):
+            item = configured[f"AR-P-10-{leaf}"]
+            assert item["type"] == "forbidden"
+            assert set(item["source_modules"]) == {home}
+            assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES | {
+                "trader.positions"
+            }
+            assert item["allow_indirect_imports"] is False
+            assert not item.get("ignore_imports")
+        item = configured["AR-P-10-ROOT-ONLY"]
+        assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+        assert set(item["forbidden_modules"]) == {
+            "trader.intel",
+            "trader.intel.**",
+            "trader.plans",
+            "trader.plans.**",
+        }
+        assert item["as_packages"] is False
+        assert item["allow_indirect_imports"] is False
+        assert not item.get("ignore_imports")
+        for forbidden in ("trader.**", "trader.sys.**"):
+            assert forbidden not in P10_ROOT_ONLY_SOURCES
+        for home in (*P10_ENGINE_PACKAGES, "trader.sys.service", "trader.sys.service.wiring"):
+            assert not any(_phase_5_pattern_covers(home, p) for p in P10_ROOT_ONLY_SOURCES)
+        paths = python_files("src/trader", *("src/" + name for name in SATELLITES))
+        assert paths
+        for path in paths:
+            parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
+            if parts[-1] == "__init__":
+                parts.pop()
+            module = ".".join(parts)
+            if any(
+                module == home or module.startswith(home + ".")
+                for home in ("trader.intel", "trader.plans", "trader.sys.service")
+            ):
+                continue
+>           assert any(
+                _phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+            ), module
+E           AssertionError: trader.labdata
+E           assert False
+E            +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x78472a4f08b0>)
+
+tests/architecture/test_import_contracts.py:1011: AssertionError
+__ test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container ___
+
+    def test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container() -> None:
+        unbound = {
+            name
+            for name in _packages()
+            if not _within(name, SB03_SOURCES | LEGACY_SIGNING_HOLDERS | {SAFEBOX_PACKAGE})
+        }
+>       assert unbound == CONTAINERS
+E       AssertionError: assert {'trader.adapters', 'trader.positions', 'trader.adapters.base', 'trader.admin', 'trader', 'trader.labdata'} == frozenset({'trader.adapters', 'trader', 'trader.adapters.base', 'trader.admin'})
+E         
+E         Extra items in the left set:
+E         'trader.positions'
+E         'trader.labdata'
+E         
+E         Full diff:
+E         - frozenset({
+E         + {
+E               'trader',
+E               'trader.adapters',
+E               'trader.adapters.base',
+E               'trader.admin',
+E         - })
+E         +     'trader.labdata',
+E         +     'trader.positions',
+E         + }
+
+tests/architecture/test_import_contracts_sb.py:65: AssertionError
+______ test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures ______
+
+    def test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures() -> None:
+        findings = scan_files(scan_plans_static, python_files("src"))
+>       assert findings == [], "\n".join(row.render() for row in findings)
+E       AssertionError: src/trader/positions/manager.py:417 [PLN-5] TradeIntent constructed outside its exact homes
+E       assert [Violation(path='src/trader/positions/manager.py', line=417, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')] == []
+E         
+E         Left contains one more item: Violation(path='src/trader/positions/manager.py', line=417, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     Violation(
+E         +         path='src/trader/positions/manager.py',
+E         +         line=417,
+E         +         rule='PLN-5',
+E         +         detail='TradeIntent constructed outside its exact homes',
+E         +     ),
+E         + ]
+
+tests/architecture/test_plans_static.py:482: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+FAILED tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+FAILED tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container
+FAILED tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+4 failed, 1992 passed in 252.93s (0:04:12)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T03:06:34.366435+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160020, "steps": {"snapshot": {"exit": 0, "seconds": 16.0, "tail": "{\"files\": 1518, \"directories\": 158, \"skipped\": 0}", "files": 1518, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 254.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1992}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service", "kind": "failed", "fingerprint": "37983fabb2d9377d6cede9592c0fbd11a69cb2db431bba8831593db13ca911f0", "lines": ["E           AssertionError: trader.labdata", "E           assert False", "E            +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier", "kind": "failed", "fingerprint": "edd6d753c759369eb1118b00ae81113e24e3d236591fe7c381700a20a965dc3a", "lines": ["E           AssertionError: trader.labdata", "E           assert False", "E            +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container", "kind": "failed", "fingerprint": "b92b0c6c93bbbff6ec5878e7e0ff89ea5b47ce0f9a8a7e839849a65e74b33068", "lines": ["E       AssertionError: assert {'trader.adapters', 'trader.positions', 'trader.adapters.base', 'trader.admin', 'trader', 'trader.labdata'} == frozenset({'trader.adapters', 'trader', 'trader.adapters.base', 'trader.admin'})", "E", "E         Extra items in the left set:", "E         'trader.positions'", "E         'trader.labdata'", "E", "E         Full diff:", "E         - frozenset({", "E         + {", "E               'trader',", "E               'trader.adapters',", "E               'trader.adapters.base',", "E               'trader.admin',", "E         - })", "E         +     'trader.labdata',", "E         +     'trader.positions',", "E         + }"]}, {"id": "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures", "kind": "failed", "fingerprint": "4382f6d146da33a2960f42288230d5311925173b3ca6a36a3e56785a0235491c", "lines": ["E       AssertionError: src/trader/positions/manager.py:N [PLN-5] TradeIntent constructed outside its exact homes", "E       assert [Violation(path='src/trader/positions/manager.py', line=417, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')] == []", "E", "E         Left contains one more item: Violation(path='src/trader/positions/manager.py', line=417, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     Violation(", "E         +         path='src/trader/positions/manager.py',", "E         +         line=417,", "E         +         rule='PLN-5',", "E         +         detail='TradeIntent constructed outside its exact homes',", "E         +     ),", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+  - failed: tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+  - failed: tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container
+  - failed: tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+RED QUAL-AUDIT-P11-da4161-B: pytest-B: 5 finding(s)

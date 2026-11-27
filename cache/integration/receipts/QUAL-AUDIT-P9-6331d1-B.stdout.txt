@@ -1,0 +1,315 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/brain/test_availability.py tests/unit/brain/test_candidates.py tests/unit/brain/test_debate.py tests/unit/brain/test_discussion_engine.py tests/unit/brain/test_discussion_material.py tests/unit/brain/test_labels.py tests/unit/brain/test_provperf.py tests/unit/brain/test_readviews.py tests/unit/brain/test_scores.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+...............................................................FF..F.... [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+.........................F.............................................. [ 98%]
+............................                                             [100%]
+=================================== FAILURES ===================================
+__________________ test_ledger_control_and_mutant[bound-call] __________________
+
+check = <function check_call_must_bind_original_debit at 0x735caea6d2d0>
+old = 'if debit is None or not _binding(row, debit):', new = 'if debit is None:'
+
+    @pytest.mark.parametrize(
+        ("check", "old", "new"),
+        [row[1:] for row in LEDGER_CONTROLS],
+        ids=[row[0] for row in LEDGER_CONTROLS],
+    )
+    def test_ledger_control_and_mutant(check: Callable[[ModuleType], None], old: str, new: str) -> None:
+>       check(engine)
+
+tests/unit/brain/test_discussion_engine.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_discussion_engine.py:156: in check_call_must_bind_original_debit
+    answer = completed(issued)
+             ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_discussion_engine.py:101: in completed
+    result = fixture.call_record(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cycle_id = 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'
+request = 'req_K3QCBPXVGS5EQDMWD0KEFRVAQ7'
+pack = EvidencePack(schema_id='brain.pack.v1', as_of_exch_ms=1792000800000, pack_ref='pk_53feea3e51435492', symbols=(SymbolFa...SDT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats'))
+raw = '{"schema_id":"brain.advisor.v1","pack_hash":"pk_53feea3e51435492","role":"BULL","symbol":"BTCUSDT","stance":"LONG","t...olio_effect":"NOT_APPLICABLE","data_used":["BTCUSDT.stats","BTCUSDT.funding"],"round":1,"peer_refs":[],"critiques":[]}'
+at = 1792001400000000001, deadline = 1792001500000000000
+
+    def call_record(
+        cycle_id: str, request: str, pack: EvidencePack, raw: str, at: int, deadline: int
+    ) -> AiCallRecord:
+        result = BrainCallResult(
+            request_id=request,
+            outcome=CallOutcome.OK,
+            reason=None,
+            detail_code=None,
+            provider_id=A,
+            account_id=ACCOUNT,
+            model=MODEL,
+            model_reported=None,
+            cli_version="2.1.292",
+            output_json=raw,
+            output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+            started_utc_ns=at - 1,
+            received_utc_ns=at,
+            latency_ms=1,
+            usage=CallUsage(
+                input_tokens=None,
+                cached_input_tokens=None,
+                output_tokens=None,
+                reasoning_tokens=None,
+                cost_usd_estimate=None,
+            ),
+            exit_code=0,
+            signal=None,
+            stderr_sha256=None,
+            quota_until_utc_ns=None,
+            lockdown_ok=True,
+        )
+>       return AiCallRecord(
+            at_utc_ns=at,
+            request_id=request,
+            cycle_id=cycle_id,
+            episode_id=None,
+            symbol=None,
+            role=Role.FORECASTER,
+            purpose=CallPurpose.DECISION,
+            round_no=0,
+            attempt=0,
+            output_schema_id="brain.forecast.v1",
+            pack_sha256=pack.content_sha256(),
+            pack_ref=pack.pack_ref,
+            prompt_sha256="a" * 64,
+            deadline_utc_ns=deadline,
+            result=result,
+            check=CheckStatus.PARSED,
+            check_reason=None,
+            check_message=None,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AiCallRecord
+E         Value error, request_id is not the id of its scope, role, provider and attempt [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_candidates.py:326: ValidationError
+_____________ test_ledger_control_and_mutant[repair-only-invalid] ______________
+
+check = <function check_repair_requires_actual_invalid_output at 0x735caea6d430>
+old = 'if failed is None or failed.check_reason is not BrainReason.INVALID_OUTPUT:'
+new = 'if failed is None:'
+
+    @pytest.mark.parametrize(
+        ("check", "old", "new"),
+        [row[1:] for row in LEDGER_CONTROLS],
+        ids=[row[0] for row in LEDGER_CONTROLS],
+    )
+    def test_ledger_control_and_mutant(check: Callable[[ModuleType], None], old: str, new: str) -> None:
+>       check(engine)
+
+tests/unit/brain/test_discussion_engine.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_discussion_engine.py:167: in check_repair_requires_actual_invalid_output
+    chain.add(completed(issued))
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_discussion_engine.py:101: in completed
+    result = fixture.call_record(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cycle_id = 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'
+request = 'req_K3QCBPXVGS5EQDMWD0KEFRVAQ7'
+pack = EvidencePack(schema_id='brain.pack.v1', as_of_exch_ms=1792000800000, pack_ref='pk_53feea3e51435492', symbols=(SymbolFa...SDT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats'))
+raw = '{"schema_id":"brain.advisor.v1","pack_hash":"pk_53feea3e51435492","role":"BULL","symbol":"BTCUSDT","stance":"LONG","t...olio_effect":"NOT_APPLICABLE","data_used":["BTCUSDT.stats","BTCUSDT.funding"],"round":1,"peer_refs":[],"critiques":[]}'
+at = 1792001400000000001, deadline = 1792001500000000000
+
+    def call_record(
+        cycle_id: str, request: str, pack: EvidencePack, raw: str, at: int, deadline: int
+    ) -> AiCallRecord:
+        result = BrainCallResult(
+            request_id=request,
+            outcome=CallOutcome.OK,
+            reason=None,
+            detail_code=None,
+            provider_id=A,
+            account_id=ACCOUNT,
+            model=MODEL,
+            model_reported=None,
+            cli_version="2.1.292",
+            output_json=raw,
+            output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+            started_utc_ns=at - 1,
+            received_utc_ns=at,
+            latency_ms=1,
+            usage=CallUsage(
+                input_tokens=None,
+                cached_input_tokens=None,
+                output_tokens=None,
+                reasoning_tokens=None,
+                cost_usd_estimate=None,
+            ),
+            exit_code=0,
+            signal=None,
+            stderr_sha256=None,
+            quota_until_utc_ns=None,
+            lockdown_ok=True,
+        )
+>       return AiCallRecord(
+            at_utc_ns=at,
+            request_id=request,
+            cycle_id=cycle_id,
+            episode_id=None,
+            symbol=None,
+            role=Role.FORECASTER,
+            purpose=CallPurpose.DECISION,
+            round_no=0,
+            attempt=0,
+            output_schema_id="brain.forecast.v1",
+            pack_sha256=pack.content_sha256(),
+            pack_ref=pack.pack_ref,
+            prompt_sha256="a" * 64,
+            deadline_utc_ns=deadline,
+            result=result,
+            check=CheckStatus.PARSED,
+            check_reason=None,
+            check_message=None,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AiCallRecord
+E         Value error, request_id is not the id of its scope, role, provider and attempt [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_candidates.py:326: ValidationError
+____ test_actual_invalid_output_allows_one_repair_and_preserves_both_debits ____
+
+    def test_actual_invalid_output_allows_one_repair_and_preserves_both_debits() -> None:
+        chain, episode = prepared_chain()
+        first = debit(chain, episode)
+        chain.add(first)
+>       chain.add(completed(first, invalid=True))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_discussion_engine.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_discussion_engine.py:101: in completed
+    result = fixture.call_record(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cycle_id = 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'
+request = 'req_K3QCBPXVGS5EQDMWD0KEFRVAQ7'
+pack = EvidencePack(schema_id='brain.pack.v1', as_of_exch_ms=1792000800000, pack_ref='pk_53feea3e51435492', symbols=(SymbolFa...SDT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats'))
+raw = '{"invalid":true}', at = 1792001400000000001
+deadline = 1792001500000000000
+
+    def call_record(
+        cycle_id: str, request: str, pack: EvidencePack, raw: str, at: int, deadline: int
+    ) -> AiCallRecord:
+        result = BrainCallResult(
+            request_id=request,
+            outcome=CallOutcome.OK,
+            reason=None,
+            detail_code=None,
+            provider_id=A,
+            account_id=ACCOUNT,
+            model=MODEL,
+            model_reported=None,
+            cli_version="2.1.292",
+            output_json=raw,
+            output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+            started_utc_ns=at - 1,
+            received_utc_ns=at,
+            latency_ms=1,
+            usage=CallUsage(
+                input_tokens=None,
+                cached_input_tokens=None,
+                output_tokens=None,
+                reasoning_tokens=None,
+                cost_usd_estimate=None,
+            ),
+            exit_code=0,
+            signal=None,
+            stderr_sha256=None,
+            quota_until_utc_ns=None,
+            lockdown_ok=True,
+        )
+>       return AiCallRecord(
+            at_utc_ns=at,
+            request_id=request,
+            cycle_id=cycle_id,
+            episode_id=None,
+            symbol=None,
+            role=Role.FORECASTER,
+            purpose=CallPurpose.DECISION,
+            round_no=0,
+            attempt=0,
+            output_schema_id="brain.forecast.v1",
+            pack_sha256=pack.content_sha256(),
+            pack_ref=pack.pack_ref,
+            prompt_sha256="a" * 64,
+            deadline_utc_ns=deadline,
+            result=result,
+            check=CheckStatus.PARSED,
+            check_reason=None,
+            check_message=None,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AiCallRecord
+E         Value error, request_id is not the id of its scope, role, provider and attempt [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_candidates.py:326: ValidationError
+___________ test_provider_history_keeps_its_original_native_refusals ___________
+
+    def test_provider_history_keeps_its_original_native_refusals() -> None:
+        """An inconsistent previous state, a fork, and a disconnected prefix are not
+        silently reinterpreted as a stopped or healthy provider."""
+        given = core_stopped()
+        wrong = given.plus(
+            moved(ACCOUNT, ProviderBookState.OK, ProviderBookState.SIGNING_IN, STOP_NS + 1)
+        )
+        assert (
+            refusal(provperf, partial(perf, provperf, wrong, ready_ms(LAST)))
+            == "PROVPERF_JOURNAL_BROKEN"
+        )
+        base = journal(Cycle((Brain(A),)))
+        fork = journal(Cycle((Brain(A, latency_ms=9),)))
+        for entries in (base.entries[1:], (*base.entries, *fork.entries)):
+>           assert (
+                refusal(provperf, partial(perf, provperf, base, ready_ms(0), entries=entries))
+                == "PROVPERF_JOURNAL_BROKEN"
+            )
+E           AssertionError: assert 'SCORE_CALL_AMBIGUOUS' == 'PROVPERF_JOURNAL_BROKEN'
+E             
+E             - PROVPERF_JOURNAL_BROKEN
+E             + SCORE_CALL_AMBIGUOUS
+
+tests/unit/brain/test_provperf.py:1809: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[bound-call]
+FAILED tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[repair-only-invalid]
+FAILED tests/unit/brain/test_discussion_engine.py::test_actual_invalid_output_allows_one_repair_and_preserves_both_debits
+FAILED tests/unit/brain/test_provperf.py::test_provider_history_keeps_its_original_native_refusals
+4 failed, 1752 passed in 386.59s (0:06:26)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T02:56:09.669178+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 326780, "steps": {"snapshot": {"exit": 0, "seconds": 30.3, "tail": "{\"files\": 2509, \"directories\": 204, \"skipped\": 0}", "files": 2509, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 388.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1752}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[bound-call]", "kind": "failed", "fingerprint": "4a870e5978680ee7f027dbac8e8a412fdff3136f6a3a16f1857c8c151ef30f4c", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AiCallRecord", "E         Value error, request_id is not the id of its scope, role, provider and attempt [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[repair-only-invalid]", "kind": "failed", "fingerprint": "4a870e5978680ee7f027dbac8e8a412fdff3136f6a3a16f1857c8c151ef30f4c", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AiCallRecord", "E         Value error, request_id is not the id of its scope, role, provider and attempt [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_discussion_engine.py::test_actual_invalid_output_allows_one_repair_and_preserves_both_debits", "kind": "failed", "fingerprint": "4a870e5978680ee7f027dbac8e8a412fdff3136f6a3a16f1857c8c151ef30f4c", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AiCallRecord", "E         Value error, request_id is not the id of its scope, role, provider and attempt [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_provperf.py::test_provider_history_keeps_its_original_native_refusals", "kind": "failed", "fingerprint": "a70380004ddcbcacf6092b33c5f81f038fa70b19b328306aa1dbf84997567de1", "lines": ["E           AssertionError: assert 'SCORE_CALL_AMBIGUOUS' == 'PROVPERF_JOURNAL_BROKEN'", "E", "E             - PROVPERF_JOURNAL_BROKEN", "E             + SCORE_CALL_AMBIGUOUS"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[bound-call]
+  - failed: tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[repair-only-invalid]
+  - failed: tests/unit/brain/test_discussion_engine.py::test_actual_invalid_output_allows_one_repair_and_preserves_both_debits
+  - failed: tests/unit/brain/test_provperf.py::test_provider_history_keeps_its_original_native_refusals
+RED QUAL-AUDIT-P9-6331d1-B: pytest-B: 5 finding(s)

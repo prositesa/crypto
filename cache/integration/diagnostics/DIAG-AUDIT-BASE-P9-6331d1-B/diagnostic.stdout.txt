@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_discussion_engine.py::test_actual_invalid_output_allows_one_repair_and_preserves_both_debits tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[bound-call] tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[repair-only-invalid] tests/unit/brain/test_provperf.py::test_provider_history_keeps_its_original_native_refusals
+ERROR: not found: /work/tests/unit/brain/test_discussion_engine.py::test_actual_invalid_output_allows_one_repair_and_preserves_both_debits
+(no match in any of [<Module test_discussion_engine.py>])
+
+ERROR: not found: /work/tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant
+(no match in any of [<Module test_discussion_engine.py>])
+
+ERROR: not found: /work/tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant
+(no match in any of [<Module test_discussion_engine.py>])
+
+
+no tests ran in 1.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T03:21:28.069213+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109964, "steps": {"snapshot": {"exit": 0, "seconds": 63.4, "tail": "{\"files\": 2510, \"directories\": 204, \"skipped\": 0}", "files": 2510, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 2.7, "tail": "", "report": {"exit_status": 4, "outcomes": {}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 4
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+RED DIAG-AUDIT-BASE-P9-6331d1-B: pytest-B: 2 finding(s)

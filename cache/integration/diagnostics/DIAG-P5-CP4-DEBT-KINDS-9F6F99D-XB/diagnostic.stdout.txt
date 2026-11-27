@@ -1,0 +1,97 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_paper_cp4s_kill.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill ___
+tests/integration/service/test_p5_paper_cp4s_kill.py:66: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(second.read_line())
+                        ^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_service.py", line 328, in _start
+E       await runtime.restore_startup_risk(deadline_ns=deadline)
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 403, in restore_startup_risk
+E       result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5370, in restore_startup_state
+E       return await NativePaperFinancialSource.restore_operating_state(
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           self, runtime, deadline_ns=deadline_ns
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5514, in restore_operating_state
+E       raise outcome.error
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5731, in _restore_operating_owned
+E       cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5708, in _read_operating_recovery
+E       return NativePaperFinancialSource._issue_operating_cut(
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E           self, pending, history, (writer, machine, effects, unresolved, protection), before
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5610, in _issue_operating_cut
+E       unit = operations.prepare(candidate)
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 868, in prepare_operating_recovery
+E       facts = dict(recovery_book_facts(observed))
+E                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 828, in recovery_book_facts
+E       _joined_flat_census(observed)
+E       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 165, in _joined_flat_census
+E       _require_closed_obligations(observed)
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 123, in _require_closed_obligations
+E       raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+E   
+E   The above exception was the direct cause of the following exception:
+E   
+E   Traceback (most recent call last):
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 464, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 457, in main
+E       asyncio.run(_run(directory, recover=mode == "recover"))
+E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 381, in _run
+E       runtime = await owner.start_paper()
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 318, in start_paper
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 469, in _start_paper
+E       return await self._observe_paper_service(service, deadline)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 482, in _observe_paper_service
+E       runtime = await service.start()
+E                 ^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 371, in start
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 340, in _start
+E       raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
+E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+E   P5-CP4S-ACTUAL {"cold": {"cash_holds": [{"context_hash": "7fda78cc768bd1e829e45ecea795b789c116da4accb885664f45f6a580126447", "native_amount": "82.80138", "paying_pool": {"asset": "USDT", "book": "PAPER", "segment": "USD_M", "venue": "BINANCE"}, "record_hash": "13e7e7747b0cd46ca03abb79779ba7ef31680fb5396e54228164a6b1ec814e83", "release_sha256": "842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd50ebdb146555042", "reservation_id": "rsv_9ce95f32b2e81ff5f43e00e99ed954fb11f670c2"}], "dispatch_sha256": "ccbfd8d1da56a7ade48b72ced90fc0772cce2479fc63647a71610c1a730f4609", "dispatch_state": "SENT", "primary_orders": [{"acceptance_horizon_mono_ns": 11763338744153, "client_id": "entP00WW4A1T5X0ECJJXQY75C88623ZY", "cumulative_quantity": "0.001", "expiry_reason_raw": null, "family": "CRYPTO_PERPETUAL", "fills_cursor": null, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "last_exchange_ms": 1795749699407, "last_observed_mono_ns": 11727901655462, "last_source": "S", "order_id": "SIM-USD_M:BTCUSDT-1", "pending_op": "NONE", "pre_dispatch_position": null, "quantity": "0.001", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "sent_exchange_ms": 1795749697864, "sent_mono_ns": 11726107098201, "settle_window_ns": 5000000000, "state": "FILLED", "verification_due_mono_ns": 11731648427392}], "retained": [{"phase": "TERMINAL_PENDING_RECONCILIATION", "quantity": "0.001", "reservation_id": "rsv_9ce95f32b2e81ff5f43e00e99ed954fb11f670c2", "retained": "1/1000"}], "stop_client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM"}, "obligations": {"cash_holds": 1, "pending_debts": [{"event_ordinal": 0, "kinds": ["VERIFY_ORDER"], "publication_id": "02e0560e1ee7c1eb77fe958e114f9f567a51b2ef57cec0485df1aa4747cda91e", "purpose": "PRIMARY", "saved_sequence": 34}, {"event_ordinal": 0, "kinds": ["VERIFY_ORDER"], "publication_id": "2dcee3ce18c972c9bac1a2a9255e6b484e43d3ebc9bfb2c3790cf485c31d2e48", "purpose": "PRIMARY", "saved_sequence": 38}, {"event_ordinal": 0, "kinds": ["PROTECT_FILL", "VERIFY_ORDER"], "publication_id": "b6b987658e2b15e0e06cb5e69bb67d78b276a46f4d8f172e283c69b64b1448a3", "purpose": "PRIMARY", "saved_sequence": 42}], "pending_effect_types": ["PaperPrimaryEffectDebt", "PaperPrimaryEffectDebt", "PaperPrimaryEffectDebt"], "pending_effects": 3, "pending_predicate": true, "unresolved": [{"purpose": "PROTECT_STOP", "state": "SENT"}], "unresolved_dispatches": 1, "unresolved_predicate": true}, "ready": null, "trace": [], "trace_count": 0}
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+1 failed in 54.87s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T03:20:03.092963+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 301920, "steps": {"snapshot": {"exit": 0, "seconds": 69.6, "tail": "{\"files\": 2748, \"directories\": 205, \"skipped\": 0}", "files": 2748, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 56.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill", "kind": "failed", "fingerprint": "ca4256da57f3ad19bc8f1c59142b4f7258cd0f29ff44a7b439e1395d99871262", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "E       await runtime.restore_startup_risk(deadline_ns=deadline)", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in restore_startup_risk", "E       result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in restore_startup_state", "E       return await NativePaperFinancialSource.restore_operating_state(", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E           self, runtime, deadline_ns=deadline_ns", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in restore_operating_state", "E       raise outcome.error", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _restore_operating_owned", "E       cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)", "E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _read_operating_recovery", "E       return NativePaperFinancialSource._issue_operating_cut(", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "E           self, pending, history, (writer, machine, effects, unresolved, protection), before", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _issue_operating_cut", "E       unit = operations.prepare(candidate)", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in prepare_operating_recovery", "E       facts = dict(recovery_book_facts(observed))", "E                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in recovery_book_facts", "E       _joined_flat_census(observed)", "E       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in _joined_flat_census", "E       _require_closed_obligations(observed)", "E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in _require_closed_obligations", "E       raise NativePaperRecoveryHeldError(\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\")", "E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E", "E   The above exception was the direct cause of the following exception:", "E", "E   Traceback (most recent call last):", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in main", "E       asyncio.run(_run(directory, recover=mode == \"recover\"))", "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       runtime = await owner.start_paper()", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "E       return await self._observe_paper_service(service, deadline)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "E       runtime = await service.start()", "E                 ^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "E       raise NativePaperServiceRecoveryHeldError(str(failure)) from failure", "E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E   P5-CP4S-ACTUAL {\"cold\": {\"cash_holds\": [{\"context_hash\": \"7fda78cc768bd1e829e45ecea795b789c116da4accb885664f45f6a580126447\", \"native_amount\": \"82.80138\", \"paying_pool\": {\"asset\": \"USDT\", \"book\": \"PAPER\", \"segment\": \"USD_M\", \"venue\": \"BINANCE\"}, \"record_hash\": \"13e7e7747b0cd46ca03abb79779ba7ef31680fb5396e54228164a6b1ec814e83\", \"release_sha256\": \"842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+RED DIAG-P5-CP4-DEBT-KINDS-9F6F99D-XB: pytest-B: 3 finding(s)

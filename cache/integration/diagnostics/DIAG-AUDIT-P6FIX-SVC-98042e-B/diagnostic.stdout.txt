@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution
+..                                                                       [100%]
+2 passed in 25.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T03:33:50.638447+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 277808, "steps": {"snapshot": {"exit": 0, "seconds": 83.5, "tail": "{\"files\": 2899, \"directories\": 213, \"skipped\": 0}", "files": 2899, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 27.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-AUDIT-P6FIX-SVC-98042e-B: pytest-B

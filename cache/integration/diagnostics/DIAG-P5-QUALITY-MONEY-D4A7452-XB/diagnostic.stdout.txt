@@ -1,0 +1,212 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/paper/test_result_quality.py::test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_history tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting] tests/sim/test_campaign_emergency.py tests/integration/service/test_p5_paper_cp4s_kill.py
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_history _
+tests/unit/paper/test_result_quality.py:241: in test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_history
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_result_quality.py:209: in scenario
+    assert flat_engine.quantity == 0
+E   AssertionError: assert Decimal('1') == 0
+E    +  where Decimal('1') = PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_quantity=Decimal('0.001'), maximum_quantity=Decimal('1000'), market_quantity_step=None, market_minimum_quantity=None, market_maximum_quantity=None, price_tick=Decimal('0.01'), minimum_notional=Decimal('0'), percent_price_down=Decimal('0.9'), percent_price_up=Decimal('1.1'), trigger_protect=Decimal('0.05'), market_take_bound=Decimal('0.05'), maker_fee=Decimal('0.0002'), taker_fee=Decimal('0.0005'), liquidation_fee=Decimal('0.0125'), fee_source='P5-8-PUBLIC-SYNTHETIC', funding_source='EXPLICIT-SCRIPT', liquidation_model='SYNTHETIC_PAPER_ISOLATED', brackets=BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=20000000), wallet=Decimal('99999.9495'), collateral=Decimal('9999.9495'), leverage=10, quantity=Decimal('1'), entry_price=Decimal('101'), frame=MarketFrame(sequence=2, utc_ns=1800000001020000000, mark_price=Decimal('100'), contract_price=Decimal('100'), bids=(LiquidityLevel(price=Decimal('99'), quantity=Decimal('100')),), asks=(LiquidityLevel(price=Decimal('101'), quantity=Decimal('1')),)), orders=(CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entP00SC7MP987S84CXMFZVTD11DQ694', side=<Side.BUY: 'BUY'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.FILLED: 'FILLED'>, fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000020000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None, gap_replay=False),), ready_ns=1800000000020000000, updated_ns=1800000000020000000, resting=True, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED'), CoreOrder(order_id='SIM-USD_M:BTCUSDT-2', request=OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000002', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entP00W0JPRCS89TAPT40Q7KMF221GP4', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=True), status=<OrderStatus.NEW: 'NEW'>, fills=(), ready_ns=1800000001040000000, updated_ns=1800000001020000000, resting=False, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED')), algos=(), fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000020000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None, gap_replay=False),), income=(), budget=(PaperBudget(side='BUY', price=Decimal('101'), quantity=Decimal('1')), PaperBudget(side='SELL', price=Decimal('99'), quantity=Decimal('100'))), funding_ids=(), serial=2, last_time_ns=1800000001020000000, captured_utc_ns=1800000001020000000, book_update_id=2, mark_event_ms=1800000001020, contract_event_ms=1800000001020, native_allocation=None).quantity
+_ test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting] _
+tests/hardening/h2/test_lost_primary_commit.py:169: in test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure
+    assert queried.snapshot.status.value == "NEW"
+E   AssertionError: assert 'CANCELED' == 'NEW'
+E     
+E     - NEW
+E     + CANCELED
+_ test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop] _
+tests/sim/test_campaign_emergency.py:81: in test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write
+    rig = filled_rig()
+          ^^^^^^^^^^^^
+tests/unit/execution/e12_support.py:414: in filled_rig
+    assert fills
+           ^^^^^
+E   AssertionError
+_ test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close] _
+tests/sim/test_campaign_emergency.py:81: in test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write
+    rig = filled_rig()
+          ^^^^^^^^^^^^
+tests/unit/execution/e12_support.py:414: in filled_rig
+    assert fills
+           ^^^^^
+E   AssertionError
+_ test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close _
+tests/sim/test_campaign_emergency.py:147: in test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close
+    recon = recon_rig(protect=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/recon/e13_support.py:654: in recon_rig
+    rig = filled_rig(closed_client_id_reusable=closed_client_id_reusable, entry_seed=entry_seed)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/e12_support.py:414: in filled_rig
+    assert fills
+           ^^^^^
+E   AssertionError
+_ test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once _
+tests/sim/test_campaign_emergency.py:226: in test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once
+    rig = filled_rig()
+          ^^^^^^^^^^^^
+tests/unit/execution/e12_support.py:414: in filled_rig
+    assert fills
+           ^^^^^
+E   AssertionError
+_ test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait _
+tests/sim/test_campaign_emergency.py:247: in test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait
+    rig = filled_rig()
+          ^^^^^^^^^^^^
+tests/unit/execution/e12_support.py:414: in filled_rig
+    assert fills
+           ^^^^^
+E   AssertionError
+_ test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold _
+tests/sim/test_campaign_emergency.py:340: in test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold
+    report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:670: in submit
+    return await self._submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:746: in _submit
+    first = await self._handoff_committed(stored)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:759: in _handoff_committed
+    return await self._handoff(stored)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:1105: in _handoff
+    observation = await dispatch(
+src/trader/execution/dispatch.py:293: in dispatch
+    journal.claim_sent(record)
+src/trader/store/journal_db.py:472: in claim_sent
+    return self._io(self._claim_operation(record))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/journal_db.py:138: in _io
+    raise SinkFailureError("DB_WRITE_FAILED") from None
+E   trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED
+E   EX_T04_ENTRY_TX2_OBSERVED {"failed_update_count": 1, "committed_dispatch_state": [["CREATED"]], "venue_write_count": 0, "actual_tx1_count": 1}
+___ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill ___
+tests/integration/service/test_p5_paper_cp4s_kill.py:66: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(second.read_line())
+                        ^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_service.py", line 328, in _start
+E       await runtime.restore_startup_risk(deadline_ns=deadline)
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 403, in restore_startup_risk
+E       result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5370, in restore_startup_state
+E       return await NativePaperFinancialSource.restore_operating_state(
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           self, runtime, deadline_ns=deadline_ns
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5514, in restore_operating_state
+E       raise outcome.error
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5731, in _restore_operating_owned
+E       cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5708, in _read_operating_recovery
+E       return NativePaperFinancialSource._issue_operating_cut(
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E           self, pending, history, (writer, machine, effects, unresolved, protection), before
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5610, in _issue_operating_cut
+E       unit = operations.prepare(candidate)
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 868, in prepare_operating_recovery
+E       facts = dict(recovery_book_facts(observed))
+E                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 828, in recovery_book_facts
+E       _joined_flat_census(observed)
+E       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 165, in _joined_flat_census
+E       _require_closed_obligations(observed)
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_recovery.py", line 123, in _require_closed_obligations
+E       raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+E   
+E   The above exception was the direct cause of the following exception:
+E   
+E   Traceback (most recent call last):
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 433, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 426, in main
+E       asyncio.run(_run(directory, recover=mode == "recover"))
+E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 351, in _run
+E       runtime = await owner.start_paper()
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 318, in start_paper
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 469, in _start_paper
+E       return await self._observe_paper_service(service, deadline)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 482, in _observe_paper_service
+E       runtime = await service.start()
+E                 ^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 371, in start
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 340, in _start
+E       raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
+E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+E   P5-CP4S-ACTUAL {"cold": {"cash_holds": [{"context_hash": "2e6dfeed54c73adcf0c22c38164d4a3ba70dcb4cf0764156d5698cf76b19f6e0", "native_amount": "82.80138", "paying_pool": {"asset": "USDT", "book": "PAPER", "segment": "USD_M", "venue": "BINANCE"}, "record_hash": "0fdcebdc58b81f58088ceb6aeae9635b559bac7ff4e177f44c4456909eae9ac6", "release_sha256": "842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd50ebdb146555042", "reservation_id": "rsv_bd814b3e34ca406ea6e0bbe372f9703b782859af"}], "dispatch_sha256": "5fdf98d04ceda1752d10a2c8c84c17be21db7ffcda7e4b7816f954b92b92399c", "dispatch_state": "SENT", "primary_orders": [{"acceptance_horizon_mono_ns": 10358026883439, "client_id": "entP00WW4A1T5X0ECJJXQY75C88623ZY", "cumulative_quantity": "0.001", "expiry_reason_raw": null, "family": "CRYPTO_PERPETUAL", "fills_cursor": null, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "last_exchange_ms": 1795748293246, "last_observed_mono_ns": 10321667628466, "last_source": "S", "order_id": "SIM-USD_M:BTCUSDT-1", "pending_op": "NONE", "pre_dispatch_position": null, "quantity": "0.001", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "sent_exchange_ms": 1795748291975, "sent_mono_ns": 10320156744798, "settle_window_ns": 5000000000, "state": "FILLED", "verification_due_mono_ns": 10325654951764}], "retained": [{"phase": "TERMINAL_PENDING_RECONCILIATION", "quantity": "0.001", "reservation_id": "rsv_bd814b3e34ca406ea6e0bbe372f9703b782859af", "retained": "1/1000"}], "stop_client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM"}, "ready": null, "trace": [], "trace_count": 0}
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_result_quality.py::test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_history
+FAILED tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop]
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close]
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+9 failed in 53.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T02:56:28.134055+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 297108, "steps": {"snapshot": {"exit": 0, "seconds": 78.0, "tail": "{\"files\": 2747, \"directories\": 205, \"skipped\": 0}", "files": 2747, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 54.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_result_quality.py::test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_history", "kind": "failed", "fingerprint": "fab5fda16e1a6f84381568b01e3badcf044726b7df2590421b09e5c053cc735c", "lines": ["E   AssertionError: assert Decimal('1') == 0", "E    +  where Decimal('1') = PaperEngineRecord(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), minimum_qu"]}, {"id": "tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]", "kind": "failed", "fingerprint": "cc1443f4f4d3f0a5520890a62fd3c089ca332471ebe49be0f4b28cd685fa350d", "lines": ["E   AssertionError: assert 'CANCELED' == 'NEW'", "E", "E     - NEW", "E     + CANCELED"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold", "kind": "failed", "fingerprint": "f7414744b86a416e7e8c1e245cdfbe5f613c3c4d8adf530cada7ba6f0d43ad16", "lines": ["E   trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED", "E   EX_T04_ENTRY_TX2_OBSERVED {\"failed_update_count\": 1, \"committed_dispatch_state\": [[\"CREATED\"]], \"venue_write_count\": 0, \"actual_tx1_count\": 1}"]}, {"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill", "kind": "failed", "fingerprint": "cd2daa80eb206ea536dd8a44bd6cf0e7b2150d91ed9b8a2b773fdbc2f4409681", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "E       await runtime.restore_startup_risk(deadline_ns=deadline)", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in restore_startup_risk", "E       result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in restore_startup_state", "E       return await NativePaperFinancialSource.restore_operating_state(", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E           self, runtime, deadline_ns=deadline_ns", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in restore_operating_state", "E       raise outcome.error", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _restore_operating_owned", "E       cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)", "E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _read_operating_recovery", "E       return NativePaperFinancialSource._issue_operating_cut(", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "E           self, pending, history, (writer, machine, effects, unresolved, protection), before", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _issue_operating_cut", "E       unit = operations.prepare(candidate)", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in prepare_operating_recovery", "E       facts = dict(recovery_book_facts(observed))", "E                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in recovery_book_facts", "E       _joined_flat_census(observed)", "E       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in _joined_flat_census", "E       _require_closed_obligations(observed)", "E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_recovery.py\", line N, in _require_closed_obligations", "E       raise NativePaperRecoveryHeldError(\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\")", "E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E", "E   The above exception was the direct cause of the following exception:", "E", "E   Traceback (most recent call last):", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in main", "E       asyncio.run(_run(directory, recover=mode == \"recover\"))", "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       runtime = await owner.start_paper()", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "E       return await self._observe_paper_service(service, deadline)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "E       runtime = await service.start()", "E                 ^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "E       raise NativePaperServiceRecoveryHeldError(str(failure)) from failure", "E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E   P5-CP4S-ACTUAL {\"cold\": {\"cash_holds\": [{\"context_hash\": \"2e6dfeed54c73adcf0c22c38164d4a3ba70dcb4cf0764156d5698cf76b19f6e0\", \"native_amount\": \"82.80138\", \"paying_pool\": {\"asset\": \"USDT\", \"book\": \"PAPER\", \"segment\": \"USD_M\", \"venue\": \"BINANCE\"}, \"record_hash\": \"0fdcebdc58b81f58088ceb6aeae9635b559bac7ff4e177f44c4456909eae9ac6\", \"release_sha256\": \"842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/paper/test_result_quality.py::test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_history
+  - failed: tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop]
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close]
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+RED DIAG-P5-QUALITY-MONEY-D4A7452-XB: pytest-B: 11 finding(s)

@@ -677,6 +677,11 @@ def _main_with_oracle(oracle_guard, projection_guard):
                 value = words.get(key)
                 if isinstance(value, ast.Constant) and value.value == 500:
                     failures.append(f"guard (lesson 1): {where} {key}=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS")
+            pattern = words.get("match")
+            if (name in {"pytest.raises", "raises"} and isinstance(pattern, ast.Constant)
+                    and isinstance(pattern.value, str) and pattern.value.endswith("$")
+                    and ("__notes__" in source or "add_note" in source)):
+                failures.append(f"guard (exception notes): {where} pytest.raises(match={pattern.value!r}) also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead")
             if name.endswith("parametrize") and node.args and isinstance(node.args[0], ast.Constant):
                 names = [n.strip() for n in str(node.args[0].value).split(",")]
                 if "request" in names:

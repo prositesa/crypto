@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-AUDIT-P8-cc194c-A",
+ "label": "QUAL-AUDIT-P8-cc194c-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-AUDIT-P8-cc194c-A",
+  "--",
+  "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py"
+ ],
+ "before": {
+  "utc": "2026-11-27T02:53:15Z",
+  "head": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5",
+  "tree": "aa7e90b57a33b6d022edbfab35856566e565bd4b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "3d8f6ab3187ced13ae1a436658f4bfd08952c3b1e9e48dfd5e4b25145a663a53"
+ },
+ "after": {
+  "utc": "2026-11-27T02:53:53Z",
+  "head": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5",
+  "tree": "aa7e90b57a33b6d022edbfab35856566e565bd4b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "3d8f6ab3187ced13ae1a436658f4bfd08952c3b1e9e48dfd5e4b25145a663a53"
+ },
+ "scope": {
+  "base": "68c6949232fbbd00be02ebce2eebd7d8ad2074df",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py"
+   ],
+   "pregate_stdout_sha256": "f116bd55b0a95bbb742d387bc7cfa0511d7d1b409bb2247436eb2c45caec849a",
+   "source_head": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5",
+   "source_tree": "aa7e90b57a33b6d022edbfab35856566e565bd4b",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-AUDIT-P8-cc194c-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 299104
+}

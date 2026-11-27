@@ -1801,3 +1801,7 @@ After Phase 5 closes, the Phase 12 backtest lab core (the deterministic backtest
 ## AMENDMENT PAPER-OUTAGE-INCOMPLETE-EXCLUDE-LEARNING-20261127
 
 User2026-11-27 adds a mandatory input barrier for the early Phase12 lab and every learning consumer: exclude every PAPER result marked INCOMPLETE because of an unreplayed outage, and reject unknown quality from eligibility. Use the P5 shared quality/exclusion contract before consuming PAPER data; a UI warning alone is insufficient. Catch-up/reconstruction remains Phase13 on the same PaperVenue. No change to real LIVE exchange-side stops.
+
+### ADDENDUM PHASES-IN-ORDER-20261127 (user 2026-11-27)
+
+ADDENDUM PHASES-IN-ORDER-20261127 (user 2026-11-27): «موضوع المختبر والمراحل ٧-٩ لا ... امشي فيها كامله بالترتيب والتبسيط وننجز بسرعه خلنا على وضعنا نقفل مرحله مرحله بشكل كامل». LAB-EARLY-20261127 is withdrawn: the backtest lab and the LE12 bridge are built in their own phases (Phase 12 and the learning plan's order), not beside Phase 6; Phases 7-9 are not taken early. Phases are closed one at a time, completely, in order, with the approved simplifications. The early measurement lane LE0-LE6 keeps its earlier approved place (after Phase 5, beside Phase 6).

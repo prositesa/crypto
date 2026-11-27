@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+ERROR: not found: /work/tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+(no match in any of [<Module test_import_contracts.py>])
+
+ERROR: not found: /work/tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+(no match in any of [<Module test_import_contracts.py>])
+
+ERROR: not found: /work/tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container
+(no match in any of [<Module test_import_contracts_sb.py>])
+
+
+no tests ran in 0.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T03:22:43.704720+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69828, "steps": {"snapshot": {"exit": 0, "seconds": 38.1, "tail": "{\"files\": 1528, \"directories\": 159, \"skipped\": 0}", "files": 1528, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 1.8, "tail": "", "report": {"exit_status": 4, "outcomes": {}, "deselected": 0, "failures": [], "skips": {}}}}}
+  - step pytest-B failed with exit 4
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+RED DIAG-AUDIT-BASE-P11-da4161-B: pytest-B: 2 finding(s)

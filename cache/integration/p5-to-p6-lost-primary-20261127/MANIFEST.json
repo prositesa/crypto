@@ -1,0 +1,25 @@
+{
+  "decision": "P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127",
+  "scope": "DEFERRED_TO_P6_SI9_GO_LIVE_BLOCKER_NOT_GREEN",
+  "original_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-LOST-PRIMARY-3328115-XB\\diagnostic.json",
+  "node": "test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[filled-no-stop]",
+  "source_context": [
+    {
+      "path": "tests/hardening/h2/test_lost_primary_commit.py",
+      "sha256": "900b270eb5fe9fe796790ef58e33d74b3acf35a1bacfe5179c615f9874c969df"
+    },
+    {
+      "path": "tests/unit/execution/e11_support.py",
+      "sha256": "a535481fd60e5a5e8eade31b07128921eded4572ec094a25e1f441e885475da2"
+    },
+    {
+      "path": "tests/unit/execution/e12_support.py",
+      "sha256": "cb8d0df6b1e46ef4f5547d7bb9854c0d6c58ab0c81d0b415edf2ac38c3c9f5fd"
+    },
+    {
+      "path": "tests/unit/recon/e13_support.py",
+      "sha256": "ca9ee853efdf693ab319abdb9e8cb7fa149ae3ab4fdc47c813a86f7dd1c70458"
+    }
+  ],
+  "acceptance": "Automatic exchange-side stop, actual platform history reconstructs bot-account exposure/record, manage under ordinary risk; no new entries until coherent; backend and GO LIVE start control refuse before this passes."
+}

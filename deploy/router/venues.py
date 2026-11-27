@@ -1418,8 +1418,10 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
     """One HTTPS request on this thread's kept-alive connection to the host: (status, lower-case
     headers, body). With sink, a 200 or 206 body is handed to sink(chunk) piece by piece instead
     (body b""); on_head(status, headers) runs before the body is read (it may raise to refuse it).
-    A kept connection that the server closed meanwhile is opened again once; any other exception
-    closes the connection, so a half-read answer is never reused.
+    A kept connection that the server closed meanwhile is opened again once, but only while no
+    part of the answer has reached on_head or sink: a reset in the middle of a body is a NetError
+    (sent again it would hand sink the whole body a second time after the bytes it already wrote).
+    Any other exception closes the connection, so a half-read answer is never reused.
     """
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or not parts.hostname:
@@ -1437,17 +1439,20 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
             conn = conns[parts.netloc] = http.client.HTTPSConnection(parts.netloc, timeout=timeout)
         if conn.sock is not None:
             conn.sock.settimeout(timeout)
+        handed = False  # some of this answer reached on_head or sink: it is never sent again
         try:
             conn.request(method, target, headers=headers)
             resp = conn.getresponse()
             got = {k.lower(): v for k, v in resp.getheaders()}
             body = b""
             if on_head is not None:
+                handed = True
                 on_head(resp.status, got)
             if method == "HEAD":
                 resp.read()
             elif sink is not None and resp.status in (HTTP_OK, HTTP_PARTIAL):
                 while chunk := resp.read(256 * 1024):
+                    handed = True
                     sink(chunk)
             else:
                 body = resp.read()
@@ -1458,8 +1463,12 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
         except (OSError, http.client.HTTPException) as exc:
             conn.close()
             conns.pop(parts.netloc, None)
-            if reused and isinstance(
-                exc, (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError)
+            if (
+                reused
+                and not handed
+                and isinstance(
+                    exc, (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError)
+                )
             ):
                 continue
             raise NetError(f"{type(exc).__name__}: {exc}") from None

@@ -15,9 +15,11 @@ import calendar
 import datetime
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import logging
+import threading
 import urllib.parse
 import zipfile
 from dataclasses import dataclass, field
@@ -1689,3 +1691,124 @@ def test_a_venue_pass_that_fails_before_its_trade_stage_drops_the_backfill_hold(
     venues.set_hold("bybit", {2025}, 3)
     assert not venues.run_venue(venues.Ctx(), "bybit", "fetch")
     assert not venues.hold_path("bybit").exists()
+
+
+# ---------------------------------------------------------------- the shared transport
+
+
+@dataclass
+class FakeResponse:
+    """An http.client response: its body chunks, then the end of the body or a reset."""
+
+    status: int
+    chunks: list[bytes]
+    reset: bool = False
+    will_close: bool = False
+
+    def getheaders(self) -> list[tuple[str, str]]:
+        return [("Content-Length", str(sum(len(chunk) for chunk in self.chunks)))]
+
+    def read(self, amt: int | None = None) -> bytes:
+        if amt is None:
+            data, self.chunks = b"".join(self.chunks), []
+            return data
+        if self.chunks:
+            return self.chunks.pop(0)
+        if self.reset:
+            raise ConnectionResetError(104, "Connection reset by peer")
+        return b""
+
+
+@dataclass
+class FakeConnections:
+    """http.client.HTTPSConnection replaced: each request takes the next scripted answer (a
+    response, or the exception getresponse raises); `used` records the connection of each one."""
+
+    answers: list[FakeResponse | Exception]
+    opened: int = 0
+    used: list[int] = field(default_factory=list)
+
+    def connect(self, host: str, *, timeout: float) -> FakeConnection:
+        assert host == "static.okx.com"
+        assert timeout > 0
+        self.opened += 1
+        return FakeConnection(self, self.opened)
+
+
+@dataclass
+class FakeConnection:
+    script: FakeConnections
+    number: int
+    sock: None = None
+
+    def request(self, method: str, target: str, headers: dict[str, Any]) -> None:
+        assert (method, target, headers) == ("GET", OKX_TARGET, {})
+        self.script.used.append(self.number)
+
+    def getresponse(self) -> FakeResponse:
+        answer = self.script.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    def close(self) -> None:
+        pass
+
+
+OKX_TARGET = "/cdn/okex/traderecords/trades/monthly/202602/ETH-USDT-SWAP-trades-2026-02.zip?v=1001"
+
+
+def fake_connections(
+    monkeypatch: pytest.MonkeyPatch, answers: list[FakeResponse | Exception]
+) -> FakeConnections:
+    script = FakeConnections(answers)
+    client = SimpleNamespace(**vars(http.client))
+    client.HTTPSConnection = script.connect
+    monkeypatch.setattr(venues, "http", SimpleNamespace(client=client))
+    monkeypatch.setattr(venues, "_LOCAL", threading.local())  # no connection kept from elsewhere
+    return script
+
+
+def test_a_reset_inside_a_body_on_a_kept_connection_is_a_net_error_never_a_second_body(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = "https://static.okx.com" + OKX_TARGET
+    script = fake_connections(
+        monkeypatch,
+        [
+            FakeResponse(200, [b"k" * 10]),  # the first file: the connection is kept alive
+            FakeResponse(200, [b"a" * 100, b"b" * 100], reset=True),  # reset inside the body
+            FakeResponse(200, [b"w" * 300]),  # what a request sent again would hand over
+        ],
+    )
+    assert venues.transport("GET", url, {}, 30.0)[2] == b"k" * 10
+    heads: list[int] = []
+    written: list[bytes] = []
+    with pytest.raises(venues.NetError):
+        venues.transport(
+            "GET", url, {}, 30.0, written.append, lambda status, _head: heads.append(status)
+        )
+    assert b"".join(written) == b"a" * 100 + b"b" * 100  # the body is never written twice
+    assert heads == [200]
+    assert script.used == [1, 1]  # not sent again
+
+
+def test_a_kept_connection_closed_before_any_answer_is_opened_again_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = "https://static.okx.com" + OKX_TARGET
+    script = fake_connections(
+        monkeypatch,
+        [
+            FakeResponse(200, [b"k" * 10]),
+            http.client.RemoteDisconnected("Remote end closed connection without response"),
+            FakeResponse(200, [b"a" * 50]),
+        ],
+    )
+    venues.transport("GET", url, {}, 30.0)
+    written: list[bytes] = []
+    status, _head, body = venues.transport(
+        "GET", url, {}, 30.0, written.append, lambda _status, _head: None
+    )
+    assert (status, body, b"".join(written)) == (200, b"", b"a" * 50)
+    assert script.used == [1, 1, 2]  # the stale kept connection, then one fresh one

@@ -86,7 +86,27 @@ Interfaces for the PR2 tools:
         "years": [YYYY, ...], "reason"}: present = active; the holder deletes it when done. Any hold
         naming a year blocks the roll-off of that year. While a "backfill" hold exists the usage
         samples are marked and the growth estimate leaves them out (a whole-history backfill is not
-        growth); the trade tools hold one while their plan still has missing rows.
+        growth). A trade tool writes its own backfill hold only right before it fetches a
+        backfill row and removes it at the latest when it stops at the floor (there the backfill
+        waits for space and roll for samples without a backfill hold: a hold kept at the floor
+        would make them wait for each other for ever):
+        public_market_history: archive-backfill.json (holder "archive", years []) right before
+            the first new byte of a row whose month is before the previous UTC calendar month (or
+            an undated Spark part), never for a row refused before its bytes; removed when a
+            traversal has settled every row (held, or refused or blocked and reported) and when
+            the pass stops at the floor (FloorReached); another failure that ends the pass leaves
+            it until the next settled traversal.
+        venues.py: venues-<venue>-backfill.json (holder "venues/<venue>", the years still to
+            fetch) before and after each trade stage while the plan has missing rows, not waiting
+            (absent, refused, failed FAILED_STUCK times) and not before the floor year, whose
+            period ended more than rolling.growth_window_days ago (newer rows are growth); removed
+            when none is left, when the stage could not download (a streak stop or pause, the
+            reserve guard at the floor, a venue refusal, an unreadable floor year or scope), when
+            the venue's fetch or sync pass failed before its trade stage ended, and when the venue
+            is switched off in the config. Its <root>/manifests/<venue>-trades.paused.json
+            {"until_ms", "reason", "program", "suspects"} is no hold and is not read here
+            ("suspects": the trade keys whose failures a stopped streak left unregistered); a
+            moved one is a manifests JSON the new tools rewrite in place.
 
 Rolling years (roll, fully automatic, no notice): one usage sample per run in
 <root>/manifests/rolling/usage.jsonl; growth per day from the samples of the last growth_window_days

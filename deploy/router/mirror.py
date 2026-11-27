@@ -116,6 +116,7 @@ GET_URL = "https://data.binance.vision/"
 NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
 USER_AGENT = "trader-vps-archive-mirror/1"
 RATE_BYTES_S = 0.0  # mbit.mirror of the config (configure); 0: no cap
+CHUNK = 256 * 1024  # one read of a download (more than a second of tokens at 1 or 2 Mbit/s)
 WORKERS = int(os.environ.get("MIRROR_WORKERS", "16"))
 
 # stage -> list of (dataset prefix, interval folder or ""): USD-M only (COIN-M-REMOVED-20261127);
@@ -762,7 +763,12 @@ def covered_by_monthly(daily_key: str) -> bool:
 
 
 class Bucket:
-    """A shared token bucket for the download rate cap."""
+    """A shared token bucket for the download rate cap; it holds at most one second of tokens.
+    take(n) books its n bytes at once, which may leave the bucket in debt, and then sleeps once
+    until that debt is paid: the average stays at the cap, and a take larger than the bucket (a
+    CHUNK at 1 or 2 Mbit/s) is paced instead of waiting for ever for tokens a full bucket can
+    never hold. Each worker has at most one booking outstanding, so the debt stays below
+    WORKERS x CHUNK."""
 
     def __init__(self, rate: float) -> None:
         self.rate, self.tokens, self.t, self.lock = rate, rate, mono_s(), threading.Lock()
@@ -770,16 +776,13 @@ class Bucket:
     def take(self, n: int) -> None:
         if self.rate <= 0:  # mbit.mirror 0: no cap (HISTORY-DAILY-FULLSPEED-20261125)
             return
-        while True:
-            with self.lock:
-                now = mono_s()
-                self.tokens = min(self.rate, self.tokens + (now - self.t) * self.rate)
-                self.t = now
-                if self.tokens >= n:
-                    self.tokens -= n
-                    return
-                wait = (n - self.tokens) / self.rate
-            pause(wait)
+        with self.lock:
+            now = mono_s()
+            self.tokens = min(self.rate, self.tokens + (now - self.t) * self.rate) - n
+            self.t = now
+            debt = -self.tokens
+        if debt > 0:
+            pause(debt / self.rate)
 
 
 class Floor:
@@ -877,7 +880,7 @@ def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
         try:
             req = urllib.request.Request(url_of(key), headers={"User-Agent": USER_AGENT})  # noqa: S310 -- fixed https host
             with urllib.request.urlopen(req, timeout=120) as r, tmp.open("wb") as f:  # noqa: S310
-                while chunk := r.read(256 * 1024):
+                while chunk := r.read(CHUNK):
                     bucket.take(len(chunk))
                     f.write(chunk)
                     h.update(chunk)

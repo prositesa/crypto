@@ -1529,6 +1529,34 @@ def test_mbit_0_is_no_cap_and_a_cap_is_bytes_per_second(
     assert root == disk.root
 
 
+@pytest.mark.parametrize("mbit", [1, 2, 8])
+def test_a_chunk_larger_than_the_bucket_is_paced_not_stuck(
+    mbit: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """mbit.mirror 1 or 2: one CHUNK (262,144 bytes) is more than the bucket holds (125,000 or
+    250,000 bytes); the takes still finish, at the cap on average (review finding 1: they waited
+    for ever). A fake clock that the recorded pauses advance; no real wait."""
+    clock = [0.0]
+    waits: list[float] = []
+
+    def advance(seconds: float) -> None:
+        waits.append(seconds)
+        assert len(waits) <= 100, "the bucket never lets the chunk through"
+        clock[0] += seconds
+
+    monkeypatch.setattr(mirror, "mono_s", lambda: clock[0])
+    monkeypatch.setattr(mirror, "pause", advance)
+    rate = mbit * 1_000_000 / 8
+    bucket = mirror.Bucket(rate)
+    takes = 20
+    for _ in range(takes):
+        bucket.take(mirror.CHUNK)
+    assert mirror.CHUNK > 250_000
+    assert len(waits) <= takes
+    assert (takes - 1) * mirror.CHUNK <= rate * clock[0] + rate  # not above the cap (1 s burst)
+    assert clock[0] <= takes * mirror.CHUNK / rate  # not slower than the cap
+
+
 # ---------------------------------------------------------------- run dir, check, help: 1.3
 
 

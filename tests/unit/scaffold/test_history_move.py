@@ -1744,6 +1744,77 @@ def test_roll_checks_the_guard_before_every_trade_file(
     assert [row["event"] for row in ledger(rolled)] == ["start"]
 
 
+FOREIGN_SHIFT = 5
+
+
+def foreign_device(monkeypatch: pytest.MonkeyPatch, *folders: Path) -> None:
+    """Every path at or below folders reads as another filesystem (a mount below the tree)."""
+    inner = history_move.device_of
+
+    def device(path: Path) -> int:
+        resolved = Path(os.path.realpath(path))
+        foreign = any(resolved == folder or resolved.is_relative_to(folder) for folder in folders)
+        return inner(path) + (FOREIGN_SHIFT if foreign else 0)
+
+    monkeypatch.setattr(history_move, "device_of", device)
+
+
+def test_remove_empty_dirs_reads_each_folder_device_before_entering_and_before_rmdir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Item C: a folder of another filesystem is never entered or removed, and one whose device
+    changes after it was entered is not removed either."""
+    top = tmp_path.resolve() / "top"
+    for rel in ("a/b/c", "a/mnt/inner", "d", "e"):
+        (top / rel).mkdir(parents=True)
+    foreign_device(monkeypatch, top / "a/mnt")
+    shifted = history_move.device_of
+    turned = top / "e"
+    reads: list[Path] = []
+
+    def turning(path: Path) -> int:
+        if Path(path) == turned:
+            reads.append(turned)
+            return shifted(path) + (FOREIGN_SHIFT if len(reads) > 1 else 0)
+        return shifted(path)
+
+    monkeypatch.setattr(history_move, "device_of", turning)
+    assert history_move.remove_empty_dirs(top, top.lstat().st_dev) == 3  # c, b and d
+    assert (top / "a/mnt/inner").is_dir()
+    assert turned.is_dir()
+    assert len(reads) == 2  # read when entered and again right before its rmdir
+    assert (top / "a").is_dir()  # still holds the other filesystem's folder
+    assert not any((top / rel).exists() for rel in ("a/b", "d"))
+
+
+def test_prune_removes_no_folder_of_another_filesystem_below_the_source(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ready_to_prune(disk)
+    mounts = (disk.src / "data/futures/cm/mnt", disk.src / "public-dvol/mnt")
+    for folder in mounts:
+        folder.mkdir()
+    foreign_device(monkeypatch, *mounts)
+    assert prune(disk) == 0
+    assert all(folder.is_dir() for folder in mounts)
+    assert not (disk.src / CM_FILE).exists()
+    assert not (disk.src / "data/futures/um").exists()  # emptied folders of the source went
+    assert "public-dvol" in receipt(disk, "prune-receipt.json")["unmanaged_leftovers"]
+
+
+def test_roll_removes_no_empty_folder_of_another_filesystem(
+    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    mount = rolled.root / "bybit/trades/mnt"
+    mount.mkdir()
+    foreign_device(monkeypatch, mount)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    assert mount.is_dir()
+    assert not (rolled.root / "data/futures/um/daily/aggTrades/ETHUSDT").exists()  # emptied
+
+
 def test_prune_fsyncs_each_log_copy_before_deleting_its_original(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

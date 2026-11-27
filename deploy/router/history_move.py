@@ -42,7 +42,9 @@ Source /data/archive (fixed), parts data, bybit, okx, kraken, public-dvol, manif
 data/futures/cm is never copied (COIN-M-REMOVED-20261127) and is deleted by prune-nvme. copy,
 verify, final, prune-nvme and init refuse unless lstat(SRC) is a real directory on the filesystem
 of /data and not on the history disk (a symlink or bind mount of the root at the source would make
-prune delete history); prune-nvme also checks every folder and file it deletes for that filesystem.
+prune delete history); prune-nvme also checks every folder and file it deletes for that filesystem
+(lstat st_dev, read right before each unlink and rmdir), and roll removes only empty folders on
+the filesystem of the root.
 A source part that is not a real directory (a symlink) refuses copy and init and is a mismatch in
 verify. A destination copy stands in for its source only as a regular file (never a symlink or
 folder): with its verified mtime_ns at its verified size; with another mtime_ns (a newer version
@@ -813,8 +815,19 @@ def protected(rel: str) -> bool:
     return name.endswith(KEEP_SUFFIXES) or name in KEEP_NAMES
 
 
-def remove_empty_dirs(folder: Path) -> int:
-    """Remove the empty real directories below folder (bottom-up); returns how many went."""
+def on_device(path: Path, device: int | None) -> bool:
+    """path itself (lstat, never followed) is on the filesystem device; False when it is gone."""
+    try:
+        return device_of(path) == device
+    except OSError:
+        return False
+
+
+def remove_empty_dirs(folder: Path, device: int | None) -> int:
+    """Remove the empty real directories below folder (bottom-up) that are on the filesystem
+    device: st_dev is read before a directory is entered and again right before its rmdir, so a
+    mount or any directory of another filesystem below folder is never entered or removed.
+    Returns how many went."""
     gone = 0
     try:
         with os.scandir(folder) as entries:
@@ -822,11 +835,12 @@ def remove_empty_dirs(folder: Path) -> int:
     except (FileNotFoundError, NotADirectoryError):
         return 0
     for child in children:
-        if is_real_dir(child):
-            gone += remove_empty_dirs(child)
-            with contextlib.suppress(OSError):
-                child.rmdir()
-                gone += 1
+        if is_real_dir(child) and on_device(child, device):
+            gone += remove_empty_dirs(child, device)
+            if on_device(child, device):
+                with contextlib.suppress(OSError):
+                    child.rmdir()
+                    gone += 1
     return gone
 
 
@@ -1767,12 +1781,20 @@ class Pruner:
         return True
 
     def on_source(self, path: Path) -> bool:
-        """path itself is on the source filesystem, read again right before its unlink (a source
-        swapped for a symlink to the history root meanwhile reports the history device)."""
+        """path itself is on the source filesystem, read again right before its unlink or rmdir
+        (a source swapped for a symlink to the history root meanwhile reports that device)."""
+        return on_device(path, self.src_dev)
+
+    def rmdir(self, path: Path) -> bool:
+        """Remove path when it is an empty real directory on the source filesystem (both read
+        right before the rmdir); True when it went."""
+        if not (is_real_dir(path) and self.on_source(path)):
+            return False
         try:
-            return device_of(path) == self.src_dev
+            path.rmdir()
         except OSError:
             return False
+        return True
 
     def require_intact(self) -> bool:
         """True while the source is still the real directory the entry checks found; False when
@@ -1834,9 +1856,8 @@ class Pruner:
                 continue
             path.unlink()
             self.counts["cm_deleted"] += 1
-        remove_empty_dirs(top)
-        with contextlib.suppress(OSError):
-            top.rmdir()
+        remove_empty_dirs(top, self.src_dev)
+        self.rmdir(top)
 
     def logs(self) -> None:
         """Copy the old logs to <root>/logs (sha256 compared), then delete the originals."""
@@ -1894,15 +1915,10 @@ class Pruner:
         if not self.require_intact():
             return []
         for part in PARTS:
-            if is_real_dir(src / part):
-                self.counts["dirs_removed"] += remove_empty_dirs(src / part)
-                with contextlib.suppress(OSError):
-                    (src / part).rmdir()
-        try:
-            src.rmdir()
-        except OSError:
-            pass
-        else:
+            if is_real_dir(src / part) and self.on_source(src / part):
+                self.counts["dirs_removed"] += remove_empty_dirs(src / part, self.src_dev)
+                self.rmdir(src / part)
+        if self.rmdir(src):
             return []
         with contextlib.suppress(OSError), os.scandir(src) as entries:
             return sorted(entry.name for entry in entries)[:LIST_CAP]
@@ -2273,8 +2289,9 @@ class Roller:
             deleted += 1
             nbytes += size
         require_guard(self.cfg, need_receipt=True)
+        root_dev = device_of(self.root)
         for _venue, tree, _pattern in TRADE_TREES:
-            remove_empty_dirs(self.root / tree)
+            remove_empty_dirs(self.root / tree, root_dev)
         self.row(
             self.ledger,
             {

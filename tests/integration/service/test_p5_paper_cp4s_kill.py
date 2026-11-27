@@ -80,6 +80,7 @@ def _outcome_ids(database: Path, client_id: str) -> tuple[str, ...]:
 def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  # noqa: PLR0915 -- One physical kill/reopen sequence with all money and identity oracles.
     tmp_path: Path,
     cut_state: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     directory = tmp_path / "paper"
     directory.mkdir()
@@ -116,6 +117,12 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
         second.release()
         assert second.process.returncode == 0
         assert result["boundary"] == "COLD_PAPER_STOP_RECOVERY"
+        # Keep original-clock measurements in the official log on success too.
+        with capsys.disabled():
+            print(  # noqa: T201 -- Bounded timing DATA; no success or performance verdict.
+                "P5_CP4S_TIMING "
+                + json.dumps({"cut_state": cut_state, "startup": result["startup"]})
+            )
         assert result["placement_depths"] == [0], "cold recovery must retire the dead call stack"
         after_outcomes = _outcome_ids(files[1], before["stop_client_id"])
         assert len(after_outcomes) == 1

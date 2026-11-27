@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: x86 CP4 OUTCOME+guard PASS2; SENT startup wait after S9 READY remains, now instrumented through its real nested waits/stage clocks.15 GREEN retained. Native PAPER->FULL->flat restart proven; filled cold recovery/final train OPEN. Receipt DIAG-P5-CP4-REPLAY-C4DD61B-XB.
+- State: R8 isolated14.765s restart metadata without existing Writer job scope; R9 scoped it, all FULL/guards held, C0/Linux static GREEN. SENT+quality4 pending; prior2+15 PASS retained. Native PAPER->FULL->flat restart proven; filled recovery/final train OPEN. Receipt DIAG-P5-CP4-WAIT-8CEEF9D-XB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

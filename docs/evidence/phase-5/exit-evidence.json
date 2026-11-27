@@ -651,14 +651,14 @@
     "formal_phase_pass": false
   },
   "current_closure_result": {
-    "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
-    "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
-    "passed": 2,
+    "source_parent": "8ceef9d4a5a938cf6b6613b74465d7003847cf65",
+    "terminal_component": "DIAG-P5-CP4-WAIT-8CEEF9D-XB",
+    "passed": 0,
     "failed": 1,
-    "archive_sha256": "6e7ed73b18b8527638c89c856e8ce84163e410f133bbb7851ea9a16965b0e4ff",
-    "first_failure": "SENT cut only: original startup deadline, after primary READY with no pending/unresolved debt and cash hold retained. Nested _start_market wait not yet identified.",
-    "repair": "Original producer marks only positive cumulative delta; protection uses exact published PROTECT_FILL debt, other debts retain QUERY/FULL. Risk guard unchanged.",
-    "source_review": ".cache/p5-closure-20261123/review/phase5-primary-replay-producer-r7-closed-source-review.json",
+    "archive_sha256": "9c6e4f7ff2a0e7def8dfef1868f7910f51b436ab0a3d1415e0b826d4bd458abb",
+    "first_failure": "Original SENT startup deadline after14.765s awaited restart-result metadata job without existing replay scope; S9 has no pending/unresolved debts and cash retained.",
+    "repair": "Only record_restart_results outer Writer call uses existing _in_job_scope; real audit/SQL/both syncs/metadataFULL/coverage/deadlines held. Source C0; causal SENT+quality4 pending.",
+    "source_review": ".cache/p5-closure-20261123/review/phase5-restart-result-scope-r9-closed-source-review.json",
     "retained_components": {
       "source_parent": "a53044721aa05e7dd2b6a13be405ff98059062b0",
       "terminal_component": "DIAG-P5-N13-SAFETY-A530447-XB",
@@ -672,10 +672,18 @@
       "phase_closed": false,
       "user_decision_pending": false
     },
-    "runtime": "OUTCOME physical cold cut and positive/zero replay guard PASS; SENT cold startup FAIL. Original zero-delta new-fill fault absent; unchanged15 components retained. No final/native phase credit.",
+    "runtime": "Original repeated-fill fault fixed; OUTCOME+scalar guard2PASS retained. Current scoped metadata causal/quality run pending; no phase/native/final train credit.",
     "phase_closed": false,
     "user_decision_pending": false,
-    "seconds": 113.61,
-    "next": "Identify actual startup await before repair; retain existing deadlines/guards. Then H5/path checks, focused native test3, one final train and exact-head merge."
+    "seconds": 55.24,
+    "next": "Causal SENT+quality4, H5/path checks, focusedtest3, freeze/ONE final train, match-head merge and closure.",
+    "retained_cp4_green": {
+      "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
+      "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
+      "passed": 2,
+      "failed": 1,
+      "seconds": 113.61,
+      "archive_sha256": "6e7ed73b18b8527638c89c856e8ce84163e410f133bbb7851ea9a16965b0e4ff"
+    }
   }
 }

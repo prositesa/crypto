@@ -47,6 +47,7 @@ from trader.sys.service.paper_execution import NativePaperExecution  # noqa: E40
 from trader.sys.service.paper_protection_records import (  # noqa: E402
     NativePaperProtectionRecords,
 )
+from trader.sys.service.paper_runtime import NativePaperRuntime  # noqa: E402
 from trader_domain.canonical_json import canonical_bytes  # noqa: E402
 from trader_domain.clock import NS_PER_MS, SystemClock  # noqa: E402
 from trader_domain.exec_ids import DispatchPurpose  # noqa: E402
@@ -75,6 +76,7 @@ _MAX_TRACE = 16
 
 
 _TIMING_CODES = {
+    NativePaperRuntime.record_restart_results.__code__: "restart_result_metadata",
     NativePaperExecution._start.__code__: "execution_start",
     NativePaperExecution._wait_public_keys.__code__: "execution_public_keys",
     NativePaperExecution._observe_market.__code__: "execution_market",
@@ -679,6 +681,7 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:  # no
                                     "session": os.getsid(0),
                                     "cold": observed.cold,
                                     "ready": observed.ready,
+                                    "startup": observed.startup,
                                     "saved": _saved_facts(saved),
                                     "protected": protected,
                                     "placement_depths": [cover.depth for cover in covers],

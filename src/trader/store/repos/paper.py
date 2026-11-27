@@ -3645,7 +3645,9 @@ class PaperRepository:
             check()
             self._result_coverage_complete = coverage_complete
 
-        self.owner.call(write)
+        # Reuse exact-byte/anchor replay checks only inside this synchronous
+        # Writer job; the metadata FULL and its following audit sync stay real.
+        self.owner.call(_in_job_scope(write))
 
     def result_batches(
         self, scope: VenueScope, *, after: int, limit: int

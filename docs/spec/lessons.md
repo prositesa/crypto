@@ -229,3 +229,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - 2026-11-27 / Root P5 replay: a fresh job's trade-ID set cannot prove a new fill after restart. Require actual positive cumulative delta; derive protection from its exact committed PROTECT_FILL debt and retain QUERY/FULL for other debts. The CP4 parent now reads bounded child failure facts saved before cleanup, so teardown cannot erase the first cause.
 
 - 2026-11-27 / Root P5 restart metadata: include metadata Writer jobs in the existing _in_job_scope contract; pure exact-byte checks may be reused within that job, while both physical syncs/audit/FULL/deadlines remain. The real CP4 SENT cold-start witness guards its original startup deadline; retain successful timing DATA as well as failure facts.
+
+- 2026-11-27 / Root P5 mutation anchors: when another legitimate action gains the same flag, preserve the original fault and extend its anchor with the intended call's existing context. H5's exact-one-anchor check caught M5-39 matching three safety roles after EX-16; its repair still changes only emergency-close safety_exit.

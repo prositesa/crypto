@@ -123,8 +123,8 @@
     "fault": "the emergency close is not a safety exit (submitted with safety_exit false)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "            safety_exit=True,\n",
-    "replacement": "            safety_exit=False,\n",
+    "anchor": "                envelope=request.envelope,\n                origin=GateOrigin.SYSTEM,\n                trade_id=cover.trade.trade_id,\n                safety_exit=True,\n",
+    "replacement": "                envelope=request.envelope,\n                origin=GateOrigin.SYSTEM,\n                trade_id=cover.trade.trade_id,\n                safety_exit=False,\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline"
     ],

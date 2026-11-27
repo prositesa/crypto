@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: CP4 SENT+quality4 x86 PASS5/46.56s, metadata2.602s, startup margin10.176s; prior OUTCOME+guard2 and15 retained. No known code blocker. Native PAPER->FULL->flat restart proven; next H5/path checks then filled cold recovery ontest3, ONE final train/merge. Receipt DIAG-P5-CP4-SCOPE-9A6848F-XB.
+- State: CP4 SENT+quality4 x86 PASS5; metadata2.602s, margin10.176s. H5 M5-39 matched3 roles; narrowed to original emergency-close fault, product held, runtime kill pending. Other H5 results pending. Native flat restart proven; focusedtest3/final train OPEN. Receipt DIAG-P5-CP4-SCOPE-9A6848F-XB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

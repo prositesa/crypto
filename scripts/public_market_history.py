@@ -1,7 +1,50 @@
-"""All-hours, free public archive continuation for the pinned live 50.
+"""Binance USD-M aggTrades whole history and Deribit DVOL, on the USB history disk only.
 
-Linux standalone entrypoint; no credentials, trading imports or archive deletion.
-Binance ZIPs remain compressed. Deribit DVOL pages are immutable gzip JSON.
+Decisions HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127, HISTORY-ROLLING-YEARS-20261127 and
+DATA-TOOLS-DESIGN-ANSWERS-20261127; design .cache/claude-85437152/data-tools-design-20261127/
+HISTORY-DESIGN.md 2.2 and 3.1-3.4. Linux standalone, stdlib only: no credentials, no trading
+imports. Binance ZIPs stay compressed; Deribit DVOL pages are immutable gzip JSON.
+
+    python -I public_market_history.py loop  --config C --run-dir R
+    python -I public_market_history.py check --config C [--run-dir R]
+
+Config C (default /data/recorder/history.json) follows schema 1, the closed schema of
+deploy/router/history_move.py; this tool reads root, run_dir, disk, floor, trades.binance.from and
+mbit.archive, again at the start of every pass. check is read-only: it parses the config, runs
+the history guard and prints its verdict (exit 0 even when the disk is absent, 2 when the config
+is malformed); it creates nothing. loop first takes <run_dir>/archive.worker.lock (NVMe program
+state), then runs the history guard (history_guard, copied verbatim from history_move.py, with
+the move receipt) and waits while it fails: one log line per verdict change, a re-check every 5
+minutes, never an exit and never a write. Only a passing guard admits work, and the guard runs
+again before every file that is written and before every unlink. Logs go to stderr.
+
+Universe, plan format 2 (owner PLAN_OWNER; marks, partial downloads, DVOL state, refusals and
+status keep OWNER public-market-history-v1): the folder names of the S3 delimiter listings of
+data/futures/um/{monthly,daily}/aggTrades/ (COIN-M and spot are never listed), classified with
+the keyless fapi exchangeInfo (its sha256, size and time recorded in the plan). A name with "_" is
+a dated contract (excluded); contractType PERPETUAL with quoteAsset and marginAsset USDT or USDC is
+a crypto perpetual (included); TRADIFI_PERPETUAL is TradFi (excluded, DATA-TOOLS-DESIGN-ANSWERS
+item 1); a dated contractType is excluded; any other contractType is reported and blocks only its
+own symbol. A folder that exchangeInfo no longer lists keeps the class an earlier listing recorded
+("recorded"); one never seen there is classified by name ("by-name": included when it ends in USDT
+or USDC). Each symbol's evidence and the rule used are written in the plan, never silently.
+
+Rows: per included symbol a monthly ZIP when published, dailies only for months without one, the
+unpartitioned artifacts kept; out of scope (trades.binance.from and earliest_trade_year of
+<root>/manifests/rolling/floor-year.json) rows are not planned; newest month first across all
+symbols. Listings: one file per symbol under state/listings, re-listed daily while the symbol is
+TRADING or PENDING_TRADING in exchangeInfo and monthly otherwise; folders and exchangeInfo daily.
+
+A refusal that belongs to one file (missing or malformed .CHECKSUM, a held file that no longer
+matches a fresh one, a held file of another size, a preserved partial, an HTTP 4xx other than 429
+and 418, a SHA/CRC failure) is recorded in state/aggTrades-refused.json and that row is skipped;
+an unresolved ZIP or an unknown contractType blocks only its own symbol. aggTrades-complete.json
+is written only when every row is held verified and nothing is refused or blocked; until then
+<root>/manifests/holds/archive-backfill.json is present. FloorReached (free bytes below
+int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
+the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
+daily ZIP is deleted (with its mark, an owned partial and a mirror .ok mark) only once the monthly
+ZIP of its symbol-month holds a sealed mark (decision DATA-TOOLS-DESIGN-ANSWERS item 2).
 """
 
 from __future__ import annotations
@@ -20,6 +63,8 @@ import os
 import re
 import shutil
 import signal
+import stat
+import sys
 import tempfile
 import threading
 import time
@@ -28,33 +73,40 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
-from dataclasses import asdict, dataclass
+from collections import Counter
+from dataclasses import asdict, dataclass, field
 from http.client import HTTPException
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, BinaryIO, Protocol
+from typing import TYPE_CHECKING, Any, BinaryIO, Protocol, TypeGuard, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Collection, Iterable
 
 LOG = logging.getLogger("public-history")
 LIST_URL = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 GET_URL = "https://data.binance.vision/"
 DVOL_URL = "https://www.deribit.com/api/v2/public/get_volatility_index_data"
-HOSTS = {urllib.parse.urlsplit(url).netloc for url in (LIST_URL, GET_URL, DVOL_URL)}
+EXCHANGE_INFO_URL = "https://fapi.binance.com/fapi/v1/exchangeInfo"
+HOSTS = {
+    urllib.parse.urlsplit(url).netloc for url in (LIST_URL, GET_URL, DVOL_URL, EXCHANGE_INFO_URL)
+}
 NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
 OWNER = "public-market-history-v1"
+PLAN_OWNER = "public-market-history-plan-v2"
+PLAN_FORMAT = 2
 CHUNK = 1024 * 1024
 ZIP_BATCH_FILES = 64
-EXTRA_RESERVE = 20 * 10**9
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-c\d{3}\.zip\Z")
 UNSORTED_MONTH = re.compile(r"(?P<symbol>[^/]+)-aggTrades-(?P<month>\d{4}-\d{2})-unsort\.zip\Z")
 ARTIFACT_KINDS = frozenset({"spark-part", "unsorted-month"})
 STOP = threading.Event()
-SYMBOL_COUNT = 50
 HTTP_OK = 200
 HTTP_PARTIAL = 206
+HTTP_CLIENT = 400
+HTTP_SERVER = 500
+PASS_WIDE_HTTP = frozenset({418, 429})  # rate limit and IP ban: an outage, not one bad file
 RETRIES = 6
 KEY_PARTS = 7
 SHA_FIELDS = 2
@@ -62,6 +114,85 @@ INTERVAL_ENDPOINTS = 2
 DVOL_FIELDS = 5
 DAY_MS = 86_400_000
 DVOL_RESOLUTION = "1"  # Finest official public candle; the only one stored.
+MONTHS_PER_YEAR = 12
+MBIT = 1_000_000
+BITS_PER_BYTE = 8
+REPORT_LIST = 50
+
+FOLDER_PREFIXES = ("data/futures/um/monthly/aggTrades/", "data/futures/um/daily/aggTrades/")
+DAILY_FOLDER = "data/futures/um/daily/aggTrades"
+QUOTES = frozenset({"USDT", "USDC"})
+CRYPTO_TYPES = frozenset({"PERPETUAL"})
+TRADFI_TYPES = frozenset({"TRADIFI_PERPETUAL"})
+# Measured in the 2026-11-27 exchangeInfo: CURRENT_QUARTER, NEXT_QUARTER; the two monthly types are
+# the documented enum values of the same field. Every dated symbol also carries "_" in its name.
+DATED_TYPES = frozenset({"CURRENT_QUARTER", "NEXT_QUARTER", "CURRENT_MONTH", "NEXT_MONTH"})
+LIVE_STATUSES = frozenset({"TRADING", "PENDING_TRADING"})
+INCLUDED = "crypto-perpetual"
+UNKNOWN = "unknown"
+RELIST_LIVE_MS = DAY_MS
+RELIST_DELISTED_MS = 30 * DAY_MS
+UNIVERSE_RULES = {
+    "invalid-name": "a folder name outside the symbol grammar or with a leading _ (reported)",
+    "dated-name": "a folder name with _ is a dated contract (excluded)",
+    "exchangeInfo": (
+        "fapi exchangeInfo contractType PERPETUAL with quoteAsset and marginAsset USDT or USDC is"
+        " a crypto perpetual (included); TRADIFI_PERPETUAL is TradFi (excluded, decision"
+        " DATA-TOOLS-DESIGN-ANSWERS-20261127 item 1); a dated contractType is excluded; another"
+        " quote is excluded; any other contractType is unknown and blocks only its symbol"
+    ),
+    "recorded": (
+        "a folder exchangeInfo no longer lists keeps the contractType and assets an earlier"
+        " listing of this tool recorded, and the exchangeInfo rule is applied to them"
+    ),
+    "by-name": (
+        "a folder never seen in exchangeInfo by this tool is included when its name ends in USDT"
+        " or USDC; a TradFi perpetual delisted before the first listing cannot be told apart"
+        " from a crypto one by its name, so the name is the best recorded evidence"
+    ),
+}
+
+CONFIG = "/data/recorder/history.json"
+TOOL = "archive"  # this tool's key in history.json (mbit.archive) and the supervisor mode
+WORKER_LOCK = f"{TOOL}.worker.lock"
+HOLD_NAME = f"{TOOL}-backfill.json"
+HOLDS = "manifests/holds"
+FLOOR_YEAR = "manifests/rolling/floor-year.json"
+STATE = "manifests/public-history"
+PLAN_NAME = "aggTrades-plan.json"
+COMPLETE_NAME = "aggTrades-complete.json"
+REFUSED_NAME = "aggTrades-refused.json"
+GUARD_RECHECK_S = 300.0
+REFUSED_WAIT_S = 600.0
+FLOOR_WAIT_S = 600.0
+PAUSED_WAIT_S = 60.0
+COMPLETE_WAIT_S = 3600.0
+RUN_DIR_MODE = 0o700
+MARK_SUFFIX = ".public-history.ok.json"
+PART_SUFFIX = ".public-history.part"
+MIRROR_MARK = ".ok"
+DAILY_ZIP = re.compile(
+    r"(?P<base>(?P<symbol>[^/]+)-aggTrades-(?P<month>\d{4}-\d{2})-\d{2}\.zip)"
+    r"(?P<suffix>|\.public-history\.ok\.json|\.public-history\.part|\.public-history\.part\.json"
+    r"|\.ok)\Z"
+)
+
+SCHEMA = 1
+CONFIG_KEYS = frozenset(
+    {"schema", "root", "run_dir", "disk", "floor", "trades", "venues", "mbit", "rolling"}
+)
+DISK_KEYS = frozenset({"mount", "marker", "uuid", "min_bytes", "separate_from"})
+FLOOR_KEYS = frozenset({"share", "extra_bytes"})
+TRADE_VENUES = ("binance", "bybit", "okx", "kraken")
+ARCHIVE_VENUES = ("bybit", "okx", "kraken")
+MBIT_TOOLS = ("archive", "venues", "mirror")
+ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
+MIN_SAMPLE_DAYS = 7
+MAX_DAYS = 3650
+MIN_YEAR = 1970
+MAX_YEAR = 9999
 
 
 class PausedError(Exception):
@@ -69,7 +200,19 @@ class PausedError(Exception):
 
 
 class RefusedError(Exception):
-    """External data, capacity or existing history needs attention; never evict."""
+    """External data or existing history needs attention; never evict."""
+
+
+class FloorReached(Exception):  # noqa: N818 -- The design's name for the per-chunk floor stop.
+    """Free space reached the history floor: the pass is deferred, nothing is deleted."""
+
+
+class DiskWaitError(Exception):
+    """The history guard failed: write nothing, wait for the disk."""
+
+
+class ConfigError(Exception):
+    """The config file is missing or does not follow schema 1."""
 
 
 def utc_ms() -> int:
@@ -94,6 +237,267 @@ def uint(value: object) -> int:
     if type(value) is not int or value < 0:
         raise RefusedError("nonnegative integer required")
     return value
+
+
+def digest_of(value: object) -> str:
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+# ---------------------------------------------------------------- config (schema 1)
+
+
+def _closed(value: object, keys: Iterable[str]) -> TypeGuard[dict[str, Any]]:
+    return isinstance(value, dict) and set(value) == set(keys)
+
+
+def _abs(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and value.startswith("/")
+        and "\0" not in value
+        and os.path.normpath(value) == value
+    )
+
+
+def _int(value: object, low: int, high: int | None = None) -> bool:
+    return type(value) is int and value >= low and (high is None or value <= high)
+
+
+def _inside(path: str, parent: str) -> bool:
+    return path != parent and path.startswith(parent.rstrip("/") + "/")
+
+
+def _first(rules: Iterable[tuple[bool, str]]) -> str:
+    return next((message for ok, message in rules if not ok), "")
+
+
+def _from_ok(value: object) -> bool:
+    return value == "earliest" or (isinstance(value, str) and MONTH_RE.fullmatch(value) is not None)
+
+
+def _disk_problem(disk: object) -> str:
+    if not _closed(disk, DISK_KEYS):
+        return f"disk keys must be exactly {sorted(DISK_KEYS)}"
+    marker, separate = disk["marker"], disk["separate_from"]
+    return _first(
+        (
+            (_abs(disk["mount"]) and disk["mount"] != "/", "disk.mount must be absolute, not /"),
+            (
+                isinstance(marker, str) and marker not in {"", ".", ".."} and "/" not in marker,
+                "disk.marker must be a plain file name",
+            ),
+            (
+                isinstance(disk["uuid"], str) and UUID_RE.fullmatch(disk["uuid"]) is not None,
+                "disk.uuid must be a lower-case UUID",
+            ),
+            (_int(disk["min_bytes"], 1), "disk.min_bytes must be a positive integer"),
+            (
+                isinstance(separate, list) and bool(separate) and all(map(_abs, separate)),
+                "disk.separate_from must be a non-empty list of absolute paths",
+            ),
+        )
+    )
+
+
+def _paths_problem(cfg: dict[str, Any]) -> str:
+    root, run_dir, mount = cfg["root"], cfg["run_dir"], cfg["disk"]["mount"]
+    return _first(
+        (
+            (_abs(root) and _inside(root, mount), "root must be absolute and inside disk.mount"),
+            (
+                _abs(run_dir) and not _inside(run_dir, mount) and run_dir != mount,
+                "run_dir must be absolute and outside disk.mount (it is NVMe program state)",
+            ),
+        )
+    )
+
+
+def _floor_problem(floor: object) -> str:
+    if not _closed(floor, FLOOR_KEYS):
+        return f"floor keys must be exactly {sorted(FLOOR_KEYS)}"
+    share = floor["share"]
+    return _first(
+        (
+            (
+                isinstance(share, int | float) and not isinstance(share, bool) and 0 <= share < 1,
+                "floor.share must be a number in [0, 1)",
+            ),
+            (_int(floor["extra_bytes"], 0), "floor.extra_bytes must be a non-negative integer"),
+        )
+    )
+
+
+def _sections_problem(cfg: dict[str, Any]) -> str:
+    trades, venues, mbit = cfg["trades"], cfg["venues"], cfg["mbit"]
+    return _first(
+        (
+            (
+                _closed(trades, TRADE_VENUES)
+                and all(_closed(v, ("from",)) and _from_ok(v["from"]) for v in trades.values()),
+                "trades must map binance, bybit, okx, kraken to {from: earliest|YYYY-MM}",
+            ),
+            (
+                _closed(venues, ARCHIVE_VENUES)
+                and all(
+                    _closed(v, ("enabled",)) and type(v["enabled"]) is bool for v in venues.values()
+                ),
+                "venues must map bybit, okx, kraken to {enabled: true|false}",
+            ),
+            (
+                _closed(mbit, MBIT_TOOLS) and all(_int(v, 0) for v in mbit.values()),
+                "mbit must map archive, venues, mirror to a non-negative integer",
+            ),
+        )
+    )
+
+
+def _rolling_problem(rolling: object) -> str:
+    if not _closed(rolling, ROLLING_KEYS):
+        return f"rolling keys must be exactly {sorted(ROLLING_KEYS)}"
+    return _first(
+        (
+            (_int(rolling["forecast_days"], 1, MAX_DAYS), "rolling.forecast_days out of range"),
+            (
+                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
+                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+            ),
+        )
+    )
+
+
+def config_problem(cfg: object) -> str:
+    """ "" when cfg follows schema 1, else the first problem."""
+    if not _closed(cfg, CONFIG_KEYS):
+        return f"keys must be exactly {sorted(CONFIG_KEYS)}"
+    if type(cfg["schema"]) is not int or cfg["schema"] != SCHEMA:
+        return f"schema must be {SCHEMA}"
+    return (
+        _disk_problem(cfg["disk"])
+        or _paths_problem(cfg)
+        or _floor_problem(cfg["floor"])
+        or _sections_problem(cfg)
+        or _rolling_problem(cfg["rolling"])
+    )
+
+
+def load_config(path: Path) -> dict[str, Any]:
+    try:
+        cfg = json.loads(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"{path}: {exc}") from exc
+    problem = config_problem(cfg)
+    if problem:
+        raise ConfigError(f"{path}: {problem}")
+    return cast("dict[str, Any]", cfg)
+
+
+def run_dir_problem(run_dir: Path, cfg: dict[str, Any]) -> str:
+    text, mount = str(run_dir), cfg["disk"]["mount"]
+    if not _abs(text) or _inside(text, mount) or text == mount:
+        return f"run dir {text} must be absolute and outside {mount} (NVMe program state)"
+    return ""
+
+
+# ---------------------------------------------------------------- guard
+
+
+def history_guard(config: dict[str, Any], *, need_receipt: bool) -> str:  # noqa: C901, PLR0911, PLR0912 -- One verbatim guard for every history tool (design 3.1); a test keeps the copies AST-identical.
+    """The history-disk guard of HISTORY-DESIGN 3.1: "" when the root may be written, else the first
+    failing check as "<check>: <detail>". It reads no clock and writes nothing. 1 root canonical
+    (no symlink) inside the mount; 2 the marker is a regular file holding the configured UUID; 3
+    statvfs f_fsid equals the ext4 fsid of that UUID (low 8 bytes XOR high 8 bytes, little-endian);
+    4 the filesystem is larger than min_bytes; 5 the mount is on its own device and the root on the
+    mount's; 6 both are owned by this uid and not group- or world-writable; 7 (need_receipt: the
+    data tools) <root>/manifests/move/receipt.json is complete for this root and disk."""
+    try:
+        disk = config["disk"]
+        root, mount, uuid = config["root"], disk["mount"], disk["uuid"]
+        marker = Path(mount, disk["marker"])
+        separate = [Path(path) for path in disk["separate_from"]]
+        min_bytes = disk["min_bytes"]
+    except (KeyError, TypeError) as exc:
+        return f"config: {type(exc).__name__}: {exc}"
+    if not (
+        isinstance(root, str)
+        and isinstance(mount, str)
+        and isinstance(uuid, str)
+        and type(min_bytes) is int
+        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", uuid)
+    ):
+        return "config: root, mount, uuid or min_bytes malformed"
+    home, top = Path(mount), Path(root)
+    if not (
+        home.is_absolute()
+        and str(home.resolve()) == mount
+        and str(top.resolve()) == root
+        and top.is_relative_to(home)
+        and top != home
+    ):
+        return f"path: {root} is not a canonical path inside {mount} (no symlink allowed)"
+    try:
+        marked = marker.lstat()
+    except OSError as exc:
+        return f"marker: {marker}: {exc}"
+    if not stat.S_ISREG(marked.st_mode):
+        return f"marker: {marker} is not a regular file"
+    try:
+        fd = os.open(marker, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd)
+            text = os.read(fd, 2 * len(uuid)).decode("utf-8").strip()
+        finally:
+            os.close(fd)
+    except (OSError, ValueError) as exc:
+        return f"marker: {marker}: {exc}"
+    if (opened.st_dev, opened.st_ino) != (marked.st_dev, marked.st_ino) or text != uuid:
+        return f"marker: {marker} is not a regular file holding {uuid}"
+    try:
+        fs = os.statvfs(mount)
+    except OSError as exc:
+        return f"fsid: statvfs {mount}: {exc}"
+    raw = bytes.fromhex(uuid.replace("-", ""))
+    if fs.f_fsid != int.from_bytes(raw[:8], "little") ^ int.from_bytes(raw[8:], "little"):
+        return f"fsid: {mount} is not the filesystem of disk {uuid}"
+    if fs.f_blocks * fs.f_frsize <= min_bytes:
+        return f"size: {mount} holds {fs.f_blocks * fs.f_frsize} bytes, not more than {min_bytes}"
+    try:
+        held = home.lstat()
+        others = {path.stat().st_dev for path in separate}
+    except OSError as exc:
+        return f"device: {exc}"
+    if not stat.S_ISDIR(held.st_mode) or held.st_dev in others:
+        return f"device: {mount} is not a directory on its own filesystem"
+    if held.st_uid != os.getuid():
+        return f"mount-owner: {mount} is owned by uid {held.st_uid}, not {os.getuid()}"
+    if held.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"mount-mode: {mount} is group- or world-writable ({oct(held.st_mode & 0o777)})"
+    try:
+        rooted = top.lstat()
+    except FileNotFoundError:
+        return f"root-missing: {root}"
+    except OSError as exc:
+        return f"root: {root}: {exc}"
+    if not stat.S_ISDIR(rooted.st_mode) or rooted.st_dev != held.st_dev:
+        return f"root: {root} is not a directory on the filesystem of {mount}"
+    if rooted.st_uid != os.getuid() or rooted.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"root-mode: {root} must be owned by uid {os.getuid()}, not group/world-writable"
+    if not need_receipt:
+        return ""
+    try:
+        receipt = json.loads(Path(root, "manifests", "move", "receipt.json").read_bytes())
+    except (OSError, ValueError) as exc:
+        return f"receipt: {exc}"
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("status") != "complete"
+        or receipt.get("root") != root
+        or receipt.get("disk_uuid") != uuid
+    ):
+        return "receipt: the move receipt is not complete for this root and disk"
+    return ""
+
+
+# ---------------------------------------------------------------- files
 
 
 def fsync_dir(path: Path) -> None:
@@ -151,33 +555,54 @@ def read_json(path: Path) -> dict[str, Any]:
         raise RefusedError(f"unreadable checkpoint {path}: {exc}") from exc
 
 
-def inventory(path: Path) -> tuple[list[str], str]:
-    body = path.read_bytes()
-    value = obj(json.loads(body))
-    symbols = value.get("symbols")
-    if not isinstance(symbols, list) or len(symbols) != SYMBOL_COUNT:
-        raise RefusedError("the existing pinned 50-symbol inventory is required")
-    if any(not isinstance(item, str) or SYMBOL.fullmatch(item) is None for item in symbols):
-        raise RefusedError("invalid pinned symbol")
-    if len(set(symbols)) != SYMBOL_COUNT:
-        raise RefusedError("duplicate pinned symbol")
-    return symbols, hashlib.sha256(body).hexdigest()
-
-
 def heavy_allowed() -> None:
     if STOP.is_set():
         raise PausedError("shutdown requested")
 
 
-def capacity(root: Path, additional: int) -> dict[str, int]:
-    usage = shutil.disk_usage(root)
-    reserve = usage.total // 10 + EXTRA_RESERVE
-    if additional < 0 or usage.free - additional < reserve:
-        raise RefusedError(
-            f"capacity refusal: free={usage.free}, needed={additional}, reserve={reserve}; "
-            "history preserved; user capacity decision required"
-        )
-    return {"free": usage.free, "total": usage.total, "reserve": reserve, "needed": additional}
+def admit_all() -> None:
+    """The default write admission of the helpers; a pass passes its history guard instead."""
+
+
+@dataclass(frozen=True)
+class Floor:
+    """The free-space floor of the root's filesystem: int(share * total) + extra_bytes bytes,
+    counted against f_bavail (shutil.disk_usage free), the rule of history.json floor."""
+
+    share: float
+    extra_bytes: int
+
+    @classmethod
+    def of(cls, cfg: dict[str, Any]) -> Floor:
+        return cls(cfg["floor"]["share"], int(cfg["floor"]["extra_bytes"]))
+
+    def bytes_for(self, total: int) -> int:
+        return int(total * self.share) + self.extra_bytes
+
+    def space(self, root: Path, needed: int) -> dict[str, int]:
+        """Report only (never a refusal): free, total, floor, needed and the shortfall."""
+        usage = shutil.disk_usage(root)
+        floor = self.bytes_for(usage.total)
+        room = max(0, usage.free - floor)
+        return {
+            "free": usage.free,
+            "total": usage.total,
+            "floor": floor,
+            "needed": needed,
+            "room": room,
+            "shortfall": max(0, needed - room),
+        }
+
+    def check(self, root: Path, additional: int) -> None:
+        usage = shutil.disk_usage(root)
+        floor = self.bytes_for(usage.total)
+        if additional < 0 or usage.free - additional < floor:
+            raise FloorReached(
+                f"free={usage.free}, next={additional}, floor={floor}: deferred, nothing deleted"
+            )
+
+
+DEFAULT_FLOOR = Floor(0, 50 * 10**9)  # history.json floor of the history disk
 
 
 class Response(Protocol):
@@ -273,6 +698,9 @@ class PublicHTTP:
             response.close()
 
 
+# ---------------------------------------------------------------- archives
+
+
 @dataclass(frozen=True)
 class Archive:
     key: str
@@ -282,6 +710,10 @@ class Archive:
 
     def identity(self) -> dict[str, Any]:
         return asdict(self)
+
+    @property
+    def symbol(self) -> str:
+        return self.key.split("/")[5]
 
     @property
     def kind(self) -> str:
@@ -299,8 +731,16 @@ class Archive:
             return None
         return self.key.rsplit("-aggTrades-", 1)[1][:7]
 
+    @property
+    def label_month(self) -> str | None:
+        """The dated month, or the month a -unsort export names; None for a Spark part."""
+        if self.kind == "unsorted-month":
+            found = UNSORTED_MONTH.fullmatch(Path(self.key).name)
+            return found["month"] if found else None
+        return self.month
 
-def archive(value: object, symbols: list[str]) -> Archive:
+
+def archive(value: object, symbols: Collection[str]) -> Archive:
     row = obj(value)
     key = row.get("key")
     if not isinstance(key, str):
@@ -310,7 +750,7 @@ def archive(value: object, symbols: list[str]) -> Archive:
         raise RefusedError("invalid USD-M archive key")
     period, dataset, symbol, filename = parts[3:]
     if period not in {"monthly", "daily"} or dataset != "aggTrades" or symbol not in symbols:
-        raise RefusedError("archive outside pinned50 aggTrades")
+        raise RefusedError("archive outside the planned aggTrades symbols")
     if SPARK_PART.fullmatch(filename) is None:
         unsorted = UNSORTED_MONTH.fullmatch(filename)
         if period == "daily" and unsorted and unsorted["symbol"] == symbol:
@@ -343,6 +783,25 @@ def validate_archive_date(filename: str, period: str, symbol: str) -> None:
         raise RefusedError("invalid archive filename")
 
 
+def listing_xml(body: bytes) -> ET.Element:
+    if b"\x00" in body or b"<!DOCTYPE" in body.upper() or b"<!ENTITY" in body.upper():
+        raise RefusedError("S3 listing XML declarations refused")
+    return ET.fromstring(body)  # noqa: S314 -- Bounded public metadata; DTD/entity declarations rejected above.
+
+
+def next_marker(root: ET.Element, page: list[str], marker: str) -> str | None:
+    """None at the last page; else the advancing S3 marker."""
+    truncated = root.findtext(f"{NS}IsTruncated")
+    if truncated == "false":
+        return None
+    if truncated != "true" or not page:
+        raise RefusedError("S3 pagination missing terminal/progress contract")
+    following = root.findtext(f"{NS}NextMarker") or max(page)
+    if following <= marker:
+        raise RefusedError("S3 pagination did not advance")
+    return following
+
+
 def list_prefix(http: HTTP, prefix: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     marker = ""
@@ -351,10 +810,7 @@ def list_prefix(http: HTTP, prefix: str) -> list[dict[str, Any]]:
         query = {"prefix": prefix, "max-keys": "1000"}
         if marker:
             query["marker"] = marker
-        body = http.small(LIST_URL + "?" + urllib.parse.urlencode(query))
-        if b"\x00" in body or b"<!DOCTYPE" in body.upper() or b"<!ENTITY" in body.upper():
-            raise RefusedError("S3 listing XML declarations refused")
-        root = ET.fromstring(body)  # noqa: S314 -- Bounded public metadata; DTD/entity declarations rejected above.
+        root = listing_xml(http.small(LIST_URL + "?" + urllib.parse.urlencode(query)))
         page: list[str] = []
         for item in root.findall(f"{NS}Contents"):
             key = item.findtext(f"{NS}Key", "")
@@ -371,61 +827,40 @@ def list_prefix(http: HTTP, prefix: str) -> list[dict[str, Any]]:
                         "etag": item.findtext(f"{NS}ETag", ""),
                     }
                 )
-        truncated = root.findtext(f"{NS}IsTruncated")
-        if truncated == "false":
+        following = next_marker(root, page, marker)
+        if following is None:
             return rows
-        if truncated != "true" or not page:
-            raise RefusedError("S3 pagination missing terminal/progress contract")
-        next_marker = root.findtext(f"{NS}NextMarker") or max(page)
-        if next_marker <= marker:
-            raise RefusedError("S3 pagination did not advance")
-        marker = next_marker
+        marker = following
 
 
-def build_plan(http: HTTP, symbols: list[str], inventory_sha: str) -> dict[str, Any]:
-    """List BOTH complete directories for the same pinned symbols before fetch."""
-    all_rows: list[Archive] = []
-    unresolved: list[dict[str, Any]] = []
-    for symbol in symbols:
-        for period in ("monthly", "daily"):
-            prefix = f"data/futures/um/{period}/aggTrades/{symbol}/"
-            for row in list_prefix(http, prefix):
-                try:
-                    all_rows.append(archive(row, symbols))
-                except RefusedError as exc:
-                    # Preserve and classify actual noncanonical ZIPs; do not let
-                    # one export artifact hide the rest of the listing or its size.
-                    unresolved.append(noncanonical_zip(row, str(exc)))
-    monthly = {(row.key.split("/")[5], row.month) for row in all_rows if row.kind == "monthly"}
-    chosen = [
-        row
-        for row in all_rows
-        if row.kind == "monthly"
-        or row.kind in ARTIFACT_KINDS
-        or (row.key.split("/")[5], row.month) not in monthly
-    ]
-    chosen.sort(key=lambda row: row.key)
-    rows = [row.identity() for row in chosen]
-    return {
-        "owner": OWNER,
-        "inventory_sha256": inventory_sha,
-        "listed_at_ms": utc_ms(),
-        "listed_files": len(all_rows) + len(unresolved),
-        "listed_bytes": sum(row.size for row in all_rows) + sum(row["size"] for row in unresolved),
-        "selected_files": len(rows),
-        "selected_bytes": sum(row.size for row in chosen),
-        "per_symbol_bytes": {
-            symbol: sum(row.size for row in chosen if row.key.split("/")[5] == symbol)
-            for symbol in symbols
-        },
-        "rows_sha256": hashlib.sha256(canonical(rows)).hexdigest(),
-        "rows": rows,
-        "artifacts": artifact_rows(chosen),
-        "artifact_bytes": sum(row.size for row in chosen if row.kind in ARTIFACT_KINDS),
-        "unresolved": unresolved,
-        "unresolved_bytes": sum(row["size"] for row in unresolved),
-        "unresolved_sha256": hashlib.sha256(canonical(unresolved)).hexdigest(),
-    }
+def list_folders(http: HTTP, prefix: str) -> list[str]:
+    """The folder names (S3 common prefixes) directly below prefix, every page."""
+    names: list[str] = []
+    marker = ""
+    seen: set[str] = set()
+    while True:
+        query = {"prefix": prefix, "delimiter": "/", "max-keys": "1000"}
+        if marker:
+            query["marker"] = marker
+        root = listing_xml(http.small(LIST_URL + "?" + urllib.parse.urlencode(query)))
+        page: list[str] = []
+        for item in root.findall(f"{NS}CommonPrefixes"):
+            value = item.findtext(f"{NS}Prefix", "")
+            if (
+                not value.startswith(prefix)
+                or not value.endswith("/")
+                or value in seen
+                or value <= marker
+            ):
+                raise RefusedError("S3 folder listing escaped prefix, repeated or rolled back")
+            seen.add(value)
+            page.append(value)
+            names.append(value[len(prefix) : -1])
+        page.extend(item.findtext(f"{NS}Key", "") for item in root.findall(f"{NS}Contents"))
+        following = next_marker(root, page, marker)
+        if following is None:
+            return names
+        marker = following
 
 
 def noncanonical_zip(row: dict[str, Any], reason: str) -> dict[str, Any]:
@@ -452,30 +887,331 @@ def artifact_rows(rows: list[Archive]) -> list[dict[str, Any]]:
     ]
 
 
-def plan_rows(
-    plan: dict[str, Any], symbols: list[str], inventory_sha: str, *, allow_unresolved: bool = False
-) -> list[Archive]:
-    rows = plan.get("rows")
-    if plan.get("owner") != OWNER or plan.get("inventory_sha256") != inventory_sha:
-        raise RefusedError("plan does not belong to the SAME pinned inventory")
-    if "unresolved" in plan:
-        unresolved = plan["unresolved"]
-        if (
-            not isinstance(unresolved, list)
-            or plan.get("unresolved_sha256") != hashlib.sha256(canonical(unresolved)).hexdigest()
-        ):
-            raise RefusedError("noncanonical archive classification digest differs")
-        if unresolved and not allow_unresolved:
-            raise RefusedError(
-                "noncanonical ZIP coverage unresolved; inspect saved complete listing; "
-                "nothing silently excluded"
-            )
-    if (
-        not isinstance(rows, list)
-        or plan.get("rows_sha256") != hashlib.sha256(canonical(rows)).hexdigest()
+def select_rows(rows: list[Archive]) -> list[Archive]:
+    """A monthly ZIP when published, dailies only for months without one, artifacts kept."""
+    monthly = {(row.symbol, row.month) for row in rows if row.kind == "monthly"}
+    return [
+        row
+        for row in rows
+        if row.kind == "monthly"
+        or row.kind in ARTIFACT_KINDS
+        or (row.symbol, row.month) not in monthly
+    ]
+
+
+def newest_first(row: Archive) -> tuple[int, str]:
+    month = row.label_month
+    rank = -(int(month[:4]) * MONTHS_PER_YEAR + int(month[5:7])) if month else 0
+    return rank, row.key
+
+
+def in_scope(row: Archive, first_month: str | None) -> bool:
+    """Out of scope only when its (label) month is before the first planned month; a Spark part
+    names no month, so it is kept (it cannot be called older without guessing)."""
+    month = row.label_month
+    return first_month is None or month is None or month >= first_month
+
+
+# ---------------------------------------------------------------- universe
+
+
+def exchange_info(http: HTTP) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """The fapi exchangeInfo symbols with their class fields, and the evidence of the read."""
+    body = http.small(EXCHANGE_INFO_URL)
+    try:
+        value = obj(json.loads(body))
+    except ValueError as exc:
+        raise RefusedError(f"exchangeInfo is not JSON: {exc}") from exc
+    rows = value.get("symbols")
+    if not isinstance(rows, list):
+        raise RefusedError("exchangeInfo symbols list required")
+    catalogue: dict[str, dict[str, Any]] = {}
+    for item in rows:
+        row = obj(item)
+        name = row.get("symbol")
+        if not isinstance(name, str) or name in catalogue:
+            raise RefusedError("exchangeInfo symbol names must be unique strings")
+        catalogue[name] = {
+            key: row.get(key)
+            for key in ("contractType", "status", "quoteAsset", "marginAsset", "underlyingType")
+        }
+    evidence = {
+        "url": EXCHANGE_INFO_URL,
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "bytes": len(body),
+        "fetched_at_ms": utc_ms(),
+        "symbols": len(catalogue),
+        "contract_types": dict(
+            sorted(Counter(str(row["contractType"]) for row in catalogue.values()).items())
+        ),
+    }
+    return catalogue, evidence
+
+
+def recorded_classes(previous: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """The exchangeInfo fields an earlier format-2 plan recorded for each folder."""
+    universe = (previous or {}).get("universe")
+    symbols = universe.get("symbols") if isinstance(universe, dict) else None
+    if not isinstance(symbols, dict):
+        return {}
+    recorded: dict[str, dict[str, Any]] = {}
+    for name, entry in symbols.items():
+        if isinstance(entry, dict) and entry.get("rule") in {"exchangeInfo", "recorded"}:
+            recorded[name] = {
+                key: entry.get(key)
+                for key in (
+                    "contractType",
+                    "quoteAsset",
+                    "marginAsset",
+                    "underlyingType",
+                    "seen_at_ms",
+                )
+            }
+    return recorded
+
+
+def by_contract(fields: dict[str, Any]) -> str:
+    kind = fields.get("contractType")
+    if kind in CRYPTO_TYPES:
+        quote = fields.get("quoteAsset")
+        return INCLUDED if quote in QUOTES and fields.get("marginAsset") == quote else "quote"
+    if kind in TRADFI_TYPES:
+        return "tradfi"
+    if kind in DATED_TYPES:
+        return "dated"
+    return UNKNOWN
+
+
+def classify(
+    name: str,
+    info: dict[str, dict[str, Any]],
+    recorded: dict[str, dict[str, Any]],
+    seen_at_ms: int,
+) -> dict[str, Any]:
+    """One folder's class with the rule used and its evidence (design 2.2 item 3)."""
+    if SYMBOL.fullmatch(name) is None or name.startswith("_"):
+        return {"class": "invalid", "rule": "invalid-name"}
+    if "_" in name:
+        return {"class": "dated", "rule": "dated-name"}
+    if name in info:
+        fields = {**info[name], "seen_at_ms": seen_at_ms}
+        return {"class": by_contract(fields), "rule": "exchangeInfo", **fields}
+    if name in recorded:
+        fields = {**recorded[name], "status": "absent from exchangeInfo"}
+        return {"class": by_contract(fields), "rule": "recorded", **fields}
+    quote = next((item for item in sorted(QUOTES) if name.endswith(item)), None)
+    return {
+        "class": INCLUDED if quote else "quote",
+        "rule": "by-name",
+        "status": "never seen in exchangeInfo",
+        "quote_by_name": quote,
+    }
+
+
+def live_symbol(entry: dict[str, Any]) -> bool:
+    return entry.get("rule") == "exchangeInfo" and entry.get("status") in LIVE_STATUSES
+
+
+def listing_ok(value: object, symbol: str) -> TypeGuard[dict[str, Any]]:
+    if not isinstance(value, dict) or value.get("owner") != PLAN_OWNER:
+        return False
+    rows, unresolved = value.get("rows"), value.get("unresolved")
+    try:
+        uint(value.get("listed_at_ms"))
+        uint(value.get("listed_files"))
+        uint(value.get("listed_bytes"))
+        if value.get("symbol") != symbol or not isinstance(rows, list):
+            return False
+        for row in rows:
+            archive(row, {symbol})
+    except RefusedError:
+        return False
+    return isinstance(unresolved, list) and all(
+        isinstance(row, dict) and isinstance(row.get("key"), str) and type(row.get("size")) is int
+        for row in unresolved
+    )
+
+
+def symbol_listing(
+    http: HTTP,
+    state: Path,
+    symbol: str,
+    *,
+    live: bool,
+    now: int,
+    guard: Callable[[], None] = admit_all,
+) -> dict[str, Any]:
+    """The saved listing of one symbol, re-listed when due (daily live, monthly otherwise)."""
+    path = state / "listings" / f"{symbol}.json"
+    saved: object = None
+    with contextlib.suppress(RefusedError):
+        saved = read_json(path) if path.exists() else None
+    if listing_ok(saved, symbol) and now - saved["listed_at_ms"] < (
+        RELIST_LIVE_MS if live else RELIST_DELISTED_MS
     ):
+        return saved
+    rows: list[Archive] = []
+    unresolved: list[dict[str, Any]] = []
+    for period in ("monthly", "daily"):
+        for row in list_prefix(http, f"data/futures/um/{period}/aggTrades/{symbol}/"):
+            try:
+                rows.append(archive(row, {symbol}))
+            except RefusedError as exc:
+                # Preserve and classify actual noncanonical ZIPs; one export artifact must not
+                # hide the rest of the listing or its size.
+                unresolved.append(noncanonical_zip(row, str(exc)))
+    listing = {
+        "owner": PLAN_OWNER,
+        "symbol": symbol,
+        "listed_at_ms": utc_ms(),
+        "listed_files": len(rows) + len(unresolved),
+        "listed_bytes": sum(row.size for row in rows) + sum(row["size"] for row in unresolved),
+        "rows": [row.identity() for row in select_rows(rows)],
+        "unresolved": unresolved,
+    }
+    guard()
+    publish(path, canonical(listing), replace=True)
+    return listing
+
+
+def earliest_trade_year(root: Path) -> int | None:
+    """earliest_trade_year of history_move's floor-year.json; None while no year rolled off."""
+    path = root / FLOOR_YEAR
+    if not path.exists():
+        return None
+    year = read_json(path).get("earliest_trade_year")
+    if type(year) is not int or not MIN_YEAR <= year <= MAX_YEAR:
+        raise RefusedError(f"{path}: earliest_trade_year must be a year")
+    return year
+
+
+def scope_of(cfg: dict[str, Any], root: Path) -> dict[str, Any]:
+    """trades.binance.from and the rolled-off floor year: the first month that is planned."""
+    start = cfg["trades"]["binance"]["from"]
+    year = earliest_trade_year(root)
+    months: list[str] = []
+    if start != "earliest":
+        months.append(start)
+    if year is not None:
+        months.append(f"{year:04d}-01")
+    return {"from": start, "earliest_trade_year": year, "first_month": max(months, default=None)}
+
+
+def build_plan(
+    http: HTTP,
+    state: Path,
+    scope: dict[str, Any],
+    previous: dict[str, Any] | None,
+    *,
+    guard: Callable[[], None] = admit_all,
+) -> dict[str, Any]:
+    """List the universe and the due symbols; select, scope and order the rows (format 2)."""
+    folders: set[str] = set()
+    folder_counts: dict[str, int] = {}
+    for prefix in FOLDER_PREFIXES:
+        names = list_folders(http, prefix)
+        folder_counts[prefix] = len(names)
+        folders.update(names)
+    info, evidence = exchange_info(http)
+    recorded = recorded_classes(previous)
+    universe = {
+        name: classify(name, info, recorded, evidence["fetched_at_ms"]) for name in sorted(folders)
+    }
+    now = utc_ms()
+    blocked = {
+        name: f"unknown contractType {entry.get('contractType')!r}: reported, blocked until known"
+        for name, entry in universe.items()
+        if entry["class"] == UNKNOWN
+    }
+    listings: dict[str, dict[str, Any]] = {}
+    for name in sorted(name for name, entry in universe.items() if entry["class"] == INCLUDED):
+        try:
+            listing = symbol_listing(
+                http, state, name, live=live_symbol(universe[name]), now=now, guard=guard
+            )
+        except RefusedError as exc:
+            blocked[name] = f"listing refused: {exc}"
+            continue
+        listings[name] = listing
+        universe[name]["listed_at_ms"] = listing["listed_at_ms"]
+        if listing["unresolved"]:
+            blocked[name] = (
+                f"unresolved ZIP coverage: {len(listing['unresolved'])} noncanonical ZIP(s); "
+                "inspect the saved listing, nothing silently excluded"
+            )
+    return assemble_plan(universe, folder_counts, evidence, listings, blocked, scope)
+
+
+def assemble_plan(
+    universe: dict[str, dict[str, Any]],
+    folder_counts: dict[str, int],
+    evidence: dict[str, Any],
+    listings: dict[str, dict[str, Any]],
+    blocked: dict[str, str],
+    scope: dict[str, Any],
+) -> dict[str, Any]:
+    symbols = sorted(listings)
+    every = [Archive(**row) for name in symbols for row in listings[name]["rows"]]
+    chosen = sorted((row for row in every if in_scope(row, scope["first_month"])), key=newest_first)
+    dropped = [row for row in every if not in_scope(row, scope["first_month"])]
+    unresolved = [row for name in symbols for row in listings[name]["unresolved"]]
+    rows = [row.identity() for row in chosen]
+    return {
+        "owner": PLAN_OWNER,
+        "format": PLAN_FORMAT,
+        "listed_at_ms": utc_ms(),
+        "universe": {
+            "rules": UNIVERSE_RULES,
+            "exchange_info": evidence,
+            "folders": folder_counts,
+            "classes": dict(sorted(Counter(entry["class"] for entry in universe.values()).items())),
+            "symbols": universe,
+        },
+        "scope": scope,
+        "symbols": symbols,
+        "blocked": dict(sorted(blocked.items())),
+        "listed_files": sum(listings[name]["listed_files"] for name in symbols),
+        "listed_bytes": sum(listings[name]["listed_bytes"] for name in symbols),
+        "out_of_scope_files": len(dropped),
+        "out_of_scope_bytes": sum(row.size for row in dropped),
+        "selected_files": len(rows),
+        "selected_bytes": sum(row.size for row in chosen),
+        "per_symbol_bytes": {
+            name: sum(row.size for row in chosen if row.symbol == name) for name in symbols
+        },
+        "rows_sha256": digest_of(rows),
+        "rows": rows,
+        "artifacts": artifact_rows(chosen),
+        "artifact_bytes": sum(row.size for row in chosen if row.kind in ARTIFACT_KINDS),
+        "unresolved": unresolved,
+        "unresolved_bytes": sum(row["size"] for row in unresolved),
+        "unresolved_sha256": digest_of(unresolved),
+    }
+
+
+def plan_rows(plan: dict[str, Any]) -> tuple[list[Archive], dict[str, str]]:
+    """The validated rows of a format-2 plan and its blocked symbols (name -> reason)."""
+    if plan.get("owner") != PLAN_OWNER or plan.get("format") != PLAN_FORMAT:
+        raise RefusedError("plan is not a format-2 aggTrades plan of this tool")
+    symbols, blocked = plan.get("symbols"), plan.get("blocked")
+    if (
+        not isinstance(symbols, list)
+        or any(not isinstance(name, str) or SYMBOL.fullmatch(name) is None for name in symbols)
+        or len(set(symbols)) != len(symbols)
+    ):
+        raise RefusedError("plan symbols must be unique valid names")
+    if not isinstance(blocked, dict) or any(
+        not isinstance(name, str) or not isinstance(reason, str) for name, reason in blocked.items()
+    ):
+        raise RefusedError("plan blocked symbols must map names to reasons")
+    unresolved = plan.get("unresolved")
+    if not isinstance(unresolved, list) or plan.get("unresolved_sha256") != digest_of(unresolved):
+        raise RefusedError("noncanonical archive classification digest differs")
+    rows = plan.get("rows")
+    if not isinstance(rows, list) or plan.get("rows_sha256") != digest_of(rows):
         raise RefusedError("archive plan rows differ from durable digest")
-    parsed = [archive(row, symbols) for row in rows]
+    names = frozenset(symbols)
+    parsed = [archive(row, names) for row in rows]
     if len({row.key for row in parsed}) != len(parsed):
         raise RefusedError("duplicate archive plan key")
     if plan.get("selected_files") != len(parsed) or plan.get("selected_bytes") != sum(
@@ -483,11 +1219,11 @@ def plan_rows(
     ):
         raise RefusedError("archive plan totals differ")
     artifacts = artifact_rows(parsed)
-    if plan.get("artifacts", []) != artifacts or plan.get("artifact_bytes", 0) != sum(
+    if plan.get("artifacts") != artifacts or plan.get("artifact_bytes") != sum(
         row["size"] for row in artifacts
     ):
         raise RefusedError("archive artifact classification differs from selected source keys")
-    return parsed
+    return parsed, dict(blocked)
 
 
 def destination(root: Path, row: Archive) -> Path:
@@ -530,7 +1266,11 @@ def verification_barrier(
 
 
 def mark_path(path: Path) -> Path:
-    return path.with_name(path.name + ".public-history.ok.json")
+    return path.with_name(path.name + MARK_SUFFIX)
+
+
+def part_path(path: Path) -> Path:
+    return path.with_name(path.name + PART_SUFFIX)
 
 
 def unchanged(path: Path, row: Archive) -> bool:
@@ -579,7 +1319,10 @@ def verify_zip(path: Path) -> None:
 
 def expected_sha(http: HTTP, row: Archive) -> str:
     url = GET_URL + urllib.parse.quote(row.key, safe="/")
-    fields = http.small(url + ".CHECKSUM").decode("ascii").split()
+    try:
+        fields = http.small(url + ".CHECKSUM").decode("ascii").split()
+    except UnicodeDecodeError as exc:
+        raise RefusedError("official CHECKSUM is not ASCII") from exc
     if (
         len(fields) != SHA_FIELDS
         or SHA.fullmatch(fields[0]) is None
@@ -667,40 +1410,64 @@ def resume(part: Path, row: Archive, sha: str) -> tuple[Digest, int]:
             digest.update(chunk)
 
 
-def remaining_bytes(root: Path, rows: list[Archive]) -> int:
-    needed = 0
+def remaining_bytes(root: Path, rows: list[Archive]) -> tuple[int, int]:
+    """(bytes still to download, held files whose size differs from the listing); report only."""
+    needed = changed = 0
     for row in rows:
-        path = destination(root, row)
-        if path.exists():
-            if path.stat().st_size != row.size:
-                raise RefusedError(f"existing immutable archive size differs, preserved: {path}")
+        try:
+            path = destination(root, row)
+        except RefusedError:
             continue
-        part = path.with_name(path.name + ".public-history.part")
+        if path.exists():
+            changed += path.stat().st_size != row.size
+            continue
+        part = part_path(path)
         size = part.stat().st_size if part.exists() and partial_state(part).exists() else 0
         needed += max(0, row.size - size)
-    return needed
+    return needed, changed
+
+
+class Pacer:
+    """The optional byte cap of mbit.archive (0 = none, HISTORY-DAILY-FULLSPEED-20261125)."""
+
+    def __init__(self, mbit: int) -> None:
+        self.mbit = mbit
+        self.started = monotonic_s()
+        self.sent = 0
+
+    def account(self, count: int) -> None:
+        if self.mbit <= 0:
+            return
+        self.sent += count
+        ahead = self.sent * BITS_PER_BYTE / (self.mbit * MBIT) - (monotonic_s() - self.started)
+        if ahead > 0:
+            wait(ahead)
 
 
 class Downloader:
-    def __init__(self, http: HTTP, root: Path) -> None:
+    def __init__(self, http: HTTP, root: Path, floor: Floor = DEFAULT_FLOOR, mbit: int = 0) -> None:
         self.http = http
         self.root = root
+        self.floor = floor
+        self.pacer = Pacer(mbit)
 
     def fetch(self, row: Archive) -> str:
         heavy_allowed()
         path = destination(self.root, row)
         if unchanged(path, row):
-            part = path.with_name(path.name + ".public-history.part")
+            part = part_path(path)
             if partial_state(part).exists():
                 self.cleanup_partial(path, row, read_json(mark_path(path))["sha256"])
             return "unchanged"
+        if path.exists() and path.stat().st_size != row.size:
+            raise RefusedError(f"held archive size differs from the listing, preserved: {path}")
         sha = expected_sha(self.http, row)
         if path.exists():
             self.verify(path, row, sha)
             self.cleanup_partial(path, row, sha)
             return "rechecked"
         mkdir(path.parent)
-        part = path.with_name(path.name + ".public-history.part")
+        part = part_path(path)
         digest, offset = resume(part, row, sha)
         if not part.exists():
             with part.open("xb") as handle:
@@ -725,7 +1492,7 @@ class Downloader:
         return "downloaded"
 
     def cleanup_partial(self, path: Path, row: Archive, sha: str) -> None:
-        part = path.with_name(path.name + ".public-history.part")
+        part = part_path(path)
         if part.is_symlink() or not partial_state(part).exists():
             return
         state = read_json(partial_state(part))
@@ -773,13 +1540,14 @@ class Downloader:
                 raise RefusedError("HTTP body ended before listed expected size; partial preserved")
             if len(chunk) > row.size - offset:
                 raise RefusedError("HTTP body exceeds listed expected size")
-            capacity(self.root, len(chunk))
+            self.floor.check(self.root, len(chunk))
             handle.write(chunk)
             handle.flush()
             os.fsync(handle.fileno())
             digest.update(chunk)
             offset += len(chunk)
             checkpoint(part, row, sha, digest, offset)
+            self.pacer.account(len(chunk))
         if response.read(1):
             raise RefusedError("HTTP body exceeds listed expected size")
 
@@ -810,6 +1578,9 @@ class Downloader:
         if fingerprint(path) != before:
             raise RefusedError("archive changed during verification")
         self.mark(path, row, sha, barrier)
+
+
+# ---------------------------------------------------------------- DVOL
 
 
 def dvol_interval(resolution: str) -> int:
@@ -882,12 +1653,40 @@ def coverage_holes(
     return missing
 
 
+def dvol_page_relative(value: object, currency: str, resolution: str) -> str:
+    """The committed page relative to the root. A legacy absolute value (the NVMe era wrote
+    /data/archive/public-dvol/...) is re-based by taking the part from public-dvol/ on."""
+    if not isinstance(value, str) or not value:
+        raise RefusedError("DVOL checkpoint page path required")
+    text = value
+    if text.startswith("/"):
+        at = text.find("/public-dvol/")
+        if at < 0:
+            raise RefusedError("DVOL checkpoint page escaped archive")
+        text = text[at + 1 :]
+    parts = text.split("/")
+    if parts[:3] != ["public-dvol", currency, resolution] or any(
+        part in {"", ".", ".."} for part in parts
+    ):
+        raise RefusedError("DVOL checkpoint page escaped archive")
+    return text
+
+
 class DVOL:
     """Finest free candles; official continuation is the NEXT end_timestamp."""
 
-    def __init__(self, http: HTTP, root: Path, state: Path) -> None:
+    def __init__(
+        self,
+        http: HTTP,
+        root: Path,
+        state: Path,
+        floor: Floor = DEFAULT_FLOOR,
+        guard: Callable[[], None] = admit_all,
+    ) -> None:
         self.http, self.root, self.state = http, root, state
         self.resolution = DVOL_RESOLUTION
+        self.floor = floor
+        self.guard = guard
 
     def estimate(self, currency: str, end: int) -> dict[str, Any]:
         """Measure coarse available coverage and a finest-page compression/request cost.
@@ -966,7 +1765,8 @@ class DVOL:
         fraction = max(0, uint(state["next_end"]) - lower) / max(1, target - earliest)
         return math.ceil(total * min(1.0, fraction))
 
-    def check_state(self, state: dict[str, Any], currency: str) -> None:
+    def check_state(self, state: dict[str, Any], currency: str) -> bool:
+        """Validate a checkpoint; True when it was re-based or re-bound (worth republishing)."""
         if (state.get("owner"), state.get("currency"), state.get("resolution")) != (
             OWNER,
             currency,
@@ -984,20 +1784,26 @@ class DVOL:
             state["target"]
         ):
             raise RefusedError("DVOL checkpoint cursor outside original interval")
-        if "last_page" in state:
-            path = Path(state["last_page"])
-            if not path.resolve().is_relative_to(
-                (self.root / "public-dvol" / currency / self.resolution).resolve()
-            ):
-                raise RefusedError("DVOL checkpoint page escaped archive")
-            if not path.is_file() or path.is_symlink():
-                raise RefusedError("DVOL committed page missing or symlinked")
-            if state.get("last_page_stat") != fingerprint(path):
-                body = path.read_bytes()
-                gzip.decompress(body)
-                if hashlib.sha256(body).hexdigest() != state.get("last_page_sha256"):
-                    raise RefusedError("DVOL committed page changed; fully checked and preserved")
-                state["last_page_stat"] = fingerprint(path)
+        if "last_page" not in state:
+            return False
+        relative = dvol_page_relative(state["last_page"], currency, self.resolution)
+        path = self.root / relative
+        if not path.resolve().is_relative_to(
+            (self.root / "public-dvol" / currency / self.resolution).resolve()
+        ):
+            raise RefusedError("DVOL checkpoint page escaped archive")
+        if not path.is_file() or path.is_symlink():
+            raise RefusedError("DVOL committed page missing or symlinked")
+        changed = bool(relative != state["last_page"])
+        state["last_page"] = relative
+        if state.get("last_page_stat") != fingerprint(path):
+            body = path.read_bytes()
+            gzip.decompress(body)
+            if hashlib.sha256(body).hexdigest() != state.get("last_page_sha256"):
+                raise RefusedError("DVOL committed page changed; fully checked and preserved")
+            state["last_page_stat"] = fingerprint(path)
+            changed = True
+        return changed
 
     def check_tail(self, state: dict[str, Any], currency: str) -> None:
         self.check_state(state, currency)
@@ -1081,19 +1887,24 @@ class DVOL:
             uint(params["end_timestamp"]),
             resolution=self.resolution,
         )
-        capacity(self.root, len(body) if not path.exists() else 0)
+        self.floor.check(self.root, len(body) if not path.exists() else 0)
         heavy_allowed()
+        self.guard()
         publish(path, body)
         return body, rows, next_end
 
-    @staticmethod
     def commit_page(
-        state: dict[str, Any], path: Path, body: bytes, rows: list[list[Any]], next_end: int | None
+        self,
+        state: dict[str, Any],
+        path: Path,
+        body: bytes,
+        rows: list[list[Any]],
+        next_end: int | None,
     ) -> None:
         state.update(
             next_end=next_end,
             complete=next_end is None,
-            last_page=str(path),
+            last_page=path.relative_to(self.root).as_posix(),
             last_page_sha256=hashlib.sha256(body).hexdigest(),
             last_page_stat=fingerprint(path),
             last_rows=len(rows),
@@ -1109,8 +1920,8 @@ class DVOL:
             raise ValueError("positive DVOL page budget required")
         checkpoint_path = self.state / f"dvol-{currency}-{self.resolution}.json"
         main = read_json(checkpoint_path) if checkpoint_path.exists() else {}
-        if main:
-            self.check_state(main, currency)
+        if main and self.check_state(main, currency):
+            publish(checkpoint_path, canonical(main), replace=True)
         pages = 0
         if self.tail_path(currency).exists():
             budget = self.tail_budget(main, max_pages)
@@ -1236,6 +2047,31 @@ class DVOL:
         return bool(main["complete"] and tail["complete"] and uint(tail["target"]) >= end)
 
 
+# ---------------------------------------------------------------- one pass
+
+
+@dataclass(frozen=True)
+class Work:
+    """One pass: the config read at its start and the paths and limits derived from it."""
+
+    cfg: dict[str, Any]
+    http: HTTP
+    root: Path
+    state: Path
+    floor: Floor
+    mbit: int
+
+    @classmethod
+    def of(cls, cfg: dict[str, Any], http: HTTP) -> Work:
+        root = Path(cfg["root"])
+        return cls(cfg, http, root, root / STATE, Floor.of(cfg), int(cfg["mbit"][TOOL]))
+
+    def require_guard(self) -> None:
+        verdict = history_guard(self.cfg, need_receipt=True)
+        if verdict:
+            raise DiskWaitError(verdict)
+
+
 def report(state: Path, **fields: object) -> None:
     publish(
         state / "status.json",
@@ -1244,87 +2080,297 @@ def report(state: Path, **fields: object) -> None:
     )
 
 
-def load_plan(
-    args: argparse.Namespace, http: HTTP, state: Path, symbols: list[str], inventory_sha: str
-) -> tuple[dict[str, Any], list[Archive], str]:
-    path = state / "aggTrades-plan.json"
+@dataclass
+class Refusals:
+    """state/aggTrades-refused.json: every row refused for a reason of its own (key -> reason,
+    first and last seen, count); retried every pass, cleared when the row succeeds."""
+
+    path: Path
+    rows: dict[str, dict[str, Any]] = field(default_factory=dict)
+    changed: bool = False
+
+    @classmethod
+    def load(cls, path: Path) -> Refusals:
+        found = cls(path)
+        if path.exists():
+            saved = read_json(path).get("rows")
+            if isinstance(saved, dict):
+                found.rows = {
+                    key: value
+                    for key, value in saved.items()
+                    if isinstance(key, str) and isinstance(value, dict)
+                }
+        return found
+
+    def record(self, key: str, reason: str, at_ms: int) -> None:
+        old = self.rows.get(key, {})
+        self.rows[key] = {
+            "reason": reason,
+            "first_seen_ms": old.get("first_seen_ms", at_ms),
+            "last_seen_ms": at_ms,
+            "count": int(old.get("count", 0)) + 1,
+        }
+        self.changed = True
+
+    def clear(self, key: str) -> None:
+        if self.rows.pop(key, None) is not None:
+            self.changed = True
+
+    def retain(self, keys: set[str]) -> None:
+        for key in [key for key in self.rows if key not in keys]:
+            self.clear(key)
+
+    def save(self) -> None:
+        if self.changed:
+            publish(self.path, canonical({"owner": OWNER, "rows": self.rows}), replace=True)
+            self.changed = False
+
+    def summary(self) -> dict[str, Any]:
+        keys = sorted(self.rows)
+        return {
+            "count": len(keys),
+            "rows": {key: self.rows[key] for key in keys[:REPORT_LIST]},
+        }
+
+
+def file_level(exc: urllib.error.HTTPError) -> bool:
+    """An HTTP 4xx other than 429 and 418 belongs to one file; the rest is an outage."""
+    return HTTP_CLIENT <= exc.code < HTTP_SERVER and exc.code not in PASS_WIDE_HTTP
+
+
+@dataclass(frozen=True)
+class PassResult:
+    traversed: bool
+    complete: bool
+    downloaded: int
+    refused: int
+    blocked_rows: int
+
+
+def fetch_one(work: Work, downloader: Downloader, row: Archive, refusals: Refusals) -> str:
+    work.require_guard()
     try:
-        original = path.read_bytes()
-    except FileNotFoundError:
-        seed = getattr(args, "initial_plan", None)
-        if seed is not None:
-            seeded = read_json(Path(seed))
-            plan_rows(seeded, symbols, inventory_sha)
-            original = canonical(seeded)
-            publish(path, original)
-        else:
-            original = canonical(build_plan(http, symbols, inventory_sha))
-            publish(path, original, replace=True)
-    plan = obj(json.loads(original))
-    # The saved plan must still belong to this inventory before any re-listing decision.
-    plan_rows(plan, symbols, inventory_sha, allow_unresolved=True)
-    complete_path = state / "aggTrades-complete.json"
-    complete = read_json(complete_path) if complete_path.exists() else {}
-    digest = hashlib.sha256(canonical(plan)).hexdigest()
-    age = utc_ms() - uint(plan.get("listed_at_ms"))
-    if complete.get("plan_sha256") == digest and age >= DAY_MS:
-        plan = build_plan(http, symbols, inventory_sha)
-        publish(path, canonical(plan), replace=True)
-        digest = hashlib.sha256(canonical(plan)).hexdigest()
-    return plan, plan_rows(plan, symbols, inventory_sha), digest
+        outcome = downloader.fetch(row)
+    except RefusedError as exc:
+        refusals.record(row.key, str(exc), utc_ms())
+        return "refused"
+    except urllib.error.HTTPError as exc:
+        if not file_level(exc):
+            raise
+        with contextlib.suppress(OSError):
+            exc.close()
+        refusals.record(row.key, f"HTTP {exc.code}", utc_ms())
+        return "refused"
+    refusals.clear(row.key)
+    return outcome
 
 
-@contextlib.contextmanager
-def mirror_lease(root: Path) -> Iterator[None]:
-    """Share the actual existing mirror.py archive-write lock, not just our lock."""
-    with (root / ".lock").open("a", encoding="utf-8") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise PausedError("existing archive mirror owns root/.lock; history waits") from exc
-        yield
+def quiet(root: Path, row: Archive) -> bool:
+    """A held, sealed row without a leftover partial: nothing to write, no request."""
+    try:
+        path = destination(root, row)
+    except RefusedError:
+        return False
+    return unchanged(path, row) and not partial_state(part_path(path)).exists()
 
 
-def fetch_batch(http: HTTP, root: Path, state: Path, rows: list[Archive], digest: str) -> bool:
-    downloader = Downloader(http, root)
-    downloaded = 0
-    for index, row in enumerate(rows):
-        with mirror_lease(root):
-            if downloaded >= ZIP_BATCH_FILES and not unchanged(destination(root, row), row):
-                return False
-            outcome = downloader.fetch(row)
-        downloaded += outcome == "downloaded"
-        if outcome != "unchanged" or index == len(rows) - 1:
-            report(
-                state,
-                status="fetching",
-                plan_sha256=digest,
-                done=index + 1,
-                files=len(rows),
-                key=row.key,
-                outcome=outcome,
+def fetch_batch(
+    work: Work, rows: list[Archive], digest: str, blocked: dict[str, str]
+) -> PassResult:
+    """Newest first; a per-file refusal is recorded and skipped, the pass continues. At most
+    ZIP_BATCH_FILES downloads per batch; the next batch starts again at the newest row."""
+    downloader = Downloader(work.http, work.root, work.floor, work.mbit)
+    refusals = Refusals.load(work.state / REFUSED_NAME)
+    refusals.retain({row.key for row in rows})
+    downloaded = skipped = 0
+    disk_lost = False
+    try:
+        for index, row in enumerate(rows):
+            if row.symbol in blocked:
+                skipped += 1
+                continue
+            if quiet(work.root, row):
+                outcome = "unchanged"
+                refusals.clear(row.key)
+            else:
+                if downloaded >= ZIP_BATCH_FILES:
+                    return PassResult(
+                        traversed=False,
+                        complete=False,
+                        downloaded=downloaded,
+                        refused=len(refusals.rows),
+                        blocked_rows=skipped,
+                    )
+                outcome = fetch_one(work, downloader, row, refusals)
+            downloaded += outcome == "downloaded"
+            if outcome != "unchanged" or index == len(rows) - 1:
+                report(
+                    work.state,
+                    status="fetching",
+                    plan_sha256=digest,
+                    done=index + 1,
+                    files=len(rows),
+                    key=row.key,
+                    outcome=outcome,
+                    refused=len(refusals.rows),
+                )
+        complete = not refusals.rows and not blocked
+        if complete:
+            publish(
+                work.state / COMPLETE_NAME,
+                canonical({"plan_sha256": digest, "at_ms": utc_ms()}),
+                replace=True,
             )
-    publish(
-        state / "aggTrades-complete.json",
-        canonical({"plan_sha256": digest, "at_ms": utc_ms()}),
-        replace=True,
+        return PassResult(
+            traversed=True,
+            complete=complete,
+            downloaded=downloaded,
+            refused=len(refusals.rows),
+            blocked_rows=skipped,
+        )
+    except DiskWaitError:
+        disk_lost = True
+        raise
+    finally:
+        if not disk_lost and not history_guard(work.cfg, need_receipt=True):
+            refusals.save()
+
+
+def plan_complete(state: Path, digest: str) -> bool:
+    path = state / COMPLETE_NAME
+    if not path.exists():
+        return False
+    with contextlib.suppress(RefusedError):
+        return read_json(path).get("plan_sha256") == digest
+    return False
+
+
+def update_hold(work: Work, digest: str, *, complete: bool) -> None:
+    """<root>/manifests/holds/archive-backfill.json while the plan is not complete (history_move:
+    its usage samples then stay out of the growth estimate); removed once it is complete."""
+    path = work.root / HOLDS / HOLD_NAME
+    if complete:
+        if path.exists() or path.is_symlink():
+            work.require_guard()
+            path.unlink()
+            fsync_dir(path.parent)
+        return
+    body = canonical(
+        {
+            "schema": 1,
+            "holder": TOOL,
+            "kind": "backfill",
+            "years": [],
+            "reason": f"public_market_history aggTrades plan {digest[:12]} not complete",
+        }
     )
-    return True
+    if path.is_symlink() or not path.exists() or path.read_bytes() != body:
+        work.require_guard()
+        publish(path, body, replace=True)
 
 
-def dvol_batch(http: HTTP, root: Path, state: Path, archive_remaining: int) -> bool:
-    dvol = DVOL(http, root, state)
+def daily_folder(root: Path, symbol: str) -> Path:
+    folder = root / DAILY_FOLDER / symbol
+    current = folder
+    while current != root:
+        if current.is_symlink():
+            raise RefusedError(f"daily folder symlink refused: {current}")
+        current = current.parent
+    return folder
+
+
+def drop_daily(work: Work, folder: Path, base: str, suffixes: set[str]) -> int:
+    """Delete one covered daily ZIP and its sidecars: our mark, our own partial pair and the
+    mirror .ok mark; anything else (an unowned partial, a symlink) is kept."""
+    members = [base] if "" in suffixes else []
+    members += [base + suffix for suffix in (MARK_SUFFIX, MIRROR_MARK) if suffix in suffixes]
+    part = folder / (base + PART_SUFFIX)
+    owned = False
+    if partial_state(part).exists() and not partial_state(part).is_symlink():
+        with contextlib.suppress(RefusedError):
+            owned = read_json(partial_state(part)).get("owner") == OWNER
+    if owned:
+        members += [part.name, partial_state(part).name]
+    gone = 0
+    for name in members:
+        path = folder / name
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(info.st_mode):
+            continue
+        work.require_guard()
+        path.unlink()
+        gone += name == base
+    if members:
+        fsync_dir(folder)
+    return gone
+
+
+def prune_dailies(work: Work, rows: list[Archive]) -> int:
+    """Decision DATA-TOOLS-DESIGN-ANSWERS-20261127 item 2: a daily ZIP goes once the monthly ZIP of
+    the same symbol-month holds a sealed mark of this tool (unchanged against its plan row)."""
+    sealed: dict[str, dict[str, Archive]] = {}
+    for row in rows:
+        if row.kind == "monthly" and row.month is not None and quiet(work.root, row):
+            sealed.setdefault(row.symbol, {})[row.month] = row
+    deleted = 0
+    for symbol, months in sorted(sealed.items()):
+        folder = daily_folder(work.root, symbol)
+        try:
+            with os.scandir(folder) as entries:
+                names = sorted(entry.name for entry in entries)
+        except FileNotFoundError:
+            continue
+        groups: dict[tuple[str, str], set[str]] = {}
+        for name in names:
+            found = DAILY_ZIP.fullmatch(name)
+            if found and found["symbol"] == symbol and found["month"] in months:
+                groups.setdefault((found["month"], found["base"]), set()).add(found["suffix"])
+        for (month, base), suffixes in sorted(groups.items()):
+            if not quiet(work.root, months[month]):
+                continue  # the monthly changed since the scan: keep the daily
+            deleted += drop_daily(work, folder, base, suffixes)
+    return deleted
+
+
+def load_plan(
+    http: HTTP, state: Path, scope: dict[str, Any], *, guard: Callable[[], None] = admit_all
+) -> tuple[dict[str, Any], list[Archive], dict[str, str], str]:
+    """The working plan: a v1 plan or none is replaced by a fresh format-2 listing; a saved
+    format-2 plan is validated before any re-listing, and re-listed daily or on a scope change."""
+    path = state / PLAN_NAME
+    previous = read_json(path) if path.exists() else None
+    if previous is None or previous.get("owner") != PLAN_OWNER:
+        plan = build_plan(http, state, scope, None, guard=guard)
+        guard()
+        publish(path, canonical(plan), replace=True)
+    else:
+        plan_rows(previous)
+        due = utc_ms() - uint(previous.get("listed_at_ms")) >= DAY_MS
+        if due or previous.get("scope") != scope:
+            plan = build_plan(http, state, scope, previous, guard=guard)
+            guard()
+            publish(path, canonical(plan), replace=True)
+        else:
+            plan = previous
+    rows, blocked = plan_rows(plan)
+    return plan, rows, blocked, hashlib.sha256(canonical(plan)).hexdigest()
+
+
+def dvol_batch(work: Work, archive_remaining: int) -> bool:
+    dvol = DVOL(work.http, work.root, work.state, work.floor, work.require_guard)
     target = utc_ms()
     estimates = {currency: dvol.estimate(currency, target) for currency in ("BTC", "ETH")}
     needed = archive_remaining + sum(
         dvol.pending_estimate(currency, estimate) for currency, estimate in estimates.items()
     )
-    space = capacity(root, needed)
     # Samples are durable separately; the health report stays small and readable.
     report(
-        state,
+        work.state,
         status="dvol-estimated",
-        capacity=space,
+        capacity=work.floor.space(work.root, needed),
         estimates={
             currency: {
                 key: value
@@ -1336,129 +2382,194 @@ def dvol_batch(http: HTTP, root: Path, state: Path, archive_remaining: int) -> b
     )
     complete = True
     for currency in ("BTC", "ETH"):
-        report(state, status="dvol", currency=currency)
+        report(work.state, status="dvol", currency=currency)
         dvol.sync(currency, target, max_pages=25)
         complete = complete and dvol.current(currency, target)
     return complete
 
 
-def cycle(
-    args: argparse.Namespace,
-    http: HTTP,
-    root: Path,
-    state: Path,
-    symbols: list[str],
-    inventory_sha: str,
-) -> bool:
+def cycle(work: Work) -> bool:
     heavy_allowed()
-    plan, rows, digest = load_plan(args, http, state, symbols, inventory_sha)
-    remaining = remaining_bytes(root, rows)
+    work.require_guard()
+    mkdir(work.state)
+    scope = scope_of(work.cfg, work.root)
+    plan, rows, blocked, digest = load_plan(work.http, work.state, scope, guard=work.require_guard)
+    update_hold(work, digest, complete=plan_complete(work.state, digest))
+    remaining, size_changed = remaining_bytes(work.root, rows)
     report(
-        state,
+        work.state,
         status="preflight",
         plan_sha256=digest,
-        capacity=capacity(root, remaining),
+        capacity=work.floor.space(work.root, remaining),
         selected_bytes=plan["selected_bytes"],
         selected_files=len(rows),
+        blocked=blocked,
+        held_size_changed=size_changed,
     )
-    dvol_complete = dvol_batch(http, root, state, remaining)
-    return fetch_batch(http, root, state, rows, digest) and dvol_complete
+    try:
+        dvol_complete = dvol_batch(work, remaining)
+        result = fetch_batch(work, rows, digest, blocked)
+    except FloorReached:
+        prune_dailies(work, rows)  # frees covered dailies; never anything else
+        raise
+    pruned = prune_dailies(work, rows) if result.traversed else 0
+    update_hold(work, digest, complete=result.complete)
+    report(
+        work.state,
+        status="pass",
+        plan_sha256=digest,
+        traversed=result.traversed,
+        complete=result.complete,
+        downloaded=result.downloaded,
+        refused=Refusals.load(work.state / REFUSED_NAME).summary(),
+        blocked=blocked,
+        blocked_rows=result.blocked_rows,
+        pruned_dailies=pruned,
+    )
+    return result.complete and dvol_complete
 
 
-def run_loop(
-    args: argparse.Namespace,
-    http: HTTP,
-    root: Path,
-    state: Path,
-    symbols: list[str],
-    inventory_sha: str,
-) -> None:
-    while not STOP.is_set():
-        try:
-            complete = cycle(args, http, root, state, symbols, inventory_sha)
-            phase = "asof-pass-complete" if complete else "continuing"
-            tails = {}
-            for currency in ("BTC", "ETH"):
-                path = state / f"dvol-{currency}-{DVOL_RESOLUTION}-tail.json"
-                if path.exists():
-                    tail = read_json(path)
-                    tails[currency] = {
-                        key: tail[key]
-                        for key in (
-                            "observed_through",
-                            "pending_after",
-                            "known_missing",
-                            "final",
-                            "revision_coverage",
-                            "complete",
-                            "target",
-                        )
-                    }
-            report(state, status=phase, dvol_tails=tails)
-            if complete:
-                wait(3600)
-        except PausedError as exc:
-            report(state, status="paused", reason=str(exc))
-            if STOP.is_set():
-                return
-            wait(60)
-        except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:
-            report(state, status="refused", reason=str(exc))
-            LOG.exception("history preserved")
-            wait(600)
+def dvol_tails(state: Path) -> dict[str, Any]:
+    tails = {}
+    for currency in ("BTC", "ETH"):
+        path = state / f"dvol-{currency}-{DVOL_RESOLUTION}-tail.json"
+        if path.exists():
+            tail = read_json(path)
+            tails[currency] = {
+                key: tail[key]
+                for key in (
+                    "observed_through",
+                    "pending_after",
+                    "known_missing",
+                    "final",
+                    "revision_coverage",
+                    "complete",
+                    "target",
+                )
+            }
+    return tails
 
 
-def execute(args: argparse.Namespace, http: HTTP) -> None:
-    root = Path(args.root)
-    state = root / "manifests" / "public-history"
-    symbols, inventory_sha = inventory(Path(args.inventory))
-    if args.command == "check-plan":
-        seed = getattr(args, "initial_plan", None)
-        if seed is None:
-            raise RefusedError("--initial-plan is required for check-plan")
-        plan = read_json(Path(seed))
-        rows = plan_rows(plan, symbols, inventory_sha)
-        print(
-            canonical(
-                {"status": "validated-plan", "files": len(rows), "bytes": plan["selected_bytes"]}
-            ).decode()
+def safe_report(work: Work, **fields: object) -> None:
+    """A status line written only while the guard passes; a lost disk never raises here."""
+    with contextlib.suppress(OSError, RefusedError, DiskWaitError):
+        work.require_guard()
+        report(work.state, **fields)
+
+
+def one_pass(work: Work) -> None:
+    """One cycle and its wait; every refusal keeps all history (never evicts)."""
+    try:
+        complete = cycle(work)
+        report(
+            work.state,
+            status="asof-pass-complete" if complete else "continuing",
+            dvol_tails=dvol_tails(work.state),
         )
-        return
-    mkdir(root)
-    mkdir(state)
-    with (state / "history.lock").open("a", encoding="utf-8") as lock:
+        if complete:
+            wait(COMPLETE_WAIT_S)
+    except DiskWaitError:
+        return  # the loop re-runs the guard and logs the verdict change
+    except PausedError as exc:
+        safe_report(work, status="paused", reason=str(exc))
+        if STOP.is_set():
+            raise
+        wait(PAUSED_WAIT_S)
+    except FloorReached as exc:
+        safe_report(work, status="deferred-floor", reason=str(exc))
+        LOG.warning("deferred-floor: %s", exc)
+        wait(FLOOR_WAIT_S)
+    except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:
+        safe_report(work, status="refused", reason=str(exc))
+        LOG.exception("history preserved")
+        wait(REFUSED_WAIT_S)
+
+
+def run_loop(config: Path, http: HTTP) -> None:
+    """Wait for the guard (one log line per verdict change, re-check every 5 min), then pass
+    after pass; the config is read again before every pass."""
+    last: str | None = None
+    while not STOP.is_set():
+        cfg: dict[str, Any] | None = None
+        try:
+            cfg = load_config(config)
+        except ConfigError as exc:
+            verdict = f"config: {exc}"
+        else:
+            verdict = history_guard(cfg, need_receipt=True)
+        if verdict != last:
+            if verdict:
+                LOG.warning("WAITING_HISTORY_DISK %s", verdict)
+            else:
+                LOG.info("history disk ready: %s", config)
+            last = verdict
+        try:
+            if verdict or cfg is None:
+                wait(GUARD_RECHECK_S)
+                continue
+            one_pass(Work.of(cfg, http))
+        except PausedError:
+            return
+
+
+def run_worker(config: Path, run_dir: Path, http: HTTP) -> int:
+    """The worker lock lives in the NVMe run dir and is taken before the guard, so a worker that
+    waits for the disk still holds it (the supervisor can find and reload it)."""
+    run_dir.mkdir(mode=RUN_DIR_MODE, parents=True, exist_ok=True)
+    lock_path = run_dir / WORKER_LOCK
+    if lock_path.is_symlink():
+        LOG.error("worker lock is a symlink: %s", lock_path)
+        return 1
+    with lock_path.open("a", encoding="utf-8") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RefusedError("another history owner holds this archive lock") from exc
-        if args.command == "list":
-            plan = build_plan(http, symbols, inventory_sha)
-            publish(state / "aggTrades-plan.json", canonical(plan), replace=True)
-            rows = plan_rows(plan, symbols, inventory_sha, allow_unresolved=True)
-            report(
-                state,
-                status="listed-unresolved" if plan["unresolved"] else "listed",
-                plan=plan,
-                capacity=capacity(root, remaining_bytes(root, rows) + plan["unresolved_bytes"]),
-            )
-            return
-        run_loop(args, http, root, state, symbols, inventory_sha)
+        except BlockingIOError:
+            LOG.error("another public_market_history worker holds %s", lock_path)  # noqa: TRY400 -- A held lock, not a crash.
+            return 1
+        run_loop(config, http)
+    return 0
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("list", "loop", "check-plan"))
-    parser.add_argument(
-        "--inventory", required=True, help="SAME pinned50 market-symbols.json as live recorder"
+def check(config: Path, run_dir: Path, cfg: dict[str, Any]) -> int:
+    """Read-only: config, run dir and guard verdict; creates and writes nothing."""
+    verdict = history_guard(cfg, need_receipt=True)
+    print(
+        canonical(
+            {
+                "tool": "public_market_history",
+                "config": str(config),
+                "root": cfg["root"],
+                "run_dir": str(run_dir),
+                "from": cfg["trades"]["binance"]["from"],
+                "guard": verdict or "ok",
+            }
+        ).decode()
     )
-    parser.add_argument("--root", default="/data/archive")
-    parser.add_argument(
-        "--initial-plan",
-        type=Path,
-        help="validated immutable seed, adopted only when the working plan is absent",
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    parser.add_argument("command", choices=("loop", "check"))
+    parser.add_argument("--config", type=Path, default=Path(CONFIG))
+    parser.add_argument("--run-dir", type=Path, help="NVMe program state (default: config run_dir)")
+    args = parser.parse_args(argv)
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stderr
+    )
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as exc:
+        LOG.error("config refused: %s", exc)  # noqa: TRY400 -- A config refusal, not a crash.
+        return 2
+    run_dir = args.run_dir or Path(cfg["run_dir"])
+    if problem := run_dir_problem(run_dir, cfg):
+        LOG.error("%s", problem)
+        return 2
+    if args.command == "check":
+        return check(args.config, run_dir, cfg)
 
     def stop(_number: int, _frame: object) -> None:
         STOP.set()
@@ -1466,13 +2577,12 @@ def main() -> int:
     signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
     try:
-        execute(args, PublicHTTP())
+        return run_worker(args.config, run_dir, PublicHTTP())
     except PausedError:
         return 0
     except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException):
         LOG.exception("history stopped without deleting data")
         return 1
-    return 0
 
 
 if __name__ == "__main__":

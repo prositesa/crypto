@@ -128,7 +128,3 @@ def apply_observation(core: VenueCore, frame: MarketFrame, *, new_book: bool) ->
 
 # Temporary plain call shape for the remaining market consumer.
 _NATIVE_PAPER_OPERATION_CLOCK_COMPLETION = None
-
-
-def _require_native_paper_operation_clock(_unused: object) -> type[PaperOperationClock]:
-    return PaperOperationClock

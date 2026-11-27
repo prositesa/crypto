@@ -18,17 +18,17 @@ from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
-from trader.adapters.base.sbox_verbs import SboxGateReader
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
+from trader.execution.oms import OMS
 from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
-from trader.risk.durable_repository import DurableRiskRepository
+from trader.risk.durable_repository import DurableRiskRepository, _issue_native_recon_store
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
 from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
@@ -45,7 +45,6 @@ from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
-from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader.sys.venues.start import ReconStartLane
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -99,6 +98,7 @@ if TYPE_CHECKING:
     )
     from trader.risk.memory_store import DecisionReceipt
     from trader_domain.exec_machine import OrderRecord
+    from trader_domain.exec_publication import PreparedReconPublication
     from trader_domain.venue_ports import VenueReads
 
 
@@ -131,11 +131,24 @@ class _NativeFillReceipt:
     received_mono_ns: int
 
 
+@dataclass(slots=True, eq=False)
+class _NativeAdoption:
+    """One original captured pass retained by its actual native worker."""
+
+    task: asyncio.Task[object]
+    local: ReconLocalState
+    verdicts: ReconVerdicts
+    read: ReadSet
+    fills: tuple[VenueFill, ...]
+    deadline_ns: int
+    financial_before: str
+
+
 class NativeLocalStateSource:
     """One book/venue bound to the actual opened Store and financial publication.
 
-    This initial source checkpoint implements native local observation. Owned-pass
-    adoption and the lifecycle consumer are not yet delivered by this class.
+    Native observations and completed Recon query/fill adoption share the same
+    Store, retained pass and FULL financial publisher. Neither grants readiness.
     """
 
     def __init__(
@@ -185,16 +198,7 @@ class NativeLocalStateSource:
         self._bound_keys: ReconKeys | None = None
         self._bound_policy: object | None = None
         self._read_map: object | None = None
-        self._read_graph: tuple[
-            tuple[
-                ContractVenue,
-                BinanceReconReads,
-                SboxGateReader,
-                NativeReadOpener,
-                NativeImageChannelProfile,
-            ],
-            ...,
-        ] = ()
+        self._read_graph: tuple[tuple[ContractVenue, BinanceReconReads], ...] = ()
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
@@ -203,6 +207,7 @@ class NativeLocalStateSource:
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
+        self._adopting: _NativeAdoption | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._check()
 
@@ -366,22 +371,12 @@ class NativeLocalStateSource:
         recon = self._recon
         if recon is None:
             raise NativeReconHeldError("RECON_NATIVE_PASS_OWNER_REQUIRED")
-        for segment, reader, gate, opener, profile in self._read_graph:
+        for segment, reader in self._read_graph:
             if (
                 recon._reads.get(segment) is not reader
-                or reader._reader is not gate
                 or reader._clock is not self._clock
                 or (reader.scope.book, reader.scope.venue_id, reader.scope.segment)
                 != (self._book, self._venue, segment)
-                or gate._opener is not opener
-                or gate._clock is not self._clock
-                or opener._clock is not self._clock
-                or opener._purpose != "gate.read"
-                or opener._source is not profile
-                or opener._closed
-                or profile._clock is not self._clock
-                or profile._settings is not self._bound_settings
-                or profile._closed
             ):
                 raise NativeReconHeldError("RECON_NATIVE_READ_GRAPH_CHANGED")
 
@@ -878,7 +873,7 @@ class NativeLocalStateSource:
             raise TimeoutError("RECON_FIRST_PROTECTION_DEADLINE_EXPIRED")
 
     def _first_cover_owned(self, order: OrderRecord, *, deadline: int) -> _NativeFirstCover:
-        """Derive a first binding from native TX1/original context/STREAM fills only."""
+        """Derive a first binding from native TX1 and original published fill reception."""
         self._check_first_cover_deadline(deadline)
         before = self._repository._digest
         desk = self._desks.get(order.scope)
@@ -919,7 +914,11 @@ class NativeLocalStateSource:
         received = self._native._fill_observation_owned(dispatch.key, before)
         if received.order != order:
             raise NativeReconHeldError("RECON_NATIVE_FIRST_FILL_CHANGED")
-        first = received.first_evidence.observed_mono_ns
+        first = (
+            received.first_evidence.observed_mono_ns
+            if received.first_received_mono_ns is None
+            else received.first_received_mono_ns
+        )
         settings = self._bound_settings
         if settings is None:
             raise NativeReconHeldError("RECON_BOUND_PROTECTION_SETTINGS_REQUIRED")
@@ -1100,7 +1099,7 @@ class NativeLocalStateSource:
             or recon._pass_task is not task
             or recon._async_local is not self
             or type(reader) is not BinanceReconReads
-            or not any(actual is reader for _, actual, _, _, _ in self._read_graph)
+            or not any(actual is reader for _, actual in self._read_graph)
             or type(result) is not VenueResult
         ):
             raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_OWNER_REQUIRED")
@@ -1239,6 +1238,149 @@ class NativeLocalStateSource:
                     {row.key for row in inventory.orders} | {row.key for row in positions}
                 ),
             )
+
+    async def adopt_native(  # noqa: C901, PLR0915 -- Keep the actual captured pass and FULL lifetime together.
+        self, local: ReconLocalState, verdicts: ReconVerdicts, read: ReadSet
+    ) -> None:
+        """Consume the original completed Recon pass through the native FULL owner.
+
+        A cancelled report observer does not dispose or recycle its worker/pass.
+        No field here grants RESTORED, an entry release or exchange-send authority.
+        """
+        self._check()
+        recon, task = self._recon, asyncio.current_task()
+        jobs, lock = self._jobs, self._job_lock
+        if (
+            recon is None
+            or task is None
+            or recon._pass_task is not task
+            or jobs is None
+            or lock is None
+            or self._admission_closed
+            or self._adopting is not None
+            or read is not recon._fill_receipt_read
+            or read.boot_id != self._boot_id
+            or (local.book, local.venue_id) != (self._book, self._venue)
+            or (read.book, read.venue_id) != (self._book, self._venue)
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_ASYNC_PASS_REQUIRED")
+        original = recon.fill_receipts(read)
+        captured: list[VenueFill] = []
+        received: list[tuple[VenueFill, int]] = []
+        for reader, result, receipt in original:
+            if (
+                type(receipt) is not _NativeFillReceipt
+                or receipt.source is not self
+                or receipt.task is not task
+                or receipt.reader is not reader
+                or receipt.result is not result
+                or receipt.received_mono_ns > read.observed_mono_ns
+            ):
+                raise NativeReconHeldError("RECON_ORIGINAL_FILL_RECEPTION_REQUIRED")
+            packet = next((item for item in read.segments if item.scope == reader.scope), None)
+            if (
+                packet is None
+                or packet.fills is None
+                or not packet.fills.complete
+                or not result.outcome.data_trustworthy
+                or result.snapshot is None
+            ):
+                raise NativeReconHeldError("RECON_COMPLETE_NATIVE_FILLS_REQUIRED")
+            captured.extend(result.snapshot)
+            received.extend((fill, receipt.received_mono_ns) for fill in result.snapshot)
+        # Every financial delta below must join these genuine native executions.
+        # A missing/incomplete fill response cannot be treated as an empty one.
+        for packet in read.segments:
+            if packet.fills is not None and packet.fills.complete and packet.fills.result.snapshot:
+                matching = tuple(fill for fill in captured if fill.scope == packet.scope)
+                if matching != packet.fills.result.snapshot:
+                    raise NativeReconHeldError("RECON_JOINED_FILL_RECEPTION_REQUIRED")
+        lease = _NativeAdoption(
+            task,
+            local,
+            verdicts,
+            read,
+            tuple(captured),
+            self._checkpoint_deadline(),
+            self._repository._digest,
+        )
+        self._adopting = lease
+
+        def validate(_lease: object, prepared: PreparedReconPublication) -> None:
+            # This exact worker retains the pass if its observer is cancelled.
+            # Post-FULL validation must not turn that observer's sticky debt
+            # into a failed Root swap after SQL has physically committed.
+            if (
+                self._store._closed
+                or self._writer._closed
+                or self._store._core is not self._writer
+                or self._store.clock is not self._clock
+                or self._writer.clock is not self._clock
+                or self._financial.repository is not self._repository
+                or self._financial._store.owner is not self._writer
+            ):
+                raise NativeReconHeldError("RECON_ACTUAL_ADOPTION_OWNER_CHANGED")
+            if _lease is not lease or self._adopting is not lease:
+                raise NativeReconHeldError("RECON_ORIGINAL_ADOPTION_JOB_REQUIRED")
+            data = prepared.data
+            if (
+                data.local != lease.local
+                or data.read != lease.read
+                or data.verdicts != lease.verdicts
+                or data.financial_before != lease.financial_before
+            ):
+                raise NativeReconHeldError("RECON_ADOPTION_CAPTURE_CHANGED")
+
+        def before_mutation() -> None:
+            self._check()
+            if self._adopting is not lease or self._sample_now() >= lease.deadline_ns:
+                raise TimeoutError("RECON_ADOPTION_DEADLINE_EXPIRED")
+
+        def publish() -> str:
+            # The original financial repository owns its non-reentrant
+            # publication lock and CAS. The source only serializes its own
+            # pass; preparing before commit cannot borrow that financial lock.
+            with self._lock:
+                before_mutation()
+                if self._repository._digest != lease.financial_before:
+                    raise NativeReconHeldError("RECON_FINANCIAL_PREDECESSOR_CHANGED")
+                oms = OMS(self._store.journal)
+                oms.bind_order_machine(self._machine)
+                prepared = oms.prepare_reconciliation(
+                    local, read, recon._policy, verdicts, lease.fills, lease.financial_before
+                )
+                outcome = _issue_native_recon_store(
+                    partial(
+                        oms.publish_financial_reconciliation,
+                        before_mutation=before_mutation,
+                        received_fills=tuple(received),
+                        receive_boot_id=self._boot_id,
+                    ),
+                    oms.verify_native_owner,
+                    validate,
+                    lease,
+                    self._writer,
+                    source=oms,
+                    validator_source=self,
+                )
+                result = self._repository.commit_reconciliation(prepared, outcome)
+                if isinstance(result, Stale):
+                    raise NativeReconHeldError("RECON_FINANCIAL_CAS_LOST")
+                return self._repository._digest
+
+        try:
+            async with lock:
+                before_mutation()
+                jobs.start(publish, deadline_ns=lease.deadline_ns)
+                await jobs.collect(deadline_ns=lease.deadline_ns)
+        except BaseException:
+            # The original retained job must be physically reaped even if its
+            # observer is cancelled or the FULL result arrives late.
+            self._observation_failed = True
+            raise
+        finally:
+            if not jobs.uncollected:
+                self._adopting = None
 
     def adopt(self, verdicts: ReconVerdicts, read: ReadSet) -> None:
         """Native mutations require the owned async pass, never this sync DATA port."""
@@ -1629,31 +1771,22 @@ def _replayed_cover(image: NativeProtectionSnapshot, original: Cover) -> Cover:
     return cover
 
 
-def _native_read_graph(
-    recon: Recon,
-) -> tuple[
-    tuple[
-        ContractVenue,
-        BinanceReconReads,
-        SboxGateReader,
-        NativeReadOpener,
-        NativeImageChannelProfile,
-    ],
-    ...,
-]:
-    """Capture real keyless producers; an adapter-shaped DATA callback cannot stand in."""
+def _native_read_graph(recon: Recon) -> tuple[tuple[ContractVenue, BinanceReconReads], ...]:
+    """Capture configured adapters/scope, independently of their transport seam.
+
+    The actual adapter still parses exchange bytes. Default native transports
+    retain their own endpoint/peer/image/deadline/lifetime checks; this owner
+    validates the current pass and completed results rather than their classes.
+    """
     graph = []
     for segment, reader in recon._reads.items():
         if type(reader) is not BinanceReconReads:
             raise NativeReconHeldError("RECON_NATIVE_READ_PRODUCER_REQUIRED")
-        gate = reader._reader
-        if type(gate) is not SboxGateReader:
-            raise NativeReconHeldError("RECON_NATIVE_KEYLESS_READER_REQUIRED")
-        opener = gate._opener
-        if type(opener) is not NativeReadOpener:
-            raise NativeReconHeldError("RECON_NATIVE_READ_OPENER_REQUIRED")
-        profile = opener._source
-        if type(profile) is not NativeImageChannelProfile:
-            raise NativeReconHeldError("RECON_NATIVE_READ_PROFILE_SOURCE_REQUIRED")
-        graph.append((segment, reader, gate, opener, profile))
+        if reader._clock is not recon._clock or (
+            reader.scope.book,
+            reader.scope.venue_id,
+            reader.scope.segment,
+        ) != (recon._book, recon._venue, segment):
+            raise NativeReconHeldError("RECON_NATIVE_READ_SCOPE_REQUIRED")
+        graph.append((segment, reader))
     return tuple(graph)

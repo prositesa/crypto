@@ -1565,10 +1565,6 @@ class _QueryDisposition:
     work: NativePaperWork | None = None
 
 
-def _journal_data_originals() -> None:
-    """Compatibility shim until S17 removes the remaining callers."""
-
-
 def native_paper_machine_snapshot_type() -> type[NativePaperMachineSnapshot]:
     return NativePaperMachineSnapshot
 
@@ -2517,10 +2513,6 @@ class NativePaperSystemCommitReceipt:
             or work._physical_commit is not self  # noqa: SLF001 -- Actual backend publication witness.
         ):
             raise InvalidCommit("PAPER_SYSTEM_PHYSICAL_JOINS_CHANGED")
-
-
-def _system_receipt_originals() -> None:
-    """Compatibility shim until S17 removes the remaining Store callers."""
 
 
 def native_paper_system_commit_type() -> type[NativePaperSystemCommitReceipt]:
@@ -4515,15 +4507,6 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:
     )
 
 
-def _native_paper_issuer() -> _NativePaperIssuer:
-    """Plain compatibility access for recovery's Store callable dispatch."""
-    return _make_native_paper_issuer()
-
-
-def _economic_backend_originals() -> None:
-    """Compatibility shim for recovery; no backend or receipt authentication."""
-
-
 def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[str, FunctionType]]:
     """Closed original Store access for the keyless adapter, with no Sys import."""
     # Generic legacy PaperStore implementations need not load the concrete
@@ -4560,10 +4543,6 @@ def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[st
 _NATIVE_PAPER_ECONOMIC_ACCESS = (_native_paper_economic_access, None, None)
 
 
-def _journal_receipt_originals() -> None:
-    """Compatibility shim until S17 removes remaining Store callers."""
-
-
 @dataclass(frozen=True, slots=True)
 class _NativePaperJournalIssuer:
     actor: type[object]
@@ -4575,10 +4554,6 @@ class _NativePaperJournalIssuer:
 
 _JOURNAL_ISSUER_CLASS = _NativePaperJournalIssuer
 _JOURNAL_ISSUER_CHECK = _NativePaperJournalIssuer.check
-
-
-def _journal_issuer_definition() -> None:
-    """Compatibility shim until S17 removes remaining actor callers."""
 
 
 def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
@@ -5065,11 +5040,6 @@ def _issue_native_paper_journal_commit(
 # Plain compatibility names for the not-yet-cleaned Sys consumer until S17.
 _NATIVE_PAPER_READ_CLASS = NativePaperRiskRepository
 _NATIVE_PAPER_JOURNAL_CLASS = NativePaperRiskRepository
-
-
-def _journal_repository_definition(repository: NativePaperRiskRepository) -> None:
-    """Compatibility shim until S17 removes the remaining Sys/Store callers."""
-    del repository
 
 
 def _account_native_paper_journal(

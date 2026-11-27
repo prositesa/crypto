@@ -1,7 +1,8 @@
 """One short DIAG of actual default nonflat recovery debt; no outage/clock edit.
 
 The seed/restart is the original protected default PAPER composition. The
-observer sees only the real recovery observation's counts and type names. It
+observer sees only the real recovery observation's counts/type names and the
+original reservation guard's booleans/normalized ratios when that guard raises. It
 does not construct an observation, change a product call, clear debt or catch
 the original refusal as success. No gap-replay/phase acceptance is claimed.
 """
@@ -13,6 +14,7 @@ import json
 import sys
 from collections import Counter
 from contextlib import contextmanager
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
 import pytest
@@ -24,14 +26,19 @@ from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.service import test_default_paper_full_path as default
 from tests.unit.service import test_native_paper_inputs as inputs
 from tests.unit.service import test_native_paper_order_records as actors
+from trader.execution.protection import Cover
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_recovery
 from trader_domain.clock import SystemClock
+from trader_domain.exchange_models import PositionDirection, Side
+from trader_domain.exec_machine import TradeRecord
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import ReservationItem, ReservationPhase
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from decimal import Decimal
     from pathlib import Path
     from types import CodeType
 
@@ -50,11 +57,87 @@ def _counts(value: object) -> dict[str, object]:
     }
 
 
+def _normalized_ratio(
+    value: Fraction | Decimal | None, reference: Fraction | Decimal | None
+) -> str | None:
+    if value is None or reference is None or reference == 0:
+        return None
+    return str(Fraction(value) / Fraction(reference))
+
+
+def _filled_reservation_guard_values(
+    retained: object, trade: object, cover: object
+) -> dict[str, object]:
+    """Readonly metadata at the original rejection; never an acceptance oracle."""
+    names = (
+        "single_retained",
+        "phase_terminal_pending",
+        "unfilled_zero",
+        "known_filled_equals_trade",
+        "retained_equals_trade",
+        "binding_present",
+        "binding_client_in_trade_entries",
+        "venue_matches",
+        "instrument_matches",
+        "direction_matches_entry_side",
+        "stop_equals_cover_trigger",
+    )
+    predicates: dict[str, bool | None] = dict.fromkeys(names)
+    predicates["single_retained"] = isinstance(retained, tuple) and len(retained) == 1
+    item = retained[0] if isinstance(retained, tuple) and len(retained) == 1 else None
+    if (
+        not isinstance(item, ReservationItem)
+        or not isinstance(trade, TradeRecord)
+        or not isinstance(cover, Cover)
+    ):
+        return {
+            "predicates": predicates,
+            "phase": None,
+            "ratios": {},
+            "grade": "GUARD_LOCALS_UNAVAILABLE",
+        }
+    filled = Fraction(trade.filled_quantity)
+    binding = item.binding
+    predicates.update(
+        phase_terminal_pending=item.phase is ReservationPhase.TERMINAL_PENDING_RECONCILIATION,
+        unfilled_zero=item.unfilled_units == 0,
+        known_filled_equals_trade=item.known_filled_units == filled,
+        retained_equals_trade=item.retained_units == filled,
+        binding_present=binding is not None,
+        binding_client_in_trade_entries=None
+        if binding is None
+        else binding.client_order_id in trade.entry_client_ids,
+        venue_matches=item.spec.scope.venue is trade.scope.venue_id,
+        instrument_matches=item.spec.original.key == trade.key,
+        direction_matches_entry_side=item.spec.original.direction
+        is (PositionDirection.LONG if trade.entry_side is Side.BUY else PositionDirection.SHORT),
+        stop_equals_cover_trigger=item.spec.original.stop_price
+        == cover.binding.trade.stop.trigger_price,
+    )
+    return {
+        "grade": "ACTUAL_FILLED_RESERVATION_GUARD_REFUSAL",
+        "predicates": predicates,
+        "phase": item.phase.value,
+        "ratios": {
+            "known_filled_to_trade": _normalized_ratio(item.known_filled_units, filled),
+            "retained_to_trade": _normalized_ratio(item.retained_units, filled),
+            "unfilled_to_trade": _normalized_ratio(item.unfilled_units, filled),
+            "original_quantity_to_trade": _normalized_ratio(
+                Fraction(item.spec.original.quantity), filled
+            ),
+            "original_stop_to_cover_trigger": _normalized_ratio(
+                item.spec.original.stop_price, cover.binding.trade.stop.trigger_price
+            ),
+        },
+    }
+
+
 @contextmanager
-def _actual_recovery_counts() -> Iterator[list[dict[str, object]]]:
+def _actual_recovery_counts() -> Iterator[list[dict[str, object]]]:  # noqa: C901, PLR0915 -- One owned monitoring lease with complete callback restoration.
     """Observe the original producer's immutable argument, without replacing it."""
     original = paper_recovery._require_closed_obligations
     code = original.__code__
+    join_code = paper_recovery._nonflat_primary_join.__code__
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(index) for index in range(6))
     tool = next(index for index, value in enumerate(before) if value is None)
@@ -86,15 +169,47 @@ def _actual_recovery_counts() -> Iterator[list[dict[str, object]]]:
         except BaseException as error:  # noqa: BLE001 -- Observer failure never substitutes for original recovery.
             rows.append({"grade": "OBSERVER_ERROR", "type": type(error).__name__})
 
+    def refused(actual: CodeType, _offset: int, error: BaseException) -> None:
+        # RAISE is global in CPython. Filter cheaply before touching any frame,
+        # and emit metadata only for this exact original guard exception.
+        if actual is not join_code:
+            return
+        if not isinstance(
+            error, paper_recovery.NativePaperRecoveryUnavailableError
+        ) or error.args != ("PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED",):
+            return
+        try:
+            if len(rows) >= 8:
+                if not rows or rows[-1].get("grade") != "OVERFLOW":
+                    rows.append({"grade": "OVERFLOW"})
+                return
+            frame = sys._getframe(1)
+            if frame.f_code is not join_code:
+                rows.append({"grade": "WRONG_GUARD_OBSERVER_FRAME"})
+                return
+            values = frame.f_locals
+            rows.append(
+                _filled_reservation_guard_values(
+                    values.get("retained"), values.get("trade"), values.get("cover")
+                )
+            )
+        except BaseException as observer_error:  # noqa: BLE001 -- Never replace the original refusal.
+            rows.append({"grade": "GUARD_OBSERVER_ERROR", "type": type(observer_error).__name__})
+
     monitor.use_tool_id(tool, "p5-actual-nonflat-recovery-debt")
     callback = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    raise_callback = monitor.register_callback(tool, monitor.events.RAISE, refused)
     local = monitor.get_local_events(tool, code)
+    global_events = monitor.get_events(tool)
     monitor.set_local_events(tool, code, monitor.events.PY_START)
+    monitor.set_events(tool, global_events | monitor.events.RAISE)
     try:
         yield rows
     finally:
+        monitor.set_events(tool, global_events)
         monitor.set_local_events(tool, code, local)
         monitor.register_callback(tool, monitor.events.PY_START, callback)
+        monitor.register_callback(tool, monitor.events.RAISE, raise_callback)
         monitor.free_tool_id(tool)
         assert tuple(monitor.get_tool(index) for index in range(6)) == before
 
@@ -202,4 +317,4 @@ def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa
         raise
     finally:
         with capfd.disabled():
-            print("P5-NONFLAT-RECOVERY-DEBT " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Bounded counts/types only, no IDs, payloads, locals or provider output.
+            print("P5-NONFLAT-RECOVERY-DEBT " + json.dumps(rows, sort_keys=True))  # noqa: T201 -- Bounded counts/guard booleans/ratios only; no IDs, payloads or provider output.

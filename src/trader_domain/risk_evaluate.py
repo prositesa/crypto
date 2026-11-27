@@ -4170,11 +4170,3 @@ def check_setting_change(
 
 # Plain H5 forwarding until the remaining service consumers call it directly.
 _NATIVE_PAPER_SETTING_CHECK_COMPLETION = None
-
-
-def _native_paper_setting_check() -> object:
-    return check_setting_change
-
-
-def _require_native_paper_setting_check(_unused: object) -> object:
-    return check_setting_change

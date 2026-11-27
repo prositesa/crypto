@@ -395,11 +395,6 @@ def _entry_plan_metadata() -> _EntryPlanMetadata:
     )
 
 
-def _complete_paper_entry_plan_metadata() -> _EntryPlanMetadata:
-    """Plain compatibility accessor for an older plan EOF consumer."""
-    return _entry_plan_metadata()
-
-
 @dataclass(frozen=True, slots=True)
 class _EntryPlanData:
     repository: NativePaperRiskRepository
@@ -530,11 +525,3 @@ def _finish_native_paper_entry(loan: object) -> None:
 
 def _entry_plan_data_type() -> type[_EntryPlanData]:
     return _EntryPlanData
-
-
-def _entry_plan_metadata_type() -> type[_EntryPlanMetadata]:
-    return _EntryPlanMetadata
-
-
-def _entry_loan_type() -> type[_EntryLoan]:
-    return _EntryLoan

@@ -817,6 +817,7 @@ class FakeBinance:
                 "orderId": order.identity,
                 "segment": order.segment,
                 "symbol": order.symbol,
+                "side": order.side,
                 "qty": text(qty, 8),
                 "price": text(px, 8),
                 "realizedPnl": None if realized is None else text(realized, 8),

@@ -36,6 +36,7 @@ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     TERMINAL,
+    EvidenceSource,
     LocalAction,
     LocalEvidence,
     OrderEvidence,
@@ -56,6 +57,7 @@ from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from trader.store.journal_db import DbJournal
+    from trader_domain.exec_publication import ReconOrderData, ReconPublicationData
 
 
 _PLAN_APPROVAL = TypeAdapter(ApprovedOrderIntent)
@@ -1238,6 +1240,66 @@ class OrderMachineRepository:
             "ORDER_MACHINE_NATIVE_EVIDENCE",
         )
         self._recovery_proof = None
+
+    def _advance_reconciliation_pending(
+        self, writer: WriterConnection, update: ReconOrderData, data: ReconPublicationData
+    ) -> None:
+        """Adopt a joined QUERY in its existing native FULL/CAS transaction.
+
+        The original boot/TX2/claim/signing coordinates remain historical. This
+        never opens the old-boot current/claim/send APIs or changes a boot first
+        to sneak through the general evidence operation.
+        """
+        from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415 -- Existing physical FULL financial anchor.
+
+        self._writer(writer)
+        if update not in data.orders or data.read.boot_id != self.boot_id:
+            raise OrderMachineError("ORDER_MACHINE_ORIGINAL_RECON_PASS_REQUIRED")
+        row, _baseline, current = self._stored_history(writer, update.key)
+        evidence = update.evidence
+        if (
+            current != update.before
+            or evidence.source is not EvidenceSource.QUERY
+            or evidence.result is None
+            or not evidence.result.outcome.data_trustworthy
+            or evidence.result.snapshot is None
+            or apply_evidence(current, evidence)[0] != update.after
+        ):
+            raise OrderMachineError("ORDER_MACHINE_COMPLETED_QUERY_REQUIRED")
+        verified = RiskPublicationRepository(self.owner)._verified(writer)
+        if verified is None or verified.head.ledger != data.ledger_after:
+            raise OrderMachineError("ORDER_MACHINE_RECON_FINANCIAL_JOIN_REQUIRED")
+        dispatch, record = self._dispatch(writer, update.key)
+        if update.after.state in TERMINAL and dispatch.state != "OUTCOME":
+            raise OrderMachineError("ORDER_MACHINE_RECON_TERMINAL_DISPATCH_REQUIRED")
+        self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), update.after)
+        if (
+            update.after.sent_mono_ns != row.claim_mono_ns
+            or update.after.sent_exchange_ms != row.signed_ts_ms
+            or update.after.acceptance_horizon_mono_ns != row.horizon_mono_ns
+        ):
+            raise OrderMachineError("ORDER_MACHINE_RECON_ORIGINAL_SEND_CHANGED")
+        document = order_json(update.after)
+        if current == update.after:
+            return
+        updated = row.model_copy(
+            update={
+                "stage": "SETTLED",
+                "current_json": document,
+                "current_hash": _hash(document),
+                "financial_head": verified.row.sha256,
+                "revision": row.revision + 1,
+                "ts_utc_ns": now(self.clock),
+            }
+        )
+        replace_pending(
+            writer,
+            updated,
+            row,
+            self.clock,
+            AuditContext(record.origin.value, "execution.order_machine", record.scope.book),
+            "ORDER_MACHINE_RECONCILED",
+        )
 
     def create_pending(
         self, writer: WriterConnection, command: _Primary, financial_head: str

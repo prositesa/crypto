@@ -420,6 +420,15 @@ class AsyncLocalObservation(LocalStateSource, Protocol):
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]: ...
 
 
+@runtime_checkable
+class AsyncNativeAdoption(Protocol):
+    """The actual native captured-pass/FULL consumer, never a readiness grant."""
+
+    async def adopt_native(
+        self, local: ReconLocalState, verdicts: ReconVerdicts, read: ReadSet
+    ) -> None: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -1433,7 +1442,11 @@ class Recon:
         self._fill_receipt_read = read
         self._fill_receipts = tuple(collected.fill_results)
         self._hand_void(verdicts, report_id)
-        self._local.adopt(verdicts, read)
+        adoption_source: object = self._async_local
+        if isinstance(adoption_source, AsyncNativeAdoption):
+            await adoption_source.adopt_native(state, verdicts, read)
+        else:
+            self._local.adopt(verdicts, read)
         if collected.algo_rows:
             self._local.adopt_algos(tuple(collected.algo_rows))
         if full:

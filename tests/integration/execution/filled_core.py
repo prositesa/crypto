@@ -12,7 +12,6 @@ import os
 import sys
 import threading
 import traceback
-from fractions import Fraction
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -28,10 +27,8 @@ from tests.integration.execution.child_core import (  # noqa: E402
     emit,
     open_risk,
 )
-from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
 from tests.unit.adapters.binance.test_recon_reads import LISTING  # noqa: E402
 from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData  # noqa: E402
-from tests.unit.config.support import row, valid_bootstrap  # noqa: E402
 from tests.unit.execution.e11_support import RowOrders, Vacant  # noqa: E402
 from tests.unit.execution.test_engine import (  # noqa: E402
     BOUNDS,
@@ -47,8 +44,6 @@ from trader.adapters.binance.budget import WeightBudget  # noqa: E402
 from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for  # noqa: E402
 from trader.adapters.binance.user_stream import Attribution, decode_user_frame  # noqa: E402
-from trader.config.keys import EXEC_REPORT_WAIT_MS  # noqa: E402
-from trader.config.settings import build_settings  # noqa: E402
 from trader.execution.engine import ExecEngine, ExecStatus  # noqa: E402
 from trader.execution.intake import IntentIntake, OccupiedInstruments  # noqa: E402
 from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition  # noqa: E402
@@ -58,11 +53,8 @@ from trader.store.connection import WriterConnection  # noqa: E402
 from trader.store.repos.base import load_row  # noqa: E402
 from trader.store.repos.models import OrderRow  # noqa: E402
 from trader.sys.power.boot import read_boot_id  # noqa: E402
-from trader.sys.service.entry_admission import NativeEntryAdmission  # noqa: E402
-from trader.sys.service.entry_publication import NativeEntryPublication  # noqa: E402
 from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
 from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
-from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: E402
 from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
 from trader_domain.clock import NS_PER_MS, NS_PER_S  # noqa: E402
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
@@ -73,10 +65,7 @@ from trader_domain.exec_machine import (  # noqa: E402
     OrderEvidence,
     OrderRecord,
     OrderState,
-    apply_evidence,
 )
-from trader_domain.guard_wire import GateOutcome, WriteRequest  # noqa: E402
-from trader_domain.risk_codes import RiskCode  # noqa: E402
 from trader_domain.risk_intent import RiskBook  # noqa: E402
 from trader_domain.user_events import OrderEvent  # noqa: E402
 from trader_domain.venue_models import VenueScope  # noqa: E402
@@ -337,216 +326,26 @@ def power_facts(risk: HandoffRig, engine: ExecEngine) -> dict[str, object]:
     )
 
 
-class PowerCutGate(LoopbackGate):
-    """Hold BEFORE the actual send so the parent can open its pidfd first.
-
-    The original gate/Connector/transport does the send once after SEND. The
-    parent holds its actual venue reply and kills the child within one second
-    measured from SEND permission, which precedes the actual physical send.
-    """
-
-    async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
-    ) -> GateOutcome:
-        risk = self.hold.risk
-        before = census(risk)
-        assert before["dispatch_state"] == before["order_state"] == "SENT"
-        assert Fraction(str(before["cumulative"])) == 0
-        assert before["fill_rows"] == []
-        emit({"boundary": "CP_PWR_SENT_BEFORE_SEND", "facts": before})
-        sys.stdout.write(f"READY {os.getpid()}\n")
-        sys.stdout.flush()
-        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
-            command = await asyncio.to_thread(sys.stdin.readline)
-        assert command == "SEND\n"
-        return await super().write(request, send_by_ns=send_by_ns, deadline_ns=deadline_ns)
-
-
-async def power_recovery_consumer(
-    risk: HandoffRig, previous: ExecEngine
-) -> tuple[AsyncOmsRuntime, ExecEngine]:
-    """Original constructors/bindings; no __new__, altered type or synthetic owner."""
-    settings = build_settings(
-        valid_bootstrap(),
-        rows=(row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),),
-    )
-    owner = AsyncOmsRuntime(settings, risk.runtime, risk.durable)
-    try:
-        await owner.start()
-        native = owner.native_composition()
-        wrapped = previous._writes
-        assert type(wrapped) is QueryAcknowledgedWrites
-        face = wrapped.face
-        entry = NativeEntryPublication(risk.engine, risk.durable, risk.runtime.intents)
-        engine = ExecEngine(
-            clock=risk.runtime.clock,
-            journal=native._journal,
-            writes=face,
-            rows=WRITE_TABLE,
-            admission=NativeEntryAdmission(risk.runtime, risk.engine, entry),
-            plans=NativePlans(risk),
-            uncertainty=Uncertainty(),
-            orders=RowOrders(native._journal),
-            oms=native._oms,
-            outcomes=native._publication,
-            occupancy=Vacant(),
-            intake=IntentIntake(risk.engine),
-            timing=TIMING,
-            boot_id=previous._boot_id,
-        )
-        # bind_engine explicitly supports original RowOrders as well as the
-        # native order-machine source; all actual owner checks still execute.
-        owner.bind_engine(engine)
-        owner.seal_engines()
-        return owner, engine  # noqa: TRY300 -- Keep ownership transfer inside cleanup.
-    except BaseException as error:
-        try:
-            await owner.reap()
-        except BaseException as cleanup:
-            raise error from cleanup
-        raise
-
-
-async def recover_power_cut_query(  # noqa: PLR0915 -- Keep the actual restart/query/consumer chronology and every invariant together.
-    risk: HandoffRig, previous: ExecEngine, gate: LoopbackGate
-) -> None:
-    """Deliver genuine QUERY to the actual AsyncOmsRuntime consumer, unchanged.
-
-    This calls observed(), whose contract accepts OrderEvidence.QUERY, instead
-    of forcing FILLED into the terminal/UNKNOWN publisher's narrower API.
-    """
-    owner, engine = await power_recovery_consumer(risk, previous)
-    try:
-        before = power_facts(risk, engine)
-        assert before["dispatch_state"] == before["order_state"] == "SENT"
-        assert before["fill_rows"] == []
-        assert before["execution_boot"] != before["tx2_boot"]
-        first = await engine.resume()
-        second = await engine.resume()
-        assert [item.status for item in first] == [ExecStatus.UNKNOWN_OUTCOME]
-        assert [item.status for item in second] == [ExecStatus.UNKNOWN_OUTCOME]
-        intent = risk.world.intents[0]
-        deadline = risk.runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-        repeated = await engine.submit(intent, deadline_ns=deadline)
-        assert (repeated.status, repeated.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
-        assert power_facts(risk, engine) == before
-        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
-        record = risk.runtime.journal.record(key)
-        assert record is not None
-        assert record.client_id is not None
-        reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
-        queried = await reader.order_by_client_id(
-            record.instrument, record.client_id, deadline_ns=deadline
-        )
-        assert queried.outcome.data_trustworthy
-        assert queried.snapshot is not None
-        assert queried.snapshot.client_id == record.client_id
-        assert queried.snapshot.quantity == queried.snapshot.executed_quantity == record.quantity
-        assert queried.snapshot.status.value == "FILLED"
-        evidence = OrderEvidence(
-            source=EvidenceSource.QUERY,
-            scope=record.scope,
-            key=record.instrument,
-            family=record.family,
-            client_id=record.client_id,
-            observed_mono_ns=gate.clock.monotonic_ns(),
-            result=queried,
-        )
-        order = RowOrders(risk.runtime.journal).order(key)
-        assert order is not None
-        candidate, effects = apply_evidence(order, evidence)
-        assert candidate.state is OrderState.FILLED
-        assert candidate.cumulative_quantity == record.quantity
-        emit(
-            {
-                "boundary": "CP_PWR_ACTUAL_QUERY_FILLED_BEFORE_PUBLICATION",
-                "facts": before,
-                "query_source": evidence.source.value,
-                "query_state": queried.snapshot.status.value,
-                "query_quantity": str(queried.snapshot.executed_quantity),
-                "machine_candidate": candidate.state.value,
-                "effects": [item.kind.value for item in effects],
-                "resume": [item.status.value for item in first],
-                "resume_again": [item.status.value for item in second],
-                "duplicate": repeated.status.value,
-            }
-        )
-        owner.enter_primary(engine)
-        try:
-            state = await owner.observed(record, evidence)
-        finally:
-            owner.leave(engine)
-        after = power_facts(risk, engine)
-        emit(
-            {
-                "boundary": "CP_PWR_PRODUCTION_QUERY_CONSUMER_RESULT",
-                "consumer": "AsyncOmsRuntime.observed",
-                "settled_state": None if state is None else state.value,
-                "facts": after,
-            }
-        )
-        assert state is OrderState.FILLED, (
-            "actual production QUERY consumer did not durably settle the retained parent fill",
-            None if state is None else state.value,
-        )
-        assert after["dispatch_state"] == "OUTCOME"
-        assert after["order_state"] == "FILLED"
-        assert after["financial_sha256"] != before["financial_sha256"]
-        assert len(cast("list[object]", after["fill_rows"])) == 1
-        emit({"boundary": "CP_PWR_QUERY_FILL_COMMITTED_FULL", "facts": after})
-    finally:
-        try:
-            await owner.reap()
-        finally:
-            assert owner.physical_reaped
-            assert owner.disposal_ready
-
-
-async def verify_power_cut_fill(risk: HandoffRig, engine: ExecEngine) -> None:
-    before = power_facts(risk, engine)
-    assert before["dispatch_state"] == "OUTCOME"
-    assert before["order_state"] == "FILLED"
-    assert await engine.resume() == ()
-    assert await engine.resume() == ()
-    deadline = risk.runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-    assert (
-        await engine.submit(risk.world.intents[0], deadline_ns=deadline)
-    ).status is ExecStatus.DUPLICATE
-    assert power_facts(risk, engine) == before
-    emit({"boundary": "CP_PWR_FILLED_FULL_COLD_REOPEN", "facts": before})
-
-
 def main() -> None:
-    directory, port, ca_file, mode, serial, *extra = sys.argv[1:]
+    directory, port, ca_file, mode, serial = sys.argv[1:]
     watchdog = threading.Timer(WATCHDOG_S, os._exit, args=(3,))
     watchdog.daemon = True
     watchdog.start()
     try:
-        power_restore = mode in {"power-recover", "power-verify"}
-        assert len(extra) == (1 if power_restore else 0)
         with open_risk(
             Path(directory),
             int(serial),
-            restore=mode == "recover" or power_restore,
-            clock_step_ns=(
-                POWER_OUTAGE_NS if power_restore else NS_PER_MS if mode == "recover" else 0
-            ),
+            restore=mode == "recover",
+            clock_step_ns=NS_PER_MS if mode == "recover" else 0,
         ) as risk:
-            gate_type = PowerCutGate if mode == "power-send" else LoopbackGate
-            gate = gate_type(
+            gate = LoopbackGate(
                 cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None)
             )
-            engine, _observed = filled_engine(
-                risk, gate, boot_id=extra[0] if power_restore else None
-            )
-            if mode == "power-recover":
-                asyncio.run(recover_power_cut_query(risk, engine, gate))
-            elif mode == "power-verify":
-                asyncio.run(verify_power_cut_fill(risk, engine))
-            elif mode == "recover":
+            engine, _observed = filled_engine(risk, gate)
+            if mode == "recover":
                 asyncio.run(recover_actual_fill(risk, engine, gate))
             else:
-                assert mode in {"fill", "power-send"}
+                assert mode == "fill"
                 asyncio.run(run_entry(risk, engine))
     finally:
         watchdog.cancel()

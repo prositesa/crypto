@@ -8,11 +8,11 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-### Root Codex P5 01a20925 / win-naji (Phase 5; carrier claude/p5-path-merge, PR216, product e139)
+### Root Codex P5 01a20925 / win-naji (Phase 5; carrier claude/p5-path-merge, PR216)
 
-- State: docs/evidence/phase-5/exit-evidence.json (18 rows) is the authority, none formally passed (2 ACTUAL_FAILURE, 2 IMPLEMENTED_RUNTIME_REPAIR_PENDING, 5 proof joins, 3 proofs unresolved, 1 final-train, 2 final gates, 3 finalization). Furthest proven: default PAPER -> durable result -> restart/recovery DONE (6ed GREEN3/b48b); native 8-pass start/order TX1/TX2/restart/recovery on 6c383c937c; e139 B40 1959 PASS/6b17.
-- Blockers: (1) unprotected_after_recovery / router_arm64_green: native protection case FAIL1/84.21s (RED0558), final depth0 checkpoint FULL reads about 43.6 ms after its budget; (2) container_checks_green / hardening_h3_pass: E18 29 PASS / 6 FAIL (UID1001 cannot traverse the 0700 router-part dir of UID1000; the run depends on UID1000-writable code); original E18 tool.sock/intent.submit AI PAPER/SIM missing.
-- Next: fix both failures first; no other Phase 5 work until both are GREEN natively, except what blocks them (P5-FOCUS-TWO-FAILURES-LESS-DOCS-20261126; SPEEDUP-PATH-ITEMS (b) and (d) target failure 1). Then ONE final x86 whole + ONE native B/A + ONE integrated review, then merge, release, deploy, health, docs and delegated approval.
+- State: Phase5 OPEN;18 exit rows remain tracked in docs/evidence/phase-5/exit-evidence.json. Furthest native: PAPER -> durable result -> restart/recovery (6ed GREEN3); protection10s and E18 original failures GREEN (30a/ba4127). Existing evidence is retained.
+- Blockers: nonflat restart on0a6fd fails ORIGINAL_FILLED_RESERVATION_REQUIRED (597bf6; exact failed predicate unknown). Native QUERY-to-FULL implementation is source-reviewed; runtime/negative controls, broader cleanup and unresolved exit proofs remain OPEN.
+- Next: run the passive short reservation diagnostic and real TX1/SENT-kill/native Recon-FULL case; repair measured failures. Then ONE final x86 whole + native B/A, final review association, merge/release/deploy/health and delegated closure.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -38,7 +38,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - State: plan revision 20 down to 6 COMPLETE and approved; RULES-SIMPLIFY-ALL-APPROVED-20261126 applied (main 843852a2c2); NO-ARCHIVES-20261126 applied (archive files deleted); Phase 1-4 gap items added to the plans (ADDENDUM PHASE-1-4-GAPS-20261126); no product code yet.
 - Open checks (read-only, running): Phases 1-4 against today's decisions; merged code that lost its use. Next: report them to the user; the post-Phase-5 order and the portal split await his word.
 
-- P5 CASH-RECOVERY repair / Root01a20925: actual c91 short witness44.44s/f33c6157 isolated1retainedCashHold with0pending/0unknown. Exact Source joins whole original cash to receipt/context/pool/reservation/nativefilled position without release; retained-money regression added. Independent cash source review found no semantic defect (same integrated review continues nativeRecon); Ruff/format/strictMypy4 GREEN. Deleted7 independently proven unused PFS/plans declarations; other18/owner cleanup remains OPEN. Short runtime/final qualification still UNRUN; phase OPEN.
+- P5 native financial repair / Root01a20925: integrated original QUERY fills -> single durable FULL/CAS; removed25 orphans+4 obsolete CP helpers. Source review CLOSED0 (.cache/p5-closure-20261123/review/phase5-cash-native-recon-final-adopted-source-review.json); runtime/final acceptance OPEN.
 
 ## Requests waiting for an answer
 

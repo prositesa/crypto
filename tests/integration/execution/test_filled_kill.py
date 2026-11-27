@@ -20,13 +20,15 @@ from trader_domain.clock import NS_PER_S, SystemClock
 CHILD = Path(__file__).with_name("filled_core.py")
 
 
-def _start(directory: Path, venue: FilledParentVenue, mode: str, *extra: str) -> Child:
+def _start(
+    directory: Path, venue: FilledParentVenue, mode: str, *extra: str, native: bool = False
+) -> Child:
     return Child(
         subprocess.Popen(
             [
                 sys.executable,
                 "-I",
-                str(CHILD),
+                str(Path(__file__).with_name("native_power_core.py") if native else CHILD),
                 str(directory),
                 str(venue.port),
                 str(venue.ca_file),
@@ -168,7 +170,9 @@ def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  #
 
     This is the existing H2 supplied-boot/clock power-loss model, not a claim
     to reboot Linux or discard its page cache. No parent stream is delivered.
-    A genuine QUERY must produce the durable financial FILLED result.
+    A genuine QUERY must produce the durable financial FILLED result. The
+    controlled loopback GateWriter exercises finance only: no signing, Guard,
+    LIVE authority, software phase admission or default readiness is claimed.
     """
     directory = tmp_path / "cp-pwr-core"
     directory.mkdir()
@@ -176,7 +180,7 @@ def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  #
     with FilledParentVenue(tmp_path / "cp-pwr-venue") as venue:
         venue.arm(hold_reply=True)
         request_identity = venue.log_path.stat()
-        first = _start(directory, venue, "power-send")
+        first = _start(directory, venue, "power-send", native=True)
         try:
             ready = _document(first.read_line())
             assert ready["boundary"] == "CP_PWR_SENT_BEFORE_SEND"
@@ -184,6 +188,10 @@ def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  #
             assert sent["dispatch_state"] == sent["order_state"] == "SENT"
             assert Fraction(str(sent["cumulative"])) == 0
             assert sent["fill_rows"] == []
+            machine = cast("dict[str, object]", sent["native_machine"])
+            assert machine["baseline_state"] == "CREATED"
+            assert machine["current_state"] == "SENT"
+            assert machine["boot_id"] == sent["boot"]
             assert first.read_ready() == first.process.pid == sent["pid"] == sent["session"]
             assert venue.snapshot() == ()
             database = directory / "core.db"
@@ -217,7 +225,7 @@ def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  #
         # that the test host's real kernel boot id changed.
         new_boot = str(uuid.uuid5(uuid.NAMESPACE_OID, str(sent["boot"]) + ":CP-PWR"))
         assert new_boot != sent["boot"]
-        later = _start(directory, venue, "power-recover", new_boot)
+        later = _start(directory, venue, "power-recover", new_boot, native=True)
         try:
             observed = _document(later.read_line())
             assert observed["boundary"] == "CP_PWR_ACTUAL_QUERY_FILLED_BEFORE_PUBLICATION"
@@ -229,6 +237,8 @@ def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  #
             assert restored["dispatch_state"] == restored["order_state"] == "SENT"
             assert restored["fill_rows"] == []
             assert restored["financial_sha256"] == sent["financial_sha256"]
+            assert restored["native_machine"] == sent["native_machine"]
+            assert restored["fill_projection"] == []
             assert observed["query_source"] == "Q"
             assert observed["query_state"] == observed["machine_candidate"] == "FILLED"
             assert Fraction(str(observed["query_quantity"])) == Fraction(str(sent["quantity"]))
@@ -250,23 +260,56 @@ def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  #
             )
             consumed = _document(later.read_line())
             assert consumed["boundary"] == "CP_PWR_PRODUCTION_QUERY_CONSUMER_RESULT"
-            assert consumed["consumer"] == "AsyncOmsRuntime.observed"
+            assert consumed["consumer"] == "Recon.full/NativeLocalStateSource.adopt_native"
             assert consumed["settled_state"] == "FILLED", consumed
             committed = _document(later.read_line())
             assert committed["boundary"] == "CP_PWR_QUERY_FILL_COMMITTED_FULL", committed
             filled = cast("dict[str, object]", committed["facts"])
             _assert_filled(filled)
+            saved = cast("dict[str, object]", filled["native_machine"])
+            assert saved["baseline_state"] == "CREATED"
+            assert saved["current_state"] == "FILLED"
+            for field in ("baseline_hash", "baseline_financial_head", "request_hash"):
+                assert saved[field] == machine[field]
+            actual_fills = cast("list[list[object]]", filled["fill_projection"])
+            assert len(actual_fills) == 1
+            actual = actual_fills[0]
+            retained_fill = venue.venue.fills[0]
+            assert actual[:4] == [
+                str(retained_fill["id"]),
+                str(retained_fill["orderId"]),
+                sent["client_id"],
+                retained_fill["side"],
+            ]
+            for index, raw in ((4, "qty"), (5, "price"), (6, "commission"), (8, "realizedPnl")):
+                if retained_fill[raw] is None:
+                    assert actual[index] is None
+                else:
+                    assert Fraction(str(actual[index])) == Fraction(str(retained_fill[raw]))
+            assert actual[7] == retained_fill["commissionAsset"]
+            assert actual[9] == retained_fill["time"]
+            assert any(
+                row.method == "GET" and row.path == "/fapi/v1/userTrades"
+                for row in venue.snapshot()
+            )
             later.release()
             assert later.process.returncode == 0
         finally:
             later.dispose()
-        verifier = _start(directory, venue, "power-verify", new_boot)
+        verifier = _start(directory, venue, "power-verify", new_boot, native=True)
         try:
             reopened = _document(verifier.read_line())
             assert reopened["boundary"] == "CP_PWR_FILLED_FULL_COLD_REOPEN"
             durable = cast("dict[str, object]", reopened["facts"])
             _assert_filled(durable)
-            for field in ("client_id", "tables", "financial_sha256", "fill_rows"):
+            for field in (
+                "client_id",
+                "tables",
+                "financial_sha256",
+                "fill_rows",
+                "native_machine",
+                "fill_projection",
+            ):
                 assert durable[field] == filled[field]
             verifier.release()
             assert verifier.process.returncode == 0

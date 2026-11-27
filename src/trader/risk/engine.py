@@ -2255,19 +2255,4 @@ async def _read_native_paper_setting_inputs(
     return result
 
 
-def _native_paper_setting_read_definition(
-    engine: RiskEngine,
-) -> Callable[..., Awaitable[PaperSettingInputs]]:
-    """Plain compatibility getter for remaining plan consumers."""
-    del engine
-    return RiskEngine.read_paper_setting_inputs
-
-
 _NATIVE_PAPER_SETTING_READ_COMPLETION = None
-
-
-def _require_native_paper_setting_read(
-    candidate: object,
-) -> Callable[[RiskEngine], Callable[..., Awaitable[PaperSettingInputs]]]:
-    del candidate
-    return _native_paper_setting_read_definition

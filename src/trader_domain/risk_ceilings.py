@@ -576,15 +576,6 @@ def _paper_cash_positive(
     return number
 
 
-def _paper_cash_nonnegative(
-    value: PaperNumber, name: str, dimensions: tuple[tuple[str, int], ...]
-) -> Fraction:
-    number = _paper_cash_number(value, name, dimensions)
-    if number < 0:
-        raise ValueError(name + " must be nonnegative")
-    return number
-
-
 def _paper_cash_fraction(value: PaperNumber) -> Fraction:
     return cash_fraction(value)
 

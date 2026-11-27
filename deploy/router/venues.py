@@ -88,7 +88,9 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
         Content-MD5 or MD5 ETag, the one CSV member read to its end (CRC, ZIP64 members included),
         layout O1 (6 columns) or O2 (7) by column count, every line's column count, first and last
         line time and side; every kept file is HEADed every RECHECK_DAYS and fetched again when its
-        ETag changed (OKX re-publishes old files).
+        ETag changed (OKX re-publishes old files; a fault of a file fetched again is registered at
+        once, and TRADE_STREAK_STOP unanswered HEADs or fresh faults in a row end the re-check, due
+        again TRADE_PAUSE_S later; it waits while the stage is paused).
     kraken/trades/<PF_SYM>/<PF_SYM>-trades-<YYYY-MM[-DD]>.csv.gz   written from the public
         executions history (api/history/v3/market/<symbol>/executions, 1000 a page, continuation
         token), one file per complete month and per day of the current month, days sealed into the

@@ -13,12 +13,15 @@ time and pacing, and supply no execution clock or trading authority.
 - The pinned inventory `/data/recorder/market-symbols.json` holds exactly fifty
   Binance USDT perpetuals, ranked once by 24-hour quote volume (2026-11-24) and
   deployed from `.cache/integration/public-market-20261124/pinned-market-symbols.json`;
-  no command rewrites it. Only `live` reads it (`--inventory PATH`); `ratios` and
-  `history` take no inventory. The history archive job uses that file today.
-  That is superseded: trade history becomes the last 12 months of every listed USDT- and
-  USDC-margined perpetual contract on every venue with a public archive, and
-  older trade history is deleted once the downloaders stop fetching it
-  (HISTORY-ALL-SYMBOLS-12M, still to build). The live subscription still uses it
+  no command rewrites it. Only `live` and `reconcile` read it (`--inventory PATH`);
+  `ratios` and `history` take no inventory. The history downloaders no longer use it:
+  trade history is the whole history of every listed and delisted crypto USDT- and
+  USDC-margined perpetual on all four venues, kept on the USB history disk under
+  `/history/archive` by the supervised modes `mirror`, `venues` and `archive`,
+  compared with the live symbols by `reconcile` and rolled off a year at a time by
+  the daily `roll` mode
+  (HISTORY-FULL-ON-USB-20261127, HISTORY-ROLLING-YEARS-20261127; commands and
+  config in PUBLIC-HISTORY.md). The live subscription still uses it
   today; live recording is to get its own list of every listed USDT- and
   USDC-margined perpetual contract per venue (ALL-TRADES-ALL-VENUES-20261126,
   still to build).

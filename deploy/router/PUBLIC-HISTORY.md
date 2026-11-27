@@ -8,49 +8,115 @@ Source delivery is not runtime acceptance or deployment. Root runs the official
 Linux qualifier, integrated source review and deployment workflow. The history
 helper has not run product tests or a long download on Windows or production.
 
-## Inputs and commands
+## Where the history lives
 
-Use the **same existing file** that pins the live recorder's fifty symbols.
-The recorder's `select` mode that wrote it was deleted on 2026-11-27, so the file
-is no longer regenerated; do not use the older size-ranked 396 GB estimate as a
-measurement of the current volume-ranked inventory.
+Decisions HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127 and
+HISTORY-ROLLING-YEARS-20261127, design `HISTORY-DESIGN.md` (Claude 85437152,
+2026-11-27, approved by the user with its five recommended answers):
+
+- Every history archive lives on the USB history disk under **`/history/archive`**,
+  the `root` of the history config. Nothing of the history is ever written to the
+  NVMe; while the disk is absent the history tools write no history anywhere.
+  The old root `/data/archive` is retired: `history_move.py` copies and verifies it
+  onto the disk, its `final` writes the move receipt that activates the data tools,
+  and its `prune-nvme` deletes the verified NVMe copies.
+- Program files and the config stay on the NVMe in `/data/recorder`; process locks
+  and logs live in the private run directory `/data/recorder/public-market-run`.
+- Scope: whole trade history of every listed and delisted **crypto** USDT- and
+  USDC-margined perpetual (TradFi perpetuals, coin-margined, dated, spot, margin and
+  options contracts are not downloaded). One tool per venue downloads trade history:
+  Binance USD-M aggTrades in `public_market_history.py`, Bybit, OKX and Kraken trades
+  in `venues.py`. `mirror.py` keeps the Binance USD-M klines, mark prices, funding,
+  metrics and book-depth samples; it no longer downloads dated-contract klines or
+  mark prices and keeps the files it has.
+- Rolling years: when the free space above the floor lasts fewer than
+  `rolling.forecast_days` of measured growth, `history_move.py roll` deletes the
+  oldest complete calendar year of trade files on all four venues together, after
+  writing its ledger row and only when no hold names that year. It is fully
+  automatic with no notice; the non-trade archives are kept for every year.
+
+## The history config
+
+`/data/recorder/history.json` (repository `deploy/router/history.json`, schema 1,
+closed keys; every history tool refuses a malformed one):
+
+| Key | Meaning |
+|---|---|
+| `root` | `/history/archive`, strictly inside `disk.mount` |
+| `run_dir` | `/data/recorder/public-market-run` (NVMe program state) |
+| `disk` | `mount` `/history`, `marker` `.trader-history-disk`, the disk `uuid`, `min_bytes` 1e12, `separate_from` [`/`, `/data`] |
+| `floor` | `{share, extra_bytes}`: floor bytes = `int(share * total) + extra_bytes` against `f_bavail` of the root's filesystem; the history disk uses share 0 and 50 GB |
+| `trades.<venue>.from` | `"earliest"` or `"YYYY-MM"`, the first month a trade tool plans (OKX: a UTC+8 month); narrowing never deletes held files |
+| `venues.<venue>.enabled` | Bybit, OKX and Kraken switches of `venues.py` (replaces the old `venues.enabled` file) |
+| `mbit.<tool>` | optional byte cap of `archive`, `venues`, `mirror`; 0 = none (HISTORY-DAILY-FULLSPEED-20261125) |
+| `rolling` | `forecast_days`, `growth_window_days` of `history_move.py roll` |
+
+Every data tool runs the same history-disk guard (`history_guard`, copied verbatim
+into each tool) before any write, mkdir or delete under the root, and again before
+each new file: the root resolves inside the mount with no symlink, the marker holds
+the configured UUID, the filesystem identity matches that UUID, the disk is larger
+than `min_bytes` and separate from `/` and `/data`, mount and root belong to the
+running user and are not group- or world-writable, and the move receipt
+`<root>/manifests/move/receipt.json` is complete. While it fails the tool writes
+nothing, logs one line when the verdict changes, re-checks every 5 minutes (`venues.py`
+every `SYNC_RETRY_S`) and never exits, so a missing disk never makes its supervisor
+restart it. The trade tools never plan a year older than `earliest_trade_year` of
+`<root>/manifests/rolling/floor-year.json`, and hold
+`<root>/manifests/holds/<tool>-backfill.json` while their trade plan is incomplete.
+
+## Supervisor and commands
+
+`/data/recorder/start-public-market.sh` (started by `start-recorder.sh` at every
+container start) supervises each history tool in its own session with its own
+launcher lock in the run directory. A worker that exits is started again with a
+1 to 30 second back-off; the other modes never depend on it. Each supervisor appends
+its worker's output to `public-market-run/<mode>.log`.
+
+| Mode | Worker (`/data/recorder/venv/bin/python -I` ...) |
+|---|---|
+| `mirror` | `/data/recorder/mirror.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
+| `venues` | `/data/recorder/venues.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
+| `archive` | `/data/recorder/public_market_history.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
+| `reconcile` | `/data/recorder/public_market_reconcile.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run --live-root /data/tape/public-market --output-root /data/tape/public-market --inventory /data/recorder/market-symbols.json` |
+| `roll` | `/data/recorder/history_move.py --config /data/recorder/history.json roll`, one step a day: every exit (status 1 is a real failure, already in the history ledger) waits 24 hours before the next step |
 
 ```sh
-python -I /data/recorder/public_market_history.py list \
-  --inventory /data/recorder/market-symbols.json --root /data/archive
-python -I /data/recorder/public_market_history.py loop \
-  --inventory /data/recorder/market-symbols.json --root /data/archive
+sh /data/recorder/start-public-market.sh                  # start every supervisor (idempotent)
+sh /data/recorder/start-public-market.sh reload MODE      # replace MODE's supervisor, or start one
+sh /data/recorder/start-public-market.sh restart archive  # retire only the archive worker
 ```
 
-The official startup passes `--initial-plan /data/recorder/aggTrades-seed-plan.json`.
-This immutable deployment seed is the already validated saved50 plan,632517 bytes,
-SHA256 `112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5`.
-Only when the working plan is absent does the worker validate the seed
-offline and durably adopt it. An existing working plan always wins; a missing or
-invalid explicitly configured seed refuses instead of silently re-listing50 symbols.
-The seed stays unchanged. The evolving working plan under `manifests/public-history`
-is never a source-managed deploy file, so a later deployment cannot roll it back.
+`reload MODE` is the deploy restart of the history tools. A running supervisor keeps
+its old script text in memory, so only a new supervisor picks up a changed worker
+argv. It finds the supervisor that holds the launcher lock by its exact command line
+`/bin/sh /data/recorder/start-public-market.sh run MODE` in its own session, sends
+SIGTERM through a pidfd (the supervisor stops its worker group and waits for it),
+waits up to 60 seconds without any forced kill, starts `run MODE` in a new session
+and waits up to 10 seconds for the new launcher lock holder. With no supervisor it
+starts one; a lock held by any other process is refused and nothing is signalled.
+`restart archive|liquidations` retires only that worker; its supervisor restarts it.
 
-The deploy self-check is metadata-only:
+Read-only checks, which touch no disk: each tool's `--help` and
+`python -I /data/recorder/<tool> check --config /data/recorder/history.json`.
+`history_move.py` keeps its own lock and log (`history-move.lock`,
+`history-move.log`) in the run directory as well.
 
-```sh
-python -I /data/recorder/public_market_history.py check-plan \
-  --inventory /data/recorder/market-symbols.json \
-  --initial-plan /data/recorder/aggTrades-seed-plan.json
-```
+## The Binance plan
 
-It validates the existing plan schema/pinned inventory, makes no provider request,
-and creates no archive state or lock. Normal history resumes the working plan and
-performs a fresh listing only under the existing completed-plan/24-hour policy.
-
-`list` measures the complete official S3 monthly **and** daily aggTrades
-directories for all pinned symbols, including pagination, before any ZIP fetch.
-The durable plan records the inventory file's SHA256, every selected key/size/
-LastModified/ETag, row digest, aggregate bytes and bytes per symbol. It also records
-all listed bytes separately. Select a monthly ZIP when published; use all listed
-daily ZIPs only for months without a monthly ZIP. Already stored dailies are kept.
-The plan therefore provides full available coverage without downloading duplicate
-daily copies of already available monthly data.
+Per HISTORY-DESIGN 2.2 and the approved scope, the plan lists the official S3
+monthly **and** daily aggTrades folders of USD-M (pagination included; COIN-M and
+spot are never listed) and classifies each folder with the keyless USD-M exchange
+information, recording that evidence: a crypto perpetual (`contractType`
+`PERPETUAL`, USDT or USDC) is planned; dated contracts, `TRADIFI_PERPETUAL` and
+other quotes are not; a delisted symbol without a catalogue class is classified by
+the best recorded evidence and the rule used is written in the plan, never
+silently. A monthly ZIP is selected when published; daily ZIPs only for months
+without one. Rows run newest month first across all symbols, limited by
+`trades.binance.from` and the rolling-years floor year, so a full disk holds the
+newest data. A daily ZIP and its mark are deleted, under the guard, once the
+monthly ZIP of that symbol-month is downloaded and verified (sealed
+`.public-history.ok.json` mark). The pinned fifty-symbol inventory (`--inventory`)
+and the deployment seed plan (`--initial-plan`) no longer apply to this worker.
 
 **PRESERVE-UNPARTITIONED-S3-ARTIFACTS-20261124** preserves the measured Spark
 `part-00000-0fae7358-a956-4804-a6d4-1682c07a5127-c000.zip` as a real source archive.
@@ -62,7 +128,7 @@ The preserved Linux metadata proof is `DIAG-PUBLIC-S3PARTS-08e1` under the
 canonical public-market evidence directory. Content was not inspected, so this
 worker claims neither emptiness nor duplication nor any particular month.
 
-The measured Spark UUID filename class is accepted only in the same pinned-symbol
+The measured Spark UUID filename class is accepted only in the same planned-symbol
 USD-M aggTrades scope. Its actual size is included in selected/preflight bytes;
 it downloads through the normal official SHA256/CRC/resume path and remains an
 immutable ZIP. The plan's `artifacts` index marks it `unpartitioned-spark-part` with
@@ -73,12 +139,12 @@ coverage and never suppresses daily keys. This preserves all available source
 history without an expensive download merely to justify throwing an object away.
 
 Any other unknown ZIP is retained with key/bytes/version/reason in `unresolved`
-and its digest, counted in complete listing/capacity totals, and blocks downloads.
-One such object no longer aborts the remaining symbol/period listings. `list`
-reports `listed-unresolved` for unknown coverage; nothing is silently excluded.
+and its digest, counted in complete listing/capacity totals, and blocks the
+downloads of its own symbol only (HISTORY-DESIGN 2.2 per-file isolation). One such
+object no longer aborts the remaining symbol/period listings. The listing reports `listed-unresolved` for unknown coverage; nothing is silently excluded.
 
-`loop` is the only download command. It consumes the saved exact plan and refuses
-a changed inventory or plan. Each pass first syncs up to 25 BTC/ETH DVOL pages per
+`loop` is the only download command. It consumes the saved exact plan. Each pass
+first syncs up to 25 BTC/ETH DVOL pages per
 currency, then works through the plan until 64 ZIPs were downloaded in that pass
 (verifying or rechecking existing ZIPs does not count), so neither a large Binance
 history nor DVOL starves the other. After completing a plan, the first pass at least
@@ -88,23 +154,28 @@ independently, continuously.
 
 **HISTORY-DAILY-FULLSPEED-20261125**: the worker runs at all hours with no artificial
 ZIP bandwidth cap. SIGTERM/SIGINT stop it with durable progress, checked between
-local hash/CRC reads and each transfer chunk; a busy shared mirror lock pauses the
-loop for a minute. One nonblocking Linux flock owns this worker's archive state. One
-ZIP transfer runs at a time. Public requests are spaced at least one second apart.
+local hash/CRC reads and each transfer chunk. Mirror and this worker write disjoint
+datasets, so no shared mirror lock pauses it. One nonblocking Linux flock in the run
+directory, `public-market-run/archive.worker.lock`, owns this worker; it is taken
+before the history-disk guard, so a worker waiting for the disk can still be
+restarted or reloaded. One ZIP transfer runs at a time. Public requests are spaced at
+least one second apart.
 HTTP 403/418/429 and transient 5xx use bounded retries and respect numeric/date
 `Retry-After`, defaulting to a conservative ten-minute cooldown.
 
 ## Capacity and durable immutable files
 
-Preflight uses actual listed **selected** ZIP sizes minus existing bytes, plus
-the measured DVOL sample forecast. It requires free bytes after the work to stay
-above **10% of that same filesystem's total capacity + 20,000,000,000 bytes**.
-The same floor is rechecked before each ZIP write or DVOL page publication.
-Insufficient capacity produces a visible refusal and preserves history. No user
-history, dailies, foreign partial files or archives are evicted. Root must report
-the actual estimate and obtain the user's capacity decision if it does not fit.
+The free-space floor comes from the history config: `int(share * total) +
+extra_bytes` of the root's filesystem, counted against the bytes this user can
+use (`f_bavail`); on the history disk that is **50 GB**
+(HISTORY-ROLLING-YEARS-20261127). The whole-plan estimate (selected ZIP sizes
+minus existing bytes, plus the DVOL forecast) is reported in status, never a
+refusal. The floor is rechecked before each ZIP chunk or DVOL page publication;
+reaching it ends the pass as `deferred-floor` and the loop retries later. Nothing
+is deleted to make room: older trade years leave only through the rolling-years
+step of `history_move.py roll`.
 
-Binance files retain their original bucket-key layout under `/data/archive/data/`.
+Binance files retain their original bucket-key layout under `/history/archive/data/`.
 They remain ZIPs. Their official `.CHECKSUM` must name the exact ZIP and contain a
 SHA256; full downloaded bytes and all ZIP member CRCs must verify before immutable
 publication. This does not extract any CSV onto disk. Existing final paths are
@@ -126,7 +197,7 @@ size, mtime and ctime. A later poll reuses this verified receipt when unchanged;
 it does not rehash every historical ZIP. Foreign file changes, timestamp rollback,
 missing receipts or source-version changes require full SHA/CRC verification.
 
-State and health live in `/data/archive/manifests/public-history/`:
+State and health live in `/history/archive/manifests/public-history/`:
 
 - `aggTrades-plan.json`, `aggTrades-complete.json`: exact listing and completion.
 - `dvol-<currency>-1-estimate.json`: coarse coverage, first fine page,
@@ -218,4 +289,4 @@ payload. Deribit live options recording is also a separate authorization and
 implementation; DVOL history does not claim that task complete.
 
 
-The actual complete pinned50 listing also contains SOLUSDT-aggTrades-2021-03-unsort.zip (76,383,247bytes) in its daily directory. Its valid matching-symbol/month class is retained as unpartitioned-unsorted-month with dated_coverage:false and normal SHA/CRC/resume checks. Other unknown ZIPs still block downloads. The measured72800ZIP listing totals607245020793bytes; after this classification3408 selected ZIPs total306048977828bytes, including493879701unpartitioned source bytes. These selected totals are capacity inputs, not a claim that downloads already completed.
+Historical measurement of the former pinned fifty-symbol plan: the actual complete pinned50 listing also contains SOLUSDT-aggTrades-2021-03-unsort.zip (76,383,247bytes) in its daily directory. Its valid matching-symbol/month class is retained as unpartitioned-unsorted-month with dated_coverage:false and normal SHA/CRC/resume checks. Other unknown ZIPs still block downloads. The measured72800ZIP listing totals607245020793bytes; after this classification3408 selected ZIPs total306048977828bytes, including493879701unpartitioned source bytes. These selected totals are capacity inputs, not a claim that downloads already completed.

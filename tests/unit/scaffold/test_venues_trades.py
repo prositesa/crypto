@@ -19,9 +19,11 @@ import http.client
 import io
 import json
 import logging
+import struct
 import threading
 import urllib.parse
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
@@ -880,6 +882,27 @@ def okx_zip(name: str, header: str, rows: list[str], *, zip64: bool = False) -> 
     return result.getvalue()
 
 
+def zip64_central(name: str, text: bytes) -> bytes:
+    """One deflated member in the measured shape of a large OKX trades zip (BTC-USDT 2025-10,
+    history-measure results-okx2 zip64_tail: central directory of 98 bytes, flags 0, method 8,
+    local header at 0; SUMMARY 2: version 45, a ZIP64 extra 0x0001 in the local and the central
+    header, no ZIP64 end records): both sizes 0xFFFFFFFF in the headers and in the 16-byte extra
+    (uncompressed, then compressed size), which zipfile reads from the central record."""
+    packer = zlib.compressobj(6, zlib.DEFLATED, -15)
+    data = packer.compress(text) + packer.flush()
+    crc, encoded = zlib.crc32(text), name.encode()
+    extra = struct.pack("<HHQQ", 1, 16, len(text), len(data))
+    sizes = (crc, 0xFFFFFFFF, 0xFFFFFFFF, len(encoded), len(extra))
+    local = struct.pack("<IHHHHHIIIHH", 0x04034B50, 45, 0, 8, 0, 0x21, *sizes) + encoded + extra
+    central = (
+        struct.pack("<IHHHHHHIIIHHHHHII", 0x02014B50, 45, 45, 0, 8, 0, 0x21, *sizes, 0, 0, 0, 0, 0)
+        + encoded
+        + extra
+    )
+    end = struct.pack("<IHHHHIIH", 0x06054B50, 0, 0, 1, 1, len(central), len(local) + len(data), 0)
+    return local + data + central + end
+
+
 def okx_rows(layout: str, count: int, *, upper: bool) -> list[str]:
     side = ("BUY", "SELL") if upper else ("buy", "sell")
     rows = []
@@ -905,6 +928,17 @@ def test_okx_trades_check_reads_both_layouts_crlf_and_zip64_members(tmp_path: Pa
     part = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip.part"  # checked before its rename
     part.write_bytes(path.read_bytes())
     assert venues.okx_trades_check(part)["rows"] == 7
+    rows = okx_rows("O2", 9, upper=False)
+    text = O2 + "\r\n" + "".join(row + "\r\n" for row in rows)
+    path.write_bytes(zip64_central(member, text.encode()))
+    with zipfile.ZipFile(path) as archive:
+        assert archive.infolist()[0].extra[:4] == b"\x01\x00\x10\x00"  # the central ZIP64 extra
+    assert venues.okx_trades_check(path) == {
+        "layout": "O2",
+        "rows": 9,
+        "first_ms": JAN_2022_UTC8,
+        "last_ms": JAN_2022_UTC8 + 8,
+    }
 
 
 @pytest.mark.parametrize(

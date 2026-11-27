@@ -949,6 +949,14 @@ def url_of(key: str) -> str:
     return GET_URL + urllib.parse.quote(key, safe="/")
 
 
+def close_http_error(exc: BaseException) -> None:
+    """Close an HTTP error answer that a handler consumes: an HTTPError holds its response, which
+    otherwise only the garbage collector closes (with a ResourceWarning)."""
+    if isinstance(exc, urllib.error.HTTPError):
+        with contextlib.suppress(OSError):
+            exc.close()
+
+
 def http_get(url: str, timeout: float = 60.0) -> bytes:
     for attempt in range(6):
         try:
@@ -958,6 +966,7 @@ def http_get(url: str, timeout: float = 60.0) -> bytes:
         except urllib.error.HTTPError as exc:
             if exc.code in (403, 404):
                 raise
+            close_http_error(exc)
             pause(2**attempt)
         except OSError:
             pause(2**attempt)
@@ -1320,6 +1329,7 @@ def fetch_one(key: str, size: int, last_modified: str, bucket: Bucket, floor: Fl
     except GuardError:
         raise  # not one bad file: the disk is gone, the whole fetch stops
     except Exception as exc:  # noqa: BLE001 - one bad file must not stop the stage
+        close_http_error(exc)
         log.warning("fetch %s: %s: %s", key, type(exc).__name__, exc)
         return "failed"
 
@@ -1371,6 +1381,7 @@ def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
     except urllib.error.HTTPError as exc:
         if exc.code != HTTP_NOT_FOUND:
             raise
+        close_http_error(exc)
         expected = ""
         with contextlib.suppress(OSError):
             if (
@@ -1392,6 +1403,7 @@ def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
                 f.flush()
                 os.fsync(f.fileno())
         except OSError as exc:
+            close_http_error(exc)
             log.warning("get %s: %s", key, exc)
             pause(2**attempt)
             continue
@@ -2178,6 +2190,7 @@ def guarded_run(gate: GuardWait, lock: IO[str], job: Callable[[], object]) -> No
         except GuardError as exc:
             gate.note(str(exc))
         except Exception as exc:  # noqa: BLE001 - the loop must survive a bad night
+            close_http_error(exc)
             log.error("sync failed: %s: %s", type(exc).__name__, exc)  # noqa: TRY400 -- One line per failed night, no traceback.
             return
         else:

@@ -646,6 +646,26 @@ def test_other_checksum_errors_fail_without_quarantine(disk: Disk, net: FakeNet)
     assert list(disk.root.rglob("*.quarantine")) == []
 
 
+def test_every_http_error_answer_mirror_consumes_is_closed_there(disk: Disk, net: FakeNet) -> None:
+    """An HTTPError holds its response: each one mirror consumes is closed where it is consumed (a
+    missing .CHECKSUM that quarantines the file, a .CHECKSUM answered 500 and retried, a 403 that
+    fails the file, a zip GET answered 404 and retried), not left to the garbage collector (which
+    closes it later with a ResourceWarning)."""
+    del disk
+    unchecked, retried, refused, gone = (
+        monthly(month=month) for month in ("2026-06", "2026-07", "2026-08", "2026-09")
+    )
+    net.publish(unchecked, b"u", checksum=404)
+    net.publish(retried, b"r", checksum=500)
+    net.publish(refused, b"f", checksum=403)
+    net.publish(gone, b"g")
+    del net.objects[gone]  # its .CHECKSUM answers, its zip GET is answered 404
+    rows = [(key, 1, LM1) for key in (unchecked, retried, refused, gone)]
+    assert mirror.fetch("daily", rows) == {"quarantine": 1, "failed": 3}
+    assert len(net.errors) == 1 + 6 + 1 + 3
+    assert all(error.closed for error in net.errors)
+
+
 @pytest.mark.parametrize(
     "mark", [f"{sha(b'first')} {LM1}\n", sha(b"first") + "\n"], ids=["verified", "first-version"]
 )

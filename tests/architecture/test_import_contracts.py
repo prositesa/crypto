@@ -35,6 +35,7 @@ from tests.architecture.rules.contracts import (
     P10_ROOT_ONLY_SOURCES,
     P11_FRONTIER_SOURCES,
     P11_POSITIONS_FORBIDDEN,
+    P12_FRONTIER_SOURCES,
     P12_LABDATA_FORBIDDEN,
     RISK_PACKAGE,
     ROOT_PACKAGES,
@@ -421,7 +422,7 @@ def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
             continue
         assert any(
             _phase_5_pattern_covers(module, pattern)
-            for pattern in P5_TRADE_FACE_SOURCES | P11_FRONTIER_SOURCES
+            for pattern in P5_TRADE_FACE_SOURCES | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES
         ), module
 
 
@@ -982,7 +983,10 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
         assert item["allow_indirect_imports"] is False
         assert not item.get("ignore_imports")
     item = configured["AR-P-10-ROOT-ONLY"]
-    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+    assert (
+        set(item["source_modules"])
+        == P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES
+    )
     assert set(item["forbidden_modules"]) == {
         "trader.intel",
         "trader.intel.**",
@@ -1009,7 +1013,8 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
         ):
             continue
         assert any(
-            _phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+            _phase_5_pattern_covers(module, p)
+            for p in P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES
         ), module
 
 
@@ -1113,6 +1118,7 @@ def test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions() -> N
     assert {"http", "socket", "subprocess", "sqlite3", "cryptography"} <= P12_LABDATA_FORBIDDEN
     assert item["allow_indirect_imports"] is False
     assert "ignore_imports" not in item
+    assert {"trader.labdata", "trader.labdata.**"} == P12_FRONTIER_SOURCES
 
 
 def test_labdata_cannot_import_core_through_its_own_helper(tmp_path: Path) -> None:

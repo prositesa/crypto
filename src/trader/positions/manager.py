@@ -16,18 +16,18 @@ and these value objects do not authenticate their producer or grant LIVE access.
 import asyncio
 from copy import deepcopy
 from dataclasses import dataclass, replace
-from decimal import ROUND_DOWN, Context, Decimal, Inexact, localcontext
+from decimal import Context, Decimal, Inexact, localcontext
 from enum import StrEnum
 from typing import Protocol
 
 from pydantic import TypeAdapter
 
-from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
 from trader_domain.manage_eval import (
     after_reduce,
     decide_manage,
     manage_merge,
+    management_intent,
     observe_mark,
     shorten_hold,
     start_state,
@@ -54,12 +54,9 @@ from trader_domain.risk_intent import (
     IntentAction,
     IntentEffect,
     IntentOrigin,
-    OrderKind,
-    ProtectionSpec,
     TargetRef,
     TradeIntent,
     TradeRef,
-    WorkingType,
 )
 from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer, RiskGate
@@ -375,76 +372,6 @@ class ManagementExecutionPort(Protocol):
         ...
 
 
-def _fraction(quantity: Decimal, held: Decimal) -> Decimal:
-    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
-        return quantity / held
-
-
-def _intent(
-    trade: ManagedTrade, state: ManageState, step: ManageStep, ref: str, now: int
-) -> TradeIntent:
-    """Translate OP15's bounded action set through the real TradeIntent validator."""
-    action = INTENT_ACTION_OF[step.action]
-    target = trade.entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
-    if target is None:
-        raise ValueError("a cancel needs the actual owned entry client id")
-    protection = None
-    if action is IntentAction.MOVE_PROTECTION:
-        protection = ProtectionSpec.model_validate(
-            {
-                "stop": {
-                    "trigger_price": decimal_text(
-                        step.stop if step.stop is not None else state.stop
-                    ),
-                    "working_type": WorkingType.MARK_PRICE.value,
-                },
-                "take_profits": [],
-                "trailing": {
-                    "activation_price": decimal_text(step.activate_price)
-                    if step.activate_price is not None
-                    else None,
-                    "callback_rate": decimal_text(step.callback_rate),
-                }
-                if step.callback_rate is not None
-                else None,
-            }
-        )
-    fraction = None
-    if action is IntentAction.REDUCE:
-        if step.quantity is None:
-            raise ValueError("a reduction needs its OP15 quantity")
-        fraction = _fraction(step.quantity, state.quantity)
-    return TradeIntent.model_validate(
-        trade.entry.model_dump(mode="json")
-        | {
-            "action": action,
-            "trade_ref": trade.trade_ref,
-            "target_ref": target,
-            "trigger_ref": ref,
-            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
-            # Their existing IntentKey legs must remain distinct in this version.
-            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
-            "order_kind": OrderKind.MARKET
-            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
-            else None,
-            "entry_price": None,
-            "time_in_force": None,
-            "sizing": None,
-            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
-            "leverage_request": None,
-            "margin_type_pref": None,
-            "protection": protection,
-            "invalidation_price": None,
-            "timeframe": trade.entry.timeframe if protection is not None else None,
-            "authority_ref": None,
-            "authority_kind": None,
-            "authority_valid_until_utc_ns": None,
-            "authority_scope": None,
-            "created_utc_ns": now,
-        }
-    )
-
-
 class PositionManager:
     """Stateful OP16 coordinator with durable recovery, no exchange write capability.
 
@@ -624,7 +551,15 @@ class PositionManager:
                 and now - record.last_stop_move_ns < self._stop_interval_ns
             ):
                 continue
-            intent = _intent(record.trade, state, step, event.event_ref, now)
+            intent = management_intent(
+                record.trade.entry,
+                trade_ref=record.trade.trade_ref,
+                entry_client_id=record.trade.entry_client_id,
+                state=state,
+                step=step,
+                trigger_ref=event.event_ref,
+                now_ns=now,
+            )
             parent = record.trade.entry.decision_id
             if parent is None:
                 raise ValueError("management lacks its original parent decision provenance")

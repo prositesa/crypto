@@ -94,6 +94,9 @@ SB03_SOURCES = (
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
         "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
         "trader.admin.ctl",
+        # the Phase 11 and Phase 12 packages lie outside CORE_PACKAGES, so they are named here
+        # and no package of the tree is left unbound by AR-SB-03
+        "trader.positions", "trader.labdata",
     }
 )  # fmt: skip
 
@@ -188,6 +191,9 @@ class ContractSpec:
 
 
 P11_FRONTIER_SOURCES = frozenset({"trader.positions", "trader.positions.**"})
+# AR-P-12 (BT3): trader.labdata is outside CORE_PACKAGES too, so it joins the AR-P-05-TRADEFACE
+# and AR-P-10-ROOT-ONLY frontiers exactly as the Phase 11 package did.
+P12_FRONTIER_SOURCES = frozenset({"trader.labdata", "trader.labdata.**"})
 P11_POSITIONS_FORBIDDEN = frozenset(
     {
         "trader.adapters",
@@ -540,7 +546,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="SAFE BOX plan (.cache/si-design/PLAN.md) 4.9 TW3, task SI0; P5 AMENDMENT 5 E0",
         options={
-            "source_modules": (SB03_SOURCES) | {"trader.positions"},
+            "source_modules": SB03_SOURCES,
             "forbidden_modules": SIGNING_AND_MAIL_LIBRARIES,
         },
         fixture={
@@ -597,7 +603,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
         options={
-            "source_modules": (P5_TRADE_FACE_SOURCES) | P11_FRONTIER_SOURCES,
+            "source_modules": (P5_TRADE_FACE_SOURCES) | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES,
             "forbidden_modules": P5_TRADE_FACE_MODULES,
         },
         fixture={
@@ -688,7 +694,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
         options={
-            "source_modules": (P10_ROOT_ONLY_SOURCES) | P11_FRONTIER_SOURCES,
+            "source_modules": (P10_ROOT_ONLY_SOURCES) | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES,
             "forbidden_modules": P10_ENGINE_TARGETS,
         },
         fixture={"trader/agent/leak.py": "import trader.plans\n"},

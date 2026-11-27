@@ -95,6 +95,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from decimal import (
+    ROUND_DOWN,
     ROUND_HALF_EVEN,
     Context,
     Decimal,
@@ -102,14 +103,17 @@ from decimal import (
     Inexact,
     InvalidOperation,
     Overflow,
+    localcontext,
 )
 from fractions import Fraction
 from typing import Final
 
 from trader_domain.clock import NS_PER_S
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.contract_family import decimal_text
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_vocab import (
     BREAK_EVEN_MIN_R,
+    INTENT_ACTION_OF,
     REASON_CATEGORY,
     STYLE_OF,
     ClusterMember,
@@ -132,6 +136,14 @@ from trader_domain.manage_vocab import (
     TpTarget,
     TrailSpec,
     Truth,
+)
+from trader_domain.risk_intent import (
+    NO_TARGET,
+    IntentAction,
+    OrderKind,
+    ProtectionSpec,
+    TradeIntent,
+    WorkingType,
 )
 from trader_domain.risk_money import adverse_hourly_rate
 
@@ -1164,4 +1176,87 @@ def manage_merge(
         review=ReviewOutcome.APPLIED,
         requested=code.review_requested,
         deadline_ns=code.hard_deadline_ns,
+    )
+
+
+def _reduce_fraction(quantity: Decimal, held: Decimal) -> Decimal:
+    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
+        return quantity / held
+
+
+def management_intent(
+    entry: TradeIntent,
+    *,
+    trade_ref: str,
+    entry_client_id: str | None,
+    state: ManageState,
+    step: ManageStep,
+    trigger_ref: str,
+    now_ns: int,
+) -> TradeIntent:
+    """Translate OP15's bounded action set through the real TradeIntent validator.
+
+    PLN-5 (.cache/p10-design/PLAN.md OP0): a TradeIntent is built only in its exact homes, and
+    this module is OP15's; the OP16 runtime (trader.positions.manager) calls this and builds none
+    itself. ``entry`` is the original validated entry intent, ``trade_ref`` and
+    ``entry_client_id`` the actual trade identity bound after the first fill.
+    """
+    action = INTENT_ACTION_OF[step.action]
+    target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
+    if target is None:
+        raise ValueError("a cancel needs the actual owned entry client id")
+    protection = None
+    if action is IntentAction.MOVE_PROTECTION:
+        protection = ProtectionSpec.model_validate(
+            {
+                "stop": {
+                    "trigger_price": decimal_text(
+                        step.stop if step.stop is not None else state.stop
+                    ),
+                    "working_type": WorkingType.MARK_PRICE.value,
+                },
+                "take_profits": [],
+                "trailing": {
+                    "activation_price": decimal_text(step.activate_price)
+                    if step.activate_price is not None
+                    else None,
+                    "callback_rate": decimal_text(step.callback_rate),
+                }
+                if step.callback_rate is not None
+                else None,
+            }
+        )
+    fraction = None
+    if action is IntentAction.REDUCE:
+        if step.quantity is None:
+            raise ValueError("a reduction needs its OP15 quantity")
+        fraction = _reduce_fraction(step.quantity, state.quantity)
+    return TradeIntent.model_validate(
+        entry.model_dump(mode="json")
+        | {
+            "action": action,
+            "trade_ref": trade_ref,
+            "target_ref": target,
+            "trigger_ref": trigger_ref,
+            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
+            # Their existing IntentKey legs must remain distinct in this version.
+            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
+            "order_kind": OrderKind.MARKET
+            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
+            else None,
+            "entry_price": None,
+            "time_in_force": None,
+            "sizing": None,
+            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
+            "leverage_request": None,
+            "margin_type_pref": None,
+            "protection": protection,
+            "invalidation_price": None,
+            "timeframe": entry.timeframe if protection is not None else None,
+            "authority_ref": None,
+            "authority_kind": None,
+            "authority_valid_until_utc_ns": None,
+            "authority_scope": None,
+            "created_utc_ns": now_ns,
+        }
     )

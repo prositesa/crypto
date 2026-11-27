@@ -46,6 +46,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         "--base", help="pinned commit (default: resolved merge-base with origin/main)"
     )
     parser.add_argument("--diagnostic", action="store_true")
+    parser.add_argument("--show-passing-output", action="store_true", help="DIAG only: retain captured output from passed tests")
     parser.add_argument("--router-reason", default="")
     parser.add_argument("--native-batch", type=Path, help="approved exact-head Phase 5 final native manifest")
     parser.add_argument("--join-native-batch", action="store_true", help="join a completed native batch to its later whole x86 receipt, without launching tests")
@@ -55,7 +56,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     args.selectors = values[split + 1 :]
     receipt.valid_label(args.label)
     if args.native_batch or args.join_native_batch:
-        if args.diagnostic or args.target != "test3" or args.leg != "B" or args.selectors or args.router_reason:
+        if args.diagnostic or args.show_passing_output or args.target != "test3" or args.leg != "B" or args.selectors or args.router_reason:
             parser.error("native final batch requires --leg B --target test3 without DIAG/selectors")
         if args.join_native_batch and not args.native_batch:
             parser.error("--join-native-batch requires the same --native-batch manifest")
@@ -72,7 +73,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
             parser.error("diagnostics require explicit narrow tests/ paths or node IDs")
         if args.target != "x86" and not args.router_reason.strip():
             parser.error("native diagnostics require an explicit router-specific reason")
-    elif args.selectors or args.router_reason:
+    elif args.selectors or args.router_reason or args.show_passing_output:
         parser.error("qualifying paths come only from the pre-gate; no selectors/reason accepted")
     if args.base and not re.fullmatch(r"[0-9a-fA-F]{7,40}", args.base):
         parser.error("--base must be a pinned commit SHA")
@@ -82,7 +83,8 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
 def gate_args(args: argparse.Namespace, paths: list[str]) -> list[str]:
     command = "pytest" if args.target == "x86" else "router-pytest"
     target = [] if args.target == "x86" else ["--target", args.target]
-    return [command, "--leg", args.leg, "--label", args.label, *target, "--", *paths]
+    output = ["-rP"] if args.show_passing_output else []
+    return [command, "--leg", args.leg, "--label", args.label, *target, "--", *output, *paths]
 
 
 def common_dir(root: Path) -> Path:

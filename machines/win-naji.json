@@ -15,7 +15,10 @@
   "sync-backup/win-naji/agent-mutant-b",
   "sync-backup/win-naji/agent-p5-next",
   "sync-backup/win-naji/claude-p6v-impl-0de2073a",
-  "sync-backup/win-naji/claude/history-move-20261127",
+  "sync-backup/win-naji/claude/history-binance-20261127",
+  "sync-backup/win-naji/claude/history-mirror-20261127",
+  "sync-backup/win-naji/claude/history-supervisor-20261127",
+  "sync-backup/win-naji/claude/history-venues-20261127",
   "sync-backup/win-naji/claude/le-audit-fix-20261127",
   "sync-backup/win-naji/claude/p10-audit-fix-20261127",
   "sync-backup/win-naji/claude/p11-audit-fix-20261127",
@@ -167,7 +170,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "b0b8c0f1d8eecb276a7b188c3da390f35e842797",
+ "commit": "862ef3d44fb8de16960d0b699f630c4bd243e199",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -55381,8 +55384,18 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 31227,
+   "path": "cache/integration/diagnostics/DIAG-P5-COMPLETE-TIMING-FBD21DC-NB/diagnostic.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 3760018,
    "path": "cache/integration/diagnostics/DIAG-P5-FOCUSED-A3A997C-NB/diagnostic.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 8627,
+   "path": "cache/integration/diagnostics/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -55406,19 +55419,9 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 624,
-   "path": "cache/integration/diagnostics/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB/diagnostic.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 38,
-   "path": "cache/integration/diagnostics/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB/diagnostic.process.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 0,
+   "bytes": 15991,
    "path": "cache/integration/diagnostics/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB/diagnostic.stdout.txt",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 3606,
@@ -58244,11 +58247,6 @@
    "bytes": 3805,
    "path": "cache/integration/p5-continuity-20261124/bare-native-terminal-20261125/results.json",
    "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 920915,
-   "path": "cache/integration/p5-continuity-20261124/current-v7.json",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 4742695,
@@ -61191,6 +61189,186 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 7902,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.cache/linux-gate/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/run-0001/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1475,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.cache/linux-gate/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2725,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.cache/linux-gate/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 90,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14821,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65195,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 77,
    "path": "cache/integration/p5-source-carriers/pool-old-policy-mutant-20261126/.git",
    "reason": "unsafe name"
@@ -61538,171 +61716,6 @@
   {
    "bytes": 7211,
    "path": "cache/integration/p5-source-carriers/pool-read-fd60bbcbf7/tests/unit/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 96,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/.git",
-   "reason": "unsafe name"
-  },
-  {
-   "bytes": 7258,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/contract/transport/test_secret_hygiene.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 169476,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/contract/venue/test_fake_fidelity_okx.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 2211,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 5131,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 4768,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/klines_btcusdt.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 34393,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/throttled_w1.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 284982,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/weekend.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 27988,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/safebox/vault/test_intake.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 4407,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/safebox/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 4888,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/safebox/vault/test_secret_scan.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 15643,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/security/test_secret_sinks.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 26925,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/binance_market/data/mark_arrays.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 13384,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/brain/test_runner.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 40182,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_bootstrap.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 10931,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_export_and_scan.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 31573,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_loader_fail_closed.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 9010,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_secret_names_and_depth.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 10711,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/ctl/test_public_composition.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 87644,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 14821,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/deploy/test_entrypoint_static.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 50557,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/risk/data/klines_1d.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 48992,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/risk/data/klines_1h.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 135976,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/scanner/data/fx1_scan.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 354335,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/scanner/data/fx4_crash.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 65195,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/service/test_app.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5737,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_scrub_venue_headers.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5536,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_scrubber.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 16630,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_signing.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 9815,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_signing_rsa.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5507,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/trigger/data/gt01_btc_w1.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 18024,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/vault/test_keypairs_rsa.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 7211,
-   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -92941,6 +92954,26 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 7445,
+   "path": "cache/integration/receipts/QUAL-HMOVE-48FAC4-NATIVE-A.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9564,
+   "path": "cache/integration/receipts/QUAL-HMOVE-48FAC4-NATIVE-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2235,
+   "path": "cache/integration/receipts/QUAL-HMOVE-C27069-NATIVE-A.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 15471,
+   "path": "cache/integration/receipts/QUAL-HMOVE-C27069-NATIVE-B.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 2137,
    "path": "cache/integration/receipts/QUAL-MARGIN-FCAC753-NATIVE-A.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -94176,6 +94209,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 11726,
+   "path": "cache/integration/run-logs/DIAG-P5-COMPLETE-TIMING-A05732C-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48794,
+   "path": "cache/integration/run-logs/DIAG-P5-COMPLETE-TIMING-FBD21DC-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 44613,
    "path": "cache/integration/run-logs/DIAG-P5-COMPONENTS-NATIVE-434844-B.zip",
    "reason": "excluded suffix"
@@ -94656,8 +94699,28 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 7880,
+   "path": "cache/integration/run-logs/DIAG-P5-IOC-MARKET-FACTS-F12D9EB-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11793,
+   "path": "cache/integration/run-logs/DIAG-P5-IOC-ORIGINAL-MARKET-F12D9EB-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1260,
+   "path": "cache/integration/run-logs/DIAG-P5-IOC-PUBLIC-TIMING-9F96B97-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 17989,
    "path": "cache/integration/run-logs/DIAG-P5-IOC-RECOVERY-b5ca93-CAUSAL-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5096,
+   "path": "cache/integration/run-logs/DIAG-P5-IOC-TIME-REPORT-A05732C-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -95176,6 +95239,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 52865,
+   "path": "cache/integration/run-logs/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 25551,
    "path": "cache/integration/run-logs/DIAG-P5-SAME-CALLER-AFTER-6BCF4D-NB.zip",
    "reason": "excluded suffix"
@@ -95258,6 +95326,11 @@
   {
    "bytes": 2998,
    "path": "cache/integration/run-logs/DIAG-P5-TIME-CAL-SMOKE-67DFC7A-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 25950,
+   "path": "cache/integration/run-logs/DIAG-P5-TRUE-DEFAULT-FIRST-FBD21DC-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -97873,6 +97946,46 @@
   {
    "bytes": 7325,
    "path": "cache/integration/run-logs/QUAL-HISTORY-FULLSPEED-C50-X86-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14776,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-48FAC4-NATIVE-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 15334,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-48FAC4-NATIVE-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10894,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-48fac4-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11122,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-48fac4-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 9751,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-C27069-NATIVE-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11383,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-C27069-NATIVE-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7243,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-c27069-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7473,
+   "path": "cache/integration/run-logs/QUAL-HMOVE-c27069-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -275987,7 +276100,6 @@
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/p5-path-merge",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/e18-uid-integration-20261126",
   "sync-wip/win-naji/e18-v3-integration-20261126",
@@ -275998,14 +276110,14 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "b0b8c0f1d8eecb276a7b188c3da390f35e842797",
+   "commit": "862ef3d44fb8de16960d0b699f630c4bd243e199",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "f2e8d7541d65b3f20e4522dd122c94f8b51fd358",
-   "dirty": true,
+   "commit": "7f0c67e1290a8ada7d5f3171b691c675591be5a3",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
   {
@@ -276316,6 +276428,30 @@
   },
   {
    "branch": "",
+   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-hm\\A2"
+  },
+  {
+   "branch": "",
+   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-hm\\B2"
+  },
+  {
+   "branch": "",
+   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-hm\\NA2"
+  },
+  {
+   "branch": "",
+   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-hm\\NB2"
+  },
+  {
+   "branch": "",
    "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-rdc\\A2"
@@ -276346,9 +276482,33 @@
   },
   {
    "branch": "claude/history-move-20261127",
-   "commit": "79666bfaa398fc65e4e4b2ff50da334e6cbe80f4",
+   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-hmove"
+  },
+  {
+   "branch": "claude/history-binance-20261127",
+   "commit": "d2cf030a8bb449680fb078547530df4cb28d5fd1",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-binance"
+  },
+  {
+   "branch": "claude/history-mirror-20261127",
+   "commit": "80a5c69edac80d3d54ee49ff4f2ee7e08c64f46b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-mirror"
+  },
+  {
+   "branch": "claude/history-supervisor-20261127",
+   "commit": "279e2170e8a3e5d8f5a64f2b329ee774242abe4b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-supervisor"
+  },
+  {
+   "branch": "claude/history-venues-20261127",
+   "commit": "e4067573fbb1a54bca61203ebb95132af117b202",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-venues"
   },
   {
    "branch": "claude/router-data-cleanup-20261127",
@@ -276403,6 +276563,12 @@
    "commit": "957c9baad1e54c12065d40470ea269467c739f86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-957-NATIVE-B"
+  },
+  {
+   "branch": "",
+   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HMOVE-C27069-NATIVE-B"
   },
   {
    "branch": "",

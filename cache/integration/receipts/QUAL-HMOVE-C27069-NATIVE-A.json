@@ -1,0 +1,75 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HMOVE-C27069-NATIVE-A",
+ "label": "QUAL-HMOVE-C27069-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-HMOVE-C27069-NATIVE-A",
+  "--target",
+  "test3",
+  "--",
+  "tests/unit/scaffold/test_history_guard.py",
+  "tests/unit/scaffold/test_history_move.py"
+ ],
+ "before": {
+  "utc": "2026-11-27T11:10:41Z",
+  "head": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+  "tree": "6bbfc09b166a7669967f60731bed04f1ba6908f6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2530,
+  "tracked_index_sha256": "1eea53173079ba09b8c01f3ab37b6dc18a61cc2550ebac72f5396a2f440254d2"
+ },
+ "after": {
+  "utc": "2026-11-27T11:11:14Z",
+  "head": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+  "tree": "6bbfc09b166a7669967f60731bed04f1ba6908f6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2530,
+  "tracked_index_sha256": "1eea53173079ba09b8c01f3ab37b6dc18a61cc2550ebac72f5396a2f440254d2"
+ },
+ "scope": {
+  "base": "2f8358274bdf55e128089d3de18cfc0e5adc88d2",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_history_move.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_history_move.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_history_move.py"
+   ],
+   "pregate_stdout_sha256": "68d17cd3a32844a4b02240047f79491b9e4c20bf2a7861a0b835b0c1c40ebcea",
+   "source_head": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+   "source_tree": "6bbfc09b166a7669967f60731bed04f1ba6908f6",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-HMOVE-C27069-NATIVE-A: router pytest-A: strict checks passed; pytest-A {'passed': 123}; .cache/linux-gate/QUAL-HMOVE-C27069-NATIVE-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 581948
+}

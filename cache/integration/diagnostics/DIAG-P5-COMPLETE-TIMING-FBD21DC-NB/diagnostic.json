@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-COMPLETE-TIMING-FBD21DC-NB",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Native67df GREEN3 retained; completed native timing DATA missing due PASS capture. Reviewed DIAG reporting fixes verified by x86IOC/reporting42. Old3 functional cases unchanged by new opt-in defaults (AST proof fa79da9a); true-default NEW case is x86-only baseline now and NOT selected here. Previous native attempt BUSY before dispatch, foreign QUAL-HMOVE now TERMINAL. Capture complete original3 startup/config/settings/submit with router load, no whole repeat.",
+ "head": "fbd21dc8b5a99f2908c410a335d84d515dcf1c0c",
+ "status_before": [],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-COMPLETE-TIMING-FBD21DC-NB: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 2}; .cache/linux-gate/DIAG-P5-COMPLETE-TIMING-FBD21DC-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "fbd21dc8b5a99f2908c410a335d84d515dcf1c0c"
+}

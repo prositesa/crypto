@@ -475,6 +475,50 @@
         "sh",
         "/data/recorder/start-recorder.sh"
       ]
+    },
+    {
+      "name": "history_move",
+      "src": "repo/deploy/router/history_move.py",
+      "dst": "/data/recorder/history_move.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/history_move.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
+      "name": "history_config",
+      "src": "repo/deploy/router/history.json",
+      "dst": "/data/recorder/history.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/history_move.py",
+        "--config",
+        "/data/recorder/history.json",
+        "check"
+      ],
+      "restart": null
     }
   ],
   "format": 1,

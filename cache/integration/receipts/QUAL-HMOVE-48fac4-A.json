@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HMOVE-48fac4-A",
+ "label": "QUAL-HMOVE-48fac4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-HMOVE-48fac4-A",
+  "--",
+  "tests/unit/scaffold/test_history_guard.py",
+  "tests/unit/scaffold/test_history_move.py"
+ ],
+ "before": {
+  "utc": "2026-11-27T09:55:12Z",
+  "head": "48fac47e621719c16519c39487e8d5eef4003bdf",
+  "tree": "251e6313d68bad0b39ee497ba6ff9ec6cb9ccb71",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2530,
+  "tracked_index_sha256": "72257487d4b52b460920f0d83ece30ae869e1a43026fcff15786ae176e8ca34c"
+ },
+ "after": {
+  "utc": "2026-11-27T09:56:20Z",
+  "head": "48fac47e621719c16519c39487e8d5eef4003bdf",
+  "tree": "251e6313d68bad0b39ee497ba6ff9ec6cb9ccb71",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2530,
+  "tracked_index_sha256": "72257487d4b52b460920f0d83ece30ae869e1a43026fcff15786ae176e8ca34c"
+ },
+ "scope": {
+  "base": "2f8358274bdf55e128089d3de18cfc0e5adc88d2",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_history_move.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_history_move.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_history_move.py"
+   ],
+   "pregate_stdout_sha256": "a399190d8584ffccf91075972d0f10e1f754bc619dd0bcaba38a5c3d8f0a8773",
+   "source_head": "48fac47e621719c16519c39487e8d5eef4003bdf",
+   "source_tree": "251e6313d68bad0b39ee497ba6ff9ec6cb9ccb71",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-HMOVE-48fac4-A: pytest-A: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 178376
+}

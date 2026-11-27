@@ -13,9 +13,9 @@ import sys
 import zipfile
 
 CANON = Path('C:/Users/NSDAA/CRYPTO')
-CONFIG = CANON / '.cache/integration/router-data-cleanup-20261127/qualified-release.json'
+CONFIG = CANON / '.cache/integration/history-move-20261127/qualified-release.json'
 EXPECTED = {('x86', 'A'), ('x86', 'B'), ('native', 'A'), ('native', 'B')}
-PAYLOAD = {'.cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json', '.cache/integration/public-market-20261124/pinned-market-symbols.json', 'deploy/router/restart_tape_recorder.py', 'deploy/router/start-public-market.sh', 'deploy/router/start-recorder.sh', 'deploy/router/tape_recorder.py', 'deploy/router/venues.py', 'scripts/public_deribit_recorder.py', 'scripts/public_liquidation_recorder.py', 'scripts/public_market_history.py', 'scripts/public_market_reconcile.py', 'scripts/public_market_recorder.py'}
+PAYLOAD = {'deploy/router/history.json', 'deploy/router/history_move.py'}
 
 
 def require(condition: object, message: str) -> None:

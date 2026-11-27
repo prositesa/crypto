@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_history_guard.py tests/unit/scaffold/test_history_move.py
+.......................F................................................ [ 58%]
+.................................................F.                      [100%]
+=================================== FAILURES ===================================
+__________ test_the_guard_reads_no_clock_and_uses_only_copyable_names __________
+
+    def test_the_guard_reads_no_clock_and_uses_only_copyable_names() -> None:
+        node = _guard_defs()["deploy/router/history_move.py"]
+        bound = {arg.arg for arg in (*node.args.args, *node.args.kwonlyargs)}
+        names: set[str] = set()
+        for item in ast.walk(node):
+            if isinstance(item, ast.Name):
+                names.add(item.id)
+                if isinstance(item.ctx, ast.Store):
+                    bound.add(item.id)
+            elif isinstance(item, ast.Attribute):
+                assert item.attr not in CLOCK_WORDS, item.attr
+            elif isinstance(item, ast.ExceptHandler) and item.name:
+                bound.add(item.name)
+        assert not names & CLOCK_WORDS
+        free = names - bound - set(dir(builtins))
+>       assert free <= GUARD_GLOBALS, sorted(free)
+E       AssertionError: ['Any', 'Path', 'json', 'os', 're', 'stat']
+E       assert {'json', 'Path', 'Any', 'stat', 'os', 're'} <= frozenset({'stat', 'os', 'json', 're', 'Path'})
+E         
+E         Extra items in the left set:
+E         'Any'
+
+tests/unit/scaffold/test_history_guard.py:380: AssertionError
+__ test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem __
+
+disk = Disk(mount=PosixPath('/scratch/basetemp/test_prune_keeps_an_old_log_an0/history'), root=PosixPath('/scratch/basetemp/t... True}}, 'mbit': {'archive': 0, 'venues': 0, 'mirror': 0}, 'rolling': {'forecast_days': 60, 'growth_window_days': 30}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758b50f1e970>
+
+    def test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem(
+        disk: Disk, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A log or root lock below the source that reads as another filesystem right before its
+        unlink is kept and listed, never deleted; the others still go."""
+        ready_to_prune(disk)
+        log, lock = disk.src / "mirror.log", disk.src / history_move.ROOT_LOCKS[0]
+        assert log.is_file()
+        assert lock.is_file()
+        foreign_device(monkeypatch, log, lock)
+        assert prune(disk) == 0
+        assert log.read_bytes()
+        assert lock.exists()
+        report = receipt(disk, "prune-receipt.json")
+>       assert report["counts"]["locks_deleted"] == len(history_move.ROOT_LOCKS) - 2
+E       AssertionError: assert 3 == (4 - 2)
+E        +  where 4 = len(('.lock', '.loop.lock', '.venues.lock', '.venues-loop.lock'))
+E        +    where ('.lock', '.loop.lock', '.venues.lock', '.venues-loop.lock') = history_move.ROOT_LOCKS
+
+tests/unit/scaffold/test_history_move.py:1832: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-11-27T09:56:19Z init: /scratch/basetemp/test_prune_keeps_an_old_log_an0/archive-src holds history; next: copy, verify, stop-old, final
+2026-11-27T09:56:19Z copy: done {'bytes': 1094, 'copied': 14}
+2026-11-27T09:56:19Z verify: complete {'mismatch': 0, 'missing': 0, 'bytes': 1094, 'files': 14, 'ledger-md5': 1, 'ledger-sha256': 1, 'mark-sha256': 4, 'ok': 14, 'record_disagrees': 0, 'sha256-both': 8}
+2026-11-27T09:56:19Z final: receipt complete {'mismatch': 0, 'missing': 0, 'bytes': 1094, 'files': 14, 'ok': 14, 'unchanged': 14} {}
+2026-11-27T09:56:19Z prune-nvme: {'cm_deleted': 1, 'deleted': 14, 'deleted_bytes': 1094, 'dirs_removed': 19, 'kept': 2, 'locks_deleted': 3}; leftovers ['.lock', 'mirror.log', 'mirror.py', 'start-venues.sh', 'venues.enabled', 'venues.py']
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_history_guard.py::test_the_guard_reads_no_clock_and_uses_only_copyable_names
+FAILED tests/unit/scaffold/test_history_move.py::test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem
+2 failed, 121 passed in 24.83s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T09:55:25.461709+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88820, "steps": {"snapshot": {"exit": 0, "seconds": 26.5, "tail": "{\"files\": 2531, \"directories\": 205, \"skipped\": 0}", "files": 2531, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 26.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 121}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_history_guard.py::test_the_guard_reads_no_clock_and_uses_only_copyable_names", "kind": "failed", "fingerprint": "28c284a8ea2cb2029958a4b303e5ea37208103b1652187acc234150948eb2bef", "lines": ["E       AssertionError: ['Any', 'Path', 'json', 'os', 're', 'stat']", "E       assert {'json', 'Path', 'Any', 'stat', 'os', 're'} <= frozenset({'stat', 'os', 'json', 're', 'Path'})", "E", "E         Extra items in the left set:", "E         'Any'"]}, {"id": "tests/unit/scaffold/test_history_move.py::test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem", "kind": "failed", "fingerprint": "261688ee4a3054010552edb96644722a7eb19c55e3e0c894d1a3d4140e3dd679", "lines": ["E       AssertionError: assert 3 == (4 - 2)", "E        +  where 4 = len(('.lock', '.loop.lock', '.venues.lock', '.venues-loop.lock'))", "E        +    where ('.lock', '.loop.lock', '.venues.lock', '.venues-loop.lock') = history_move.ROOT_LOCKS"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_history_guard.py::test_the_guard_reads_no_clock_and_uses_only_copyable_names
+  - failed: tests/unit/scaffold/test_history_move.py::test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem
+RED QUAL-HMOVE-48fac4-A: pytest-A: 3 finding(s)

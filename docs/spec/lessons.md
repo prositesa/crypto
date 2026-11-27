@@ -20,8 +20,6 @@ subset in leg A (AGENTS rule 7). No product tests on Windows (lesson 82): AGENTS
 - Dependency integration checks: after a dependency merge, changed config/package/doc inputs count as changed inputs
   (AGENTS rule 4); a focused pass never turns a RED whole gate GREEN.
 
-- Nonflat PAPER recovery: a settled filled position retains its cash hold (measured1hold/0pending/0unknown); join that whole hold to its original FULL receipt, paying pool, reservation and open protected position. A flat-book zero-hold predicate is not nonflat recovery.
-
 ## Numbered lessons
 
 - (1, 4) Functional tests use FUNCTIONAL_JOURNAL_WAIT_MS for every non-subject deadline (pregate checks the 500 ms case).
@@ -206,6 +204,8 @@ subset in leg A (AGENTS rule 7). No product tests on Windows (lesson 82): AGENTS
 - Recorder data retention (old L514 and L532): existing data survives any recovery, and old provider data is never lost.
   Kept here until the recorder note holds it.
 
+- P7 exception notes (2026-11-24): pytest.raises(match=...) includes __notes__ in its input. For a structured refusal, assert the exact exception code/args and the diagnostic notes separately, preserving first-error and cleanup evidence; never remove useful product notes to satisfy an anchored message regex (DIAG-P7-BASE-10E4-B1-20261124: 215 passed, 4 failed before the repair).
+
 ## Pending moves
 
 RULES-SIMPLIFY-ALL-APPROVED-20261126 approved deleting these lessons here and moving their content to a design doc; the
@@ -219,7 +219,3 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - Provider docs: L520 (keep observed blank provider fields; validate type, not non-emptiness, unless the contract says
   so) and L539.
 - Ops note: any product facts from L548.
-
-### Current P5 process lessons
-- After a measured deadline refusal, present the configurable bound promptly; the user chose10s after repeated5s failures. Preserve the original absolute first-fill anchor and real safety.
-- `.cache/p5-closure-20261123/checked_git_evidence.py` now rejects stale staged SafeBox manifest rows and ambiguous historical/current ledger pins before a whole pre-gate; keep old source hashes inside their immutable phase-open evidence only.

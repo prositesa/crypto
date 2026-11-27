@@ -61,7 +61,8 @@ service owners were removed with their donor tests (SIMPLIFY-SELF-TAMPER-FENCES-
 Trade page lost its COIN-M and dated-futures groups; unused code (CanaryHistory,
 NativeHistory.check_consumption, LockoutScope) was deleted; the budget admission and the V1/V2
 STATUS exchange each became one shared path. These changes are static-checked only and enter the
-final train.
+final train. The findings left open (P6C-8, P6C-9, P6C-10, the compose_http_app part of P6C-11)
+and the empty hooks kept for PR216-owned pins and callers are listed under "Open work".
 
 ## Open work
 
@@ -71,4 +72,20 @@ final train.
 - The canary/schedule projection measurement at projected 90/365-day journals (P6-BRAIN/B6/CANARY).
 - The single-row state of the remaining external-component projects (P6-09).
 - The final train, integrated review, verified merge, release, deployment and shared memory (P6-10, P6-11).
+- Disposition and original clean-up of the native namespaces still held on the Phase 6 test
+  target, none recorded as released: c621 (DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126, dev19/ino23074849,
+  cleanup UNCONFIRMED, frozen c621 retained; the first step on resume per HANDOFF), 6648
+  (DIAG-P6-CORE-PORTAL-6648-TEST-20261125, run e694/dev19/ino23074372, `ROOT_ROLE_CLEANUP_UNCONFIRMED`)
+  and native 81dd (`ROOT_ROLE_CLEANUP_UNCONFIRMED`, archive e4bf5954; test2 held).
+- P6C-8 (the undrained security-event backlog in `src/trader_dash/security.py`) and P6C-9 (the
+  route-less `PortalSecurity.revoke_device`) wait for P17 FN2 / FN2-SEC (SECURITY_EVENT on refusal,
+  a device list with revoke).
+- P6C-10 (the unused `_tls_context`/`tls_directory` path in `src/trader_dash/server.py`) and the
+  compose_http_app part of P6C-11 are blocked on `tests/architecture/test_tripwires.py`, which the
+  Phase 5 carrier PR216 also changes; fix them after PR216 merges.
+- After PR216 merges, remove the empty hooks `PortalSecurity._check`, `NativeHistory.check_binding`
+  and `AutomaticCanaryOwner.check_binding` together with their callers: the `self._check()` calls
+  in `src/trader_dash/security.py` and `_HTTP._check` in `src/trader_dash/app.py`, whose call counts
+  `tests/architecture/test_tripwires.py` pins, and the two calls in
+  `src/trader/sys/service/brain.py`.
 - Provider sign-ins, account and credential acts, RouterOS changes and LIVE stay user-only.

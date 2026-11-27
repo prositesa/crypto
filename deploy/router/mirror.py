@@ -1231,10 +1231,13 @@ def drop_daily(monthly_key: str) -> int:
     the same dataset and symbol, with their marks (the monthly file holds the same rows). Only
     mirror's own daily datasets (DROP_DATASETS), never aggTrades, and never a file of
     public_market_history.py (a name holding ".public-history."). Returns the number of zips
-    deleted; each deleted zip is counted in the growth counters (Growth.deleted)."""
+    deleted; each deleted zip is counted in the growth counters (Growth.deleted). The guard runs
+    before the folder is listed (GuardError), so drop_daily refuses without the disk also when no
+    daily file is found there (a root gone away holds none), and again before each unlink."""
     parts = monthly_key.split("/")
     if parts[4] not in DROP_DATASETS:
         return 0
+    require_guard()
     parts[3] = "daily"
     folder = ROOT.joinpath(*parts[:-1])
     stem = parts[-1].removesuffix(".zip")

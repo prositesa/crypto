@@ -1819,6 +1819,7 @@ def catalogue() -> Catalogue:
         raw = fapi_get(EXCHANGE_INFO)
         info = json.loads(raw)
     except (OSError, ValueError) as exc:
+        close_http_error(exc)
         raise ManifestError(f"exchangeInfo: {type(exc).__name__}: {exc}") from None
     if not isinstance(info, dict) or not isinstance(info.get("symbols"), list):
         raise ManifestError("exchangeInfo: an answer of an unexpected shape")
@@ -1890,6 +1891,7 @@ def fetch_selection(cat: Catalogue) -> dict[str, Any]:
             (int(t.get("closeTime") or 0) for t in tickers if isinstance(t, dict)), default=0
         )
     except (OSError, ValueError, TypeError, AttributeError) as exc:
+        close_http_error(exc)
         raise ManifestError(f"stage 2 selection: {type(exc).__name__}: {exc}") from None
     if selection["universe"] < 3 * PER_TERCILE:
         raise ManifestError(

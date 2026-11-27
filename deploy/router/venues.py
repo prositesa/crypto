@@ -110,11 +110,11 @@ place, so a roll-off during a stage never brings a rolled year back. Files above
 resume by HTTP Range (<venue>-trades.partial.json). While a venue's trade plan has a real backfill
 left it holds <root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill
 is not growth, and its years are not rolled off): missing rows that are not waiting (absent,
-refused, failed FAILED_STUCK times) and start more than ROUTINE_DAYS ago (newer ones are the
-growth roll must measure). The hold goes when nothing is left, when the stage could not download
-(a streak stop or pause, the reserve guard, a venue refusal, an unreadable floor year), when the
-venue's fetch or sync pass failed before its trade stage ended, and when the venue is switched
-off in the config.
+refused, failed FAILED_STUCK times) whose period ended more than rolling.growth_window_days
+ago (newer ones are the growth roll measures over that window, a catch-up included). The hold
+goes when nothing is left, when the stage could not download (a streak stop or pause, the reserve
+guard, a venue refusal, an unreadable floor year), when the venue's fetch or sync pass failed
+before its trade stage ended, and when the venue is switched off in the config.
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and
@@ -218,7 +218,6 @@ FAILED_STUCK = 3  # after this many failures it no longer holds the roll-off and
 FAILED_STUCK_RETRY_DAYS = 7  # is asked again once a week (at once by another program)
 TRADE_STREAK_STOP = 10  # this many fresh failures or refusals in a row stop a trade stage and
 TRADE_PAUSE_S = 6 * 3600  # pause that venue's trade stage (an outage, an unmeasured property)
-ROUTINE_DAYS = 45  # a missing trade file starting within this is routine growth, not a backfill
 
 VENUES = ("bybit", "okx", "kraken")
 TRADES = "trades"
@@ -2120,6 +2119,14 @@ def trade_scope(venue: str) -> Scope:
     return Scope(venue, "" if first == "earliest" else first, floor_year())
 
 
+def growth_window_days() -> int:
+    """rolling.growth_window_days of the config (read at every pass): history_move.py roll
+    measures growth over that window; ScopeError while no config is loaded."""
+    if CFG is None:
+        raise ScopeError("config not loaded")
+    return cast("int", CFG["rolling"]["growth_window_days"])
+
+
 def newest_first(rows: list[dict[str, Any]], period: Callable[[dict[str, Any]], str]) -> None:
     """Sort trade rows newest period first across all symbols, by key within a period."""
     rows.sort(key=lambda r: r["key"])
@@ -2154,34 +2161,39 @@ def bybit_trade_year(row: dict[str, Any]) -> int:
     return int(row["key"][-17:-13])  # <SYM>YYYY-MM-DD.csv.gz: the UTC year
 
 
-def bybit_trade_start(row: dict[str, Any]) -> int:
-    return bybit_trade_day(row["key"]) or 0
+def bybit_trade_end(row: dict[str, Any]) -> int:
+    day = bybit_trade_day(row["key"])
+    return 0 if day is None else day + DAY
 
 
 def okx_trade_year(row: dict[str, Any]) -> int:
     return int(row["period"][:4])  # the UTC+8 month label, as history_move.py rolls OKX off
 
 
-def okx_trade_start(row: dict[str, Any]) -> int:
+def okx_trade_end(row: dict[str, Any]) -> int:
+    """00:00 UTC+8 of the first day after the row's UTC+8 month (0 for a malformed period)."""
     period = row.get("period")
     if not isinstance(period, str) or not MONTH_RE.fullmatch(period):
         return 0
-    return utc8_ms(dt.date(int(period[:4]), int(period[5:7]), 1))
+    year, month = int(period[:4]), int(period[5:7])
+    year, month = (year, month + 1) if month < MONTHS_PER_YEAR else (year + 1, 1)
+    return utc8_ms(dt.date(year, month, 1))
 
 
 def kraken_trade_year(row: dict[str, Any]) -> int:
     return time.gmtime(row["start"] // 1000).tm_year
 
 
-def kraken_trade_start(row: dict[str, Any]) -> int:
-    return cast("int", row["start"])
+def kraken_trade_end(row: dict[str, Any]) -> int:
+    end = row.get("end")
+    return end if type(end) is int else 0
 
 
-# venue -> (year of a trade row, first ms of a trade row)
+# venue -> (year of a trade row, the ms right after the row's period)
 TRADE_TIMES: dict[str, tuple[Callable[[dict[str, Any]], int], Callable[[dict[str, Any]], int]]] = {
-    "bybit": (bybit_trade_year, bybit_trade_start),
-    "okx": (okx_trade_year, okx_trade_start),
-    "kraken": (kraken_trade_year, kraken_trade_start),
+    "bybit": (bybit_trade_year, bybit_trade_end),
+    "okx": (okx_trade_year, okx_trade_end),
+    "kraken": (kraken_trade_year, kraken_trade_end),
 }
 
 
@@ -2664,11 +2676,12 @@ def absent_due(row: dict[str, Any] | None, day: int, now: int) -> bool:
 class TradeFiles:
     """One venue's trade-file registers for a pass: the ledger, the refusals, the absent days, the
     failed downloads (kind "failed": key, reason, first, last, count, program) and the kept parts
-    of large downloads; year_of and start_of give a row's year (the one history_move.py rolls off
-    by) and first ms. `noted` buffers the fresh failures since the last landed file and `fresh`
-    counts the fresh failures and refusals in a row: run_trades registers the noted failures when a
-    file lands or the stage ends, and keeps them as suspects in the pause file when a streak stops
-    the stage (an outage or a systematic cause must not mark every file it met as failed).
+    of large downloads; year_of and end_of give a row's year (the one history_move.py rolls off
+    by) and the ms right after its period. `noted` buffers the fresh failures since the last landed
+    file and `fresh` counts the fresh failures and refusals in a row: run_trades registers the
+    noted failures when a file lands or the stage ends, and keeps them as suspects in the pause
+    file when a streak stops the stage (an outage or a systematic cause must not mark every file
+    it met as failed).
     `suspects` are the keys earlier stops left so (pause_suspects): a suspect that fails again is
     registered at once, never a fresh failure, so no stop is met twice at the same rows."""
 
@@ -2679,7 +2692,7 @@ class TradeFiles:
     failed: KeyLog
     partials: Partials
     year_of: Callable[[dict[str, Any]], int]
-    start_of: Callable[[dict[str, Any]], int]
+    end_of: Callable[[dict[str, Any]], int]
     seals: bool = False  # daily units sealed into months (Kraken): stale dailies go before compact
     noted: list[tuple[str, str]] = field(default_factory=list)
     fresh: int = 0
@@ -2687,7 +2700,7 @@ class TradeFiles:
 
     @classmethod
     def open(cls, venue: str, *, seals: bool = False) -> TradeFiles:
-        year_of, start_of = TRADE_TIMES[venue]
+        year_of, end_of = TRADE_TIMES[venue]
         return cls(
             venue,
             Ledger(venue, TRADES),
@@ -2696,7 +2709,7 @@ class TradeFiles:
             KeyLog(venue, TRADES, "failed"),
             Partials(venue, TRADES),
             year_of,
-            start_of,
+            end_of,
             seals,
         )
 
@@ -2758,16 +2771,18 @@ class TradeFiles:
 
     def backlog(self, rows: list[dict[str, Any]], now: int) -> tuple[set[int], int]:
         """(years, count) of the plan rows that are a real backfill: no ledger row, not waiting,
-        not routine (a row starting within ROUTINE_DAYS is the daily growth history_move.py must
-        measure, not a backfill) and not before the floor year read now (ScopeError when
-        floor-year.json is unreadable)."""
+        not routine and not before the floor year read now (ScopeError when floor-year.json is
+        unreadable or the config is not loaded). Routine: the row's period ends inside the
+        config's rolling.growth_window_days, the window history_move.py measures growth over, so
+        at most one window of catch-up counts as growth; by the period's end, not its start, so
+        an OKX month published OKX_PUBLISH_LAG_DAYS after it ended is routine, not a backfill."""
         floor = floor_year()
-        since = day_start(now) - ROUTINE_DAYS * DAY
+        since = now - growth_window_days() * DAY
         years: set[int] = set()
         todo = 0
         for row in rows:
             key = row["key"]
-            if self.ledger.has(key) or self.start_of(row) >= since or self.waiting(key):
+            if self.ledger.has(key) or self.end_of(row) > since or self.waiting(key):
                 continue
             year = self.year_of(row)
             if floor is None or year >= floor:
@@ -2779,14 +2794,14 @@ class TradeFiles:
         """Write the venue's backfill hold for backlog(rows), or remove it: when the stage could
         not download (`stopped` says why: a streak, a pause, the reserve guard, a venue refusal)
         its backlog adds no bytes and must not keep history_move.py roll from measuring or rolling
-        off, and when floor-year.json is unreadable (no plan can be judged)."""
+        off, and when floor-year.json or the config is unreadable (no plan can be judged)."""
         if stopped:
             set_hold(self.venue, set(), 0, why=stopped)
             return
         try:
             years, todo = self.backlog(rows, now_ms())
         except ScopeError as exc:
-            set_hold(self.venue, set(), 0, why=f"floor year unreadable ({exc})")
+            set_hold(self.venue, set(), 0, why=f"trade scope unreadable ({exc})")
             return
         set_hold(self.venue, years, todo)
 

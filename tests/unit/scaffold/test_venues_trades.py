@@ -1497,7 +1497,7 @@ def test_a_failing_file_waits_and_stops_holding_the_roll_off_after_its_third_fai
 
 def test_a_missing_recent_file_is_growth_and_holds_no_roll_off(disk: HistoryDisk, net: Net) -> None:
     del disk
-    recent, old = ms(2026, 11, 24), ms(2026, 9, 1)  # within and beyond ROUTINE_DAYS of TODAY
+    recent, old = ms(2026, 11, 24), ms(2026, 9, 1)  # inside and beyond the 30-day growth window
     net.route(BYBIT_FILES, lambda _m, _u, _h: Answer(500, {"content-length": "0"}))
     assert venues.run_bybit_trades(venues.Ctx(), [bybit_row(recent), bybit_row(old)]) == {
         "failed": 2
@@ -1505,6 +1505,26 @@ def test_a_missing_recent_file_is_growth_and_holds_no_roll_off(disk: HistoryDisk
     hold = json.loads(venues.hold_path("bybit").read_bytes())
     assert hold["years"] == [2026]
     assert "1 files still to download" in hold["reason"]  # the old day only
+
+
+def test_a_routine_row_is_one_whose_period_ends_inside_the_growth_window(
+    disk: HistoryDisk,
+) -> None:
+    assert disk.cfg["rolling"]["growth_window_days"] == 30
+    bybit = venues.TradeFiles.open("bybit")
+    okx = venues.TradeFiles.open("okx")
+    kraken = venues.TradeFiles.open("kraken", seals=True)
+    day = [bybit_row(ms(2026, 10, 20))]  # ended 2026-10-21: 35 days before TODAY
+    unit = [kraken_day(ms(2026, 10, 20))]
+    month = [  # began 2026-09-30 16:00 UTC, ended 2026-10-31 16:00 UTC: published since
+        {"key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2026-10')}", "period": "2026-10"}
+    ]
+    assert bybit.backlog(day, TODAY) == ({2026}, 1)  # beyond one window: a catch-up is backfill
+    assert kraken.backlog(unit, TODAY) == ({2026}, 1)
+    assert okx.backlog(month, TODAY) == (set(), 0)  # ended inside the window: routine growth
+    disk.cfg["rolling"]["growth_window_days"] = 40  # the window is the config's, read each time
+    assert bybit.backlog(day, TODAY) == (set(), 0)
+    assert kraken.backlog(unit, TODAY) == (set(), 0)
 
 
 @pytest.mark.parametrize("cause", ["outage", "unmeasured form"])

@@ -34,6 +34,8 @@ from tests.contract.venue.wire_facts import (
 from trader_domain.clock import Clock
 
 _API_RESTRICTIONS = "/sapi/v1/account/apiRestrictions"
+_ALL_ORDERS_SPAN_MS = 7 * 24 * 60 * 60 * 1000
+_ALL_ORDERS_MAX = 1000
 
 
 @dataclass(slots=True)
@@ -550,6 +552,8 @@ class FakeBinance:
                 for (seg, symbol), qty in sorted(self.positions.items())
                 if seg == segment and ("symbol" not in p or symbol == p["symbol"])
             ], False
+        if leaf == "allOrders" and segment == "fapi":
+            return self._all_orders_window(p), False
         if leaf == "userTrades":
             return [
                 copy.deepcopy(row)
@@ -557,6 +561,28 @@ class FakeBinance:
                 if row["segment"] == segment and row["symbol"] == p.get("symbol")
             ], False
         raise ModelRefusalError(-1100, "Unsupported synthetic endpoint")
+
+    def _all_orders_window(self, p: dict[str, str]) -> list[dict[str, object]]:
+        """The fapi window form Recon requests, from actual retained order truth."""
+        symbol = self._required(p, "symbol")
+        self._rule("fapi", symbol)
+        raw = tuple(self._required(p, name) for name in ("startTime", "endTime", "limit"))
+        if any(not value.isascii() or not value.isdigit() for value in raw):
+            raise ModelRefusalError(-1100, "Illegal numeric history text")
+        start, end, limit = (int(value) for value in raw)
+        if end < start or end - start >= _ALL_ORDERS_SPAN_MS or not 1 <= limit <= _ALL_ORDERS_MAX:
+            raise ModelRefusalError(-1100, "Invalid synthetic allOrders window")
+        rows = sorted(
+            (
+                order
+                for order in self.orders.values()
+                if order.segment == "fapi"
+                and order.symbol == symbol
+                and start <= order.created_ms <= end
+            ),
+            key=lambda order: order.identity,
+        )
+        return [order.body() for order in rows[:limit]]
 
     def _write_route(
         self, segment: str, leaf: str, method: str, p: dict[str, str]

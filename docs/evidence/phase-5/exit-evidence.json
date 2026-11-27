@@ -575,17 +575,18 @@
     }
   },
   "current_native_query_full": {
-    "head": "20f11d2c9d747017d64ee8122af430e8ebcec4a7",
-    "label": "DIAG-P5-RECOVERY-JOINS-20F11D-XB",
-    "status": "ACTUAL_NATIVE_FILL_COMPLETENESS_GUARD_FAILURE_PREDICATE_UNMEASURED",
-    "first_failure": "NativeLocalStateSource.adopt_native: RECON_COMPLETE_NATIVE_FILLS_REQUIRED; exact failed predicate UNKNOWN, passive measurement pending",
-    "repair": "Initialize native-only model UTC/mono before the one probe, match explicit model serverTime to modelUTC, retain parent fill timestamps and production clock guards; legacy native_clock=False held",
+    "head": "7fb23da35ec64786a16b7138af4bc38759025d02",
+    "label": "DIAG-P5-CP-FILL-GUARD-7FB23D-XB",
+    "status": "MEASURED_FAKE_ALLORDERS_MISSING_REPAIRED_RUNTIME_REQUIRED",
+    "first_failure": "Captured and combined fills rejected HTTP400/-1100; FakeBinance lacks fapi/allOrders needed by fills_since to join actual userTrades client ownership.",
+    "repair": "Add fapi allOrders explicit window/limit from original retained Order.body records,2causal regressions; production guards/FULL untouched",
     "runtime_after_repair": "UNRUN",
     "formal_phase_pass": false,
     "archive_sha256": "01f5f9d407a86a6b83b7b1b288ec661d65284e6744f91fc5699bb46ff90b9090",
-    "seconds": 12.02,
+    "seconds": 11.01,
     "clock_manifest_sha256": "9a3fbc521c42413ac20b2017253ec82ec36c615eaa19b7bf1e6bcc9e41f106a1",
-    "static": "Linux strictMypy2 GREEN; final Ruff/format2 GREEN"
+    "static": "Linux Ruff/format/strictMypy2 GREEN (R9R2)",
+    "canonical_logs": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-CP-FILL-GUARD-7FB23D-XB"
   },
   "approved_simplification": {
     "id": "SIMPLIFY-P5-CLOSURE-20261127",

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native30a/E18ba GREEN; native6c383c E2E NOT_SENT/0fill.20f open-position+7 x86 controls GREEN. CP-PWR RED RECON_COMPLETE_NATIVE_FILLS_REQUIRED; original-error metadata fixed (R8 static GREEN). Next CP repair -> outage -> lostcommit3 -> test3packet -> freeze/one final train.
+- State: native30a/E18ba GREEN; native6c383c E2E NOT_SENT/0fill.20f open-position+7 x86 controls GREEN. CP R8 measured missing fake allOrders (HTTP400/-1100); fixture repaired, static2 GREEN. Next full filled-kill -> outage -> lostcommit3 -> test3packet -> freeze/one final train.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

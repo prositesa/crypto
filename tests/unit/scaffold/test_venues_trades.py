@@ -623,7 +623,7 @@ def test_bybit_unknown_form_is_refused_per_file_while_the_next_file_is_fetched(
     assert "unknown header form" in refused["reason"]
     assert refused["count"] == 1
     assert not (disk.root / "bybit" / "trades" / "BTCUSDT" / "BTCUSDT2026-11-20.csv.gz").exists()
-    assert not venues.hold_path("bybit").exists()  # a refusal never holds the roll-off
+    assert growth_totals() == growth_row(sl=len(bodies[bybit_url(older)]))  # a refusal: nothing
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"refused": 1, "skip": 1}
     assert len(net.calls) == 2  # not asked again by the same program within 30 days
     monkeypatch.setattr(venues, "PROGRAM", "another-version")
@@ -696,30 +696,93 @@ def test_bybit_resume_with_another_etag_starts_the_file_again(
     assert (disk.root / "bybit/trades/BTCUSDT/BTCUSDT2026-11-20.csv.gz").read_bytes() == body
 
 
-def test_backfill_hold_stays_while_files_are_left_and_goes_when_the_plan_is_done(
+def growth_row(sl: int = 0, sd: int = 0, bl: int = 0, bd: int = 0) -> dict[str, int]:
+    return {
+        "steady_landed": sl,
+        "steady_deleted": sd,
+        "backfill_landed": bl,
+        "backfill_deleted": bd,
+    }
+
+
+def growth_totals() -> dict[str, int]:
+    """venues' growth counters after a flush, read as history_move.py roll reads them, summed
+    over the days (the controlled clock may cross a day)."""
+    assert venues.growth().flush() is True
+    days, problem = venues.growth_load(
+        venues.ROOT / "manifests" / "growth" / "venues.json", "venues"
+    )
+    assert problem == ""
+    return {key: sum(row[key] for row in days.values()) for key in venues.GROWTH_KEYS}
+
+
+def test_trade_files_count_steady_or_backfill_and_a_failed_download_counts_nothing(
     disk: HistoryDisk, net: Net
 ) -> None:
+    """ROLL-GROWTH-COUNTERS: a trade file is steady when its day ended within the 30-day growth
+    window before the day it lands, else backfill (a backfill file stays backfill however many
+    failures it met before it landed); a failed download lands nothing and counts nothing."""
     del disk
     good, late = ms(2026, 11, 20), ms(2025, 3, 3)
+    bodies = {day: gz(bybit_text("BTCUSDT", day, 5)) for day in (good, late)}
     broken = [True]
 
     def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
         if url == bybit_url(late) and broken[0]:
             return Answer(500, {"content-length": "0"})
-        day = good if url == bybit_url(good) else late
-        body = gz(bybit_text("BTCUSDT", day, 5))
+        body = bodies[good if url == bybit_url(good) else late]
         return file_answer(body, headers, etag=md5(body))
 
     net.route(BYBIT_FILES, serve)
     rows = [bybit_row(good), bybit_row(late)]
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1, "failed": 1}
-    hold = json.loads(venues.hold_path("bybit").read_bytes())
-    assert history_move.hold_ok(hold)
-    assert (hold["kind"], hold["years"], hold["holder"]) == ("backfill", [2025], "venues/bybit")
+    assert growth_totals() == growth_row(sl=len(bodies[good]))
     broken[0] = False
     venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)  # a failed file waits a day
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "ok": 1}
-    assert not venues.hold_path("bybit").exists()
+    assert growth_totals() == growth_row(sl=len(bodies[good]), bl=len(bodies[late]))
+
+
+def test_the_growth_window_is_the_configs_read_at_each_count(disk: HistoryDisk, net: Net) -> None:
+    first, second = ms(2026, 10, 20), ms(2026, 10, 19)  # ended 35 and 36 days before TODAY
+    bodies = {day: gz(bybit_text("BTCUSDT", day, 3)) for day in (first, second)}
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        body = bodies[first if url == bybit_url(first) else second]
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    assert disk.cfg["rolling"]["growth_window_days"] == 30
+    files = venues.TradeFiles.open("bybit")
+    assert venues.bybit_trade_unit(venues.Ctx(), files, bybit_row(first)) == "ok"  # backfill
+    disk.cfg["rolling"]["growth_window_days"] = 40  # the window is the config's, read each time
+    assert venues.bybit_trade_unit(venues.Ctx(), files, bybit_row(second)) == "ok"  # steady
+    files.close()
+    assert growth_totals() == growth_row(sl=len(bodies[second]), bl=len(bodies[first]))
+
+
+def test_a_file_fetched_again_over_a_held_copy_counts_that_copy_deleted(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day = ms(2026, 11, 20)
+    body = gz(bybit_text("BTCUSDT", day, 5))
+    net.route(BYBIT_FILES, lambda _m, _u, headers: file_answer(body, headers, etag=md5(body)))
+    rows = [bybit_row(day)]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1}
+    (disk.root / rows[0]["key"]).write_bytes(body[:-1])  # no longer the size its ledger row names
+    venues.CLOCK.sleep(60)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1}
+    assert (disk.root / rows[0]["key"]).read_bytes() == body
+    assert growth_totals() == growth_row(sl=2 * len(body), sd=len(body) - 1)
+
+
+def test_every_pass_flushes_the_counters_with_its_day_even_when_nothing_landed(
+    disk: HistoryDisk,
+) -> None:
+    """history_move.py roll divides by the days the counters cover: a pass covers its day."""
+    assert venues.run_venues([], "sync") == {}
+    path = disk.root / "manifests" / "growth" / "venues.json"
+    assert venues.growth_load(path, "venues") == ({"2026-11-25": growth_row()}, "")
 
 
 def test_trade_scope_follows_from_and_the_rolled_floor_year(
@@ -1904,6 +1967,7 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
     for day in held:
         assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
     days_fetched = len(net.calls)
+    daily_bytes = sum((disk.root / kraken_day(day)["key"]).stat().st_size for day in held)
     row = {
         "key": venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", month, monthly=True),
         "symbol": "PF_XBTUSD",
@@ -1926,6 +1990,10 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
     assert not list((disk.root / "kraken" / "trades" / "PF_XBTUSD").glob("*-2026-10-0?.csv.gz"))
     ledger = venues.Ledger("kraken", "trades")
     assert set(ledger.rows) == {row["key"]}
+    # October's days ended more than 30 days before TODAY: backfill, landed and deleted alike;
+    # the month ended 2026-11-01, inside the window: steady.
+    month_bytes = (disk.root / str(row["key"])).stat().st_size
+    assert growth_totals() == growth_row(sl=month_bytes, bl=daily_bytes, bd=daily_bytes)
 
 
 def since_days(urls: list[str]) -> list[int]:
@@ -1978,7 +2046,7 @@ def test_a_failing_kraken_unit_is_registered_and_waits_for_its_retry(
     assert not list((venues.ROOT / "kraken").rglob("*.part"))
 
 
-def test_a_kraken_unit_blocked_in_the_middle_of_its_walk_lands_nothing_and_drops_the_hold(
+def test_a_kraken_unit_blocked_in_the_middle_of_its_walk_lands_and_counts_nothing(
     disk: HistoryDisk, net: Net
 ) -> None:
     day, older = ms(2026, 9, 2), ms(2026, 9, 1)
@@ -1992,14 +2060,13 @@ def test_a_kraken_unit_blocked_in_the_middle_of_its_walk_lands_nothing_and_drops
 
     net.route(KRAKEN_TRADES, serve)
     assert venues.KRAKEN_STOP_AFTER == 2  # the second refusal in a row blocks Kraken, pinned
-    venues.set_hold("kraken", {2026}, 2)
     rows = [kraken_day(older), kraken_day(day)]
     assert venues.run_kraken_trades(venues.Ctx(), rows) == {"blocked": 2}
     assert len(net.calls) == 1 + venues.KRAKEN_STOP_AFTER  # the older unit asks nothing
     assert not list((disk.root / "kraken" / "trades").rglob("*.csv.gz*"))
     files = venues.TradeFiles.open("kraken", seals=True)
     assert (files.failed.rows, files.refused.rows) == ({}, {})
-    assert not venues.hold_path("kraken").exists()  # a blocked stage adds no bytes
+    assert growth_totals() == growth_row()  # a blocked stage adds no bytes
 
 
 def test_a_landed_kraken_unit_left_unrecorded_is_adopted_and_a_damaged_one_fetched_again(
@@ -2445,7 +2512,7 @@ def test_a_year_rolled_off_during_the_stage_is_neither_fetched_nor_landed(
     trades = disk.root / "bybit" / "trades" / "BTCUSDT"
     assert sorted(path.name for path in trades.iterdir()) == ["BTCUSDT2026-11-20.csv.gz"]
     assert set(venues.Ledger("bybit", "trades").rows) == {bybit_row(newer)["key"]}
-    assert not venues.hold_path("bybit").exists()
+    assert growth_totals() == growth_row(sl=len(gz(bybit_text("BTCUSDT", newer, 5))))
 
 
 @pytest.mark.parametrize("venue", ["bybit", "okx"])
@@ -2514,7 +2581,7 @@ def test_the_okx_etag_recheck_skips_a_kept_file_of_a_rolled_year(
     assert len(net.calls) == calls  # no HEAD, no fetch for a rolled year
 
 
-def test_a_failing_file_waits_and_stops_holding_the_roll_off_after_its_third_failure(
+def test_a_failing_file_waits_for_its_retries_and_lands_after_its_last_failure(
     disk: HistoryDisk, net: Net
 ) -> None:
     del disk
@@ -2539,13 +2606,11 @@ def test_a_failing_file_waits_and_stops_holding_the_roll_off_after_its_third_fai
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "failing": 1}
     assert len(net.calls) == calls  # not asked again before FAILED_RETRY_DAYS
     for count in range(2, venues.FAILED_STUCK + 1):
-        assert venues.hold_path("bybit").exists()
         venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)
         assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "failed": 1}
         failed = venues.KeyLog("bybit", "trades", "failed").get(key)
         assert failed is not None
         assert failed["count"] == count
-    assert not venues.hold_path("bybit").exists()  # visible in its register, it holds no roll-off
     venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "failing": 1}
     broken[0] = False
@@ -2591,38 +2656,6 @@ def test_a_held_file_fetched_again_without_success_keeps_its_failure_and_every_p
     assert venues.KeyLog("bybit", "trades", "failed").rows == {}  # landed after its failure
 
 
-def test_a_missing_recent_file_is_growth_and_holds_no_roll_off(disk: HistoryDisk, net: Net) -> None:
-    del disk
-    recent, old = ms(2026, 11, 24), ms(2026, 9, 1)  # inside and beyond the 30-day growth window
-    net.route(BYBIT_FILES, lambda _m, _u, _h: Answer(500, {"content-length": "0"}))
-    assert venues.run_bybit_trades(venues.Ctx(), [bybit_row(recent), bybit_row(old)]) == {
-        "failed": 2
-    }
-    hold = json.loads(venues.hold_path("bybit").read_bytes())
-    assert hold["years"] == [2026]
-    assert "1 files still to download" in hold["reason"]  # the old day only
-
-
-def test_a_routine_row_is_one_whose_period_ends_inside_the_growth_window(
-    disk: HistoryDisk,
-) -> None:
-    assert disk.cfg["rolling"]["growth_window_days"] == 30
-    bybit = venues.TradeFiles.open("bybit")
-    okx = venues.TradeFiles.open("okx")
-    kraken = venues.TradeFiles.open("kraken", seals=True)
-    day = [bybit_row(ms(2026, 10, 20))]  # ended 2026-10-21: 35 days before TODAY
-    unit = [kraken_day(ms(2026, 10, 20))]
-    month = [  # began 2026-09-30 16:00 UTC, ended 2026-10-31 16:00 UTC: published since
-        {"key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2026-10')}", "period": "2026-10"}
-    ]
-    assert bybit.backlog(day, TODAY) == ({2026}, 1)  # beyond one window: a catch-up is backfill
-    assert kraken.backlog(unit, TODAY) == ({2026}, 1)
-    assert okx.backlog(month, TODAY) == (set(), 0)  # ended inside the window: routine growth
-    disk.cfg["rolling"]["growth_window_days"] = 40  # the window is the config's, read each time
-    assert bybit.backlog(day, TODAY) == (set(), 0)
-    assert kraken.backlog(unit, TODAY) == (set(), 0)
-
-
 @pytest.mark.parametrize("cause", ["outage", "unmeasured form"])
 def test_a_streak_of_fresh_failures_or_refusals_stops_and_pauses_the_stage(
     disk: HistoryDisk, net: Net, cause: str
@@ -2648,7 +2681,6 @@ def test_a_streak_of_fresh_failures_or_refusals_stops_and_pauses_the_stage(
     tries = 1 if refused[0] else venues.FILE_TRIES
     assert len(net.calls) == stop * tries  # the other files are not walked
     assert venues.KeyLog("bybit", "trades", "failed").rows == {}  # none of the streak registered
-    assert not venues.hold_path("bybit").exists()
     calls = len(net.calls)
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"paused": 1}
     assert len(net.calls) == calls
@@ -2739,34 +2771,24 @@ def test_known_failures_or_refusals_met_side_by_side_are_registered_and_never_st
     assert len(net.calls) == calls
 
 
-def test_the_hold_goes_when_the_stage_cannot_download_or_the_venue_is_off(
+def test_a_trade_stage_that_cannot_download_asks_nothing(
     disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def held(venue: str) -> bool:
-        venues.set_hold(venue, {2025}, 3)
-        return venues.hold_path(venue).exists()
-
-    assert held("kraken")
-    venues.drop_idle_holds(["bybit", "okx"])
-    assert not venues.hold_path("kraken").exists()
     rows = [bybit_row(ms(2025, 3, 3))]
-    assert held("bybit")
     rolling = disk.root / "manifests" / "rolling"
     rolling.mkdir(parents=True)
     (rolling / "floor-year.json").write_text("{", encoding="utf-8")
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"scope_refused": 1}
-    assert not venues.hold_path("bybit").exists()
     (rolling / "floor-year.json").unlink()
     full = Fs(f_frsize=1, f_blocks=10**12, f_bavail=999)  # below the config floor of 1000 bytes
     monkeypatch.setattr(venues, "RESERVE", venues.ReserveGuard(statvfs=lambda _path: full))
-    assert held("bybit")
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"disk_reserve": 1}
-    assert not venues.hold_path("bybit").exists()
     assert net.calls == []
+    assert not (disk.root / "manifests" / "holds").exists()  # no tool writes a backfill hold
 
 
 @pytest.mark.parametrize("failure", ["blocked", "error"])
-def test_a_venue_pass_that_fails_before_its_trade_stage_drops_the_backfill_hold(
+def test_a_venue_pass_that_fails_before_its_trade_stage_is_logged_and_returns_false(
     disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch, failure: str
 ) -> None:
     del disk
@@ -2777,83 +2799,10 @@ def test_a_venue_pass_that_fails_before_its_trade_stage_drops_the_backfill_hold(
         raise venues.DataError("answer has no result.list")  # a universe failure
 
     monkeypatch.setitem(venues.VENUE_RUNS, "bybit", failing)
-    venues.set_hold("bybit", {2025}, 3)
-    assert not venues.run_venue(venues.Ctx(), "bybit", "list")
-    assert venues.hold_path("bybit").exists()  # a list downloads no trade file either way
-    assert not venues.run_venue(venues.Ctx(), "bybit", "sync")
-    assert not venues.hold_path("bybit").exists()  # no trade stage ran: no backfill to hold
-    venues.set_hold("bybit", {2025}, 3)
-    assert not venues.run_venue(venues.Ctx(), "bybit", "fetch")
-    assert not venues.hold_path("bybit").exists()
-
-
-def _stamp(venue: str) -> dict[str, Any]:
-    stamp = json.loads(venues.lastheld_path(venue).read_bytes())
-    assert isinstance(stamp, dict)
-    return stamp
-
-
-def test_every_write_and_removal_of_a_venue_hold_rewrites_its_stamp(disk: HistoryDisk) -> None:
-    """history_move.py roll leaves out every usage interval a hold stamp falls in: the hold goes
-    when a stage or pass cannot download and comes back at the next stage, so both samples
-    around a backfill burst can miss it. The stamp stays when the hold goes, history_move reads
-    it, and it is never read as a hold (not .json)."""
-    stamp = venues.lastheld_path("bybit")
-    assert stamp == disk.root / "manifests" / "holds" / "venues-bybit-backfill.lastheld"
-    venues.set_hold("bybit", {2025}, 3)
-    written = _stamp("bybit")
-    assert written == {"schema": 1, "holder": "venues/bybit", "last_ms": venues.now_ms()}
-    assert history_move.lastheld_ok(written)
-    venues.CLOCK.sleep(60)
-    venues.set_hold("bybit", {2025}, 3)  # unchanged: present all along, nothing written
-    assert _stamp("bybit") == written
-    venues.set_hold("bybit", {2025}, 2)  # a new body: written and stamped
-    assert _stamp("bybit")["last_ms"] == venues.now_ms() == written["last_ms"] + 60_000
-    venues.CLOCK.sleep(60)
-    venues.drop_failed_hold("bybit", "sync")
-    assert not venues.hold_path("bybit").exists()
-    removed = _stamp("bybit")
-    assert removed["last_ms"] == venues.now_ms() == written["last_ms"] + 120_000
-    assert history_move.read_holds(disk.root) == []
-    assert history_move.read_lastheld(disk.root) == (
-        {"venues-bybit-backfill": {"holder": "venues/bybit", "last_ms": removed["last_ms"]}},
-        {},
-    )
-    venues.CLOCK.sleep(60)
-    venues.set_hold("bybit", set(), 0)  # no hold to remove: no stamp
-    venues.drop_idle_holds(["bybit"])  # okx and kraken hold nothing: no stamp either
-    assert _stamp("bybit") == removed
-    assert not venues.lastheld_path("okx").exists()
-    assert not venues.lastheld_path("kraken").exists()
-
-
-def test_a_trade_stage_stamps_its_hold_before_its_first_byte_and_again_when_it_goes(
-    disk: HistoryDisk, net: Net
-) -> None:
-    del disk
-    late = ms(2025, 3, 3)  # a backfill day: its period ended long before the growth window
-    seen: list[tuple[bool, int | None]] = []
-
-    def serve(_method: str, _url: str, headers: dict[str, str]) -> Answer:
-        stamp = venues.lastheld_path("bybit")
-        seen.append(
-            (
-                venues.hold_path("bybit").exists(),
-                _stamp("bybit")["last_ms"] if stamp.exists() else None,
-            )
-        )
-        venues.CLOCK.sleep(1)  # the removal comes later than the write
-        body = gz(bybit_text("BTCUSDT", late, 5))
-        return file_answer(body, headers, etag=md5(body))
-
-    net.route(BYBIT_FILES, serve)
-    assert venues.run_bybit_trades(venues.Ctx(), [bybit_row(late)]) == {"ok": 1}
-    assert seen
-    assert all(held and stamped is not None for held, stamped in seen)  # stamped before a byte
-    assert not venues.hold_path("bybit").exists()  # nothing left to download: removed
-    written = seen[0][1]
-    assert written is not None
-    assert _stamp("bybit")["last_ms"] > written  # and stamped again when it went
+    for mode in ("list", "sync", "fetch"):
+        ctx = venues.Ctx()
+        assert not venues.run_venue(ctx, "bybit", mode)
+        assert "bybit" not in ctx.finished
 
 
 # ---------------------------------------------------------------- the shared transport

@@ -30,8 +30,8 @@ pass; a malformed file, or one that names another root or run dir, makes the loo
 
 Guard (history_guard, design 3.1, a verbatim copy of the one in history_move.py): before every pass,
 before each new file and before every write or delete under the root (file, mkdir, manifest, ledger,
-gap row, hold, compact, unlink), including the complete move receipt (item 7). While it fails
-nothing is written or deleted anywhere under the root; the loop logs one line when the verdict
+gap row, growth counters, compact, unlink), including the complete move receipt (item 7). While it
+fails nothing is written or deleted anywhere under the root; the loop logs one line when the verdict
 changes and re-checks every SYNC_RETRY_S; it never exits for a missing disk. Logs go to stderr (the
 supervisor appends them to run/venues.log). Locks: <run_dir>/.venues-loop.lock (one loop) and
 <run_dir>/.venues.lock (taken while a pass runs); whoever takes a lock writes its pid into it.
@@ -118,18 +118,20 @@ later pass is registered at once, so a stop never meets the same rows again. A B
 absent day (recorded, asked again by its age), never part of a streak. The floor year is read again
 before every new trade download and before a downloaded file is renamed into place, so a roll-off
 during a stage never brings a rolled year back. Files above RESUME_MIN_BYTES resume by HTTP Range
-(<venue>-trades.partial.json). While a venue's trade plan has a real backfill left it holds
-<root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill is not growth,
-and its years are not rolled off): missing rows that are not waiting (absent, refused, failed
-FAILED_STUCK times) whose period ended more than rolling.growth_window_days ago (newer ones are the
-growth roll measures over that window, a catch-up included). The hold goes when nothing is left,
-when the stage could not download (a streak stop or pause, the reserve guard, a venue refusal, an
-unreadable floor year), when the venue's fetch or sync pass failed before its trade stage ended, and
-when the venue is switched off in the config. Right after every write and every removal of the
-hold the program rewrites its stamp <root>/manifests/holds/venues-<venue>-backfill.lastheld
-{"schema": 1, "holder": "venues/<venue>", "last_ms"} (atomically, under the guard; not .json, so
-history_move.py never reads it as a hold): a hold that went and came back between two usage samples
-leaves no trace in either, and roll leaves out every interval the stamp falls in.
+(<venue>-trades.partial.json).
+
+Growth counters (design change ROLL-GROWTH-COUNTERS, read by history_move.py roll): every data file
+that lands (an archive file or trade file renamed into place, a REST unit or trade unit written, an
+instrument snapshot) and every daily file deleted after its month landed is counted, per UTC day, in
+<root>/manifests/growth/venues.json {"schema": 1, "tool": "venues", "updated_ms", "days":
+{YYYY-MM-DD: {steady_landed, steady_deleted, backfill_landed, backfill_deleted}}} (bytes, the last
+62 days), trade and non-trade data of all three venues alike. A file is steady when the period its
+name ends with (a day or a month; OKX names a UTC+8 one) ended within the config's
+rolling.growth_window_days before the day it lands or is deleted, else backfill; a file that
+replaces a held copy counts the held copy as deleted. The file is rewritten atomically under the
+guard at the end of every pass and every 5 minutes while files land; a failing guard or write keeps
+the counts. Manifests, ledgers, registers, state and partial files are not counted. The program
+writes no hold (holds are for lab jobs only).
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and
@@ -1466,6 +1468,277 @@ class Partials:
             write_atomic(self.path, dump_json(self.state))
 
 
+# ---------------------------------------------------------------- growth counters
+# Design change ROLL-GROWTH-COUNTERS (decision HISTORY-ROLLING-YEARS-20261127): every tool that
+# writes the history root counts, per UTC day, the bytes of the data files it lands and deletes in
+# <root>/manifests/growth/<tool>.json, and history_move.py roll forecasts from the steady counts.
+# The GROWTH_* names, growth_* functions and the Growth class are copied verbatim into mirror.py,
+# venues.py and public_market_history.py (history_move.py holds the reader part); a test keeps the
+# copies AST-identical.
+GROWTH_DIR = "manifests/growth"
+GROWTH_SCHEMA = 1
+GROWTH_KEYS = ("steady_landed", "steady_deleted", "backfill_landed", "backfill_deleted")
+GROWTH_TOP = frozenset({"schema", "tool", "updated_ms", "days"})
+GROWTH_KEEP_DAYS = 62
+GROWTH_MAX_BYTES = 1 << 20
+GROWTH_DAY_MS = 86_400_000
+GROWTH_DAY_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
+GROWTH_FLUSH_MS = 300_000
+# The date that ends a data file's name before its extension (or before Binance's -unsort): a
+# day YYYY-MM-DD or a month YYYY-MM. A Spark part export names none.
+GROWTH_DATE_RE = re.compile(
+    r"(?<!\d)(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?(?=\.|-unsort\.)"
+)
+
+
+def growth_day(at_ms: int) -> str:
+    """The UTC day (YYYY-MM-DD) of a wall time in ms."""
+    return time.strftime("%Y-%m-%d", time.gmtime(at_ms // 1000))
+
+
+def growth_row_problem(day: str, row: object) -> str:
+    """ "" when day is YYYY-MM-DD and row maps exactly GROWTH_KEYS to non-negative integers."""
+    if not GROWTH_DAY_RE.fullmatch(day):
+        return f"day {day!r} is not YYYY-MM-DD"
+    if not isinstance(row, dict) or set(row) != set(GROWTH_KEYS):
+        return f"day {day}: keys must be exactly {list(GROWTH_KEYS)}"
+    if not all(type(value) is int and value >= 0 for value in row.values()):
+        return f"day {day}: counts must be non-negative integers"
+    return ""
+
+
+def growth_problem(body: object, tool: str) -> str:
+    """ "" when body is the counters file of tool (schema 1, closed keys), else the problem."""
+    if not isinstance(body, dict) or set(body) != GROWTH_TOP:
+        return f"keys must be exactly {sorted(GROWTH_TOP)}"
+    head = (
+        (
+            type(body["schema"]) is int and body["schema"] == GROWTH_SCHEMA,
+            f"schema must be {GROWTH_SCHEMA}",
+        ),
+        (body["tool"] == tool, f"tool must be {tool}"),
+        (
+            type(body["updated_ms"]) is int and body["updated_ms"] >= 0,
+            "updated_ms must be a non-negative integer",
+        ),
+        (isinstance(body["days"], dict), "days must be an object"),
+    )
+    problem = next((message for ok, message in head if not ok), "")
+    if problem:
+        return problem
+    rows = (growth_row_problem(day, row) for day, row in body["days"].items())
+    return next((message for message in rows if message), "")
+
+
+def growth_read(path: Path) -> tuple[bytes | None, str]:
+    """(bytes, "") of a counters file; (None, "") when it is missing; (None, why) when it is a
+    symlink or another non-regular file, larger than GROWTH_MAX_BYTES or unreadable."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return None, ""
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None, "not a regular file"
+        data = os.read(fd, GROWTH_MAX_BYTES + 1)
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    finally:
+        os.close(fd)
+    if len(data) > GROWTH_MAX_BYTES:
+        return None, f"larger than {GROWTH_MAX_BYTES} bytes"
+    return data, ""
+
+
+def growth_load(path: Path, tool: str) -> tuple[dict[str, dict[str, int]], str]:
+    """(days, problem) of tool's counters file: ({}, "") when it is missing, ({}, why) when it
+    cannot be read or does not follow schema 1 (the writer then counts again from now and
+    history_move.py roll leaves it out; neither fails)."""
+    data, problem = growth_read(path)
+    if problem or data is None:
+        return {}, problem
+    try:
+        body = json.loads(data)
+    except (ValueError, RecursionError) as exc:
+        return {}, f"not JSON: {type(exc).__name__}: {exc}"
+    problem = growth_problem(body, tool)
+    if problem:
+        return {}, problem
+    return cast("dict[str, dict[str, int]]", body["days"]), ""
+
+
+def growth_period_end(name: str) -> int | None:
+    """The ms right after the period a data file covers, by the date that ends its name
+    (GROWTH_DATE_RE: a day ends at the next 00:00 UTC, a month at the first day of the next one;
+    an OKX file names a UTC+8 day or month, read as UTC: at most 8 hours late); None when the
+    name holds no such date (a Spark part export): such a file counts as backfill."""
+    found = list(GROWTH_DATE_RE.finditer(name))
+    if not found:
+        return None
+    year, month, day = found[-1].groups()
+    try:
+        if day is None:
+            end = dt.date(int(year) + int(month) // 12, int(month) % 12 + 1, 1)
+        else:
+            end = dt.date(int(year), int(month), int(day)) + dt.timedelta(days=1)
+    except (ValueError, OverflowError):
+        return None
+    return (end - dt.date(1970, 1, 1)).days * GROWTH_DAY_MS
+
+
+def growth_kind(end_ms: int | None, at_ms: int, window_days: int) -> str:
+    """ "steady" when the period a file covers ended (end_ms) within window_days before the UTC day
+    of at_ms, the day it lands or is deleted; else "backfill" (an unknown end too)."""
+    if end_ms is None:
+        return "backfill"
+    day = at_ms - at_ms % GROWTH_DAY_MS
+    return "steady" if end_ms > day - window_days * GROWTH_DAY_MS else "backfill"
+
+
+class Growth:
+    """The growth counters of one tool, <root>/manifests/growth/<tool>.json: {"schema": 1, "tool",
+    "updated_ms", "days": {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed",
+    "backfill_deleted"}}}, bytes per UTC day, the last GROWTH_KEEP_DAYS days. landed() and
+    deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
+    with the config's rolling.growth_window_days read then. flush() adds the counts to the file
+    as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
+    nothing landed (the day is covered), atomically and with the guard's verdict read right
+    before; a failing guard or a failed write keeps the counts for the next flush, and an
+    unreadable or malformed file is logged and counted again from now. A count flushes by itself
+    once the last flush is GROWTH_FLUSH_MS old; each tool also flushes at the end of every pass.
+    Thread-safe; it never raises for the disk or the file."""
+
+    def __init__(
+        self,
+        tool: str,
+        root: Path,
+        verdict: Callable[[], str],
+        window_days: Callable[[], int],
+        clock: Callable[[], int],
+        warn: Callable[[str], None],
+    ) -> None:
+        self.tool = tool
+        self.root = root
+        self.verdict = verdict
+        self.window_days = window_days
+        self.clock = clock
+        self.warn = warn
+        self.lock = threading.Lock()
+        self.pending: dict[str, list[int]] = {}
+        self.flushed_ms = 0
+
+    def path(self) -> Path:
+        return self.root / GROWTH_DIR / f"{self.tool}.json"
+
+    def landed(self, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes landed (verified and renamed into place)."""
+        self.count("landed", nbytes, end_ms)
+
+    def deleted(self, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes was deleted by the tool or replaced by a newer version."""
+        self.count("deleted", nbytes, end_ms)
+
+    def count(self, event: str, nbytes: int, end_ms: int | None) -> None:
+        at = self.clock()
+        key = f"{growth_kind(end_ms, at, self.window_days())}_{event}"
+        with self.lock:
+            row = self.pending.setdefault(growth_day(at), [0] * len(GROWTH_KEYS))
+            row[GROWTH_KEYS.index(key)] += max(nbytes, 0)
+            due = at - self.flushed_ms >= GROWTH_FLUSH_MS
+        if due:
+            self.flush()
+
+    def flush(self) -> bool:
+        """Write the counts (see the class); True when they are on the disk."""
+        with self.lock:
+            now = self.clock()
+            self.flushed_ms = now
+            verdict = self.verdict()
+            if verdict:
+                self.warn(f"growth counters of {self.tool} kept for the next flush: {verdict}")
+                return False
+            path = self.path()
+            days, problem = growth_load(path, self.tool)
+            if problem:
+                self.warn(f"growth counters {path} counted again from now: {problem}")
+            body = self.merged(days, now)
+            data = (json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n").encode()
+            try:
+                self.write(path, data)
+            except OSError as exc:
+                self.warn(f"growth counters {path} kept for the next flush: {exc}")
+                return False
+            self.pending.clear()
+            return True
+
+    def merged(self, days: dict[str, dict[str, int]], now: int) -> dict[str, Any]:
+        """The file's days plus the pending counts and today's row, the last GROWTH_KEEP_DAYS."""
+        merged = {day: dict(row) for day, row in days.items()}
+        today = (growth_day(now), [0] * len(GROWTH_KEYS))
+        for day, counts in (*self.pending.items(), today):
+            row = merged.setdefault(day, dict.fromkeys(GROWTH_KEYS, 0))
+            for key, value in zip(GROWTH_KEYS, counts, strict=True):
+                row[key] += value
+        oldest = growth_day(now - (GROWTH_KEEP_DAYS - 1) * GROWTH_DAY_MS)
+        kept = {day: merged[day] for day in sorted(merged) if day >= oldest}
+        return {"schema": GROWTH_SCHEMA, "tool": self.tool, "updated_ms": now, "days": kept}
+
+    def write(self, path: Path, data: bytes) -> None:
+        """A temporary file in the folder, fsync, rename and a folder fsync; the folders manifests
+        and manifests/growth are made strictly below the root, never the root itself."""
+        for folder in (self.root / "manifests", path.parent):
+            with contextlib.suppress(FileExistsError):
+                folder.mkdir(mode=0o755)
+        temporary = path.with_name(f".{path.name}.tmp")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(temporary, flags, 0o644)
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view) :]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        temporary.replace(path)
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+GROWTH: Growth | None = None  # venues' growth counters under ROOT (growth())
+
+
+def growth() -> Growth:
+    """venues' growth counters, <root>/manifests/growth/venues.json (made at first use for the
+    configured root; written under the guard by Growth.flush)."""
+    global GROWTH  # noqa: PLW0603 -- One counter per run and root, like the loaded config.
+    if GROWTH is None or GROWTH.root != ROOT:
+        GROWTH = Growth("venues", ROOT, guard_verdict, growth_window_days, now_ms, log.warning)
+    return GROWTH
+
+
+def count_landed(dest: Path, nbytes: int, held: int) -> None:
+    """A data file of nbytes landed at dest: counted as landed in the growth counters, the held
+    copy it replaced (held bytes, -1 for none) as deleted, steady or backfill by its name."""
+    end = growth_period_end(dest.name)
+    growth().landed(nbytes, end)
+    if held >= 0:
+        growth().deleted(held, end)
+
+
+def delete_data(path: Path) -> bool:
+    """unlink_guarded of a data file, counted as deleted in the growth counters."""
+    size = file_size(path)
+    if not unlink_guarded(path):
+        return False
+    growth().deleted(max(size, 0), growth_period_end(path.name))
+    return True
+
+
 # ---------------------------------------------------------------- network
 
 
@@ -1940,7 +2213,9 @@ def write_unit(
     data = gzip.compress(
         (ds.header + "\n" + "".join(line + "\n" for line in lines)).encode("ascii"), 6, mtime=0
     )
+    held = file_size(dest)
     write_atomic(dest, data)
+    count_landed(dest, len(data), held)
     back = read_unit(dest, ds.header, row["start"], row["end"])
     if len(back) != len(lines):
         raise DataError(f"{dest.name}: read back {len(back)} rows, wrote {len(lines)}")
@@ -1974,7 +2249,7 @@ def drop_dailies(ds: RestDs, row: dict[str, Any]) -> int:
     stem = dest.name.removesuffix(".csv.gz")
     gone = 0
     for path in dest.parent.glob(f"{stem}-[0-3][0-9].csv.gz"):
-        unlink_guarded(path)
+        delete_data(path)
         gone += 1
     return gone
 
@@ -2092,7 +2367,7 @@ def drop_sealed_dailies(ledger: Ledger) -> int:
         if found and f"{found.group(1)}.csv.gz" in ledger.rows:
             path = safe_path(key, quiet=True)
             if path is not None and file_size(path) >= 0:
-                unlink_guarded(path)
+                delete_data(path)
                 gone += 1
     if gone:
         log.info("%s: %d daily files of sealed months deleted", ledger.path.name, gone)
@@ -2200,11 +2475,12 @@ def trade_scope(venue: str) -> Scope:
 
 
 def growth_window_days() -> int:
-    """rolling.growth_window_days of the config (read at every pass): history_move.py roll
-    measures growth over that window; ScopeError while no config is loaded."""
+    """rolling.growth_window_days of the loaded config, read at every count: the growth counters
+    class a file by it (history_move.py roll measures growth over that window); 0 while no config
+    is loaded (every file then counts as backfill, never as growth)."""
     if CFG is None:
-        raise ScopeError("config not loaded")
-    return cast("int", CFG["rolling"]["growth_window_days"])
+        return 0
+    return int(CFG["rolling"]["growth_window_days"])
 
 
 def newest_first(rows: list[dict[str, Any]], period: Callable[[dict[str, Any]], str]) -> None:
@@ -2241,99 +2517,20 @@ def bybit_trade_year(row: dict[str, Any]) -> int:
     return int(row["key"][-17:-13])  # <SYM>YYYY-MM-DD.csv.gz: the UTC year
 
 
-def bybit_trade_end(row: dict[str, Any]) -> int:
-    day = bybit_trade_day(row["key"])
-    return 0 if day is None else day + DAY
-
-
 def okx_trade_year(row: dict[str, Any]) -> int:
     return int(row["period"][:4])  # the UTC+8 month label, as history_move.py rolls OKX off
-
-
-def okx_trade_end(row: dict[str, Any]) -> int:
-    """00:00 UTC+8 of the first day after the row's UTC+8 month (0 for a malformed period)."""
-    period = row.get("period")
-    if not isinstance(period, str) or not MONTH_RE.fullmatch(period):
-        return 0
-    year, month = int(period[:4]), int(period[5:7])
-    year, month = (year, month + 1) if month < MONTHS_PER_YEAR else (year + 1, 1)
-    return utc8_ms(dt.date(year, month, 1))
 
 
 def kraken_trade_year(row: dict[str, Any]) -> int:
     return time.gmtime(row["start"] // 1000).tm_year
 
 
-def kraken_trade_end(row: dict[str, Any]) -> int:
-    end = row.get("end")
-    return end if type(end) is int else 0
-
-
-# venue -> (year of a trade row, the ms right after the row's period)
-TRADE_TIMES: dict[str, tuple[Callable[[dict[str, Any]], int], Callable[[dict[str, Any]], int]]] = {
-    "bybit": (bybit_trade_year, bybit_trade_end),
-    "okx": (okx_trade_year, okx_trade_end),
-    "kraken": (kraken_trade_year, kraken_trade_end),
+# venue -> the year of a trade row (the one history_move.py rolls off by)
+TRADE_YEARS: dict[str, Callable[[dict[str, Any]], int]] = {
+    "bybit": bybit_trade_year,
+    "okx": okx_trade_year,
+    "kraken": kraken_trade_year,
 }
-
-
-def hold_path(venue: str) -> Path:
-    return ROOT / "manifests" / "holds" / f"venues-{venue}-backfill.json"
-
-
-def lastheld_path(venue: str) -> Path:
-    return hold_path(venue).with_suffix(".lastheld")
-
-
-def stamp_hold(venue: str) -> None:
-    """<root>/manifests/holds/venues-<venue>-backfill.lastheld {"schema": 1, "holder":
-    "venues/<venue>", "last_ms": now}, rewritten atomically under the guard right after every
-    write and every removal of the venue's hold (set_hold). The hold goes whenever a stage or a
-    pass cannot download and comes back at the next stage, so both usage samples around a
-    backfill burst can miss it; history_move.py roll leaves out every interval this stamp falls
-    in (each sample records the stamps it saw). Not .json: roll never reads it as a hold."""
-    body = canonical({"schema": 1, "holder": f"venues/{venue}", "last_ms": now_ms()})
-    write_atomic(lastheld_path(venue), body)
-
-
-def set_hold(venue: str, years: set[int], todo: int, *, why: str = "no backfill left") -> None:
-    """While a venue's trade plan has a backfill to download it holds
-    <root>/manifests/holds/venues-<venue>-backfill.json (schema 1, kind backfill, the years still
-    to download): history_move.py roll then leaves those samples out of the growth estimate and
-    does not roll off those years. Removed (logged with why) when todo is 0. Written only when it
-    changes; each write and each removal is followed by stamp_hold (a stamp that cannot be
-    written raises like the hold itself: the stage downloads nothing then)."""
-    path = hold_path(venue)
-    if not todo:
-        if file_size(path) >= 0 and unlink_guarded(path):
-            fsync_dir(path.parent)
-            stamp_hold(venue)
-            log.info("%s trades: %s, backfill hold %s removed", venue, why, path.name)
-        return
-    body = canonical(
-        {
-            "schema": 1,
-            "holder": f"venues/{venue}",
-            "kind": "backfill",
-            "years": sorted(years),
-            "reason": f"venues {venue} trade history backfill: {todo} files still to download",
-        }
-    )
-    try:
-        same = path.read_bytes() == body
-    except OSError:
-        same = False
-    if not same:
-        write_atomic(path, body)
-        stamp_hold(venue)
-
-
-def drop_idle_holds(enabled: list[str]) -> None:
-    """A venue switched off in the config downloads nothing, so its backfill hold goes (left in
-    place it would keep history_move.py roll from measuring growth forever)."""
-    for venue in VENUES:
-        if venue not in enabled:
-            set_hold(venue, set(), 0, why="venue disabled in the config")
 
 
 def pause_path(venue: str) -> Path:
@@ -2504,7 +2701,10 @@ def save_snapshot(venue: str, label: str, rows: list[Any]) -> None:
         body = json.dumps(
             {"fetched_at": utc_now(), "status": label, "list": rows}, sort_keys=True
         ).encode()
-        write_atomic(dest, gzip.compress(body, 6, mtime=0))
+        data = gzip.compress(body, 6, mtime=0)
+        held = file_size(dest)
+        write_atomic(dest, data)
+        count_landed(dest, len(data), held)
 
 
 def bybit_instruments(ctx: Ctx, status: str) -> list[Any]:
@@ -2786,8 +2986,8 @@ def absent_due(row: dict[str, Any] | None, day: int, now: int) -> bool:
 class TradeFiles:
     """One venue's trade-file registers for a pass: the ledger, the refusals, the absent days, the
     failed downloads (kind "failed": key, reason, first, last, count, program) and the kept parts
-    of large downloads; year_of and end_of give a row's year (the one history_move.py rolls off
-    by) and the ms right after its period. `noted` buffers the fresh failures since the last landed
+    of large downloads; year_of gives a row's year (the one history_move.py rolls off by).
+    `noted` buffers the fresh failures since the last landed
     file and `fresh` counts the fresh failures and refusals in a row: run_trades registers the
     noted failures when a file lands or the stage ends, and keeps them as suspects in the pause
     file when a streak stops the stage (an outage or a systematic cause must not mark every file
@@ -2802,7 +3002,6 @@ class TradeFiles:
     failed: KeyLog
     partials: Partials
     year_of: Callable[[dict[str, Any]], int]
-    end_of: Callable[[dict[str, Any]], int]
     seals: bool = False  # daily units sealed into months (Kraken): stale dailies go before compact
     noted: list[tuple[str, str]] = field(default_factory=list)
     fresh: int = 0
@@ -2810,7 +3009,6 @@ class TradeFiles:
 
     @classmethod
     def open(cls, venue: str, *, seals: bool = False) -> TradeFiles:
-        year_of, end_of = TRADE_TIMES[venue]
         return cls(
             venue,
             Ledger(venue, TRADES),
@@ -2818,14 +3016,13 @@ class TradeFiles:
             KeyLog(venue, TRADES, "absent"),
             KeyLog(venue, TRADES, "failed"),
             Partials(venue, TRADES),
-            year_of,
-            end_of,
+            TRADE_YEARS[venue],
             seals,
         )
 
     def waiting(self, key: str) -> bool:
         """An absent day, a recorded refusal or a file that failed FAILED_STUCK times: visible in
-        their registers, they hold no roll-off."""
+        their registers."""
         return (
             self.absent.get(key) is not None
             or self.refused.get(key) is not None
@@ -2878,42 +3075,6 @@ class TradeFiles:
             return set()
         planned = {row.get("key") for row in rows}
         return {key for key in self.suspects if key in planned and not self.ledger.has(key)}
-
-    def backlog(self, rows: list[dict[str, Any]], now: int) -> tuple[set[int], int]:
-        """(years, count) of the plan rows that are a real backfill: no ledger row, not waiting,
-        not routine and not before the floor year read now (ScopeError when floor-year.json is
-        unreadable or the config is not loaded). Routine: the row's period ends inside the
-        config's rolling.growth_window_days, the window history_move.py measures growth over, so
-        at most one window of catch-up counts as growth; by the period's end, not its start, so
-        an OKX month published OKX_PUBLISH_LAG_DAYS after it ended is routine, not a backfill."""
-        floor = floor_year()
-        since = now - growth_window_days() * DAY
-        years: set[int] = set()
-        todo = 0
-        for row in rows:
-            key = row["key"]
-            if self.ledger.has(key) or self.end_of(row) > since or self.waiting(key):
-                continue
-            year = self.year_of(row)
-            if floor is None or year >= floor:
-                todo += 1
-                years.add(year)
-        return years, todo
-
-    def hold(self, rows: list[dict[str, Any]], *, stopped: str = "") -> None:
-        """Write the venue's backfill hold for backlog(rows), or remove it: when the stage could
-        not download (`stopped` says why: a streak, a pause, the reserve guard, a venue refusal)
-        its backlog adds no bytes and must not keep history_move.py roll from measuring or rolling
-        off, and when floor-year.json or the config is unreadable (no plan can be judged)."""
-        if stopped:
-            set_hold(self.venue, set(), 0, why=stopped)
-            return
-        try:
-            years, todo = self.backlog(rows, now_ms())
-        except ScopeError as exc:
-            set_hold(self.venue, set(), 0, why=f"trade scope unreadable ({exc})")
-            return
-        set_hold(self.venue, years, todo)
 
     def close(self) -> None:
         if self.seals:
@@ -3024,7 +3185,7 @@ def run_trades(
 ) -> dict[str, int]:
     """Run a venue's trade rows in order (already scoped and sorted newest first); one file's
     refusal or failure never stops the others, and a failed file waits for its retry (failure_due).
-    The backfill hold is written before and after (TradeFiles.hold). TRADE_STREAK_STOP fresh
+    TRADE_STREAK_STOP fresh
     failures or refusals in a row stop the stage and pause it TRADE_PAUSE_S
     (manifests/<venue>-trades.paused.json): an outage, or a property of the files that was never
     measured (a single-part ETag that is not the MD5, a last line of another form), must not walk
@@ -3036,10 +3197,8 @@ def run_trades(
     if left > 0:
         log.warning("%s trades: paused %.0f min more after a stopped stage", venue, left / 60)
         files.ledger.close()
-        files.hold(rows, stopped="trade stage paused")
         return {"paused": 1}
     files.suspects = pause_suspects(venue)
-    files.hold(rows)
     counts: dict[str, int] = {}
     stopped = streak = ""
     began = last_note = CLOCK.mono()
@@ -3075,9 +3234,6 @@ def run_trades(
             keep_suspects(venue, files.open_suspects(rows))
     finally:
         files.close()
-    if not stopped and any(counts.get(name) for name in NO_DOWNLOAD):
-        stopped = "downloads refused (reserve guard or venue)"
-    files.hold(rows, stopped=stopped)
     return counts
 
 
@@ -3088,7 +3244,6 @@ def run_bybit_trades(ctx: Ctx, rows: list[dict[str, Any]]) -> dict[str, int]:
         scope = trade_scope("bybit")
     except ScopeError as exc:
         log.error("bybit trades: %s; no trade file this pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
-        set_hold("bybit", set(), 0, why="trade scope unreadable")
         return {"scope_refused": 1}
     todo = []
     for row in rows:
@@ -3698,7 +3853,8 @@ def download(
     need_length: bool = False,
 ) -> dict[str, Any]:
     """One archive file to <dest>.part, through the byte cap; verified (checked_transfer, then
-    check(part) for the format), then renamed into place. With resume, a file above
+    check(part) for the format), then renamed into place and counted in the growth counters
+    (count_landed). With resume, a file above
     RESUME_MIN_BYTES keeps its part on a transfer failure and continues by HTTP Range on the next
     try (design 2.3, 2.4). need_length: a missing Content-Length refuses (Bybit: verify by
     Content-Length). Raises HttpStatus, NetError, DataError, Refused or GuardError; check's dict is
@@ -3737,8 +3893,10 @@ def download(
         )
         found = check(part)
         require_guard()
+        held = file_size(dest)
         part.replace(dest)
         fsync_dir(dest.parent)
+        count_landed(dest, total, held)
         if resume is not None and transfer.saved is not None:
             resume.partials.drop(resume.key)
         return {
@@ -4544,7 +4702,6 @@ def okx_trades_stage(
         scope = trade_scope("okx")
     except ScopeError as exc:
         log.error("okx trades: %s; no trade file this pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
-        set_hold("okx", set(), 0, why="trade scope unreadable")
         return {"scope_refused": 1}
     rows = read_manifest("okx", TRADES)
     if rows is None or mode != "fetch":
@@ -5467,8 +5624,10 @@ def land_trade_part(writer: TradeWriter, part: Path, dest: Path, row: dict[str, 
         raise DataError(f"{dest.name}: read back another row count")
     floor_guard(kraken_trade_year(row))
     require_guard()
+    held = file_size(dest)
     part.replace(dest)
     fsync_dir(dest.parent)
+    count_landed(dest, file_size(dest), held)
 
 
 def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome returns before effects.
@@ -5613,7 +5772,6 @@ def run_kraken_trades(ctx: Ctx, rows: list[dict[str, Any]]) -> dict[str, int]:
         scope = trade_scope("kraken")
     except ScopeError as exc:
         log.error("kraken trades: %s; no trade file this pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
-        set_hold("kraken", set(), 0, why="trade scope unreadable")
         return {"scope_refused": 1}
     todo = [r for r in rows if isinstance(r.get("start"), int) and scope.day_ok(r["start"])]
     newest_first(todo, kraken_trade_label)
@@ -5915,26 +6073,6 @@ def kraken_run(ctx: Ctx, mode: str) -> dict[str, Any]:
 VENUE_RUNS = {"bybit": bybit_run, "okx": okx_run, "kraken": kraken_run}
 
 
-def drop_failed_hold(venue: str, mode: str) -> None:
-    """A fetch or sync pass that failed (Blocked by a small dataset, a universe failure, any error)
-    ended before its trade stage did and downloads no trade file until the next pass: the venue's
-    backfill hold goes, as when the stage itself could not download (left in place it would keep
-    history_move.py roll measuring for as long as the failure lasts). A list downloads nothing
-    either way and keeps it; a failing guard keeps it (nothing is deleted under the root then). A
-    stamp that cannot be written after the hold went is logged too."""
-    if mode == "list":
-        return
-    try:
-        set_hold(venue, set(), 0, why=f"the {mode} pass failed before its trade stage ended")
-    except (GuardError, OSError) as exc:
-        log.warning(
-            "%s trades: backfill hold or its stamp not removed or written: %s: %s",
-            venue,
-            type(exc).__name__,
-            exc,
-        )
-
-
 def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
     """One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure a
     pass sooner could change (files WAITING in their registers or behind a stage pause are logged,
@@ -5951,11 +6089,9 @@ def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
         counts = VENUE_RUNS[venue](ctx, mode)
     except Blocked as exc:
         log.error("%s: the venue refuses requests (%s); stopped until the next run", venue, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
-        drop_failed_hold(venue, mode)
         return False
     except Exception as exc:  # One venue failure must not stop the other or the loop.
         log.exception("%s %s failed: %s: %s", venue, mode, type(exc).__name__, exc)  # noqa: TRY401 -- Preserve the deployed exception log fields.
-        drop_failed_hold(venue, mode)
         return False
     with ctx.lock:
         ctx.finished.add(venue)
@@ -6004,9 +6140,10 @@ def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
 
 
 def run_venues(venues: list[str], mode: str) -> dict[str, bool]:
-    """The venues side by side (one thread each, one shared byte cap). After a sync pass in which
-    every venue ran to its end and no file a venue already held was refused or failed, the pass
-    proof <run_dir>/venues.pass.json is written (history_move.py prune-nvme reads it)."""
+    """The venues side by side (one thread each, one shared byte cap); then the growth counters
+    are flushed (Growth.flush, under the guard: every pass covers its day). After a sync pass in
+    which every venue ran to its end and no file a venue already held was refused or failed, the
+    pass proof <run_dir>/venues.pass.json is written (history_move.py prune-nvme reads it)."""
     ctx = Ctx()
     results: dict[str, bool] = {}
     threads = [
@@ -6019,6 +6156,7 @@ def run_venues(venues: list[str], mode: str) -> dict[str, bool]:
         t.start()
     for t in threads:
         t.join()
+    growth().flush()
     if mode == "sync":
         unfinished = [v for v in venues if v not in ctx.finished]
         held = sum(ctx.held_refused.values())
@@ -6045,12 +6183,9 @@ def write_pass() -> None:
 
 def sync() -> dict[str, bool]:
     """Every enabled venue: a fresh listing (Bybit and Kraken universes, the last OKX days), then
-    only the files not yet held (new days, a month to seal, anything an earlier run missed). The
-    backfill hold of a venue switched off goes first (drop_idle_holds)."""
+    only the files not yet held (new days, a month to seal, anything an earlier run missed)."""
     log.info("sync starts")
-    enabled = enabled_venues()
-    drop_idle_holds(enabled)
-    return run_venues(enabled, "sync")
+    return run_venues(enabled_venues(), "sync")
 
 
 def reload_config(path: Path) -> str:

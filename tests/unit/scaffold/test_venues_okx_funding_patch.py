@@ -126,6 +126,7 @@ def use_disk(monkeypatch: pytest.MonkeyPatch, disk: HistoryDisk) -> None:
     monkeypatch.setattr(venues, "CFG", disk.cfg)
     monkeypatch.setattr(venues, "ROOT", disk.root)
     monkeypatch.setattr(venues, "RUN_DIR", disk.run)
+    monkeypatch.setattr(venues, "GROWTH", None)  # the growth counters of this test's root only
 
 
 def packed(member: str, body: str) -> bytes:

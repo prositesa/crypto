@@ -1630,6 +1630,62 @@ def test_check_and_help_are_read_only_and_a_failing_guard_refuses_every_write(
     assert not venues.mfile("bybit", "trades", ".done.jsonl").exists()
 
 
+@pytest.mark.parametrize("venue", ["bybit", "okx", "kraken"])
+def test_a_guard_that_fails_during_a_trade_download_lands_nothing_and_registers_nothing(
+    disk: HistoryDisk, net: Net, venue: str
+) -> None:
+    receipt = disk.root / "manifests" / "move" / "receipt.json"
+    saved = receipt.read_bytes()
+    day = ms(2026, 11, 20)
+    pulled = [False]
+
+    def answer(method: str, url: str, headers: dict[str, str]) -> Answer:
+        if pulled[0]:
+            receipt.unlink()  # the move receipt goes while the file downloads
+        if venue == "kraken":
+            return pages([element("g1", day + 10)])(method, url, headers)
+        body = (
+            gz(bybit_text("BTCUSDT", day, 5))
+            if venue == "bybit"
+            else okx_body("BTC-USDT", "2026-10")
+        )
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route({"bybit": BYBIT_FILES, "okx": OKX_FILES, "kraken": KRAKEN_TRADES}[venue], answer)
+    row: dict[str, Any] = {
+        "bybit": bybit_row(day),
+        "okx": {
+            "key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2026-10')}",
+            "url": okx_url("BTC-USDT", "2026-10"),
+            "period": "2026-10",
+        },
+        "kraken": kraken_day(day),
+    }[venue]
+    unit = {
+        "bybit": venues.bybit_trade_unit,
+        "okx": venues.okx_trade_unit,
+        "kraken": venues.kraken_trade_unit,
+    }[venue]
+    files = venues.TradeFiles.open(venue, seals=venue == "kraken")
+    dest = disk.root / row["key"]
+    part = dest.with_name(dest.name + ".part")
+    receipt.unlink()
+    with pytest.raises(venues.GuardError):
+        unit(venues.Ctx(), files, row)
+    assert net.calls == []  # no request for a file that cannot be written
+    receipt.write_bytes(saved)
+    pulled[0] = True
+    with pytest.raises(venues.GuardError):
+        unit(venues.Ctx(), files, row)
+    assert len(net.calls) == 1
+    assert not dest.exists()  # not renamed into place
+    assert part.exists()  # nor deleted while the guard fails
+    assert not files.ledger.has(row["key"])
+    assert (files.absent.rows, files.refused.rows, files.failed.rows) == ({}, {}, {})
+    assert files.noted == []
+    assert not venues.mfile(venue, "trades", ".done.jsonl").exists()
+
+
 def test_the_loop_waits_for_the_guard_logging_once_per_verdict_change(
     disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

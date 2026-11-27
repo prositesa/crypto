@@ -1303,6 +1303,114 @@ def test_the_okx_etag_recheck_registers_its_failures_and_refusals_and_stops_at_a
     assert all((disk.root / row["key"]).read_bytes() == body for row in rows)  # kept files stay
 
 
+def recheck_state() -> dict[str, Any]:
+    state = venues.load_json(venues.mfile("okx", "recheck", ".json"))
+    assert isinstance(state, dict)
+    return state
+
+
+def test_the_okx_etag_recheck_goes_past_files_answering_404_and_never_stops_at_them(
+    disk: HistoryDisk, net: Net
+) -> None:
+    rows, body = seed_okx_trades([f"C{n:02d}-USDT" for n in range(12)], "2022-01")
+    removed = {row["url"] for row in rows[: venues.TRADE_STREAK_STOP]}  # OKX removed them
+
+    def serve(method: str, url: str, _headers: dict[str, str]) -> Answer:
+        assert method == "HEAD"
+        if url in removed:  # measured: 404 NoSuchKey, with the ETag of its error body
+            return Answer(404, {"content-type": "application/xml", "etag": '"503EFE67"'})
+        return Answer(200, {"etag": f'"{md5(body)}"'})  # unchanged
+
+    net.route(OKX_FILES, serve)
+    ctx = venues.Ctx()
+
+    def recheck() -> int:
+        return venues.okx_recheck(ctx, "trades", rows, venues.okx_trades_check, trades=True)
+
+    assert recheck() == 0  # the first call only starts the 30-day clock
+    venues.CLOCK.sleep(31 * 86_400)
+    assert recheck() == 0
+    assert net.urls() == [row["url"] for row in rows]  # a 404 is no unanswered HEAD: no stop
+    assert "trades.gone" not in recheck_state()  # the walk ended: nothing kept for a pause
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    assert recheck() == 0
+    assert len(net.calls) == len(rows)  # done: due again in RECHECK_DAYS, not after a pause
+    assert all((disk.root / row["key"]).read_bytes() == body for row in rows)  # kept files stay
+
+
+def test_keys_answering_404_are_kept_across_the_pause_of_a_stopped_okx_recheck(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    rows, body = seed_okx_trades([f"C{n:02d}-USDT" for n in range(20)], "2022-01")
+    removed = {row["url"] for row in rows[:5]}
+    refusing = [True]
+
+    def serve(method: str, url: str, _headers: dict[str, str]) -> Answer:
+        assert method == "HEAD"
+        if url in removed:
+            return Answer(404, {"content-type": "application/xml"})
+        if refusing[0]:
+            return Answer(403, {"content-length": "0"})
+        return Answer(200, {"etag": f'"{md5(body)}"'})
+
+    net.route(OKX_FILES, serve)
+    ctx = venues.Ctx()
+
+    def recheck() -> int:
+        return venues.okx_recheck(ctx, "trades", rows, venues.okx_trades_check, trades=True)
+
+    assert recheck() == 0
+    venues.CLOCK.sleep(31 * 86_400)
+    assert recheck() == 0
+    stop = 5 + venues.TRADE_STREAK_STOP  # the five 404s, then the streak of refused HEADs
+    assert net.urls() == [row["url"] for row in rows[:stop]]
+    assert set(recheck_state()["trades.gone"]) == {row["key"] for row in rows[:5]}
+    refusing[0] = False
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    assert recheck() == 0
+    assert net.urls()[stop:] == [row["url"] for row in rows[5:]]  # the 404 keys gone past
+    assert "trades.gone" not in recheck_state()  # the walk ended: the next re-check HEADs them
+
+
+@pytest.mark.parametrize("content", ["same", "changed"])
+def test_a_kept_okx_file_listed_at_a_new_url_is_headed_and_downloaded_only_if_it_changed(
+    disk: HistoryDisk, net: Net, content: str
+) -> None:
+    rows, body = seed_okx_trades(["BTC-USDT"], "2022-01")
+    member = okx_name("BTC-USDT", "2022-01").removesuffix(".zip") + ".csv"
+    served = body if content == "same" else okx_zip(member, O1, okx_rows("O1", 4, upper=True))
+    moved = rows[0] | {"url": rows[0]["url"].replace("?v=1001", "?v=1002")}
+    assert moved["url"] != rows[0]["url"]
+
+    def serve(method: str, _url: str, headers: dict[str, str]) -> Answer:
+        answer = file_answer(served, headers, etag=md5(served).upper())  # OKX: upper-case hex
+        if method == "HEAD":
+            answer.body = b""
+        return answer
+
+    net.route(OKX_FILES, serve)
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("okx")
+    result = venues.okx_trade_unit(ctx, files, moved)
+    files.close()
+    methods = [method for method, _url, _headers in net.calls]
+    assert {url for _method, url, _headers in net.calls} == {moved["url"]}
+    saved = venues.Ledger("okx", "trades").get(moved["key"])
+    assert saved is not None
+    assert saved["url"] == moved["url"]
+    assert (disk.root / moved["key"]).read_bytes() == served
+    if content == "same":  # a new ?v= alone: the kept file stays, its new URL is recorded
+        assert (result, methods) == ("skip", ["HEAD"])
+        assert saved["etag"] == md5(body)
+        files = venues.TradeFiles.open("okx")
+        assert venues.okx_trade_unit(ctx, files, moved) == "skip"
+        files.close()
+        assert len(net.calls) == 1  # recorded: no HEAD again for the same URL
+    else:
+        assert (result, methods) == ("ok", ["HEAD", "GET"])
+
+
 def okx_body(family: str, month: str, rows: int = 3, *, noise: bool = False) -> bytes:
     """A module-1 monthly zip of the family and month in layout O1 (noise: trade ids that do not
     compress, so the zip grows with its rows)."""

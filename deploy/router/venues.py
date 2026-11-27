@@ -90,7 +90,10 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
         line time and side; every kept file is HEADed every RECHECK_DAYS and fetched again when its
         ETag changed (OKX re-publishes old files; a fault of a file fetched again is registered at
         once, and TRADE_STREAK_STOP unanswered HEADs or fresh faults in a row end the re-check, due
-        again TRADE_PAUSE_S later; it waits while the stage is paused).
+        again TRADE_PAUSE_S later; it waits while the stage is paused; a HEAD answering 404, a file
+        OKX no longer publishes, is no unanswered HEAD: the kept file stays and the walks of that
+        re-check go past it); a kept file listed at a new URL is HEADed first and only downloaded
+        again when its ETag or length changed.
     kraken/trades/<PF_SYM>/<PF_SYM>-trades-<YYYY-MM[-DD]>.csv.gz   written from the public
         executions history (api/history/v3/market/<symbol>/executions, 1000 a page, continuation
         token), one file per complete month and per day of the current month, days sealed into the
@@ -3731,6 +3734,47 @@ def download(
                     resume.partials.drop(resume.key)
 
 
+def okx_same_file(ctx: Ctx, rec: dict[str, Any], url: str) -> bool:
+    """A kept OKX file listed again at another URL (a re-listing can give it a new ?v=; every URL
+    measured carries ?v=1001, so whether the version changes without the content is not measured):
+    True when a HEAD of the new URL answers 200 with the kept file's ETag and Content-Length, so the
+    file (up to 1.38 GB measured) is not downloaded again for a new URL alone. Any other answer (a
+    changed ETag or length, a NetError, another status) is False: the file is downloaded as before.
+    No HEAD when the kept row has no ETag or the sync's SYNC_BUDGET_S is used up."""
+    kept = rec.get("etag")
+    if not isinstance(kept, str) or not kept or over_budget(ctx, "okx"):
+        return False
+    ctx.okx_files.wait()
+    try:
+        status, headers, _ = transport("HEAD", url, FILE_HEADERS, 30.0)
+    except NetError as exc:
+        log.info("okx: HEAD of %s: %s; the file is fetched again", url, exc)
+        status, headers = 0, {}
+    ctx.count("okx")
+    etag = str(headers.get("etag", "")).strip().strip('"')
+    return (
+        status == HTTP_OK
+        and etag.lower() == kept.lower()
+        and headers.get("content-length") == str(rec.get("bytes"))
+    )
+
+
+def okx_kept(ctx: Ctx, ledger: Ledger, key: str, url: str, dest: Path) -> bool:
+    """True when the key's file at dest is kept (its ledger row, the size on disk) as the listed
+    one: at the same URL, or at another URL okx_same_file shows to be the kept file (the new URL is
+    then recorded in its ledger row, nothing is downloaded)."""
+    rec = ledger.get(key)
+    if not rec or file_size(dest) != rec.get("bytes"):
+        return False
+    if rec.get("url") == url:
+        return True
+    if not okx_same_file(ctx, rec, url):
+        return False
+    log.info("okx: %s listed at %s, the kept file (same ETag and length)", key, url)
+    ledger.add(rec | {"url": url})
+    return True
+
+
 def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome early returns before external effects.
     ctx: Ctx,
     ledger: Ledger,
@@ -3740,20 +3784,21 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
     *,
     trade: TradeFiles | None = None,
 ) -> str:
-    """One OKX archive file: "skip" (recorded with the same URL and size), "ok", "missing" (listed
-    but 404), "refused" (a format refusal of a trade file, recorded, asked again later), "budget"
-    (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard), "rolled" (its year
-    was rolled off), "failing" (a trade file failed before, retry not due), "invalid" or "failed".
-    A trade file (trade: its registers) also gets TradeFiles.ready before the download, its kept
-    part resumed by Range, the floor read again before each new try and before it lands, and its
-    fresh failure, 404 or refusal noted for run_trades.
+    """One OKX archive file: "skip" (recorded with the same URL and size, or kept and listed at
+    another URL that okx_same_file shows to be the kept file: the new URL is recorded, nothing is
+    downloaded), "ok", "missing" (listed but 404), "refused" (a format refusal of a trade file,
+    recorded, asked again later), "budget" (the sync's SYNC_BUDGET_S is used up), "disk_reserve"
+    (the reserve guard), "rolled" (its year was rolled off), "failing" (a trade file failed before,
+    retry not due), "invalid" or "failed". A trade file (trade: its registers) also gets
+    TradeFiles.ready before the download, its kept part resumed by Range, the floor read again
+    before each new try and before it lands, and its fresh failure, 404 or refusal noted for
+    run_trades.
     """
     key, url = row.get("key"), row.get("url")
     dest = safe_path(key)
     if dest is None or not okx_url_ok(url, dest.name):
         return "invalid"
-    rec = ledger.get(key)
-    if not force and rec and rec.get("url") == url and file_size(dest) == rec.get("bytes"):
+    if not force and okx_kept(ctx, ledger, cast("str", key), cast("str", url), dest):
         return "skip"
     refusals = trade.refused if trade is not None else None
     partials = trade.partials if trade is not None else None
@@ -3846,9 +3891,11 @@ def run_archive(
 
 @dataclass
 class Recheck:
-    """One walk of okx_recheck over the kept files: what it fetched again, the HEADs in a row
-    without an answer and the fresh failures or refusals in a row (TRADE_STREAK_STOP of either
-    stop it: `stopped` says why), with the OKX trade registers when it rechecks trade files."""
+    """One walk of okx_recheck over the kept files: what it fetched again, the HEADs without an
+    answer since the last 200 and the fresh failures or refusals in a row (TRADE_STREAK_STOP of
+    either stop it: `stopped` says why), with the OKX trade registers when it rechecks trade files.
+    gone: the keys whose HEAD answered 404 in this re-check (key -> when), kept by okx_recheck
+    across a pause until a walk ends, and gone past without a HEAD."""
 
     ctx: Ctx
     dataset: str
@@ -3859,6 +3906,7 @@ class Recheck:
     quiet: int = 0
     fresh: int = 0
     stopped: str = ""
+    gone: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.ledger = self.trade.ledger if self.trade is not None else Ledger("okx", self.dataset)
@@ -3881,8 +3929,12 @@ class Recheck:
         return rec
 
     def head(self, row: dict[str, Any]) -> str | None:
-        """The ETag a HEAD of the file answers; None when the HEAD is not answered (a NetError, a
-        status other than 200), never read as unchanged."""
+        """The ETag a HEAD of the file answers; None otherwise, never read as unchanged. A 404 is
+        definitive (static.okx.com answers 404 NoSuchKey for a key it does not hold, measured on
+        2026-11-27; the 404 even carries an ETag, that of its error body): the key goes into gone
+        (the kept file stays) and the 404 does not count toward the streak, so files OKX removed
+        never stop the walk. Every other non-200 (a NetError, 403, 429, 5xx) is a HEAD without an
+        answer: TRADE_STREAK_STOP of them since the last 200 stop the walk."""
         self.ctx.okx_files.wait()
         try:
             status, headers, _ = transport("HEAD", row["url"], FILE_HEADERS, 30.0)
@@ -3894,9 +3946,17 @@ class Recheck:
         if status == HTTP_OK:
             self.quiet = 0
             return cast("str", headers.get("etag", "")).strip().strip('"')
+        if status == HTTP_NOT_FOUND:
+            self.gone[row["key"]] = utc_now()
+            log.warning(
+                "okx: %s answers HTTP 404 to its ETag re-check (no longer published); the kept "
+                "file stays and the re-check goes past it until it ends",
+                row["key"],
+            )
+            return None
         self.quiet += 1
         if self.quiet >= TRADE_STREAK_STOP:
-            self.stopped = f"{self.quiet} HEADs in a row without an answer (last: {problem})"
+            self.stopped = f"{self.quiet} unanswered HEADs since the last 200 (last: {problem})"
         return None
 
     def fetch(self, row: dict[str, Any]) -> str:
@@ -3916,6 +3976,8 @@ class Recheck:
         """Walk the rows until the end or a stop; False when SYNC_BUDGET_S, the reserve guard or
         a venue refusal cut it short (then the re-check is not recorded at all)."""
         for row in rows:
+            if row["key"] in self.gone:
+                continue
             rec = self.kept(row)
             if rec is None:
                 continue
@@ -3963,15 +4025,19 @@ def okx_recheck(
     """OKX regenerates old files (backfill, measured for the trade files too): every RECHECK_DAYS a
     HEAD of every kept file; a changed ETag gets the file again (verified; the kept file stays
     until the new one passes). Returns the number of files fetched again. A HEAD without an answer
-    (a NetError, a status other than 200) is never read as unchanged: TRADE_STREAK_STOP of them in
-    a row (an outage, a CDN refusing the HEADs) end the re-check, and so do TRADE_STREAK_STOP fresh
-    failures or refusals in a row of the trade files fetched again; the re-check is then due again
-    TRADE_PAUSE_S later instead of RECHECK_DAYS. Cut short by SYNC_BUDGET_S, the reserve guard or a
-    venue refusal it is not recorded at all (the next sync makes it again). trades: the OKX trade
-    registers (refusals, failures, kept parts) are used, each failure or refusal of a file fetched
-    again is registered at once (Recheck.fetch), a file whose year floor-year.json, read before its
-    HEAD, puts before earliest_trade_year is skipped, and a fetch again lands only if the floor
-    still allows it (ScopeError when that file is unreadable).
+    (a NetError, a status other than 200 and 404) is never read as unchanged: TRADE_STREAK_STOP of
+    them since the last 200 (an outage, a CDN refusing the HEADs) end the re-check, and so do
+    TRADE_STREAK_STOP fresh failures or refusals in a row of the trade files fetched again; the
+    re-check is then due again TRADE_PAUSE_S later instead of RECHECK_DAYS. A 404 (a file OKX no
+    longer publishes; the kept file stays) never counts toward that streak: its key is recorded in
+    the state (<dataset>.gone) when the walk stops, every walk after the pause goes past it without
+    a HEAD, and the record goes when a walk ends (the next re-check HEADs it again). Cut short by
+    SYNC_BUDGET_S, the reserve guard or a venue refusal it is not recorded at all (the next sync
+    makes it again). trades: the OKX trade registers (refusals, failures, kept parts) are used,
+    each failure or refusal of a file fetched again is registered at once (Recheck.fetch), a file
+    whose year floor-year.json, read before its HEAD, puts before earliest_trade_year is skipped,
+    and a fetch again lands only if the floor still allows it (ScopeError when that file is
+    unreadable).
     """
     path = mfile("okx", "recheck", ".json")
     state = load_json(path)
@@ -3984,7 +4050,14 @@ def okx_recheck(
         return 0
     if now - last < RECHECK_DAYS * 86_400:
         return 0
-    walk = Recheck(ctx, dataset, check, TradeFiles.open("okx") if trades else None)
+    gone_key = f"{dataset}.gone"
+    kept_gone = state.get(gone_key)
+    gone = (
+        {k: v for k, v in kept_gone.items() if isinstance(k, str) and isinstance(v, str)}
+        if isinstance(kept_gone, dict)
+        else {}
+    )
+    walk = Recheck(ctx, dataset, check, TradeFiles.open("okx") if trades else None, gone=gone)
     try:
         finished = walk.run(rows)
     finally:
@@ -3994,16 +4067,25 @@ def okx_recheck(
     if walk.stopped:
         log.error(
             "okx %s: ETag re-check stopped: %s (an outage, or a property never measured), "
-            "%d files fetched again; due again in %.0f h",
+            "%d files fetched again, %d answered 404 (gone past after the pause); due again "
+            "in %.0f h",
             dataset,
             walk.stopped,
             walk.changed,
+            len(walk.gone),
             TRADE_PAUSE_S / 3600,
         )
         state[dataset] = now - RECHECK_DAYS * 86_400 + TRADE_PAUSE_S
+        state[gone_key] = walk.gone
     else:
-        log.info("okx %s: ETag re-check done, %d files fetched again", dataset, walk.changed)
+        log.info(
+            "okx %s: ETag re-check done, %d files fetched again, %d answered 404 (kept)",
+            dataset,
+            walk.changed,
+            len(walk.gone),
+        )
         state[dataset] = now
+        state.pop(gone_key, None)
     write_atomic(path, dump_json(state))
     return walk.changed
 

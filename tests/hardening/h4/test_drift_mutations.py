@@ -184,7 +184,7 @@ def test_m06_a_stable_count_kept_across_a_failed_read_is_caught(
 
 
 def test_m07_a_repeated_n13_sweep_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
-    make = _recon(monkeypatch, "            self._n13_done |= todo\n", "            pass\n")
+    make = _recon(monkeypatch, "        self._n13_done.update(completed)\n", "        pass\n")
     assert_bites(lambda m: guard.unadopted_gps(answer=False, make=m), make)
 
 

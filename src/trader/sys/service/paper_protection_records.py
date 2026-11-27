@@ -229,7 +229,6 @@ def check_reducing_dispatch(
     elif (
         record.key.purpose not in {DispatchPurpose.CLEANUP, DispatchPurpose.CANCEL_ENTRY}
         or record.kind is not None
-        or record.safety_exit
     ):
         raise InvalidCommit("PAPER_PROTECTION_EXACT_OWN_CANCEL_ROLE_REQUIRED")
     if isinstance(request, (AlgoRequest, OrderRequest)) and (

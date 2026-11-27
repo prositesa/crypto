@@ -1183,7 +1183,7 @@ class ProtectionDesk:
                 envelope=None,
                 origin=GateOrigin.SYSTEM,
                 trade_id=cover.trade.trade_id,
-                safety_exit=False,
+                safety_exit=True,
                 deadline_ns=self._deadline(),
             )
             settled = cancel_settled(report)

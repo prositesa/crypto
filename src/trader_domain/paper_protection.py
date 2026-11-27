@@ -219,7 +219,6 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
             or canonical_bytes(algo["request"]) != data["request_json"].encode("ascii")
             or request.envelope != envelope
             or record.kind is not JournalOrderKind.ALGO
-            or record.safety_exit
             or not (request.reduce_only or request.close_position)
         ):
             raise ValueError("PAPER_PROTECTION_ORIGINAL_STOP_REQUEST_REQUIRED")
@@ -251,7 +250,6 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         own.update(client for _store, client in cover.get("extras", ()))
         if (
             record.kind is not None
-            or record.safety_exit
             or record.reduce_only
             or request.client_id not in own
             or request.venue_order_id is not None

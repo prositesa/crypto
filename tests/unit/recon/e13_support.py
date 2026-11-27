@@ -363,11 +363,19 @@ class RigLocal:
         self,
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
         trade = self.rig.binding.trade
-        if not any(
-            key.intent_id == self.rig.binding.intent_id for key in self.rig.sink.journal.records
-        ):
-            return ()
-        return ((trade.scope, trade.key, trade.family, self.rig.binding.intent_id),)
+        records = tuple(self.rig.sink.journal.records.values())
+        # Native inventory keeps older terminal intent/order history too, not
+        # only the fixture's currently selected trade (Source4 read model).
+        survivors = {
+            (record.scope, record.instrument, record.family, record.key.intent_id)
+            for record in records
+            if record.key.purpose is DispatchPurpose.PRIMARY
+        }
+        if any(record.key.intent_id == self.rig.binding.intent_id for record in records):
+            survivors.add((trade.scope, trade.key, trade.family, self.rig.binding.intent_id))
+        return tuple(
+            sorted(survivors, key=lambda item: (item[1].segment.value, item[1].symbol, item[3]))
+        )
 
 
 class Bindings:

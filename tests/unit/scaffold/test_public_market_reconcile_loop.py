@@ -630,6 +630,52 @@ def test_a_mark_of_another_archive_version_retries_that_job_and_the_others_still
         assert worker.poll()["job_counts"] == {"MATCHED": 2}
 
 
+def test_a_job_awaiting_owner_verification_decodes_nothing_and_takes_no_job_slot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    config = dataclasses.replace(config, max_jobs=1)
+    archives.extend([_archive(config), _archive(config, symbol="ETHUSDT")])
+    btc = _chunk(config, [_live()])
+    _chunk(config, [_live("ETHUSDT")])
+    archives[0] = dataclasses.replace(archives[0], etag='"v2"')  # re-published; its mark names v1
+    decoded: list[Path] = []
+    calls: list[str] = []
+    decode, original = reconcile.Scheduler._decode, reconcile.reconcile_day
+
+    def counted_decode(
+        worker: reconcile.Scheduler, path: Path, before: list[int], scratch: sqlite3.Connection
+    ) -> tuple[str, dict[tuple[str, str], int], int]:
+        decoded.append(path)
+        return decode(worker, path, before, scratch)
+
+    def counted(request: reconcile.Request) -> dict[str, Any]:
+        calls.append(request.symbol)
+        return original(request)
+
+    monkeypatch.setattr(reconcile.Scheduler, "_decode", counted_decode)
+    monkeypatch.setattr(reconcile, "reconcile_day", counted)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        first = worker.poll()
+        # BTCUSDT sorts first: its RETRY takes no slot of max_jobs=1, so ETHUSDT runs this poll.
+        assert first["job_counts"] == {"MATCHED": 1, "RETRY_PENDING": 1}
+        assert [row["symbol"] for row in first["processed"]] == ["ETHUSDT"]
+        assert calls == ["ETHUSDT"]
+        assert "awaiting owner verification" in first["attention"][0]["error"]
+        assert btc in decoded  # a changed live file is decoded once, by the refresh
+        decoded.clear()
+        again = worker.poll()
+        # Unchanged files: the waiting job decodes nothing and never reaches reconcile_day.
+        assert decoded == []
+        assert calls == ["ETHUSDT"]
+        assert again["processed"] == []
+        assert again["attention"] == first["attention"]
+        assert again["job_counts"] == first["job_counts"]
+
+
 def test_an_os_error_of_a_failing_disk_waits_and_with_the_guard_passing_is_reported(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

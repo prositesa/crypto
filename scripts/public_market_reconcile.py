@@ -117,6 +117,9 @@ HEADER = [
     "transact_time",
     "is_buyer_maker",
 ]
+AWAITING_OWNER = (
+    "awaiting owner verification: no sealed public-history mark for this archive and stat"
+)
 
 
 class RefusedError(Exception):
@@ -658,9 +661,7 @@ def source_sha(row: Archive, before: list[int], marks: list[Path]) -> tuple[str,
             and SHA.fullmatch(digest)
         ):
             return digest, uint(value["verified_after_ctime_ns"])
-    raise RetryableError(
-        "awaiting owner verification: no sealed public-history mark for this archive and stat"
-    )
+    raise RetryableError(AWAITING_OWNER)
 
 
 def sealed(value: dict[str, Any], before: list[int]) -> bool:
@@ -1458,8 +1459,8 @@ class Scheduler:
             ):
                 # The owner has not verified this exact archive version yet (a re-published
                 # archive, or a re-upload before its re-seal): this one job stays RETRY
-                # "awaiting owner verification" (source_sha in reconcile_day), never a refusal
-                # of the whole poll (design 5).
+                # "awaiting owner verification" (_run_jobs, without decoding its live day),
+                # never a refusal of the whole poll (design 5).
                 digest = None
             proof = 0
             candidates = (source_mark_path(self.config.output_root, row, before), mark_path)
@@ -1543,12 +1544,22 @@ class Scheduler:
             selected = self._source(symbol, day, catalogue)
             key = self._job_key(snapshots, selected)
             old = self.db.execute(
-                "SELECT input,status FROM jobs WHERE symbol=? AND day=?", (symbol, day)
+                "SELECT input,status,error FROM jobs WHERE symbol=? AND day=?", (symbol, day)
             ).fetchone()
-            if old and old[0] == key and old[1] != "RETRY_PENDING":
+            # A mark of another archive version (sha256 None) could only reach source_sha's
+            # RETRY in reconcile_day: the job is RETRY_PENDING at once, with no live decode and no
+            # max_jobs slot, and an unchanged one is not rewritten (design 5).
+            awaiting = selected is not None and selected[2]["sha256"] is None
+            if (
+                old
+                and old[0] == key
+                and (old[1] != "RETRY_PENDING" or (awaiting and old[2] == AWAITING_OWNER))
+            ):
                 continue
             status, receipt, error = "WAITING_ARCHIVE", "", ""
-            if selected is not None:
+            if awaiting:
+                status, error = "RETRY_PENDING", AWAITING_OWNER
+            elif selected is not None:
                 if len(processed) >= self.config.max_jobs:
                     continue
                 for snapshot in snapshots:

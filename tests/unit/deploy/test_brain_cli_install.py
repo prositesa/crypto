@@ -715,13 +715,6 @@ def test_publication_never_replaces_an_existing_name(tmp_path: Path) -> None:
     assert not (tmp_path / "staged").exists()
 
 
-def _record(directory: int, name: str, path: Path, *, is_directory: bool) -> install._Created:
-    details = path.lstat()
-    return install._Created(
-        directory, name, details.st_dev, details.st_ino, is_directory=is_directory
-    )
-
-
 class _Cancelled(BaseException):
     """A non-Exception cancellation witness whose identity must survive cleanup."""
 
@@ -825,24 +818,10 @@ def test_read_intake_retires_every_descriptor_after_close_failure(
     assert closed == list(reversed(descriptors))
 
 
-def test_ambiguous_publication_retains_debt_for_both_missing_names(
-    tmp_path: Path,
-) -> None:
-    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        entry = install._Created(
-            parent, ".staging-owned", 1, 2, is_directory=True, published_name=VERSION
-        )
-        assert install._cleanup([entry]) == (VERSION,)
-    finally:
-        os.close(parent)
-
-
 def test_successful_publish_with_failed_retirement_is_not_success(
     built: Built, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     closed: list[int] = []
-    entry = install._Created(31, VERSION, 1, 2, is_directory=True)
 
     def publish(
         _root: int,
@@ -850,7 +829,6 @@ def test_successful_publish_with_failed_retirement_is_not_success(
         _row: install.ApprovedBundle,
         state: install._Run,
     ) -> tuple[str, str]:
-        state.created.append(entry)
         state.held.extend([32, 33])
         return "CLI_TREE_INSTALLED", _row.installed_tree_sha256
 
@@ -871,9 +849,10 @@ def test_successful_publish_with_failed_retirement_is_not_success(
     assert caught.value.code == "INSTALL_IO"
     assert caught.value.args == ("INSTALL_IO",)
     assert closed == [33, 32, 31]
-    assert caught.value.residue == (VERSION,)
-    assert _cleanup_debt(caught.value) == [VERSION]
-    assert "CLI_INSTALL_CLOSE_FAILED" in caught.value.__notes__
+    # The published tree is the verified result, not a temporary name: no residue.
+    assert caught.value.residue == ()
+    assert _cleanup_debt(caught.value) == []
+    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"]
 
 
 @pytest.mark.parametrize("also_fail_following", [False, True])
@@ -921,48 +900,102 @@ def test_walk_retires_following_when_previous_close_fails(
             os.fstat(descriptor)
 
 
-def test_pending_identity_is_debt_without_blind_removal(tmp_path: Path) -> None:
-    target = tmp_path / "unmeasured"
-    target.write_bytes(b"original")
-    descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+def _staged(provider: Path, stage: str) -> Path:
+    """This run's own staging tree as _stage builds it: stage/bin/claude."""
+    (provider / stage / "bin").mkdir(parents=True)
+    (provider / stage / "bin/claude").write_bytes(b"staged")
+    return provider / stage
+
+
+def test_cleanup_removes_only_the_own_staging_tree(tmp_path: Path) -> None:
+    provider = tmp_path / "provider"
+    provider.mkdir()
+    (provider / VERSION).mkdir()
+    (provider / "unrelated").write_bytes(b"unrelated")
+    descriptor = os.open(provider, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    failure = _Cancelled("original failure")
     try:
-        pending = install._Created(descriptor, target.name, None, None, is_directory=False)
-        assert install._cleanup([pending]) == (target.name,)
+        # Nothing staged yet (or already published): nothing to remove, no debt.
+        assert install._cleanup(install._Run(provider=descriptor), "claude", failure) == ()
+        # Mutant: skip the removal; the stage then stays and is reported as residue.
+        _staged(provider, ".staging-own")
+        state = install._Run(provider=descriptor, stage=".staging-own")
+        assert install._cleanup(state, "claude", failure) == ()
+        assert not (provider / ".staging-own").exists()
+        # An entry this run did not create keeps the stage: visible debt, never removed.
+        kept = _staged(provider, ".staging-kept")
+        (kept / "foreign").write_bytes(b"foreign")
+        state = install._Run(provider=descriptor, stage=".staging-kept")
+        assert install._cleanup(state, "claude", failure) == (".staging-kept",)
+        # A stage that is absent (published by the rename) is not debt.
+        state = install._Run(provider=descriptor, stage=".staging-absent")
+        assert install._cleanup(state, "claude", failure) == ()
     finally:
         os.close(descriptor)
-    assert target.read_bytes() == b"original"
+    assert sorted(path.name for path in kept.iterdir()) == ["foreign"]
+    assert (kept / "foreign").read_bytes() == b"foreign"
+    assert sorted(path.name for path in provider.iterdir()) == [
+        ".staging-kept",
+        VERSION,
+        "unrelated",
+    ]
+    assert (provider / "unrelated").read_bytes() == b"unrelated"
+    assert not hasattr(failure, "__notes__")
 
 
-def test_cleanup_removes_only_recorded_inodes(tmp_path: Path) -> None:
-    stage = tmp_path / "stage"
-    stage.mkdir()
-    (tmp_path / "unrecorded").write_bytes(b"unrecorded")
-    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-    child = os.open(stage, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+def test_partial_provider_creation_is_removed_or_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual mkdir/open/rmdir of _create_provider in an ordinary-UID directory."""
+    bin_root = tmp_path / "bin"
+    bin_root.mkdir()
+    descriptor = os.open(bin_root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    original_open = os.open
+    cancellation = _Cancelled("cancelled after mkdir")
+
+    def refuse_mkdir(_name: str, *_args: Any, **_kwargs: Any) -> None:
+        raise OSError(errno.ENOSPC, "synthetic mkdir failure")
+
+    def cancel_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        if path == PROVIDER:
+            raise cancellation
+        return original_open(path, flags, *args, **kwargs)
+
     try:
-        created = [_record(parent, "stage", stage, is_directory=True)]
-        for name in ("kept", "replaced"):
-            (stage / name).write_bytes(b"recorded")
-            created.append(_record(child, name, stage / name, is_directory=False))
-        (stage / "foreign").write_bytes(b"foreign")
-        (stage / "foreign").replace(stage / "replaced")
-        # Newest first: the replaced name is not this run's inode, so neither it nor the
-        # now non-empty stage is removed; both are reported as residue.
-        assert install._cleanup(created) == ("replaced", "stage")
+        # A name another writer made before this mkdir is never this run's to remove.
+        (bin_root / PROVIDER).mkdir()
+        state = install._Run()
+        with pytest.raises(FileExistsError):
+            install._create_provider(descriptor, PROVIDER, state)
+        assert state.provider_residue is None
+        assert (bin_root / PROVIDER).is_dir()
+        (bin_root / PROVIDER).rmdir()
+        # mkdir itself fails: nothing was created and nothing is debt.
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "mkdir", refuse_mkdir)
+            with pytest.raises(OSError, match="synthetic mkdir failure"):
+                install._create_provider(descriptor, PROVIDER, state)
+        assert state.provider_residue is None
+        assert list(bin_root.iterdir()) == []
+        # Mutant: drop the rmdir; the private name made by mkdir then stays silently.
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "open", cancel_open)
+            with pytest.raises(_Cancelled) as caught:
+                install._create_provider(descriptor, PROVIDER, state)
+        assert caught.value is cancellation
+        assert state.provider_residue is None
+        assert list(bin_root.iterdir()) == []
+        # A recorded provider leftover is the run's cleanup debt.
+        recorded = install._Run(provider_residue=PROVIDER)
+        assert install._cleanup(recorded, "claude", cancellation) == (PROVIDER,)
     finally:
-        os.close(child)
-        os.close(parent)
-    assert sorted(path.name for path in stage.iterdir()) == ["replaced"]
-    assert (stage / "replaced").read_bytes() == b"foreign"
-    assert (tmp_path / "unrecorded").read_bytes() == b"unrecorded"
+        os.close(descriptor)
+    assert not hasattr(cancellation, "__notes__")
 
 
 @pytest.mark.parametrize("relative", [False, True])
 def test_listing_refuses_an_unprotected_bin_root(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    relative: bool,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: bool
 ) -> None:
     bin_root = tmp_path / "bin"
     bin_root.mkdir()
@@ -970,8 +1003,6 @@ def test_listing_refuses_an_unprotected_bin_root(
     monkeypatch.setattr(install, "_BIN_ROOT", Path("data/bin") if relative else bin_root)
     with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
         install.list_installed()
-    assert install.main(["list"]) == 1
-    assert json.loads(capsys.readouterr().out) == {"reason": "LIST_PARENT", "status": "REFUSED"}
     assert list(bin_root.iterdir()) == []
 
 
@@ -1020,21 +1051,6 @@ def test_bin_root_walk_maps_an_unopenable_root(monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
         install.list_installed()
     assert opened == ["/"]
-
-
-def test_root_handoff_and_invocation_point_are_held(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(install.CliInstallHeldError) as caught:
-        install.install_from_handoff()
-    assert caught.value.code == str(caught.value) == install.HELD_CODE
-    assert install.HELD_CODE == "CLI_INSTALL_HANDOFF_HELD"
-    assert caught.value.residue == ()
-    assert install.main(["install"]) == 1
-    output = capsys.readouterr().out
-    assert json.loads(output) == {"reason": "CLI_INSTALL_HANDOFF_HELD", "status": "REFUSED"}
-    # No bundle path, mount or socket is accepted at this seam.
-    with pytest.raises(SystemExit) as exited:
-        install.main(["install", "/run/trader-cli/bundle.tar.gz"])
-    assert exited.value.code == 2
 
 
 def test_production_row_binds_builder_pins_report_and_decider_profile() -> None:
@@ -1087,7 +1103,7 @@ def test_intake_constants_equal_the_deploy_intake_producer() -> None:
     assert install.CLI_RECORD == release.CLI_RECORD
     assert install.CLI_PENDING == release.CLI_PENDING
     assert install._CLI_FIELDS == release._CLI_FIELDS
-    assert install.CLI_GZIP_HEADER == release.CLI_GZIP_HEADER == install.GZIP_HEADER
+    assert release.CLI_GZIP_HEADER == install.GZIP_HEADER
     assert str(install._RELEASES) == str(release.RELEASES) == "/data/releases"
     assert (install._INTAKE_OWNER, install._INTAKE_GROUP) == (
         release.DEPLOY_UID,
@@ -1525,7 +1541,6 @@ _CONTROLS = {
     "INTAKE_RECORD": "test_intake_record_is_closed_canonical_and_bound_to_the_request",
     "INTAKE_BYTES": "test_intake_binding_refuses_other_bytes",
     "INTAKE_DIGEST": "test_intake_binding_refuses_other_bytes",
-    "CLI_INSTALL_HANDOFF_HELD": "test_root_handoff_and_invocation_point_are_held",
 }
 
 
@@ -1536,16 +1551,10 @@ def _raised_codes() -> set[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        if (
-            isinstance(node.func, ast.Name)
-            and node.func.id in {"CliInstallError", "CliInstallHeldError"}
-            and node.args
-        ):
+        if isinstance(node.func, ast.Name) and node.func.id == "CliInstallError" and node.args:
             first = node.args[0]
             if isinstance(first, ast.Constant) and isinstance(first.value, str):
                 codes.add(first.value)
-            elif isinstance(first, ast.Name) and first.id == "HELD_CODE":
-                codes.add(install.HELD_CODE)
         for keyword in node.keywords:
             value = keyword.value
             if keyword.arg == "code" and isinstance(value, ast.Constant):
@@ -1877,22 +1886,27 @@ def _native_busy_and_digest(bin_root: Path, verified: install.VerifiedBundle) ->
     assert caught.value.residue == ()
     assert list(provider.iterdir()) == []
     original = policy.tree_sha256
+    measured: list[str] = []
 
-    def after_publish(path: Path) -> str:
-        measured = original(path)
-        return measured if path.name.startswith(".staging-") else ZERO_DIGEST
+    def record(path: Path) -> str:
+        measured.append(path.name)
+        return original(path)
 
     with pytest.MonkeyPatch.context() as inner:
-        inner.setattr(policy, "tree_sha256", after_publish)
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TREE_DIGEST$") as caught:
-            install.install_tree(verified)
-    # The published tree was this run's recorded inodes: all of it is removed.
-    assert caught.value.residue == ()
+        inner.setattr(policy, "tree_sha256", record)
+        report = install.install_tree(verified)
+    # Mutant: measure the published tree again after the rename; a second name is recorded.
+    assert report["status"] == "CLI_TREE_INSTALLED"
+    assert report["installed_tree_sha256"] == _row().installed_tree_sha256
+    assert len(measured) == 1
+    assert measured[0].startswith(".staging-" + VERSION + "-")
+    assert [path.name for path in provider.iterdir()] == [VERSION]
+    shutil.rmtree(provider / VERSION)
     assert list(provider.iterdir()) == []
     return [
         "actual_concurrent_installer_busy_without_effect",
         "actual_staged_digest_mismatch_cleans_staging",
-        "actual_published_digest_mismatch_removes_only_recorded_tree",
+        "actual_staged_tree_measured_once_before_rename",
     ]
 
 
@@ -1920,9 +1934,53 @@ def _native_race(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
     return ["actual_planted_empty_target_never_replaced"]
 
 
+def _native_partial_provider(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
+    """A provider whose creation fails after mkdir is removed again, or reported."""
+    provider = bin_root / PROVIDER
+    assert list(bin_root.iterdir()) == []
+    rmdir = os.rmdir
+    for refuse_rmdir in (False, True):
+        created: list[bool] = []
+
+        def refuse_mode(_descriptor: int, _mode: int, seen: list[bool] = created) -> None:
+            # The run's first fchmod is the new provider's: mkdir has already made the name.
+            seen.append(provider.is_dir())
+            raise OSError(errno.EIO, "synthetic fchmod failure on the new provider")
+
+        def remove(name: str, *, dir_fd: int | None = None) -> None:
+            if name == PROVIDER:
+                raise OSError(errno.EBUSY, "synthetic provider rmdir failure")
+            rmdir(name, dir_fd=dir_fd)
+
+        with pytest.MonkeyPatch.context() as inner:
+            inner.setattr(os, "fchmod", refuse_mode)
+            if refuse_rmdir:
+                inner.setattr(os, "rmdir", remove)
+            with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+                install.install_tree(verified)
+        assert created == [True]
+        if refuse_rmdir:
+            # The private leftover refuses every later install: visible debt, never silent.
+            assert caught.value.residue == (PROVIDER,)
+            assert _cleanup_debt(caught.value) == [PROVIDER]
+            assert stat.S_IMODE(provider.lstat().st_mode) not in install._PARENT_MODES
+            assert list(provider.iterdir()) == []
+            provider.rmdir()
+        else:
+            # Mutant: drop the rmdir; a private provider then stays with no residue.
+            assert caught.value.residue == ()
+            assert _cleanup_debt(caught.value) == []
+        assert list(bin_root.iterdir()) == []
+    return [
+        "actual_partial_provider_creation_removed_again",
+        "actual_unremovable_partial_provider_reported_as_residue",
+    ]
+
+
 def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
     provider = bin_root / PROVIDER
     provider.rmdir()
+    controls = _native_partial_provider(bin_root, verified)
 
     def failing_write(_descriptor: int, _data: bytes) -> None:
         raise OSError(errno.ENOSPC, "synthetic write failure")
@@ -1931,37 +1989,37 @@ def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list
         inner.setattr(install, "_write_all", failing_write)
         with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
             install.install_tree(verified)
-    # The provider directory this run created is a recorded name too.
+    # Only the own staging directory is removed; the created provider is a durable parent.
     assert caught.value.residue == ()
-    assert list(bin_root.iterdir()) == []
-    provider.mkdir()
-    provider.chmod(0o755)
+    assert [path.name for path in bin_root.iterdir()] == [PROVIDER]
+    assert stat.S_IMODE(provider.lstat().st_mode) == 0o755
+    assert list(provider.iterdir()) == []
 
-    def replace_then_fail(descriptor: int, _data: bytes) -> None:
+    def plant_then_fail(descriptor: int, _data: bytes) -> None:
         staged = Path(f"/proc/self/fd/{descriptor}").readlink()
-        foreign = staged.with_name("foreign")
-        foreign.write_bytes(b"foreign")
-        foreign.replace(staged)
-        raise OSError(errno.EIO, "synthetic failure after replacement")
+        (staged.parent.parent / "foreign").write_bytes(b"foreign")
+        raise OSError(errno.EIO, "synthetic failure after a foreign entry")
 
     with pytest.MonkeyPatch.context() as inner:
-        inner.setattr(install, "_write_all", replace_then_fail)
+        inner.setattr(install, "_write_all", plant_then_fail)
         with pytest.raises(install.CliInstallError) as caught:
             install.install_tree(verified)
     assert caught.value.code == "INSTALL_IO"
     assert caught.value.args == ("INSTALL_IO",)
     residue = caught.value.residue
-    assert residue[:2] == ("claude", "bin")
-    assert len(residue) == 3
-    assert residue[2].startswith(".staging-" + VERSION + "-")
-    stage = provider / residue[2]
-    assert (stage / "bin/claude").read_bytes() == b"foreign"
+    assert len(residue) == 1
+    assert residue[0].startswith(".staging-" + VERSION + "-")
+    stage = provider / residue[0]
+    # This run's own names are gone; the entry it did not create keeps the stage as debt.
+    assert [path.name for path in stage.iterdir()] == ["foreign"]
+    assert (stage / "foreign").read_bytes() == b"foreign"
     assert _cleanup_debt(caught.value) == list(residue)
     shutil.rmtree(stage)
     assert list(provider.iterdir()) == []
     return [
-        "actual_io_failure_removes_every_recorded_name_including_created_provider",
-        "actual_replaced_name_never_removed_and_reported_as_residue",
+        *controls,
+        "actual_io_failure_removes_own_staging_and_keeps_created_provider",
+        "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
     ]
 
 
@@ -1989,10 +2047,9 @@ def _native_cancel_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> 
         assert caught.value is cancellation
         debt = _cleanup_debt(cancellation)
         if refuse_unlink:
-            assert debt[:2] == ["claude", "bin"]
-            assert len(debt) == 3
-            assert debt[2].startswith(".staging-" + VERSION + "-")
-            stage = provider / debt[2]
+            assert len(debt) == 1
+            assert debt[0].startswith(".staging-" + VERSION + "-")
+            stage = provider / debt[0]
             assert (stage / "bin/claude").is_file()
             shutil.rmtree(stage)
         else:
@@ -2001,84 +2058,8 @@ def _native_cancel_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> 
     return ["actual_cancellation_identity_preserved", "actual_cancellation_cleanup_debt_visible"]
 
 
-def _native_creation_metadata_debt(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
-    provider = bin_root / PROVIDER
-    original_stat, original_fstat, original_open = os.stat, os.fstat, os.open
-    unmeasured_files: set[int] = set()
-    for kind in ("directory", "file"):
-        unmeasured_files.clear()
-
-        def opening(
-            name: str | Path, flags: int, mode: int = 0o777, *, dir_fd: int | None = None
-        ) -> int:
-            descriptor = original_open(name, flags, mode, dir_fd=dir_fd)
-            if name == "claude" and flags & os.O_CREAT:
-                unmeasured_files.add(descriptor)
-            return descriptor
-
-        def stat_name(
-            name: str | Path,
-            *,
-            dir_fd: int | None = None,
-            follow_symlinks: bool = True,
-            case: str = kind,
-        ) -> os.stat_result:
-            if case == "directory" and type(name) is str and name.startswith(".staging-"):
-                raise OSError(errno.EIO, "persistent post-mkdir metadata failure")
-            return original_stat(name, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
-
-        def stat_fd(descriptor: int, case: str = kind) -> os.stat_result:
-            if case == "file" and descriptor in unmeasured_files:
-                raise OSError(errno.EIO, "persistent post-create metadata failure")
-            return original_fstat(descriptor)
-
-        with pytest.MonkeyPatch.context() as patch:
-            patch.setattr(os, "stat", stat_name)
-            patch.setattr(os, "fstat", stat_fd)
-            patch.setattr(os, "open", opening)
-            with pytest.raises(install.CliInstallError) as caught:
-                install.install_tree(verified)
-        assert caught.value.code == "INSTALL_IO"
-        assert caught.value.args == ("INSTALL_IO",)
-        debt = caught.value.residue
-        assert debt
-        assert debt[-1].startswith(".staging-" + VERSION + "-")
-        stage = provider / debt[-1]
-        assert stage.is_dir()
-        if kind == "file":
-            assert debt[:2] == ("claude", "bin")
-            assert (stage / "bin/claude").is_file()
-        else:
-            assert len(debt) == 1
-            assert list(stage.iterdir()) == []
-        assert _cleanup_debt(caught.value) == list(debt)
-        shutil.rmtree(stage)
-        assert list(provider.iterdir()) == []
-    return ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"]
-
-
-@pytest.mark.parametrize(
-    ("native_control", "expected"),
-    [
-        (
-            _native_io_cleanup,
-            [
-                "actual_io_failure_removes_every_recorded_name_including_created_provider",
-                "actual_replaced_name_never_removed_and_reported_as_residue",
-            ],
-        ),
-        (
-            _native_creation_metadata_debt,
-            ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"],
-        ),
-    ],
-)
 def test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files(
-    built: Built,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    native_control: Callable[[Path, install.VerifiedBundle], list[str]],
-    expected: list[str],
+    built: Built, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Real cleanup-helper IO under declared ordinary-UID directory inputs, not Root proof."""
     assert os.geteuid() == 1000
@@ -2102,25 +2083,28 @@ def test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files(
         assert details.st_uid == os.geteuid()
         assert stat.S_IMODE(details.st_mode) in modes
 
-    def inode(held: os.stat_result, recorded: install._Created) -> None:
-        assert held.st_uid == os.geteuid()
-        assert (held.st_dev, held.st_ino) == (recorded.device, recorded.inode)
-
     # Only Root/ancestry/owner input leaves are declared ordinary test DATA. Actual
-    # dev/ino, file writes, inode cleanup, notes and first-error handling all run.
+    # file writes, own-staging cleanup, notes and first-error handling all run.
     monkeypatch.setattr(install, "_BIN_ROOT", bin_root)
     monkeypatch.setattr(install, "_root", lambda: None)
     monkeypatch.setattr(install, "_walk", walk)
     monkeypatch.setattr(install, "_check_directory", directory)
-    monkeypatch.setattr(install, "_same_inode", inode)
-    assert native_control(bin_root, verified) == expected
+    assert _native_io_cleanup(bin_root, verified) == [
+        "actual_partial_provider_creation_removed_again",
+        "actual_unremovable_partial_provider_reported_as_residue",
+        "actual_io_failure_removes_own_staging_and_keeps_created_provider",
+        "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
+    ]
     assert list(provider.iterdir()) == []
 
 
 def _native_postrename_cancellation(
     root: Path, bin_root: Path, verified: install.VerifiedBundle
 ) -> list[str]:
+    """After the rename the measured tree is published, no longer this run's temporary
+    name: a later failure keeps it, and a replacement at the target is never touched."""
     provider = bin_root / PROVIDER
+    pin = _row().installed_tree_sha256
     rename = install._rename_new
     for replace_target in (False, True):
         cancellation = _Cancelled("original post-rename cancellation")
@@ -2147,15 +2131,23 @@ def _native_postrename_cancellation(
             with pytest.raises(_Cancelled) as caught:
                 install.install_tree(verified)
         assert caught.value is cancellation
+        assert _cleanup_debt(cancellation) == []
+        # Mutant: clean up by the published name; the tree (or the replacement) is removed.
+        assert [path.name for path in provider.iterdir()] == [VERSION]
         if replace_target:
-            assert _cleanup_debt(cancellation) == [VERSION]
             assert (provider / VERSION / "foreign").read_bytes() == b"foreign"
-            shutil.rmtree(provider / VERSION)
+            assert (moved / "bin/claude").is_file()
             shutil.rmtree(moved)
         else:
-            assert _cleanup_debt(cancellation) == []
+            assert policy.tree_sha256(provider / VERSION) == pin
+            again = install.install_tree(verified)
+            assert again["status"] == "CLI_TREE_ALREADY_INSTALLED"
+        shutil.rmtree(provider / VERSION)
         assert list(provider.iterdir()) == []
-    return ["actual_postrename_cancellation_cleans_bound_inode", "actual_unrelated_final_preserved"]
+    return [
+        "actual_postrename_cancellation_keeps_published_tree",
+        "actual_unrelated_final_preserved",
+    ]
 
 
 def _native_close_failure_retirement(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
@@ -2541,7 +2533,6 @@ def _native_cli_install_main() -> None:
             controls += _native_race(bin_root, verified)
             controls += _native_io_cleanup(bin_root, verified)
             controls += _native_cancel_cleanup(bin_root, verified)
-            controls += _native_creation_metadata_debt(bin_root, verified)
             controls += _native_postrename_cancellation(root, bin_root, verified)
             controls += _native_close_failure_retirement(bin_root, verified)
             controls += _native_reinstall(bin_root, verified)
@@ -2588,7 +2579,6 @@ def test_original_contract_constants_are_literal_pinned() -> None:
     assert release.CLI_RECORD == "record.json"
     assert install.CLI_PENDING == "ROOT_INSTALL_PENDING"
     assert release.CLI_PENDING == "ROOT_INSTALL_PENDING"
-    assert install.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
     assert release.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
     assert str(release.RELEASES) == "/data/releases"
     assert release.DEPLOY_UID == 1003

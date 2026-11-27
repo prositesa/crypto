@@ -1,4 +1,8 @@
-"""Passive endpoints on actual own Linux child/FD paths; no native Root claim."""
+"""Portal TLS owner lifecycle on actual own Linux child/FD paths; no native Root claim.
+
+The owner carries no timing telemetry; these controls read the actual child, group,
+selector, reap and FD state directly.
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,6 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import default_ca_native_controls as native
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from types import ModuleType
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real own Linux child and FD")
@@ -45,18 +48,17 @@ class _View:
         self.logs = _Logs()
 
 
-def _owner(view: _View, observe: Callable[[str, int], None] | None = None) -> tls.Owner:
+def _owner(view: _View, *, operation_timeout_ns: int = WAIT_NS) -> tls.Owner:
     return tls.Owner(
         cast("tls.NativeKernel", kernel),
         cast("kernel.Supervisor", view),
-        operation_timeout_ns=WAIT_NS,
+        operation_timeout_ns=operation_timeout_ns,
         retirement_timeout_ns=WAIT_NS,
-        observe=observe,
     )
 
 
 @pytest.mark.parametrize("cancel", [False, True])
-def test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement(
+def test_actual_worker_reap_drain_and_fd_retirement_precede_the_pair_readback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
 ) -> None:
     """Worker output/pair metadata are DATA; fork, group, selector, reap and FDs are real."""
@@ -69,29 +71,20 @@ def test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement(
         encoding="ascii",
     )
     view = _View()
-    events: list[tuple[str, int]] = []
     child_fds: list[int] = []
-    retired = False
-
-    def observe(event: str, now: int) -> None:
-        nonlocal retired
-        if event == "worker_reap_drain_fd_complete":
-            for descriptor in child_fds:
-                with pytest.raises(OSError, match="Bad file descriptor") as caught:
-                    os.fstat(descriptor)
-                assert caught.value.errno == errno.EBADF
-            assert len(view.selector.get_map()) == 0
-            retired = True
-        if event == "durable_pair_readback_confirmed":
-            assert retired
-            assert owner.job is None
-        events.append((event, now))
-
-    owner = _owner(view, observe)
+    readbacks: list[bool] = []
+    owner = _owner(view)
 
     def pair_data(_kernel: tls.NativeKernel, _clock: tls.Clock) -> tuple[str, tls.PairInfo] | None:
-        if not retired:
-            return None
+        if owner.job is not None or not child_fds:
+            return None  # Before the first launch, or while the actual job is owned.
+        # Mutant: read the pair before the reap retires the child FDs and selector entry.
+        for descriptor in child_fds:
+            with pytest.raises(OSError, match="Bad file descriptor") as caught:
+                os.fstat(descriptor)
+            assert caught.value.errno == errno.EBADF
+        assert len(view.selector.get_map()) == 0
+        readbacks.append(True)
         return "a" * 32, tls.PairInfo("1" * 64, "2" * 64, view.clock.wall_ns() + WAIT_NS)
 
     monkeypatch.setattr(tls, "PYTHON", Path(sys.executable))
@@ -117,34 +110,29 @@ def test_actual_worker_endpoints_follow_reap_drain_and_fd_retirement(
         assert owner.can_close()
         assert not owner.owns_job()
         assert not owner.fd_debt
-        assert not owner.observation_failed
-        _assert_worker_trace(events, operation.wait_status, cancel)
+        _assert_worker_outcome(owner, readbacks, operation.wait_status, cancel=cancel)
     finally:
         owner.close()
         view.selector.close()
 
 
-def _assert_worker_trace(events: list[tuple[str, int]], status: int | None, cancel: bool) -> None:
-    names = [event for event, _now in events]
-    assert names[:2] == ["worker_launch_entered", "worker_fork_returned_upper"]
-    assert names.index("worker_fork_returned_upper") < names.index("worker_reap_drain_fd_complete")
+def _assert_worker_outcome(
+    owner: tls.Owner, readbacks: list[bool], status: int | None, *, cancel: bool
+) -> None:
+    assert status is not None
     if cancel:
-        assert status is not None
         assert os.WIFSIGNALED(status)
         assert os.WTERMSIG(status) == signal.SIGKILL
-        assert names.index("worker_retirement_requested") < names.index(
-            "worker_reap_drain_fd_complete"
-        )
-        assert "durable_pair_readback_confirmed" not in names
+        assert readbacks == []
+        assert owner.generation is None
     else:
-        assert names[-2:] == [
-            "worker_reap_drain_fd_complete",
-            "durable_pair_readback_confirmed",
-        ]
-    assert [now for _event, now in events] == sorted(now for _event, now in events)
+        assert os.WIFEXITED(status)
+        assert os.WEXITSTATUS(status) == 0
+        assert readbacks == [True]
+        assert owner.generation == "a" * 32
 
 
-def test_actual_slot7_birth_transfer_is_labeled_as_after_fork_upper_endpoint(
+def test_actual_slot7_birth_transfer_moves_the_child_to_the_runtime(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Readonly public DATA bundle; original Kernel FD7 mapping and own child are real."""
@@ -153,8 +141,7 @@ def test_actual_slot7_birth_transfer_is_labeled_as_after_fork_upper_endpoint(
     path.chmod(0o400)
     descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
     view = _View()
-    events: list[str] = []
-    owner = _owner(view, lambda event, _now: events.append(event))
+    owner = _owner(view)
     owner.generation = "a" * 32
     owner.info = tls.PairInfo("1" * 64, "2" * 64, view.clock.wall_ns() + WAIT_NS)
 
@@ -181,13 +168,11 @@ def test_actual_slot7_birth_transfer_is_labeled_as_after_fork_upper_endpoint(
         assert group.pid == child.pid
         assert child.pid_fd is not None
         owner.transfer_portal_birth(group)
+        # Numeric authority moved to the actual Runtime child; the owner keeps no birth.
+        assert owner.births == []
+        assert owner.held_pids() == set()
         owner.release(descriptor)
-        assert events == [
-            "sealed_bundle_entered",
-            "sealed_bundle_lease_registered",
-            "portal_birth_transfer_entered_upper",
-            "portal_birth_transfer_fd_complete",
-        ]
+        assert descriptor not in owner.fd_debt
         assert select.select([child.pid_fd], [], [], WAIT_S)[0] == [child.pid_fd]
         done, status = os.waitpid(child.pid, 0)
         assert done == child.pid
@@ -195,7 +180,6 @@ def test_actual_slot7_birth_transfer_is_labeled_as_after_fork_upper_endpoint(
         assert os.WEXITSTATUS(status) == 0
         assert os.read(child.log_fd, 1024) == b"public DATA\n"
         assert owner.can_close()
-        assert not owner.observation_failed
     finally:
         owner.close()
         if child is not None:
@@ -205,34 +189,27 @@ def test_actual_slot7_birth_transfer_is_labeled_as_after_fork_upper_endpoint(
         view.selector.close()
 
 
-def test_observation_broken_pipe_cannot_replace_original_spawn_failure(
+def test_original_spawn_failure_is_raised_and_leaves_no_job(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    reader, writer = os.pipe2(os.O_CLOEXEC)
-    os.close(reader)
     view = _View()
     primary = OSError(errno.EAGAIN, "declared own fork fault")
-
-    def observe(_event: str, _now: int) -> None:
-        os.write(writer, b"public measurement")  # Actual EPIPE, not a synthetic callback exception.
 
     def fail_fork() -> int:
         raise primary
 
-    owner = _owner(view, observe)
+    owner = _owner(view)
     monkeypatch.setattr(tls, "current_generation", lambda _kernel, _clock: None)
     monkeypatch.setattr(os, "fork", fail_fork)
     try:
         with pytest.raises(OSError, match="declared own fork fault") as caught:
             owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=False)
         assert caught.value is primary
-        assert owner.observation_failed
         assert owner.can_close()
         assert owner.job is None
     finally:
         owner.close()
         view.selector.close()
-        os.close(writer)
 
 
 def _validator() -> ModuleType:
@@ -244,32 +221,6 @@ def _validator() -> ModuleType:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
-
-
-def test_optional_external_observations_remain_closed_and_absent_report_is_unchanged() -> None:
-    validator = _validator()
-    original = {"original": True}
-    assert validator._observation_shape(original, "original") is original
-    assert validator._observation_shape({"original": True, "unknown": 1}, "original") is None
-    observation: dict[str, object] = {
-        "format": "trader.portal-tls-observations.v1",
-        "events": [{"event": tls.OBSERVATION_EVENTS[0], "mono_ns": 1}],
-        "unmeasured": list(tls.OBSERVATION_EVENTS[1:]),
-        "recording_failed": False,
-    }
-    present = {**original, "observations": observation}
-    assert validator._observation_shape(present, "original") == original
-    for bad in (True, -1, "1"):
-        observation["events"] = [{"event": tls.OBSERVATION_EVENTS[0], "mono_ns": bad}]
-        assert validator._observation_shape(present, "original") is None
-    observation["events"] = [{"event": "unknown", "mono_ns": 1}]
-    assert validator._observation_shape(present, "original") is None
-    observation["events"] = []
-    observation["unmeasured"] = list(tls.OBSERVATION_EVENTS)
-    observation["recording_failed"] = True
-    assert validator._observation_shape(present, "original") == original
-    observation["unknown"] = 1
-    assert validator._observation_shape(present, "original") is None
 
 
 def test_real_stop_continue_public_rows_are_canonical_before_json() -> None:
@@ -306,40 +257,32 @@ def test_real_stop_continue_public_rows_are_canonical_before_json() -> None:
             os.close(descriptor)
 
 
-def test_launch_observation_naturally_expires_original_budget_before_any_birth(
+def test_launch_admission_expires_the_original_budget_before_any_birth(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Actual NativeClock functional horizon; a fork observer never substitutes for fork."""
+    """Actual NativeClock horizon: a one-nanosecond operation budget set at the tick's
+    start has passed when admission is checked again just before the first fork."""
     (tmp_path / "portal_tls.py").write_text("pass\n", encoding="ascii")
     view = _View()
-    expired: list[tuple[int, int]] = []
     fork_calls: list[bool] = []
     original_fork = os.fork
-
-    def observe(event: str, _now: int) -> None:
-        if event == "worker_launch_entered" and owner.job is not None:
-            deadline = owner.job.deadline_ns
-            select.select([], [], [], WAIT_S)
-            expired.append((view.clock.mono_ns(), deadline))
 
     def fork() -> int:
         fork_calls.append(True)
         return original_fork()  # An erroneous admission would really create our own child.
 
-    owner = _owner(view, observe)
+    owner = _owner(view, operation_timeout_ns=1)
     monkeypatch.setattr(tls, "PYTHON", Path(sys.executable))
     monkeypatch.setattr(tls, "LIB", tmp_path)
     monkeypatch.setattr(tls, "current_generation", lambda _kernel, _clock: None)
     monkeypatch.setattr(os, "fork", fork)
     try:
+        # Mutant: drop the pre-fork admission check; the fork is then really called.
         with pytest.raises(tls.PortalTlsError, match="PORTAL_TLS_DEADLINE"):
             owner.tick(view.clock.mono_ns(), view.clock.wall_ns(), stopping=False)
-        assert len(expired) == 1
-        assert expired[0][0] >= expired[0][1]
         assert fork_calls == []
         assert owner.job is None
         assert owner.can_close()
-        assert not owner.observation_failed
         assert not kernel._SPAWN_CLEANUP_DEBT
         assert len(view.selector.get_map()) == 0
     finally:

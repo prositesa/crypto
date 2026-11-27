@@ -17,15 +17,19 @@ bundle bytes, member names or JSON.
 
 install_tree(verified) is root-only: euid 0 is checked before any filesystem effect. Under
 the fixed root /data/bin (root 0755 parents, held through no-follow descriptors and one
-flock) it builds bin 0755 and bin/<binary> 0555, root-owned and fsynced, in a private
-staging directory with no-follow O_EXCL descriptors, measures it with the protected sibling
-brain_root_policy.tree_sha256 (the versioned brain.cli.tree.v1 algorithm), requires the
-pinned installed-tree digest, publishes it to /data/bin/<provider>/<version> with an atomic
-no-replace rename and measures it again. It never overwrites: an existing target is
-accepted only when its measured digest equals the pin. On failure it removes only the
-names it created and recorded, while they are still the same inodes.
+flock) it builds bin 0755 and bin/<binary> 0555, root-owned and fsynced, inside this run's
+own uniquely named staging directory with no-follow O_EXCL creation, measures that staged
+tree once with the protected sibling brain_root_policy.tree_sha256 (the versioned
+brain.cli.tree.v1 algorithm), requires the pinned installed-tree digest and publishes it to
+/data/bin/<provider>/<version> with an atomic no-replace rename; the same job never
+measures the published tree again. It never overwrites: an existing target is accepted
+only when its measured digest equals the pin. On failure it removes only its own staging
+directory (temporary name, then rename; no inode ledger); a staging name it cannot remove
+is reported as cleanup residue. A provider directory it created and completed stays as an
+empty root 0755 parent; one whose creation fails part-way (after mkdir, before it is a
+complete 0755 parent) is removed again with rmdir, or reported as cleanup residue.
 
-list_installed() is the read-only cli-list DATA.
+list_installed() is the read-only cli-list DATA for the B10 cli-list/activate step.
 
 install_from_intake(provider, version) is the root reader of the deploy-side intake that
 deploy/router/trader_release.py ``cli-install`` writes (the r4c hunk):
@@ -38,15 +42,15 @@ and binds the bundle's size and SHA256 to it. All of it is untrusted deploy-owne
 advisory: only verify_bundle against the IMAGE pin admits the bytes, and install_tree
 installs them. The intake is opened read-only and never written, renamed or removed here.
 
-The root invocation point is HELD, a Root decision: install_from_handoff() and the
-``install`` command refuse with CLI_INSTALL_HANDOFF_HELD, and nothing here calls
-install_from_intake. Activation, the current link, any ai-uid ownership and execution of
-the CLI are out of scope and never performed here.
+The production caller is the owned Root release child of deploy/router/supervisor_image.py
+(``_release_cli_job`` for ``cli-install``): it loads this IMAGE module and calls
+install_from_intake. This module has no command line of its own. Activation, the current
+link, any ai-uid ownership and execution of the CLI are out of scope and never performed
+here.
 """
 
 from __future__ import annotations
 
-import argparse
 import ctypes
 import errno
 import fcntl
@@ -60,10 +64,11 @@ import stat
 import struct
 import sys
 import zlib
-from dataclasses import dataclass, field, replace
+from contextlib import suppress
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final, NoReturn
+from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -110,7 +115,6 @@ LIST_FORMAT: Final = "brain.cli.list.v1"
 # Deflate, FLG 0 (no name, comment, extra field or header CRC), MTIME 0, XFL 2, OS 255.
 GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
 MANIFEST_MEMBER: Final = "manifest.json"
-HELD_CODE: Final = "CLI_INSTALL_HANDOFF_HELD"
 REFUSALS: Final = frozenset(
     {
         "BUNDLE_INPUT",
@@ -152,16 +156,15 @@ REFUSALS: Final = frozenset(
         "INTAKE_RECORD",
         "INTAKE_BYTES",
         "INTAKE_DIGEST",
-        HELD_CODE,
     }
 )
 # The deploy intake of deploy/router/trader_release.py (r4c hunk), copied as IMAGE names;
-# test_intake_constants_equal_the_deploy_intake_producer binds every copy (lesson 10).
+# test_intake_constants_equal_the_deploy_intake_producer binds every copy (lesson 10). The
+# intake's gzip lower bound is GZIP_HEADER above (trader_release.CLI_GZIP_HEADER).
 CLI_INTAKE: Final = "cli-intake"
 CLI_BUNDLE: Final = "bundle.tar.gz"
 CLI_RECORD: Final = "record.json"
 CLI_PENDING: Final = "ROOT_INSTALL_PENDING"
-CLI_GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
 _CLI_FIELDS: Final = frozenset(
     {"v", "provider", "version", "bundle_sha256", "bundle_bytes", "state"}
 )
@@ -212,12 +215,8 @@ class CliInstallError(ValueError):
     def __init__(self, code: str, *, residue: tuple[str, ...] = ()) -> None:
         super().__init__(code)
         self.code = code
-        # Names this run created and recorded but could not remove: physical cleanup debt.
+        # This run's own staging name it could not remove: physical cleanup debt.
         self.residue = residue
-
-
-class CliInstallHeldError(CliInstallError):
-    """The Root-owned invocation point or bundle handoff is not released."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,18 +240,6 @@ class VerifiedBundle:
     version: str
     tar_sha256: str
     artifact: bytes = field(repr=False)
-
-
-@dataclass(frozen=True, slots=True)
-class _Created:
-    """One name this run created: removed on failure only while it is still this inode."""
-
-    directory: int
-    name: str
-    device: int | None
-    inode: int | None
-    is_directory: bool
-    published_name: str | None = None
 
 
 # Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
@@ -457,7 +444,7 @@ def _root() -> None:
 
 
 def _cleanup_note(exc: BaseException, residue: tuple[str, ...]) -> None:
-    """Keep the original failure and expose only bounded names from this run's ledger."""
+    """Keep the original failure and expose only this run's own leftover name."""
     if not residue:
         return
     if isinstance(exc, CliInstallError):
@@ -556,22 +543,11 @@ def _exists(directory: int, name: str) -> bool:
     return True
 
 
-def _same_inode(held: os.stat_result, recorded: _Created) -> None:
-    if (held.st_dev, held.st_ino) != (recorded.device, recorded.inode) or held.st_uid != 0:
-        raise CliInstallError("INSTALL_IO")
-
-
-def _new_directory(parent: int, name: str, created: list[_Created], *, mode: int) -> int:
-    """Ledger the exclusive-create obligation before any fallible metadata lookup."""
-    index = len(created)
-    created.append(_Created(parent, name, None, None, is_directory=True))
+def _new_directory(parent: int, name: str, *, mode: int) -> int:
+    """Exclusively create, hold, chmod and fsync one directory; the caller closes it."""
     os.mkdir(name, mode=_PRIVATE_MODE, dir_fd=parent)
-    details = os.stat(name, dir_fd=parent, follow_symlinks=False)
-    record = _Created(parent, name, details.st_dev, details.st_ino, is_directory=True)
-    created[index] = record
     descriptor = os.open(name, _DIRECTORY_FLAGS, dir_fd=parent)
     try:
-        _same_inode(os.fstat(descriptor), record)
         os.fchmod(descriptor, mode)
         os.fsync(descriptor)
         os.fsync(parent)
@@ -590,10 +566,8 @@ def _write_all(descriptor: int, data: bytes) -> None:
         view = view[written:]
 
 
-def _new_file(parent: int, name: str, data: bytes, created: list[_Created]) -> None:
-    """Ledger the name first; an unmeasured created inode is debt, never blindly deleted."""
-    index = len(created)
-    created.append(_Created(parent, name, None, None, is_directory=False))
+def _new_file(parent: int, name: str, data: bytes) -> None:
+    """One exclusive no-follow file inside the private stage: written, 0555, fsynced."""
     descriptor = os.open(
         name,
         os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
@@ -602,8 +576,6 @@ def _new_file(parent: int, name: str, data: bytes, created: list[_Created]) -> N
     )
     primary: BaseException | None = None
     try:
-        details = os.fstat(descriptor)
-        created[index] = _Created(parent, name, details.st_dev, details.st_ino, is_directory=False)
         _write_all(descriptor, data)
         os.fchmod(descriptor, _FILE_MODE)
         os.fsync(descriptor)
@@ -615,9 +587,33 @@ def _new_file(parent: int, name: str, data: bytes, created: list[_Created]) -> N
     os.fsync(parent)
 
 
-def _provider(bin_root: int, provider: str, created: list[_Created]) -> int:
+def _create_provider(bin_root: int, provider: str, state: _Run) -> None:
+    """Create the durable root 0755 provider parent, or leave no partial one behind.
+
+    The name was absent under the held flock, so a directory standing there after a failed
+    creation (mkdir done, then open, fchmod, fsync or close failed, or an asynchronous
+    exception arrived) is this run's own: it is removed with rmdir, which never removes a
+    non-empty directory. A name it cannot remove is reported as cleanup residue, so a
+    private 0700 leftover that refuses every later install is never silent.
+    """
+    try:
+        _close_all((_new_directory(bin_root, provider, mode=_DIRECTORY_MODE),))
+    except FileExistsError:
+        raise  # Another writer's name, never this run's to remove.
+    except BaseException:
+        try:
+            os.rmdir(provider, dir_fd=bin_root)
+        except FileNotFoundError:
+            pass  # mkdir itself failed: nothing was created.
+        except BaseException:  # noqa: BLE001 - the creation failure stays the raised one.
+            state.provider_residue = provider
+        raise
+
+
+def _provider(bin_root: int, provider: str, state: _Run) -> int:
     if not _exists(bin_root, provider):
-        _close_all((_new_directory(bin_root, provider, created, mode=_DIRECTORY_MODE),))
+        # A durable root 0755 parent once complete, never a temporary name.
+        _create_provider(bin_root, provider, state)
     try:
         descriptor = os.open(provider, _DIRECTORY_FLAGS, dir_fd=bin_root)
     except OSError:
@@ -660,21 +656,33 @@ def _rename_new(directory: int, source: str, target: str) -> None:
 
 @dataclass(slots=True)
 class _Run:
-    """Names created and descriptors held by one install run."""
+    """Descriptors one install run holds and the staging name it owns until published.
 
-    created: list[_Created] = field(default_factory=list)
+    provider_residue names a provider directory whose creation failed part-way and that
+    this run could not remove again (a name under /data/bin, never under the provider).
+    """
+
     held: list[int] = field(default_factory=list)
+    provider: int = -1
+    stage: str | None = None
+    provider_residue: str | None = None
 
 
 def _stage(
     provider: int, stage: str, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
 ) -> None:
-    """Build bin 0755 and bin/<binary> 0555 inside a staging directory private until full."""
-    stage_fd = _new_directory(provider, stage, state.created, mode=_PRIVATE_MODE)
+    """Build bin 0755 and bin/<binary> 0555 inside this run's own private staging directory."""
+    state.provider = provider
+    state.stage = stage  # Uniquely named, so cleanup may remove it from the first syscall on.
+    try:
+        stage_fd = _new_directory(provider, stage, mode=_PRIVATE_MODE)
+    except FileExistsError:
+        state.stage = None  # An existing name is never this run's to remove.
+        raise
     state.held.append(stage_fd)
-    directory = _new_directory(stage_fd, _BINARY_DIRECTORY, state.created, mode=_PRIVATE_MODE)
+    directory = _new_directory(stage_fd, _BINARY_DIRECTORY, mode=_PRIVATE_MODE)
     state.held.append(directory)
-    _new_file(directory, row.binary_name, verified.artifact, state.created)
+    _new_file(directory, row.binary_name, verified.artifact)
     os.fchmod(directory, _DIRECTORY_MODE)
     os.fsync(directory)
     os.fchmod(stage_fd, _DIRECTORY_MODE)
@@ -701,69 +709,100 @@ def _publish(
     bin_root: int, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
 ) -> tuple[str, str]:
     """Return the status and measured digest; an existing target is never written."""
-    provider = _provider(bin_root, verified.provider, state.created)
+    provider = _provider(bin_root, verified.provider, state)
     state.held.append(provider)
     directory = _BIN_ROOT / verified.provider
     if _exists(provider, verified.version):
         measured = _measure(directory / verified.version, row, code="INSTALL_TARGET_DIFFERS")
         return "CLI_TREE_ALREADY_INSTALLED", measured
     stage = _STAGING_PREFIX + verified.version + "-" + secrets.token_hex(_STAGING_RANDOM_BYTES)
-    index = len(state.created)
     _stage(provider, stage, verified, row, state)
-    _measure(directory / stage, row, code="INSTALL_TREE_DIGEST")
-    # Register both names before the syscall: cancellation may follow a completed rename.
-    state.created[index] = replace(state.created[index], published_name=verified.version)
+    # The job's one measurement: the complete staged tree, before the atomic rename.
+    measured = _measure(directory / stage, row, code="INSTALL_TREE_DIGEST")
     _rename_new(provider, stage, verified.version)
-    state.created[index] = replace(state.created[index], name=verified.version, published_name=None)
+    state.stage = None  # Published: the verified tree is no longer a temporary name.
     os.fsync(provider)
-    return "CLI_TREE_INSTALLED", _measure(
-        directory / verified.version, row, code="INSTALL_TREE_DIGEST"
-    )
+    return "CLI_TREE_INSTALLED", measured
 
 
-def _remove(entry: _Created) -> bool:
-    names = (entry.name,) if entry.published_name is None else (entry.name, entry.published_name)
-    for name in names:
-        try:
-            details = os.stat(name, dir_fd=entry.directory, follow_symlinks=False)
-        except FileNotFoundError:
-            continue
-        except OSError:
-            return False
-        if entry.device is None or entry.inode is None:
-            return False
-        if (details.st_dev, details.st_ino) != (entry.device, entry.inode):
-            return False
-        try:
-            if entry.is_directory:
-                os.rmdir(name, dir_fd=entry.directory)
-            else:
-                os.unlink(name, dir_fd=entry.directory)
-        except OSError:
-            return False
+def _remove_name(directory: int, name: str, *, is_directory: bool) -> None:
+    """Remove one fixed name this run creates in its stage; an absent name is retired."""
+    with suppress(FileNotFoundError):
+        if is_directory:
+            os.rmdir(name, dir_fd=directory)
+        else:
+            os.unlink(name, dir_fd=directory)
+
+
+def _clear_stage(stage_fd: int, binary: str) -> None:
+    """Remove bin/<binary> and bin, the only names this run creates inside its stage."""
+    try:
+        directory = os.open(_BINARY_DIRECTORY, _DIRECTORY_FLAGS, dir_fd=stage_fd)
+    except FileNotFoundError:
+        return
+    primary: BaseException | None = None
+    try:
+        _remove_name(directory, binary, is_directory=False)
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_all((directory,), original=primary)
+    _remove_name(stage_fd, _BINARY_DIRECTORY, is_directory=True)
+
+
+def _remove_stage(provider: int, stage: str, binary: str) -> bool:
+    """Remove this run's own staging tree; False keeps it as visible cleanup debt.
+
+    Any entry this run did not create keeps the staging directory in place.
+    """
+    try:
+        stage_fd = os.open(stage, _DIRECTORY_FLAGS, dir_fd=provider)
+    except FileNotFoundError:
+        return True  # Never created, or already published by the rename.
+    except OSError:
+        return False
+    primary: BaseException | None = None
+    try:
+        _clear_stage(stage_fd, binary)
+    except OSError as exc:
+        primary = exc
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_all((stage_fd,), original=primary)
+    if primary is not None:
+        return False
+    try:
+        os.rmdir(stage, dir_fd=provider)
+    except FileNotFoundError:
         return True
-    # A rename was attempted and neither candidate can be identified: keep uncertain debt.
-    return entry.published_name is None
+    except OSError:
+        return False
+    return True
 
 
-def _cleanup(created: list[_Created], *, original: BaseException | None = None) -> tuple[str, ...]:
-    """Best-effort reverse retirement; unresolved identities are visible, never removed."""
-    residue: list[str] = []
-    for entry in reversed(created):
-        try:
-            removed = _remove(entry)
-        except BaseException:
-            if original is None:
-                raise
-            original.add_note("CLI_INSTALL_REMOVE_FAILED")
-            removed = False
-        if not removed:
-            residue.append(entry.published_name or entry.name)
-    return tuple(residue)
+def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ...]:
+    """Best-effort removal of this run's own staging tree; what stays is visible debt.
+
+    A provider whose creation failed part-way and stayed is debt too; it fails before any
+    staging name exists, so the two never occur in one run.
+    """
+    if state.provider_residue is not None:
+        return (state.provider_residue,)
+    if state.stage is None:
+        return ()
+    try:
+        removed = _remove_stage(state.provider, state.stage, binary)
+    except BaseException:  # noqa: BLE001 - the original failure stays the raised one.
+        original.add_note("CLI_INSTALL_REMOVE_FAILED")
+        removed = False
+    return () if removed else (state.stage,)
 
 
 def install_tree(verified: VerifiedBundle) -> dict[str, object]:
-    """Install one immutable root tree; preserve the first failure and all cleanup debt."""
+    """Install one immutable root tree; preserve the first failure and any cleanup debt."""
     _root()
     row = _APPROVED[(verified.provider, verified.version)]
     bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
@@ -774,23 +813,19 @@ def install_tree(verified: VerifiedBundle) -> dict[str, object]:
         status, measured = _publish(bin_root, verified, row, state)
     except CliInstallError as exc:
         primary = exc
-        _cleanup_note(exc, _cleanup(state.created, original=exc))
+        _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
         raise
     except OSError as exc:
         primary = _mapped_error("INSTALL_IO", exc)
-        _cleanup_note(primary, _cleanup(state.created, original=primary))
+        _cleanup_note(primary, _cleanup(state, row.binary_name, primary))
         raise primary from None
     except BaseException as exc:
         primary = exc
-        _cleanup_note(exc, _cleanup(state.created, original=exc))
+        _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
         raise
     finally:
-        try:
-            _close_all((*reversed(state.held), bin_root), original=primary)
-        except BaseException as exc:
-            # Publication may have succeeded. Closed parent FDs cannot authorize removal.
-            _cleanup_note(exc, tuple(entry.name for entry in reversed(state.created)))
-            raise
+        # A failed close after a successful publish is still a refusal, never success.
+        _close_all((*reversed(state.held), bin_root), original=primary)
     return _report(status, verified, measured)
 
 
@@ -858,7 +893,7 @@ def _intake_record(raw: bytes, provider: str, version: str, row: ApprovedBundle)
         or type(digest) is not str
         or _SHA256_HEX.fullmatch(digest) is None
         or type(size) is not int
-        or not len(CLI_GZIP_HEADER) < size <= _bundle_bound(row)
+        or not len(GZIP_HEADER) < size <= _bundle_bound(row)
     ):
         raise CliInstallError("INTAKE_RECORD")
     if raw != _canonical_record(data):
@@ -981,33 +1016,3 @@ def install_from_intake(provider: str, version: str) -> dict[str, object]:
     row = _approved(provider, version)
     data = _read_intake(provider, version, row)
     return install_tree(verify_bundle(data, provider, version))
-
-
-def install_from_handoff() -> NoReturn:
-    """HELD seam: how root receives a deployed bundle and who invokes install_tree are a
-    Root decision (Root ANSWER 2026-11-12 18:51 UTC, release (c)). No path, mount, socket
-    or caller is chosen here; the refusal is fixed and performs no effect."""
-    raise CliInstallHeldError(HELD_CODE)
-
-
-def _emit(value: dict[str, object]) -> None:
-    sys.stdout.write(
-        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
-    )
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="IMAGE CLI bundle tree (B10); install is HELD.")
-    parser.add_argument("action", choices=("install", "list"))
-    action = parser.parse_args(argv).action
-    try:
-        report = list_installed() if action == "list" else install_from_handoff()
-    except CliInstallError as exc:
-        _emit({"status": "REFUSED", "reason": exc.code})
-        return 1
-    _emit(report)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

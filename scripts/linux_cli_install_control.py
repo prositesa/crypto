@@ -37,10 +37,10 @@ CREATED_FORMAT = "linux-gate.cli-native-created.v1"
 FIXTURE = "tests/unit/deploy/test_brain_cli_install.py"
 SOURCE_PINS = {
     "tests/unit/deploy/test_brain_cli_install.py": (
-        "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e"
+        "92d87bb25dab8b9f9ec0ac10893185e33889ed9ac9503f972e06179ac98d0ade"
     ),
     "deploy/router/brain_cli_install.py": (
-        "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a"
+        "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
     ),
     "deploy/router/brain_root_policy.py": (
         "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
@@ -49,7 +49,7 @@ SOURCE_PINS = {
         "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
     ),
     "deploy/router/trader_release.py": (
-        "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678"
+        "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"
     ),
     "deploy/router/brain_account_homes.py": (
         "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
@@ -110,15 +110,15 @@ CONTROLS = (
     "actual_listing_differs_and_refused",
     "actual_concurrent_installer_busy_without_effect",
     "actual_staged_digest_mismatch_cleans_staging",
-    "actual_published_digest_mismatch_removes_only_recorded_tree",
+    "actual_staged_tree_measured_once_before_rename",
     "actual_planted_empty_target_never_replaced",
-    "actual_io_failure_removes_every_recorded_name_including_created_provider",
-    "actual_replaced_name_never_removed_and_reported_as_residue",
+    "actual_partial_provider_creation_removed_again",
+    "actual_unremovable_partial_provider_reported_as_residue",
+    "actual_io_failure_removes_own_staging_and_keeps_created_provider",
+    "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
     "actual_cancellation_identity_preserved",
     "actual_cancellation_cleanup_debt_visible",
-    "actual_post_mkdir_unknown_identity_debt",
-    "actual_post_create_unknown_identity_debt",
-    "actual_postrename_cancellation_cleans_bound_inode",
+    "actual_postrename_cancellation_keeps_published_tree",
     "actual_unrelated_final_preserved",
     "actual_failed_close_keeps_original_and_retires_all_descriptors",
     "actual_clean_reinstall_after_refusals",

@@ -168,14 +168,17 @@ def restart():
             print(f"public-market {mode} worker retired; supervisor reloads source")
 
 def supervisors():
-    # Every process of this uid running exactly the supervisor command that holds the launcher
-    # flock; a starting duplicate that lost the flock is not one.
+    # Every session leader of this uid running exactly the supervisor command that holds the
+    # launcher flock; a starting duplicate that lost the flock is not one. A forked subshell of
+    # a supervisor (launch_worker, retry_pause) keeps its command line and, until its 9>&-
+    # applies, the locked descriptor, but it never leads a session.
     found = []
     for entry in Path("/proc").iterdir():
         if not entry.name.isdecimal():
             continue
         try:
             if (entry.stat().st_uid == os.getuid() and command(entry.name) == supervisor
+                    and os.getsid(int(entry.name)) == int(entry.name)
                     and holds(entry.name, launcher)):
                 found.append(int(entry.name))
         except (FileNotFoundError, ProcessLookupError):

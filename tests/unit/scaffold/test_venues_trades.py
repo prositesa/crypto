@@ -1271,3 +1271,70 @@ def _guards() -> Iterator[str]:
 
 def test_the_guard_is_the_verbatim_copy_of_history_move() -> None:
     assert len(set(_guards())) == 1
+
+
+# ---------------------------------------------------------------- ledger and manifest writes
+
+
+def test_the_ledger_file_is_rewritten_only_for_a_dropped_superseded_or_unreadable_line(
+    disk: HistoryDisk,
+) -> None:
+    del disk
+    keys = [f"bybit/trades/BTCUSDT/BTCUSDT2026-11-{day}.csv.gz" for day in (20, 21)]
+    for key in keys:
+        path = venues.safe_path(key)
+        assert path is not None
+        venues.write_atomic(path, b"x" * 7)
+    ledger = venues.Ledger("bybit", "trades")
+    for key in keys:
+        ledger.add({"key": key, "bytes": 7})
+    ledger.compact()
+    first = ledger.path.stat().st_ino
+    again = venues.Ledger("bybit", "trades")
+    assert again.get(keys[0]) == {"key": keys[0], "bytes": 7}
+    assert again.has(keys[1])
+    assert not again.has("bybit/trades/BTCUSDT/BTCUSDT2026-11-22.csv.gz")
+    again.compact()
+    assert ledger.path.stat().st_ino == first  # nothing dropped or superseded: not rewritten
+    again.add({"key": keys[0], "bytes": 7, "note": "again"})
+    again.compact()
+    assert ledger.path.stat().st_ino != first
+    assert ledger.path.read_bytes().count(b"\n") == 2  # the superseded line is gone
+    with ledger.path.open("ab") as handle:
+        handle.write(b"{not json\n")
+    second = ledger.path.stat().st_ino
+    venues.Ledger("bybit", "trades").compact()
+    assert ledger.path.stat().st_ino != second
+    assert b"not json" not in ledger.path.read_bytes()
+    gone = venues.safe_path(keys[1])
+    assert gone is not None
+    gone.unlink()
+    third = venues.Ledger("bybit", "trades")
+    third.compact()
+    assert set(third.rows) == {keys[0]}
+    assert venues.Ledger("bybit", "trades").get(keys[0]) == {
+        "key": keys[0],
+        "bytes": 7,
+        "note": "again",
+    }
+
+
+def test_a_manifest_whose_rows_did_not_change_is_not_written_again(disk: HistoryDisk) -> None:
+    del disk
+    rows = [{"key": "bybit/trades/BTCUSDT/BTCUSDT2026-11-20.csv.gz"}]
+    path = venues.mfile("bybit", "trades", ".jsonl")
+    venues.write_manifest("bybit", "trades", rows, {"plan": {"unprobed": []}})
+    first = path.stat().st_ino
+    venues.write_manifest("bybit", "trades", rows, {"plan": {"unprobed": ["NEWUSDT"]}})
+    assert path.stat().st_ino == first
+    summary = venues.load_json(venues.mfile("bybit", "trades", ".summary.json"))
+    assert isinstance(summary, dict)
+    assert summary["plan"] == {"unprobed": ["NEWUSDT"]}  # the summary is always new
+    assert venues.read_manifest("bybit", "trades") == rows
+    more = [*rows, {"key": "bybit/trades/BTCUSDT/BTCUSDT2026-11-21.csv.gz"}]
+    venues.write_manifest("bybit", "trades", more)
+    assert path.stat().st_ino != first
+    assert venues.read_manifest("bybit", "trades") == more
+    path.write_bytes(b"{}\n")  # damaged: no longer what the summary names
+    venues.write_manifest("bybit", "trades", more)
+    assert venues.read_manifest("bybit", "trades") == more

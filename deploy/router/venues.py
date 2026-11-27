@@ -1117,15 +1117,26 @@ def write_manifest(
     """The manifest (every file the dataset should have) and its summary, each written atomically.
     A
     crash between the two leaves a summary that does not match: the manifest is then built
-    again.
+    again. A manifest whose rows did not change (same row count and sha256 in the summary, same
+    size on disk) is not written again, only its summary: a Bybit trades manifest is about 35 MB
+    and changes about once a day while a sync pass runs every hour.
     """
     data = rows_bytes(rows)
-    write_atomic(mfile(venue, dataset, ".jsonl"), data)
+    digest = hashlib.sha256(data).hexdigest()
+    path = mfile(venue, dataset, ".jsonl")
+    old = load_json(mfile(venue, dataset, ".summary.json"))
+    if not (
+        isinstance(old, dict)
+        and old.get("sha256") == digest
+        and old.get("rows") == len(rows)
+        and file_size(path) == len(data)
+    ):
+        write_atomic(path, data)
     summary = {
         "venue": venue,
         "dataset": dataset,
         "rows": len(rows),
-        "sha256": hashlib.sha256(data).hexdigest(),
+        "sha256": digest,
         "built_at": utc_now(),
     }
     summary |= extra or {}
@@ -1159,35 +1170,50 @@ def read_manifest(venue: str, dataset: str) -> list[dict[str, Any]] | None:
 class Ledger:
     """manifests/<venue>-<dataset>.done.jsonl: one row per verified file, appended with fsync as
     each file lands (the last row of a key wins). A torn last line (a crash while appending) is cut
-    off on load; compact() keeps only the rows whose file still exists. Every write runs the guard
-    first, so compact never drops rows (or writes) while the history disk is absent.
+    off on load; compact() keeps only the rows whose file still exists, and rewrites the file only
+    when it drops a row or the file holds a superseded or unreadable line (a whole Bybit trade
+    ledger is about 200 MB: rewriting it every pass would rewrite GBs a day on the USB disk). Rows
+    are held as their JSON lines and decoded by get(): for 580 k synthetic Bybit trade rows on
+    CPython 3.14 that held 289 MB (293 MB peak while loading) against 653 MB (876 MB peak) as
+    dicts. Every write runs the guard first, so compact never drops rows (or writes) while the
+    history disk is absent.
     """
 
     def __init__(self, venue: str, dataset: str) -> None:
         self.path = mfile(venue, dataset, ".done.jsonl")
-        self.rows: dict[str, dict[str, Any]] = {}
+        self.rows: dict[str, bytes] = {}  # key -> its last JSON line (with the line end)
+        self.stale = 0  # superseded or unreadable lines in the file (compact rewrites it)
         self.lock = threading.Lock()
         self.fh: BinaryIO | None = None
         try:
-            data = self.path.read_bytes()
+            with self.path.open("rb") as handle:
+                lines = handle.readlines()  # no whole-file buffer next to the lines
         except FileNotFoundError:
-            data = b""
-        if data and not data.endswith(b"\n"):
-            data = data[: data.rfind(b"\n") + 1]
-            write_atomic(self.path, data)
+            lines = []
+        if lines and not lines[-1].endswith(b"\n"):
+            lines.pop()
+            write_atomic(self.path, b"".join(lines))
             log.warning("%s: torn last line cut off", self.path.name)
-        for line in data.splitlines():
+        for line in lines:
             try:
                 rec = json.loads(line)
             except ValueError:
                 log.warning("%s: unreadable row skipped", self.path.name)
+                self.stale += 1
                 continue
             if isinstance(rec, dict) and isinstance(rec.get("key"), str):
-                # one shared copy of each field name: a trade ledger holds hundreds of thousands
-                self.rows[rec["key"]] = {sys.intern(name): value for name, value in rec.items()}
+                self.stale += rec["key"] in self.rows
+                self.rows[rec["key"]] = line
+            else:
+                self.stale += 1
 
     def get(self, key: object) -> dict[str, Any] | None:
-        return self.rows.get(cast("str", key))
+        line = self.rows.get(cast("str", key))
+        return None if line is None else cast("dict[str, Any]", json.loads(line))
+
+    def has(self, key: object) -> bool:
+        """True when the key has a row (no decoding)."""
+        return cast("str", key) in self.rows
 
     def add(self, rec: dict[str, Any]) -> None:
         line = (json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n").encode()
@@ -1199,16 +1225,17 @@ class Ledger:
             self.fh.write(line)
             self.fh.flush()
             os.fsync(self.fh.fileno())
-            self.rows[rec["key"]] = rec
+            self.stale += rec["key"] in self.rows
+            self.rows[rec["key"]] = line
 
     def compact(self) -> None:
         with self.lock:
             self._close()
             require_guard()
             keep = {k: r for k, r in self.rows.items() if file_size(safe_path(k, quiet=True)) >= 0}
-            if keep.keys() != self.rows.keys() or self.path.exists():
-                write_atomic(self.path, rows_bytes(list(keep.values())))
-            self.rows = keep
+            if keep.keys() != self.rows.keys() or self.stale:
+                write_atomic(self.path, b"".join(keep.values()))
+            self.rows, self.stale = keep, 0
 
     def _close(self) -> None:
         if self.fh is not None:
@@ -1256,7 +1283,7 @@ class KeyLog:
         self.rows[row["key"]] = row
 
     def drop_done(self, ledger: Ledger) -> None:
-        keep = {key: row for key, row in self.rows.items() if ledger.get(key) is None}
+        keep = {key: row for key, row in self.rows.items() if not ledger.has(key)}
         if keep.keys() != self.rows.keys() or self.superseded:
             write_atomic(self.path, rows_bytes(list(keep.values())))
             self.rows, self.superseded = keep, 0
@@ -1959,7 +1986,7 @@ def run_rest(ctx: Ctx, ds: RestDs, rows: list[dict[str, Any]], workers: int) -> 
         with ThreadPoolExecutor(max(1, workers)) as pool:
             results = pool.map(
                 lambda r: ctx.outcome(
-                    ds.venue, ledger.get(r.get("key")) is not None, rest_unit(ctx, ds, ledger, r)
+                    ds.venue, ledger.has(r.get("key")), rest_unit(ctx, ds, ledger, r)
                 ),
                 rows,
             )
@@ -2678,7 +2705,7 @@ def rest_estimate(
         "oi-1d": (99 * DAY, 15),
     }.get(ds.tag, (99 * HOUR, 15))
     step = {"1m": MIN, "funding": 8 * HOUR, "oi-1h": HOUR, "oi-1d": DAY}.get(ds.tag, HOUR)
-    todo = [r for r in rows if not ledger.get(r["key"])]
+    todo = [r for r in rows if not ledger.has(r["key"])]
 
     def requests(units: list[dict[str, Any]]) -> int:
         return sum(
@@ -5046,7 +5073,7 @@ KRAKEN_ESTIMATE = {
 def kraken_estimate(ds: RestDs, rows: list[dict[str, Any]], ledger: Ledger) -> dict[str, Any]:
     """Rough totals for `list`: requests by the pages the fetch walks, disk by rows."""
     window, row_bytes, step = KRAKEN_ESTIMATE[ds.name]
-    todo = [r for r in rows if not ledger.get(r["key"])]
+    todo = [r for r in rows if not ledger.has(r["key"])]
     if window:
         requests = sum(max(1, math.ceil((r["end"] - r["start"]) / window)) for r in todo)
     else:

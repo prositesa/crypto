@@ -45,8 +45,12 @@ of /data and not on the history disk (a symlink or bind mount of the root at the
 prune delete history); prune-nvme also checks every folder and file it deletes for that filesystem.
 A source part that is not a real directory (a symlink) refuses copy and init and is a mismatch in
 verify. A destination copy stands in for its source only as a regular file (never a symlink or
-folder) with its verified size, or as a non-empty newer version a new tool renamed into place
-after the verification (another mtime_ns).
+folder): with its verified mtime_ns at its verified size; with another mtime_ns (a newer version
+a new tool renamed into place after the verification) only when non-empty and either a file the
+new tools rewrite in place (public-history marks, venues ledgers, plan and state JSON under
+manifests/ or state/) or a Binance zip that public-history re-sealed after the receipt. Any other
+newer version (archive data *.zip, *.gz above all: never compared with its source) keeps its NVMe
+source, listed in prune-receipt.json: never deleted, never a refusal.
 
 The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
 <root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
@@ -155,6 +159,8 @@ PH_MARK = ".public-history.ok.json"
 PH_PLAN = "manifests/public-history/aggTrades-plan.json"
 MIRROR_MARK = ".ok"
 VENUE_PREFIXES = ("bybit/", "okx/", "kraken/")
+REWRITE_DIRS = frozenset({"manifests", "state"})  # plan and state JSON the new tools rewrite
+OK, KEEP, UNFIT = "ok", "keep", "unfit"  # how a destination copy stands in for its NVMe source
 SCHEMA = 1
 CONFIG_KEYS = frozenset(
     {"schema", "root", "run_dir", "disk", "floor", "trades", "venues", "mbit", "rolling"}
@@ -1554,14 +1560,14 @@ def sealed_after(path: Path, since_ms: int) -> bool:
     )
 
 
-def dropped_daily(root: Path, rel: str, verified: dict[str, StatKey]) -> bool:
+def dropped_daily(root: Path, rel: str, verified: dict[str, StatKey], since_ms: int) -> bool:
     """A moved daily a new tool dropped after the monthly that covers it was verified (mirror
     drop_daily, the public-history daily prune): the daily is gone and its monthly stands in."""
     monthly = covering_monthly(rel)
     return (
         monthly is not None
         and lstat_or_none(root / rel) is None
-        and copy_ok(lstat_or_none(root / monthly), verified.get(monthly))
+        and monthly_state(root, monthly, verified, since_ms) == OK
     )
 
 
@@ -1582,7 +1588,7 @@ def unsealed_zips(root: Path, verified: dict[str, StatKey], since_ms: int) -> li
         for key in cast("list[str]", keys)
         if key in verified
         and not sealed_after(root / key, since_ms)
-        and not dropped_daily(root, key, verified)
+        and not dropped_daily(root, key, verified, since_ms)
     ]
 
 
@@ -1612,38 +1618,70 @@ def safe_rel(rel: str) -> bool:
     )
 
 
-def copy_ok(info: os.stat_result | None, key: StatKey | None) -> bool:
-    """A destination file that can stand in for its NVMe source: a regular file (lstat: never a
-    symlink, folder or other type) with its verified size while its verified mtime_ns is unchanged,
-    or, when a writer on the new root replaced it after the verification (another mtime_ns: such
-    writers rename complete files into place, and a re-sealed mark or a grown ledger is such a
-    file), a non-empty one. A file never verified must be non-empty."""
-    if info is None or not stat.S_ISREG(info.st_mode):
-        return False
-    if key is None or info.st_mtime_ns != key[3]:
-        return info.st_size > 0
-    return info.st_size == key[2]
+def rewritten_in_place(rel: str) -> bool:
+    """A file the new tools legitimately rewrite on the root after the move: a re-sealed
+    public-history mark, a grown venues ledger, a plan or state JSON under manifests/ or state/."""
+    *folders, name = rel.split("/")
+    return name.endswith(PH_MARK) or (
+        not REWRITE_DIRS.isdisjoint(folders) and name.endswith((".json", ".jsonl"))
+    )
 
 
-def copy_present(root: Path, rel: str, verified: dict[str, StatKey]) -> bool:
-    """The destination copy is there (copy_ok), or, when it is absent, a new tool dropped it as a
-    daily its monthly covers (mirror drop_daily, venues drop_dailies, the public-history daily
-    prune): the monthly is there (copy_ok)."""
+def binance_zip(rel: str) -> bool:
+    return rel.startswith("data/") and rel.endswith(".zip")
+
+
+def stand_in(root: Path, rel: str, key: StatKey, since_ms: int) -> str:
+    """How the destination copy of a verified file stands in for its NVMe source (lstat: never a
+    symlink, folder or other type: UNFIT). With its verified mtime_ns: OK at its verified size,
+    else UNFIT. With another mtime_ns (a writer on the new root renamed a newer file into place)
+    an empty file is UNFIT; a non-empty one is OK for a file the new tools rewrite in place
+    (rewritten_in_place) and for a Binance zip public-history re-sealed after the receipt, and KEEP
+    for every other file, archive data (*.zip, *.gz) above all: its bytes were never compared with
+    the source, so the NVMe source stays and is listed (never deleted, never a refusal)."""
     info = lstat_or_none(root / rel)
-    if info is not None:
-        return copy_ok(info, verified.get(rel))
+    if info is None or not stat.S_ISREG(info.st_mode):
+        return UNFIT
+    if info.st_mtime_ns == key[3]:
+        return OK if info.st_size == key[2] else UNFIT
+    if info.st_size == 0:
+        return UNFIT
+    if rewritten_in_place(rel) or (binance_zip(rel) and sealed_after(root / rel, since_ms)):
+        return OK
+    return KEEP
+
+
+def monthly_state(root: Path, monthly: str, verified: dict[str, StatKey], since_ms: int) -> str:
+    """How the covering monthly of a dropped daily stands in for the daily."""
+    key = verified.get(monthly)
+    if key is not None:
+        return stand_in(root, monthly, key, since_ms)
+    info = lstat_or_none(root / monthly)
+    return OK if info is not None and stat.S_ISREG(info.st_mode) and info.st_size > 0 else UNFIT
+
+
+def copy_state(root: Path, rel: str, verified: dict[str, StatKey], since_ms: int) -> str:
+    """How the destination stands in for the NVMe source of verified rel (OK: the source may be
+    deleted; KEEP: it stays and is listed; UNFIT: prune refuses): its own copy (stand_in), or, when
+    that copy is gone, the monthly that covers a daily a new tool dropped (mirror drop_daily, venues
+    drop_dailies, the public-history daily prune)."""
+    if lstat_or_none(root / rel) is not None:
+        return stand_in(root, rel, verified[rel], since_ms)
     monthly = covering_monthly(rel)
-    if monthly is None:
-        return False
-    return copy_ok(lstat_or_none(root / monthly), verified.get(monthly))
+    return UNFIT if monthly is None else monthly_state(root, monthly, verified, since_ms)
 
 
 def changed_sources(
-    cfg: dict[str, Any], verified: dict[str, StatKey], src_dev: int | None, *, resumed: bool
+    cfg: dict[str, Any],
+    verified: dict[str, StatKey],
+    src_dev: int | None,
+    since_ms: int,
+    *,
+    resumed: bool,
 ) -> list[str]:
     """Every verified source still has its verified size and mtime_ns on the source filesystem (a
     missing one only when an earlier prune of this receipt already deleted it) and its destination
-    copy is there."""
+    copy is not UNFIT (copy_state)."""
     root, src = Path(cfg["root"]), Path(SRC)
     problems = []
     for rel, (size, mtime_ns, _dst_size, _dst_mtime_ns) in sorted(verified.items()):
@@ -1655,8 +1693,8 @@ def changed_sources(
             problems.append(f"{rel}: source changed after verification")
         elif device_of(src / rel) != src_dev:
             problems.append(f"{rel}: source is not on the filesystem of {SRC}")
-        elif not copy_present(root, rel, verified):
-            problems.append(f"{rel}: destination copy missing")
+        elif copy_state(root, rel, verified, since_ms) == UNFIT:
+            problems.append(f"{rel}: destination copy missing or unfit")
         if len(problems) >= LIST_CAP:
             break
     return problems
@@ -1666,11 +1704,11 @@ class Pruner:
     """prune-nvme: delete the verified source copies and the other designed NVMe leftovers."""
 
     def __init__(
-        self, cfg: dict[str, Any], log: Callable[[str], None], src_dev: int | None
+        self, cfg: dict[str, Any], log: Callable[[str], None], src_dev: int | None, since_ms: int
     ) -> None:
         self.cfg, self.log = cfg, log
         self.root = Path(cfg["root"])
-        self.src_dev = src_dev
+        self.src_dev, self.since = src_dev, since_ms
         self.counts: Counter[str] = Counter()
         self.kept: list[str] = []
         self.parents: set[Path] = set()
@@ -1727,9 +1765,16 @@ class Pruner:
                 not stat.S_ISREG(info.st_mode)
                 or (info.st_size, info.st_mtime_ns) != (size, mtime_ns)
                 or not self.real_parent(path)
-                or not copy_present(self.root, rel, verified)
             ):
-                self.keep(rel, "changed or without its destination copy")
+                self.keep(rel, "changed after verification")
+                continue
+            state = copy_state(self.root, rel, verified, self.since)
+            if state == KEEP:
+                self.counts["unproven_kept"] += 1
+                self.keep(rel, "its destination copy is a newer version never compared: kept")
+                continue
+            if state != OK:
+                self.keep(rel, "without its destination copy")
                 continue
             require_guard(self.cfg)
             self.require_intact()
@@ -1858,7 +1903,7 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     gone_source = resumed and lstat_or_none(Path(SRC)) is None
     src_dev = None if gone_source else source_device(cfg)
     for problems, what in (
-        (changed_sources(cfg, verified, src_dev, resumed=resumed), "sources changed"),
+        (changed_sources(cfg, verified, src_dev, since, resumed=resumed), "sources changed"),
         (unsealed_zips(root, verified, since), "public-history has not re-sealed these moved zips"),
         (missing_passes(cfg, since), "no clean pass on the new root after the receipt"),
     ):
@@ -1867,7 +1912,7 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     if not resumed:
         require_guard(cfg)
         write_atomic(started_path, canonical({"receipt_sha256": receipt_sha, "at_ms": wall_ms()}))
-    pruner = Pruner(cfg, log, src_dev)
+    pruner = Pruner(cfg, log, src_dev, since)
     pruner.sources(verified)
     pruner.coin_m()
     pruner.logs()

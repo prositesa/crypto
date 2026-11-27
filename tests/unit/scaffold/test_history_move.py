@@ -861,13 +861,79 @@ def test_prune_refuses_when_a_destination_copy_cannot_stand_in(case: str, disk: 
     assert source_files(disk) == before
 
 
-def test_prune_accepts_a_newer_version_written_on_the_new_root(disk: Disk) -> None:
-    """A writer on the new root renamed a newer complete file into place (another mtime_ns): it
-    stands in for the NVMe source, as the re-sealed mark of the moved zip does."""
-    ready_to_prune(disk)
-    put(disk.root / DVOL, b"dvol page, rewritten by the new worker", MTIME_NS + 5 * 10**9)
+NEWER_NS = MTIME_NS + 5 * 10**9
+STATE_JSON = "bybit/state/cursor.json"
+BYBIT_LEDGER = "manifests/bybit-klines_1m.done.jsonl"
+REWRITTEN_IN_PLACE = {
+    "a plan JSON under manifests/": (PLAN, json.dumps({"rows": [{"key": AGG}], "v": 2}).encode()),
+    "a grown venues ledger": (BYBIT_LEDGER, b'{"key": "x", "bytes": 1}\n' * 2),
+    "a state JSON under state/": (STATE_JSON, b'{"cursor": 2}'),
+}
+
+
+@pytest.mark.parametrize("case", sorted(REWRITTEN_IN_PLACE))
+def test_prune_deletes_the_source_of_a_file_the_new_tools_rewrite_in_place(
+    case: str, disk: Disk
+) -> None:
+    """A newer non-empty version of a file the new tools rewrite in place stands in (8-rest)."""
+    build_source(disk.src)
+    put(disk.src / STATE_JSON, b'{"cursor": 1}')
+    done = finish_move(disk)
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    rel, body = REWRITTEN_IN_PLACE[case]
+    put(disk.root / rel, body, NEWER_NS)
     assert prune(disk) == 0
-    assert not (disk.src / DVOL).exists()
+    assert not (disk.src / rel).exists()
+    assert not (disk.src / f"{AGG}.public-history.ok.json").exists()  # its re-sealed mark
+    assert "unproven_kept" not in receipt(disk, "prune-receipt.json")["counts"]
+
+
+def test_prune_deletes_a_binance_zip_source_whose_newer_copy_was_resealed_after_the_receipt(
+    disk: Disk,
+) -> None:
+    done = ready_to_prune(disk)
+    put(disk.root / KLINES, b"zip re-downloaded by the new mirror", NEWER_NS)
+    seal(disk, KLINES, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert not (disk.src / KLINES).exists()
+
+
+def _newer_unsealed(disk: Disk, rel: str, done: dict[str, Any]) -> None:
+    del done
+    put(disk.root / rel, b"a newer version written on the new root", NEWER_NS)
+
+
+def _newer_sealed_early(disk: Disk, rel: str, done: dict[str, Any]) -> None:
+    _newer_unsealed(disk, rel, done)
+    seal(disk, rel, done["completed_ms"] - 1)
+
+
+NEWER_UNPROVEN: dict[str, tuple[str, Callable[[Disk, str, dict[str, Any]], None]]] = {
+    "a dvol page (.gz)": (DVOL, _newer_unsealed),
+    "a venue archive (.csv.gz)": (BYBIT, _newer_unsealed),
+    "a venue archive (.zip)": (OKX, _newer_unsealed),
+    "a Binance zip without a seal": (KLINES, _newer_unsealed),
+    "a Binance zip sealed before the receipt": (KLINES, _newer_sealed_early),
+    "a mirror mark (.ok)": (f"{KLINES}.ok", _newer_unsealed),
+}
+
+
+@pytest.mark.parametrize("case", sorted(NEWER_UNPROVEN))
+def test_prune_keeps_and_lists_a_source_whose_newer_copy_is_unproven(case: str, disk: Disk) -> None:
+    """A newer version of archive data (or any file the new tools do not rewrite in place) was
+    never compared with its source: prune neither deletes the NVMe source nor refuses (8-rest)."""
+    done = ready_to_prune(disk)
+    rel, newer = NEWER_UNPROVEN[case]
+    source = (disk.src / rel).read_bytes()
+    newer(disk, rel, done)
+    assert prune(disk) == 0
+    assert (disk.src / rel).read_bytes() == source
+    report = receipt(disk, "prune-receipt.json")
+    assert report["counts"]["unproven_kept"] == 1
+    assert [line for line in report["kept"] if line.startswith(f"{rel}: ")]
+    other = KLINES if rel == DVOL else DVOL
+    assert not (disk.src / other).exists()  # the proven copies' sources went
 
 
 def test_prune_refuses_a_source_symlink_and_deletes_nothing(disk: Disk) -> None:

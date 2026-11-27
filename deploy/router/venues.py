@@ -615,7 +615,7 @@ OKX_TRADES_FIRST = (2021, 10)  # the first UTC+8 month of the trade archive
 OKX_CRYPTO_CATEGORY = "1"  # instCategory of a crypto swap (LIVE-DESIGN 1)
 OKX_LAYOUTS = {6: "O1", 7: "O2"}  # trades CSV column counts, measured (SUMMARY 2)
 OKX_TIME_COL, OKX_SIDE_COL = 5, 2  # created_time (epoch ms) and side
-OKX_MS_RE = re.compile(r"\d{13}")
+OKX_MS_RE = re.compile(r"\d{13}", re.ASCII)
 OKX_SIDES = frozenset({"buy", "sell"})  # upper case up to 2022-07, lower case after (measured)
 OKX_FAMILY_BATCH = 5  # the server refuses more than 5 families a call (code 50025, measured)
 OKX_SHORT_TRIES = 3  # listings of a month that names fewer files than families, a day apart
@@ -714,7 +714,9 @@ SECONDS_MAX = (
 ISO_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?Z")
 
 PART_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._#-]{0,150}")
-NUM_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+# ASCII digits only: every number is written into ASCII files, and a str pattern's \d also takes
+# other scripts' digits (a full-width digit would pass, then fail the ASCII encode of the file).
+NUM_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", re.ASCII)
 
 BYBIT_FUNDING_PAGE = 200
 BYBIT_KLINE_FIELDS = 7

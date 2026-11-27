@@ -1553,6 +1553,27 @@ def test_the_kraken_walk_reads_the_measured_continuation_and_truncation_headers(
         assert not (disk.root / kraken_day(day)["key"]).exists()
 
 
+def wide(digits: str) -> str:
+    """The digits in full-width form (U+FF10..U+FF19): digits to a str pattern, but not ASCII."""
+    return "".join(chr(0xFF10 + int(digit)) for digit in digits)
+
+
+def test_a_number_in_other_digits_is_a_refusal_never_a_crash(disk: HistoryDisk, net: Net) -> None:
+    day = ms(2026, 11, 20)
+    chunk = [element("w1", day + 10)]
+    chunk[0]["event"]["Execution"]["execution"]["price"] = wide("59751")
+    net.route(KRAKEN_TRADES, pages(chunk))
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "refused"
+    files.close()
+    assert not (disk.root / kraken_day(day)["key"]).exists()
+    with pytest.raises(venues.DataError):
+        venues.num(wide("5"))  # the windowed REST datasets: a failed unit, not a crash
+    line = f"BTC-USDT-SWAP,1,buy,1,1,{wide('1')}640966400000".encode()
+    with pytest.raises(venues.Refused):
+        venues.okx_trade_line(line, 6, "x")
+
+
 def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: Net) -> None:
     month = ms(2026, 10, 1)
     held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}

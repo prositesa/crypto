@@ -310,6 +310,7 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
     dropped = 0
     stale = False
     api_codes = {
+        ProductionExecutionBootstrap.start_paper.__code__: "start_paper",
         ProductionExecutionBootstrap.prepare_paper_settings.__code__: "prepare_paper_settings",
         ProductionExecutionBootstrap.submit_paper.__code__: "submit_paper",
     }
@@ -367,6 +368,7 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
                 "returned_perf_ns": end,
                 "elapsed_ns": end - start,
                 "outcome": _fields(value, ("verdict", "status", "code", "order_state")),
+                "returned": _scalar(value),
             }
             return
         frame = sys._getframe(1)

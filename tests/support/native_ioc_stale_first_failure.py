@@ -7,11 +7,13 @@ import sys
 from contextlib import contextmanager
 from decimal import Decimal
 from enum import Enum
+from time import perf_counter_ns
 from typing import TYPE_CHECKING
 
 from trader.execution.engine import ExecEngine
 from trader.risk import commit_admission
 from trader.sys.service import paper_plans
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import _GateRun
 from trader_domain.risk_intent import RiskBook
@@ -191,7 +193,7 @@ def _facts(frame: FrameType, result: object, role: str) -> dict[str, object]:  #
 
 @contextmanager
 def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -- One bounded original-code observer with unconditional tool retirement.
-    """Retain original returns without calling clocks, source reads or guards again."""
+    """Retain original returns and public API durations; never read a product clock."""
     monitor = sys.monitoring
     previous = tuple(monitor.get_tool(index) for index in range(6))
     tool = next(index for index, name in enumerate(previous) if name is None)
@@ -215,9 +217,30 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
     counts: dict[tuple[str, int], int] = {}
     dropped = 0
     stale = False
+    api_codes = {
+        ProductionExecutionBootstrap.prepare_paper_settings.__code__: "prepare_paper_settings",
+        ProductionExecutionBootstrap.submit_paper.__code__: "submit_paper",
+    }
+    api_started: dict[CodeType, int] = {}
+    api_results: dict[str, dict[str, object]] = {}
 
-    def returned(code: CodeType, _offset: int, value: object) -> None:  # noqa: C901, PLR0912 -- Preserve every original return and record its finite role.
+    def started(code: CodeType, _offset: int) -> None:
+        if code in api_started or api_codes[code] in api_results:
+            raise AssertionError("IOC calibration needs one call of each public operation")
+        api_started[code] = perf_counter_ns()
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:  # noqa: C901, PLR0911, PLR0912 -- Preserve every original return and record its finite role.
         nonlocal dropped, stale
+        if code in api_codes:
+            end = perf_counter_ns()
+            start = api_started.pop(code)
+            api_results[api_codes[code]] = {
+                "started_perf_ns": start,
+                "returned_perf_ns": end,
+                "elapsed_ns": end - start,
+                "outcome": _fields(value, ("verdict", "status", "code", "order_state")),
+            }
+            return
         frame = sys._getframe(1)
         if frame.f_code is not code:
             raise AssertionError("IOC diagnostic lost the original return frame")
@@ -253,16 +276,35 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
 
     monitor.use_tool_id(tool, "native-ioc-original-stale")
     old_callback = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
-    masks = {code: monitor.get_local_events(tool, code) for code in roles}
+    old_started = monitor.register_callback(tool, monitor.events.PY_START, started)
+    masks = {code: monitor.get_local_events(tool, code) for code in (*roles, *api_codes)}
     try:
         for code, mask in masks.items():
-            monitor.set_local_events(tool, code, mask | monitor.events.PY_RETURN)
+            events = monitor.events.PY_RETURN
+            if code in api_codes:
+                events |= monitor.events.PY_START
+            monitor.set_local_events(tool, code, mask | events)
         yield
     finally:
         for code, mask in masks.items():
             monitor.set_local_events(tool, code, mask)
         monitor.register_callback(tool, monitor.events.PY_RETURN, old_callback)
+        monitor.register_callback(tool, monitor.events.PY_START, old_started)
         monitor.free_tool_id(tool)
+        print(  # noqa: T201 -- Temporary complete API timings on success and failure.
+            "NATIVE_IOC_PUBLIC_OPERATION_TIMINGS "
+            + json.dumps(
+                {
+                    "clock": "diagnostic_perf_counter_ns",
+                    "operations": api_results,
+                    "unfinished": [api_codes[code] for code in api_started],
+                    "complete": len(api_results) == len(api_codes) and not api_started,
+                },
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+            flush=True,
+        )
         if stale:
             print(  # noqa: T201 -- Temporary diagnostic JSON on original refusal only.
                 "NATIVE_IOC_STALE_FIRST_FAILURE "

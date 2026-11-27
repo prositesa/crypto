@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: user requires router calibration+margin for ALL time values. Config2s source C0; IOC separate-op horizon repaired. Native causal3/x8625 retained. Bounded90s captures complete startup next; partial timeout is not full timing. Final train/merge OPEN.
+- State: native67df GREEN3 includes default IOC durable+physical restart. Complete timing stdout was hidden on PASS; capture guard+public-op observer repaired. ALL time controls measured with margin; final train/merge OPEN. Receipt: .cache/p5-native-final-adoption-20261127/router-time-calibration-67dfc7a-native-20261127-r1.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

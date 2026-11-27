@@ -19,7 +19,9 @@ every other key (an aggTrades or cm row of an older manifest or retry list, a da
 counts "invalid" and is never fetched. Files of removed rows that are already held are never
 deleted by mirror. Every listing reads fapi exchangeInfo once (keyless) and lists only the folders
 CRYPTO_RULE admits; the stage 1 and stage 2 summaries record the rule, the exchangeInfo sha256,
-every excluded folder with its reason and the folders admitted by name alone.
+every excluded folder with its reason and the folders admitted by name alone. A folder exchangeInfo
+no longer lists keeps the TradFi or quote class an earlier summary recorded for it (the best
+recorded evidence, recorded_classes); only a folder without one is judged by its name.
 
     python -I mirror.py COMMAND [--config C] [--run-dir R], COMMAND one of
     check           read-only: parses the config (exit 2 when malformed) and prints the guard's
@@ -1045,13 +1047,23 @@ SELECTION_RULE = (
 )
 # DATA-TOOLS-DESIGN-ANSWERS-20261127 (1) with the shared history contract: crypto USDT/USDC
 # perpetuals only. Written into the stage summaries with every folder it leaves out.
+RECORDED = " (recorded in an earlier listing)"
 CRYPTO_RULE = (
     "a USD-M symbol folder is listed when it names a crypto USDT- or USDC-margined perpetual: in "
     "fapi exchangeInfo, contractType PERPETUAL (TRADIFI_PERPETUAL and every other type are out) "
     "and quoteAsset USDT or USDC; a folder absent from exchangeInfo (delisted, so no catalogue "
-    "class) by its name, the best recorded evidence: it ends in USDT or USDC; a name holding '_' "
-    "is a dated contract and is out (decision 4)"
+    "class now) by the best recorded evidence: the out-of-scope class an earlier listing recorded "
+    "for it in a stage summary's classification (contractType TRADIFI_PERPETUAL, or a quoteAsset "
+    f"other than USDT or USDC) when there is one (its reason then ends '{RECORDED.strip()}'), "
+    "else its name: it ends in USDT or USDC; a name holding '_' is a dated contract and is out "
+    "(decision 4)"
 )
+# The recorded reasons that stay evidence after exchangeInfo drops a folder: the measured TradFi
+# class (livecat probe 2026-11-27: TRADIFI_PERPETUAL TRADING, PENDING_TRADING and SETTLING) and a
+# quote mismatch. Another contract type is not carried forward (its name decides): no other
+# undated type was measured, and a crypto perpetual must not stay out on an unmeasured class.
+CATALOGUE_REASONS = ("contractType TRADIFI_PERPETUAL", "quoteAsset ")
+RECORD_STAGES = ("1", "daily", "2")  # the stage summaries whose classification is evidence
 CATALOGUE_MIN = 3 * PER_TERCILE  # fewer USDT/USDC perpetuals in exchangeInfo: refused, not used
 SUMMARY_HEAD = ("stage", "rows", "files", "bytes", "gb", "sha256", "source")
 OBSOLETE_SUMMARY = ("crash_days",)  # an older summary's field that no longer describes the rows
@@ -1111,10 +1123,14 @@ def fapi_get(path: str) -> bytes:
 
 class Catalogue:
     """One fapi exchangeInfo answer: the contract type and quote asset of every symbol it lists,
-    the classes CRYPTO_RULE reads."""
+    the classes CRYPTO_RULE reads; with recorded, the catalogue class earlier listings recorded
+    for the folders they left out (recorded_classes)."""
 
-    def __init__(self, info: dict[str, Any], raw: bytes) -> None:
+    def __init__(
+        self, info: dict[str, Any], raw: bytes, recorded: dict[str, str] | None = None
+    ) -> None:
         self.info = info
+        self.recorded = recorded or {}
         self.symbols: dict[str, tuple[object, object]] = {
             s["symbol"]: (s.get("contractType"), s.get("quoteAsset"))
             for s in info["symbols"]
@@ -1138,6 +1154,8 @@ class Catalogue:
         if "_" in name:
             return "dated contract"
         if name not in self.symbols:
+            if name in self.recorded:
+                return self.recorded[name] + RECORDED
             return "" if name.endswith(QUOTE_ASSETS) else "delisted, quote neither USDT nor USDC"
         contract, quote = self.symbols[name]
         if contract != "PERPETUAL":
@@ -1167,8 +1185,34 @@ class Catalogue:
         }
 
 
+def recorded_classes() -> dict[str, str]:
+    """The out-of-scope class (CATALOGUE_REASONS) that the classification of each stage summary
+    (RECORD_STAGES) recorded for a folder it left out: the best recorded evidence for a folder
+    exchangeInfo no longer lists. A missing summary gives none; an unreadable one gives none, with
+    a warning (the folder is then classified by its name)."""
+    found: dict[str, str] = {}
+    for stage in RECORD_STAGES:
+        path = stage_file(stage, ".summary.json")
+        try:
+            summary = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError) as exc:
+            log.warning("no recorded classes from %s: %s: %s", path.name, type(exc).__name__, exc)
+            continue
+        classification = summary.get("classification") if isinstance(summary, dict) else None
+        excluded = classification.get("excluded") if isinstance(classification, dict) else None
+        for name, reason in excluded.items() if isinstance(excluded, dict) else ():
+            if isinstance(name, str) and isinstance(reason, str):
+                evidence = reason.removesuffix(RECORDED)
+                if evidence.startswith(CATALOGUE_REASONS):
+                    found.setdefault(name, evidence)
+    return found
+
+
 def catalogue() -> Catalogue:
-    """fapi exchangeInfo, keyless, one request. ManifestError when it fails, is malformed or lists
+    """fapi exchangeInfo, keyless, one request (a 5xx tried again), with the classes earlier
+    listings recorded (recorded_classes). ManifestError when it fails, is malformed or lists
     fewer than CATALOGUE_MIN USDT/USDC perpetuals: a listing never classifies without it."""
     try:
         raw = fapi_get(EXCHANGE_INFO)
@@ -1177,7 +1221,7 @@ def catalogue() -> Catalogue:
         raise ManifestError(f"exchangeInfo: {type(exc).__name__}: {exc}") from None
     if not isinstance(info, dict) or not isinstance(info.get("symbols"), list):
         raise ManifestError("exchangeInfo: an answer of an unexpected shape")
-    cat = Catalogue(info, raw)
+    cat = Catalogue(info, raw, recorded_classes())
     if cat.perpetuals() < CATALOGUE_MIN:
         raise ManifestError(f"exchangeInfo: only {cat.perpetuals()} USDT/USDC perpetuals; refused")
     return cat

@@ -915,6 +915,53 @@ def test_the_catalogue_rule_case_by_case() -> None:
     assert set(excluded) == {name for name, reason in cases.items() if reason}
 
 
+def test_a_delisted_tradfi_folder_keeps_its_recorded_class(disk: Disk, net: FakeNet) -> None:
+    """Review nit 3: a TradFi perpetual that left exchangeInfo was admitted by its USDT name; the
+    class an earlier listing recorded in its summary now keeps it out, and says so."""
+    for key in (monthly("TSLAUSDT"), monthly("BTCUSDT"), monthly("ETHBTC")):
+        net.publish(key, b"z")
+    mirror.build_manifest("1")
+    excluded = disk.summary("1")["classification"]["excluded"]
+    assert excluded == {"TSLAUSDT": "contractType TRADIFI_PERPETUAL", "ETHBTC": "quoteAsset BTC"}
+    info, _ = universe()
+    info["symbols"] = [s for s in info["symbols"] if s["symbol"] not in {"TSLAUSDT", "ETHBTC"}]
+    net.fapi[EXCHANGE_INFO] = json.dumps(info).encode()
+    for _ in range(2):  # the recorded class carries over unchanged
+        mirror.build_manifest("1")
+        classification = disk.summary("1")["classification"]
+        assert classification["excluded"] == {
+            "TSLAUSDT": "contractType TRADIFI_PERPETUAL" + mirror.RECORDED,
+            "ETHBTC": "quoteAsset BTC" + mirror.RECORDED,
+        }
+        assert classification["admitted_by_name"] == ["BTCUSDT"]
+        assert classification["rule"] == mirror.CRYPTO_RULE
+        assert [k for k, _, _ in mirror.read_manifest("1")] == [monthly("BTCUSDT")]
+
+
+def test_only_a_tradfi_or_quote_class_is_recorded_evidence(
+    disk: Disk, mirror_log: pytest.LogCaptureFixture
+) -> None:
+    disk.manifests().mkdir(parents=True, exist_ok=True)
+    excluded = {
+        "AUSDT": "contractType TRADIFI_PERPETUAL" + mirror.RECORDED,
+        "BUSDT": "contractType PERPETUAL_DELIVERING",  # unmeasured: its name decides
+        "CUSDT": "quoteAsset USD1",
+        "D_X": "dated contract",
+        "EBUSD": "delisted, quote neither USDT nor USDC",
+    }
+    summary = {"classification": {"excluded": excluded}}
+    (disk.manifests() / "stage2.summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    (disk.manifests() / "stage1.summary.json").write_text("{torn", encoding="utf-8")
+    assert mirror.recorded_classes() == {
+        "AUSDT": "contractType TRADIFI_PERPETUAL",
+        "CUSDT": "quoteAsset USD1",
+    }
+    assert any("stage1.summary.json" in m for m in messages(mirror_log, logging.WARNING))
+    cat = mirror.Catalogue(universe()[0], b"raw", mirror.recorded_classes())
+    assert cat.out_of_scope("AUSDT") == "contractType TRADIFI_PERPETUAL" + mirror.RECORDED
+    assert cat.out_of_scope("BUSDT") == ""
+
+
 # ---------------------------------------------------------------- drop_daily: item g
 
 

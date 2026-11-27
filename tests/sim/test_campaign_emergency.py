@@ -323,6 +323,12 @@ def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_h
             OutcomeClass.ACCEPTED,
         )
         engine, admission = native_engine(risk, writes, orders, intent)
+        # runtime.journal creates a new DbJournal facade on every access.
+        # Hook the actual facade native_engine captured, on the same Writer.
+        captured = engine._journal
+        assert isinstance(captured, DbJournal)
+        assert captured.owner is journal.owner
+        journal = captured
         native = WriterConnection.execute
         failed: list[str] = []
 

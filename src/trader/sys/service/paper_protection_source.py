@@ -28,6 +28,7 @@ from trader.store.repos.paper import _NativeEconomicCommit
 from trader.store.repos.paper_protection import (
     PaperProtectionOrigin,
     ProtectionCheckpointDeliveryData,
+    read_recovery_outcome,
 )
 from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.sys.service import paper_financial_source as source_module
@@ -36,6 +37,7 @@ from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
@@ -1110,6 +1112,75 @@ def prepare_request(stage: _ProtectionStage, request: object) -> None:
     ):
         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_DESK_REQUEST_REQUIRED")
     stage.request = cast("AlgoRequest | OrderRequest | CancelRequest", request)
+
+
+async def recover_stop(stage: _ProtectionStage) -> None:
+    """Query the original SENT id and join its original paired FULL, never resend."""
+    _stage_current(stage)
+    cover = stage.cover
+    if cover is None or cover.algo is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RECOVERY_COVER_REQUIRED")
+    actor = stage.binding.records
+    request = cover.algo.request
+    record = actor.record(request.dispatch_key)
+    if record is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RECOVERY_RECORD_REQUIRED")
+    if actor.dispatch_state(record.key) != "SENT":
+        return  # Original Guard still decides; the closed-debt S9 gate is unchanged.
+    records_module.check_reducing_dispatch(record, request, stage.origin)
+    prepare_request(stage, request)
+    result = await ProtectionReads(stage.binding).algo_by_client_id(
+        record.instrument, request.client_id, deadline_ns=stage.deadline_ns
+    )
+    _stage_current(stage)
+    row = result.snapshot
+    if (
+        not result.outcome.data_trustworthy
+        or row is None
+        or (row.scope, row.key, row.client_id)
+        != (record.scope, record.instrument, record.client_id)
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_RECOVERY_QUERY_UNAVAILABLE")
+    paper = source_module._paper(source_module._CHECK_SOURCE(stage.binding.source).bound[0])
+    saved, publication_id, transition_sha256, sent = await paper.owner.run(
+        lambda writer: read_recovery_outcome(
+            paper,
+            writer,
+            record,
+            stage.binding.economic.venue._dispatch_id(record.key),
+            deadline_ns=stage.deadline_ns,
+        )
+    )
+    _stage_current(stage)
+    if actor.record(record.key) != record or actor.dispatch_state(record.key) != "SENT":
+        raise InvalidCommit("PAPER_PROTECTION_RECOVERY_SENT_CHANGED")
+    # Reapply the actual historical TX2, never now as a replacement send stamp.
+    if cover.algo.state is AlgoState.CREATED:
+        cover.algo, _effects = apply_algo_evidence(cover.algo, sent)
+    from pydantic import TypeAdapter  # noqa: PLC0415 -- Same native-result codec as the original producer.
+
+    payload = canonical_bytes(
+        {
+            "format": "trader.native-paper-protection-outcome.v1",
+            "transition_event_id": saved.event_id,
+            "transition_audit_sequence": saved.audit_sequence,
+            "transition_sha256": transition_sha256,
+            "publication_id": publication_id,
+            "reply_kind": saved.transition.reply_kind,
+            "reply_json": saved.transition.reply_json,
+            "observed_result_json": canonical_bytes(
+                loads_strict(TypeAdapter(type(result)).dump_json(result))
+            ).decode("ascii"),
+        }
+    ).decode("ascii")
+    stage.outcome = _ProtectionOutcome(stage, record, saved, payload, result)
+    # The unchanged native SYSTEM publisher repeats the complete actual
+    # Saved/financial ancestry join inside its own Writer FULL.
+    await actor.record_outcome()
+    _stage_current(stage)
+    retire_request(stage)
+    await stage.desk._algo_result(cover, result, EvidenceSource.QUERY)
+    _stage_current(stage)
 
 
 def retain_outcome(operation: _EconomicOperation, result: object) -> None:

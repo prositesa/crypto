@@ -10,9 +10,12 @@ from __future__ import annotations
 import errno
 import os
 import sqlite3
+import traceback
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
+
+import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.e11_support import MemoryJournal, RowOrders, SimAdmission
@@ -27,13 +30,16 @@ from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
-from trader_domain.exec_journal import DispatchRecord, JournalConflictError, ej_replay
+from trader_domain.exec_journal import (
+    DispatchRecord,
+    JournalConflictError,
+    SinkFailureError,
+    ej_replay,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
-
-    import pytest
 
     from tests.unit.execution.e12_support import E12Rig
     from trader.execution.guard import GuardResult
@@ -150,7 +156,20 @@ class EmergencyCase:
         guard.enqueue(
             GuardJob(kind=GuardJobKind.PROTECT, binding=self.rig.binding, fills=self.rig.fills)
         )
-        (result,) = await guard.run_due()
+        native_run = guard._run
+
+        async def observed_run(job: GuardJob) -> GuardResult:
+            try:
+                return await native_run(job)
+            except SinkFailureError as error:
+                # Passive only: preserve the SAME exception/type and every
+                # original deadline/result before Guard records its fault.
+                traceback.print_exception(error, limit=40)
+                raise
+
+        with pytest.MonkeyPatch.context() as observation:
+            observation.setattr(guard, "_run", observed_run)
+            (result,) = await guard.run_due()
         assert result.error is None, (result, guard.incidents)
         return result
 

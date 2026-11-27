@@ -239,7 +239,37 @@ class NativePaperProtection:
             await _join_market_retirement(retained)
             raise
 
-    async def _run(self, publication_id: str, event_ordinal: int, deadline_ns: int) -> None:
+    async def recover_primary(
+        self, publication_id: str, event_ordinal: int, *, deadline_ns: int
+    ) -> None:
+        """Retain the original debt's cold QUERY/Guard work before S9, never an entry."""
+        owner = _owner(self)
+        actor = records_module._owned(owner.records)
+        caller = asyncio.current_task()
+        if (
+            caller is None
+            or owner.closed
+            or owner.pending
+            or type(deadline_ns) is not int
+            or actor.clock.monotonic_ns() >= deadline_ns
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_FRESH_RETAINED_CALL_REQUIRED")
+        retained = asyncio.create_task(
+            self._run(publication_id, event_ordinal, deadline_ns, recovery=True)
+        )
+        owner.pending[retained] = caller
+        retained.add_done_callback(_observe_task)
+        try:
+            async with asyncio.timeout((deadline_ns - actor.clock.monotonic_ns()) / 1_000_000_000):
+                await asyncio.shield(retained)
+        except BaseException:
+            source_module.revoke(owner.binding, retained)
+            await _join_market_retirement(retained)
+            raise
+
+    async def _run(
+        self, publication_id: str, event_ordinal: int, deadline_ns: int, *, recovery: bool = False
+    ) -> None:
         owner = _owner(self)
         stage = None
         failure: BaseException | None = None
@@ -250,9 +280,13 @@ class NativePaperProtection:
                 event_ordinal,
                 deadline_ns=deadline_ns,
             )
-            deadline_ns = min(
-                deadline_ns, origin.first_fill_mono_ns + owner.keys.verify_deadline_ms * 1_000_000
-            )
+            if not recovery:
+                deadline_ns = min(
+                    deadline_ns,
+                    origin.first_fill_mono_ns + owner.keys.verify_deadline_ms * 1_000_000,
+                )
+            # Cold QUERY uses its caller's configured READ budget. The restored
+            # cover's first-fill deadline and every TX/send cap remain original.
             binding, fills = records_module.initial_binding(
                 origin,
                 current_boot_id=owner.engine._boot_id,
@@ -265,6 +299,8 @@ class NativePaperProtection:
                 deadline_ns=deadline_ns,
                 verify_deadline_ms=owner.keys.verify_deadline_ms,
             )
+            if recovery:
+                await source_module.recover_stop(stage)
             owner.guard.enqueue(
                 GuardJob(
                     kind=GuardJobKind.PROTECT,

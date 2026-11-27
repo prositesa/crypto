@@ -35,6 +35,7 @@ from trader.sys.service.paper_entry_publication import NativePaperEntryPublicati
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
+    NativePaperPrimaryReceiver,
 )
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
@@ -42,6 +43,7 @@ from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_machine import EffectKind
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -309,7 +311,7 @@ class NativePaperExecution:
                 raise NativePaperExecutionUnavailable(
                     "PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED"
                 )
-            self._recovery = self._loop.create_task(self._engine.resume())
+            self._recovery = self._loop.create_task(self._recover_orders())
             self._requests.add(self._recovery)
             self._recovery.add_done_callback(_task_finished)
         elif self._recovery not in self._requests:
@@ -319,6 +321,39 @@ class NativePaperExecution:
         await asyncio.shield(recovery)
         self._current()
         self._requests.discard(recovery)
+
+    async def _recover_orders(self) -> tuple[ExecutionReport, ...]:
+        """Drain real durable effects before the original closed-obligations/S9 check."""
+        reports = await self._engine.resume()
+        self._current()
+        deadline = self._clock.monotonic_ns() + self._wait_ns
+        debts = await self._records.pending_primary_effects(deadline_ns=deadline)
+        self._current()
+        if not debts:
+            return reports
+        # The observed fill owns the debt. No delivery, approval, fill or
+        # completion is supplied by this caller; each parent is replayed once.
+        protected: set[DispatchKey] = set()
+        for debt in debts:
+            if debt.dispatch_key in protected or not any(
+                effect.kind is EffectKind.PROTECT_FILL for effect in debt.effects
+            ):
+                continue
+            await self._runtime.require_native_protection().recover_primary(
+                debt.publication_id, debt.event_ordinal, deadline_ns=deadline
+            )
+            self._current()
+            protected.add(debt.dispatch_key)
+        # One genuine query per PRIMARY key closes the original whole debts
+        # through the original atomic publisher. HELD still blocks the real S9
+        # Source gate; this caller never manufactures READY.
+        receiver = NativePaperPrimaryReceiver(self._runtime)
+        for key in await receiver.open(deadline_ns=deadline):
+            await receiver.verify(key)
+            self._current()
+        await receiver.finish()
+        self._current()
+        return reports
 
     async def start(self) -> None:
         self._current()

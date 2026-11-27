@@ -931,6 +931,8 @@ class Recon:
         last = self._last
         if last is None or self.state() is not LinkState.RUNNING or not self.stable():
             return False
+        if key is None and self._n13_pending:
+            return False
         if key is not None and (
             key in self._frozen or key in self._quarantined or key in self._n13_pending
         ):
@@ -1415,16 +1417,16 @@ class Recon:
         # N13 before anything is adopted or dispatched: the candidate ids of every surviving
         # intent on an instrument D14 flags are read by id, and what they find is judged.
         flagged = _durability_keys(verdicts)
-        todo = frozenset(flagged - self._n13_done)
+        todo = frozenset((flagged | self._n13_pending) - self._n13_done)
         n13: tuple[str, ...] = ()
         found: tuple[str, ...] = ()
         if todo:
             self._n13_pending |= todo
-            try:
-                n13, observations, found = await self._n13(todo, collected)
-            finally:
-                self._n13_pending -= todo
-            self._n13_done |= todo
+            n13, observations, found, queried_keys = await self._n13(todo, collected)
+            # No surviving intent means no candidate query ran. Cancelling an
+            # orphan cannot erase that missing durable context or permit replay.
+            self._n13_pending -= queried_keys
+            self._n13_done |= queried_keys
             if observations:
                 read = _with_lookups(read, observations, self._now())
                 state, verdicts = self._judge(base, read, full=full)
@@ -2243,14 +2245,21 @@ class Recon:
 
     async def _n13(
         self, keys: frozenset[InstrumentKey], collected: _Collected
-    ) -> tuple[tuple[str, ...], tuple[ReadObservation[VenueOrder], ...], tuple[str, ...]]:
+    ) -> tuple[
+        tuple[str, ...],
+        tuple[ReadObservation[VenueOrder], ...],
+        tuple[str, ...],
+        frozenset[InstrumentKey],
+    ]:
         """N13: after a lost commit, every candidate client id of every surviving intent on the
         affected instruments (attempts 0..exec.retry.reduce_only_attempts) is queried by id
         before any dispatch on that instrument. Returns the queried ids in order, the orders
-        found (judged with the read, by id) and every candidate id found on the exchange."""
+        found (judged with the read, by id), every candidate id found, and the instruments
+        whose actual surviving intents completed their candidate queries."""
         queried: list[str] = []
         observations: list[ReadObservation[VenueOrder]] = []
         found: list[str] = []
+        queried_keys: set[InstrumentKey] = set()
         letter = _BOOKS[self._book]
         survivors = (
             self._local.surviving_intents()
@@ -2294,7 +2303,8 @@ class Recon:
                     found.append(stop_cid)
                     if algo.snapshot.status not in _ALGO_WORKING:
                         collected.algo_rows.append(algo.snapshot)
-        return tuple(queried), tuple(observations), tuple(found)
+            queried_keys.add(key)
+        return tuple(queried), tuple(observations), tuple(found), frozenset(queried_keys)
 
 
 def _scoped_local(local: ReconLocalState, keys: frozenset[InstrumentKey]) -> ReconLocalState:

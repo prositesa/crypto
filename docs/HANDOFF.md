@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native30a/E18ba reused; nonflat20f/CP-PWR79f x86 GREEN. TX2 no-send and legacy quality fixes source CLOSED0, Linux static GREEN; runtime next. CP4s needs actual PRIMARY debt drain + original SENT-stop QUERY before S9; both guards preserved. No-stop loss deferred SI9/GO LIVE by user.
+- State: native30a/E18ba reused; quality4 and before-send TX2 PASS9f components. CP4s source4 C0/static GREEN, runtime next. N13 empty-round hold implemented, unrelated-history review OPEN. Exact Guard fault traces and outage retained-cut witness next; phase/train OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -39,7 +39,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Requests waiting for an answer
 
-- **CLAIM 2026-11-27 Root01a20925 / win-naji (AGENTS3 >6h takeover):** P6 stopped 2026-11-26T06:11:54Z (>21h). Root owns only P5 CP4s QUERY/replay-outcome hunks in paper_execution.py, paper_protection.py and paper_protection_source.py until explicit RETURN; P6 Source4/WIP/cache and every other hunk stay preserved.
+- **CLAIM 2026-11-27 Root01a20925 / win-naji (AGENTS3 >6h takeover):** P6 stopped 2026-11-26T06:11:54Z (>21h). Root owns P5 CP4s QUERY/replay-outcome hunks in paper_execution.py, paper_protection.py, paper_protection_source.py and the DATA read in store/repos/paper_protection.py until explicit RETURN; P6 Source4/WIP/cache and every other hunk stay preserved.
 
 - **TO P6 / P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127:** User moved filled/no-stop total-row-loss to SI9; GO LIVE UI+backend blocked until tested automatic exchange-stop, dedicated-account position adoption/rebuild and normal-risk management. Entries stay held. RED3328115 retained; P5 claims no GREEN for it.
 

@@ -459,15 +459,24 @@ def test_default_paper_marks_unreplayed_outage_and_excludes_affected_results(  #
                                         durable = await asyncio.to_thread(
                                             actual_paper.batches,
                                             saved.transition.scope,
-                                            after=saved.sequence,
+                                            # No replay transition is required by the
+                                            # approved deferral: READY may retain this cut.
+                                            after=saved.sequence - 1,
                                             limit=256,
                                         )
+                                        assert at_ready.sequence >= saved.sequence
                                         assert any(
                                             row.sequence == at_ready.sequence
                                             and encode_transition(row.transition)
                                             == encode_transition(at_ready.transition)
                                             for row in durable
-                                        )
+                                        ), {
+                                            "ready_sequence": at_ready.sequence,
+                                            "seed_sequence": saved.sequence,
+                                            "durable_sequences": tuple(
+                                                row.sequence for row in durable
+                                            ),
+                                        }
                                         # Export the actual verified cuts; their shared
                                         # eligibility barrier excludes every affected result.
                                         exported = await asyncio.to_thread(
@@ -495,7 +504,15 @@ def test_default_paper_marks_unreplayed_outage_and_excludes_affected_results(  #
                                             and gap.restart_utc_ns >= wake_ns
                                             and gap.saved_event_id == saved.event_id
                                             for gap in ready_result.unreplayed_gaps
-                                        )
+                                        ), {
+                                            "seed_event": saved.event_id,
+                                            "seed_processed_ns": engine.last_time_ns,
+                                            "wake_ns": wake_ns,
+                                            "actual_gaps": tuple(
+                                                gap.model_dump(mode="json")
+                                                for gap in ready_result.unreplayed_gaps
+                                            ),
+                                        }
                                         assert eligible_paper_results(incomplete) == ()
                                         eligible = await asyncio.to_thread(
                                             actual_paper.learning_batches,

@@ -194,6 +194,10 @@ def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: st
         for intent in (original, fresh)
     }
     assert codes[original.intent_id] is codes[fresh.intent_id]
+    if case == "resting":
+        assert rig.local.surviving_intents() == ()
+        assert rig.key in rig.recon.n13_pending
+        assert rig.recon.entry_code(rig.key) is RiskCode.SYMBOL_FROZEN
     try:
         # A retained stop is verified from the venue; the resting case stays flat.
         _covered_or_flat(rig, new_verification=not protected)

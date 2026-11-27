@@ -416,7 +416,7 @@ def test_plan_format_2_classifies_the_crypto_universe_with_its_evidence(
     for name in ("AAPLUSDT", "BTCUSDT_250328", "FOOBUSD", "NEWTYPEUSDT", "XYZBTC"):
         assert not bucket.listed(name)
     assert bucket.listed("BTCUSDT")
-    assert not any("/cm/" in url for url in bucket.urls)
+    assert not any("/cm/" in urllib.parse.unquote(url) for url in bucket.urls)
     assert not bucket.requests
 
 

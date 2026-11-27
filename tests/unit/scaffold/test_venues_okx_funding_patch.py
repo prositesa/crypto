@@ -112,7 +112,7 @@ def history_disk(
         "trades": {venue: {"from": "earliest"} for venue in ("binance", "bybit", "okx", "kraken")},
         "venues": {venue: {"enabled": venue in enabled} for venue in ("bybit", "okx", "kraken")},
         "mbit": {"archive": 0, "venues": 0, "mirror": 0},
-        "rolling": {"forecast_days": 60, "growth_window_days": 30},
+        "rolling": {"forecast_days": 60, "growth_window_days": 30, "full_margin_bytes": 20 * 10**9},
     }
     cfg["trades"]["okx"]["from"] = okx_from
     disk = HistoryDisk(mount, root, base / "run", base / "history.json", cfg)

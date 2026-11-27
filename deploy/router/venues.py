@@ -271,7 +271,7 @@ FLOOR_KEYS = frozenset({"share", "extra_bytes"})
 TRADE_VENUES = ("binance", "bybit", "okx", "kraken")
 ARCHIVE_VENUES = ("bybit", "okx", "kraken")
 MBIT_TOOLS = ("archive", "venues", "mirror")
-ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
+ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days", "full_margin_bytes"})
 MIN_SAMPLE_DAYS = 7
 MAX_DAYS = 3650
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -392,6 +392,10 @@ def _rolling_problem(rolling: object) -> str:
             (
                 _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
                 f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+            ),
+            (
+                _int(rolling["full_margin_bytes"], 0),
+                "rolling.full_margin_bytes must be a non-negative integer",
             ),
         )
     )

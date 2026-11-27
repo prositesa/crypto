@@ -344,7 +344,7 @@ def make_disk(tmp_path: Path) -> Disk:
         "trades": {venue: {"from": "earliest"} for venue in ("binance", "bybit", "okx", "kraken")},
         "venues": {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")},
         "mbit": {"archive": 0, "venues": 0, "mirror": 0},
-        "rolling": {"forecast_days": 60, "growth_window_days": 30},
+        "rolling": {"forecast_days": 60, "growth_window_days": 30, "full_margin_bytes": 20 * 10**9},
     }
     disk = Disk(base, mount, root, base / "run", base / "history.json", cfg)
     disk.write_config()

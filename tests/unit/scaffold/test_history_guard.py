@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from deploy.router import history_move
+from deploy.router import history_move, mirror, venues
+from scripts import public_market_history, public_market_reconcile
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -91,7 +92,7 @@ def make_disk(tmp_path: Path) -> Disk:
         "trades": {venue: {"from": "earliest"} for venue in ("binance", "bybit", "okx", "kraken")},
         "venues": {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")},
         "mbit": {"archive": 0, "venues": 0, "mirror": 0},
-        "rolling": {"forecast_days": 60, "growth_window_days": 30},
+        "rolling": {"forecast_days": 60, "growth_window_days": 30, "full_margin_bytes": 20 * 10**9},
     }
     disk = Disk(mount, root, base / "run", src, base / "history.json", cfg)
     disk.write_config()
@@ -346,7 +347,48 @@ def test_the_deployed_config_follows_schema_1_with_the_rolling_years_values() ->
     )
     assert cfg["venues"] == {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")}
     assert set(cfg["mbit"].values()) == {0}
-    assert cfg["rolling"]["forecast_days"] == 60
+    assert cfg["rolling"] == {
+        "forecast_days": 60,
+        "growth_window_days": 30,
+        "full_margin_bytes": 20 * 10**9,
+    }
+
+
+def _config_checkers() -> dict[str, Callable[[object], str]]:
+    """config_problem of every history tool that reads history.json (one closed schema)."""
+    return {
+        "history_move": history_move.config_problem,
+        "mirror": mirror.config_problem,
+        "venues": venues.config_problem,
+        "public_market_history": public_market_history.config_problem,
+        "public_market_reconcile": public_market_reconcile.config_problem,
+    }
+
+
+@pytest.mark.parametrize(
+    ("margin", "accepted"),
+    [(20 * 10**9, True), (0, True), (-1, False), (True, False), ("20e9", False), (2.0e10, False)],
+)
+def test_every_tool_reads_rolling_full_margin_bytes_as_a_non_negative_integer(
+    disk: Disk, margin: object, accepted: bool
+) -> None:
+    """ROLL-GROWTH-COUNTERS: rolling.full_margin_bytes (history_move roll frees a year whenever
+    the free space above the floor is below it) is part of the one closed schema, so every tool
+    accepts the deployed config and refuses a malformed value alike; a config without it refuses
+    too."""
+    disk.cfg["rolling"]["full_margin_bytes"] = margin
+    for tool, problem in _config_checkers().items():
+        found = problem(disk.cfg)
+        assert (found == "") is accepted, (tool, found)
+        if not accepted:
+            assert found == "rolling.full_margin_bytes must be a non-negative integer", tool
+    del disk.cfg["rolling"]["full_margin_bytes"]
+    for tool, problem in _config_checkers().items():
+        assert problem(disk.cfg).startswith("rolling keys must be exactly"), tool
+    deployed = json.loads((PROJECT_ROOT / "deploy/router/history.json").read_bytes())
+    assert {
+        tool: problem(deployed) for tool, problem in _config_checkers().items()
+    } == dict.fromkeys(_config_checkers(), "")
 
 
 def _guard_defs() -> dict[str, ast.FunctionDef]:

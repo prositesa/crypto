@@ -645,7 +645,11 @@ GOOD_KEYS = [
     "data/futures/um/monthly/fundingRate/1000SHIBUSDT/1000SHIBUSDT-fundingRate-2026-09.zip",
     "data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2025-10-01.zip",
     "data/futures/um/daily/bookDepth/BTCUSDT/BTCUSDT-bookDepth-2023-01-01.zip",
-    # Binance lists perpetuals named in Chinese; their archive keys keep the name (seen 2026-10-16)
+]
+# Binance lists perpetuals named in Chinese; their archive keys keep the name (seen 2026-10-16).
+# Matched against KEY_RE without a path: dest_of resolves the path, and a non-ASCII path cannot be
+# encoded under leg A's ASCII file-system encoding (production runs in UTF-8, as leg B does).
+CJK_KEYS = [
     "data/futures/um/monthly/klines/币安人生USDT/1m/币安人生USDT-1m-2026-09.zip",
     "data/futures/um/monthly/klines/哈基米USDT/1m/哈基米USDT-1m-2026-09.zip",
 ]
@@ -684,6 +688,8 @@ def test_url_of_percent_encodes_non_ascii_names() -> None:
 def test_key_shapes(disk: Disk, mirror_log: pytest.LogCaptureFixture) -> None:
     for key in GOOD_KEYS:
         assert mirror.dest_of(key) == disk.root / key, key
+    for key in CJK_KEYS:
+        assert mirror.KEY_RE.fullmatch(key), key
     mirror_log.clear()
     for key in BAD_KEYS:
         assert mirror.dest_of(key) is None, key
@@ -770,7 +776,7 @@ def test_cm_rows_of_an_old_daily_retry_list_count_invalid(disk: Disk, net: FakeN
 def test_listing_takes_only_crypto_perpetual_folders_and_records_why(
     disk: Disk, net: FakeNet
 ) -> None:
-    keep = [monthly("BTCUSDT"), monthly("S01USDT"), monthly(CJK), monthly("OLDUSDC")]
+    keep = [monthly("BTCUSDT"), monthly("S01USDT"), monthly("OLDUSDC")]  # CJK: test_key_shapes
     leave = [
         monthly("BTCUSDT_250328", "2025-01"),  # dated (decision 4)
         monthly("TSLAUSDT"),  # TradFi perpetual (decision 1)

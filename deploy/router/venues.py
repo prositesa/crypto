@@ -140,7 +140,8 @@ the venues' rate-limit codes (Bybit 10006/10018, OKX 50011/50061). Bytes are unc
 mbit.venues is positive. Stdlib only.
 
 Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next pass resumes
-the rest. The loop starts immediately, waits one hour after complete passes and SYNC_RETRY_S after
+the rest. The loop starts immediately, waits one hour after complete passes (trade files that only
+wait in their registers or behind a stage pause count as complete for this) and SYNC_RETRY_S after
 incomplete or failed ones. The reserve guard reads statvfs of the root before each new data file:
 below the config floor no data file is written (one gap row {reason: disk_reserve} in
 <root>/venues-gaps.jsonl, ERROR in the log once an hour) until free space is back above the floor +
@@ -2034,6 +2035,10 @@ def rest_unit(ctx: Ctx, ds: RestDs, ledger: Ledger, row: dict[str, Any]) -> str:
 
 
 GOOD = {"skip", "ok", "adopted", "sealed", "nodata", "unreachable", "absent", "rolled"}
+# Trade files that wait in their registers (a refusal or failure not due yet) or behind a stage
+# pause: a pass sooner changes nothing for them, so they keep the hourly cadence (no SYNC_RETRY_S
+# loop for one stuck file), but no <venue>.complete is written while any waits.
+WAITING = frozenset({"refused", "failing", "paused", "stopped"})
 DAILY_UNIT_RE = re.compile(r"(.+-\d{4}-\d{2})-\d{2}\.csv\.gz")
 
 
@@ -5678,10 +5683,12 @@ def drop_failed_hold(venue: str, mode: str) -> None:
 
 
 def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
-    """One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure
-    (then manifests/<venue>.complete is written). Errors are logged, never raised: the other venues
-    go on. A sync takes no new file after SYNC_BUDGET_S; a list or fetch has no budget. A pass that
-    ran to its end (not blocked, no error, the guard held) marks the venue finished in ctx.
+    """One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure a
+    pass sooner could change (files WAITING in their registers or behind a stage pause are logged,
+    not counted; manifests/<venue>.complete is written once a pass ends with none of either).
+    Errors are logged, never raised: the other venues go on. A sync takes no new file after
+    SYNC_BUDGET_S; a list or fetch has no budget. A pass that ran to its end (not blocked, no
+    error, the guard held) marks the venue finished in ctx.
     """
     began = CLOCK.mono()
     if mode == "sync":
@@ -5708,8 +5715,13 @@ def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
             log.info(line)
             print(line)  # noqa: T201 -- Standalone CLI/self-check output.
         return True
-    bad = {name: {k: v for k, v in c.items() if k not in GOOD} for name, c in counts.items()}
+    bad = {
+        name: {k: v for k, v in c.items() if k not in GOOD and k not in WAITING}
+        for name, c in counts.items()
+    }
     bad = {name: c for name, c in bad.items() if c}
+    waiting = {name: {k: v for k, v in c.items() if k in WAITING} for name, c in counts.items()}
+    waiting = {name: c for name, c in waiting.items() if c}
     log.info(
         "%s %s finished in %.0f s: %s; %d requests, %.2f GB",
         venue,
@@ -5722,6 +5734,14 @@ def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
     if bad:
         log.warning("%s %s: not complete: %s (tried again next run)", venue, mode, bad)
         return False
+    if waiting:
+        log.info(
+            "%s %s: files waiting in their registers or behind a stage pause: %s",
+            venue,
+            mode,
+            waiting,
+        )
+        return True
     if not complete_mark(venue).exists():
         write_atomic(
             complete_mark(venue), f"{utc_now()} {json.dumps(counts, sort_keys=True)}\n".encode()

@@ -1571,6 +1571,27 @@ def test_a_clean_sync_pass_writes_the_pass_proof_and_an_unclean_one_does_not(
     assert not proof.exists()
 
 
+def test_trade_files_waiting_in_their_registers_keep_the_hourly_cadence_without_complete_mark(
+    disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del disk
+    counts: list[dict[str, int]] = []
+
+    def bybit(_ctx: venues.Ctx, _mode: str) -> dict[str, Any]:
+        return {"klines_1m": {"skip": 3}, "trades": counts[0]}
+
+    monkeypatch.setitem(venues.VENUE_RUNS, "bybit", bybit)
+    for waiting in ({"skip": 5, "refused": 2, "failing": 1}, {"paused": 1}, {"stopped": 1}):
+        counts[:] = [waiting]
+        assert venues.run_venue(venues.Ctx(), "bybit", "sync")  # a pass sooner changes nothing
+        assert not venues.complete_mark("bybit").exists()  # but the venue is not complete
+    counts[:] = [{"skip": 5, "failed": 1}]  # a new failure: tried again after SYNC_RETRY_S
+    assert not venues.run_venue(venues.Ctx(), "bybit", "sync")
+    counts[:] = [{"skip": 5, "absent": 1}]
+    assert venues.run_venue(venues.Ctx(), "bybit", "sync")
+    assert venues.complete_mark("bybit").exists()
+
+
 def test_config_replaces_venues_enabled_and_locks_live_in_the_run_dir(disk: HistoryDisk) -> None:
     assert venues.enabled_venues() == ["bybit", "okx", "kraken"]
     for venue in ("bybit", "okx", "kraken"):

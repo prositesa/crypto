@@ -1603,9 +1603,12 @@ def test_roll_interval_must_be_a_positive_whole_number(workers: Workers, interva
     assert not workers.run.exists()
 
 
-def test_history_worker_waiting_for_the_disk_stays_alive_and_restarts_by_its_run_dir_lock(
+def test_archive_restart_reaches_a_worker_waiting_for_the_disk_by_its_run_dir_lock(
     workers: Workers,
 ) -> None:
+    # The subject is restart: a worker waiting for the history disk holds only its run-dir
+    # lock, and the restart finds and retires it through that lock. (The fixture worker never
+    # exits while it waits, so this does not test the supervisor's own restart policy.)
     workers.install()
     workers.env["FAKE_PUBLIC_WAIT_MODE"] = "archive"
     workers.foreground("archive")
@@ -1622,7 +1625,7 @@ def test_history_worker_waiting_for_the_disk_stays_alive_and_restarts_by_its_run
     )
     replacement = next(row for row in rows if row["event"] == "waiting" and row["attempt"] == 2)
     assert replacement["parent"] == waiting["parent"]
-    # Only the requested restart replaced it; the supervisor never restarted a waiting worker.
+    # Exactly one replacement, the one the restart requested, under the same supervisor.
     assert [row["attempt"] for row in rows if row["event"] == "waiting"] == [1, 2]
     assert not any(row["event"] in {"failed", "duplicate"} for row in rows)
     assert (workers.counters / "archive").read_text(encoding="utf-8") == "2"

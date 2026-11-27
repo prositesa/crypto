@@ -1399,6 +1399,24 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     assert klines == {"PF_XBTUSD", "PF_DEADUSD"}
 
 
+def test_tokenized_gold_is_tradfi_on_every_venue_whatever_class_the_venue_gives_it() -> None:
+    now = ms(2026, 11, 25, 12)
+    usdt: dict[str, Any] = {"settle": "USDT", "quote": "USDT", "status": "Trading"}
+    usdt |= {"symbolType": "", "first": ms(2026, 11, 1)}
+    bybit = {"XAUTUSDT": usdt, "PAXGPERP": usdt | {"settle": "USDC"}, "BTCUSDT": usdt}
+    rows, info = venues.bybit_trade_plan(bybit, now, venues.Scope("bybit", "", None))
+    assert {row["key"].split("/")[2] for row in rows} == {"BTCUSDT"}
+    assert info["excluded"] == {"PAXGPERP": "tokenized-gold", "XAUTUSDT": "tokenized-gold"}
+    okx = {"XAUT-USDT-SWAP": {"category": "1"}}
+    assert venues.okx_family_class("XAUT-USDT", okx) == (False, "tokenized-gold")
+    assert venues.okx_family_class("PAXG-USDT", {}) == (False, "tokenized-gold")
+    live = {"status": "live", "opening": ms(2026, 11, 1), "category": "Stablecoin"}  # as listed
+    kraken = {"PF_PAXGUSD": live, "PF_XAUTUSD": live, "PF_USDTUSD": live}
+    rows, info = venues.kraken_trade_plan(kraken, now, venues.Scope("kraken", "", None))
+    assert {row["key"].split("/")[2] for row in rows} == {"PF_USDTUSD"}
+    assert info["excluded"] == {"PF_PAXGUSD": "tokenized-gold", "PF_XAUTUSD": "tokenized-gold"}
+
+
 def test_a_kraken_month_is_sealed_and_a_day_planned_only_a_settle_margin_after_it_ended() -> None:
     universe = {"PF_XBTUSD": {"status": "live", "opening": ms(2026, 10, 15), "category": "Layer 1"}}
     scope = venues.Scope("kraken", "", None)

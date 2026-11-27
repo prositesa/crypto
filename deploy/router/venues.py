@@ -66,8 +66,9 @@ DATA-TOOLS-DESIGN-ANSWERS-20261127): Bybit symbolType '' or 'innovation' with se
 USDC; OKX families -USDT/-USDC whose instCategory is "1" (a family OKX no longer lists and no kept
 catalogue record names is planned as crypto by the rule `okx-unrecorded`, one whose kept record has
 no category by the rule `okx-instCategory:empty`, both written in the plan, never silently); Kraken
-PF_ whose category is outside KRAKEN_TRADFI. Coin-margined, dated, spot, margin and options trade
-files are never listed. Each pass also honours trades.<venue>.from and
+PF_ whose category is outside KRAKEN_TRADFI; tokenized gold (XAUT, PAXG) is TradFi on every venue
+(rule tokenized-gold, readme-answers Q-FV-3/30). Coin-margined, dated, spot, margin and options
+trade files are never listed. Each pass also honours trades.<venue>.from and
 <root>/manifests/rolling/floor-year.json (no trade file of a year before earliest_trade_year is
 planned or downloaded; a malformed floor-year file stops the trade stage). Files:
     bybit/trades/<SYM>/<SYM><YYYY-MM-DD>.csv.gz   as published on public.bybit.com/trading, one per
@@ -625,6 +626,16 @@ KRAKEN_SYMBOL_RE = re.compile(r"PF_[A-Z0-9]{1,30}USD")
 # The TradFi categories (LIVE-DESIGN 0.3, HISTORY-DESIGN 0.2): any other category is crypto for the
 # trade history (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127).
 KRAKEN_TRADFI = frozenset({"xStocks", "Equities", "Commodities", "Forex", "Pre-IPO", "Indices"})
+# Tokenized gold is TradFi on every venue (readme-answers Q-FV-3/30 names Bybit's XAUT and PAXG
+# TradFi; decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127 keeps metals out of the history), by
+# base coin and whatever class the venue gives it: Kraken lists PF_PAXGUSD and PF_XAUTUSD under
+# category "Stablecoin" (instruments of 2026-11-26).
+TOKENIZED_GOLD = frozenset({"XAUT", "PAXG"})
+TOKENIZED_GOLD_RULE = "tokenized-gold"
+TOKENIZED_GOLD_NOTE = (
+    "tokenized-gold: XAUT and PAXG are TradFi metals (readme-answers Q-FV-3/30, decision 1 of "
+    "DATA-TOOLS-DESIGN-ANSWERS-20261127), excluded whatever class the venue gives them"
+)
 KRAKEN_TRADES_PATH = "/api/history/v3/market/{symbol}/executions"
 KRAKEN_TRADES_PAGE = 1000  # executions a page (measured: a fixed 1000 with count=1000)
 # A trade unit is planned only once it ended this long ago: how far the executions history lags
@@ -2657,6 +2668,15 @@ def bybit_trade_class(entry: dict[str, Any]) -> tuple[bool, str]:
     return kind in BYBIT_CRYPTO_TYPES, f"bybit-symbolType:{kind or 'empty'}"
 
 
+def bybit_base(symbol: str) -> str:
+    """The base coin of a Bybit linear perpetual: its symbol without the USDT, USDC or PERP (the
+    USDC perpetuals' <BASE>PERP) suffix."""
+    for suffix in ("USDT", "USDC", "PERP"):
+        if symbol.endswith(suffix):
+            return symbol.removesuffix(suffix)
+    return symbol
+
+
 def bybit_settle(symbol: str, entry: dict[str, Any]) -> str:
     settle = entry.get("settle")
     if isinstance(settle, str) and settle:
@@ -2683,6 +2703,8 @@ def bybit_trade_plan(
             continue
         settle = bybit_settle(symbol, entry)
         crypto, rule = bybit_trade_class(entry)
+        if crypto and bybit_base(symbol) in TOKENIZED_GOLD:
+            crypto, rule = False, TOKENIZED_GOLD_RULE
         if settle not in BYBIT_SETTLES or not crypto:
             excluded[symbol] = rule if settle in BYBIT_SETTLES else f"settle {settle or 'none'}"
             continue
@@ -2708,6 +2730,7 @@ def bybit_trade_plan(
         "symbols": sum(rules.values()),
         "class_rules": dict(rules),
         "excluded": excluded,
+        "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
         "unprobed": unprobed,
         "files": len(rows),
     }
@@ -4197,7 +4220,9 @@ def okx_family_class(family: str, universe: dict[str, Any]) -> tuple[bool, str]:
     publishes no class for delisted swaps: a family no kept record names is planned as crypto by the
     rule okx-unrecorded, and one whose kept record carries no category by the rule
     okx-instCategory:empty (both written in the plan; OKX's TradFi swaps are recent listings the
-    universe records while they trade)."""
+    universe records while they trade). Tokenized gold is never crypto (TOKENIZED_GOLD)."""
+    if family.split("-", 1)[0] in TOKENIZED_GOLD:
+        return False, TOKENIZED_GOLD_RULE
     entry = universe.get(f"{family}-SWAP")
     if not isinstance(entry, dict):
         return True, "okx-unrecorded"
@@ -4338,6 +4363,7 @@ def okx_trade_info(
             "okx-instCategory:empty: a kept catalogue record without a category; planned as crypto"
         ),
         "uncategorized": sorted(uncategorized),
+        "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
     }
 
 
@@ -5367,10 +5393,10 @@ def kraken_trade_plan(
     universe: dict[str, Any], now: int, scope: Scope
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The trade units (design 2.5 narrowed by decision 1): every PF_ perpetual whose category is
-    outside KRAKEN_TRADFI, live or delisted (a delisted one once its cut is known), a file per
-    complete month and per day of the current month from its listing day, in scope, newest first;
-    a unit only once it ended KRAKEN_TRADES_SETTLE ago (the plan's day is now - that margin, so a
-    month is sealed a margin after it ends too)."""
+    outside KRAKEN_TRADFI and whose base is not tokenized gold (TOKENIZED_GOLD), live or delisted (a
+    delisted one once its cut is known), a file per complete month and per day of the current month
+    from its listing day, in scope, newest first; a unit only once it ended KRAKEN_TRADES_SETTLE ago
+    (the plan's day is now - that margin, so a month is sealed a margin after it ends too)."""
     today = day_start(now - KRAKEN_TRADES_SETTLE)
     rows: list[dict[str, Any]] = []
     rules: Counter[str] = Counter()
@@ -5382,7 +5408,9 @@ def kraken_trade_plan(
             continue
         category = str(entry.get("category") or "")
         rule = f"kraken-category:{category or 'empty'}"
-        if category in KRAKEN_TRADFI:
+        if symbol.removeprefix("PF_").removesuffix("USD") in TOKENIZED_GOLD:
+            rule = TOKENIZED_GOLD_RULE
+        if category in KRAKEN_TRADFI or rule == TOKENIZED_GOLD_RULE:
             excluded[symbol] = rule
             continue
         end = today
@@ -5403,6 +5431,7 @@ def kraken_trade_plan(
         "symbols": sum(rules.values()),
         "class_rules": dict(rules),
         "excluded": excluded,
+        "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
         "files": len(rows),
     }
     return rows, info

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: nativeR2 1PASS/3FAIL: risk invalidate passed; funding cut4.135s>4s, config publish0.711s>500ms and market MD05 lag. History-before-cut/schema reuse source C0/C0, Linuxstatic GREEN; six temporary observers removed. Native31/H5 results retained; clean Linux delta + native3 then ONE final train/merge OPEN. Receipt DIAG-P5-NATIVE-R2-9BF166F-NB.
+- State: cb10 x8620 PASS/5FAIL at added admission check after own READ. R2 captures operation predecessor after history, keeps original guards; Linuxstatic GREEN. Codec/default500/4s20 retained. Native3, final train/merge OPEN. Receipt DIAG-P5-MEASURED-NATIVE-CB10CF3-XB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

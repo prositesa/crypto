@@ -2439,6 +2439,11 @@ class NativePaperFinancialSource:
         view = configured.capture()
         if view.activation is None or view.publication_id is None:
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+        # Whole-Store replay precedes the venue's actual read-time funding cut.
+        # Native READ has installed its current checkpoint. Check pending permission
+        # across history, then capture the operation's current predecessor.
+        phase.history = await _NATIVE_FLAT_HISTORY(_paper(_binding))
+        _market_pending_permission(self, pending)
         before = repository._capture_root()
         machine = methods["_snapshot"](economic.records)
         digest, backend, epoch = (
@@ -2450,11 +2455,6 @@ class NativePaperFinancialSource:
             self._check_flat_market_source(read_source, machine)
         elif pending.route == "SETTINGS":
             self._check_settings_market_source(read_source, machine, economic.venue.scope, before)
-        # Whole-Store replay precedes the venue's actual read-time funding cut.
-        # Preparation still checks Core generation; before_full rechecks this
-        # exact Writer/fingerprint and the unchanged original cut's freshness.
-        phase.history = await _NATIVE_FLAT_HISTORY(_paper(_binding))
-        _market_pending_current(self, pending)
         for key in origin.keys:
             await origin.funding.refresh(key, deadline_ns=deadline, max_age_ns=origin.max_age_ns)
             _market_pending_permission(self, pending)

@@ -726,17 +726,26 @@
       "archive_sha256": "114b89543c45ce16c8422a2a21b15278739e01f5370f55b6504350f57c2d701a"
     },
     "measured_native_repairs": {
-      "funding_source_sha256": "149ce0cad72b22da32744bd272a17b4e1598d90b52b325d15458c3f0c19677a0",
+      "funding_source_sha256": "2f4738dd58e51fcc70dc536e3311bf6723a7af3ba412fe72f548d75ec363daa0",
       "configuration_source_sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190",
       "change": "Only whole-history before read-time cut and five fixed schema objects/ten construction substitutions; real Core/Writer/FULL/currentness/freshness/deadlines retained.",
       "temporary_observers": "REMOVED6_WITH_EXACT_TARGETED_SUBJECT_RESTORATION; facts/receipts archived",
       "runtime": "PENDING_CLEAN_LINUX_AND_NATIVE_AFFECTED_CHECK",
       "adapter_static": "GREEN_RUFF_MYPY",
       "adapter_review": "CLOSED0_SOURCE_REVIEW_ONLY_785ac6d06a30375e38566a5fb32a2ffce0560175755e3b75677ca65c670eb614",
-      "funding_static": "GREEN_RUFF_MYPY_SOURCE_HELD_149CE0; R2 finding test-only assert split repaired and R3 GREEN",
+      "funding_static": "GREEN_R4_RUFF_MYPY",
       "final_train_started": false,
-      "funding_review": "CLOSED0_SOURCE_REVIEW_ONLY_8e8c019c7851353788f1c36b070bfc66aabd324dfd6c3ddabdb389ce66000381",
-      "causal_test_sha256": "5dbefb61626c393aaf949c764f767311507c4640e66fcef4a42e963adbe8df6c"
+      "funding_review": "R1_SEAM_APPROVAL_WITHDRAWN; exact R2 integrated continuation pending",
+      "causal_test_sha256": "5dbefb61626c393aaf949c764f767311507c4640e66fcef4a42e963adbe8df6c",
+      "x86_after_r1": {
+        "label": "DIAG-P5-MEASURED-NATIVE-CB10CF3-XB",
+        "head": "cb10cf376dbb82c9f0c3b219d31a942a9ad16721",
+        "passed": 20,
+        "failed": 5,
+        "archive_sha256": "27704a48e5c99d2979b5d4938deedf2d386a021e9eeeb31a18f18e4168d8bcab",
+        "cause": "Added pending-current check reused earlier pending.machine after actual READ installed its returned checkpoint; repaired phase only",
+        "reuse": "20 strictcodec/default500/real4s GREEN remain held; five failures retry only"
+      }
     }
   },
   "current_native_focused": {

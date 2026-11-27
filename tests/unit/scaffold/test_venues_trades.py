@@ -693,6 +693,31 @@ def okx_url(family: str, month: str) -> str:
     return f"{OKX_FILES}{month.replace('-', '')}/{okx_name(family, month)}?v=1001"
 
 
+def okx_listing(
+    asked: list[str], skip: set[tuple[str, str]] | None = None
+) -> Callable[[str, str, dict[str, str]], Answer]:
+    """The module-1 monthly listing: one file for every family asked, in the UTC+8 month that
+    `begin` starts, except the (family, month) pairs in skip; `asked` records each month asked."""
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        month = venues.ym(int(query["begin"][0]) + venues.UTC8)
+        asked.append(month)
+        details = [
+            {
+                "instFamily": family,
+                "groupDetails": [
+                    {"filename": okx_name(family, month), "url": okx_url(family, month)}
+                ],
+            }
+            for family in query["instFamilyList"][0].split(",")
+            if (family, month) not in (skip or set())
+        ]
+        return json_answer({"code": "0", "msg": "", "data": [{"details": details}]})
+
+    return serve
+
+
 def test_okx_trade_listing_is_monthly_5_families_a_call_crypto_only_with_the_rule_recorded(
     disk: HistoryDisk, net: Net
 ) -> None:
@@ -767,6 +792,33 @@ def test_okx_trade_listing_is_monthly_5_families_a_call_crypto_only_with_the_rul
     calls = len(net.calls)
     venues.okx_trade_manifest(venues.Ctx(), universe, candle_rows, scope, rows)
     assert len(net.calls) == calls  # a month is listed once
+
+
+def test_an_okx_trades_manifest_that_cannot_be_read_lists_every_month_again(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    candle_rows = seed_candles(["BTC-USDT-SWAP", "ETH-USDT-SWAP"])
+    universe = {"BTC-USDT-SWAP": {"category": "1"}, "ETH-USDT-SWAP": {"category": "1"}}
+    asked: list[str] = []
+    net.route(OKX_LISTING, okx_listing(asked))
+    ctx = venues.Ctx()
+    assert venues.okx_trades_stage(ctx, "list", universe, candle_rows) == {}
+    rows = venues.read_manifest("okx", "trades")
+    assert rows is not None
+    assert [row["key"].split("/")[2] for row in rows] == ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]
+    assert asked == ["2022-01"]
+    venues.okx_trades_stage(ctx, "list", universe, candle_rows)
+    assert asked == ["2022-01"]  # listed once while the manifest holds it
+    path = venues.mfile("okx", "trades", ".jsonl")
+    path.write_bytes(b"{}\n")  # cut by a power loss: no longer what its summary names
+    venues.okx_trades_stage(ctx, "list", universe, candle_rows)
+    assert asked == ["2022-01", "2022-01"]  # every month listed again
+    assert venues.read_manifest("okx", "trades") == rows
+    path.unlink()  # a missing manifest is the same
+    venues.okx_trades_stage(ctx, "list", universe, candle_rows)
+    assert len(asked) == 3
+    assert venues.read_manifest("okx", "trades") == rows
 
 
 def test_okx_utc8_months_map_the_last_utc_day_to_both_files() -> None:

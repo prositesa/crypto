@@ -4187,11 +4187,19 @@ def okx_trade_manifest(
     universe: dict[str, Any],
     candle_rows: list[dict[str, Any]],
     scope: Scope,
-    rows: list[dict[str, Any]],
+    rows: list[dict[str, Any]] | None,
 ) -> list[dict[str, Any]]:
     """List the new months, then write the trades manifest and, after it, the months listed
-    (manifests/okx-trades-listed.json; a crash in between lists them again)."""
+    (manifests/okx-trades-listed.json; a crash in between lists them again). rows None: the
+    manifest is missing or does not match its summary (a crash, a power cut or a guard failure
+    while it was written); the months listed are forgotten first, so every month is listed again
+    and no file leaves the plan (kept, they would leave the older months out of every later
+    manifest)."""
     path = mfile("okx", "trades-listed", ".json")
+    if rows is None:
+        log.warning("okx trades: no readable trades manifest; every month is listed again")
+        write_atomic(path, dump_json({}))
+        rows = []
     state = load_json(path)
     state = state if isinstance(state, dict) else {}
     new, listed = okx_list_trades(ctx, universe, candle_rows, scope, state)
@@ -4220,7 +4228,7 @@ def okx_trades_stage(
         return {"scope_refused": 1}
     rows = read_manifest("okx", TRADES)
     if rows is None or mode != "fetch":
-        rows = okx_trade_manifest(ctx, universe, candle_rows, scope, rows or [])
+        rows = okx_trade_manifest(ctx, universe, candle_rows, scope, rows)
     if mode == "list":
         return {}
     todo = [r for r in rows if isinstance(r.get("period"), str) and scope.month_ok(r["period"])]

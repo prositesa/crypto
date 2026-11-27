@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: complete native IOC+same-files restart GREEN1; public warm start50.887s/settings21.787s/submit18.433s, load23/0 errors (archive65ec5615, freeze removed). Measured PAPER local70s/public-startup110s repair and diagnostic cleanup adopted; Linux static13 GREEN; affected default+guard runtime, integrated review and ONE final train/merge remain OPEN.
+- State: measured PAPER70s/local and110s/public startup repair CLOSED0 review34928ee5 + actual-default500/8000 IOC/durable/restart and saved-row/real-deadline controls x86 GREEN16 (archive541dbbe6, owned freeze removed). Temporary probes/manual profilers removed,55 collected tests held. Current main b727 joined; ONE final whole x86/native train and exact-head merge remain OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

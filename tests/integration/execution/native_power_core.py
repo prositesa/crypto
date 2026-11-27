@@ -154,6 +154,7 @@ async def native_entry(
     settings: Settings, risk: HandoffRig, gate: NativePowerGate
 ) -> AsyncIterator[ExecEngine]:
     """The existing factory/startup-worker/native-entry composition, unchanged."""
+    assert risk.durable.repository.clock_source()._clock is risk.runtime.clock
     boot = read_boot_id()
     intake = IntentIntake(risk.engine)
     engines: list[ExecEngine] = []
@@ -392,6 +393,7 @@ def main() -> None:
             int(serial),
             restore=restoring,
             clock_step_ns=POWER_OUTAGE_NS if restoring else 0,
+            native_clock=True,
         ) as risk:
             settings = scenario_settings()
             clock = cast("ManualClock", risk.runtime.clock)

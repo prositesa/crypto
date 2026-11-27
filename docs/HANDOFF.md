@@ -14,7 +14,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Blockers: nonflat restart on0a6fd fails ORIGINAL_FILLED_RESERVATION_REQUIRED (597bf6; exact failed predicate unknown). Native QUERY-to-FULL implementation is source-reviewed; runtime/negative controls, broader cleanup and unresolved exit proofs remain OPEN.
 - Next: run the passive short reservation diagnostic and real TX1/SENT-kill/native Recon-FULL case; repair measured failures. Then ONE final x86 whole + native B/A, final review association, merge/release/deploy/health and delegated closure.
 
-- P5 native financial repair / Root01a20925: integrated original QUERY fills -> single durable FULL/CAS; removed25 orphans+4 obsolete CP helpers. Source review CLOSED0 (.cache/p5-closure-20261123/review/phase5-cash-native-recon-final-adopted-source-review.json); runtime/final acceptance OPEN.
+- P5 recovery tests / Root01a20925:0a0cfd RED2/49.66s (.cache/integration/diagnostics/DIAG-P5-NATIVE-FINANCE-0A0CFD-XB); corrected separate-clock CP fixture and ambiguous reservation observer. Original guards unchanged; native FULL/PAPER recovery and final acceptance OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

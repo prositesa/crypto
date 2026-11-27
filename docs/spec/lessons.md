@@ -219,3 +219,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - Provider docs: L520 (keep observed blank provider fields; validate type, not non-emptiness, unless the contract says
   so) and L539.
 - Ops note: any product facts from L548.
+
+- P5 recovery fixtures: native_power_core asserts the original shared clock before submission; failed-join metadata distinguishes missing values from an actual zero/multiple count. Keep the original exception and all available facts.

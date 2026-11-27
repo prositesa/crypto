@@ -2,7 +2,7 @@
 
 The seed/restart is the original protected default PAPER composition. The
 observer sees only the real recovery observation's counts/type names and the
-original reservation guard's booleans/normalized ratios when that guard raises. It
+original reservation guard's booleans/normalized ratios from its failure traceback. It
 does not construct an observation, change a product call, clear debt or catch
 the original refusal as success. No gap-replay/phase acceptance is claimed.
 """
@@ -13,7 +13,6 @@ import asyncio
 import json
 import sys
 from collections import Counter
-from contextlib import contextmanager
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
@@ -37,10 +36,8 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationItem, ReservationPhase
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
     from decimal import Decimal
     from pathlib import Path
-    from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
 
@@ -84,7 +81,13 @@ def _filled_reservation_guard_values(
     )
     predicates: dict[str, bool | None] = dict.fromkeys(names)
     predicates["single_retained"] = isinstance(retained, tuple) and len(retained) == 1
-    item = retained[0] if isinstance(retained, tuple) and len(retained) == 1 else None
+    item = retained[0] if isinstance(retained, tuple) and retained else None
+    metadata = {
+        "retained": _counts(retained),
+        "trade_type": type(trade).__name__,
+        "cover_type": type(cover).__name__,
+        "original_index0_present": item is not None,
+    }
     if (
         not isinstance(item, ReservationItem)
         or not isinstance(trade, TradeRecord)
@@ -94,7 +97,10 @@ def _filled_reservation_guard_values(
             "predicates": predicates,
             "phase": None,
             "ratios": {},
-            "grade": "GUARD_LOCALS_UNAVAILABLE",
+            "grade": "ACTUAL_RETAINED_CARDINALITY_REFUSAL"
+            if isinstance(retained, tuple) and not retained
+            else "ACTUAL_GUARD_LOCAL_TYPE_UNAVAILABLE",
+            "locals_metadata": metadata,
         }
     filled = Fraction(trade.filled_quantity)
     binding = item.binding
@@ -116,6 +122,7 @@ def _filled_reservation_guard_values(
     )
     return {
         "grade": "ACTUAL_FILLED_RESERVATION_GUARD_REFUSAL",
+        "locals_metadata": metadata,
         "predicates": predicates,
         "phase": item.phase.value,
         "ratios": {
@@ -132,86 +139,55 @@ def _filled_reservation_guard_values(
     }
 
 
-@contextmanager
-def _actual_recovery_counts() -> Iterator[list[dict[str, object]]]:  # noqa: C901, PLR0915 -- One owned monitoring lease with complete callback restoration.
-    """Observe the original producer's immutable argument, without replacing it."""
-    original = paper_recovery._require_closed_obligations
-    code = original.__code__
-    join_code = paper_recovery._nonflat_primary_join.__code__
-    monitor = sys.monitoring
-    before = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next(index for index, value in enumerate(before) if value is None)
+def _actual_recovery_counts(error: BaseException) -> list[dict[str, object]]:
+    """Inspect the original failed frame after unwinding; perform no monitoring.
+
+    No producer/guard is replaced or called again. The traceback already owns
+    the exact observation and locals the original rejection used.
+    """
     rows: list[dict[str, object]] = []
-
-    def entered(actual: CodeType, _offset: int) -> None:
-        # Observer errors are metadata; they cannot replace the product result.
-        try:
-            if len(rows) >= 8:
-                if not rows or rows[-1].get("grade") != "OVERFLOW":
-                    rows.append({"grade": "OVERFLOW"})
-                return
-            frame = sys._getframe(1)
-            if actual is not code or frame.f_code is not code:
-                rows.append({"grade": "WRONG_OBSERVER_FRAME"})
-                return
-            observed = frame.f_locals.get("observed")
-            if type(observed) is not paper_recovery.NativePaperRecoveryObservation:
-                rows.append({"grade": "UNEXPECTED_ARGUMENT_TYPE", "type": type(observed).__name__})
-                return
-            rows.append(
-                {
-                    "grade": "ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY",
-                    "pending_effects": _counts(observed.pending_effects),
-                    "unresolved_dispatches": _counts(observed.unresolved_dispatches),
-                    "cash_holds": _counts(observed.cash_holds),
-                }
-            )
-        except BaseException as error:  # noqa: BLE001 -- Observer failure never substitutes for original recovery.
-            rows.append({"grade": "OBSERVER_ERROR", "type": type(error).__name__})
-
-    def refused(actual: CodeType, _offset: int, error: BaseException) -> None:
-        # RAISE is global in CPython. Filter cheaply before touching any frame,
-        # and emit metadata only for this exact original guard exception.
-        if actual is not join_code:
-            return
+    try:
         if not isinstance(
             error, paper_recovery.NativePaperRecoveryUnavailableError
         ) or error.args != ("PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED",):
-            return
-        try:
-            if len(rows) >= 8:
-                if not rows or rows[-1].get("grade") != "OVERFLOW":
-                    rows.append({"grade": "OVERFLOW"})
-                return
-            frame = sys._getframe(1)
-            if frame.f_code is not join_code:
-                rows.append({"grade": "WRONG_GUARD_OBSERVER_FRAME"})
-                return
-            values = frame.f_locals
-            rows.append(
-                _filled_reservation_guard_values(
-                    values.get("retained"), values.get("trade"), values.get("cover")
+            return [
+                {"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": type(error).__name__}
+            ]
+        code = paper_recovery._nonflat_primary_join.__code__
+        trace = error.__traceback__
+        while trace is not None:
+            if trace.tb_frame.f_code is code:
+                values = trace.tb_frame.f_locals
+                observed: object = values.get("observed")
+                if isinstance(observed, paper_recovery.NativePaperRecoveryObservation):
+                    rows.append(
+                        {
+                            "grade": "ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY",
+                            "pending_effects": _counts(observed.pending_effects),
+                            "unresolved_dispatches": _counts(observed.unresolved_dispatches),
+                            "cash_holds": _counts(observed.cash_holds),
+                        }
+                    )
+                rows.append(
+                    {
+                        "grade": "ORIGINAL_GUARD_TRACEBACK_LOCALS",
+                        "present": {
+                            name: name in values
+                            for name in ("observed", "retained", "trade", "cover")
+                        },
+                    }
                 )
-            )
-        except BaseException as observer_error:  # noqa: BLE001 -- Never replace the original refusal.
-            rows.append({"grade": "GUARD_OBSERVER_ERROR", "type": type(observer_error).__name__})
-
-    monitor.use_tool_id(tool, "p5-actual-nonflat-recovery-debt")
-    callback = monitor.register_callback(tool, monitor.events.PY_START, entered)
-    raise_callback = monitor.register_callback(tool, monitor.events.RAISE, refused)
-    local = monitor.get_local_events(tool, code)
-    global_events = monitor.get_events(tool)
-    monitor.set_local_events(tool, code, monitor.events.PY_START)
-    monitor.set_events(tool, global_events | monitor.events.RAISE)
-    try:
-        yield rows
-    finally:
-        monitor.set_events(tool, global_events)
-        monitor.set_local_events(tool, code, local)
-        monitor.register_callback(tool, monitor.events.PY_START, callback)
-        monitor.register_callback(tool, monitor.events.RAISE, raise_callback)
-        monitor.free_tool_id(tool)
-        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+                rows.append(
+                    _filled_reservation_guard_values(
+                        values.get("retained"), values.get("trade"), values.get("cover")
+                    )
+                )
+                return rows
+            trace = trace.tb_next
+        rows.append({"grade": "ORIGINAL_GUARD_TRACEBACK_NOT_FOUND"})
+    except BaseException as observer_error:  # noqa: BLE001 -- Metadata cannot replace the original exception.
+        rows.append({"grade": "GUARD_OBSERVER_ERROR", "type": type(observer_error).__name__})
+    return rows
 
 
 def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa: PLR0915 -- One original seed, physical reopen and retained-money witness.
@@ -220,7 +196,7 @@ def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa
     """Same physical seed/restart, with no minute sleep and unchanged FJW waits."""
     rows: list[dict[str, object]] = []
 
-    async def scenario() -> None:  # noqa: PLR0915 -- Keep native owner and both original Store lifetimes together.
+    async def scenario() -> None:
         async with asyncio.timeout(4 * FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             with loopback_rig() as rig, peer.LoopbackStreams() as streams:
                 assert type(rig.clock) is SystemClock
@@ -278,41 +254,36 @@ def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa
                                 restart,
                                 _,
                             ):
-                                with (
-                                    default._startup_primary_peer(
-                                        restart, restart_initial, exchange=exchange
-                                    ),
-                                    _actual_recovery_counts() as observed,
+                                with default._startup_primary_peer(
+                                    restart, restart_initial, exchange=exchange
                                 ):
-                                    try:
-                                        restored = await restart.start_paper()
-                                        assert restored is not None
-                                        recovered_book = restored.require_started_repository().read(
-                                            RiskBook.PAPER
+                                    restored = await restart.start_paper()
+                                    assert restored is not None
+                                    recovered_book = restored.require_started_repository().read(
+                                        RiskBook.PAPER
+                                    )
+                                    assert recovered_book is not None
+                                    assert recovered_book.cash_holds == original_book.cash_holds
+                                    assert recovered_book.ledger == original_book.ledger
+                                    actual_paper = restored._paper
+                                    assert actual_paper is not None
+                                    recovered = await actual_paper.native_flat_history()
+                                    assert recovered.financial is not None
+                                    assert all(
+                                        latest is not None
+                                        and any(
+                                            engine.quantity != 0
+                                            for engine in latest.transition.state.engines
                                         )
-                                        assert recovered_book is not None
-                                        assert recovered_book.cash_holds == original_book.cash_holds
-                                        assert recovered_book.ledger == original_book.ledger
-                                        actual_paper = restored._paper
-                                        assert actual_paper is not None
-                                        recovered = await actual_paper.native_flat_history()
-                                        assert recovered.financial is not None
-                                        assert all(
-                                            latest is not None
-                                            and any(
-                                                engine.quantity != 0
-                                                for engine in latest.transition.state.engines
-                                            )
-                                            for latest in recovered.latest
-                                        )
-                                    finally:
-                                        rows.extend(observed)
+                                        for latest in recovered.latest
+                                    )
                     finally:
                         await asyncio.to_thread(reopened.close)
 
     try:
         asyncio.run(scenario())
     except Exception as error:
+        rows.extend(_actual_recovery_counts(error))
         error.add_note("P5-NONFLAT-RECOVERY-DEBT " + json.dumps(rows, sort_keys=True))
         raise
     finally:

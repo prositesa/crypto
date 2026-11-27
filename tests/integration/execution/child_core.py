@@ -123,7 +123,12 @@ def emit(document: object) -> None:
 
 @contextmanager
 def open_risk(
-    directory: Path, serial: int, *, restore: bool, clock_step_ns: int = 0
+    directory: Path,
+    serial: int,
+    *,
+    restore: bool,
+    clock_step_ns: int = 0,
+    native_clock: bool = False,
 ) -> Iterator[HandoffRig]:
     world = live_world()
     document = plain_object(intent_copy(world.intents[0]))
@@ -143,7 +148,9 @@ def open_risk(
             runtime.journal.owner,
             states=(world.state,),
             ledgers=(empty_ledger(RiskBook.LIVE),),
-            clock_config=clock_config(world),
+            clock_config=replace(clock_config(world), clock=clock)
+            if native_clock
+            else clock_config(world),
         )
         repository = durable.repository
         before = repository.read(RiskBook.LIVE)

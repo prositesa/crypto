@@ -170,6 +170,14 @@ from trader_domain.paper_ports import (
     decode_transition,
     encode_transition,
 )
+from trader_domain.paper_results import (
+    PAPER_UNREPLAYED_GAP_KIND,
+    PaperResultBatch,
+    PaperUnreplayedGap,
+    eligible_paper_results,
+    restart_gaps,
+    result_batch,
+)
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
@@ -702,6 +710,9 @@ class PaperRepository:
         self._trust: _Trust | None = None
         self._chains: dict[str, _Chain] = {}
         self._after = 0
+        self._result_gaps: list[PaperUnreplayedGap] = []
+        self._result_baseline: tuple[PaperSaved, ...] | None = None
+        self._result_coverage_complete = False
         self._financial_cut: PaperFinancialCut | None = None
         self._financial_cut_sha256: str | None = None
         self._financial_saved: PaperSaved | None = None
@@ -2727,6 +2738,7 @@ class PaperRepository:
         self._known = {}
         self._risk_publication = None
         self._configuration_publication = None
+        self._result_gaps = []
         self._protection_history = {}
         self._protection_history_head = None
         self._protection_replay_trust = None
@@ -2932,6 +2944,8 @@ class PaperRepository:
                     ):
                         if event.kind == _KIND:
                             self._transition_event(event)
+                        elif event.kind == PAPER_UNREPLAYED_GAP_KIND:
+                            self._result_gap_event(writer, event)
                         elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
                             self._financial_event(writer, event)
                         elif event.kind == "PAPER_RISK_PUBLICATION_V1":
@@ -3540,6 +3554,128 @@ class PaperRepository:
             return tuple(self._rebuild(writer, chain, start, stop))
 
         return self.owner.call(read)
+
+    def _result_gap_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
+        gap = PaperUnreplayedGap.model_validate_json(canonical_bytes(event.payload), strict=True)
+        chain = self._chains.get(_scope(gap.scope))
+        if chain is None or gap.saved_revision > len(chain.revisions):
+            raise AuditIntegrityError("PAPER_RESULT_GAP_ORIGINAL_CUT_MISSING")
+        saved = self._saved_at(writer, chain, gap.saved_revision - 1)
+        if (
+            saved.event_id != gap.saved_event_id
+            or saved.sequence != gap.saved_sequence
+            or saved.sequence >= event.sequence
+            or gap not in restart_gaps(saved, gap.restart_utc_ns)
+        ):
+            raise AuditIntegrityError("PAPER_RESULT_GAP_ORIGINAL_CUT_CHANGED")
+        if gap in self._result_gaps:
+            raise AuditIntegrityError("PAPER_RESULT_GAP_DUPLICATE")
+        self._result_gaps.append(gap)
+
+    def result_baseline(self) -> tuple[PaperSaved, ...]:
+        """Capture original startup cuts before any resumed consumer runs."""
+
+        def read(writer: WriterConnection) -> tuple[PaperSaved, ...]:
+            self._sync(writer, self._financial_scopes)
+            if self._result_baseline is None:
+                self._result_baseline = tuple(chain.latest for chain in self._chains.values())
+            return self._result_baseline
+
+        return self.owner.call(read)
+
+    def record_restart_results(self, restart_utc_ns: int, *, deadline_ns: int) -> None:
+        """One same-Writer FULL annotates actual unprocessed exposure, never money."""
+
+        def write(writer: WriterConnection) -> None:
+            def check() -> None:
+                if self.owner.clock.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("PAPER_RESULT_GAP_WRITE_DEADLINE")
+
+            check()
+            self._sync(writer, self._financial_scopes)
+            baseline = self._result_baseline
+            if baseline is None:
+                raise RepositoryError("PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED")
+            proposed: list[PaperUnreplayedGap] = []
+            for saved in baseline:
+                chain = self._chains.get(_scope(saved.transition.scope))
+                if chain is None or saved.revision > len(chain.revisions):
+                    raise RepositoryConflictError("PAPER_RESULT_GAP_ORIGINAL_CUT_MISSING")
+                actual = self._saved_at(writer, chain, saved.revision - 1)
+                if encode_transition(actual.transition) != encode_transition(saved.transition) or (
+                    actual.sequence,
+                    actual.event_id,
+                ) != (saved.sequence, saved.event_id):
+                    raise RepositoryConflictError("PAPER_RESULT_GAP_ORIGINAL_CUT_CHANGED")
+                proposed.extend(
+                    gap
+                    for gap in restart_gaps(actual, restart_utc_ns)
+                    if gap not in self._result_gaps
+                )
+            if proposed:
+                with writer.transaction():
+                    check()
+                    for gap in proposed:
+                        check()
+                        payload = gap.model_dump(mode="json")
+                        head = AuditLog(writer, self.owner.clock).append_pending(
+                            PAPER_UNREPLAYED_GAP_KIND, payload, self.context
+                        )
+                        outbox_pending(
+                            writer,
+                            self.owner.clock,
+                            self.context,
+                            PAPER_UNREPLAYED_GAP_KIND,
+                            payload,
+                            head.sequence,
+                        )
+                    check()
+                # Verify the new full audit/outbox prefix; do not borrow a stale
+                # financial Root/fingerprint or pretend this was a money FULL.
+                self._sync(writer, self._financial_scopes)
+            check()
+            self._result_coverage_complete = True
+
+        self.owner.call(write)
+
+    def result_batches(
+        self, scope: VenueScope, *, after: int, limit: int
+    ) -> tuple[PaperResultBatch, ...]:
+        """The PAPER result export: quality always travels with the actual cuts."""
+        if (
+            type(after) is not int
+            or after < 0
+            or type(limit) is not int
+            or not 1 <= limit <= _BATCH
+        ):
+            raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
+
+        def read(writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
+            self._sync(writer, self._scopes(scope))
+            chain = self._chains.get(_scope(scope))
+            if chain is None:
+                return ()
+            start = bisect_right(chain.sequences, after)
+            stop = min(start + limit, len(chain.revisions))
+            if start >= stop:
+                return ()
+            return tuple(
+                result_batch(
+                    saved,
+                    from_utc_ns=chain.genesis.transition.utc_ns,
+                    gaps=tuple(self._result_gaps),
+                    coverage_complete=self._result_coverage_complete,
+                )
+                for saved in self._rebuild(writer, chain, start, stop)
+            )
+
+        return self.owner.call(read)
+
+    def learning_batches(
+        self, scope: VenueScope, *, after: int, limit: int
+    ) -> tuple[PaperResultBatch, ...]:
+        """Lab/Learn ingestion must use this shared fail-closed export."""
+        return eligible_paper_results(self.result_batches(scope, after=after, limit=limit))
 
     # -- commit ----------------------------------------------------------------------
 

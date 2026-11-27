@@ -1,10 +1,12 @@
-"""P5S-06: PRIMARY lost-flush cases on the existing SIM boot/recon policy rig.
+"""P5S-06: retained PRIMARY lost-flush cases on the existing SIM boot/recon policy rig.
 
 The caller asks the actual RecoverySequence before dispatch; no test Fence or
 constant refusal replaces it. The known-positive synthetic admission remains
 the E11/E12 fixture, not native Risk, NativeRuntimeInputs, LIVE or OS authority.
 The journal is the existing lying-flush model, not a claim of physical SQL loss.
-Every case keeps its one surviving venue and permits reuse of CLOSED client ids
+The filled/no-stop case is deferred by P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127
+and remains a measured RED/GO LIVE blocker in the P6 handover. Every retained case
+keeps its one surviving venue and permits reuse of CLOSED client ids
 at VenueCore construction. Protective/flattening writes are distinct from the
 one risk-increasing PRIMARY POST whose duplication this witness forbids.
 """
@@ -127,7 +129,7 @@ def _covered_or_flat(rig: ReconRig, *, new_verification: bool) -> None:
     assert actual.close_position or (actual.quantity is not None and actual.quantity >= quantity)
 
 
-@pytest.mark.parametrize("case", ["filled-stop", "filled-no-stop", "resting"])
+@pytest.mark.parametrize("case", ["filled-stop", "resting"])
 @pytest.mark.usefixtures("_flat_ready_control")
 def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: str) -> None:  # noqa: PLR0915 -- One restart witness retains all three safety oracles.
     protected = case == "filled-stop"
@@ -193,7 +195,7 @@ def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: st
     }
     assert codes[original.intent_id] is codes[fresh.intent_id]
     try:
-        # Case(b) must acquire a verified cover or actually flatten; FOREIGN is not a pass.
+        # A retained stop is verified from the venue; the resting case stays flat.
         _covered_or_flat(rig, new_verification=not protected)
     except AssertionError as error:
         error.add_note(f"P5S06 case={case}; actual entry policy={codes}")

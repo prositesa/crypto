@@ -1,0 +1,433 @@
+"""One default PAPER stop: physical FULL, lost adapter reply, cold recovery.
+
+The monitor observes original functions; it does not replace a producer, reply,
+clock or journal. The killed child owns both physical writers and its session.
+This is PAPER financial recovery, with no LIVE, SafeBox or host-reboot credit.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import select
+import sys
+import threading
+from contextlib import asynccontextmanager, contextmanager
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
+
+import pytest  # noqa: E402
+
+from tests.integration.service.test_p5_recorded_outage_recovery import (  # noqa: E402
+    _external_crossing,
+    _seed_protected_position,
+)
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
+from tests.unit.binance_read.rig import loopback_rig  # noqa: E402
+from tests.unit.ctl import test_market_loopback_hub as peer  # noqa: E402
+from tests.unit.service import test_default_paper_full_path as default  # noqa: E402
+from tests.unit.service import test_native_paper_inputs as inputs  # noqa: E402
+from tests.unit.service import test_native_paper_order_records as actors  # noqa: E402
+from trader.adapters.paper.venue import PaperVenue  # noqa: E402
+from trader.config import ConfigRow, load_settings  # noqa: E402
+from trader.execution.engine import ExecEngine  # noqa: E402
+from trader.execution.protection import ProtectionStatus  # noqa: E402
+from trader.store import core_database_settings  # noqa: E402
+from trader.store.repos.configuration import NativeConfigurationRepository  # noqa: E402
+from trader.store.repos.order_machine import decode_order  # noqa: E402
+from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
+from trader.sys.service import paper_service  # noqa: E402
+from trader.sys.service.paper_protection_records import (  # noqa: E402
+    NativePaperProtectionRecords,
+)
+from trader_domain.canonical_json import canonical_bytes  # noqa: E402
+from trader_domain.clock import NS_PER_MS, SystemClock  # noqa: E402
+from trader_domain.exec_ids import DispatchPurpose  # noqa: E402
+from trader_domain.exec_machine import OrderState  # noqa: E402
+from trader_domain.paper_ports import PaperSaved  # noqa: E402
+from trader_domain.risk_intent import RiskBook  # noqa: E402
+from trader_domain.venue_models import (  # noqa: E402
+    AlgoRequest,
+    AlgoStatus,
+    AlgoType,
+    VenueResult,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+    from types import CodeType
+
+    from trader.config import Settings
+    from trader.risk.native_paper import NativePaperRiskRepository
+    from trader_domain.exec_journal import DispatchRecord
+
+WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+_MAX_TRACE = 16
+
+
+def _emit(document: dict[str, object]) -> None:
+    print(json.dumps(document, sort_keys=True), flush=True)  # noqa: T201 -- Child's bounded parent protocol.
+
+
+def _risk_facts(repository: NativePaperRiskRepository) -> dict[str, object]:
+    machine = repository.machine_snapshot()
+    book = repository.read(RiskBook.PAPER)
+    assert book is not None
+    primary = [
+        json.loads(raw) for key, raw in machine.orders if key.purpose is DispatchPurpose.PRIMARY
+    ]
+    orders = [
+        decode_order(raw) for key, raw in machine.orders if key.purpose is DispatchPurpose.PRIMARY
+    ]
+    assert len(orders) == 1
+    assert orders[0].state is OrderState.FILLED
+    assert orders[0].cumulative_quantity > 0
+    holds = [
+        {
+            "reservation_id": hold.reservation_id,
+            "record_hash": hold.record_hash,
+            "context_hash": hold.context_hash,
+            "release_sha256": hold.release_sha256,
+            "paying_pool": {
+                "book": hold.paying_pool.book.value,
+                "venue": hold.paying_pool.venue.value,
+                "segment": hold.paying_pool.segment.value,
+                "asset": hold.paying_pool.asset,
+            },
+            "native_amount": str(hold.native_amount),
+        }
+        for hold in book.cash_holds
+    ]
+    retained = [
+        {
+            "reservation_id": item.spec.original.reservation_id,
+            "quantity": str(item.spec.original.quantity),
+            "retained": str(item.retained_units),
+            "phase": item.phase.value,
+        }
+        for item in book.ledger.items
+        if item.retained_units > 0
+    ]
+    assert len(holds) == len(retained) == 1
+    assert book.cash_holds[0].native_amount > 0
+    return {"primary_orders": primary, "cash_holds": holds, "retained": retained}
+
+
+def _saved_facts(saved: PaperSaved) -> dict[str, object]:
+    (engine,) = saved.transition.state.engines
+    document = engine.model_dump(mode="json")
+    return {
+        "quantity": str(engine.quantity),
+        "orders": document["orders"],
+        "fills": document["fills"],
+        "algos": document["algos"],
+        "revision": saved.revision,
+        "sequence": saved.sequence,
+    }
+
+
+class _Boundary:
+    """One finite observer of the original stop and original cold query/writes."""
+
+    def __init__(self, directory: Path, expected: dict[str, object] | None) -> None:
+        self.directory, self.expected = directory, expected
+        self.claimed: tuple[NativePaperProtectionRecords, DispatchRecord] | None = None
+        self.cold: dict[str, object] | None = None
+        self.ready: dict[str, object] | None = None
+        self.trace: list[dict[str, object]] = []
+        self.trace_count = 0
+        self.adapter_returns = 0
+
+    def note(self, event: str, **fields: object) -> None:
+        self.trace_count += 1
+        if len(self.trace) < _MAX_TRACE:
+            self.trace.append({"event": event, **fields})
+
+    def started(self, code: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        local = frame.f_locals
+        if code is PaperVenue.algo_by_client_id.__code__:
+            self.note("QUERY_START", client_id=local["client_id"])
+        elif code is paper_service._publish_service_inputs.__code__:
+            if self.expected is not None:
+                service = local["owner"]
+                assert service._staged_inputs is not None
+                venue = service._staged_inputs[2]._engine._writes
+                assert type(venue) is PaperVenue
+                assert venue._saved is not None
+                self.ready = _saved_facts(venue._saved)
+                self.note("READINESS")
+        elif code is ExecEngine.submit_system.__code__:
+            request = local["request"]
+            if type(request) is AlgoRequest and request.algo_type is AlgoType.STOP_MARKET:
+                self.note("STOP_SUBMIT", client_id=request.client_id)
+        else:
+            assert code is PaperVenue._response.__code__
+            saved = local["saved"]
+            assert type(saved) is PaperSaved
+            if saved.transition.operation not in {"SUBMIT_ALGO", "SUBMIT_ORDER"}:
+                return
+            venue = local["self"]
+            assert type(venue) is PaperVenue
+            self.note(
+                "ADAPTER_EFFECT",
+                operation=saved.transition.operation,
+                client_id=local["snapshot"].client_id,
+                mono_ns=venue.market.clock.monotonic_ns(),
+                quantity=str(saved.transition.state.engines[0].quantity),
+            )
+            if self.expected is None and saved.transition.operation == "SUBMIT_ALGO":
+                self.cut(venue, saved)
+
+    def returned(self, code: CodeType, _offset: int, result: object) -> None:
+        local = sys._getframe(1).f_locals
+        if code is NativePaperProtectionRecords.claim_sent_async.__code__:
+            record = local["record"]
+            if record.key.purpose is DispatchPurpose.PROTECT_STOP and result is True:
+                self.claimed = (local["self"], record)
+        elif code is NativePaperProtectionRecords.__init__.__code__:
+            if self.expected is not None:
+                actor = local["self"]
+                self.cold = _risk_facts(actor._owner.repository)
+                records = [
+                    actor.record(key)
+                    for key in actor.load_keys()
+                    if key.purpose is DispatchPurpose.PROTECT_STOP
+                ]
+                assert len(records) == 1
+                record = records[0]
+                assert record is not None
+                self.cold["stop_client_id"] = record.client_id
+                self.cold["dispatch_state"] = actor.dispatch_state(record.key)
+                self.cold["dispatch_sha256"] = hashlib.sha256(
+                    canonical_bytes(record.body())
+                ).hexdigest()
+        elif code is PaperVenue.algo_by_client_id.__code__:
+            assert type(result) is VenueResult
+            self.note(
+                "QUERY_RETURN",
+                client_id=local["client_id"],
+                outcome=result.outcome.outcome_class.value,
+                found=result.snapshot is not None,
+            )
+        else:
+            assert code is PaperVenue.submit_algo.__code__
+            self.adapter_returns += 1
+
+    def cut(self, venue: PaperVenue, saved: PaperSaved) -> None:
+        assert self.claimed is not None
+        actor, record = self.claimed
+        assert actor.dispatch_state(record.key) == "SENT"
+        assert self.adapter_returns == 0
+        (engine,) = saved.transition.state.engines
+        (stop,) = engine.algos
+        assert stop.request.client_id == record.client_id
+        assert stop.request.algo_type is AlgoType.STOP_MARKET
+        assert stop.status is AlgoStatus.NEW
+        assert engine.quantity > 0
+        protection = actor._owner.runtime.require_native_protection()
+        (cover,) = protection._owner.desk.covers()
+        assert cover.trade.first_fill_mono_ns is not None
+        assert cover.deadline_mono_ns == cover.trade.protection_deadline_mono_ns
+        assert venue.market.clock.monotonic_ns() < cover.deadline_mono_ns
+        facts = {
+            **_risk_facts(actor._owner.repository),
+            "saved": _saved_facts(saved),
+            "stop_client_id": record.client_id,
+            "dispatch_state": actor.dispatch_state(record.key),
+            "dispatch_sha256": hashlib.sha256(canonical_bytes(record.body())).hexdigest(),
+            "first_fill_mono_ns": cover.trade.first_fill_mono_ns,
+            "protection_deadline_mono_ns": cover.deadline_mono_ns,
+            "adapter_returns": self.adapter_returns,
+        }
+        (self.directory / "cp4s-cut.json").write_bytes(canonical_bytes(facts) + b"\n")
+        _emit({"boundary": "PAPER_STOP_FULL_BEFORE_ADAPTER_OUTCOME", "facts": facts})
+        print(f"READY {os.getpid()}", flush=True)  # noqa: T201 -- Existing pidfd child protocol.
+        readable, _, _ = select.select([sys.stdin], [], [], WAIT_S)
+        assert readable, "parent did not physically kill the held child within FJW30"
+        raise AssertionError("CP-4s requires SIGKILL; normal release cannot qualify")
+
+
+@contextmanager
+def _observe(boundary: _Boundary) -> Iterator[None]:
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    starts = (
+        PaperVenue._response.__code__,
+        PaperVenue.algo_by_client_id.__code__,
+        ExecEngine.submit_system.__code__,
+        paper_service._publish_service_inputs.__code__,
+    )
+    returns = (
+        NativePaperProtectionRecords.claim_sent_async.__code__,
+        NativePaperProtectionRecords.__init__.__code__,
+        PaperVenue.algo_by_client_id.__code__,
+        PaperVenue.submit_algo.__code__,
+    )
+    codes = tuple(dict.fromkeys((*starts, *returns)))
+    monitor.use_tool_id(tool, "p5-paper-stop-real-kill")
+    previous = {code: monitor.get_local_events(tool, code) for code in codes}
+    old_start = monitor.register_callback(tool, monitor.events.PY_START, boundary.started)
+    old_return = monitor.register_callback(tool, monitor.events.PY_RETURN, boundary.returned)
+    try:
+        for code in codes:
+            events = (monitor.events.PY_START if code in starts else 0) | (
+                monitor.events.PY_RETURN if code in returns else 0
+            )
+            monitor.set_local_events(tool, code, events)
+        yield
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, previous[code])
+        monitor.register_callback(tool, monitor.events.PY_START, old_start)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, old_return)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+@asynccontextmanager
+async def _cold_core(
+    directory: Path, clock: SystemClock
+) -> AsyncIterator[tuple[Settings, ExecutionStoreRuntime]]:
+    """Reopen original Core; read verified config documents, never seed again."""
+    base = load_settings(directory / "bootstrap.toml")
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        await asyncio.to_thread(
+            store.open_writer,
+            core_database_settings(
+                base.bootstrap.data_path(), busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            ),
+            wait_for_dead_holder=True,
+        )
+        owner = await asyncio.to_thread(store.startup_call, lambda actual, _writer: actual)
+        capture = await asyncio.to_thread(NativeConfigurationRepository(owner).capture)
+        assert capture is not None
+        settings = load_settings(
+            directory / "bootstrap.toml",
+            tuple(ConfigRow.model_validate_json(row, strict=True) for row in capture.rows),
+        )
+        yield settings, store
+    finally:
+        await asyncio.to_thread(store.close)
+
+
+async def _run(directory: Path, *, recover: bool) -> None:
+    expected = (
+        cast("dict[str, object]", json.loads((directory / "cp4s-cut.json").read_bytes()))
+        if recover
+        else None
+    )
+    with (
+        pytest.MonkeyPatch.context() as monkeypatch,
+        loopback_rig() as rig,
+        peer.LoopbackStreams() as streams,
+    ):
+        assert type(rig.clock) is SystemClock
+        peer.serve_rest(rig)
+        context = (
+            _cold_core(directory, rig.clock)
+            if recover
+            else inputs._offloop_actual_core(directory, rig.clock)
+        )
+        async with context as opened:
+            settings, store = opened[:2]
+            initial = (rig, streams, settings, store)
+            exchange = actors._declared_native_exchange(rig.futures.server_time_ms())
+            with default._one_listed_contract(rig), _external_crossing(monkeypatch) as controlled:
+                async with default._default_runtime(initial, monkeypatch) as (owner, _):
+                    observed = _Boundary(directory, expected)
+                    with (
+                        default._startup_primary_peer(owner, initial, exchange=exchange),
+                        _observe(observed),
+                    ):
+                        try:
+                            runtime = await owner.start_paper()
+                            assert runtime is not None
+                            service = owner.paper_service_for_admin()
+                            assert service is not None
+                            if not recover:
+                                await _seed_protected_position(
+                                    owner, service, controlled, rig.clock
+                                )
+                                raise AssertionError(  # noqa: TRY301 -- Preserve original boundary failure in child report.
+                                    "the actual protective stop never reached CP-4s"
+                                )
+                            assert expected is not None
+                            assert observed.cold is not None
+                            assert observed.ready is not None
+                            paper = runtime._paper
+                            assert paper is not None
+                            # Observe original Guard/receiver work; no test recovery consumer.
+                            deadline = (
+                                rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            while True:
+                                history = await paper.native_flat_history(deadline_ns=deadline)
+                                (saved,) = history.latest
+                                assert saved is not None
+                                (engine,) = saved.transition.state.engines
+                                covers = runtime.require_native_protection()._owner.desk.covers()
+                                protected = (
+                                    len(covers) == 1
+                                    and covers[0].status is ProtectionStatus.VERIFIED
+                                )
+                                if engine.quantity == 0 or protected:
+                                    break
+                                assert rig.clock.monotonic_ns() < deadline, (
+                                    "original recovery never protected or flattened "
+                                    "the retained position"
+                                )
+                                await asyncio.sleep(0.01)
+                            _emit(
+                                {
+                                    "boundary": "COLD_PAPER_STOP_RECOVERY",
+                                    "pid": os.getpid(),
+                                    "session": os.getsid(0),
+                                    "cold": observed.cold,
+                                    "ready": observed.ready,
+                                    "saved": _saved_facts(saved),
+                                    "protected": protected,
+                                    "trace": observed.trace,
+                                    "trace_count": observed.trace_count,
+                                }
+                            )
+                        except BaseException as error:
+                            BaseException.add_note(
+                                error,
+                                "P5-CP4S-ACTUAL "
+                                + json.dumps(
+                                    {
+                                        "cold": observed.cold,
+                                        "ready": observed.ready,
+                                        "trace": observed.trace,
+                                        "trace_count": observed.trace_count,
+                                    },
+                                    sort_keys=True,
+                                ),
+                            )
+                            raise
+
+
+def main() -> None:
+    directory, mode = Path(sys.argv[1]), sys.argv[2]
+    assert mode in {"kill", "recover"}
+    assert os.getpid() == os.getsid(0)
+    watchdog = threading.Timer(3 * WAIT_S, lambda: os._exit(124))
+    watchdog.daemon = True
+    watchdog.start()
+    try:
+        asyncio.run(_run(directory, recover=mode == "recover"))
+    finally:
+        watchdog.cancel()
+        watchdog.join(WAIT_S)
+
+
+if __name__ == "__main__":
+    main()

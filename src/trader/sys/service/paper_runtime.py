@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, cast
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
+from trader.risk.inputs import RepositoryClock
 from trader.risk.native_paper import (
     NativePaperBackend,
     NativePaperPublicationCalculation,
@@ -296,6 +297,7 @@ class NativePaperRuntime:
                                 physical.result()
                                 self.require_current_metadata()
                         paper.initialize_native_risk()
+                        paper.result_baseline()
                         backend = paper.native_binding()
                         if bootstrap_backend is not None and backend is not bootstrap_backend:
                             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_BOOTSTRAP_BACKEND_REQUIRED")
@@ -376,6 +378,24 @@ class NativePaperRuntime:
         result = await self._financial_source().restore_initial_state(self)
         self._current()
         return result
+
+    async def record_restart_results(self) -> None:
+        """Before READY, retain one metadata-only FULL through the actual job owner."""
+        self._current()
+        repository = self.require_started_repository()
+        self.require_configuration_store()
+        paper = self._paper
+        if paper is None:
+            raise RuntimeError("PAPER_RESULT_ORIGINAL_REPOSITORY_REQUIRED")
+        resumed = RepositoryClock(repository).now_utc_ns()
+        if resumed is None:
+            raise RuntimeError("PAPER_RESULT_CORRECTED_RESTART_TIME_REQUIRED")
+        deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+        await self._observe(
+            lambda: paper.record_restart_results(resumed, deadline_ns=deadline),
+            wait_ms=self._report_wait,
+        )
+        self._current()
 
     async def restore_startup_risk(self, *, deadline_ns: int) -> tuple[RiskState, ...]:
         self._current()

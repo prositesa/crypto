@@ -321,6 +321,8 @@ class NativePaperService:
         self._current()
         await self._stage_inputs(inputs, runtime, repository)
         self._current()
+        await runtime.record_restart_results()
+        self._current()
         try:
             deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
             await runtime.restore_startup_risk(deadline_ns=deadline)

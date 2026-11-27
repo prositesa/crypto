@@ -16,6 +16,7 @@ from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.e11_support import (
     TIMING,
     CrashJournal,
+    CrashPoint,
     MemoryJournal,
     Publisher,
     RowOrders,
@@ -350,7 +351,7 @@ def system_engine(rig: SimRig, sink: SystemSink, writes: VenueFacade | None = No
     )
 
 
-def filled_rig(
+def filled_rig(  # noqa: PLR0915 -- Keep filled/resting/flat seeds on the same original fixture.
     *,
     serial: int = 0,
     keys: ProtectionKeys = KEYS,
@@ -371,7 +372,21 @@ def filled_rig(
     engine = system_engine(sim, sink, writes)
     intent, approved, _ = sim_entry(serial, resting=entry_seed == "resting")
     entry_cid: str | None = None
-    if entry_seed != "flat":
+    if entry_seed == "resting":
+        # The measured normal submit completed its cancellation lifecycle. Die
+        # at the existing CP3 after the actual POST, before its reply is adopted.
+        sim.crash.point = CrashPoint.CP3
+        try:
+            sim.submit(engine, intent)
+        except SimulatedCrash:
+            assert sim.crash.fired == [CrashPoint.CP3]
+        else:
+            raise AssertionError("RESTING_PRIMARY_CP3_NOT_REACHED")
+        retained = journal.record(DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0))
+        assert retained is not None
+        assert journal.dispatch_state(retained.key) == "SENT"
+        entry_cid = retained.client_id
+    elif entry_seed == "filled":
         report = sim.submit(engine, intent)
         # A fill is settled by fills/reconciliation, not the REST answer (E11).
         assert report.status in {ExecStatus.RECORDED, ExecStatus.UNKNOWN_OUTCOME}, report

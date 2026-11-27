@@ -1,11 +1,14 @@
-"""H2: a real default PAPER restart must settle its recorded outage before READY.
+"""H2: a real default PAPER restart durably marks unreplayed outage results.
 
 Only the public exchange peer supplies scenario DATA. The original default
 bootstrap, clocks, NativePaperService, entry/risk chain, matching, protection,
 Writer and recovery execute unchanged. No snapshot or gap transition is donated.
 The planned Linux outage closes one whole minute; it is not a longer journal,
 protection or readiness deadline. This is a required acceptance witness, without
-xfail/skip-on-missing-producer or a test-only recovery consumer.
+xfail/skip-on-missing-producer or a test-only recovery consumer. The approved
+PAPER-OUTAGE-INCOMPLETE-EXCLUDE-LEARNING-20261127 decision defers historical
+stop catch-up to Phase13; affected results must be durably INCOMPLETE and
+excluded from Lab/Learn. Original replay expectations and RED are retained.
 """
 
 from __future__ import annotations
@@ -15,7 +18,6 @@ import json
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
-from decimal import Decimal
 from typing import TYPE_CHECKING, Final
 
 import pytest
@@ -41,12 +43,14 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
 from trader_domain.paper_ports import encode_transition
+from trader_domain.paper_results import PaperResultBatch, PaperResultQuality, eligible_paper_results
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.venue_models import AlgoStatus, AlgoType
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from decimal import Decimal
     from pathlib import Path
     from types import CodeType
 
@@ -333,7 +337,7 @@ async def _seed_protected_position(  # noqa: PLR0915 -- Keep independent functio
         await asyncio.sleep(_POLL_SECONDS)
 
 
-def test_default_paper_replays_the_recorded_stop_before_restart_readiness(  # noqa: PLR0915 -- One complete default outage/restart chronology.
+def test_default_paper_marks_unreplayed_outage_and_excludes_affected_results(  # noqa: PLR0915 -- One complete default outage/restart chronology.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:  # noqa: PLR0915 -- Preserve the same complete recovery witness.
@@ -361,6 +365,10 @@ def test_default_paper_replays_the_recorded_stop_before_restart_readiness(  # no
                                 paper = await _seed_protected_position(
                                     owner, service, controlled, rig.clock
                                 )
+                                original_book = runtime.require_started_repository().read(
+                                    RiskBook.PAPER
+                                )
+                                assert original_book is not None
                                 # Stop every consumer before choosing the actual durable cut.
                                 await owner.quiesce_tool_books()
                                 before = await paper.native_flat_history()
@@ -419,42 +427,31 @@ def test_default_paper_replays_the_recorded_stop_before_restart_readiness(  # no
                                         assert len(ready) == 1
                                         (at_ready,) = ready
                                         (replayed,) = at_ready.transition.state.engines
-                                        assert replayed.quantity == 0, (
-                                            (
-                                                "PAPER became READY with the pre-outage "
-                                                "long still open"
-                                            ),
-                                            recorded.note(),
-                                            supplied,
-                                        )
-                                        assert replayed.fills[: len(engine.fills)] == engine.fills
-                                        fills = replayed.fills[len(engine.fills) :]
-                                        assert fills
-                                        triggered = next(
+                                        # Historical replay is deferred, not fabricated. The
+                                        # real pre-outage position and native stop survive.
+                                        assert replayed.quantity == engine.quantity
+                                        assert replayed.fills == engine.fills
+                                        retained_stop = next(
                                             row
                                             for row in replayed.algos
                                             if row.request.client_id == recorded.stop_client
                                         )
-                                        assert triggered.status is AlgoStatus.TRIGGERED
-                                        assert triggered.child_order_id is not None
-                                        assert all(
-                                            row.order_id == triggered.child_order_id
-                                            for row in fills
-                                        )
-                                        assert all(row.gap_replay for row in fills)
-                                        assert all(
-                                            row.price <= recorded.stop_trigger for row in fills
-                                        )
-                                        assert all(
-                                            recorded.open_ms * NS_PER_MS
-                                            <= row.utc_ns
-                                            < recorded.stop_ms * NS_PER_MS
-                                            for row in fills
+                                        assert retained_stop.status is AlgoStatus.NEW
+                                        assert retained_stop.child_order_id is None
+                                        assert (
+                                            retained_stop.request.trigger_price
+                                            == recorded.stop_trigger
                                         )
                                         assert (
-                                            sum((row.quantity for row in fills), Decimal(0))
-                                            == engine.quantity
+                                            retained_stop.request.close_position
+                                            or retained_stop.request.reduce_only
                                         )
+                                        recovered_book = restored.require_started_repository().read(
+                                            RiskBook.PAPER
+                                        )
+                                        assert recovered_book is not None
+                                        assert recovered_book.ledger == original_book.ledger
+                                        assert recovered_book.cash_holds == original_book.cash_holds
                                         actual_paper = restored._paper
                                         assert actual_paper is not None
                                         current = await actual_paper.native_flat_history()
@@ -471,25 +468,56 @@ def test_default_paper_replays_the_recorded_stop_before_restart_readiness(  # no
                                             == encode_transition(at_ready.transition)
                                             for row in durable
                                         )
-                                        gaps = tuple(
+                                        # Export the actual verified cuts; their shared
+                                        # eligibility barrier excludes every affected result.
+                                        exported = await asyncio.to_thread(
+                                            actual_paper.result_batches,
+                                            saved.transition.scope,
+                                            after=saved.sequence - 1,
+                                            limit=256,
+                                        )
+                                        incomplete = tuple(
                                             row
-                                            for row in durable
-                                            if row.transition.operation == "GAP_REPLAY"
+                                            for row in exported
+                                            if row.quality is PaperResultQuality.INCOMPLETE
                                         )
-                                        assert gaps
+                                        assert incomplete
+                                        ready_results = tuple(
+                                            row
+                                            for row in incomplete
+                                            if row.saved.event_id == at_ready.event_id
+                                        )
+                                        assert len(ready_results) == 1
+                                        (ready_result,) = ready_results
+                                        assert any(
+                                            gap.key == engine.profile.key
+                                            and gap.processed_utc_ns == engine.last_time_ns
+                                            and gap.restart_utc_ns >= wake_ns
+                                            and gap.saved_event_id == saved.event_id
+                                            for gap in ready_result.unreplayed_gaps
+                                        )
+                                        assert eligible_paper_results(incomplete) == ()
+                                        eligible = await asyncio.to_thread(
+                                            actual_paper.learning_batches,
+                                            saved.transition.scope,
+                                            after=saved.sequence - 1,
+                                            limit=256,
+                                        )
+                                        assert all(row not in eligible for row in incomplete)
                                         assert all(
-                                            row.sequence <= at_ready.sequence for row in gaps
+                                            row.quality is PaperResultQuality.COMPLETE
+                                            and row.coverage_complete
+                                            and not row.unreplayed_gaps
+                                            for row in eligible
                                         )
-                                        (gap_engine,) = gaps[-1].transition.state.engines
-                                        assert gap_engine.fills == replayed.fills
-                                        assert gap_engine.quantity == replayed.quantity
-                                        assert gap_engine.funding_ids == replayed.funding_ids
-                                        assert (
-                                            gap_engine.last_time_ns >= recorded.stop_ms * NS_PER_MS
+                                        decoded = PaperResultBatch.model_validate_json(
+                                            ready_result.model_dump_json(), strict=True
                                         )
-                                        assert {
-                                            path for path, _symbol, _end, _limit in supplied
-                                        } == {"/fapi/v1/klines", "/fapi/v1/markPriceKlines"}
+                                        assert eligible_paper_results((decoded,)) == ()
+                                        assert not any(
+                                            row.transition.operation == "GAP_REPLAY"
+                                            for row in durable
+                                        )
                                         await actual_paper.owner.run(
                                             lambda writer: AuditLog(writer, rig.clock).verify()
                                         )

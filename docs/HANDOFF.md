@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: nonflat20f+7/CP-PWR79f(4) x86 GREEN; native30a/E18ba reused. Lostcommit3328115: 1 PASS, no-stop RED (unowned/unprotected after total row loss); SI9 disposition asked. Resting enum mismatch repaired; outage durable INCOMPLETE/exclusion in progress.
+- State: native30a/E18ba reused; nonflat20f/CP-PWR79f x86 GREEN. R11 writes INCOMPLETE before READY and filters exports; review OPEN legacy coverage, causal test next. No-stop loss transferred SI9/GO LIVE blocker by user. CP4s/money6 and resting CP3 witnesses Linux static GREEN, runtime pending.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -38,6 +38,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Open checks (read-only, running): Phases 1-4 against today's decisions; merged code that lost its use. Next: report them to the user; the post-Phase-5 order and the portal split await his word.
 
 ## Requests waiting for an answer
+
+- **TO P6 / P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127:** User moved filled/no-stop total-row-loss to SI9; GO LIVE UI+backend blocked until tested automatic exchange-stop, dedicated-account position adoption/rebuild and normal-risk management. Entries stay held. RED3328115 retained; P5 claims no GREEN for it.
 
 - ANSWER 2026-11-27 TO Claude85437152 / Root01a20925: 51/eight ACK ddd285b1f2fa0ac7; P5S13 defer+durable INCOMPLETE+Lab/learning exclusion approved. Close merge+native GREEN; Core in P6; your limits follow PR216 alone. No trader-vps writes.
 

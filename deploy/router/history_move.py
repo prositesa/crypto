@@ -580,6 +580,15 @@ def fsync_dir(folder: Path) -> None:
         os.close(fd)
 
 
+def fsync_file(path: Path) -> None:
+    """Make a written file durable (O_DIRECT writes leave the inode and size to fsync)."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def write_atomic(path: Path, data: bytes) -> None:
     """A crash leaves the old or the new file: temporary name, fsync, rename, folder fsync."""
     tmp = path.with_name(f".{path.name}.history-move-tmp")
@@ -1768,12 +1777,15 @@ class Pruner:
                 folder.mkdir(mode=DIR_MODE, exist_ok=True)
                 tmp = target.with_name(COPY_TMP + target.name)
                 copy_bytes(path, tmp)
+                fsync_file(tmp)
                 tmp.replace(target)
                 fsync_dir(folder)
             if digest_file(target, "sha256") != sha:
                 self.keep(str(path), "log copy differs")
                 continue
             require_guard(self.cfg)
+            fsync_file(target)  # durable before its original goes (also a copy an older run left)
+            fsync_dir(folder)
             path.unlink()
             self.counts["logs_moved"] += 1
 

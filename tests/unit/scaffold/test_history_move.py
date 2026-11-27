@@ -1331,3 +1331,182 @@ def test_trade_patterns_cover_the_four_venue_layouts_only() -> None:
             pattern.fullmatch(rel) for _venue, _tree, pattern in history_move.TRADE_TREES
         ), rel
     assert all(history_move.BINANCE_UNDATED.fullmatch(rel) for rel in TRADES_UNDATED)
+
+
+# ---------------------------------------------------------------- the guard before every file
+
+
+def pull_disk(disk: Disk) -> None:
+    """The history disk goes away mid-run: its marker no longer names it (guard item 2 fails)."""
+    (disk.mount / ".trader-history-disk").write_text("pulled\n", encoding="utf-8")
+
+
+def pull_after_first_unlink(monkeypatch: pytest.MonkeyPatch, disk: Disk, under: Path) -> list[str]:
+    """After the first unlink of a path below `under`, the disk is pulled; returns those unlinks."""
+    original = os.unlink
+    done: list[str] = []
+
+    def unlink(path: Any, *args: Any, **kwargs: Any) -> None:
+        original(path, *args, **kwargs)
+        if Path(path).is_relative_to(under):
+            done.append(str(path))
+            if len(done) == 1:
+                pull_disk(disk)
+
+    monkeypatch.setattr(os, "unlink", unlink)
+    return done
+
+
+def root_files(disk: Disk) -> list[str]:
+    return sorted(
+        str(path.relative_to(disk.root)) for path in disk.root.rglob("*") if path.is_file()
+    )
+
+
+def test_copy_checks_the_guard_before_every_file(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    original = history_move.copy_bytes
+    copied: list[str] = []
+
+    def pulled_after_first(source: Path, target: Path) -> int:
+        result = original(source, target)
+        copied.append(str(source.relative_to(disk.src)))
+        pull_disk(disk)
+        return result
+
+    monkeypatch.setattr(history_move, "copy_bytes", pulled_after_first)
+    assert cli(disk, "copy") == 1
+    assert len(copied) == 1
+    assert root_files(disk) == copied  # the file whose guard passed, nothing after it
+
+
+def test_verify_checks_the_guard_before_every_changed_file(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    original = history_move.verify_one
+
+    def pulled_after_first(
+        root: Path, rel: str, info: os.stat_result, records: Any
+    ) -> dict[str, Any]:
+        row = original(root, rel, info, records)
+        pull_disk(disk)
+        return row
+
+    monkeypatch.setattr(history_move, "verify_one", pulled_after_first)
+    assert cli(disk, "verify") == 1
+    ledger_rows = (disk.root / history_move.MOVE / "verify.jsonl").read_bytes().splitlines()
+    assert len(ledger_rows) == 1
+    assert not (disk.root / history_move.MOVE / "verify-receipt.json").exists()
+
+
+def test_verify_checks_the_guard_before_every_gone_row(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    ledger_path = disk.root / history_move.MOVE / "verify.jsonl"
+    written = ledger_path.read_bytes()
+    for rel in (DVOL, OKX):  # verified, then deleted at the source: two gone rows are due
+        (disk.src / rel).unlink()
+    original = history_move.part_files
+
+    def pulled_at_the_end(
+        base: Path, skip: frozenset[str] = history_move.SKIP
+    ) -> Iterator[tuple[str, os.stat_result]]:
+        yield from original(base, skip)
+        pull_disk(disk)  # after the walk, before the first gone row
+
+    monkeypatch.setattr(history_move, "part_files", pulled_at_the_end)
+    assert cli(disk, "verify") == 1
+    assert ledger_path.read_bytes() == written
+
+
+def test_final_checks_the_guard_before_every_destination_removal(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    first = "bybit/klines_1m/BTCUSDT/BTCUSDT-2025-03.csv.gz.tmp"
+    second = "okx/candles/ALLSWAP/.copy-tmp-allswap-candlesticks-2025-03-01.zip"
+    for rel in (first, second):
+        put(disk.root / rel, b"destination only")
+    removed = pull_after_first_unlink(monkeypatch, disk, disk.root)
+    assert cli(disk, "final") == 1
+    assert removed == [str(disk.root / first)]
+    assert (disk.root / second).exists()
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+
+
+def test_prune_checks_the_guard_before_every_nvme_deletion(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ready_to_prune(disk)
+    before = source_files(disk)
+    deleted = pull_after_first_unlink(monkeypatch, disk, disk.src)
+    assert prune(disk) == 1
+    assert len(deleted) == 1
+    assert sorted(set(before) - set(source_files(disk))) == [
+        str(Path(deleted[0]).relative_to(disk.src))
+    ]
+    for rel in (CM_FILE, "mirror.log", *history_move.ROOT_LOCKS):
+        assert (disk.src / rel).exists(), rel  # the later phases never ran
+    assert not (disk.root / history_move.MOVE / "prune-receipt.json").exists()
+
+
+def test_prune_checks_the_guard_before_every_coin_m_deletion(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    second = "data/futures/cm/monthly/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2025-02.zip"
+    put(disk.src / second, b"coin-margined")
+    ready_to_prune(disk)
+    deleted = pull_after_first_unlink(monkeypatch, disk, disk.src / history_move.CM)
+    assert prune(disk) == 1
+    assert deleted == [str(disk.src / CM_FILE)]
+    assert (disk.src / second).exists()
+    assert (disk.src / "mirror.log").exists()
+
+
+def test_roll_checks_the_guard_before_every_trade_file(
+    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    deleted = pull_after_first_unlink(monkeypatch, rolled, rolled.root)
+    assert cli(rolled, "roll") == 1
+    assert len(deleted) == 1
+    assert len(present(rolled, TRADES_2020)) == len(TRADES_2020) - 1
+    assert [row["event"] for row in ledger(rolled)] == ["start"]
+
+
+def test_prune_fsyncs_each_log_copy_before_deleting_its_original(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    put(disk.mount / "copy-archive.log", b"bulk copy log\n")
+    ready_to_prune(disk)
+    synced: set[str] = set()
+    seen: list[tuple[str, bool]] = []
+    real_fsync, real_unlink = os.fsync, os.unlink
+
+    def fsync(fd: int) -> None:
+        synced.add(str(Path(f"/proc/self/fd/{fd}").readlink()))
+        real_fsync(fd)
+
+    def unlink(path: Any, *args: Any, **kwargs: Any) -> None:
+        name = Path(path).name
+        if name in {"mirror.log", "copy-archive.log"}:
+            seen.append((name, str(disk.root / "logs" / name) in synced))
+        real_unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "fsync", fsync)
+    monkeypatch.setattr(os, "unlink", unlink)
+    assert prune(disk) == 0
+    assert sorted(seen) == [("copy-archive.log", True), ("mirror.log", True)]

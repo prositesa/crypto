@@ -262,6 +262,30 @@ def test_bybit_plan_is_crypto_usdt_usdc_from_the_probe_to_the_delisting_newest_f
     assert rolled == []
 
 
+def test_no_folder_is_made_at_or_above_a_root_gone_after_the_guard(
+    disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (data-safety 6): the writes under the root (write_atomic,
+    append_line, Ledger.add, an archive download, a trade unit) ran mkdir(parents=True) after the
+    guard, so a disk that detached between the two, leaving the bare mount point, got the root
+    and its folders made again on the device below the mount (the NVMe). Only the missing folders
+    strictly below the existing root are made; the NVMe run dir keeps its parents=True."""
+    monkeypatch.setattr(venues, "require_guard", lambda: None)  # the guard passed just before
+    venues.append_line(disk.root / "manifests" / "x.jsonl", {"a": 1})
+    assert (disk.root / "manifests" / "x.jsonl").exists()
+    detached = disk.root.parent / "detached"
+    disk.root.rename(detached)  # the disk went away: the bare mount point is left
+    with pytest.raises(venues.GuardError, match="root-missing"):
+        venues.append_line(disk.root / "bybit" / "trades" / "x.jsonl", {"a": 1})
+    with pytest.raises(venues.GuardError, match="root-missing"):
+        venues.write_atomic(disk.root / "manifests" / "y.json", b"{}")
+    assert not disk.root.exists()
+    detached.rename(disk.root)
+    state = disk.run / "deep" / "state.json"
+    venues.write_atomic(state, b"{}")  # outside the root: its parents are made as before
+    assert state.read_bytes() == b"{}"
+
+
 def test_the_non_trade_history_of_bybit_and_okx_is_crypto_only_too(disk: HistoryDisk) -> None:
     """PR2 integrated review (data-safety 2), coordinator's ruling: decision 1 of
     DATA-TOOLS-DESIGN-ANSWERS-20261127 (crypto only) covers the non-trade history too, as mirror

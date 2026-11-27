@@ -567,6 +567,27 @@ def under_root(path: Path) -> bool:
     return path == ROOT or path.is_relative_to(ROOT)
 
 
+def make_dirs(folder: Path) -> None:
+    """Create a folder and its missing ancestors. Under the history root only the missing folders
+    strictly below the existing root, each made alone (no parents=True): a root gone after the
+    guard (the disk detached, the bare mount point left) raises GuardError, or FileNotFoundError
+    when it goes during the call, and nothing is made at or above it on the device below the mount
+    (HISTORY-ON-USB; PR2 integrated review, data-safety 6). Elsewhere (the NVMe run dir) as
+    before."""
+    if not under_root(folder):
+        folder.mkdir(parents=True, exist_ok=True)
+        return
+    missing: list[Path] = []
+    current = folder
+    while not current.exists():
+        if current == ROOT:
+            raise GuardError(f"history guard: root-missing: {ROOT}; no folder is created")
+        missing.append(current)
+        current = current.parent
+    for path in reversed(missing):
+        path.mkdir(exist_ok=True)
+
+
 def enabled_venues() -> list[str]:
     """The venues sync and loop handle: config venues.<venue>.enabled (replaces venues.enabled)."""
     if CFG is None:
@@ -924,7 +945,7 @@ def write_atomic(path: Path, data: bytes) -> None:
     """
     if under_root(path):
         require_guard()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(path.parent)
     tmp = path.with_name(path.name + ".tmp")
     with tmp.open("wb") as f:
         f.write(data)
@@ -959,7 +980,7 @@ def canonical(obj: object) -> bytes:
 def append_line(path: Path, row: dict[str, Any]) -> None:
     """One JSON line under the root, after the guard, fsync'd before returning."""
     require_guard()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(path.parent)
     with path.open("ab") as f:
         f.write(canonical(row))
         f.flush()
@@ -1309,7 +1330,7 @@ class Ledger:
         with self.lock:
             require_guard()
             if self.fh is None:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
+                make_dirs(self.path.parent)
                 self.fh = self.path.open("ab")  # Kept open for the pass.
             self.fh.write(line)
             self.fh.flush()
@@ -3956,7 +3977,7 @@ def download(
     added to the returned ledger fields.
     """
     require_guard()
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(dest.parent)
     part = dest.with_name(dest.name + ".part")
     offset, saved = start_part(part, resume)
     keep = False
@@ -5718,7 +5739,7 @@ def write_trade_unit(ctx: Ctx, ledger: Ledger, row: dict[str, Any], dest: Path) 
     (in one walk when no daily file exists), read back through every check, renamed into place and
     recorded. Returns the number of daily files used."""
     part = dest.with_name(dest.name + ".part")
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(dest.parent)
     writer = TradeWriter(part, row["start"], row["end"])
     try:
         used = fill_trade_unit(ctx, ledger, row, writer)

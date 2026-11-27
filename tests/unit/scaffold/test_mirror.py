@@ -2179,6 +2179,25 @@ def test_the_loop_reads_history_json_again_before_every_pass(
     assert disk.root == mirror.ROOT  # another root waited, never taken
 
 
+def test_make_dirs_never_makes_a_folder_at_or_above_a_root_gone_after_the_guard(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (data-safety 6): make_dirs ran mkdir(parents=True) after the guard, so
+    a disk that detached between the two, leaving the bare mount point, got the root and its
+    folders made again on the device below the mount (the NVMe). Only the missing folders strictly
+    below the existing root are made, each alone."""
+    monkeypatch.setattr(mirror, "require_guard", lambda: None)  # the guard passed just before
+    mirror.make_dirs(disk.root / "data" / "futures")
+    assert (disk.root / "data" / "futures").is_dir()
+    disk.root.rename(disk.base / "detached")  # the disk went away: the bare mount point is left
+    with pytest.raises(mirror.GuardError, match="root-missing"):
+        mirror.make_dirs(disk.root / "data" / "futures" / "um")
+    assert not disk.root.exists()
+    with pytest.raises(mirror.GuardError, match="outside the history root"):
+        mirror.make_dirs(disk.mount / "elsewhere")
+    assert sorted(path.name for path in disk.mount.iterdir()) == [".trader-history-disk"]
+
+
 # ---------------------------------------------------------------- the pass record: 4.2
 
 

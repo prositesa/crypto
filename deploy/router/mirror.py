@@ -554,9 +554,23 @@ def require_guard() -> None:
 
 
 def make_dirs(folder: Path) -> None:
-    """mkdir under the root, after the guard."""
+    """mkdir under the root, after the guard: only the missing folders strictly below the existing
+    root, each made alone (no parents=True), so a root gone between the guard and this call (the
+    disk detached, the bare mount point left) raises GuardError, or FileNotFoundError when it goes
+    during the call, and nothing is made at or above it on the device below the mount
+    (HISTORY-ON-USB; PR2 integrated review, data-safety 6)."""
     require_guard()
-    folder.mkdir(parents=True, exist_ok=True)
+    if not folder.is_relative_to(ROOT):
+        raise GuardError(f"folder outside the history root refused: {folder}")
+    missing: list[Path] = []
+    current = folder
+    while not current.exists():
+        if current == ROOT:
+            raise GuardError(f"root-missing: {ROOT}; no folder is created")
+        missing.append(current)
+        current = current.parent
+    for path in reversed(missing):
+        path.mkdir(exist_ok=True)
 
 
 def remove(path: Path) -> None:

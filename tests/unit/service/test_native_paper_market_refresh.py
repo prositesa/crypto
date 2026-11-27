@@ -311,6 +311,15 @@ def _original_market_horizon(
             # venue's market read; before it neither exists, after it they are one pair.
             clock, cut = operation.phase.clock, operation.phase.funding
             assert (clock is None) is (cut is None)
+            if not seen:
+                # The actual census precedes the first read-time cut. Do not
+                # replay its financial projection inside this timing boundary.
+                assert clock is None and cut is None
+                history = operation.phase.history
+                assert history is not None
+                assert history.financial is not None
+                assert history.risk == operation.read_source
+                assert history.writer is not None
             assert (
                 clock is None
                 or cut is None

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native31 GREEN retained; four native representatives reproduced: funding age4.746s>4s, RISK.CALC_FAILURE, default500 Writer wait and Phase3 market refusal. Original subspans/predicates measured next; no guessed guard change. H5 all3 findings fixed; ONE final train/merge OPEN. Receipt DIAG-P5-NATIVE-FIRST-13CD382-NB.
+- State: nativeR2 1PASS/3FAIL: risk invalidate passed; funding cut4.135s>4s, config publish0.711s>500ms and market MD05 lag. Measured history-before-cut/schema reuse repaired; six temporary observers removed. Native31/H5 results retained; clean Linux delta + native3 then ONE final train/merge OPEN. Receipt DIAG-P5-NATIVE-R2-9BF166F-NB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -85,16 +85,16 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | CP4 causal2+guard, H5/path checks, focused native test3, ONE final train, review, match-head merge and closure. Current exit-evidence.json wins; reuse unchanged GREEN. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Measured native3 remaining; repaired funding/config paths awaiting clean Linux/native checks, then ONE final train, integrated review, exact-head merge and closure. Current exit-evidence.json wins. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
 | P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
-| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | Send the H5 per-role proposal to the user; 3 PROOF_UNRESOLVED rows to the user in plain words; 5 proof joins + final-train row joined once in the final workflow. |
+| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | H5/path full928 PASS; all3 findings repaired with affected2+3 GREEN. User-approved role proposal retained; final whole train pending. Separate evidence-join work dropped by SIMPLIFY-P5-CLOSURE. |
 | P5 component rows waiting for the final train | Root Codex 01a20925 | PR216 | P5-RISK-CONFIG-CYCLE, P5-BOUNDED-P6-PREREQUISITES-19, P5-PUBLIC-CLOSURE-V3, P5-H3-NONCONSTRUCTOR-SCANNER, P5-ECONOMIC-CUT: source closed or component GREEN; runtime/native/phase qualification only in the final train. |
 | P5 CACHE repair rows | Root Codex 01a20925 | PR216 / CACHE | NATIVE-OPERATING-PRODUCERS, INVALIDATION-PRODUCER, B55-DEFAULT/FINANCIAL/STATIC, NATIVE-INTAKE, RUNTIME-PROTECTION-RETIREMENT, JOURNAL-OWN-FULL-LATENCY: per the P5 ALL18 reconciliation (2026-11-26) the ledger decides what remains; open gates fold into the final train. Detail in the archive. |
-| WaveB and 8 entry/restart speed items | Root Codex 01a20925 | PR216 | Static deliveries integrated; before/after measurements of all 8 and final gates OPEN; no speed item complete without measurement. |
-| SPEEDUP13 | Root Codex 01a20925 | PR216 | #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints OPEN. |
+| WaveB and 8 entry/restart speed items | Root Codex 01a20925 | PR216 | Integrated repairs retained; standalone speed rows dropped by SIMPLIFY-P5-CLOSURE. Final whole acceptance pending; no separate speed gate. |
+| SPEEDUP13 | Root Codex 01a20925 | PR216 | User keeps every PR open; no automatic superseded closures. Per-item clean-up and verified final checkpoints follow current exit-evidence; no extra speed train. |
 | 20 native differential IDs | Root Codex 01a20925 | PR216 | Reuse native51 list/logs (.cache/integration/run-logs/claude-20261123/NATIVE-SEL51B-6c383c93-B); measure current source and router load before any fix. |
 | Shared cache/wf mirror sync | Root Codex 01a20925 | sync-state mirror | LOCK_HELD and refused deletions kept as debt; no lock break or allow-deletions. |
 | Phase 6 full closure | Codex 01a20b61 | PR217 Draft | User-stopped (Now); resume only at the user's instruction. |

@@ -2450,6 +2450,11 @@ class NativePaperFinancialSource:
             self._check_flat_market_source(read_source, machine)
         elif pending.route == "SETTINGS":
             self._check_settings_market_source(read_source, machine, economic.venue.scope, before)
+        # Whole-Store replay precedes the venue's actual read-time funding cut.
+        # Preparation still checks Core generation; before_full rechecks this
+        # exact Writer/fingerprint and the unchanged original cut's freshness.
+        phase.history = await _NATIVE_FLAT_HISTORY(_paper(_binding))
+        _market_pending_current(self, pending)
         for key in origin.keys:
             await origin.funding.refresh(key, deadline_ns=deadline, max_age_ns=origin.max_age_ns)
             _market_pending_permission(self, pending)
@@ -4293,11 +4298,12 @@ class NativePaperFinancialSource:
         if operation.phase.proposed is not proposed or operation.phase.transition is not original:
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_EXACT_PREPARATION_REQUIRED")
         await _core_generation(origin)
-        history = await _NATIVE_FLAT_HISTORY(paper)
+        history = operation.phase.history
         _market_current(self, operation)
         projection = native_paper_projection(cast("Any", operation.read_source))
         if (
-            history.financial is None
+            history is None
+            or history.financial is None
             or history.risk is None
             or history.risk != operation.read_source
             or history.financial != projection.cut

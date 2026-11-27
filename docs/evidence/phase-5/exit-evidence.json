@@ -724,6 +724,17 @@
       "passed": 3,
       "failed": 0,
       "archive_sha256": "114b89543c45ce16c8422a2a21b15278739e01f5370f55b6504350f57c2d701a"
+    },
+    "measured_native_repairs": {
+      "funding_source_sha256": "149ce0cad72b22da32744bd272a17b4e1598d90b52b325d15458c3f0c19677a0",
+      "configuration_source_sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190",
+      "change": "Only whole-history before read-time cut and five fixed schema objects/ten construction substitutions; real Core/Writer/FULL/currentness/freshness/deadlines retained.",
+      "temporary_observers": "REMOVED6_WITH_EXACT_TARGETED_SUBJECT_RESTORATION; facts/receipts archived",
+      "runtime": "PENDING_CLEAN_LINUX_AND_NATIVE_AFFECTED_CHECK",
+      "adapter_static": "GREEN_RUFF_MYPY",
+      "adapter_review": "CLOSED0_SOURCE_REVIEW_ONLY_785ac6d06a30375e38566a5fb32a2ffce0560175755e3b75677ca65c670eb614",
+      "funding_static": "PENDING_CLEAN_TRACKED_SNAPSHOT; prior development pack skipped two intentionally deleted observer files, no refusal bypassed",
+      "final_train_started": false
     }
   },
   "current_native_focused": {
@@ -768,6 +779,38 @@
       "formal_phase_credit": false,
       "source_repair_guessed": false,
       "temporary_observers_must_be_removed_before_final_freeze": true
+    },
+    "complete_span_native": {
+      "head": "9bf166f3020a2ea061daf8d2e417a9364692d001",
+      "label": "DIAG-P5-NATIVE-R2-9BF166F-NB",
+      "passed": 1,
+      "failed": 3,
+      "archive_sha256": "b0f72fa92314ace4135e5849cf3d61948297d6666ec773e9fa8156a5b9c5273f",
+      "facts_sha256": "dfaa73c1030b9f78a1d717678ea2ddc4ca2fa834b763368f2d7124a7af50af21",
+      "risk_invalidate": "PASS; no speculative risk change",
+      "funding": {
+        "facts": ".cache/p5-native-final-adoption-20261127/native-probe-r2-9bf166f-20261127-r1/actual-first-facts.json",
+        "facts_sha256": "dfaa73c1030b9f78a1d717678ea2ddc4ca2fa834b763368f2d7124a7af50af21",
+        "cut_age_ns": 4134609716,
+        "maximum_ns": 4000000000,
+        "same_period": true,
+        "period_deltas": [
+          [
+            0,
+            0
+          ]
+        ],
+        "whole_history_inclusive_ns": 2213772754,
+        "history_writer_inclusive_ns": 1929360255,
+        "history_writer_sync_ns": 802204874,
+        "operation_lookup_inclusive_ns": 1143716409,
+        "core_generation_inclusive_ns": 210159745,
+        "venue_prepare_ns": 14673043,
+        "interpretation": "Whole-history replay is proven after the actual cut before failing age validation. Inclusive nested spans overlap and are never summed."
+      },
+      "configuration": "Actual post-FULL Writer verify_configuration at timeout; publish710940738ns, repeated encode~44ms/decode~88ms; schema construction repeated per call",
+      "market": "Local inputsPASS/fresh; global MD05 lagp951635ms, loop p991730ms. Quality guard correct; no separate guessed relaxation/removal.",
+      "formal_phase_credit": false
     }
   }
 }

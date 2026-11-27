@@ -4705,7 +4705,7 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
     if rec is None and file_size(dest) >= 0:  # landed but never recorded (a crash between the two)
         try:
             record_trade_unit(files.ledger, row, dest, "adopted")
-        except DataError as exc:
+        except (DataError, OSError) as exc:
             log.info("%s: not adopted (%s); fetching it again", key, exc)
         else:
             if row.get("kind") == "m":

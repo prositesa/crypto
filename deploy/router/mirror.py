@@ -88,10 +88,10 @@ lands (verified, renamed into place) and every zip drop_daily deletes is counted
 <root>/manifests/growth/mirror.json {"schema": 1, "tool": "mirror", "updated_ms", "days":
 {YYYY-MM-DD: {steady_landed, steady_deleted, backfill_landed, backfill_deleted}}} (bytes, the last
 62 days). A file is steady when the period its name ends with (a day or a month) ended within the
-config's rolling.growth_window_days before the day it lands or is deleted, and for a landing also
-after the move receipt's completed_ms (data older than the counters is backfill whenever it lands),
-else backfill; a re-published file that replaces a held copy counts the held copy as deleted with
-the landing's kind. The file is rewritten
+config's rolling.growth_window_days before the day it lands (for a deleted zip: the day it landed,
+its mtime), and for a landing also after the move receipt's completed_ms (data older than the
+counters is backfill whenever it lands), else backfill; a re-published file that replaces a held
+copy counts the held copy as deleted with the landing's kind. The file is rewritten
 atomically under the guard at the end of every fetch (also a failed one) and every 5 minutes while
 files land; quarantined bytes, marks, manifests and registers are not counted.
 
@@ -702,10 +702,17 @@ def growth_since(root: Path) -> int | None:
     return since if type(since) is int and since >= 0 else None
 
 
+def growth_mtime_ms(info: os.stat_result) -> int:
+    """The landing time in ms of a data file by its stat: every tool writes a data file whole and
+    renames or links it into place (its mtime is the end of that write), and history_move.py
+    copies a file with its mtime; Growth.deleted classifies a deletion by it."""
+    return info.st_mtime_ns // 1_000_000
+
+
 def growth_kind(end_ms: int | None, at_ms: int, window_days: int, since_ms: int | None) -> str:
     """ "steady" when the period a file covers ended (end_ms) within window_days before the UTC day
-    of at_ms (the day it lands or is deleted) and after since_ms; else "backfill" (an unknown end
-    or an unknown since_ms too)."""
+    of at_ms (the day it landed) and after since_ms; else "backfill" (an unknown end or an unknown
+    since_ms too)."""
     if end_ms is None or since_ms is None:
         return "backfill"
     day = at_ms - at_ms % GROWTH_DAY_MS
@@ -717,8 +724,9 @@ class Growth:
     "updated_ms", "days": {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed",
     "backfill_deleted"}}}, bytes per UTC day, the last GROWTH_KEEP_DAYS days. landed() and
     deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
-    with the config's rolling.growth_window_days read then; a landing is steady only when its
-    period also ended after the move receipt (growth_since). flush() adds the counts to the file
+    with the config's rolling.growth_window_days read then and the day the file landed (the call
+    for landed(), the file's mtime for deleted()); a landing is steady only when its period also
+    ended after the move receipt (growth_since). flush() adds the counts to the file
     as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
     nothing landed (the day is covered), atomically and with the guard's verdict read right
     before; a failing guard or a failed write keeps the counts for the next flush, and an
@@ -759,13 +767,19 @@ class Growth:
         kind = growth_kind(end_ms, at, self.window_days(), growth_since(self.root))
         self.add(at, {f"{kind}_landed": nbytes, f"{kind}_deleted": held})
 
-    def deleted(self, nbytes: int, end_ms: int | None) -> None:
-        """A data file of nbytes was deleted by the tool (a daily file once its monthly landed):
-        steady or backfill by the window alone. A steady monthly that covers days before the
-        move receipt is then netted out by all of its dailies; a monthly older than the receipt
-        that landed as backfill can only understate the growth of the first window."""
+    def deleted(self, nbytes: int, end_ms: int | None, landed_ms: int) -> None:
+        """A data file of nbytes was deleted by the tool (a daily file once its monthly landed),
+        counted at the UTC day of the call but steady or backfill by the window from the day it
+        landed (landed_ms, its mtime: growth_mtime_ms), so a file that landed steady is netted out
+        as steady whenever it goes. By the day of the deletion, a daily of a month's first days
+        that landed steady fell out of the window before its monthly landed and was netted as
+        backfill (PR2 integrated review, contracts 4 and data-safety 5). The move receipt is not
+        applied: a daily that landed before it (copied by the move, which keeps its mtime, and
+        never counted) is netted by the window from its landing day too, so a steady monthly
+        that covers days before the receipt is netted out by those dailies."""
         at = self.clock()
-        self.add(at, {f"{growth_kind(end_ms, at, self.window_days(), 0)}_deleted": nbytes})
+        kind = growth_kind(end_ms, landed_ms, self.window_days(), 0)
+        self.add(at, {f"{kind}_deleted": nbytes})
 
     def add(self, at: int, counts: dict[str, int]) -> None:
         """Add the counts (negative ones as 0) to the pending row of the UTC day of at; a flush
@@ -1188,13 +1202,14 @@ def drop_daily(monthly_key: str) -> int:
     for path in sorted(folder.glob(f"{stem}-[0-3][0-9].zip*")):
         if PUBLIC_HISTORY in path.name:
             continue
-        size = size_of(path)
-        if size < 0:
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
             continue
         remove(path)  # the guard right before each unlink: drop_daily refuses without the disk
         if path.name.endswith(".zip"):
             gone += 1
-            growth().deleted(size, growth_period_end(path.name))
+            growth().deleted(info.st_size, growth_period_end(path.name), growth_mtime_ms(info))
     if gone:
         log.info("dropped %d daily zips of %s (the monthly zip verified)", gone, stem)
     return gone

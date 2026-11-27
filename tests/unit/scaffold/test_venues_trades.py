@@ -19,6 +19,7 @@ import http.client
 import io
 import json
 import logging
+import os
 import struct
 import threading
 import urllib.parse
@@ -1991,6 +1992,8 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
         assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
     days_fetched = len(net.calls)
     daily_bytes = sum((disk.root / kraken_day(day)["key"]).stat().st_size for day in held)
+    for day in held:  # they landed at the controlled clock's TODAY (their mtime says so)
+        os.utime(disk.root / kraken_day(day)["key"], ns=(TODAY * 10**6, TODAY * 10**6))
     row = {
         "key": venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", month, monthly=True),
         "symbol": "PF_XBTUSD",

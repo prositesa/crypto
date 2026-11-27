@@ -1363,11 +1363,19 @@ def test_backfill_bytes_never_count_as_growth_whatever_failure_ends_the_pass(
     assert _counters(disk) == {"2024-06-15": _growth(bl=len(body))}
 
 
-def test_the_daily_prune_counts_each_deleted_zip_by_its_day(
+def _landed_at(path: Path, day: dt.date) -> None:
+    """The mtime of a held file: the day it landed (01:00 UTC)."""
+    at_ns = ((day - dt.date(1970, 1, 1)).days * history.DAY_MS + 3_600_000) * 1_000_000
+    os.utime(path, ns=(at_ns, at_ns))
+
+
+def test_the_daily_prune_counts_each_deleted_zip_by_the_day_it_landed(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A daily ZIP the prune deletes counts as deleted, steady or backfill by its day against the
-    deletion day; its sidecars never landed as data and count nothing."""
+    day it landed (its mtime), so a daily that landed steady nets out as steady however long
+    after its day the prune runs (PR2 integrated review, data-safety 5); its sidecars never
+    landed as data and count nothing."""
     _ready(monkeypatch)
     march = (dt.date(2024, 3, 10) - dt.date(1970, 1, 1)).days * history.DAY_MS
     monkeypatch.setattr(history, "utc_ms", lambda: march)
@@ -1376,14 +1384,21 @@ def test_the_daily_prune_counts_each_deleted_zip_by_its_day(
     _held(disk.root, body, monthly)
     folder = disk.root / history.DAILY_FOLDER / "BTCUSDT"
     folder.mkdir(parents=True)
-    (folder / "BTCUSDT-aggTrades-2024-02-28.zip").write_bytes(b"r" * 30)  # 10 days: steady
-    (folder / "BTCUSDT-aggTrades-2024-02-05.zip").write_bytes(b"o" * 50)  # 33 days: backfill
+    landed = {
+        "2024-02-28": (b"r" * 30, dt.date(2024, 2, 29)),  # landed the next day: steady
+        "2024-02-01": (b"f" * 20, dt.date(2024, 2, 2)),  # steady, 38 days before the prune
+        "2024-02-05": (b"o" * 50, dt.date(2024, 3, 8)),  # backfilled 32 days late: backfill
+    }
+    for day, (data, at) in landed.items():
+        path = folder / f"BTCUSDT-aggTrades-{day}.zip"
+        path.write_bytes(data)
+        _landed_at(path, at)
     (folder / "BTCUSDT-aggTrades-2024-02-05.zip.ok").write_bytes(b"mark")
     work = history.Work.of(disk.cfg, Peer())
-    assert history.prune_dailies(work, [monthly]) == 2
+    assert history.prune_dailies(work, [monthly]) == 3
     assert list(folder.iterdir()) == []
     assert work.growth.flush() is True
-    assert _counters(disk) == {"2024-03-10": _growth(sd=30, bd=50)}
+    assert _counters(disk) == {"2024-03-10": _growth(sd=30 + 20, bd=50)}
 
 
 def test_counts_a_failed_flush_kept_reach_the_next_pass(
@@ -1401,7 +1416,9 @@ def test_counts_a_failed_flush_kept_reach_the_next_pass(
     _held(disk.root, body, monthly)
     folder = disk.root / history.DAILY_FOLDER / "BTCUSDT"
     folder.mkdir(parents=True)
-    (folder / "BTCUSDT-aggTrades-2024-02-28.zip").write_bytes(b"r" * 30)  # 10 days: steady
+    daily = folder / "BTCUSDT-aggTrades-2024-02-28.zip"
+    daily.write_bytes(b"r" * 30)
+    _landed_at(daily, dt.date(2024, 2, 29))  # landed the next day: steady
     work = history.Work.of(disk.cfg, Peer())
     work.growth.flushed_ms = march  # the deletion below does not flush by itself
     assert history.prune_dailies(work, [monthly]) == 1

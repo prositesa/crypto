@@ -1824,6 +1824,30 @@ def test_a_year_rolled_off_during_the_stage_is_neither_fetched_nor_landed(
     assert not venues.hold_path("bybit").exists()
 
 
+@pytest.mark.parametrize("venue", ["bybit", "okx"])
+def test_a_retry_reads_the_floor_year_again_before_it_downloads(
+    disk: HistoryDisk, net: Net, venue: str
+) -> None:
+    def serve(_method: str, _url: str, _headers: dict[str, str]) -> Answer:
+        write_floor(disk, 2026)  # the roll-off of 2025 lands while the first try fails
+        return Answer(500, {"content-length": "0"})
+
+    net.route(BYBIT_FILES if venue == "bybit" else OKX_FILES, serve)
+    files = venues.TradeFiles.open(venue)
+    if venue == "bybit":
+        assert venues.bybit_trade_unit(venues.Ctx(), files, bybit_row(ms(2025, 6, 1))) == "rolled"
+    else:
+        row = {
+            "key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2025-06')}",
+            "url": okx_url("BTC-USDT", "2025-06"),
+            "period": "2025-06",
+        }
+        assert venues.okx_trade_unit(venues.Ctx(), files, row) == "rolled"
+    files.close()
+    assert len(net.calls) == 1  # no second try of a rolled year
+    assert venues.KeyLog(venue, "trades", "failed").rows == {}
+
+
 def test_a_kraken_unit_whose_year_rolls_off_during_its_walk_is_not_landed(
     disk: HistoryDisk, net: Net
 ) -> None:

@@ -2890,6 +2890,8 @@ def bybit_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One file: per-outcome r
     for attempt in range(FILE_TRIES):
         ctx.bybit_files.wait()
         try:
+            if attempt:  # the floor again before each new try: a roll-off during the last one
+                floor_guard(files.year_of(row))
             got = download(
                 ctx, "bybit", url, dest, check, resume=Resume(files.partials, key), need_length=True
             )
@@ -3679,8 +3681,8 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
     (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard), "rolled" (its year
     was rolled off), "failing" (a trade file failed before, retry not due), "invalid" or "failed".
     A trade file (trade: its registers) also gets TradeFiles.ready before the download, its kept
-    part resumed by Range, the floor read again before it lands, and its fresh failure, 404 or
-    refusal noted for run_trades.
+    part resumed by Range, the floor read again before each new try and before it lands, and its
+    fresh failure, 404 or refusal noted for run_trades.
     """
     key, url = row.get("key"), row.get("url")
     dest = safe_path(key)
@@ -3706,6 +3708,8 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
     for attempt in range(FILE_TRIES):
         ctx.okx_files.wait()
         try:
+            if attempt and trade is not None:  # the floor again before each new try
+                floor_guard(trade.year_of(row))
             got = download(
                 ctx,
                 "okx",

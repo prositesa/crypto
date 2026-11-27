@@ -5,6 +5,31 @@ window. Its receipt qualifies that snapshot only. Original ZIPs and live bytes a
 never edited. Missing business records have archive provenance, no invented live
 event/receive time. Workers must rediscover files and reconcile again after late
 arrivals. Futures CSV fields/milliseconds: binance/binance-public-data README.
+
+History disk (HISTORY-DESIGN.md 5; decisions HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127):
+
+    python -I public_market_reconcile.py loop --config C --run-dir R --live-root L
+        [--output-root O (default L)] [--inventory I] [--poll-seconds N] [--max-jobs N]
+        [--poll-once]
+    python -I public_market_reconcile.py check --config C [--run-dir R]
+
+Standalone: it imports no other router script. The archive root comes from the config (schema 1, the
+closed schema of deploy/router/history_move.py). Before every poll, and again before it treats a
+missing archive file as absent, the read-only history guard (history_guard, copied verbatim from
+history_move.py, with the move receipt) must pass; while it fails the loop prints
+WAITING_HISTORY_DISK once per verdict change and publishes nothing, so no day is recorded as lacking
+an archive; an OSError of a poll after which the guard fails (a disk pulled or failing mid-poll) is
+the same WAITING_HISTORY_DISK. Reconcile never writes, creates or hashes anything under the history
+root: an archive is used only when it carries a sealed public-history mark (owner
+public-market-history-v1) of the plan row's exact version or reconcile's own sealed source mark in
+the output root; otherwise (also a mark of another version, a re-published archive) that one job is
+RETRY_PENDING, "awaiting owner verification". The catalogue is the format-2 aggTrades plan of
+public_market_history.py (owner public-market-history-plan-v2: rows digest and totals checked),
+filtered to the symbols of the live inventory (any non-empty list of unique symbols); a symbol the
+plan blocks (an unresolved ZIP) supplies no coverage. The worker lock is
+<run_dir>/reconcile.worker.lock; the scheduler lock and index stay with the outputs. --run-dir,
+when given, must be the config's run_dir exactly (history_move reads only that one): another
+value exits 2 before anything is created. check is read-only and creates nothing.
 """
 
 from __future__ import annotations
@@ -17,7 +42,6 @@ import errno
 import fcntl
 import gzip
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -27,22 +51,23 @@ import sqlite3
 import stat
 import sys
 import tempfile
-import urllib.parse
-import urllib.request
+import threading
+import time
 import zipfile
 import zlib
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from decimal import Decimal, InvalidOperation
-from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol, TypeGuard, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
-    from types import FrameType, ModuleType
+    from collections.abc import Callable, Iterable, Iterator
+    from types import FrameType
 
 OWNER = "public-market-reconcile-v1"
 HISTORY_OWNER = "public-market-history-v1"
+PLAN_OWNER = "public-market-history-plan-v2"
+PLAN_FORMAT = 2
 CACHE_POLICY = "sealed-ctime-v2"
 DAY_MS = 86_400_000
 BLOCK = 1024 * 1024
@@ -51,8 +76,6 @@ MAX_METADATA = 64 * 1024
 MAX_FILES = 100_000
 MAX_ROWS = 1_000_000_000
 CAPACITY_ROWS = 1000
-CHECKSUM_FIELDS = 2
-SYMBOL_COUNT = 50
 NIGHT_BEGIN = 21
 NIGHT_END = 3
 DEFAULT_POLL_SECONDS = 60
@@ -61,6 +84,31 @@ CSV_FIELDS = 7
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
 SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-c\d{3}\.zip\Z")
+PLAN_PATH = ("manifests", "public-history", "aggTrades-plan.json")
+PLAN_ROW_KEYS = frozenset({"key", "size", "modified", "etag"})
+CONFIG = "/data/recorder/history.json"
+INVENTORY = "/data/recorder/market-symbols.json"
+WORKER_LOCK = "reconcile.worker.lock"
+RUN_DIR_MODE = 0o700
+# The live-file read barrier waits for the filesystem's next ctime tick without reading a clock:
+# a bounded number of event waits (measured router ticks are about 10 ms).
+BARRIER_TICKS = 500
+BARRIER_TICK_S = 0.002
+STOP = threading.Event()
+SCHEMA = 1
+CONFIG_KEYS = frozenset(
+    {"schema", "root", "run_dir", "disk", "floor", "trades", "venues", "mbit", "rolling"}
+)
+DISK_KEYS = frozenset({"mount", "marker", "uuid", "min_bytes", "separate_from"})
+FLOOR_KEYS = frozenset({"share", "extra_bytes"})
+TRADE_VENUES = ("binance", "bybit", "okx", "kraken")
+ARCHIVE_VENUES = ("bybit", "okx", "kraken")
+MBIT_TOOLS = ("archive", "venues", "mirror")
+ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
+MIN_SAMPLE_DAYS = 7
+MAX_DAYS = 3650
 HEADER = [
     "agg_trade_id",
     "price",
@@ -70,6 +118,9 @@ HEADER = [
     "transact_time",
     "is_buyer_maker",
 ]
+AWAITING_OWNER = (
+    "awaiting owner verification: no sealed public-history mark for this archive and stat"
+)
 
 
 class RefusedError(Exception):
@@ -94,32 +145,300 @@ class PausedError(Exception):
     """A worker checkpoint paused heavy work; no input/result is discarded."""
 
 
+class ConfigError(Exception):
+    """The config file is missing or does not follow schema 1."""
+
+
+class HistoryDiskWaitError(Exception):
+    """The read-only history guard failed: nothing is read from, or published about, the root."""
+
+
 def continue_job() -> None:
     """Default checkpoint; workers can inject shutdown/night/deadline admission."""
 
 
-@cache
-def history_helpers() -> ModuleType:
-    """Load the adjacent standalone helper once; API and CLI share its STOP event."""
-    path = Path(__file__).with_name("public_market_history.py")
-    spec = importlib.util.spec_from_file_location("public_reconcile_history", path)
-    if spec is None or spec.loader is None:
-        raise RefusedError("installed public history helper unavailable")
-    history = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = history
-    spec.loader.exec_module(history)
-    return history
+def utc_ms() -> int:
+    return time.time_ns() // 1_000_000  # noqa: TID251 -- Standalone reconciliation observation time only.
 
 
 def verification_barrier(path: Path, before: list[int], check: Callable[[], None]) -> int:
-    history = history_helpers()
+    """Start a live-file byte read after its filesystem has left the file's ctime tick.
+
+    Used for live journal files only, never under the history root. A temporary probe in the
+    file's folder is touched until its ctime passes the file's; bounded by BARRIER_TICKS event
+    waits, so no clock is read.
+    """
+    with tempfile.TemporaryFile(dir=path.parent) as probe:
+        for _ in range(BARRIER_TICKS):
+            check()
+            stamp = os.fstat(probe.fileno())
+            if stamp.st_dev != before[0]:
+                raise RetryableError("verification proof unavailable: probe on another filesystem")
+            if stamp.st_ctime_ns > before[-1]:
+                return stamp.st_ctime_ns
+            if STOP.wait(BARRIER_TICK_S):
+                raise PausedError("shutdown requested")
+            os.utime(probe.fileno(), None)
+    raise RetryableError("verification proof unavailable: filesystem ctime did not advance")
+
+
+# ---------------------------------------------------------------- config (schema 1)
+
+
+def _closed(value: object, keys: Iterable[str]) -> TypeGuard[dict[str, Any]]:
+    return isinstance(value, dict) and set(value) == set(keys)
+
+
+def _abs(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and value.startswith("/")
+        and "\0" not in value
+        and os.path.normpath(value) == value
+    )
+
+
+def _int(value: object, low: int, high: int | None = None) -> bool:
+    return type(value) is int and value >= low and (high is None or value <= high)
+
+
+def _inside(path: str, parent: str) -> bool:
+    return path != parent and path.startswith(parent.rstrip("/") + "/")
+
+
+def _first(rules: Iterable[tuple[bool, str]]) -> str:
+    return next((message for ok, message in rules if not ok), "")
+
+
+def _from_ok(value: object) -> bool:
+    return value == "earliest" or (isinstance(value, str) and MONTH_RE.fullmatch(value) is not None)
+
+
+def _disk_problem(disk: object) -> str:
+    if not _closed(disk, DISK_KEYS):
+        return f"disk keys must be exactly {sorted(DISK_KEYS)}"
+    marker, separate = disk["marker"], disk["separate_from"]
+    return _first(
+        (
+            (_abs(disk["mount"]) and disk["mount"] != "/", "disk.mount must be absolute, not /"),
+            (
+                isinstance(marker, str) and marker not in {"", ".", ".."} and "/" not in marker,
+                "disk.marker must be a plain file name",
+            ),
+            (
+                isinstance(disk["uuid"], str) and UUID_RE.fullmatch(disk["uuid"]) is not None,
+                "disk.uuid must be a lower-case UUID",
+            ),
+            (_int(disk["min_bytes"], 1), "disk.min_bytes must be a positive integer"),
+            (
+                isinstance(separate, list) and bool(separate) and all(map(_abs, separate)),
+                "disk.separate_from must be a non-empty list of absolute paths",
+            ),
+        )
+    )
+
+
+def _paths_problem(cfg: dict[str, Any]) -> str:
+    root, run_dir, mount = cfg["root"], cfg["run_dir"], cfg["disk"]["mount"]
+    return _first(
+        (
+            (_abs(root) and _inside(root, mount), "root must be absolute and inside disk.mount"),
+            (
+                _abs(run_dir) and not _inside(run_dir, mount) and run_dir != mount,
+                "run_dir must be absolute and outside disk.mount (it is NVMe program state)",
+            ),
+        )
+    )
+
+
+def _floor_problem(floor: object) -> str:
+    if not _closed(floor, FLOOR_KEYS):
+        return f"floor keys must be exactly {sorted(FLOOR_KEYS)}"
+    share = floor["share"]
+    return _first(
+        (
+            (
+                isinstance(share, int | float) and not isinstance(share, bool) and 0 <= share < 1,
+                "floor.share must be a number in [0, 1)",
+            ),
+            (_int(floor["extra_bytes"], 0), "floor.extra_bytes must be a non-negative integer"),
+        )
+    )
+
+
+def _sections_problem(cfg: dict[str, Any]) -> str:
+    trades, venues, mbit = cfg["trades"], cfg["venues"], cfg["mbit"]
+    return _first(
+        (
+            (
+                _closed(trades, TRADE_VENUES)
+                and all(_closed(v, ("from",)) and _from_ok(v["from"]) for v in trades.values()),
+                "trades must map binance, bybit, okx, kraken to {from: earliest|YYYY-MM}",
+            ),
+            (
+                _closed(venues, ARCHIVE_VENUES)
+                and all(
+                    _closed(v, ("enabled",)) and type(v["enabled"]) is bool for v in venues.values()
+                ),
+                "venues must map bybit, okx, kraken to {enabled: true|false}",
+            ),
+            (
+                _closed(mbit, MBIT_TOOLS) and all(_int(v, 0) for v in mbit.values()),
+                "mbit must map archive, venues, mirror to a non-negative integer",
+            ),
+        )
+    )
+
+
+def _rolling_problem(rolling: object) -> str:
+    if not _closed(rolling, ROLLING_KEYS):
+        return f"rolling keys must be exactly {sorted(ROLLING_KEYS)}"
+    return _first(
+        (
+            (_int(rolling["forecast_days"], 1, MAX_DAYS), "rolling.forecast_days out of range"),
+            (
+                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
+                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+            ),
+        )
+    )
+
+
+def config_problem(cfg: object) -> str:
+    """ "" when cfg follows schema 1, else the first problem."""
+    if not _closed(cfg, CONFIG_KEYS):
+        return f"keys must be exactly {sorted(CONFIG_KEYS)}"
+    if type(cfg["schema"]) is not int or cfg["schema"] != SCHEMA:
+        return f"schema must be {SCHEMA}"
+    return (
+        _disk_problem(cfg["disk"])
+        or _paths_problem(cfg)
+        or _floor_problem(cfg["floor"])
+        or _sections_problem(cfg)
+        or _rolling_problem(cfg["rolling"])
+    )
+
+
+def load_config(path: Path) -> dict[str, Any]:
     try:
-        result: int = history.verification_barrier(path, before, check=check)
-    except history.PausedError as exc:
-        raise PausedError(str(exc)) from exc
-    except history.RefusedError as exc:
-        raise RetryableError(f"verification proof unavailable: {exc}") from exc
-    return result
+        cfg = json.loads(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"{path}: {exc}") from exc
+    problem = config_problem(cfg)
+    if problem:
+        raise ConfigError(f"{path}: {problem}")
+    return cast("dict[str, Any]", cfg)
+
+
+def run_dir_problem(given: str | None, cfg: dict[str, Any]) -> str:
+    """A --run-dir other than the config's run_dir, compared as given (like venues.py), is
+    refused: history_move reads only the config's run_dir, so a worker locked elsewhere would
+    be invisible to it. The config's run_dir is absolute and outside disk.mount (config_problem)."""
+    if given is None or given == cfg["run_dir"]:
+        return ""
+    return f"--run-dir {given} is not the config's run_dir {cfg['run_dir']}"
+
+
+# ---------------------------------------------------------------- guard (read-only here)
+
+
+def history_guard(config: dict[str, Any], *, need_receipt: bool) -> str:  # noqa: C901, PLR0911, PLR0912 -- One verbatim guard for every history tool (design 3.1); a test keeps the copies AST-identical.
+    """The history-disk guard of HISTORY-DESIGN 3.1: "" when the root may be written, else the first
+    failing check as "<check>: <detail>". It reads no clock and writes nothing. 1 root canonical
+    (no symlink) inside the mount; 2 the marker is a regular file holding the configured UUID; 3
+    statvfs f_fsid equals the ext4 fsid of that UUID (low 8 bytes XOR high 8 bytes, little-endian);
+    4 the filesystem is larger than min_bytes; 5 the mount is on its own device and the root on the
+    mount's; 6 both are owned by this uid and not group- or world-writable; 7 (need_receipt: the
+    data tools) <root>/manifests/move/receipt.json is complete for this root and disk."""
+    try:
+        disk = config["disk"]
+        root, mount, uuid = config["root"], disk["mount"], disk["uuid"]
+        marker = Path(mount, disk["marker"])
+        separate = [Path(path) for path in disk["separate_from"]]
+        min_bytes = disk["min_bytes"]
+    except (KeyError, TypeError) as exc:
+        return f"config: {type(exc).__name__}: {exc}"
+    if not (
+        isinstance(root, str)
+        and isinstance(mount, str)
+        and isinstance(uuid, str)
+        and type(min_bytes) is int
+        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", uuid)
+    ):
+        return "config: root, mount, uuid or min_bytes malformed"
+    home, top = Path(mount), Path(root)
+    if not (
+        home.is_absolute()
+        and str(home.resolve()) == mount
+        and str(top.resolve()) == root
+        and top.is_relative_to(home)
+        and top != home
+    ):
+        return f"path: {root} is not a canonical path inside {mount} (no symlink allowed)"
+    try:
+        marked = marker.lstat()
+    except OSError as exc:
+        return f"marker: {marker}: {exc}"
+    if not stat.S_ISREG(marked.st_mode):
+        return f"marker: {marker} is not a regular file"
+    try:
+        fd = os.open(marker, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd)
+            text = os.read(fd, 2 * len(uuid)).decode("utf-8").strip()
+        finally:
+            os.close(fd)
+    except (OSError, ValueError) as exc:
+        return f"marker: {marker}: {exc}"
+    if (opened.st_dev, opened.st_ino) != (marked.st_dev, marked.st_ino) or text != uuid:
+        return f"marker: {marker} is not a regular file holding {uuid}"
+    try:
+        fs = os.statvfs(mount)
+    except OSError as exc:
+        return f"fsid: statvfs {mount}: {exc}"
+    raw = bytes.fromhex(uuid.replace("-", ""))
+    if fs.f_fsid != int.from_bytes(raw[:8], "little") ^ int.from_bytes(raw[8:], "little"):
+        return f"fsid: {mount} is not the filesystem of disk {uuid}"
+    if fs.f_blocks * fs.f_frsize <= min_bytes:
+        return f"size: {mount} holds {fs.f_blocks * fs.f_frsize} bytes, not more than {min_bytes}"
+    try:
+        held = home.lstat()
+        others = {path.stat().st_dev for path in separate}
+    except OSError as exc:
+        return f"device: {exc}"
+    if not stat.S_ISDIR(held.st_mode) or held.st_dev in others:
+        return f"device: {mount} is not a directory on its own filesystem"
+    if held.st_uid != os.getuid():
+        return f"mount-owner: {mount} is owned by uid {held.st_uid}, not {os.getuid()}"
+    if held.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"mount-mode: {mount} is group- or world-writable ({oct(held.st_mode & 0o777)})"
+    try:
+        rooted = top.lstat()
+    except FileNotFoundError:
+        return f"root-missing: {root}"
+    except OSError as exc:
+        return f"root: {root}: {exc}"
+    if not stat.S_ISDIR(rooted.st_mode) or rooted.st_dev != held.st_dev:
+        return f"root: {root} is not a directory on the filesystem of {mount}"
+    if rooted.st_uid != os.getuid() or rooted.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"root-mode: {root} must be owned by uid {os.getuid()}, not group/world-writable"
+    if not need_receipt:
+        return ""
+    try:
+        receipt = json.loads(Path(root, "manifests", "move", "receipt.json").read_bytes())
+    except (OSError, ValueError) as exc:
+        return f"receipt: {exc}"
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("status") != "complete"
+        or receipt.get("root") != root
+        or receipt.get("disk_uuid") != uuid
+    ):
+        return "receipt: the move receipt is not complete for this root and disk"
+    return ""
+
+
+# ---------------------------------------------------------------- reconciliation
 
 
 def canonical(value: object) -> bytes:
@@ -326,32 +645,9 @@ def link(temporary: Path, path: Path, check: Callable[[], None] = continue_job) 
     fsync_dir(path.parent)
 
 
-def official_checksum(row: Archive) -> str:
-    url = "https://data.binance.vision/" + urllib.parse.quote(row.key, safe="/") + ".CHECKSUM"
-    request = urllib.request.Request(url, headers={"User-Agent": "public-reconcile/1"})
-    with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310 -- Fixed official HTTPS host, redirect checked before read.
-        final = urllib.parse.urlsplit(response.geturl())
-        if final.scheme != "https" or final.netloc != "data.binance.vision":
-            raise RefusedError("official checksum redirected outside provider")
-        body: bytes = response.read(MAX_METADATA + 1)
-    fields = body.decode("ascii").split()
-    if (
-        len(body) > MAX_METADATA
-        or len(fields) != CHECKSUM_FIELDS
-        or SHA.fullmatch(fields[0]) is None
-        or fields[1].lstrip("*") != Path(row.key).name
-    ):
-        raise RefusedError("official checksum digest/filename invalid")
-    return fields[0]
-
-
-def source_sha(
-    path: Path,
-    row: Archive,
-    before: list[int],
-    marks: list[Path],
-    check: Callable[[], None],
-) -> tuple[str, int]:
+def source_sha(row: Archive, before: list[int], marks: list[Path]) -> tuple[str, int]:
+    """The digest and read barrier of a sealed mark of this exact archive and stat: the history
+    owner's mark or reconcile's own source mark. Never a hash of the history file itself."""
     for mark in marks:
         try:
             value = read_json(mark)
@@ -368,11 +664,7 @@ def source_sha(
             and SHA.fullmatch(digest)
         ):
             return digest, uint(value["verified_after_ctime_ns"])
-    expected = official_checksum(row)
-    barrier = verification_barrier(path, before, check)
-    if before[2] != row.size or file_sha(path, check) != expected or fingerprint(path) != before:
-        raise RefusedError("official archive SHA/size differs; original retained")
-    return expected, barrier
+    raise RetryableError(AWAITING_OWNER)
 
 
 def sealed(value: dict[str, Any], before: list[int]) -> bool:
@@ -708,7 +1000,7 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Trans
             mark,
             r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json"),
         ]
-        digest, barrier = source_sha(r.archive_path, r.archive, before, marks, r.check)
+        digest, barrier = source_sha(r.archive, before, marks)
         with tempfile.TemporaryDirectory(dir=folder, prefix=".join-") as scratch:
             db = sqlite3.connect(Path(scratch) / "join.sqlite")
             try:
@@ -830,7 +1122,7 @@ class LoopConfig:
     archive_root: Path
     output_root: Path
     symbols: tuple[str, ...]
-    max_jobs: int = SYMBOL_COUNT
+    max_jobs: int = 0  # 0: one job per inventory symbol and poll
 
 
 def night(stamp: int) -> bool:
@@ -902,7 +1194,7 @@ def dated_archive(row: Archive, symbols: tuple[str, ...]) -> tuple[str, str, str
         raise RefusedError("archive catalogue outside USD-M aggTrades")
     period, symbol, filename = parts[3], parts[5], parts[6]
     if symbol not in symbols or period not in {"daily", "monthly"}:
-        raise RefusedError("archive catalogue outside pinned inventory")
+        raise RefusedError("archive catalogue outside the live inventory")
     if SPARK_PART.fullmatch(filename):
         return None
     if period == "daily" and re.fullmatch(
@@ -938,16 +1230,21 @@ class Scheduler:
         archives: Callable[[], list[Archive]],
         clock: Callable[[], int],
         check: Callable[[], None] = continue_job,
+        disk: Callable[[], str] = lambda: "",
     ) -> None:
+        if not config.max_jobs:
+            config = replace(config, max_jobs=len(config.symbols))
         if (
-            len(config.symbols) != SYMBOL_COUNT
-            or len(set(config.symbols)) != SYMBOL_COUNT
+            not config.symbols
+            or len(set(config.symbols)) != len(config.symbols)
             or any(SYMBOL.fullmatch(symbol) is None for symbol in config.symbols)
             or config.max_jobs <= 0
             or config.max_jobs > MAX_FILES
         ):
-            raise RefusedError("bounded scheduler and the SAME pinned fifty symbols required")
+            raise RefusedError("bounded scheduler and a non-empty unique valid inventory required")
         self.config, self.archives, self.clock, self.external_check = config, archives, clock, check
+        # The read-only history guard ("" when the archive root may be read).
+        self.disk = disk
         self.root = config.output_root / "reconciliation"
         mkdir(self.root)
         capacity(self.root)
@@ -996,6 +1293,12 @@ class Scheduler:
         self.db.close()
         self.lock.close()
 
+    def _disk_present(self) -> None:
+        """A missing archive file counts as absent only while the history guard passes."""
+        verdict = self.disk()
+        if verdict:
+            raise HistoryDiskWaitError(verdict)
+
     def _check(self) -> None:
         self.external_check()
         if not night(self.clock()):
@@ -1037,7 +1340,7 @@ class Scheduler:
                 plain.update(body)
                 symbol, trade, receive = live_record(body)
                 if symbol not in self.config.symbols:
-                    raise RefusedError("live payload outside the SAME pinned inventory")
+                    raise RefusedError("live payload outside the live inventory")
                 day = utc_day(uint(trade[5]))
                 groups[symbol, day] = groups.get((symbol, day), 0) + 1
                 scratch.execute(
@@ -1142,21 +1445,29 @@ class Scheduler:
             try:
                 before = fingerprint(path)
             except FileNotFoundError:
+                self._disk_present()
                 continue
             mark_path = path.with_name(path.name + ".public-history.ok.json")
             try:
                 mark = read_json(mark_path)
             except FileNotFoundError:
+                self._disk_present()
                 continue
             digest = mark.get("sha256")
-            if (
-                mark.get("owner") != HISTORY_OWNER
-                or mark.get("archive") != row.identity()
-                or not (isinstance(digest, str) and SHA.fullmatch(digest))
+            if not (
+                mark.get("owner") == HISTORY_OWNER
+                and mark.get("archive") == row.identity()
+                and isinstance(digest, str)
+                and SHA.fullmatch(digest)
             ):
-                raise RefusedError("archive verification receipt identity differs")
+                # The owner has not verified this exact archive version yet (a re-published
+                # archive, or a re-upload before its re-seal): this one job stays RETRY
+                # "awaiting owner verification" (_run_jobs, without decoding its live day),
+                # never a refusal of the whole poll (design 5).
+                digest = None
             proof = 0
-            for candidate in (source_mark_path(self.config.output_root, row, before), mark_path):
+            candidates = (source_mark_path(self.config.output_root, row, before), mark_path)
+            for candidate in candidates if digest is not None else ():
                 try:
                     value = read_json(candidate)
                 except FileNotFoundError:
@@ -1236,12 +1547,22 @@ class Scheduler:
             selected = self._source(symbol, day, catalogue)
             key = self._job_key(snapshots, selected)
             old = self.db.execute(
-                "SELECT input,status FROM jobs WHERE symbol=? AND day=?", (symbol, day)
+                "SELECT input,status,error FROM jobs WHERE symbol=? AND day=?", (symbol, day)
             ).fetchone()
-            if old and old[0] == key and old[1] != "RETRY_PENDING":
+            # A mark of another archive version (sha256 None) could only reach source_sha's
+            # RETRY in reconcile_day: the job is RETRY_PENDING at once, with no live decode and no
+            # max_jobs slot, and an unchanged one is not rewritten (design 5).
+            awaiting = selected is not None and selected[2]["sha256"] is None
+            if (
+                old
+                and old[0] == key
+                and (old[1] != "RETRY_PENDING" or (awaiting and old[2] == AWAITING_OWNER))
+            ):
                 continue
             status, receipt, error = "WAITING_ARCHIVE", "", ""
-            if selected is not None:
+            if awaiting:
+                status, error = "RETRY_PENDING", AWAITING_OWNER
+            elif selected is not None:
                 if len(processed) >= self.config.max_jobs:
                     continue
                 for snapshot in snapshots:
@@ -1327,7 +1648,27 @@ class Scheduler:
             )
         ).hexdigest()
 
+    def waiting(self, verdict: str) -> dict[str, Any]:
+        """The report of a poll the history guard refused: printed, never published."""
+        return {
+            "owner": OWNER,
+            "at_ms": self.clock(),
+            "scope": "observed_live_business_days",
+            "status": "WAITING_HISTORY_DISK",
+            "error": verdict,
+            "processed": [],
+        }
+
     def poll(self) -> dict[str, Any]:
+        verdict = self.disk()
+        if verdict:
+            return self.waiting(verdict)
+        try:
+            return self._poll()
+        except HistoryDiskWaitError as exc:
+            return self.waiting(str(exc))
+
+    def _poll(self) -> dict[str, Any]:
         changed = 0
         processed: list[dict[str, Any]] = []
         undated = 0
@@ -1357,10 +1698,16 @@ class Scheduler:
             status, error = "PAUSED", str(exc)
         except (RefusedError, ValueError) as exc:
             status, error = "REFUSED", str(exc)
-        except FileNotFoundError as exc:
-            status, error = "PAUSED", f"input unavailable or changed; rediscover next poll: {exc}"
-        except PermissionError as exc:
-            status, error = "REFUSED", str(exc)
+        except OSError as exc:
+            # A history disk that went away or fails (EIO) mid-poll: WAITING_HISTORY_DISK, no
+            # verdict published; with the guard still passing the poll is reported, never a crash.
+            if verdict := self.disk():
+                raise HistoryDiskWaitError(verdict) from exc
+            if isinstance(exc, FileNotFoundError):
+                status = "PAUSED"
+                error = f"input unavailable or changed; rediscover next poll: {exc}"
+            else:
+                status, error = "REFUSED", f"{type(exc).__name__}: {exc}"
         counts = dict(self.db.execute("SELECT status,count(*) FROM jobs GROUP BY status"))
         attention = [
             {"symbol": symbol, "day": day, "status": state, "receipt": receipt, "error": detail}
@@ -1399,81 +1746,201 @@ class Scheduler:
         return report
 
 
-def loop_cli(args: argparse.Namespace) -> int:
-    """Only this CLI loads the existing installed stdlib history worker helpers."""
-    history = history_helpers()
-    symbols, inventory_sha = history.inventory(args.inventory)
-    plan_path = (
-        args.history_plan
-        or args.archive_root / "manifests" / "public-history" / "aggTrades-plan.json"
-    )
+def inventory(path: Path) -> tuple[tuple[str, ...], str]:
+    """The live inventory: any non-empty list of unique valid symbols, and its raw digest."""
+    body = path.read_bytes()
+    try:
+        symbols = obj(json.loads(body)).get("symbols")
+    except ValueError as exc:
+        raise RefusedError(f"inventory is not JSON: {exc}") from exc
+    if (
+        not isinstance(symbols, list)
+        or not symbols
+        or any(not isinstance(item, str) or SYMBOL.fullmatch(item) is None for item in symbols)
+        or len(set(symbols)) != len(symbols)
+    ):
+        raise RefusedError("inventory must list unique valid symbols")
+    return tuple(symbols), hashlib.sha256(body).hexdigest()
+
+
+def digest_of(value: object) -> str:
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def plan_archive(value: object) -> Archive:
+    row = obj(value)
+    if set(row) != PLAN_ROW_KEYS:
+        raise RefusedError("plan row keys must be key, size, modified, etag")
+    key, size, modified, etag = row["key"], row["size"], row["modified"], row["etag"]
+    if not (isinstance(key, str) and isinstance(modified, str) and isinstance(etag, str)):
+        raise RefusedError("plan row text fields required")
+    return Archive(key, uint(size), modified, etag)
+
+
+def plan_symbol(key: object) -> str:
+    parts = key.split("/") if isinstance(key, str) else []
+    if len(parts) != CSV_FIELDS or parts[:3] != ["data", "futures", "um"]:
+        raise RefusedError("archive catalogue outside USD-M aggTrades")
+    return parts[5]
+
+
+def plan_catalogue(plan: dict[str, Any], symbols: tuple[str, ...]) -> list[Archive]:
+    """The rows of the format-2 plan (digest and totals checked) for the live inventory's
+    symbols; a symbol the plan blocks (it names every symbol with unresolved ZIP coverage)
+    supplies no row. Unresolved keys are never parsed: a noncanonical key of another depth
+    must not refuse the whole catalogue."""
+    if plan.get("owner") != PLAN_OWNER or plan.get("format") != PLAN_FORMAT:
+        raise PausedError("awaiting the format-2 aggTrades plan of public_market_history")
+    rows, unresolved, blocked = plan.get("rows"), plan.get("unresolved"), plan.get("blocked")
+    if not isinstance(rows, list) or plan.get("rows_sha256") != digest_of(rows):
+        raise RefusedError("archive plan rows differ from durable digest")
+    if not isinstance(unresolved, list) or plan.get("unresolved_sha256") != digest_of(unresolved):
+        raise RefusedError("noncanonical archive classification digest differs")
+    if not isinstance(blocked, dict):
+        raise RefusedError("plan blocked symbols required")
+    parsed = [plan_archive(row) for row in rows]
+    if plan.get("selected_files") != len(parsed) or plan.get("selected_bytes") != sum(
+        row.size for row in parsed
+    ):
+        raise RefusedError("archive plan totals differ")
+    wanted = frozenset(symbols) - set(blocked)
+    return [row for row in parsed if plan_symbol(row.key) in wanted]
+
+
+def read_plan(path: Path) -> dict[str, Any]:
+    """The whole plan file (it is larger than the metadata bound of read_json)."""
+    fingerprint(path)
+    try:
+        return obj(json.loads(path.read_bytes()))
+    except ValueError as exc:
+        raise RefusedError(f"unreadable aggTrades plan: {exc}") from exc
+
+
+def catalogue_reader(
+    plan_path: Path, inventory_path: Path, symbols: tuple[str, ...], inventory_sha: str
+) -> Callable[[], list[Archive]]:
+    """The plan catalogue, read again whenever the plan or the inventory file changes."""
     cache_key: tuple[list[int], list[int]] | None = None
     cached: list[Archive] = []
 
     def catalogue() -> list[Archive]:
         nonlocal cache_key, cached
-        current = fingerprint(args.inventory), fingerprint(plan_path)
+        current = fingerprint(inventory_path), fingerprint(plan_path)
         if current != cache_key:
-            current_symbols, current_sha = history.inventory(args.inventory)
+            current_symbols, current_sha = inventory(inventory_path)
             if current_symbols != symbols or current_sha != inventory_sha:
-                raise RefusedError("pinned inventory changed; restart with its actual catalogue")
-            plan = history.read_json(plan_path)
-            rows = history.plan_rows(plan, symbols, inventory_sha)
-            cached = [Archive(**row.identity()) for row in rows]
+                raise RefusedError("live inventory changed; restart with its actual catalogue")
+            cached = plan_catalogue(read_plan(plan_path), symbols)
             cache_key = current
         return cached
 
+    return catalogue
+
+
+def outside_history(path: Path, cfg: dict[str, Any]) -> bool:
+    text, mount = os.path.normpath(path), cfg["disk"]["mount"]
+    return text != mount and not _inside(text, mount)
+
+
+def emit(report: dict[str, Any]) -> None:
+    print(canonical(report).decode(), flush=True)
+
+
+def loop_cli(args: argparse.Namespace, cfg: dict[str, Any], run_dir: Path) -> int:
+    """The worker lock (run dir) first, then poll; a refused guard publishes nothing."""
+    archive_root = Path(cfg["root"])
+    symbols, inventory_sha = inventory(args.inventory)
+    catalogue = catalogue_reader(
+        archive_root.joinpath(*PLAN_PATH), args.inventory, symbols, inventory_sha
+    )
+
+    def disk() -> str:
+        return history_guard(cfg, need_receipt=True)
+
     def stop(_signum: int, _frame: FrameType | None) -> None:
-        history.STOP.set()
+        STOP.set()
 
     def checkpoint() -> None:
-        if history.STOP.is_set():
+        if STOP.is_set():
             raise PausedError("reconciliation shutdown requested")
 
     for signum in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signum, stop)
-    with contextlib.closing(
-        Scheduler(
-            LoopConfig(
-                args.live_root, args.archive_root, args.output_root, tuple(symbols), args.max_jobs
-            ),
-            archives=catalogue,
-            clock=history.utc_ms,
-            check=checkpoint,
+    run_dir.mkdir(mode=RUN_DIR_MODE, parents=True, exist_ok=True)
+    with (run_dir / WORKER_LOCK).open("a", encoding="utf-8") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"another reconcile worker holds {run_dir / WORKER_LOCK}", file=sys.stderr)
+            return 1
+        config = LoopConfig(
+            args.live_root, archive_root, args.output_root, symbols, args.max_jobs or 0
         )
-    ) as scheduler:
-        while not history.STOP.is_set():
-            result = scheduler.poll()
-            print(canonical(result).decode(), flush=True)
-            if args.poll_once:
-                return int(result["status"] in {"REFUSED", "ATTENTION"})
-            try:
-                history.wait(args.poll_seconds)
-            except history.PausedError:
-                break
+        with contextlib.closing(
+            Scheduler(config, archives=catalogue, clock=utc_ms, check=checkpoint, disk=disk)
+        ) as scheduler:
+            last = ""
+            while not STOP.is_set():
+                result = scheduler.poll()
+                waiting = result["status"] == "WAITING_HISTORY_DISK"
+                if not waiting or result["error"] != last:
+                    emit(result)  # one WAITING_HISTORY_DISK line per verdict change
+                last = result["error"] if waiting else ""
+                if args.poll_once:
+                    return int(result["status"] in {"REFUSED", "ATTENTION"})
+                if STOP.wait(args.poll_seconds):
+                    break
+    return 0
+
+
+def check(config: Path, run_dir: Path, cfg: dict[str, Any]) -> int:
+    """Read-only: the config, the run dir and the guard verdict; creates and writes nothing."""
+    emit(
+        {
+            "tool": "public_market_reconcile",
+            "config": str(config),
+            "root": cfg["root"],
+            "run_dir": str(run_dir),
+            "guard": history_guard(cfg, need_receipt=True) or "ok",
+        }
+    )
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("loop",))
-    parser.add_argument("--output-root", type=Path, required=True)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("command", choices=("loop", "check"))
+    parser.add_argument("--config", type=Path, default=Path(CONFIG))
+    parser.add_argument(
+        "--run-dir", help="NVMe program state: the config's run_dir (default; another is refused)"
+    )
     parser.add_argument("--live-root", type=Path)
-    parser.add_argument("--archive-root", type=Path)
-    parser.add_argument("--inventory", type=Path)
-    parser.add_argument("--history-plan", type=Path)
+    parser.add_argument("--output-root", type=Path, help="default: --live-root")
+    parser.add_argument("--inventory", type=Path, default=Path(INVENTORY))
     parser.add_argument("--poll-seconds", type=int, default=DEFAULT_POLL_SECONDS)
-    parser.add_argument("--max-jobs", type=int, default=SYMBOL_COUNT)
+    parser.add_argument("--max-jobs", type=int, help="default: the number of inventory symbols")
     parser.add_argument("--poll-once", action="store_true")
     args = parser.parse_args(argv)
-    if (
-        any(item is None for item in (args.live_root, args.archive_root, args.inventory))
-        or args.poll_seconds <= 0
-    ):
-        parser.error(
-            "loop requires --live-root --archive-root --inventory and positive --poll-seconds"
-        )
-    return loop_cli(args)
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as exc:
+        print(f"config refused: {exc}", file=sys.stderr)
+        return 2
+    if problem := run_dir_problem(args.run_dir, cfg):
+        print(f"REFUSED: {problem}", file=sys.stderr)
+        return 2
+    run_dir = Path(cfg["run_dir"])
+    if args.command == "check":
+        return check(args.config, run_dir, cfg)
+    if args.live_root is None or args.poll_seconds <= 0 or (args.max_jobs or 1) <= 0:
+        parser.error("loop requires --live-root, a positive --poll-seconds and --max-jobs")
+    args.output_root = args.output_root or args.live_root
+    if not (outside_history(args.live_root, cfg) and outside_history(args.output_root, cfg)):
+        print("live and output roots must be outside the history disk", file=sys.stderr)
+        return 2
+    return loop_cli(args, cfg, run_dir)
 
 
 if __name__ == "__main__":

@@ -61,6 +61,11 @@ guard keeps it; a DVOL refusal and a per-file refusal of a fetch do not end the 
 cannot download must not keep history_move roll from measuring, and at the floor the backfill waits
 for space and roll for samples without a backfill hold, so a hold kept would make them wait for each
 other for ever. Steady growth and a row refused before its bytes never hold the rolling years.
+Right after every write and every removal of the hold the tool rewrites its stamp
+<root>/manifests/holds/archive-backfill.lastheld {"schema": 1, "holder": "archive", "last_ms"}
+(atomically, under the guard; not .json, so history_move never reads it as a hold): the hold is
+dropped on a failure and written again at the next backfill byte, so history_move roll leaves out
+every usage interval the stamp falls in, also one whose two samples both missed the hold.
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
@@ -204,6 +209,7 @@ CONFIG = "/data/recorder/history.json"
 TOOL = "archive"  # this tool's key in history.json (mbit.archive) and the supervisor mode
 WORKER_LOCK = f"{TOOL}.worker.lock"
 HOLD_NAME = f"{TOOL}-backfill.json"
+LASTHELD_NAME = f"{TOOL}-backfill.lastheld"  # the hold's stamp (history_move roll reads it)
 HOLDS = "manifests/holds"
 FLOOR_YEAR = "manifests/rolling/floor-year.json"
 STATE = "manifests/public-history"
@@ -2532,7 +2538,9 @@ def set_hold(work: Work, steady: str) -> None:
     refusal (dvol_pass) and a per-file refusal of a fetch (Batch.fetch) do not end the pass. Only a
     failing guard keeps it (nothing is deleted under the root then).
     Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
-    a permanent per-file refusal cannot keep the rolling years measuring for ever."""
+    a permanent per-file refusal cannot keep the rolling years measuring for ever. Every call
+    stamps the hold afterwards (stamp_hold), before the row's first new byte; a stamp that cannot
+    be written raises like the hold itself, so no backfill byte lands without its stamp."""
     path = work.root / HOLDS / HOLD_NAME
     body = canonical(
         {
@@ -2551,14 +2559,29 @@ def set_hold(work: Work, steady: str) -> None:
     if path.is_symlink() or not path.exists() or path.read_bytes() != body:
         work.require_guard()
         publish(path, body, replace=True)
+    stamp_hold(work)
+
+
+def stamp_hold(work: Work) -> None:
+    """<root>/manifests/holds/archive-backfill.lastheld {"schema": 1, "holder": "archive",
+    "last_ms": now}, rewritten atomically under the guard right after every write (set_hold) and
+    every removal (clear_hold) of the hold. The hold goes on every failure that ends a pass and
+    comes back at the next backfill byte, so both usage samples around a backfill burst can miss
+    it; history_move roll leaves out every interval this stamp falls in (each sample records the
+    stamps it saw). Not .json: history_move read_holds never reads it as a hold."""
+    body = canonical({"schema": 1, "holder": TOOL, "last_ms": utc_ms()})
+    work.require_guard()
+    publish(work.root / HOLDS / LASTHELD_NAME, body, replace=True)
 
 
 def clear_hold(work: Work) -> None:
+    """Remove the hold under the guard, then stamp it (stamp_hold); no hold, no stamp."""
     path = work.root / HOLDS / HOLD_NAME
     if path.exists() or path.is_symlink():
         work.require_guard()
         path.unlink()
         fsync_dir(path.parent)
+        stamp_hold(work)
 
 
 def drop_failed_hold(work: Work) -> None:
@@ -2568,11 +2591,14 @@ def drop_failed_hold(work: Work) -> None:
     wait for the other for ever). The next backfill row writes it again before its first new byte
     (Batch.hold, also when it resumes a partial). The failure still ends the pass: a hold that
     cannot go (a failing guard: nothing is deleted under the root then, or a failed unlink) is
-    logged and kept."""
+    logged and kept; a stamp that cannot be written after the hold went (a refused symlink, an
+    OSError) is logged."""
     try:
         clear_hold(work)
-    except (DiskWaitError, OSError) as exc:
-        LOG.warning("backfill hold not removed: %s: %s", type(exc).__name__, exc)
+    except (DiskWaitError, OSError, RefusedError) as exc:
+        LOG.warning(
+            "backfill hold or its stamp not removed or written: %s: %s", type(exc).__name__, exc
+        )
 
 
 def daily_folder(root: Path, symbol: str) -> Path:

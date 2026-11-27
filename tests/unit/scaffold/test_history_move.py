@@ -1692,6 +1692,171 @@ def test_estimate_growth_counts_only_clean_intervals_after_since() -> None:
     assert history_move.estimate_growth(rows[:2], 0, 10 * DAY_MS, 30) == (0.0, 0.0)
 
 
+STAMP = "archive-backfill"  # public_market_history's hold stem
+BURST_MS = NOW_MS - 4 * DAY_MS - DAY_MS // 2  # inside the burst interval of burst_samples
+
+
+def write_stamp(disk: Disk, stem: str, last_ms: int, holder: str = "archive") -> Path:
+    """A trade tool's hold stamp, as public_market_history and venues.py write it."""
+    holds = disk.root / history_move.HOLDS
+    holds.mkdir(exist_ok=True)
+    path = holds / f"{stem}{history_move.LASTHELD}"
+    stamp = {"schema": 1, "holder": holder, "last_ms": last_ms}
+    path.write_text(json.dumps(stamp), encoding="utf-8")
+    return path
+
+
+def burst_samples(disk: Disk, usage: Usage) -> None:
+    """Ten unmarked daily samples up to a day ago growing 1 GB a day, except that 500 GB of
+    backfill landed between the samples of 5 and 4 days ago while neither saw a hold (it was
+    dropped on a failure and written again by the next backfill byte in between). The run's own
+    sample adds 1 GB. Counted as growth, the burst leaves 2 days above the floor: a roll-off."""
+    folder = disk.root / history_move.ROLLING
+    folder.mkdir(exist_ok=True)
+    rows = []
+    used = usage.used - GB
+    for back in range(1, 11):
+        rows.append({"at_ms": NOW_MS - back * DAY_MS, "used_bytes": used, "backfill": False})
+        used -= 500 * GB if back == 4 else GB
+    (folder / "usage.jsonl").write_text(
+        "".join(json.dumps(row) + "\n" for row in reversed(rows)), encoding="utf-8"
+    )
+
+
+def last_sample(disk: Disk) -> dict[str, Any]:
+    line = (disk.root / history_move.ROLLING / "usage.jsonl").read_bytes().splitlines()[-1]
+    row = json.loads(line)
+    assert isinstance(row, dict)
+    return row
+
+
+@pytest.mark.parametrize(
+    ("stamp_ms", "decision", "days"),
+    [
+        (BURST_MS, "room", 9),  # the burst interval is left out: 1 GB a day, 100 days left
+        (None, "rolled-off", 10),  # no stamp: the burst counts (what the estimate did before)
+        (NOW_MS - 7 * DAY_MS - DAY_MS // 2, "rolled-off", 9),  # only another interval goes
+        (NOW_MS - 35 * DAY_MS, "rolled-off", 10),  # before the 30-day window: nothing goes
+    ],
+    ids=["inside", "none", "other-interval", "outside-window"],
+)
+def test_roll_leaves_out_backfill_between_two_samples_that_both_missed_the_hold(
+    rolled: Disk, usage: Usage, stamp_ms: int | None, decision: str, days: int
+) -> None:
+    """A trade tool drops its backfill hold on a failure and writes it again at the next
+    backfill byte, so both samples around a burst can miss the hold. Before the stamps the
+    burst counted as growth and rolled off the oldest year early (data loss); the hold stamp
+    the tool rewrites at each write and removal leaves exactly the interval it falls in out."""
+    burst_samples(rolled, usage)
+    if stamp_ms is not None:
+        write_stamp(rolled, STAMP, stamp_ms)
+    assert cli(rolled, "roll") == 0
+    assert (status(rolled)["decision"], status(rolled)["measured_days"]) == (decision, days)
+    seen = {} if stamp_ms is None else {STAMP: {"holder": "archive", "last_ms": stamp_ms}}
+    assert status(rolled)["lastheld"] == seen
+    assert status(rolled)["lastheld_unreadable"] == {}
+    assert last_sample(rolled)["lastheld"] == {stem: held["last_ms"] for stem, held in seen.items()}
+    kept = decision == "room"
+    assert present(rolled, TRADES_2020) == (list(TRADES_2020) if kept else [])
+    if kept:
+        assert status(rolled)["growth_bytes_per_day"] == GB
+        assert status(rolled)["days_left"] == 100
+
+
+def test_a_stamp_a_sample_recorded_still_leaves_its_interval_out_after_the_tool_moved_it(
+    rolled: Disk, usage: Usage, clock: Clock
+) -> None:
+    """The stamp file keeps only the latest touch. Each usage sample records the stamps it saw,
+    so the next day's run still leaves the burst interval out after the tool dropped and wrote
+    its hold again (a current-stamp-only rule would count the burst then and roll off a year)."""
+    burst_samples(rolled, usage)
+    write_stamp(rolled, STAMP, BURST_MS)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "room"
+    write_stamp(rolled, STAMP, NOW_MS + DAY_MS // 2)  # the hold went and came back since
+    clock.now_ms = NOW_MS + DAY_MS
+    usage.used += GB
+    assert cli(rolled, "roll") == 0
+    # Left out: the burst (its stamp recorded by yesterday's sample) and today's interval.
+    assert (status(rolled)["decision"], status(rolled)["measured_days"]) == ("room", 9)
+    assert status(rolled)["lastheld"] == {
+        STAMP: {"holder": "archive", "last_ms": NOW_MS + DAY_MS // 2}
+    }
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_estimate_growth_leaves_out_hold_stamps_between_unmarked_samples() -> None:
+    def rows(recorded: dict[str, object] | None = None) -> list[dict[str, Any]]:
+        made: list[dict[str, Any]] = [
+            {
+                "at_ms": day * DAY_MS,
+                "used_bytes": day * 5 + (100 if day >= 5 else 0),
+                "backfill": False,
+            }
+            for day in range(11)
+        ]
+        if recorded is not None:
+            made[5]["lastheld"] = recorded
+        return made
+
+    estimate = history_move.estimate_growth
+    # Samples after day 0, 100 bytes of backfill between days 4 and 5 and no hold seen: counted.
+    assert estimate(rows(), 0, 10 * DAY_MS, 30) == (145 / 9, 9.0)
+    # A stamp read now inside (4, 5] leaves exactly that interval out.
+    assert estimate(rows(), 0, 10 * DAY_MS, 30, [4 * DAY_MS + DAY_MS // 2]) == (5.0, 8.0)
+    # Recorded by the day-5 sample, touched a moment after that sample was taken: (4, 5] goes
+    # (later than the day-4 sample) and so does (5, 6], which holds the stamp time.
+    assert estimate(rows({STAMP: 5 * DAY_MS + 1}), 0, 10 * DAY_MS, 30) == (5.0, 7.0)
+    # Recorded by the day-5 sample but older than the day-4 sample: only (3, 4] holds it.
+    assert estimate(rows({STAMP: 3 * DAY_MS + 1}), 0, 10 * DAY_MS, 30) == (17.5, 8.0)
+    # A stamp outside every measured interval leaves nothing out.
+    assert estimate(rows(), 0, 10 * DAY_MS, 30, [DAY_MS // 2, 11 * DAY_MS]) == (145 / 9, 9.0)
+    # A malformed record in a sample is ignored, never a failure.
+    assert estimate(rows({STAMP: "5", "x": True}), 0, 10 * DAY_MS, 30) == (145 / 9, 9.0)
+
+
+def test_roll_reads_past_malformed_hold_stamps_and_reports_them(rolled: Disk, usage: Usage) -> None:
+    """A stamp that cannot be read leaves nothing out (the burst counts and a year rolls off),
+    is logged and listed in status.json, and never fails roll: a torn or foreign body, a body
+    over the size cap or nested too deep, a folder, a symlink (even to a good stamp) or a FIFO
+    (opened without blocking)."""
+    burst_samples(rolled, usage)
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    good = {"schema": 1, "holder": "archive", "last_ms": BURST_MS}
+    bodies = {
+        "torn": json.dumps(good)[:-5],
+        "schema-2": json.dumps(good | {"schema": 2}),
+        "extra-key": json.dumps(good | {"reason": "x"}),
+        "text-ms": json.dumps(good | {"last_ms": str(BURST_MS)}),
+        "bool-ms": json.dumps(good | {"last_ms": True}),
+        "negative-ms": json.dumps(good | {"last_ms": -1}),
+        "empty-holder": json.dumps(good | {"holder": ""}),
+        "too-big": json.dumps(good | {"holder": "a" * history_move.LASTHELD_MAX_BYTES}),
+        "too-deep": "[" * 2000 + "]" * 2000,
+    }
+    for stem, body in bodies.items():
+        (holds / f"{stem}.lastheld").write_text(body, encoding="utf-8")
+    (holds / "folder.lastheld").mkdir()
+    rolled.run.mkdir(exist_ok=True)
+    target = rolled.run / "good-stamp"
+    target.write_text(json.dumps(good), encoding="utf-8")
+    (holds / "link.lastheld").symlink_to(target)
+    os.mkfifo(holds / "fifo.lastheld")
+    write_stamp(rolled, "venues-bybit-backfill", NOW_MS - 35 * DAY_MS, holder="venues/bybit")
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    assert status(rolled)["measured_days"] == 10
+    assert status(rolled)["lastheld"] == {
+        "venues-bybit-backfill": {"holder": "venues/bybit", "last_ms": NOW_MS - 35 * DAY_MS}
+    }
+    unread = {*bodies, "folder", "link", "fifo"}
+    assert set(status(rolled)["lastheld_unreadable"]) == {f"{stem}.lastheld" for stem in unread}
+    assert last_sample(rolled)["lastheld"] == {"venues-bybit-backfill": NOW_MS - 35 * DAY_MS}
+    log = (rolled.run / history_move.LOG_NAME).read_text(encoding="utf-8")
+    assert all(f"hold stamp {stem}.lastheld not read" in log for stem in unread)
+
+
 def test_trade_patterns_cover_the_four_venue_layouts_only() -> None:
     for rel in TRADES_2020:
         assert any(pattern.fullmatch(rel) for _venue, _tree, pattern in history_move.TRADE_TREES), (

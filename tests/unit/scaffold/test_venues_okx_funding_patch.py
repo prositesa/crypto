@@ -428,6 +428,26 @@ def test_actual50025_boundary_produces_complete12_family_files_and_resumes(peer:
     assert all(path.read_bytes() == body for path, body in before.items())
 
 
+def test_a_family_that_is_not_crypto_gets_no_patch_file(peer: Peer) -> None:
+    """PR2 integrated review (data-safety 2): decision 1 (crypto only) covers the non-trade history
+    too, so the funding patch lists only the families okx_family_class calls crypto (instCategory
+    "1", or none recorded, and never tokenized gold); the month records the families it left out
+    with their rule."""
+    universe = {"AAPL-USDT-SWAP": {"category": "3", "listTime": 0, "state": "live"}}
+    venues.write_atomic(venues.mfile("okx", "universe", ".json"), venues.dump_json(universe))
+    assert peer.main("fetch", "okx") == 0
+    assert [len(families) for families, *_rest in peer.listings] == [5, 5, 1]
+    admitted = {family for families, *_rest in peer.listings for family in families}
+    assert admitted == FAMILIES - {"AAPL-USDT"}
+    manifest = venues.read_manifest("okx", "funding")
+    assert manifest is not None
+    assert {row["key"].split("/")[2].removesuffix("-SWAP") for row in manifest} == admitted
+    checkpoint = venues.load_json(venues.mfile("okx", "funding-patch", ".json"))
+    assert isinstance(checkpoint, dict)
+    assert checkpoint[MONTH]["families"] == 11
+    assert checkpoint[MONTH]["excluded"] == {"AAPL-USDT": "okx-instCategory:3"}
+
+
 def test_checkpoint_failure_after_manifest_publication_relists_without_omission(
     peer: Peer, monkeypatch: pytest.MonkeyPatch
 ) -> None:

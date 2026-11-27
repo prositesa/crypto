@@ -255,11 +255,56 @@ def test_bybit_plan_is_crypto_usdt_usdc_from_the_probe_to_the_delisting_newest_f
     assert info["unprobed"] == ["NEWUSDT"]
     assert info["class_rules"] == {"bybit-symbolType:empty": 4, "bybit-symbolType:innovation": 1}
     klines = {row["symbol"] for row in venues.bybit_plans(universe, now)["klines_1m"]}
-    assert klines == {"BTCUSDT", "OLDUSDT", "MEMEUSDT", "AAPLUSDT", "XRPUSDT"}  # USDT scope kept
+    assert klines == {"BTCUSDT", "OLDUSDT", "MEMEUSDT", "XRPUSDT"}  # USDT scope, crypto only
     narrowed, _ = venues.bybit_trade_plan(universe, now, venues.Scope("bybit", "2020-04", None))
     assert narrowed == []
     rolled, _ = venues.bybit_trade_plan(universe, now, venues.Scope("bybit", "", 2021))
     assert rolled == []
+
+
+def test_the_non_trade_history_of_bybit_and_okx_is_crypto_only_too(disk: HistoryDisk) -> None:
+    """PR2 integrated review (data-safety 2), coordinator's ruling: decision 1 of
+    DATA-TOOLS-DESIGN-ANSWERS-20261127 (crypto only) covers the non-trade history too, as mirror
+    applies it to Binance. Bybit planned 1m klines, funding and 1h open interest for every USDT
+    perpetual (stock, ETF, commodity and forex ones, XAUTUSDT and PAXGUSDT too) and OKX open
+    interest for every USDT swap whatever its instCategory. They get no new non-trade file (the
+    files already held stay, nothing deletes them), and the summaries name each one with its
+    rule."""
+    del disk
+    now = ms(2026, 11, 25, 12)
+    usdt = {"settle": "USDT", "quote": "USDT", "status": "Trading", "first": ms(2026, 9, 1)}
+    bybit: dict[str, Any] = {
+        "BTCUSDT": usdt | {"symbolType": ""},
+        "MEMEUSDT": usdt | {"symbolType": "innovation"},
+        "OLDUSDT": usdt,  # a kept entry without symbolType: crypto by its rule
+        "AAPLUSDT": usdt | {"symbolType": "stock"},
+        "EURUSDT": usdt | {"symbolType": "forex"},
+        "XAUTUSDT": usdt | {"symbolType": ""},
+        "PAXGUSDT": usdt | {"symbolType": ""},
+    }
+    plans = venues.bybit_plans(bybit, now)
+    for ds in venues.BYBIT_DATASETS:
+        assert {row["symbol"] for row in plans[ds.name]} == {"BTCUSDT", "MEMEUSDT", "OLDUSDT"}
+    assert venues.bybit_data_excluded(bybit) == {
+        "AAPLUSDT": "bybit-symbolType:stock",
+        "EURUSDT": "bybit-symbolType:forex",
+        "PAXGUSDT": "tokenized-gold",
+        "XAUTUSDT": "tokenized-gold",
+    }
+    swap = {"listTime": ms(2026, 9, 1), "oi1h_from": ms(2026, 11, 20)}
+    okx: dict[str, Any] = {
+        "BTC-USDT-SWAP": swap | {"category": "1"},
+        "OLD-USDT-SWAP": swap | {"category": ""},  # no category kept: crypto by its rule
+        "AAPL-USDT-SWAP": swap | {"category": "3"},
+        "XAUT-USDT-SWAP": swap | {"category": "1"},
+    }
+    oi = venues.okx_oi_plans(okx, now)
+    for ds in venues.OKX_REST_DATASETS:
+        assert {row["symbol"] for row in oi[ds.name]} == {"BTC-USDT-SWAP", "OLD-USDT-SWAP"}
+    assert venues.okx_oi_excluded(okx) == {
+        "AAPL-USDT-SWAP": "okx-instCategory:3",
+        "XAUT-USDT-SWAP": "tokenized-gold",
+    }
 
 
 def test_bybit_universe_takes_usdc_and_records_class_settle_and_quote(

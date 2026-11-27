@@ -38,11 +38,13 @@ supervisor appends them to run/venues.log). Locks: <run_dir>/.venues-loop.lock (
 
 Bybit has no bulk archive of 1-minute candles, so they come from its public REST API v5
 (api.bybit.com): the symbol universe from instruments-info (live AND status=Closed, so delisted
-contracts are included), 1m klines, funding history and 1h open interest of every USDT linear
-perpetual, written as gzip CSV files per symbol: one file per complete month, one per complete day
-of the current month; on the first sync of a new month the days are sealed into the month's file
-(from the daily files, REST only for a missing day) and the daily files go. Every file is complete
-when it lands (written whole, then renamed) and is never appended to later.
+contracts are included), 1m klines, funding history and 1h open interest of every crypto USDT linear
+perpetual (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127 covers the non-trade history too:
+symbolType '' or 'innovation', not tokenized gold; a TradFi perpetual gets no new file, the files
+already held stay), written as gzip CSV files per symbol: one file per complete month, one per
+complete day of the current month; on the first sync of a new month the days are sealed into the
+month's file (from the daily files, REST only for a missing day) and the daily files go. Every file
+is complete when it lands (written whole, then renamed) and is never appended to later.
 
 OKX publishes an official daily all-swap archive found through a JSON listing API
 (/api/v5/public/market-data-history): one zip per UTC+8 day with the 1m candles of every perpetual
@@ -50,8 +52,11 @@ swap, delisted ones included, and one with the funding rates, from 2021-09-01. T
 whole as published (they also hold the coin-margined swaps, whose rows readers ignore: decision 3 of
 DATA-TOOLS-DESIGN-ANSWERS-20261127) and verified against the MD5 the CDN sends (Content-MD5, else a
 plain ETag). Days without a daily funding file (2022-01 and around) are patched with the monthly
-per-family funding files. Open interest has no archive: daily values since 2024-01-01 and hourly
-values from the first sync on come from rubik/stat/contracts/open-interest-history.
+per-family funding files of the crypto families. Open interest has no archive: daily values since
+2024-01-01 and hourly values from the first sync on come from
+rubik/stat/contracts/open-interest-history, for the crypto USDT swaps only (instCategory "1", not
+tokenized gold: decision 1 covers the non-trade history too; the files already held of a TradFi swap
+stay).
 
 Kraken (futures.kraken.com, linear perpetuals PF_<COIN>USD) has no bulk archive either: the universe
 is /derivatives/api/v3/instruments, live and ?expired=true; klines_1m, mark_1m, index_1m,
@@ -2839,7 +2844,7 @@ def bybit_universe(ctx: Ctx) -> dict[str, Any]:  # noqa: C901 -- Keep the origin
     """Every USDT and USDC linear perpetual, live (Trading) and delisted (status=Closed), with its
     settle and quote coin, symbolType and first candle. A live contract wins over an old closed one
     of the same name. Kept in manifests/bybit-universe.json. The klines, funding and open-interest
-    datasets keep their USDT scope (bybit_plans); USDC enters only the trade plan.
+    datasets keep their USDT scope, crypto only (bybit_plans); USDC enters only the trade plan.
     """
     path = mfile("bybit", "universe", ".json")
     old = load_json(path)
@@ -2917,13 +2922,16 @@ def bybit_usdt(symbol: str, entry: dict[str, Any]) -> bool:
 
 
 def bybit_plans(universe: dict[str, Any], now: int) -> dict[str, list[dict[str, Any]]]:
-    """Every file of every USDT dataset; delisted symbols first (they never change), then live
+    """Every file of every USDT dataset of the crypto perpetuals (bybit_data_class: decision 1 of
+    DATA-TOOLS-DESIGN-ANSWERS-20261127 covers the non-trade history too, so a stock, ETF,
+    commodity or forex perpetual and tokenized gold get no new klines, funding or open-interest
+    file; the files already held stay); delisted symbols first (they never change), then live
     ones."""
     today = day_start(now)
     plans: dict[str, list[dict[str, Any]]] = {ds.name: [] for ds in BYBIT_DATASETS}
     for symbol in sorted(universe, key=lambda s: (universe[s].get("status") != "Closed", s)):
         entry = universe[symbol]
-        if not bybit_usdt(symbol, entry):
+        if not bybit_usdt(symbol, entry) or not bybit_data_class(symbol, entry)[0]:
             continue
         first = entry.get("first")
         if not isinstance(first, int) or first < 0:
@@ -2966,6 +2974,28 @@ def bybit_trade_class(entry: dict[str, Any]) -> tuple[bool, str]:
     return kind in BYBIT_CRYPTO_TYPES, f"bybit-symbolType:{kind or 'empty'}"
 
 
+def bybit_data_class(symbol: str, entry: dict[str, Any]) -> tuple[bool, str]:
+    """(crypto, rule) of a Bybit perpetual for every dataset, trades and non-trade alike:
+    bybit_trade_class, and tokenized gold (TOKENIZED_GOLD) is never crypto."""
+    crypto, rule = bybit_trade_class(entry)
+    if crypto and bybit_base(symbol) in TOKENIZED_GOLD:
+        return False, TOKENIZED_GOLD_RULE
+    return crypto, rule
+
+
+def bybit_data_excluded(universe: dict[str, Any]) -> dict[str, str]:
+    """The USDT perpetuals of the klines, funding and open-interest scope that are not crypto
+    (bybit_data_class), with their rule: written in those datasets' summaries."""
+    excluded: dict[str, str] = {}
+    for symbol in sorted(universe):
+        entry = universe[symbol]
+        if isinstance(entry, dict) and bybit_usdt(symbol, entry):
+            crypto, rule = bybit_data_class(symbol, entry)
+            if not crypto:
+                excluded[symbol] = rule
+    return excluded
+
+
 def bybit_base(symbol: str) -> str:
     """The base coin of a Bybit linear perpetual: its symbol without the USDT, USDC or PERP (the
     USDC perpetuals' <BASE>PERP) suffix."""
@@ -3000,9 +3030,7 @@ def bybit_trade_plan(
         if not isinstance(entry, dict) or not BYBIT_ANY_RE.fullmatch(symbol):
             continue
         settle = bybit_settle(symbol, entry)
-        crypto, rule = bybit_trade_class(entry)
-        if crypto and bybit_base(symbol) in TOKENIZED_GOLD:
-            crypto, rule = False, TOKENIZED_GOLD_RULE
+        crypto, rule = bybit_data_class(symbol, entry)
         if settle not in BYBIT_SETTLES or not crypto:
             excluded[symbol] = rule if settle in BYBIT_SETTLES else f"settle {settle or 'none'}"
             continue
@@ -3395,13 +3423,18 @@ def bybit_run(ctx: Ctx, mode: str) -> dict[str, Any]:
             )
         else:
             plans = bybit_plans(universe, now_ms())
+            excluded = bybit_data_excluded(universe)
             for ds in BYBIT_DATASETS:
                 ledger = Ledger("bybit", ds.name)
                 write_manifest(
                     "bybit",
                     ds.name,
                     plans[ds.name],
-                    {"estimate": rest_estimate(ds, plans[ds.name], ledger, BYBIT_RPS)},
+                    {
+                        "estimate": rest_estimate(ds, plans[ds.name], ledger, BYBIT_RPS),
+                        "excluded": excluded,
+                        "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
+                    },
                 )
             trades = bybit_trade_manifest(universe)
             plans[TRADES] = trades if trades is not None else read_manifest("bybit", TRADES) or []
@@ -4367,7 +4400,10 @@ def okx_families(
 
 
 def okx_funding_patch(
-    ctx: Ctx, candle_rows: list[dict[str, Any]], funding_rows: list[dict[str, Any]]
+    ctx: Ctx,
+    candle_rows: list[dict[str, Any]],
+    funding_rows: list[dict[str, Any]],
+    universe: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Days with a candle file but no daily funding file (2022-01 and around): the monthly
     per-family
@@ -4377,7 +4413,9 @@ def okx_funding_patch(
     and the
     months listed, which the caller records in manifests/okx-funding-patch.json after the rows
     are in
-    the funding manifest (a crash in between lists them again).
+    the funding manifest (a crash in between lists them again). With the universe, only the crypto
+    families (okx_family_class: decision 1 covers the non-trade history too) are listed, and the
+    month records the families it left out with their rule.
     """
     state = load_json(mfile("okx", "funding-patch", ".json"))
     state = state if isinstance(state, dict) else {}
@@ -4401,7 +4439,13 @@ def okx_funding_patch(
             continue
         begin = utc8_ms(dt.date(int(month[:4]), int(month[5:7]), 1))
         rows: list[dict[str, Any]] = []
-        ordered = sorted(families)
+        left_out: dict[str, str] = {}
+        if universe is not None:
+            for family in sorted(families):
+                crypto, rule = okx_family_class(family, universe)
+                if not crypto:
+                    left_out[family] = rule
+        ordered = sorted(families - set(left_out))
         # Actual server code50025 rejects more than5; docs still publish10.
         # Keep batches within the stricter observed limit.
         for i in range(0, len(ordered), 5):
@@ -4420,7 +4464,9 @@ def okx_funding_patch(
             )
         rows = [r for r in rows if r["period"] == month]
         found += rows
-        listed[month] = {"families": len(families), "files": len(rows), "listed_at": utc_now()}
+        listed[month] = {"families": len(ordered), "files": len(rows), "listed_at": utc_now()}
+        if left_out:
+            listed[month]["excluded"] = left_out
         log.info(
             "okx funding patch %s: %d families, %d monthly files", month, len(families), len(rows)
         )
@@ -4533,11 +4579,17 @@ def okx_universe(ctx: Ctx) -> dict[str, Any]:
 
 
 def okx_oi_plans(universe: dict[str, Any], now: int) -> dict[str, list[dict[str, Any]]]:
+    """The open-interest units of the crypto USDT swaps: decision 1 of
+    DATA-TOOLS-DESIGN-ANSWERS-20261127 covers the non-trade history too, so a swap whose
+    instCategory is not "1" (TradFi) or that is tokenized gold (okx_family_class) gets no new
+    file; the files already held stay."""
     today = day_start(now)
     plans: dict[str, list[dict[str, Any]]] = {ds.name: [] for ds in OKX_REST_DATASETS}
     for inst in sorted(universe):
         if not OKX_INST_RE.fullmatch(inst):
             continue  # open interest keeps its USDT scope
+        if not okx_family_class(inst.removesuffix("-SWAP"), universe)[0]:
+            continue  # crypto only (okx_oi_excluded writes why in the summaries)
         entry = universe[inst]
         end = min(today, entry.get("gone") or today)
         listed = int_or_zero(entry.get("listTime"))
@@ -4547,6 +4599,18 @@ def okx_oi_plans(universe: dict[str, Any], now: int) -> dict[str, list[dict[str,
         if isinstance(start_1h, int):
             plans[oi1h.name] += plan_units(oi1h, inst, start_1h, end, today)
     return plans
+
+
+def okx_oi_excluded(universe: dict[str, Any]) -> dict[str, str]:
+    """The USDT swaps of the open-interest scope that are not crypto (okx_family_class), with
+    their rule: written in the open-interest summaries."""
+    excluded: dict[str, str] = {}
+    for inst in sorted(universe):
+        if OKX_INST_RE.fullmatch(inst):
+            crypto, rule = okx_family_class(inst.removesuffix("-SWAP"), universe)
+            if not crypto:
+                excluded[inst] = rule
+    return excluded
 
 
 def okx_trade_months(today8: dt.date) -> list[str]:
@@ -4840,13 +4904,18 @@ def okx_run(ctx: Ctx, mode: str) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
         )
         manifests[ads.name] = rows
     plans = okx_oi_plans(universe, now_ms())
+    excluded = okx_oi_excluded(universe)
     for ds in OKX_REST_DATASETS:
         ledger = Ledger("okx", ds.name)
         write_manifest(
             "okx",
             ds.name,
             plans[ds.name],
-            {"estimate": rest_estimate(ds, plans[ds.name], ledger, OKX_RPS)},
+            {
+                "estimate": rest_estimate(ds, plans[ds.name], ledger, OKX_RPS),
+                "excluded": excluded,
+                "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
+            },
         )
     if mode == "list":
         okx_trades_stage(ctx, mode, universe, manifests[OKX_CANDLES.name])
@@ -4862,7 +4931,7 @@ def okx_run(ctx: Ctx, mode: str) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0
     }
     try:
         patch, listed = okx_funding_patch(
-            ctx, manifests[OKX_CANDLES.name], manifests[OKX_FUNDING.name]
+            ctx, manifests[OKX_CANDLES.name], manifests[OKX_FUNDING.name], universe
         )
     except (ApiError, DataError) as exc:
         log.warning("okx funding patch: %s; tried again next run", exc)

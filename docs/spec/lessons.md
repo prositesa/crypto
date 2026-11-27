@@ -231,3 +231,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - 2026-11-27 / Root P5 restart metadata: include metadata Writer jobs in the existing _in_job_scope contract; pure exact-byte checks may be reused within that job, while both physical syncs/audit/FULL/deadlines remain. The real CP4 SENT cold-start witness guards its original startup deadline; retain successful timing DATA as well as failure facts.
 
 - 2026-11-27 / Root P5 mutation anchors: when another legitimate action gains the same flag, preserve the original fault and extend its anchor with the intended call's existing context. H5's exact-one-anchor check caught M5-39 matching three safety roles after EX-16; its repair still changes only emergency-close safety_exit.
+
+- 2026-11-27 / Root P5 H4 M12: a mutation baseline demanding READY must retain the orphan's exact original context. A serial-only unrelated entry cannot borrow the already-filled parent's proof. Bind the scenario's real second PRIMARY attempt and exact exposure CID; keep unknown-orphan refusal, all baseline properties and the unstable-cancel-key mutation.

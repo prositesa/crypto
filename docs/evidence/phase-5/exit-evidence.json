@@ -548,8 +548,11 @@
     "mutation_proof": {
       "row_id": "NEW-P5-RECOVERY-CASH-01",
       "mechanism": "existing official H5 mutation_round before/mutant/after,3cases aggregate their real calls",
-      "status": "SOURCE_TEST_AND_CATALOGUE_IMPLEMENTED_STRICT_STATIC_GREEN_EXECUTION_PENDING",
-      "product_unchanged": true
+      "status": "X86_OFFICIAL_ROUND_KILLED_WITH_GREEN_BEFORE_AFTER",
+      "product_unchanged": true,
+      "label": "DIAG-P5-H5-PATHS-A08F38F-XB",
+      "call_seconds": 126.68,
+      "credit": "Actual named NEW-P5-RECOVERY-CASH-01 test passed its official round; no native/phase pass inferred"
     },
     "amended_recorded_outage": "GREEN1 inside DIAG-P5-CP4-MONEY-OUTAGE-15115F9-XB; original replay RED retained and future catch-up P13. Approved durable incomplete/exclusion actual acceptance passed."
   },
@@ -695,7 +698,27 @@
       "matches_after": 1,
       "target_source_unchanged": "f60783930dafd18b46ead233ab91948d4cef41740b846ac0a27b4448c520063a",
       "fault_and_killing_node_unchanged": true,
-      "runtime_kill": "PENDING_ORIGINAL_H5_TERMINAL_AND_FOCUSED_ROW_RERUN"
+      "runtime_kill": "KILLED_OFFICIAL_GREEN_BEFORE_AFTER",
+      "label": "DIAG-P5-H5-M539-A3A997C-XB",
+      "passed": 2,
+      "failed": 0,
+      "seconds": 7.39,
+      "archive_sha256": "7bbb396a7fbe83b7353fc04177126c0f2e2c9bc429681c423dd65122d64341c1"
+    },
+    "h5_result": {
+      "head": "a08f38f0343abef4f69f085020ca9ae24158237a",
+      "label": "DIAG-P5-H5-PATHS-A08F38F-XB",
+      "passed": 928,
+      "failed": 3,
+      "seconds": 1768.78,
+      "archive_sha256": "0a4cb2d59cf034f9624ef0aafe16edde01690130d34e7304115bbb4144803b7a",
+      "remaining": "Two M5-39 anchor failures fixed/PASS2; only H4 M12 baseline fixture causal pending. No full H5 replay."
+    },
+    "h4_m12_fixture_repair": {
+      "measured": "Baseline check_convergence failed entries_allowed before mutant; unrelated serial7 had no retained context",
+      "repair": "Same retained original parent PRIMARY attempt1, exact exposure CID, missing journal retained; all five properties and stable-cancel mutant held",
+      "scope": "TEST_ONLY_PRODUCT_HELD",
+      "runtime": "PENDING_CAUSAL_AND_UNRELATED_NEGATIVE"
     }
   }
 }

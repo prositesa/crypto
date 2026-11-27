@@ -491,6 +491,40 @@ def test_final_cleans_temps_and_covered_dailies_and_keeps_other_extras(disk: Dis
         assert cli(disk, command) == 1, command  # the new tools own the root now
 
 
+def test_final_keeps_a_gone_daily_whose_covering_monthly_was_never_verified(disk: Disk) -> None:
+    """Negative control: the daily was verified and its source is gone, and a monthly that would
+    cover it is on the destination, but that monthly was never verified: the daily is kept."""
+    build_source(disk.src)
+    march_daily = "data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03-04.zip"
+    put(disk.src / march_daily, b"march daily")
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    (disk.src / march_daily).unlink()
+    put(disk.root / "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03.zip", b"month")
+    assert cli(disk, "final") == 0
+    done = receipt(disk)
+    assert (disk.root / march_daily).exists()
+    assert march_daily in done["destination_kept"]
+    assert "covered_removed" not in done["destination"]
+
+
+def test_final_keeps_a_daily_never_verified_even_when_its_monthly_was(disk: Disk) -> None:
+    """Negative control: the verified monthly KLINES_FEB covers it, but this daily never had a
+    verified source (it is not gone, it was never there): the daily is kept."""
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    stray = "data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-02-04.zip"
+    put(disk.root / stray, b"destination only daily")
+    assert cli(disk, "final") == 0
+    done = receipt(disk)
+    assert (disk.root / stray).exists()
+    assert stray in done["destination_kept"]
+    assert "covered_removed" not in done["destination"]
+
+
 @pytest.mark.parametrize("lock", [*history_move.ROOT_LOCKS, history_move.OLD_HISTORY_LOCK])
 def test_final_refuses_while_any_root_lock_is_held(lock: str, disk: Disk) -> None:
     build_source(disk.src)
@@ -1306,6 +1340,50 @@ def test_roll_leaves_backfill_and_pre_receipt_samples_out_of_the_growth(
     assert status(rolled)["measured_days"] == 0
     assert json.loads((folder / "usage.jsonl").read_bytes().splitlines()[-1])["backfill"] is True
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_roll_measures_growth_only_after_the_move_receipt_within_the_window(
+    rolled: Disk, usage: Usage
+) -> None:
+    """The receipt completed 10 days ago, inside the 30-day window: the 50 GB/day before it (the
+    move itself) is not growth; the 1 GB/day after it leaves 100 days, so there is room."""
+    path = rolled.root / history_move.MOVE / "receipt.json"
+    path.write_bytes(
+        json.dumps(json.loads(path.read_bytes()) | {"completed_ms": NOW_MS - 10 * DAY_MS}).encode()
+    )
+
+    def used(back: int) -> int:
+        if back <= 9:
+            return usage.used - back * GB
+        return usage.used - 9 * GB - (back - 9) * 50 * GB
+
+    rows = [
+        {"at_ms": NOW_MS - back * DAY_MS, "used_bytes": used(back), "backfill": False}
+        for back in range(25, 0, -1)
+    ]
+    folder = rolled.root / history_move.ROLLING
+    folder.mkdir()
+    (folder / "usage.jsonl").write_text(
+        "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+    )
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "room"
+    assert status(rolled)["measured_days"] == 9
+    assert status(rolled)["days_left"] == 100
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_roll_measures_again_from_zero_after_a_completed_roll_off(
+    rolled: Disk, usage: Usage
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    assert cli(rolled, "roll") == 0  # the samples before the roll-off no longer count
+    assert status(rolled)["decision"] == "measuring"
+    assert status(rolled)["measured_days"] == 0
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+    assert [row["event"] for row in ledger(rolled)] == ["start", "complete"]
 
 
 def test_estimate_growth_counts_only_clean_intervals_after_since() -> None:

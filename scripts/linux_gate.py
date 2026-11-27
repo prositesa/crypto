@@ -2088,7 +2088,7 @@ class RouterJob:
 
 def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
     """The pytest arguments of a router run: node ids under tests/ and ``-k``/``-m`` (with a value
-    that is no option) and ``-x``, ``-q``, ``-v``, ``-rP``; everything else is refused (an option such as
+    that is no option) and ``-x``, ``-q``, ``-v``, ``-rP``; everything else is refused (for example,
     ``--basetemp=/data/tape`` would make pytest delete the product data)."""
     checked: list[str] = []
     expect_value = False

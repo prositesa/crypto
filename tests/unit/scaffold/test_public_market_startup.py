@@ -1524,7 +1524,8 @@ def test_reload_whose_old_supervisor_outlasts_the_stop_wait_leaves_one_waiting_r
         assert old.poll() is None
         assert_held(workers.run / "mirror.launcher.lock")
         assert_held(takeover)
-        # A repeated reload starts no second replacement and still signals nothing new.
+        # A repeated reload sends one more TERM, which the stopping supervisor ignores, waits
+        # the stop wait again and starts no second replacement.
         again = workers.reload("mirror")
         assert again.returncode == 1, again.stdout + again.stderr
         assert "an earlier replacement pid=" in again.stderr

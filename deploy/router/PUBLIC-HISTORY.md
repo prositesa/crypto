@@ -104,9 +104,14 @@ When the old supervisor is still stopping after the 60 seconds (its worker has n
 exited yet), the reload still sends no kill: it starts one replacement in a new
 session that holds `public-market-run/MODE.takeover.lock` and waits, without a timer,
 for the launcher lock, so it takes over the moment the old supervisor exits and the
-mode is never left without a supervisor. The reload then exits 1 with `reload
-incomplete` and the waiting pid, so the deploy row reports its restart failed (the new
-script text is not running yet); a repeated reload starts no second replacement.
+mode is never left without a supervisor. The reload then waits up to 10 seconds for the
+replacement to take one of the two locks: if the old supervisor has exited by then, the
+replacement takes over at once and the reload exits 0 with `supervisor running`; if it
+holds the takeover lock and waits, the reload exits 1 with `reload incomplete` and the
+waiting pid, so the deploy row reports its restart failed (the new script text is not
+running yet). A repeated reload while the old supervisor is still stopping sends it one
+more SIGTERM, which it ignores, waits the stop wait again and starts no second
+replacement.
 Run `reload MODE` again after the old supervisor has exited to confirm. A worker that
 never exits is never killed; its output is in `public-market-run/MODE.log`. What the
 reload starts never depends on its output: when the deploy's ssh connection drops

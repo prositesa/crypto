@@ -102,13 +102,13 @@ so no year can be given to them without guessing: they are kept and counted (und
 ledger row). Non-trade archives are never touched. Every run takes its usage sample first (also
 one that resumes an unfinished roll-off). Order: holds check, the year's file list and a ledger
 row (year, files, bytes, sha256 of the sorted list) fsync'd, the holds read again (also when an
-unfinished roll-off resumes): a hold now naming the year closes the
-roll-off with an aborted-held ledger row, writes no floor-year.json and deletes nothing (nothing
-stays open; a later run starts afresh); else floor-year.json fsync'd right before the first
-unlink, the deletions under the guard, a completion row. One year per run; an unfinished roll-off
-(a start row closed by neither a completion nor an aborted-held row) is completed first. A real
-failure writes an error row in ledger.jsonl and exits 1; waiting, no-action, held and busy runs
-(another history_move command holds the lock) exit 0.
+unfinished roll-off resumes): a hold now naming the year closes the roll-off with an aborted-held
+ledger row, writes no floor-year.json and deletes nothing (nothing stays open; a later run starts
+afresh); else floor-year.json fsync'd right before the first unlink, the deletions under the
+guard, a completion row. One year per run; an unfinished roll-off (a start row closed by neither
+a completion nor an aborted-held row) is completed first. A real failure writes an error row in
+ledger.jsonl and exits 1; waiting, no-action, held and busy runs (another history_move command
+holds the lock) exit 0.
 """
 
 from __future__ import annotations
@@ -1822,12 +1822,12 @@ class Pruner:
                 or (info.st_size, info.st_mtime_ns) != (size, mtime_ns)
                 or not self.real_parent(path)
             ):
-                self.keep(rel, "changed after verification")
+                self.keep(rel, "changed, or a folder above it is not a real source folder")
                 continue
             state = copy_state(self.root, rel, verified, self.since)
             if state == KEEP:
                 self.counts["unproven_kept"] += 1
-                self.keep(rel, "its destination copy is a newer version never compared: kept")
+                self.keep(rel, "its destination stand-in is unproven (newer, never compared)")
                 continue
             if state != OK:
                 self.keep(rel, "without its destination copy")

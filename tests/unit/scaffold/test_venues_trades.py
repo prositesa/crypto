@@ -1799,6 +1799,38 @@ def test_a_kraken_walk_asks_the_same_page_again_after_an_outage_of_a_few_rounds(
         assert not (disk.root / kraken_day(day)["key"]).exists()
 
 
+def test_after_a_page_used_up_its_rounds_later_units_get_one_round_until_a_page_answers(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    day = ms(2026, 11, 20)
+    down = [True]
+
+    def serve(method: str, url: str, headers: dict[str, str]) -> Answer:
+        if down[0]:
+            return Answer(503, {"content-length": "0"})
+        return empty_page(method, url, headers)
+
+    net.route(KRAKEN_TRADES, serve)
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("kraken", seals=True)
+
+    def unit(days_back: int) -> tuple[str, int]:
+        before = len(net.calls)
+        result = venues.kraken_trade_unit(ctx, files, kraken_day(day - days_back * venues.DAY))
+        return result, len(net.calls) - before
+
+    every_round = venues.KRAKEN_PAGE_ROUNDS * venues.API_TRIES
+    assert unit(0) == ("failed", every_round)
+    assert unit(1) == ("failed", venues.API_TRIES)  # the outage goes on: one round only
+    assert unit(2) == ("failed", venues.API_TRIES)
+    down[0] = False
+    assert unit(3) == ("ok", 1)
+    down[0] = True
+    assert unit(4) == ("failed", every_round)  # a page answered since: every round again
+    files.close()
+
+
 @pytest.mark.parametrize("token", ["header", "nowhere"])
 def test_the_kraken_walk_reads_the_measured_continuation_and_truncation_headers(
     disk: HistoryDisk, net: Net, token: str

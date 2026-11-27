@@ -1696,6 +1696,7 @@ class Ctx:
             str, dict[int, str] | NoData
         ] = {}  # symbol -> its funding rows (or NoData), the last two asked
         self.kraken_capped = False  # kraken_rps_cap written (or found) in this run
+        self.kraken_outage = False  # an executions page used up its rounds, none answered since
         self.deadlines: dict[
             str, float
         ] = {}  # venue -> CLOCK.mono() after which its sync takes no new file
@@ -5195,13 +5196,20 @@ def kraken_page(
     PF_XBTUSD month is 3.5-4.8 k pages, 1.3-1.7 h). The token is a cursor (base64 of <ms>/<number>,
     history-measure SUMMARY 3), and the strike path already sends the same token again after
     KRAKEN_BAN_S; a token the venue no longer took would answer an error or another shape, which
-    fails the unit as before. head receives the answer's headers."""
+    fails the unit as before. head receives the answer's headers. A page that used up all its
+    rounds sets ctx.kraken_outage, and until a page is answered again every page gets one round
+    only: a long outage fails each later unit after one round instead of KRAKEN_PAGE_ROUNDS, so
+    the TRADE_STREAK_STOP units before the streak stop do not hold Kraken's pass (and with it,
+    through run_venues, the next pass of every venue) for hours."""
     rounds = 1
     while True:
         try:
-            return kraken_get(ctx, path, params, "executions", exact=True, head=head)
+            data = kraken_get(ctx, path, params, "executions", exact=True, head=head)
         except ApiError as exc:
-            if exc.code != "retries" or rounds >= KRAKEN_PAGE_ROUNDS:
+            if exc.code != "retries":
+                raise
+            if rounds >= KRAKEN_PAGE_ROUNDS or ctx.kraken_outage:
+                ctx.kraken_outage = True
                 raise
             log.warning(
                 "kraken: %s; the same page is asked again in %.0f min (round %d of %d)",
@@ -5210,6 +5218,9 @@ def kraken_page(
                 rounds + 1,
                 KRAKEN_PAGE_ROUNDS,
             )
+        else:
+            ctx.kraken_outage = False
+            return data
         rounds += 1
         CLOCK.sleep(KRAKEN_BAN_S)
 

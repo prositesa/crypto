@@ -70,7 +70,9 @@ restart it. The trade tools never plan a year older than `earliest_trade_year` o
 container start) supervises each history tool in its own session with its own
 launcher lock in the run directory. A worker that exits is started again with a
 1 to 30 second back-off; the other modes never depend on it. Each supervisor appends
-its worker's output to `public-market-run/<mode>.log`.
+its worker's output to `public-market-run/<mode>.log`. The run directory it passes as
+`--run-dir` must be the config's `run_dir`: `history_move.py` reads only the config's,
+for its own lock and log and for `mirror.pass.json` and `venues.pass.json`.
 
 | Mode | Worker (`/data/recorder/venv/bin/python -I` ...) |
 |---|---|
@@ -78,7 +80,7 @@ its worker's output to `public-market-run/<mode>.log`.
 | `venues` | `/data/recorder/venues.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
 | `archive` | `/data/recorder/public_market_history.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
 | `reconcile` | `/data/recorder/public_market_reconcile.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run --live-root /data/tape/public-market --output-root /data/tape/public-market --inventory /data/recorder/market-symbols.json` |
-| `roll` | `/data/recorder/history_move.py --config /data/recorder/history.json roll`, one step a day: every exit (status 1 is a real failure, already in the history ledger) waits 24 hours before the next step |
+| `roll` | `/data/recorder/history_move.py --config /data/recorder/history.json roll`: one step at once whenever its supervisor starts (every container start, a `start` that finds roll down, `reload roll`), then the next step 24 hours after the previous one ended, whatever its exit (status 1 is a real failure, already in the history ledger; BUSY, another history_move command holding its lock, ends with 0). The pause is relative, so the step time drifts |
 
 ```sh
 sh /data/recorder/start-public-market.sh                  # start every supervisor (idempotent)
@@ -105,8 +107,11 @@ Run `reload MODE` again after the old supervisor has exited to confirm. A worker
 never exits is never killed; its output is in `public-market-run/MODE.log`.
 `restart archive|liquidations` retires only that worker; its supervisor restarts it.
 
-Read-only checks, which touch no disk: each tool's `--help` and
-`python -I /data/recorder/<tool> check --config /data/recorder/history.json`.
+Read-only checks, which touch no disk: each tool's `--help`;
+`python -I /data/recorder/<tool> check --config /data/recorder/history.json` for
+`mirror.py`, `venues.py`, `public_market_history.py` and `public_market_reconcile.py`;
+`python -I /data/recorder/history_move.py --config /data/recorder/history.json check`,
+whose `--config` comes before the command.
 `history_move.py` keeps its own lock and log (`history-move.lock`,
 `history-move.log`) in the run directory as well.
 

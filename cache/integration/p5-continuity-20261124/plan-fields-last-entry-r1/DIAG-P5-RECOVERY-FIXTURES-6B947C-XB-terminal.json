@@ -1,0 +1,126 @@
+{
+  "label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
+  "head": "6b947ce207e3889c5cf6c62d4ddda3dafdc68ff6",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
+    "head": "6b947ce207e3889c5cf6c62d4ddda3dafdc68ff6",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+      "failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full"
+    ],
+    "started_utc": "2026-11-27T01:05:43.809141+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 358840,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 80.1,
+        "tail": "{\"files\": 2740, \"directories\": 205, \"skipped\": 0}",
+        "files": 2740,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 52.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+              "kind": "failed",
+              "fingerprint": "a6a47ebb562082d342d820c4de257dadb3a3de4d2d66cbde168a3924e8882a10",
+              "lines": [
+                "E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED",
+                "E   P5-NONFLAT-RECOVERY-DEBT [{\"cash_holds\": {\"container_type\": \"tuple\", \"count\": 1, \"item_types\": {\"CashHoldView\": 1}}, \"grade\": \"ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY\", \"pending_effects\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}, \"unresolved_dispatches\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}}, {\"grade\": \"ORIGINAL_GUARD_TRACEBACK_LOCALS\", \"present\": {\"cover\": "
+              ]
+            },
+            {
+              "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+              "kind": "failed",
+              "fingerprint": "b2673488fc412c4b017f2c86d0d844f7d01861198d5d06483ae36a2825234f69",
+              "lines": [
+                "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>",
+                "E       main()",
+                "E       ~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main",
+                "E       asyncio.run(recover(risk, reader, extra[0], settings))",
+                "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return runner.run(main)",
+                "E              ~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return self._loop.run_until_complete(task)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+                "E       return future.result()",
+                "E              ~~~~~~~~~~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in recover",
+                "E       report = await recon.full(\"CP_PWR_RECOVERY\", boot=True, execute=False)",
+                "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in full",
+                "E       return await self._run(PassKind.FULL, None, trigger, boot=boot, execute=execute)",
+                "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _run",
+                "E       result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)",
+                "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _run_pass",
+                "E       packet = await self._segment(",
+                "E                ^^^^^^^^^^^^^^^^^^^^",
+                "E           reader, judged, segment_keys, kind=kind, boot=boot, collected=collected",
+                "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E       )",
+                "E       ^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _segment",
+                "E       orders_result = await reader.working_orders(None, deadline_ns=self._deadline())",
+                "E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/adapters/binance/recon_reads.py\", line N, in working_orders",
+                "E       outcome, rows = await self._parsed(",
+                "E                       ^^^^^^^^^^^^^^^^^^^",
+                "E       ...<4 lines>...",
+                "E       )",
+                "E       ^",
+                "E     File \"/work/src/trader/adapters/binance/recon_reads.py\", line N, in _parsed",
+                "E       outcome, body = await self._get(name, params, deadline_ns)",
+                "E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/adapters/binance/recon_reads.py\", line N, in _get",
+                "E       outcome = await self._reader.read(request, deadline_ns=deadline_ns)",
+                "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/tests/integration/execution/child_core.py\", line N, in read",
+                "E       assert parse_qsl(canonical.query, keep_blank_values=True)",
+                "E              ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E   AssertionError"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "97ec3271463166810e5f3d8ee36056746e19ba3161ef85ffeacff4093fb00ae2",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-RECOVERY-FIXTURES-6B947C-XB.zip",
+  "archive_sha256": "9934d64bbe26c8fcad93973da7a9cf1bb573393879f0ea77b65d483a4ecbf341",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\recovery-fixtures-6b947c-20261127-r2",
+  "qualified": false
+}

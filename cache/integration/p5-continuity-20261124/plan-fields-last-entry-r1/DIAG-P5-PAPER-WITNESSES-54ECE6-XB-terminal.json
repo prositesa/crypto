@@ -1,0 +1,78 @@
+{
+  "label": "DIAG-P5-PAPER-WITNESSES-54ECE6-XB",
+  "head": "54ece60c23f7acfd9a2386245cffe03fbfa3ed54",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-PAPER-WITNESSES-54ECE6-XB",
+    "head": "54ece60c23f7acfd9a2386245cffe03fbfa3ed54",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+      "failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full"
+    ],
+    "started_utc": "2026-11-26T23:11:07.402794+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 338604,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 102.0,
+        "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}",
+        "files": 2739,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 5.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 87.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+              "kind": "failed",
+              "fingerprint": "2502d98224167064b13c2acef30ad7d738fe76e3add210c0f26d31713dedb86c",
+              "lines": [
+                "E   asyncio.exceptions.CancelledError",
+                "E   TimeoutError",
+                "E   P5-NONFLAT-RECOVERY-DEBT []"
+              ]
+            },
+            {
+              "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+              "kind": "failed",
+              "fingerprint": "3c68f8219a4b47353f597ea48c856d2d842598290c4b933f283fc4c85e9642f5",
+              "lines": [
+                "E   AssertionError: {'boundary': 'CP_PWR_PRODUCTION_QUERY_CONSUMER_RESULT', 'consumer': 'AsyncOmsRuntime.observed', 'facts': {'audit_hash': '9200ab5dabf9c33a270c246f5f0395c6c8f0a4bb9fd97dc023f936dba88fdd49', 'audit_prefix': [[1, 'b804449fe350cd61ba5cac64aa7af08f968abefb43678b99d2fb526ecc818a30', '0000000000000000000000000000000000000000000000000000000000000000', 'SQLITE_STARTUP_GRADE'], [2, 'ff50f",
+                "E   assert None == 'FILLED'"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "cdcc6c4e53aa4700fff32a7b341545c8f621b31bc35fb759d78a2b2fdbb9ea27",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-PAPER-WITNESSES-54ECE6-XB.zip",
+  "archive_sha256": "83cbad3cd2dc476a7f3bc8f4f07b4af4f661cf5034a838be52488bcd33b851c1",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\paper-witnesses-54ece6-20261127-r1",
+  "qualified": false
+}

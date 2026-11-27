@@ -1,0 +1,152 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+P5-NONFLAT-RECOVERY-DEBT [{"cash_holds": {"container_type": "tuple", "count": 1, "item_types": {"CashHoldView": 1}}, "grade": "ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY", "pending_effects": {"container_type": "tuple", "count": 0, "item_types": {}}, "unresolved_dispatches": {"container_type": "tuple", "count": 0, "item_types": {}}}, {"grade": "GUARD_LOCALS_UNAVAILABLE", "phase": null, "predicates": {"binding_client_in_trade_entries": null, "binding_present": null, "direction_matches_entry_side": null, "instrument_matches": null, "known_filled_equals_trade": null, "phase_terminal_pending": null, "retained_equals_trade": null, "single_retained": false, "stop_equals_cover_trigger": null, "unfilled_zero": null, "venue_matches": null}, "ratios": {}}]
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_actual_default_nonflat_restart_reports_original_recovery_debts ______
+tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:314: in test_actual_default_nonflat_restart_reports_original_recovery_debts
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:288: in scenario
+    restored = await restart.start_paper()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:318: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:469: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:482: in _observe_paper_service
+    runtime = await service.start()
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:369: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:326: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5378: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5522: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5743: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5720: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5618: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:863: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:823: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:189: in _joined_flat_census
+    _joined_nonflat_census(observed, projection)
+src/trader/sys/service/paper_recovery.py:704: in _joined_nonflat_census
+    _nonflat_primary_join(observed, covers)
+src/trader/sys/service/paper_recovery.py:486: in _nonflat_primary_join
+    raise NativePaperRecoveryUnavailableError(
+E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED
+E   P5-NONFLAT-RECOVERY-DEBT [{"cash_holds": {"container_type": "tuple", "count": 1, "item_types": {"CashHoldView": 1}}, "grade": "ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY", "pending_effects": {"container_type": "tuple", "count": 0, "item_types": {}}, "unresolved_dispatches": {"container_type": "tuple", "count": 0, "item_types": {}}}, {"grade": "GUARD_LOCALS_UNAVAILABLE", "phase": null, "predicates": {"binding_client_in_trade_entries": null, "binding_present": null, "direction_matches_entry_side": null, "instrument_matches": null, "known_filled_equals_trade": null, "phase_terminal_pending": null, "retained_equals_trade": null, "single_retained": false, "stop_equals_cover_trigger": null, "unfilled_zero": null, "venue_matches": null}, "ratios": {}}]
+----------------------------- Captured stdout call -----------------------------
+P5-SEED-EFFECT-READ-START {"effects_window_ms": 30000, "old_shared_deadline_remaining_ms": 19979.101902, "protection_observation_ms": 2256.374945, "saved_read_ms": 34.845585, "settings_ms": 3664.342592, "submit_ms": 4065.101604}
+___ test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full ___
+tests/integration/execution/test_filled_kill.py:185: in test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+    ready = _document(first.read_line())
+                      ^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/src/trader/risk/durable_repository.py", line 191, in publish_entry
+E       self._publish_entry(
+E       ~~~~~~~~~~~~~~~~~~~^
+E           self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/store/repos/risk_publication.py", line 672, in publish_entry
+E       command = machine.prepare_primary(prepared, record, order)
+E     File "/work/src/trader/store/repos/order_machine.py", line 817, in prepare_primary
+E       raise OrderMachineError("ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED")
+E   trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED
+E   
+E   The above exception was the direct cause of the following exception:
+E   
+E   Traceback (most recent call last):
+E     File "/work/tests/integration/execution/native_power_core.py", line 412, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/execution/native_power_core.py", line 400, in main
+E       asyncio.run(send(risk, gate, settings))
+E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/execution/native_power_core.py", line 377, in send
+E       await engine.submit(intent, deadline_ns=DEADLINE)
+E     File "/work/src/trader/execution/engine.py", line 670, in submit
+E       return await self._submit(intent, deadline_ns=deadline_ns)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 741, in _submit
+E       refused = await self._commit(admitted, approved, stored, deadline_ns=deadline_ns)
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/execution/engine.py", line 788, in _commit
+E       code = admitted.commit(record) if port is None else port.commit(admitted, record)
+E                                                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/order_records.py", line 455, in commit
+E       return admitted.commit_order(record, seed)
+E              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/entry_admission.py", line 132, in commit_order
+E       return self._publish(record, order)
+E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/entry_admission.py", line 120, in _publish
+E       result = self._owner._publication.commit(self._prepared, record, order)
+E     File "/work/src/trader/sys/service/entry_publication.py", line 100, in commit
+E       return self._repository.commit_entry(prepared, record, event, order=order)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/risk/durable_repository.py", line 801, in commit_entry
+E       return self._commit_known_entry(prepared, base, copied_record, event, order)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/risk/durable_repository.py", line 763, in _commit_known_entry
+E       self._store.publish_entry(
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~^
+E           parent,
+E           ^^^^^^^
+E       ...<6 lines>...
+E           prepared,
+E           ^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/risk/durable_repository.py", line 197, in publish_entry
+E       raise AuditWriteError("native FULL entry Store did not commit") from exc
+E   trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+FAILED tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+2 failed in 49.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T00:54:48.237058+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 364460, "steps": {"snapshot": {"exit": 0, "seconds": 64.5, "tail": "{\"files\": 2740, \"directories\": 205, \"skipped\": 0}", "files": 2740, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 52.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts", "kind": "failed", "fingerprint": "eabd1b66d6523cca2eb2f2696ef7d6a6c72c2cf7a5a3857a63288a5326f1adc8", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED", "E   P5-NONFLAT-RECOVERY-DEBT [{\"cash_holds\": {\"container_type\": \"tuple\", \"count\": 1, \"item_types\": {\"CashHoldView\": 1}}, \"grade\": \"ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY\", \"pending_effects\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}, \"unresolved_dispatches\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}}, {\"grade\": \"GUARD_LOCALS_UNAVAILABLE\", \"phase\": null, \"predicates\":"]}, {"id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full", "kind": "failed", "fingerprint": "9c3965121aaa15f80f6ee6169bef106f7d43e3b704b261f9422ce95e543e72f6", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in publish_entry", "E       self._publish_entry(", "E       ~~~~~~~~~~~~~~~~~~~^", "E           self._writer, parent, decision, dispatch, intent, record, event, order, prepared", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/store/repos/risk_publication.py\", line N, in publish_entry", "E       command = machine.prepare_primary(prepared, record, order)", "E     File \"/work/src/trader/store/repos/order_machine.py\", line N, in prepare_primary", "E       raise OrderMachineError(\"ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED\")", "E   trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED", "E", "E   The above exception was the direct cause of the following exception:", "E", "E   Traceback (most recent call last):", "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main", "E       asyncio.run(send(risk, gate, settings))", "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in send", "E       await engine.submit(intent, deadline_ns=DEADLINE)", "E     File \"/work/src/trader/execution/engine.py\", line N, in submit", "E       return await self._submit(intent, deadline_ns=deadline_ns)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _submit", "E       refused = await self._commit(admitted, approved, stored, deadline_ns=deadline_ns)", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/execution/engine.py\", line N, in _commit", "E       code = admitted.commit(record) if port is None else port.commit(admitted, record)", "E                                                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/order_records.py\", line N, in commit", "E       return admitted.commit_order(record, seed)", "E              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/entry_admission.py\", line N, in commit_order", "E       return self._publish(record, order)", "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/entry_admission.py\", line N, in _publish", "E       result = self._owner._publication.commit(self._prepared, record, order)", "E     File \"/work/src/trader/sys/service/entry_publication.py\", line N, in commit", "E       return self._repository.commit_entry(prepared, record, event, order=order)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in commit_entry", "E       return self._commit_known_entry(prepared, base, copied_record, event, order)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in _commit_known_entry", "E       self._store.publish_entry(", "E       ~~~~~~~~~~~~~~~~~~~~~~~~~^", "E           parent,", "E           ^^^^^^^", "E       ...<6 lines>...", "E           prepared,", "E           ^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in publish_entry", "E       raise AuditWriteError(\"native FULL entry Store did not commit\") from exc", "E   trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+  - failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+RED DIAG-P5-NATIVE-FINANCE-0A0CFD-XB: pytest-B: 4 finding(s)

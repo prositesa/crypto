@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+P5-NONFLAT-RECOVERY-DEBT []
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_actual_default_nonflat_restart_reports_original_recovery_debts ______
+src/trader/sys/service/paper_financial_source.py:3947: in primary_effect_debts
+    result = await paper.owner.run(lambda writer: original(paper, writer, machine))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:170: in test_actual_default_nonflat_restart_reports_original_recovery_debts
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:129: in scenario
+    paper = await outage._seed_protected_position(
+tests/integration/service/test_p5_recorded_outage_recovery.py:284: in _seed_protected_position
+    pending = await execution._records.pending_primary_effects(deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:510: in pending_primary_effects
+    result = await original(source, self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:3939: in primary_effect_debts
+    async with asyncio.timeout((deadline - now) / 1_000_000_000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+E   P5-NONFLAT-RECOVERY-DEBT []
+___ test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full ___
+tests/integration/execution/test_filled_kill.py:254: in test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+    assert consumed["settled_state"] == "FILLED", consumed
+E   AssertionError: {'boundary': 'CP_PWR_PRODUCTION_QUERY_CONSUMER_RESULT', 'consumer': 'AsyncOmsRuntime.observed', 'facts': {'audit_hash': '9200ab5dabf9c33a270c246f5f0395c6c8f0a4bb9fd97dc023f936dba88fdd49', 'audit_prefix': [[1, 'b804449fe350cd61ba5cac64aa7af08f968abefb43678b99d2fb526ecc818a30', '0000000000000000000000000000000000000000000000000000000000000000', 'SQLITE_STARTUP_GRADE'], [2, 'ff50f756a6ea7a4323f35527a47af9b00c07a5094d44d45ff57d29b55c2a5b34', 'b804449fe350cd61ba5cac64aa7af08f968abefb43678b99d2fb526ecc818a30', 'RESERVATION_LEDGER'], [3, 'fbda3eefa8f3d0d8f89d764f64f3657c9f898ac4afe7e1db942e43ffa47dddf3', 'ff50f756a6ea7a4323f35527a47af9b00c07a5094d44d45ff57d29b55c2a5b34', 'RISK_FINANCIAL_PUBLICATION'], [4, '2be8da59c80e827eeea5fd11b9a5eba02beedeaa98dfd25e0cd2724a3042cd7b', 'fbda3eefa8f3d0d8f89d764f64f3657c9f898ac4afe7e1db942e43ffa47dddf3', 'RISK_RECORD'], [5, '5b1e038b55b27600409162e55271f10e60e427d682e70a6d8772346e37115674', '2be8da59c80e827eeea5fd11b9a5eba02beedeaa98dfd25e0cd2724a3042cd7b', 'RISK_FINANCIAL_PUBLICATION'], [6, 'e8327f63ed16c2c093bc69127e17211c65e19d8ce0d44ccfd4ce263b7bfba9e3', '5b1e038b55b27600409162e55271f10e60e427d682e70a6d8772346e37115674', 'RISK_RECORD'], ...], 'audit_sequence': 19, 'boot': 'd1d419bf-575c-4126-9f87-5d350d438017', ...}, 'settled_state': None}
+E   assert None == 'FILLED'
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+FAILED tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+2 failed in 82.06s (0:01:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T23:11:07.402794+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 338604, "steps": {"snapshot": {"exit": 0, "seconds": 102.0, "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}", "files": 2739, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 5.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 87.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts", "kind": "failed", "fingerprint": "2502d98224167064b13c2acef30ad7d738fe76e3add210c0f26d31713dedb86c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   P5-NONFLAT-RECOVERY-DEBT []"]}, {"id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full", "kind": "failed", "fingerprint": "3c68f8219a4b47353f597ea48c856d2d842598290c4b933f283fc4c85e9642f5", "lines": ["E   AssertionError: {'boundary': 'CP_PWR_PRODUCTION_QUERY_CONSUMER_RESULT', 'consumer': 'AsyncOmsRuntime.observed', 'facts': {'audit_hash': '9200ab5dabf9c33a270c246f5f0395c6c8f0a4bb9fd97dc023f936dba88fdd49', 'audit_prefix': [[1, 'b804449fe350cd61ba5cac64aa7af08f968abefb43678b99d2fb526ecc818a30', '0000000000000000000000000000000000000000000000000000000000000000', 'SQLITE_STARTUP_GRADE'], [2, 'ff50f", "E   assert None == 'FILLED'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+  - failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full
+RED DIAG-P5-PAPER-WITNESSES-54ECE6-XB: pytest-B: 4 finding(s)

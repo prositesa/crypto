@@ -1,0 +1,68 @@
+{
+  "label": "DIAG-P5-NONFLAT-DEBT-C91C03-XB",
+  "head": "c91c03a52c2478b16a4a9b65ab080d997e6436b5",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-NONFLAT-DEBT-C91C03-XB",
+    "head": "c91c03a52c2478b16a4a9b65ab080d997e6436b5",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+    ],
+    "started_utc": "2026-11-26T23:30:51.206560+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 354068,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 70.9,
+        "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}",
+        "files": 2739,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 46.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+              "kind": "failed",
+              "fingerprint": "45a30ec4e8fffc739c02260f69ca5e8d7859e4dbef5cc58b3d37cd911d0c63ad",
+              "lines": [
+                "E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED",
+                "E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED",
+                "E   P5-NONFLAT-RECOVERY-DEBT [{\"cash_holds\": {\"container_type\": \"tuple\", \"count\": 1, \"item_types\": {\"CashHoldView\": 1}}, \"grade\": \"ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY\", \"pending_effects\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}, \"unresolved_dispatches\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}}]"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "013de3fe29452b595bba8f5380dc26feeae71165e3922767d198b4f191e30e67",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-NONFLAT-DEBT-C91C03-XB.zip",
+  "archive_sha256": "f33c61572af3a592ef82acc55740e1a64595fa81d0d3d7c647ebbc1c45c233b2",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\nonflat-probe-c91c03-20261127-r2",
+  "qualified": false
+}

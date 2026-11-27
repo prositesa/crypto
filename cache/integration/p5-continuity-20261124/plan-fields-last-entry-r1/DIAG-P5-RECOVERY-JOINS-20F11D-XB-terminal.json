@@ -1,0 +1,95 @@
+{
+  "label": "DIAG-P5-RECOVERY-JOINS-20F11D-XB",
+  "head": "20f11d2c9d747017d64ee8122af430e8ebcec4a7",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-RECOVERY-JOINS-20F11D-XB",
+    "head": "20f11d2c9d747017d64ee8122af430e8ebcec4a7",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full"
+    ],
+    "started_utc": "2026-11-27T01:33:02.203179+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 361264,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 65.2,
+        "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}",
+        "files": 2739,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 56.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+              "kind": "failed",
+              "fingerprint": "1c12a3704dbbf683082b365a50fd4127638f83aa57bc48ba6c5b76147ee16a78",
+              "lines": [
+                "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>",
+                "E       main()",
+                "E       ~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main",
+                "E       asyncio.run(recover(risk, reader, extra[0], settings))",
+                "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return runner.run(main)",
+                "E              ~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return self._loop.run_until_complete(task)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+                "E       return future.result()",
+                "E              ~~~~~~~~~~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in recover",
+                "E       report = await recon.full(\"CP_PWR_RECOVERY\", boot=True, execute=False)",
+                "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in full",
+                "E       return await self._run(PassKind.FULL, None, trigger, boot=boot, execute=execute)",
+                "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _run",
+                "E       result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)",
+                "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _run_pass",
+                "E       await adoption_source.adopt_native(state, verdicts, read)",
+                "E     File \"/work/src/trader/sys/service/recon_runtime.py\", line N, in adopt_native",
+                "E       raise NativeReconHeldError(\"RECON_COMPLETE_NATIVE_FILLS_REQUIRED\")",
+                "E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_COMPLETE_NATIVE_FILLS_REQUIRED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "31e28e3d1bec478ea8e101faaaa71938725cf6bc4630cc25fc904ab4bcd6e768",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-RECOVERY-JOINS-20F11D-XB.zip",
+  "archive_sha256": "01f5f9d407a86a6b83b7b1b288ec661d65284e6744f91fc5699bb46ff90b9090",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\recovery-joins-20f11d-20261127-r4",
+  "qualified": false
+}

@@ -1,0 +1,77 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+P5-NONFLAT-RECOVERY-DEBT [{"cash_holds": {"container_type": "tuple", "count": 1, "item_types": {"CashHoldView": 1}}, "grade": "ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY", "pending_effects": {"container_type": "tuple", "count": 0, "item_types": {}}, "unresolved_dispatches": {"container_type": "tuple", "count": 0, "item_types": {}}}]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_actual_default_nonflat_restart_reports_original_recovery_debts ______
+src/trader/sys/service/paper_service.py:326: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5396: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5540: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5736: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5713: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5611: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:788: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:748: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:161: in _joined_flat_census
+    _require_closed_obligations(observed)
+src/trader/sys/service/paper_recovery.py:120: in _require_closed_obligations
+    raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+
+The above exception was the direct cause of the following exception:
+tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:170: in test_actual_default_nonflat_restart_reports_original_recovery_debts
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py:162: in scenario
+    restored = await restart.start_paper()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:318: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:469: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:482: in _observe_paper_service
+    runtime = await service.start()
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:369: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:338: in _start
+    raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
+E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+E   P5-NONFLAT-RECOVERY-DEBT [{"cash_holds": {"container_type": "tuple", "count": 1, "item_types": {"CashHoldView": 1}}, "grade": "ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY", "pending_effects": {"container_type": "tuple", "count": 0, "item_types": {}}, "unresolved_dispatches": {"container_type": "tuple", "count": 0, "item_types": {}}}]
+----------------------------- Captured stdout call -----------------------------
+P5-SEED-EFFECT-READ-START {"effects_window_ms": 30000, "old_shared_deadline_remaining_ms": 20282.280866, "protection_observation_ms": 2392.97978, "saved_read_ms": 37.567839, "settings_ms": 3058.766485, "submit_ms": 4228.133438}
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+1 failed in 44.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T23:30:51.206560+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 354068, "steps": {"snapshot": {"exit": 0, "seconds": 70.9, "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}", "files": 2739, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 46.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts", "kind": "failed", "fingerprint": "45a30ec4e8fffc739c02260f69ca5e8d7859e4dbef5cc58b3d37cd911d0c63ad", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E   P5-NONFLAT-RECOVERY-DEBT [{\"cash_holds\": {\"container_type\": \"tuple\", \"count\": 1, \"item_types\": {\"CashHoldView\": 1}}, \"grade\": \"ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY\", \"pending_effects\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}, \"unresolved_dispatches\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}}]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+RED DIAG-P5-NONFLAT-DEBT-C91C03-XB: pytest-B: 3 finding(s)

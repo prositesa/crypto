@@ -1,0 +1,72 @@
+{
+ "label": "QUAL-AUDIT-P6-98042e-A",
+ "head": "98042e82e2fbc0e6a0b5c25f65005b7ad875b675",
+ "base": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-audit\\p6",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-AUDIT-P6-98042e-A",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 776816,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-AUDIT-P6-98042e-A.json",
+ "before": {
+  "utc": "2026-11-27T01:49:53Z",
+  "head": "98042e82e2fbc0e6a0b5c25f65005b7ad875b675",
+  "tree": "f1d964c6a4947ef891190a34a3beb37b074c364f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2898,
+  "tracked_index_sha256": "d2aaabe8baea5a8f05834f6ce5bd0464fc0494ef1f3a9f7decec112cd65901e2"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+   "tests/unit/deploy/test_brain_cli_install.py",
+   "tests/unit/deploy/test_default_ca_key_identifiers.py",
+   "tests/unit/deploy/test_portal_tls.py",
+   "tests/unit/safebox/test_default_portal_ca.py",
+   "tests/unit/safebox/test_tls_initialization.py",
+   "tests/unit/service"
+  ],
+  "required": [
+   "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+   "tests/unit/deploy/test_brain_cli_install.py",
+   "tests/unit/deploy/test_default_ca_key_identifiers.py",
+   "tests/unit/deploy/test_portal_tls.py",
+   "tests/unit/safebox/test_default_portal_ca.py",
+   "tests/unit/safebox/test_tls_initialization.py",
+   "tests/unit/service"
+  ],
+  "pregate_stdout_sha256": "97305aef8e4dadf1913fe800cd21394981987d09eae0d1258ab06d12976d9c53",
+  "source_head": "98042e82e2fbc0e6a0b5c25f65005b7ad875b675",
+  "source_tree": "f1d964c6a4947ef891190a34a3beb37b074c364f",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "tests/unit/deploy/test_brain_cli_install.py",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py",
+  "tests/unit/deploy/test_portal_tls.py",
+  "tests/unit/safebox/test_default_portal_ca.py",
+  "tests/unit/safebox/test_tls_initialization.py",
+  "tests/unit/service"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-27T02:37:20Z",
+  "head": "98042e82e2fbc0e6a0b5c25f65005b7ad875b675",
+  "tree": "f1d964c6a4947ef891190a34a3beb37b074c364f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2898,
+  "tracked_index_sha256": "d2aaabe8baea5a8f05834f6ce5bd0464fc0494ef1f3a9f7decec112cd65901e2"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

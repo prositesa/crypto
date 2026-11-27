@@ -1,0 +1,57 @@
+{
+ "label": "DIAG-P5-RECORDED-OUTAGE-79F43F-XB",
+ "head": "79f43fa153595abfb96d28e8b836e003b9caee57",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness"
+ ],
+ "started_utc": "2026-11-27T02:07:54.900571+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 348196,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 66.8,
+   "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}",
+   "files": 2739,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 133.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness",
+      "kind": "failed",
+      "fingerprint": "0eaf533ec832268a3bb70008ba10519fa92d7b4ff699f3d149124b9fa22d99db",
+      "lines": [
+       "E   AssertionError: ('PAPER became READY with the pre-outage long still open', '{\"partial_minute_coverage\": \"NOT_CLAIMED\", \"processed_ns\": 1795745371572506710, \"recorded_contract\": [1795745400000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", \"0.004\", 1795745459999, \"1000\", 4, \"0\", \"0\", \"0\"], \"recorded_mark\": [1795745400000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", null, 1795745459999, nu",
+       "E   assert Decimal('0.001') == 0",
+       "E    +  where Decimal('0.001') = PaperEngineRecord(profile=VenueProfile(profile_id='NATIVE-PAPER-USD-M-V1:BTCUSDT', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, contract_value=Decimal('1'), margin_asset='USDT', commission_asset='USDT', quantity_step=Decimal('0.001'), ",
+       "E   H2-RECORDED-PAPER-KLINES {\"partial_minute_coverage\": \"NOT_CLAIMED\", \"processed_ns\": 1795745371572506710, \"recorded_contract\": [1795745400000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", \"0.004\", 1795745459999, \"1000\", 4, \"0\", \"0\", \"0\"], \"recorded_mark\": [1795745400000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", null, 1795745459999, null, null, null, null, null], \"stop_trigger\": \"81518",
+       "E   actual recorded GETs=[('/fapi/v1/klines', 'BTCUSDT', 1795745459999, 499)]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

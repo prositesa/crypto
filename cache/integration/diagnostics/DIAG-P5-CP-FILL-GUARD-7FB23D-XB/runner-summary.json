@@ -1,0 +1,83 @@
+{
+ "label": "DIAG-P5-CP-FILL-GUARD-7FB23D-XB",
+ "head": "7fb23da35ec64786a16b7138af4bc38759025d02",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full"
+ ],
+ "started_utc": "2026-11-27T01:46:59.487878+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 174744,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 80.4,
+   "tail": "{\"files\": 2739, \"directories\": 205, \"skipped\": 0}",
+   "files": 2739,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+      "kind": "failed",
+      "fingerprint": "fedf505d2e7383cb1947d42e399b0ccbc75b79159c22144167689ba3be7399d1",
+      "lines": [
+       "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+       "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>",
+       "E       main()",
+       "E       ~~~~^^",
+       "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main",
+       "E       asyncio.run(recover(risk, reader, extra[0], settings))",
+       "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+       "E       return runner.run(main)",
+       "E              ~~~~~~~~~~^^^^^^",
+       "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+       "E       return self._loop.run_until_complete(task)",
+       "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+       "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+       "E       return future.result()",
+       "E              ~~~~~~~~~~~~~^^",
+       "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in recover",
+       "E       report = await recon.full(\"CP_PWR_RECOVERY\", boot=True, execute=False)",
+       "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E     File \"/work/src/trader/recon/recon.py\", line N, in full",
+       "E       return await self._run(PassKind.FULL, None, trigger, boot=boot, execute=execute)",
+       "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E     File \"/work/src/trader/recon/recon.py\", line N, in _run",
+       "E       result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)",
+       "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E     File \"/work/src/trader/recon/recon.py\", line N, in _run_pass",
+       "E       await adoption_source.adopt_native(state, verdicts, read)",
+       "E     File \"/work/src/trader/sys/service/recon_runtime.py\", line N, in adopt_native",
+       "E       raise NativeReconHeldError(\"RECON_COMPLETE_NATIVE_FILLS_REQUIRED\")",
+       "E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_COMPLETE_NATIVE_FILLS_REQUIRED",
+       "E   CP_PWR_NATIVE_FILL_GUARD {\"captured_result\": {\"data_trustworthy\": false, \"exchange_code\": -1100, \"http_status\": 400, \"outcome_class\": \"REJECTED\", \"outcome_rule\": \"code:-1100\", \"snapshot_count\": null, \"snapshot_present\": false, \"snapshot_type\": \"NoneType\", \"type\": \"VenueResult\"}, \"grade\": \"ACTUAL_NATIVE_FILL_GUARD_TRACEBACK\", \"original_receipt_count\": 1, \"packet_fill_result\": {\"data_trustworthy"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

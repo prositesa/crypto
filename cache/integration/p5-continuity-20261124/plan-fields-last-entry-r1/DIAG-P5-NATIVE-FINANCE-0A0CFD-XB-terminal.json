@@ -1,0 +1,145 @@
+{
+  "label": "DIAG-P5-NATIVE-FINANCE-0A0CFD-XB",
+  "head": "0a0cfddbd55f3027b91f006ae5a50c668b1f01db",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-NATIVE-FINANCE-0A0CFD-XB",
+    "head": "0a0cfddbd55f3027b91f006ae5a50c668b1f01db",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+      "failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full"
+    ],
+    "started_utc": "2026-11-27T00:54:48.237058+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 364460,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 64.5,
+        "tail": "{\"files\": 2740, \"directories\": 205, \"skipped\": 0}",
+        "files": 2740,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 52.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+              "kind": "failed",
+              "fingerprint": "eabd1b66d6523cca2eb2f2696ef7d6a6c72c2cf7a5a3857a63288a5326f1adc8",
+              "lines": [
+                "E   trader.sys.service.paper_recovery.NativePaperRecoveryUnavailableError: PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED",
+                "E   P5-NONFLAT-RECOVERY-DEBT [{\"cash_holds\": {\"container_type\": \"tuple\", \"count\": 1, \"item_types\": {\"CashHoldView\": 1}}, \"grade\": \"ACTUAL_SOURCE_OBSERVATION_COUNTS_ONLY\", \"pending_effects\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}, \"unresolved_dispatches\": {\"container_type\": \"tuple\", \"count\": 0, \"item_types\": {}}}, {\"grade\": \"GUARD_LOCALS_UNAVAILABLE\", \"phase\": null, \"predicates\":"
+              ]
+            },
+            {
+              "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+              "kind": "failed",
+              "fingerprint": "9c3965121aaa15f80f6ee6169bef106f7d43e3b704b261f9422ce95e543e72f6",
+              "lines": [
+                "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+                "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in publish_entry",
+                "E       self._publish_entry(",
+                "E       ~~~~~~~~~~~~~~~~~~~^",
+                "E           self._writer, parent, decision, dispatch, intent, record, event, order, prepared",
+                "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E       )",
+                "E       ^",
+                "E     File \"/work/src/trader/store/repos/risk_publication.py\", line N, in publish_entry",
+                "E       command = machine.prepare_primary(prepared, record, order)",
+                "E     File \"/work/src/trader/store/repos/order_machine.py\", line N, in prepare_primary",
+                "E       raise OrderMachineError(\"ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED\")",
+                "E   trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+                "E",
+                "E   The above exception was the direct cause of the following exception:",
+                "E",
+                "E   Traceback (most recent call last):",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>",
+                "E       main()",
+                "E       ~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main",
+                "E       asyncio.run(send(risk, gate, settings))",
+                "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return runner.run(main)",
+                "E              ~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return self._loop.run_until_complete(task)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+                "E       return future.result()",
+                "E              ~~~~~~~~~~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in send",
+                "E       await engine.submit(intent, deadline_ns=DEADLINE)",
+                "E     File \"/work/src/trader/execution/engine.py\", line N, in submit",
+                "E       return await self._submit(intent, deadline_ns=deadline_ns)",
+                "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+                "E       refused = await self._commit(admitted, approved, stored, deadline_ns=deadline_ns)",
+                "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/execution/engine.py\", line N, in _commit",
+                "E       code = admitted.commit(record) if port is None else port.commit(admitted, record)",
+                "E                                                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/sys/service/order_records.py\", line N, in commit",
+                "E       return admitted.commit_order(record, seed)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/sys/service/entry_admission.py\", line N, in commit_order",
+                "E       return self._publish(record, order)",
+                "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/sys/service/entry_admission.py\", line N, in _publish",
+                "E       result = self._owner._publication.commit(self._prepared, record, order)",
+                "E     File \"/work/src/trader/sys/service/entry_publication.py\", line N, in commit",
+                "E       return self._repository.commit_entry(prepared, record, event, order=order)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in commit_entry",
+                "E       return self._commit_known_entry(prepared, base, copied_record, event, order)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in _commit_known_entry",
+                "E       self._store.publish_entry(",
+                "E       ~~~~~~~~~~~~~~~~~~~~~~~~~^",
+                "E           parent,",
+                "E           ^^^^^^^",
+                "E       ...<6 lines>...",
+                "E           prepared,",
+                "E           ^^^^^^^^^",
+                "E       )",
+                "E       ^",
+                "E     File \"/work/src/trader/risk/durable_repository.py\", line N, in publish_entry",
+                "E       raise AuditWriteError(\"native FULL entry Store did not commit\") from exc",
+                "E   trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "fd1149e0def7c7ca7add9d1b41d000ce7aa2d5e405d97cade1583bb88b3ffdf2",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-NATIVE-FINANCE-0A0CFD-XB.zip",
+  "archive_sha256": "da85992a56e5f25e12944587bc078a971ab459e40ba4be9ef16784e971a311dc",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\native-finance-0a0cfd-20261127-r1",
+  "qualified": false
+}

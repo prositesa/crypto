@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting] _
+tests/hardening/h2/test_lost_primary_commit.py:167: in test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure
+    assert queried.snapshot.status.value == "NEW"
+E   AssertionError: assert 'CANCELED' == 'NEW'
+E     
+E     - NEW
+E     + CANCELED
+=========================== short test summary info ============================
+FAILED tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]
+1 failed in 2.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T02:44:19.000050+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 145276, "steps": {"snapshot": {"exit": 0, "seconds": 66.2, "tail": "{\"files\": 2741, \"directories\": 205, \"skipped\": 0}", "files": 2741, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]", "kind": "failed", "fingerprint": "cc1443f4f4d3f0a5520890a62fd3c089ca332471ebe49be0f4b28cd685fa350d", "lines": ["E   AssertionError: assert 'CANCELED' == 'NEW'", "E", "E     - NEW", "E     + CANCELED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure[resting]
+RED DIAG-P5-LOST-RESTING-A708BE8-XB: pytest-B: 3 finding(s)

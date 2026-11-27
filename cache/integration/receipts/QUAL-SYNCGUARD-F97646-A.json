@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-SYNCGUARD-F97646-A",
+ "label": "QUAL-SYNCGUARD-F97646-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-SYNCGUARD-F97646-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T23:29:20Z",
+  "head": "f97646ed3dddbcc10c443b06170a458db6a30ef6",
+  "tree": "88c2b37fdb7e99ea0c38cb8fc896c9ab12f4175b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2522,
+  "tracked_index_sha256": "47c9e707235e508f8808b65d7623de01705050284562d7265633852a526e1efa"
+ },
+ "after": {
+  "utc": "2026-11-26T23:30:43Z",
+  "head": "f97646ed3dddbcc10c443b06170a458db6a30ef6",
+  "tree": "88c2b37fdb7e99ea0c38cb8fc896c9ab12f4175b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2522,
+  "tracked_index_sha256": "47c9e707235e508f8808b65d7623de01705050284562d7265633852a526e1efa"
+ },
+ "scope": {
+  "base": "2a2520c85cd21b7cf6bb18ae70d4e9dde950c17d",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "pregate_stdout_sha256": "248a37de4c0c0dbfd693bfbdd63f36f0b9b9fe856a2b6308c4aabfa2cc845b92",
+   "source_head": "f97646ed3dddbcc10c443b06170a458db6a30ef6",
+   "source_tree": "88c2b37fdb7e99ea0c38cb8fc896c9ab12f4175b",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-SYNCGUARD-F97646-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 759688
+}

@@ -1,0 +1,116 @@
+{
+  "label": "DIAG-P5-NATIVE-CP-A930BC-XB",
+  "head": "a930bcda6c106e5e13f896c7081c6b2870afa632",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-NATIVE-CP-A930BC-XB",
+    "head": "a930bcda6c106e5e13f896c7081c6b2870afa632",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full"
+    ],
+    "started_utc": "2026-11-27T01:14:30.851087+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 172364,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 81.1,
+        "tail": "{\"files\": 2740, \"directories\": 205, \"skipped\": 0}",
+        "files": 2740,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 14.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/execution/test_filled_kill.py::test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full",
+              "kind": "failed",
+              "fingerprint": "f1e45a02e0fa902970acd8b135645b4e1edadae30b35968c6c9cb2f59c077ecc",
+              "lines": [
+                "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in <module>",
+                "E       main()",
+                "E       ~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in main",
+                "E       asyncio.run(recover(risk, reader, extra[0], settings))",
+                "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return runner.run(main)",
+                "E              ~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                "E       return self._loop.run_until_complete(task)",
+                "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+                "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+                "E       return future.result()",
+                "E              ~~~~~~~~~~~~~^^",
+                "E     File \"/work/tests/integration/execution/native_power_core.py\", line N, in recover",
+                "E       report = await recon.full(\"CP_PWR_RECOVERY\", boot=True, execute=False)",
+                "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in full",
+                "E       return await self._run(PassKind.FULL, None, trigger, boot=boot, execute=execute)",
+                "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _run",
+                "E       result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)",
+                "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _run_pass",
+                "E       packet = await self._segment(",
+                "E                ^^^^^^^^^^^^^^^^^^^^",
+                "E           reader, judged, segment_keys, kind=kind, boot=boot, collected=collected",
+                "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E       )",
+                "E       ^",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _segment",
+                "E       fills = self._capture(",
+                "E           scope,",
+                "E       ...<3 lines>...",
+                "E           cursor=None if earliest is None else str(earliest),",
+                "E       )",
+                "E     File \"/work/src/trader/recon/recon.py\", line N, in _capture",
+                "E       return CapturedRead(",
+                "E           scope,",
+                "E       ...<4 lines>...",
+                "E           cursor=cursor,",
+                "E       )",
+                "E     File \"<string>\", line N, in __init__",
+                "E     File \"/work/src/trader_domain/recon_model.py\", line N, in __post_init__",
+                "E       _time(self.since_exchange_ms)",
+                "E       ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^",
+                "E     File \"/work/src/trader_domain/recon_model.py\", line N, in _time",
+                "E       raise ValueError(\"RECON_TIME\")",
+                "E   ValueError: RECON_TIME"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "39f7ecb2c57b868d0a4ae63342900776ab773dcf533cc457e7c2edd5ab326ad3",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-NATIVE-CP-A930BC-XB.zip",
+  "archive_sha256": "5fc90831539ed7b3fe6104de8042f756baf62e297ab528685e9f4c3f6496f080",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\native-cp-a930bc-20261127-r3",
+  "qualified": false
+}

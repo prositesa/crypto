@@ -1,0 +1,27 @@
+{
+ "scenario": "K01",
+ "provider": "codex_cli",
+ "title": "status-signed-in",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/codex/case1-login-status-20261024.txt (sha256 cbe90342a8923358..., captured 2026-10-24)",
+ "derivation": "the captured line on standard error, where the CLI wrote it (standard output was empty, 0 bytes; exit 0); the runner hands standard error to the status parser for StatusParser.CODEX_LOGIN_STATUS",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+ "input": {
+  "kind": "status",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 0,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": [
+   "Logged in using ChatGPT"
+  ]
+ },
+ "expect": {
+  "reason": null,
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

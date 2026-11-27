@@ -16,3 +16,4 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Never archive sessions](feedback_never-archive-sessions.md) — never archive, clear or delete any conversation/session, and never offer to (user 2026-11-09)
 - [Question over-engineering](feedback_question-overengineering.md) — challenge a costly check's premise before optimizing it; proportionate protection on a home router
 - [Build all, then portal sign-in](feedback_build-all-then-portal.md) — build every provider (Kimi too) first; he enters all subscriptions and exchange keys via the portal at the end
+- [Router memory limits reminder](project_router-memory-limits-reminder.md) — remind him before the full bot runs: raise trader-vps memory-high (12 GiB now, throttles); measured cgroup facts

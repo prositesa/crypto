@@ -1709,12 +1709,14 @@ def order(uid: str, direction: str, kind: str, ts: int) -> dict[str, Any]:
     }
 
 
-def element(uid: str, ts: int, *, taker: str = "Market", old: bool = False) -> dict[str, Any]:
+def element(
+    uid: str, ts: int, *, taker: str = "Market", old: bool = False, executed: int | None = None
+) -> dict[str, Any]:
     execution: dict[str, Any] = {
         "uid": uid,
         "makerOrder": order(f"m-{uid}", "Sell", "Post", ts),
         "takerOrder": order(f"t-{uid}", "Buy", taker, ts),
-        "timestamp": ts,
+        "timestamp": ts if executed is None else executed,
         "quantity": "0.0037",
         "price": "59751",
         "markPrice": "59747.21224564051",
@@ -1921,12 +1923,68 @@ def test_kraken_unit_follows_the_token_keeps_equal_timestamps_and_every_order_ty
     assert [row[taker] for row in rows] == ["Market", "PartialLiquidation", "Market", "Market"]
     assert rows[2][columns.index("old_taker_order_type")] == "Limit"
     assert rows[0][columns.index("old_taker_order_type")] == ""
+    executed = columns.index("execution_timestamp_ms")
+    assert [row[executed] for row in rows] == [row[0] for row in rows]
     saved = venues.Ledger("kraken", "trades").get(kraken_day(day)["key"])
     assert saved is not None
     assert (saved["rows"], saved["first"], saved["last"]) == (4, day + 10, day + 20)
 
 
-@pytest.mark.parametrize("case", ["duplicate", "unknown key", "decreasing"])
+def test_kraken_unit_keeps_both_timestamps_when_they_differ(disk: HistoryDisk, net: Net) -> None:
+    """Measured 2026-11-28: on some rows of 2025-03..2026-10-06 the element timestamp is 1 to 107
+    ms after the execution timestamp (claude-85437152 kraken-ts-20261128/FACTS.md). Such a unit is
+    written, not refused: timestamp_ms is the element timestamp the venue pages and orders by, the
+    execution timestamp is the last column."""
+    day = ms(2026, 10, 3)
+    net.route(
+        KRAKEN_TRADES,
+        pages([element("d1", day + 10, executed=day + 9), element("d2", day + 50, executed=day - 3)]),
+    )
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+    files.close()
+    columns = venues.KRAKEN_TRADES_HEADER.split(",")
+    rows = unit_lines(disk.root / kraken_day(day)["key"])
+    stamps = [(row[0], row[columns.index("execution_timestamp_ms")]) for row in rows]
+    assert stamps == [(str(day + 10), str(day + 9)), (str(day + 50), str(day - 3))]
+
+
+def test_kraken_unit_puts_rows_up_to_the_reorder_window_in_timestamp_order(
+    disk: HistoryDisk, net: Net
+) -> None:
+    """Measured 2026-11-28: in 2022-06..2025-01 the venue's page order is not by timestamp (rows up
+    to seconds below an earlier one; the same order ascending, descending and in split windows).
+    Rows up to KRAKEN_TRADES_REORDER_MS below the highest timestamp seen land in their place,
+    across a page boundary too; rows of one timestamp keep the order they came in."""
+    day = ms(2023, 6, 1)
+    window = venues.KRAKEN_TRADES_REORDER_MS
+    net.route(
+        KRAKEN_TRADES,
+        pages(
+            [element("c1", day + 30), element("c2", day + 10)],
+            [
+                element("c3", day + 20),
+                element("c4", day + 10),
+                element("c5", day + 30 + window),  # c1..c4 stay held until here
+                element("c6", day + 11 + window),  # window - 19 below c5: still in its place
+            ],
+        ),
+    )
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+    files.close()
+    rows = unit_lines(disk.root / kraken_day(day)["key"])
+    assert [row[1] for row in rows] == ["c2", "c4", "c3", "c1", "c6", "c5"]
+    assert [int(row[0]) for row in rows] == sorted(int(row[0]) for row in rows)
+    saved = venues.Ledger("kraken", "trades").get(kraken_day(day)["key"])
+    assert saved is not None
+    assert (saved["rows"], saved["first"], saved["last"]) == (6, day + 10, day + 30 + window)
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["duplicate", "duplicate out of order", "unknown key", "below the reorder window"],
+)
 def test_kraken_unit_refuses_a_duplicate_an_unknown_shape_or_an_order_break(
     disk: HistoryDisk, net: Net, case: str
 ) -> None:
@@ -1934,10 +1992,13 @@ def test_kraken_unit_refuses_a_duplicate_an_unknown_shape_or_an_order_break(
     chunk = [element("b1", day + 10), element("b2", day + 11)]
     if case == "duplicate":
         chunk.append(element("b2", day + 11))
+    elif case == "duplicate out of order":  # sorted next to its twin before it is written
+        chunk.append(element("b1", day + 10))
     elif case == "unknown key":
         chunk[1]["event"]["Execution"]["execution"]["executionType"] = "liquidation"
-    else:
-        chunk.append(element("b3", day + 5))
+    else:  # b1 is written once b9 is a whole window past it; b3 then comes below b1
+        chunk.append(element("b9", day + 10 + venues.KRAKEN_TRADES_REORDER_MS))
+        chunk.append(element("b3", day + 9))
     net.route(KRAKEN_TRADES, pages(chunk))
     files = venues.TradeFiles.open("kraken", seals=True)
     ctx = venues.Ctx()
@@ -2118,6 +2179,81 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
     # the month ended 2026-11-01, inside the window: steady.
     month_bytes = (disk.root / str(row["key"])).stat().st_size
     assert growth_totals() == growth_row(sl=month_bytes, bl=daily_bytes, bd=daily_bytes)
+
+
+def v1_unit(path: Path) -> None:
+    """Rewrite a written trade unit as the program up to 2026-11-28 wrote it: the V1 header and no
+    execution timestamp column (that program refused rows whose two timestamps differed)."""
+    lines = gzip.decompress(path.read_bytes()).decode("ascii").splitlines()
+    assert lines[0] == venues.KRAKEN_TRADES_HEADER
+    body = [line.rpartition(",")[0] for line in lines[1:]]
+    assert all(
+        line.split(",")[0] == old.rpartition(",")[2]
+        for line, old in zip(body, lines[1:], strict=True)
+    )
+    text = "".join(line + "\n" for line in [venues.KRAKEN_TRADES_HEADER_V1, *body])
+    path.write_bytes(gzip.compress(text.encode("ascii"), 6, mtime=0))
+
+
+def test_a_kraken_month_is_sealed_from_daily_files_of_the_previous_format(
+    disk: HistoryDisk, net: Net
+) -> None:
+    """Daily files written before the execution timestamp column (KRAKEN_TRADES_HEADER_V1) pass
+    every check and seal into a month in the current format, the column filled from timestamp_ms;
+    no sealed day is asked from the venue again."""
+    month = ms(2026, 10, 1)
+    held = {ms(2026, 10, 3): ["v1", "v2"], ms(2026, 10, 4): ["v3"]}
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        start = int(query["since"][0]) + 1
+        chunk = [element(uid, start + 100 * n) for n, uid in enumerate(held.get(start, []))]
+        return json_answer({"len": len(chunk), "elements": chunk, "continuationToken": None})
+
+    net.route(KRAKEN_TRADES, serve)
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("kraken", seals=True)
+    for day in held:
+        assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
+        path = disk.root / kraken_day(day)["key"]
+        v1_unit(path)
+        venues.record_trade_unit(files.ledger, kraken_day(day), path)
+    days_fetched = len(net.calls)
+    row = {
+        "key": venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", month, monthly=True),
+        "symbol": "PF_XBTUSD",
+        "start": month,
+        "end": venues.next_month(month),
+        "kind": "m",
+    }
+    held.clear()
+    assert venues.kraken_trade_unit(ctx, files, row) == "sealed"
+    files.close()
+    assert set(since_days(net.urls()[days_fetched:])).isdisjoint({ms(2026, 10, 3), ms(2026, 10, 4)})
+    columns = venues.KRAKEN_TRADES_HEADER.split(",")
+    rows = unit_lines(disk.root / str(row["key"]))  # asserts the current header
+    assert [r[1] for r in rows] == ["v1", "v2", "v3"]
+    assert all(len(r) == venues.KRAKEN_TRADES_NCOL for r in rows)
+    assert [r[columns.index("execution_timestamp_ms")] for r in rows] == [r[0] for r in rows]
+
+
+@pytest.mark.parametrize("damage", ["execution timestamp", "column count", "header"])
+def test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header(
+    tmp_path: Path, damage: str
+) -> None:
+    day = ms(2026, 11, 20)
+    line = venues.kraken_execution(element("e1", day + 10, executed=day + 9), "PF_XBTUSD")[2]
+    header = venues.KRAKEN_TRADES_HEADER
+    if damage == "execution timestamp":
+        line = line.rpartition(",")[0] + ",9x"
+    elif damage == "column count":
+        line = line.rpartition(",")[0]  # a V1-length line under the current header
+    else:
+        header = venues.KRAKEN_TRADES_HEADER_V1 + ",extra"
+    path = tmp_path / "unit.csv.gz"
+    path.write_bytes(gzip.compress(f"{header}\n{line}\n".encode("ascii"), 6, mtime=0))
+    with pytest.raises(venues.DataError):
+        list(venues.read_trade_lines(path, day, day + venues.DAY))
 
 
 @pytest.mark.parametrize(

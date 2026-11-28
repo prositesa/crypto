@@ -280,7 +280,7 @@ def _report_exit_evidence() -> tuple[dict[str, object], dict[str, dict[str, obje
     rows: dict[str, dict[str, object]] = {}
     for row in raw_rows:
         assert isinstance(row, dict)
-        assert set(row) == {
+        required = {
             "key",
             "status",
             "established",
@@ -288,6 +288,11 @@ def _report_exit_evidence() -> tuple[dict[str, object], dict[str, dict[str, obje
             "evidence_group",
             "formal_phase_pass",
         }
+        assert required <= set(row)
+        assert set(row) <= required | {"current_receipt", "current_terminal"}
+        for field in ("current_receipt", "current_terminal"):
+            if field in row:
+                _assert_evidence_reference(row[field])
         name = row["key"]
         assert isinstance(name, str)
         assert name not in rows
@@ -300,6 +305,15 @@ def _report_exit_evidence() -> tuple[dict[str, object], dict[str, dict[str, obje
             assert row["remaining"].strip()
         rows[name] = row
     return evidence, rows
+
+
+def _assert_evidence_reference(reference: object) -> None:
+    assert isinstance(reference, dict)
+    assert set(reference) == {"path", "sha256"}
+    assert isinstance(reference["path"], str)
+    assert reference["path"].strip()
+    assert isinstance(reference["sha256"], str)
+    assert re.fullmatch(r"[0-9a-f]{64}", reference["sha256"])
 
 
 def test_the_phase_5_report_lists_every_exit_name_in_registry_order() -> None:

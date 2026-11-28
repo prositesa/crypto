@@ -1606,11 +1606,10 @@
     }
   },
   "current_test_contract_repair": {
-    "source_head": "22cf9d3341f0b528f625edec0f79f7be0c335027",
     "main_included": "1177aaed6a1c0cc9dbbcbded58f406c54f26b3bb",
     "scope": "Six measured test-only report, positive preparation, immediate metadata-control baseline and original exception/observer retirement fixes; no product guard or time value changed.",
     "source_sha256": {
-      "tests/unit/config/test_posture_and_phase_gate.py": "a0d6a8639ee78da84c5558544efe26583ed7f3a30a603dbacae785db733af6b1",
+      "tests/unit/config/test_posture_and_phase_gate.py": "9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb",
       "tests/unit/service/test_native_paper_system_journal.py": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1",
       "tests/unit/service/test_native_paper_system_settings.py": "1f6f625b621424bd684a34944bc498b8e6ab5b690a6382374bbb0276a840fdf1",
       "tests/unit/service/test_native_paper_primary_effect_receiver.py": "812297ca0ba05ec207999a13fc55a6f3f64e7127e279c14f838b012d1757ee00",
@@ -1624,13 +1623,30 @@
       "b2931573cd0eca9f43929912c31268c5967328cacaa8e3f788c6d9848d8fee30"
     ],
     "static": "Ruff/format PASS; complete PG22cf mypy and fences passed, refused only original historical full-path pin incorrectly retained in current map; moved that pin to exact historical git reference.",
-    "runtime": "PENDING_FOCUSED_AND_FINAL_QUALIFICATION",
+    "runtime": {
+      "label": "DIAG-P5-22CF-TEST-REPAIRS-XB-R1",
+      "head": "22cf9d3341f0b528f625edec0f79f7be0c335027",
+      "passed": 9,
+      "failed": 7,
+      "failed_scope": "report consumer only: optional current_receipt field omitted; current_terminal additionally found in complete producer row census",
+      "archive_sha256": "0aaba8b658426d1895b84404e028b1a4eb849ea6474c739c875baddf181e319d",
+      "owned_frozen_removed": true,
+      "qualification": "NONE_DIAGNOSTIC_ONLY",
+      "remaining": "Only changed seven report cases need focused verification; nine unchanged functional passes retained. Original native causes and final exact-source acceptance remain OPEN."
+    },
     "phase_acceptance": false,
     "retained_original_final_train": {
       "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
       "x86_archive_sha256": "d8df72c2a6cc7cbb929538e7b7124a929958378c790785154d083ae5412c4473",
       "native_archive_sha256": "b3140f227f59a756f6d8a0c564ef334e9d136f367bd85f4d44e71824506d861b",
       "status": "RED_X868_NATIVE26_AND_ONE_TEARDOWN_ERROR"
+    },
+    "report_schema_correction": {
+      "before_source_head": "22cf9d3341f0b528f625edec0f79f7be0c335027",
+      "before_sha256": "a0d6a8639ee78da84c5558544efe26583ed7f3a30a603dbacae785db733af6b1",
+      "source_parent": "e14e9969b26a42ea3547d05a49bc5df62f3e83f3",
+      "after_sha256": "9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb",
+      "cause": "Original producer rows include optional typed current_receipt and current_terminal path/hash references; preserve required six fields, validate both known optional references, refuse all other keys. No acceptance boolean change."
     }
   }
 }

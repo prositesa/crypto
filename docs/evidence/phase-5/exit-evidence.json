@@ -1344,6 +1344,161 @@
       "first_failure": "Existing _fresh_actual_manual_funding2210 requires peer_quiet=True/emitting=False; production MARKET helper intentionally leaves peer live",
       "repair": "Restore those existing declared-peer controls before entering unchanged funding helper; retain its settle/freshness and physical-census assertions",
       "no_product_or_time_change": true
+    },
+    "probe_commit_measured_repair": {
+      "before_label": "DIAG-P5-PROBE-COMMIT-41F65C-XB-R1",
+      "head": "41f65ca853f5a054b874898ae047fd56869ad7d6",
+      "original_subject": "FAIL1 same approved-then-Stale reproduced on Linux",
+      "capture_status": "OBSERVED_ONLY",
+      "archive_sha256": "98b33d793999a171ad27570068f82387c135ce13708c31cbe787c4ec776873dd",
+      "first_original_refusal": {
+        "global_now": {
+          "as_of_mono_ns": 232637335572,
+          "clock_state": "OK",
+          "excluded": null,
+          "floor_reasons": [],
+          "gate_open": null,
+          "inputs": [
+            {
+              "enter_hold_ms": 0,
+              "evidence": [
+                [
+                  "samples",
+                  24
+                ],
+                [
+                  "lag_p95_ms",
+                  11
+                ],
+                [
+                  "excess_ms",
+                  0
+                ],
+                [
+                  "lag_plus_uncertainty_ms",
+                  13
+                ]
+              ],
+              "kind": "LATENCY",
+              "reasons": [],
+              "since_mono_ns": 229614456034,
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "enter_hold_ms": 0,
+              "evidence": [
+                [
+                  "rtt_dapi_ms",
+                  113
+                ],
+                [
+                  "rtt_fapi_ms",
+                  3
+                ]
+              ],
+              "kind": "REST_RTT",
+              "reasons": [],
+              "since_mono_ns": 228613740423,
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "enter_hold_ms": 0,
+              "evidence": [
+                [
+                  "samples",
+                  46
+                ],
+                [
+                  "loop_p99_ms",
+                  122
+                ]
+              ],
+              "kind": "LOOP_LAG",
+              "reasons": [],
+              "since_mono_ns": 228613740423,
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "enter_hold_ms": 0,
+              "evidence": [
+                [
+                  "reconnects",
+                  0
+                ],
+                [
+                  "storm_n",
+                  5
+                ]
+              ],
+              "kind": "RECONNECTS",
+              "reasons": [],
+              "since_mono_ns": 227612430933,
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "enter_hold_ms": 0,
+              "evidence": [],
+              "kind": "RESUME",
+              "reasons": [],
+              "since_mono_ns": 227612430933,
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "enter_hold_ms": 0,
+              "evidence": [
+                [
+                  "scored",
+                  61
+                ],
+                [
+                  "counted",
+                  61
+                ],
+                [
+                  "bad",
+                  61
+                ]
+              ],
+              "kind": "BREADTH",
+              "reasons": [
+                "MD-52.BREADTH_FEED_FAULT"
+              ],
+              "since_mono_ns": 232637335572,
+              "state": "STALE",
+              "status": "FAIL"
+            }
+          ],
+          "ntc_codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "provisional": null,
+          "reasons": [
+            "MD-52.BREADTH_FEED_FAULT"
+          ],
+          "rest_state": "PASS",
+          "state": "NO_TRADE",
+          "symbol_floor": "FRESH"
+        },
+        "invalidated_at": null,
+        "maximum": 3000000000,
+        "moment": {
+          "mono_ns": 233102100906,
+          "state": "OK",
+          "usable": true,
+          "utc_ns": 1795863619265768186
+        },
+        "original_line": 213,
+        "original_offset": 208,
+        "original_return": "GLOBAL_NO_TRADE",
+        "stage": "global_refusal"
+      },
+      "repair": "Use the existing real live-canary context for positive probe as well as quality; invalidation stays negative. No guard, time, clock, money or FULL oracle changes.",
+      "runtime": "PENDING_LINUX_NATIVE_ORIGINAL_PROBE_ONLY"
     }
   }
 }

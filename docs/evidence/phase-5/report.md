@@ -58,8 +58,10 @@ errors. A bounded passive packet then passed CP4 OUTCOME and measured the remain
 quality refusal: guard facts age10.989716013s exceeded their unchanged10s bound.
 The fixture now includes production MARKET before its positive decision.
 The three original controls passed on Linux62d6. Native quality/invalidate passed;
-probe alone reached APPROVED then returned Stale at commit. Its exact first commit
-refusal still needs measurement; no guard is weakened from that unknown. CP4 success
+probe alone reached APPROVED then returned Stale at commit. Linux reproduced the
+same failure: original GLOBAL_NO_TRADE with61/61 breadth feeds stale while its
+fixture had paused DATA. The existing live-peer context now covers that positive
+probe too; its original Linux/native result is pending, with all guards retained. CP4 success
 is retained; its earlier intermittent market refusal is not falsely called repaired.
 An error-only traceback witness preserves that future original predicate.
 

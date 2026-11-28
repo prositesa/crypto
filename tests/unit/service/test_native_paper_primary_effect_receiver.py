@@ -2776,7 +2776,7 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                             case.paper.owner.clock.monotonic_ns()
                             + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS,
                         )
-                        if metadata_change == "quality"
+                        if metadata_change in ("quality", "probe")
                         else nullcontext()
                     )
                     async with quality_peer:

@@ -76,7 +76,7 @@ class RefusingPages(Pages):
         assert params is not None
         if "end" in params and int(params["end"]) < self.stamps[0]:
             self.before.append(int(params["end"]))
-            raise recorder.PublicRefusal(*recorder.OKX_OUTSIDE_WINDOW)
+            raise recorder.PublicRefusalError(*recorder.OKX_OUTSIDE_WINDOW)
         return await super().get(venue, path, params)
 
 

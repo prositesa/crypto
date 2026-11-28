@@ -6,7 +6,8 @@ import asyncio
 import gzip
 import json
 import os
-from typing import TYPE_CHECKING, Any
+import urllib.request
+from typing import TYPE_CHECKING, Any, Self
 
 import pytest
 import websockets
@@ -476,8 +477,8 @@ def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
     assert gaps[0]["data"]["to_ms"] >= old_stamp
 
 
-def _outside_window() -> recorder.PublicRefusal:
-    return recorder.PublicRefusal(*recorder.OKX_OUTSIDE_WINDOW)
+def _outside_window() -> recorder.PublicRefusalError:
+    return recorder.PublicRefusalError(*recorder.OKX_OUTSIDE_WINDOW)
 
 
 @pytest.mark.parametrize(("metric", "period"), [("long_short", "1H"), ("taker", "5m")])
@@ -489,10 +490,14 @@ def test_okx_history_backfill_completes_at_the_served_window(
     _room(monkeypatch)
     monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
     spec = recorder.Ratio("okx", "YGG", metric, period)
-    rows = [["7200000", "1.25", "1"], ["3600000", "1.20", "1"]] if metric == "taker" else [
-        ["7200000", "1.25"],
-        ["3600000", "1.20"],
-    ]
+    rows = (
+        [["7200000", "1.25", "1"], ["3600000", "1.20", "1"]]
+        if metric == "taker"
+        else [
+            ["7200000", "1.25"],
+            ["3600000", "1.20"],
+        ]
+    )
     peer = PublicPeer([{"data": rows}, _outside_window()])
     asyncio.run(recorder._record_ratio(recorder.Journal(tmp_path), peer, spec, history=True))
     assert [call[2].get("end") if call[2] else None for call in peer.calls] == [None, "3599999"]
@@ -510,12 +515,10 @@ def test_okx_history_backfill_completes_at_the_served_window(
         (3_599_999, ("50030", "Too Many Requests")),
     ],
 )
-def test_okx_other_refusals_still_fail_loudly(
-    before: int | None, refusal: tuple[str, str]
-) -> None:
+def test_okx_other_refusals_still_fail_loudly(before: int | None, refusal: tuple[str, str]) -> None:
     spec = recorder.Ratio("okx", "YGG", "long_short", "1H")
-    peer = PublicPeer([recorder.PublicRefusal(*refusal)])
-    with pytest.raises(recorder.PublicRefusal) as caught:
+    peer = PublicPeer([recorder.PublicRefusalError(*refusal)])
+    with pytest.raises(recorder.PublicRefusalError) as caught:
         asyncio.run(spec.page(peer, before=before))
     assert (caught.value.code, caught.value.message) == refusal
     assert caught.value.args == (f"public API refused: {refusal[0]}",)
@@ -532,7 +535,7 @@ def test_public_refusal_keeps_the_venue_code_and_message(
     monkeypatch: pytest.MonkeyPatch, body: bytes, code: str, message: str
 ) -> None:
     class Response:
-        def __enter__(self) -> Response:
+        def __enter__(self) -> Self:
             return self
 
         def __exit__(self, *_exc: object) -> None:
@@ -541,9 +544,9 @@ def test_public_refusal_keeps_the_venue_code_and_message(
         def read(self, _limit: int) -> bytes:
             return body
 
-    monkeypatch.setattr(recorder.urllib.request, "urlopen", lambda *_a, **_k: Response())
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_k: Response())
     url = recorder.HOSTS["okx"] + "/api/v5/rubik/stat/contracts/long-short-account-ratio"
-    with pytest.raises(recorder.PublicRefusal) as caught:
+    with pytest.raises(recorder.PublicRefusalError) as caught:
         recorder.PublicHTTP._get(url)
     assert (caught.value.code, caught.value.message) == (code, message)
     assert isinstance(caught.value, ValueError)

@@ -182,7 +182,7 @@ class Journal:
         return len(rows)
 
 
-class PublicRefusal(ValueError):
+class PublicRefusalError(ValueError):
     """A public endpoint answered with a non-zero venue code (retCode/code) and its message."""
 
     def __init__(self, code: object, message: object) -> None:
@@ -239,7 +239,7 @@ class PublicHTTP:
             value.get("retCode", 0) != 0 or value.get("code", "0") != "0"
         ):
             code = value.get("retCode", value.get("code"))
-            raise PublicRefusal(code, value.get("retMsg", value.get("msg", "")))
+            raise PublicRefusalError(code, value.get("retMsg", value.get("msg", "")))
         return value
 
 
@@ -302,7 +302,7 @@ class Ratio:
             params["end"] = str(before)
         try:
             response = mapping(await http.get("okx", path, params))
-        except PublicRefusal as exc:
+        except PublicRefusalError as exc:
             if before is None or (exc.code, exc.message) != OKX_OUTSIDE_WINDOW:
                 raise
             return []

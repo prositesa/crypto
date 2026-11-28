@@ -653,7 +653,8 @@ def test_protect_writes_obey_the_per_host_cap_and_go_first() -> None:
 def test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999() -> None:
     """The plan's entry point in its own process (as sbox runs: its own heap and threads,
     switch interval 0.001), never inside the test runner's process. The p99 limit is 5 ms
-    (readme-answers 2026-10-31 SI5 p99 5 ms (user)); p99.9 stays 6 ms."""
+    (readme-answers 2026-10-31 SI5 p99 5 ms (user)); p99.9 follows the measured
+    bench.P999_MS limit (TIME-CALIBRATION-ALL-PHASES-20261127). The node retains its old name."""
     done = subprocess.run(
         [sys.executable, "-I", "-m", "trader_safebox.gate.bench"],
         capture_output=True,

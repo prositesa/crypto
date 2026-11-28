@@ -68,6 +68,18 @@ class Pages:
         return {"data": [[str(stamp), "0.5027000001"] for stamp in reversed(stamps[-500:])]}
 
 
+class RefusingPages(Pages):
+    """The real OKX answer outside its served window: 50030 'Illegal time range', no page
+    (measured on the router 2026-11-28)."""
+
+    async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
+        assert params is not None
+        if "end" in params and int(params["end"]) < self.stamps[0]:
+            self.before.append(int(params["end"]))
+            raise recorder.PublicRefusal(*recorder.OKX_OUTSIDE_WINDOW)
+        return await super().get(venue, path, params)
+
+
 def _spec(writer: str) -> recorder.Ratio:
     return recorder.Ratio("okx", "BTC", "long_short", WRITERS[writer][0])
 
@@ -734,3 +746,40 @@ def test_compaction_refuses_external_symlink_day_or_artifact(
         recorder.compact_stream_day(external, DAY)
     assert artifact.read_bytes() == b"external artifact"
     assert all(path.exists() for path in chunks)
+
+
+def test_okx_window_refusal_keeps_the_missing_range_and_keeps_recording(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _room(monkeypatch)
+    cursor = _seed(tmp_path, "latest")
+    with pytest.raises(ValueError, match="did not reach durable frontier"):
+        _catch_up(tmp_path, RefusingPages(first=500), "latest")
+    saved = json.loads(cursor.read_bytes())
+    missing = [{"after_ms": 3_000_000, "before_ms": 500 * 300_000}]
+    assert saved["latest"] == 1510 * 300_000
+    assert saved["gaps"] == missing
+    assert "catchup" not in saved
+    peer = RefusingPages(first=500, last=1520)
+    _catch_up(tmp_path, peer, "latest")
+    state = json.loads(cursor.read_bytes())
+    assert peer.before == [None]
+    assert state["complete"] is True
+    assert state["latest"] == 1520 * 300_000
+    assert state["gaps"] == missing
+
+
+def test_okx_window_refusal_never_claims_an_unbridged_history_gap_complete(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _room(monkeypatch)
+    cursor = _seed(tmp_path, "history")
+    with pytest.raises(ValueError, match="did not reach durable frontier"):
+        _catch_up(tmp_path, RefusingPages(first=500), "history")
+    saved = json.loads(cursor.read_bytes())
+    assert saved["latest"] == 3_000_000
+    assert saved["complete"] is False
+    assert saved["gap"] == "durable_frontier_not_available"
+    assert saved["catchup"]["before"] == 500 * 300_000 - 1

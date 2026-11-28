@@ -182,6 +182,22 @@ class Journal:
         return len(rows)
 
 
+class PublicRefusal(ValueError):
+    """A public endpoint answered with a non-zero venue code (retCode/code) and its message."""
+
+    def __init__(self, code: object, message: object) -> None:
+        super().__init__(f"public API refused: {code}")
+        self.code = str(code)
+        self.message = str(message)
+
+
+# OKX rubik statistics serve a fixed window per period (measured on the router 2026-11-28:
+# 5m about 48 h, 1H about 30 days) and answer an end time outside it with this code and
+# message instead of an empty page. Only that exact pair, on a page with an end time, means
+# "nothing older is served"; every other refusal still fails loudly.
+OKX_OUTSIDE_WINDOW = ("50030", "Illegal time range")
+
+
 class PublicGET(Protocol):
     async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object: ...
 
@@ -222,7 +238,8 @@ class PublicHTTP:
         if isinstance(value, dict) and (
             value.get("retCode", 0) != 0 or value.get("code", "0") != "0"
         ):
-            raise ValueError(f"public API refused: {value.get('retCode', value.get('code'))}")
+            code = value.get("retCode", value.get("code"))
+            raise PublicRefusal(code, value.get("retMsg", value.get("msg", "")))
         return value
 
 
@@ -283,7 +300,12 @@ class Ratio:
             params["instType"] = "CONTRACTS"
         if before is not None:
             params["end"] = str(before)
-        response = mapping(await http.get("okx", path, params))
+        try:
+            response = mapping(await http.get("okx", path, params))
+        except PublicRefusal as exc:
+            if before is None or (exc.code, exc.message) != OKX_OUTSIDE_WINDOW:
+                raise
+            return []
         rows: list[dict[str, Any]] = []
         expected_fields = 3 if self.metric == "taker" else 2
         for value in sequence(response["data"]):

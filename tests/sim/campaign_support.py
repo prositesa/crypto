@@ -336,14 +336,15 @@ async def fresh_ioc_race(case: Campaign) -> Terminal:
     document = intent.model_dump(mode="json")
     document["time_in_force"] = TimeInForce("IOC")
     intent = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
-    deadline = case.deadline()
-    settings = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)
+    settings_deadline = case.deadline()
+    settings = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=settings_deadline)
     assert settings.verdict is SettingsVerdict.READY
     assert settings.code is None
     before = case.runtime.require_started_repository().machine_snapshot()
     assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _raw in before.dispatches)
     assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _raw in before.orders)
     assert not any(key.purpose is DispatchPurpose.PRIMARY for key, _state in before.dispatch_states)
+    deadline = case.deadline()
     reports = await asyncio.gather(
         *(
             case.bootstrap.submit_paper(intent, deadline_ns=deadline)

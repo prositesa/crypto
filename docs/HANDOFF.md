@@ -17,6 +17,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 - CLAIM 2026-11-29 Root01a20925 / win-naji: tests/sim/campaign_support.py fresh_ioc_race only, separate settings setup deadline from the subsequent shared20-submit deadline; both retain FUNCTIONAL90 and all original money/TTL/20-way oracles. Product src byte-held; borrowed6/8 contract analysis remains unimplemented.
 - RESULT 2026-11-29: nativeFOUR3 PASS/1 outage240s timeout, archive5ed8c709; PERSIST2 two later failures/cause split above, archive223f9c7b; both exact d9 diagnostics terminal, owned frozen/remote cleanup and archive readback proven. No three-PASS replay or phase credit.
+- REPAIR 2026-11-29: fresh_ioc_race now gives settings its original90s and captures one shared90s for all20 only after READY; no value/TTL/guard/oracle changed. Measured prepare22.176s + submitmax66.622s had left52.185ms at first timeout; candidate991a9f97, static PASS, changed-case Linux/native verification OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

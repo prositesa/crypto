@@ -1,0 +1,76 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "label": "DIAG-P5-NATIVE4-5F8F-NB-R1",
+ "head": "5f8f2c5ac6d538d83bb8c8bcbaf265736f85b708",
+ "tree": "ffcc5295507b4a1a05c2226991e45b587ca29b44",
+ "target": "test3",
+ "before": {
+  "utc": "2026-11-28T07:02:02Z",
+  "head": "5f8f2c5ac6d538d83bb8c8bcbaf265736f85b708",
+  "tree": "ffcc5295507b4a1a05c2226991e45b587ca29b44",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "b0178df8fad050be17edd2138e330bcf06e6cdcf1eea6db4d44ee16a374f0349"
+ },
+ "nodes": [
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+  "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+ ],
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "00da07f935fcf8c5bcd96e3b67c9bc9df28db446ac95245f8f91307276429ff9",
+  "tests/support/native_remaining_capture.py": "f9b8d8714d9908729bf2bf977271998fb5a917cc072064fb687b5df9fc1b39ef",
+  "tests/support/native_causes_extra_capture.py": "612bc36c5f16922486963d212d39acb5f1b7ab44ba507373db73ffd113b17893",
+  "tests/support/native_b3_money_capture.py": "dc859a5fdaf5cf6219677f88a78f06a489918c4190feba0c876e05626a8dc685"
+ },
+ "compatibility": {
+  "x86_root_review": {
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\b3-complete-work-native-r1\\native15-compatibility-review.ROOT-APPROVED-EB50.json",
+   "sha256": "8d4165bd3fcbf7ef598639e91c4bf64fb1817233aa1b53b7938c367ba5f61fdd"
+  },
+  "nonflat_AST_reuse_sha256": "07b38fd1a4cccc69b9c938debb46dc7be3de9f3f9aef4a76964c5833ea60649c",
+  "actual_three_x86_review_sha256": "ecdec7f0679179d204c4c7cc0a2c43de553105c0d5b670e24518dc4b4e0779e1",
+  "actual_three_archive_sha256": "b0862cb668243b63cac1de17bcb9756ba9c487c1571d68f7e4284a0447f62c0b",
+  "remaining_AST_reuse_sha256": "4d09a6d64a95677bd14eb217115960c7e1c7c8f62464d0fac7c8cfab3ff0a117",
+  "scope": "diagnostic compatibility only"
+ },
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "captured_outputs": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-NATIVE4-5F8F-NB-R1\\native-four-original-facts.json",
+  "sha256": "b50ab23474244f45ef7f3425605cdd02755013624a8d28eba74c1c35b620a5d5",
+  "unique_original_nodes": [
+   "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+   "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+   "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]"
+  ],
+  "rows": 8,
+  "status": "OBSERVED_ONLY",
+  "qualification": "NONE"
+ },
+ "source_before": {
+  "utc": "2026-11-28T07:01:57Z",
+  "head": "5f8f2c5ac6d538d83bb8c8bcbaf265736f85b708",
+  "tree": "ffcc5295507b4a1a05c2226991e45b587ca29b44",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "b0178df8fad050be17edd2138e330bcf06e6cdcf1eea6db4d44ee16a374f0349"
+ },
+ "source_now": {
+  "utc": "2026-11-28T07:07:19Z",
+  "head": "5f8f2c5ac6d538d83bb8c8bcbaf265736f85b708",
+  "tree": "ffcc5295507b4a1a05c2226991e45b587ca29b44",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "b0178df8fad050be17edd2138e330bcf06e6cdcf1eea6db4d44ee16a374f0349"
+ },
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "cleanup": "After original byte-verified archive only"
+}

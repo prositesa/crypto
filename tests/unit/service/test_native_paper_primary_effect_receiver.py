@@ -2759,6 +2759,9 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                 ) as actual,
             ):
                 case = active.case
+                # The production MARKET helper leaves its declared peer live.
+                # Restore the existing funding fixture's required quiescent entry.
+                case.peer_quiet[0], case.peer_emitting[0] = True, False
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
                 ) as timeline:

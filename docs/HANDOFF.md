@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native actual35s PAPER order/FULL/nonflat cash+census/cold recovery and old10/new35 original-window upgrade proven. Latest packet16PASS2FAIL; passive2 then CP4PASS/qualityRED at GuardRead age10.989716013s>10s. Missing production MARKET preparation repaired in that fixture; Linux/native3 pending. Final train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-FIRSTFAULT2-466E70-NB-R3.
+- State: Native actual35s PAPER order/FULL/nonflat cash+census/cold recovery and old10/new35 original-window upgrade proven. Latest packet16PASS2FAIL; passive2 then CP4PASS/qualityRED at GuardRead age10.989716013s>10s. Production MARKET preparation and its required funding-fixture peer quiescence repaired; Linux/native3 pending. Final train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-FIRSTFAULT2-466E70-NB-R3.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

@@ -1314,6 +1314,13 @@
     "cp4_error_witness": "On failure only, copy immutable verdict from original traceback; complete old success AST unchanged. Initial CP4 market failure is not falsely declared repaired.",
     "runtime": "UNRUN-PENDING-LINUX_THREE_EXISTING_CASES",
     "temporary_diagnostics": "All overlays/helpers removed with verified owned cleanup; Source still has no temporary callbacks",
-    "phase_closed": false
+    "phase_closed": false,
+    "fixture_protocol_correction": {
+      "before_label": "DIAG-P5-QUALITY-MARKET-C0DF2A-XB-R1",
+      "archive_sha256": "53bd1f4365161801732c223319d230d3d91b76f278b3611be7d4a70d88a6a018",
+      "first_failure": "Existing _fresh_actual_manual_funding2210 requires peer_quiet=True/emitting=False; production MARKET helper intentionally leaves peer live",
+      "repair": "Restore those existing declared-peer controls before entering unchanged funding helper; retain its settle/freshness and physical-census assertions",
+      "no_product_or_time_change": true
+    }
   }
 }

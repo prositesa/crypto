@@ -67,7 +67,7 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux product acceptance only")
 _MINUTE_MS: Final = 60_000
 _MINUTE_NS: Final = _MINUTE_MS * NS_PER_MS
-_SCENARIO_SECONDS: Final = 240
+_SCENARIO_SECONDS: Final = 510
 _POLL_SECONDS: Final = 0.01
 _BAR_CLOSED_MARGIN_MS: Final = 250
 

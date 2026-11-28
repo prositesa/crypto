@@ -1745,10 +1745,16 @@
       ],
       "router_cpu_count": 16,
       "shared_host_load_not_attributed_to_target": true,
-      "proposed_final_test_outer_seconds": 510,
       "formula": "ceil((2 * 241.812699723) / 30) * 30; real inner deadlines/guards unchanged. Temporary2400 ceiling not shipped.",
       "qualification": "NONE_CALIBRATION_ONLY_FINAL_EXACT_SOURCE_GATE_PENDING",
-      "owned_frozen_removed": true
+      "owned_frozen_removed": true,
+      "final_test_outer_seconds": 510,
+      "final_test_source_sha256": {
+        "tests/integration/service/test_p5_recorded_outage_recovery.py": "930f3818b31ecf6574aac31f69a0c7a8cdddec6dc9a2407e8a905ab46c15df88"
+      },
+      "candidate_manifest_sha256": "7402e428cf54847b329f451c3323106b8b4573f4ce437851423cfadbfc0ee02d",
+      "static": "Ruff/format PASS",
+      "verification": "Complete original calibration retained; final exact-current-source whole/native train will exercise510. No extra unchanged component rerun."
     }
   }
 }

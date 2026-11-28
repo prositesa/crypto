@@ -5,5 +5,11 @@
  "target": "test3",
  "router_reason": "Native10s checkpoint expired; complete17.181s calibration selected actual35s. Verify changed original DATA lifetimes/cancel completion and actual-default nonflat, physical CP4 and old-default compatibility on test3 under load, with zero overlays and every real guard held.",
  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
- "status_before": []
+ "status_before": [],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-PROTECT-UPGRADE-466E70-NB-R1: router pytest-B: 2 strict finding(s); pytest-B {'failed': 2, 'passed': 16}; .cache/linux-gate/DIAG-P5-PROTECT-UPGRADE-466E70-NB-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "466e708cbec6d515b75c516a52e05a327ce11c9e"
 }

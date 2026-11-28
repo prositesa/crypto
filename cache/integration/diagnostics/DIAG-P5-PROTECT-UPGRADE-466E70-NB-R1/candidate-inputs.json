@@ -1,0 +1,44 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-PROTECT-UPGRADE-466E70-NB-R1",
+ "expected_head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+ "root_before": {
+  "utc": "2026-11-28T09:13:50Z",
+  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "tree": "67c3c6a0f013eaf50db7d336bed75d0168bbd7cd",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ca2641f85b69be1eb0cfc59e157285d340cc796a69398ffb1f37669a93395cc7"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T09:13:53Z",
+  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "tree": "67c3c6a0f013eaf50db7d336bed75d0168bbd7cd",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ca2641f85b69be1eb0cfc59e157285d340cc796a69398ffb1f37669a93395cc7"
+ },
+ "candidate_files": [],
+ "selectors": [
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+  "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+  "tests/integration/service/test_p5_paper_cp4s_kill.py",
+  "tests/unit/service/test_native_paper_fill_protection.py",
+  "tests/unit/paper/test_policy_identity.py"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "c2d74a0fa3bae2e70b2811e13f40afb8f89ffaf06c34c55805b4336876d06b65",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Actual35 native critical controls plus recorded load; zero source overlay or diagnostic value override."
+}

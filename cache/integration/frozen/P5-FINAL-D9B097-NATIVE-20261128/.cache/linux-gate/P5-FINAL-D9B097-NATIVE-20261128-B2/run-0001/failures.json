@@ -1,0 +1,256 @@
+{
+ "label": "P5-FINAL-D9B097-NATIVE-20261128-B2",
+ "run": "run-0001",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "failures": [
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_phase_5_report_lists_every_exit_name_in_registry_order",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h1_pass]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h2_pass]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h3_pass]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h4_pass]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h5_pass]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b5677dfec36dffb0b86b7a2ca7b4e629408a8a2f1e496e2ba9d8fa240937aa42",
+   "lines": [
+    "E   IndexError: list index out of range"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "72ca064f842cf3d334f45a461e2137d17f77139420836f654722acdf2e67d584",
+   "lines": [
+    "+ Exception Group Traceback (most recent call last):",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+    "  |     result: TResult | None = func()",
+    "  |                              ~~~~^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+    "  |     lambda: runtest_hook(item=item, **kwds),",
+    "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+    "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+    "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     raise exception",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+    "  |     yield",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+    "  |     return (yield)",
+    "  |             ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     res = hook_impl.function(*args)",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+    "  |     collect_unraisable(item.config)",
+    "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+    "  | ExceptionGroup: multiple unraisable exception warnings (4 sub-exceptions)",
+    "  +-+---------------- 1 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"<tmp>\", line N, in unpack_candle",
+    "    |     close=Decimal(parts[3]),",
+    "    |           ~~~~~~~^^^^^^^^^^",
+    "    | ResourceWarning: unclosed <socket.socket fd=227, family=2, type=1, proto=6, laddr=('127.0.0.1', 47842), raddr=('127.0.0.1', 42597)>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=227, family=2, type=1, proto=6, laddr=('127.0.0.1', 47842), raddr=('127.0.0.1', 42597)>: None",
+    "    |",
+    "    +---------------- 2 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+    "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+    "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=227 read=idle write=<idle, bufsize=0>>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+    "    |",
+    "    +---------------- 3 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"<tmp>\", line N, in unpack_candle",
+    "    |     close=Decimal(parts[3]),",
+    "    |           ~~~~~~~^^^^^^^^^^",
+    "    | ResourceWarning: unclosed <socket.socket fd=229, family=2, type=1, proto=6, laddr=('127.0.0.1', 47850), raddr=('127.0.0.1', 42597)>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=229, family=2, type=1, proto=6, laddr=('127.0.0.1', 47850), raddr=('127.0.0.1', 42597)>: None",
+    "    |",
+    "    +---------------- 4 ----------------"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+   "lines": [
+    "E   assert False"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+   "lines": [
+    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8d14d586eb4ae871f7404b50636f08f02b994c4d402f44a0809d87009aa0707e",
+   "lines": [
+    "E   AssertionError: assert 'GLOBAL_NO_TRADE' is None",
+    "E    +  where 'GLOBAL_NO_TRADE' = <function test_actual_primary_dispatch_restriction_judges_the_current_root_by_content.<locals>.scenario.<locals>.restriction at 0x?>()"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+   "lines": [
+    "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "feb008212cd55b7a1bbe8263808e7b26d6d0514cf649b4c8bcb1855058bd7915",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = _actual_manual_top_gate_ready(<tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>, InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), 616744108313729)"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e8e3da26528e5c6da8b04f3ea96d17801dbb5d362a8351c19efe955bdae398cd",
+   "lines": [
+    "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE",
+    "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":19962864840,\"events\":[[\"DRAIN\",\"START\",281474842444992,542996],[\"BOOTSTRAP\",\"START\",281474842444992,1214360457],[\"FUNDING_REFRESH\",\"START\",281474842444992,9894775187],[\"OWNED_POINT\",\"START\",281474842444992,9894811320],[\"OWNED_POINT\",\"RETURN\",281474842444992,9895678220],[\"HISTORY_IO\",\"START"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+   "lines": [
+    "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9c1ca4a90fb98e98af23515e47530cff7ca72aeb1a2935c580959a98b4c020f4",
+   "lines": [
+    "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE",
+    "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":11063141784,\"events\":[[\"DRAIN\",\"START\",281474842444992,583688],[\"BOOTSTRAP\",\"START\",281474842444992,1330870804],[\"FUNDING_REFRESH\",\"START\",281474842444992,5535161843],[\"OWNED_POINT\",\"START\",281474842444992,5535200536],[\"OWNED_POINT\",\"RETURN\",281474842444992,5536125449],[\"HISTORY_IO\",\"START"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0feefbf0f8ea883788104006bf1050c32aecc6381032f11818616ba03d9d58bf",
+   "lines": [
+    "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE",
+    "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":10930969055,\"events\":[[\"DRAIN\",\"START\",281474842444992,581222],[\"BOOTSTRAP\",\"START\",281474842444992,1301241668],[\"FUNDING_REFRESH\",\"START\",281474842444992,5512297840],[\"OWNED_POINT\",\"START\",281474842444992,5512331253],[\"OWNED_POINT\",\"RETURN\",281474842444992,5513187806],[\"HISTORY_IO\",\"START"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ba2ff4df8f7922e239990d57141bfd8e77c9ccd0638aec1ad25e26fc37d6842e",
+   "lines": [
+    "E   AssertionError: ('BEFORE_WORKER_APPROVAL', (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT"
+   ]
+  }
+ ]
+}

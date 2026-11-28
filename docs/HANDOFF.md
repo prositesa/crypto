@@ -45,7 +45,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 - CLAIM 2026-11-28 Root01a20925 / win-naji: stopped P6>6h; Root owns SI5c measured P999 calibration in gate/bench.py, test_si5c_system.py and their two MANIFEST.toml SHA rows until RETURN. Other P6 rows/hunks/WIP stay held.
 
-- CLAIM 2026-11-28 Root01a20925 / win-naji: P6 stopped>6h; Root owns P5 timing hunks in test_native_paper_{system_journal,economic_currentness,primary_observed,query_lifecycle}.py, test_system_incremental_after_own_full.py and test_hypothesis.py until RETURN; other P6 work held.
+- CLAIM 2026-11-28 Root01a20925 / win-naji: P6 stopped>6h; Root retains P5 timing hunks in test_native_paper_{system_journal,economic_currentness,primary_observed,query_lifecycle}.py, test_system_incremental_after_own_full.py/test_hypothesis.py; adds test_default_paper_execution._owner_case DATA-lifetime repair until RETURN. Other P6 work held.
 
 - TO shared-test owners FROM Root01a20925 / win-naji: CP4 protocol reads need210s after native104.300s complete work; Child.read_line gets an optional per-read bound, preserving default/READY/kill/reap60s. Only CP4 uses it; original12 Linux contracts passed.
 

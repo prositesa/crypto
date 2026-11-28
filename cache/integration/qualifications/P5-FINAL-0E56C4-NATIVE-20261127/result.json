@@ -7,10 +7,10 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-0E56C4-NATIVE-20261127",
- "status": "RESUMING_ORIGINAL_NATIVE_BATCH",
- "leg_launched": false,
+ "status": "BATCH_RED",
+ "leg_launched": true,
  "owner_pid": 538284,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-0E56C4-NATIVE-20261127\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-0E56C4-NATIVE-20261127\\result.json",
  "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-0E56C4-NATIVE-20261127",
  "before": {
   "utc": "2026-11-27T19:17:51Z",
@@ -45,8 +45,8 @@
   "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "pregate.process.json": "a10952a2025fd1857b97846bbe1c4b88975e60a2e108433dd9d7dff32b6297f4"
  },
- "worktree_removed": false,
- "exit": 0,
+ "worktree_removed": true,
+ "exit": 1,
  "collect_state": "TERMINAL_COMPLETE",
  "collection_command": [
   "C:\\Python314\\python.exe",
@@ -1248,5 +1248,77 @@
   ],
   "x86_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-0E56C4-X86-20261127.json",
   "x86_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-0E56C4-X86-20261127\\runner-summary.json"
- }
+ },
+ "native_batch_manifest_sha256": "a112887b7caf5719119fabbecabdaa53f9e5ca7fc5796ab9f205ecc77cb5110d",
+ "native_batch_canonical_sha256": "98c19c25d0593404b5e4baaee9c20b4debeb2cbfef2d7174ec6843738274c86f",
+ "native_parts": [
+  {
+   "label": "P5-FINAL-0E56C4-NATIVE-20261127-A",
+   "leg": "A",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-0E56C4-NATIVE-20261127-A.json",
+   "selected": 2030,
+   "passed": 2030,
+   "expected_selected": 2030,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 1833.1,
+   "verdict": "GREEN",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-0E56C4-NATIVE-20261127-B1",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-0E56C4-NATIVE-20261127-B1.json",
+   "selected": 21999,
+   "passed": 21991,
+   "expected_selected": 21999,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 8151.6,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-0E56C4-NATIVE-20261127-B2",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-0E56C4-NATIVE-20261127-B2.json",
+   "selected": 19686,
+   "passed": 19665,
+   "expected_selected": 19686,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 11513.7,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-0E56C4-NATIVE-20261127-B3",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-0E56C4-NATIVE-20261127-B3.json",
+   "selected": 16843,
+   "passed": 16838,
+   "expected_selected": 16843,
+   "deselected": 255,
+   "expected_deselected": 255,
+   "seconds": 12232.3,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  }
+ ],
+ "native_status": "RED",
+ "after": {
+  "utc": "2026-11-28T05:00:16Z",
+  "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+  "tree": "00c8f0ce52cf039b480de364abfd1b230cca2dba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "7365f179e21e4e6a6d3a2c313ea5476cbd34a5fe3595bb4ab31c9368618c4df5"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-0E56C4-NATIVE-20261127.zip",
+ "archive_sha256": "e53b807bcd1b8c20fa6ef1d4ad5201d59f7338d3aebfc3ef28a190b8fb54a4d5"
 }

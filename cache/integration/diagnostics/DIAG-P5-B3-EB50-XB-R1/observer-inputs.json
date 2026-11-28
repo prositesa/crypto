@@ -1,0 +1,64 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-B3-EB50-XB-R1",
+ "expected_head": "eb50f662ed9a38c7030a2910062458339636bc66",
+ "before": {
+  "utc": "2026-11-28T05:17:22Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "nodes": [
+  "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+  "tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent",
+  "tests/integration/service/test_p5_cp4_complete_work_calibration.py::test_original_sent_full_complete_work_calibration"
+ ],
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "40cd73949a755cf3a03456d25fba2b4704d681011d32f6977897d27e599eb54a",
+  "tests/support/native_causes_guard_capture.py": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+  "tests/support/native_causes_extra_capture.py": "612bc36c5f16922486963d212d39acb5f1b7ab44ba507373db73ffd113b17893",
+  "tests/support/native_b3_money_capture.py": "aee344781f41f6af8fca95dc172575341bb5b673106727a60022a2b2fa0d3320",
+  "tests/support/p5_cp4_calibration_observer.py": "ac5eddb2fd8f2469a7ee859c35ad96b3c1c610cd201b1e2f33abec0ca9dda811",
+  "tests/integration/service/p5_cp4_calibration_child.py": "1cf12cbe3e703c9d99a38f1f0577b7c6353286b852ca710be69128cc1548dd36",
+  "tests/integration/service/test_p5_cp4_complete_work_calibration.py": "f83c762ca9915ad5cced0d09e9d6fdf04aad52e69e984d2379ecfe1e500b65e8"
+ },
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "manifest_sha256": "daf8de2bd93262a03cb43edfa720504df1ef2f450bcb338ac661e4e6304adc84",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "captured_outputs": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-B3-EB50-XB-R1\\observer-outputs.jsonl",
+  "sha256": "740d2057027969334689100c7e77a542c17860766d06b867e13a0a8b58570189",
+  "records": 11,
+  "issues": [
+   {
+    "line": 10,
+    "prefix": "P5_CP4_CAL_CHILD ",
+    "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   },
+   {
+    "line": 12,
+    "prefix": "P5_CP4_CAL_CHILD ",
+    "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   },
+   {
+    "line": 12,
+    "prefix": "P5_CP4_CAL_CHILD_FINAL ",
+    "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  ],
+  "compatibility": "PENDING_ROOT_ACTUAL_ROW_REVIEW",
+  "qualification": "NONE"
+ },
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "compatibility": "PENDING_ROOT_ACTUAL_ROW_REVIEW"
+}

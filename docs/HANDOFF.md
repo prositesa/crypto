@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Clock3 PASS/2edb; SI5c p99910ms/boundary52 PASS/6b376, pass metrics now retained. Native0e56 A2030 GREEN/B1 RED8/B2 RED21; B3 pending. Receipt: .cache/integration/diagnostics/DIAG-P5-BENCHMARK-BOUNDARY-1F64-XB-R1/terminal.json.
+- State: Native0e56 complete RED34 (A2030 GREEN; B1 8/B2 21/B3 5), owned runs removed. Clock3 PASS/2edb and SI5c10ms/6b376 retained. Next: native causes/calibration. Receipt: .cache/integration/qualifications/P5-FINAL-0E56C4-NATIVE-20261127/result.json.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -99,7 +99,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Clock3 PASS/2edb; SI5c p99910ms/CLOSED0/boundary52 PASS/6b376, pass metrics retained. Native0e56 A2030 GREEN/B1 RED8/B2 RED21/B3 pending. Native cause measurement, exact-source acceptance/merge/OptionB closure remain. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native0e56 complete RED34: A2030 GREEN, B1 8/B2 21/B3 5; owned runs removed. Clock3 PASS/2edb, SI5c10ms/6b376 retained. Measured native repair/calibration, exact-source acceptance/merge/OptionB closure remain. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

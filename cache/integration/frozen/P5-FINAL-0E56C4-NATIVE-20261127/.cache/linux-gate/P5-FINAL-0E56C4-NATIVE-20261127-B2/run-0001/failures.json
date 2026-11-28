@@ -1,0 +1,313 @@
+{
+ "label": "P5-FINAL-0E56C4-NATIVE-20261127-B2",
+ "run": "run-0001",
+ "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+ "failures": [
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6164d0a8cd162b3e52ddfc7a8213df4b2d717e947c71ff6e0f21cc12d45e15b6",
+   "lines": [
+    "E   AssertionError: writes=3000 p50_ms=1.998 p99_ms=4.077 p999_ms=7.094 max_ms=8.802 documents=9 OVER",
+    "E",
+    "E   assert 7.094 <= 6.0",
+    "E    +  where 7.094 = float('7.094')",
+    "E    +  and   6.0 = bench.P999_MS"
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "18d1977a964e700ad00ff62025c113fffbd7282409f5b7f3dad4acf2c6b563bb",
+   "lines": [
+    "E   subprocess.TimeoutExpired: Command '['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-m', 'pytest', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp"
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8666af7d8cc8a52be315c366d8e7013a8d79e001ad1a27f47bd0f3fa68ce2875",
+   "lines": [
+    "E   subprocess.TimeoutExpired: Command '['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-m', 'pytest', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp>', '<tmp"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1be6fb568346091c848765a91c23f4aa63f0344f61f2096ebeef2f0a7b0d4c7f",
+   "lines": [
+    "E   ValueError: market publication is stale or from another monotonic chronology"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e5fd7f27c850534924d85660682b101cfadf1492b2da198e2c781779482487f4",
+   "lines": [
+    "+ Exception Group Traceback (most recent call last):",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+    "  |     result: TResult | None = func()",
+    "  |                              ~~~~^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+    "  |     lambda: runtest_hook(item=item, **kwds),",
+    "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+    "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+    "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     raise exception",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+    "  |     yield",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+    "  |     return (yield)",
+    "  |             ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+    "  |     return result.get_result()",
+    "  |            ~~~~~~~~~~~~~~~~~^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result",
+    "  |     raise exc.with_traceback(tb)",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+    "  |     res = yield",
+    "  |           ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call",
+    "  |     return (yield)",
+    "  |             ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     res = hook_impl.function(*args)",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call",
+    "  |     collect_unraisable(item.config)",
+    "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+    "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+    "  +-+---------------- 1 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"<tmp>\", line N, in unpack_candle",
+    "    |     volume=Decimal(parts[4]),",
+    "    |            ~~~~~~~^^^^^^^^^^",
+    "    | ResourceWarning: unclosed <socket.socket fd=229, family=2, type=1, proto=6, laddr=('127.0.0.1', 47742), raddr=('127.0.0.1', 43035)>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=229, family=2, type=1, proto=6, laddr=('127.0.0.1', 47742), raddr=('127.0.0.1', 43035)>: None",
+    "    |",
+    "    +---------------- 2 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+    "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+    "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=229 read=idle write=<idle, bufsize=0>>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6deb553c781a5510a3c8bba612026a485090ed96b30e37e124a671bf8d28e73d",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2e695c005133fa8cb45de8a633ed2dc6a80ab522d40cc28d6000bf1e92ced354",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e92304b8566bd49c0820f0575fc68a4d90e5b8a1be8aedd0d915c40bd39dde8e",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a11a7c9ee2493f22b35d61704a42ed8393824276b18df9dcee38fce3c1bf163b",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5e84872db43732675425d37485a7350eb641545b427e572a35d3b7a9950241e9",
+   "lines": [
+    "E   AssertionError: original single decision was not approved"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9679d0f09b0154dc0e62067854cbedaca7fdd6a509f5c8b7df3cde338bef2acc",
+   "lines": [
+    "E   assert None is not None",
+    "E    +  where None = PaperDecisionCalculation(before=_Root(head='c5024b5e4d9d6eda6812d2bff05043734628334cc02e24657fee09a1fe11a880', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=1, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=Nav"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "bdb18a52c191781a07d65a7bf29c31eeda05830d5d7014c6fcdee46ea68ce80f",
+   "lines": [
+    "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE",
+    "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":20916102935,\"events\":[[\"DRAIN\",\"START\",281474842444992,720087],[\"BOOTSTRAP\",\"START\",281474842444992,1142479222],[\"FUNDING_REFRESH\",\"START\",281474842444992,9789744490],[\"OWNED_POINT\",\"START\",281474842444992,9789777757],[\"OWNED_POINT\",\"RETURN\",281474842444992,9790669829],[\"HISTORY_IO\",\"START"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+   "lines": [
+    "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2515c29dda5b786a8236a4f08e3ec07e308907bc74f1072508b3471cff0bc1e1",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8085a90abf365ef9a5751ec8446dd71ae6c4e585c6a964e7a2fe8254b2530d08",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3977f7fbcd6e9abe0adb61b3dcc1fc7af3ad8a7e2d265c4d7ea42001c3a9c0e8",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2abfb3a4ab27125356b4dd9c99ee7b2fa5974f4f8ce9c60bd9d294c611162fdd",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39ef68ae74d848a589b108c92bc1ce268fecaa04042f657eca6ca482a3d41176",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', <VerdictDecision.REJECTED: 'REJECTED'>, ('NTC.STALE_MARKET_DATA', 'RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'))",
+    "E   assert None is not None"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "01ed649ee1106dbeffe7cfa6cb64ebe820d3c8ca5abd6341f64d142ad89f6713",
+   "lines": [
+    "E   AssertionError: ('BEFORE_SYSTEM_APPROVAL', (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d095955c5da29325d532dae403bc12b0da75d183db4c9ac033fa5e67f6ad97d",
+   "lines": [
+    "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RIS",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQ",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDIT",
+    "E   SYSTEM-SOURCE-ERROR-CONTROL {'body_complete': False, 'body_error_type': 'AssertionError', 'injected_work': False, 'accounted': None, 'retired': None, 'runtime_failure_is_injected': False, 'close_error_is_injected': False}"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "221831b2025674cf40cc6e0bef93bb926c3e7c7475e5da6669c111ce07da291b",
+   "lines": [
+    "E   AssertionError: ('BEFORE_WORKER_APPROVAL', (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,))",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd="
+   ]
+  }
+ ]
+}

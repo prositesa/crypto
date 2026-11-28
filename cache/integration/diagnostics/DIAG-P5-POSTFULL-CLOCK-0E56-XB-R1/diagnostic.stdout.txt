@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content
+...                                                                      [100%]
+==================================== PASSES ====================================
+_ test_genuine_volatile_publication_before_full_is_judged_by_content[quality] __
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 185046748], ["refresh_return", 185469071], ["fresh_validation_return", 804164983], ["fresh_helper_return", 804170616], ["fault_observer_armed", 2385651669], ["gates_armed", 2385687396], ["before_intake_task", 2385688240], ["original_decide_enter", 2386454529], ["funding_capture_enter", 2427381833], ["preparation_exit", 3983496680]], "scope": "GENUINE_PREWRITE", "unknown": false}
+__ test_genuine_volatile_publication_before_full_is_judged_by_content[probe] ___
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 63169575], ["refresh_return", 63439481], ["fresh_validation_return", 680247457], ["fresh_helper_return", 680253157], ["fault_observer_armed", 2247597054], ["gates_armed", 2247635335], ["before_intake_task", 2247636291], ["original_decide_enter", 2248437552], ["funding_capture_enter", 2290139238], ["preparation_exit", 3838511891]], "scope": "GENUINE_PREWRITE", "unknown": false}
+_ test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate] _
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 184431581], ["refresh_return", 184828337], ["fresh_validation_return", 802012940], ["fresh_helper_return", 802018599], ["fault_observer_armed", 2374397477], ["gates_armed", 2374427449], ["before_intake_task", 2374428220], ["original_decide_enter", 2375146603], ["funding_capture_enter", 2416933640], ["funding_capture_enter", 3415311259], ["funding_capture_enter", 3417131639], ["original_decide_enter", 3551306351], ["funding_capture_enter", 3595442674], ["preparation_exit", 4654762247]], "scope": "GENUINE_PREWRITE", "unknown": false}
+3 passed in 38.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T01:17:11.486824+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 304216, "steps": {"snapshot": {"exit": 0, "seconds": 87.7, "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}", "files": 2759, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 41.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P5-POSTFULL-CLOCK-0E56-XB-R1: pytest-B

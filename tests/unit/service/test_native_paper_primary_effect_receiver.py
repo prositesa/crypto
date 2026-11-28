@@ -2781,6 +2781,7 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                     )
                     async with quality_peer:
                         with (
+                            _probe_commit_first_fault_capture(metadata_change),
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
                         ):
@@ -3029,3 +3030,209 @@ def _original_funding_pair_facts(
     if timeline is not None:
         timeline.point("original_forecast_point", point.mono_ns)
     return facts
+
+
+# Temporary probe-only DIAG: original admission returns and held operands only.
+def _pcff_stored(value, name, default=None):
+    from types import MemberDescriptorType
+
+    if value is None:
+        return default
+    try:
+        data = object.__getattribute__(value, "__dict__")
+    except AttributeError:
+        data = None
+    if type(data) is dict and name in data:
+        return data[name]
+    for base in type(value).__mro__:
+        descriptor = type.__getattribute__(base, "__dict__").get(name)
+        if type(descriptor) is MemberDescriptorType:
+            return descriptor.__get__(value, type(value))
+    return default
+
+
+def _pcff_literal(value, depth=0):
+    from decimal import Decimal
+
+    if value is None or type(value) in (bool, int, float):
+        return value
+    if type(value) is str and len(value) <= 512:
+        return value
+    if type(value) is Decimal:
+        return str(value)
+    if depth < 5 and type(value) is tuple and len(value) <= 64:
+        return [_pcff_literal(item, depth + 1) for item in value]
+    enum = _pcff_stored(value, "_value_")
+    if enum is not None:
+        return _pcff_literal(enum, depth + 1)
+    raise TypeError("PROBE_DIAGNOSTIC_LITERAL_UNKNOWN")
+
+
+def _pcff_fields(value, names):
+    return None if value is None else {
+        name: _pcff_literal(_pcff_stored(value, name)) for name in names
+    }
+
+
+def _pcff_row(stage, frame, value):
+    local = frame.f_locals
+    row = {"stage": stage, "original_return": _pcff_literal(value),
+           "original_line": frame.f_lineno, "original_offset": frame.f_lasti,
+           "moment": _pcff_fields(local.get("moment"), ("mono_ns", "utc_ns", "state", "usable"))}
+    for name in ("now_utc", "maximum", "invalidated_at", "valid_until", "worst", "bps", "cap"):
+        if name in local:
+            row[name] = _pcff_literal(local[name])
+    if "answer" in local:
+        row["valid_until_utc_ns"] = _pcff_literal(
+            _pcff_stored(_pcff_stored(local["answer"], "verdict"), "valid_until_utc_ns")
+        )
+    for name in ("global_now", "symbol_now"):
+        if name not in local:
+            continue
+        verdict = local[name]
+        item = _pcff_fields(verdict, (
+            "state", "as_of_mono_ns", "ntc_codes", "reasons", "excluded", "provisional",
+            "gate_open", "clock_state", "rest_state", "symbol_floor", "floor_reasons",
+        ))
+        if verdict is not None:
+            inputs = _pcff_stored(verdict, "inputs", ())
+            if type(inputs) is not tuple or len(inputs) > 32:
+                raise OverflowError("PROBE_DIAGNOSTIC_INPUT_CAP")
+            item["inputs"] = [_pcff_fields(part, (
+                "kind", "state", "status", "reasons", "since_mono_ns", "enter_hold_ms", "evidence",
+            )) for part in inputs]
+        row[name] = item
+    if stage == "guard_refusal":
+        row["guard"] = _pcff_fields(local.get("guard"), ("as_of_ns",))
+        row["bound"] = _pcff_fields(local.get("bound"), ("as_of_utc_ns",))
+        row["max_guard_age_ns"] = _pcff_literal(_pcff_stored(local["policy"], "max_guard_age_ns"))
+    if stage == "slippage_refusal":
+        snapshot = local.get("snapshot")
+        row["mark"] = _pcff_fields(_pcff_stored(snapshot, "mark"), ("mark", "event_ms"))
+        row["mark_received_mono_ns"] = _pcff_literal(_pcff_stored(snapshot, "mark_received_mono_ns"))
+        observations = _pcff_stored(local.get("market"), "observations")
+        row["max_age_mark_ms"] = _pcff_literal(
+            _pcff_stored(_pcff_stored(observations, "quality_policy"), "max_age_mark_ms")
+        )
+    if stage == "commit_admission":
+        clock = _pcff_stored(local.get("current"), "clock")
+        row["original_clock"] = {
+            "source": _pcff_literal(_pcff_stored(clock, "source")),
+            "invalidated": _pcff_literal(_pcff_stored(_pcff_stored(clock, "snapshot"), "invalidated")),
+        }
+    return row
+
+
+@contextmanager
+def _probe_commit_first_fault_capture(mode):
+    if mode != "probe":
+        yield
+        return
+    from trader.risk import commit_admission as admission
+
+    names = ("commit_admission", "_validity_refusal", "_quality_refusal", "_global_refusal",
+             "_symbol_refusal", "_kill_refusal", "_guard_refusal", "_slippage_refusal")
+    targets = {getattr(admission, name).__code__: name.lstrip("_") for name in names}
+    rows, errors, counts, masks = [], [], {}, {}
+    state = {"active": False, "overflow": False, "first": None}
+    monitor = sys.monitoring
+    tool = None
+    claimed = registered = False
+    previous_callback = previous_global = None
+    prior_tools = tuple(monitor.get_tool(i) for i in range(6))
+    primary = None
+
+    def returned(code, _offset, value):
+        # Exact code filter precedes frame/local access; PY_RETURN is the only event.
+        if not state["active"] or code not in targets:
+            return
+        stage = targets[code]
+        try:
+            frame = sys._getframe(1)
+            if frame.f_code is not code:
+                raise RuntimeError("PROBE_DIAGNOSTIC_ORIGINAL_FRAME_MISSING")
+            counts[stage] = counts.get(stage, 0) + 1
+            # Preserve the original reason even if a secondary operand is not copyable.
+            row = {"stage": stage, "original_return": _pcff_literal(value)}
+            if len(rows) < 32:
+                rows.append(row)
+            else:
+                state["overflow"] = True
+            if state["first"] is None and type(value) is str and value:
+                state["first"] = row
+            row.update(_pcff_row(stage, frame, value))
+        except Exception as error:
+            if len(errors) < 8:
+                errors.append({"stage": stage, "error_type": type(error).__name__})
+            else:
+                state["overflow"] = True
+
+    try:
+        tool = next((i for i in range(5, -1, -1) if prior_tools[i] is None), None)
+        if tool is None:
+            raise RuntimeError("PROBE_DIAGNOSTIC_NO_FREE_TOOL")
+        monitor.use_tool_id(tool, "p5-probe-commit-first-fault")
+        claimed = True
+        previous_global = monitor.get_events(tool)
+        previous_callback = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        registered = True
+        for code in targets:
+            masks[code] = monitor.get_local_events(tool, code)
+            monitor.set_local_events(tool, code, masks[code] | monitor.events.PY_RETURN)
+        state["active"] = True
+        yield
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        state["active"] = False
+        failures = []
+        local_restored = global_unchanged = tools_restored = False
+        if claimed:
+            for code, mask in masks.items():
+                try:
+                    monitor.set_local_events(tool, code, mask)
+                except BaseException as error:
+                    failures.append(error)
+            try:
+                local_restored = all(monitor.get_local_events(tool, code) == mask for code, mask in masks.items())
+                global_unchanged = monitor.get_events(tool) == previous_global
+            except BaseException as error:
+                failures.append(error)
+            if registered:
+                try:
+                    monitor.register_callback(tool, monitor.events.PY_RETURN, previous_callback)
+                except BaseException as error:
+                    failures.append(error)
+            try:
+                monitor.free_tool_id(tool)
+            except BaseException as error:
+                failures.append(error)
+        try:
+            tools_restored = tuple(monitor.get_tool(i) for i in range(6)) == prior_tools
+        except BaseException as error:
+            failures.append(error)
+        payload = {
+            "schema": "p5-probe-commit-first-fault-v1", "qualification": "NONE_DIAGNOSTIC_ONLY",
+            "status": "OBSERVED_ONLY" if counts.get("commit_admission") and not (
+                errors or state["overflow"] or failures or not local_restored
+                or not global_unchanged or not tools_restored
+            ) else "UNKNOWN",
+            "rows": rows, "counts": counts, "first_original_refusal": state["first"],
+            "observer_errors": errors, "overflow": state["overflow"],
+            "own_local_masks_restored": local_restored, "own_global_mask_unchanged": global_unchanged,
+            "monitoring_tools_restored": tools_restored,
+            "cleanup_error_types": [type(error).__name__ for error in failures],
+            "limits": {"rows": 32, "errors": 8, "inputs": 32},
+            "missing_return_rule": "Absent commit_admission PY_RETURN is UNKNOWN; no unwind or completion is inferred.",
+        }
+        try:
+            sys.stderr.write("P5_PROBE_COMMIT_FIRST_FAULT " + json.dumps(payload, sort_keys=True) + "\n")
+            sys.stderr.flush()
+        except BaseException as error:
+            failures.append(error)
+        if failures:
+            if primary is not None:
+                primary.add_note("PROBE_DIAGNOSTIC_CLEANUP_ERRORS:" + ",".join(type(error).__name__ for error in failures))
+                raise primary from BaseExceptionGroup("probe diagnostic cleanup", failures)
+            raise BaseExceptionGroup("probe diagnostic cleanup", failures)

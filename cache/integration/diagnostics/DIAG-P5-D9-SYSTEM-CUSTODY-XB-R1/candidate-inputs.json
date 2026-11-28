@@ -1,0 +1,46 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-D9-SYSTEM-CUSTODY-XB-R1",
+ "expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "root_before": {
+  "utc": "2026-11-28T16:32:04Z",
+  "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T16:32:10Z",
+  "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/unit/service/test_native_paper_system_settings.py",
+   "before_file": "before/tests/unit/service/test_native_paper_system_settings.py",
+   "candidate_file": "candidate/tests/unit/service/test_native_paper_system_settings.py",
+   "before_sha256": "1ecafe7d30d9e6075000cecc8c94dd3ff46f0775ddfea662b00ba63bc52d5004",
+   "candidate_sha256": "41ced319929bf87fb30aefe86195cd3d4c0a30bb180384d6c4947696d4a9c446"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "9b8de914b1492a660f0aee6da848d3321bc0e2fa39b9c4f4660f2d677a8dd5ad",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Only original genuine SYSTEM cross-worker custody with passive report/worker/readback DATA. No product/time/guard changes."
+}

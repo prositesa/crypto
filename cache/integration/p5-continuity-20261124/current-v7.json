@@ -12,7 +12,7 @@
   "p5_current_block": "Measured quality GuardRead stale10.989716013s/10s: missingproductionMARKET fixture repairedc0df. Original3 x86running18115; native3 then finaltrain/merge. CP4pass retained, firstintermittentmarketrefusal notguessedfixed.",
   "user_last_status_answer": "Several hours at least, may extend to tomorrow; no guaranteed ETA. Continue Phase5 complete scope.",
   "phase_acceptance": false,
-  "next": "Monitor original frozen52736whole and66908native B2/B3 to terminal, preserve GREEN. Five original failed nodes now x86DIAG5PASS120.66s exactd9/noSourcechange, archiveverified/ownedremoved. After nativebatch releases test3, one native passive same5 to capture exact failed operands/complete timings, then measured repair only and strictdelta assessment afterallREDcomplete.",
+  "next": "Native66908 B2/B3 only stillactive exactd9; use new terminal-aware reader. No trackedRootedit until batcharchive/cleanup. SevenDocparserfails have strict unadoptedtestcandidate. CustodyfullREDpredicatecauseUNKNOWN despite freshPASS1; helper followsactualSystem/readback andminimalconcretecontext. B1nativefivefirstcausesUNKNOWN despite x86PASS5; onepassivenative5 oncebatchreleases test3. PreserveGREEN andstrictdelta rules.",
   "data_pr215": "MERGED eeb128686af553cd57e9e501e917c648a0c6364d verified",
   "data_input_retired": "archive73b4cf74/readback2519/sharedcleanupverified",
   "data_deploy": "SUCCESS official R4 attempt17/exit0; all8 selfchecks; exact8remoteSHA/sixactualOSFLOCK workerpairs/newstoredstream+ratio progress verified through14:23UTC",
@@ -22130,8 +22130,8 @@
     "source_r7": "C0; zero-delta guardPASS",
     "source_r9": "C0/staticGREEN; SENT+quality4PASS5",
     "native_batch_workflow": "ADOPTED2; C0/controls24GREEN; collectionUNREADY",
-    "final_train_status": "RUNNING_B1_RED5_FIRST_PREDICATES_UNRESOLVED",
-    "current_blocker": "Native B1 complete:21994PASS/5FAIL/8223.6s; two original market-verdict predicates missing, original setting-result proof absent, and two RC20 original operation timeouts. No cause guessed. B2/B3 andx86B stillrunning.",
+    "final_train_status": "X86_RED8_NATIVE_B1_RED5_B2_RUNNING_B3_QUEUED",
+    "current_blocker": "x86 original whole terminalRED8: seven P5-report contract tests plus genuine SYSTEM cross-worker custody case; 59288B/2030A pass. Native B1RED5 unresolved actual causes, x86 narrow5PASS. Native B2/B3 still running; preserve frozen exactd9.",
     "furthest_native": "Exact466e genuine current35 default PAPER order/FULL/open-position cash/census physical cold recovery and old10/new35 migration with original deadlines all passed, no override or observer.",
     "remaining": [
       "Finish current frozen x86 whole and native B2/B3 without source changes; preserve completed GREEN evidence.",
@@ -23594,7 +23594,7 @@
     "candidate_manifest_sha256": "1ba93ef4078637455556abf6719c3966fd2b51c45ec5e4b4f6c151d29cee4f5e"
   },
   "root_active_final_train": {
-    "stage": "ONE_WHOLE_TRAIN_RUNNING_B1_RED_FIRST_FAILURE_INVESTIGATION",
+    "stage": "X86_TERMINAL_RED8_NATIVE_B2_B3_RUNNING",
     "session_id": 45519,
     "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
     "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
@@ -23684,7 +23684,45 @@
       "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
       "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch"
     ],
-    "source_modification_forbidden_while_running": true
+    "source_modification_forbidden_while_running": true,
+    "x86_terminal": true,
+    "x86_exit": 1,
+    "x86_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-X86-20261128\\result.json",
+    "x86_actual_result": {
+      "label": "P5-FINAL-D9B097-X86-20261128",
+      "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+      "base": "c61d5699f0c03d622862a1bd2ce7cb1ac42ab57d",
+      "before": {
+        "utc": "2026-11-28T12:08:41Z",
+        "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+        "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2762,
+        "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+      },
+      "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-D9B097-X86-20261128",
+      "shared_exact_head_full_pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-NATIVE-20261128",
+      "status": "RED",
+      "exit": 1,
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-D9B097-X86-20261128.json",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "counts": {
+        "pytest-A": {
+          "passed": 2030
+        },
+        "pytest-B": {
+          "failed": 8,
+          "passed": 59288,
+          "skipped": 1
+        }
+      },
+      "schedule": "serial",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-D9B097-X86-20261128.zip",
+      "archive_sha256": "d8df72c2a6cc7cbb929538e7b7124a929958378c790785154d083ae5412c4473",
+      "worktree_removed": true
+    },
+    "x86_terminal_verified_utc": "2026-11-28T16:25:10Z"
   },
   "p5_final_train_96107e": {
     "stage": "FULL_PREGATE_PREPARE",
@@ -23710,7 +23748,7 @@
     "worktree_removed": true
   },
   "p5_final_train_d9b097": {
-    "stage": "ONE_WHOLE_TRAIN_RUNNING_B1_RED_FIRST_FAILURE_INVESTIGATION",
+    "stage": "X86_TERMINAL_RED8_NATIVE_B2_B3_RUNNING",
     "session_id": 45519,
     "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
     "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
@@ -23800,7 +23838,45 @@
       "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
       "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch"
     ],
-    "source_modification_forbidden_while_running": true
+    "source_modification_forbidden_while_running": true,
+    "x86_terminal": true,
+    "x86_exit": 1,
+    "x86_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-X86-20261128\\result.json",
+    "x86_actual_result": {
+      "label": "P5-FINAL-D9B097-X86-20261128",
+      "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+      "base": "c61d5699f0c03d622862a1bd2ce7cb1ac42ab57d",
+      "before": {
+        "utc": "2026-11-28T12:08:41Z",
+        "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+        "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2762,
+        "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+      },
+      "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-D9B097-X86-20261128",
+      "shared_exact_head_full_pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-NATIVE-20261128",
+      "status": "RED",
+      "exit": 1,
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-D9B097-X86-20261128.json",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "counts": {
+        "pytest-A": {
+          "passed": 2030
+        },
+        "pytest-B": {
+          "failed": 8,
+          "passed": 59288,
+          "skipped": 1
+        }
+      },
+      "schedule": "serial",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-D9B097-X86-20261128.zip",
+      "archive_sha256": "d8df72c2a6cc7cbb929538e7b7124a929958378c790785154d083ae5412c4473",
+      "worktree_removed": true
+    },
+    "x86_terminal_verified_utc": "2026-11-28T16:25:10Z"
   },
   "p5_integrated_final_source_review_current": {
     "path": ".cache/p5-closure-20261123/review/phase5-final-96107e-integrated-source-association.json",
@@ -23864,5 +23940,83 @@
       "static_preflight_lesson": "R1 isolated Ruff default target falsely refused BaseExceptionGroup; no runtime created. R2 explicitly uses actual unchanged project lint target py313 (runtime3.14)."
     }
   },
-  "root_status_saved_utc": "2026-11-28T15:07:00Z"
+  "root_status_saved_utc": "2026-11-28T15:07:00Z",
+  "p5_d9_x86_final_red_current": {
+    "result": {
+      "label": "P5-FINAL-D9B097-X86-20261128",
+      "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+      "base": "c61d5699f0c03d622862a1bd2ce7cb1ac42ab57d",
+      "before": {
+        "utc": "2026-11-28T12:08:41Z",
+        "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+        "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2762,
+        "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+      },
+      "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-D9B097-X86-20261128",
+      "shared_exact_head_full_pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-NATIVE-20261128",
+      "status": "RED",
+      "exit": 1,
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-D9B097-X86-20261128.json",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "counts": {
+        "pytest-A": {
+          "passed": 2030
+        },
+        "pytest-B": {
+          "failed": 8,
+          "passed": 59288,
+          "skipped": 1
+        }
+      },
+      "schedule": "serial",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-D9B097-X86-20261128.zip",
+      "archive_sha256": "d8df72c2a6cc7cbb929538e7b7124a929958378c790785154d083ae5412c4473",
+      "worktree_removed": true
+    },
+    "report_contract_owner": "p5_public_closure/report-contract-r1",
+    "system_custody_owner": "p5_integrated_review/system-custody-first-r1",
+    "terminal_observation_lesson": "Startup source.json remained RUNNING after final result. Prefer result.json and canonical receipt TERMINAL; private automated terminal-watch guard assigned p5_cp4_capture. No product/test/source change caused by monitoring repair.",
+    "custody_passive_diag": {
+      "label": "DIAG-P5-D9-SYSTEM-CUSTODY-XB-R1",
+      "session": 97224,
+      "terminal": true,
+      "subject_result": "1PASS15.79s",
+      "caller_terminal": {
+        "qualification": "NONE_DIAGNOSTIC_ONLY",
+        "original_gate_exit": 0,
+        "official_child_terminal": true,
+        "frozen_removed": true,
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-D9-SYSTEM-CUSTODY-XB-R1.zip",
+          "sha256": "73f01784109b059ca2459f47ac2f4676f63d8596e522307d2f6542cffdbb0259"
+        },
+        "primary_error_type": null,
+        "secondary_errors": []
+      },
+      "observer_status": "OBSERVED_ONLY; noerrors/overflow, originalmasks/toolsrestored",
+      "actual_failed_whole_case_remains": "NOT_SENT/RISK.LIMIT_LEVERAGE causeUNKNOWN; freshPASS is not a fix orqualification",
+      "input_manifest_sha256": "9b8de914b1492a660f0aee6da848d3321bc0e2fa39b9c4f4660f2d677a8dd5ad",
+      "caller_sha256": "91ac04c13fa7b5762ad57cf67d61eadafc7d69494958418770ea41c5ad14aaf1",
+      "further_owner": "p5_integrated_review read-only originalpredicate/precondition analysis"
+    },
+    "report_contract_candidate": {
+      "path": ".cache/p5-final-d9-repair-20261128/report-contract-r1/MANIFEST.json",
+      "sha256": "722f1b59c51a6399a13947629d88b3804087d3a2d1d640d2f767b66a4a45cdff",
+      "status": "UNADOPTED_TEST_ONLY; currentDocheading/table/structured18rows strictly retained, allSource/Docs/JSON held, no falseclosure",
+      "measured_cause": "Allseven IndexError from obsolete ##1.Exit checks parser expectingold3cols; currentapprovedDoc ##Exit rows/2cols+JSONauthority",
+      "p6_hunks": "BYTE_HELD",
+      "runtime": "UNRUN; wait frozenbatch before trackedadoption/appropriatequalification"
+    }
+  },
+  "p5_terminal_watch_guard_current": {
+    "path": ".cache/p5-final-d9-repair-20261128/terminal-watch-r1/terminal_watch.py",
+    "sha256": "cc210440f6c49e56ccceefa71f4d9b821f53603c610e65e01de14b7f09a3e3cf",
+    "static_tool_controls": 15,
+    "actual_snapshot": "x86result+canonicalreceiptTERMINALRED1, nativeB2RUNNING/B3NOT_RECORDED, RESUMING/oldPGexit0notterminal",
+    "rule": "Never infer livewhole state from startupsource.json alone; nativephysicalcomplete/joinpending distinct; conflictsUNKNOWNpreserve",
+    "pending_lesson_commit": "After frozenbatch ends, add short measured lesson + existingprivateautomatedguardpin with actualrepair/resultHFcommit."
+  }
 }

@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-D9-B3-FOUR-NB-R2",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Original d9 native B3 failures: CP4 SENT masked first seed error, CP4 OUTCOME original SYSTEM current capture refusal, outage Phase3 market refusal and ToolIntake setting result absent. Same4 x86 passed with unchanged Source/observer packet; collect actual original predicates on test3 without changing product clocks, waits, guard, budget or oracle.",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "status_before": [
+  " M tests/integration/service/paper_cp4s_child.py",
+  " M tests/integration/service/test_tool_intake.py",
+  " M tests/unit/service/test_default_paper_full_path.py",
+  "?? conftest.py",
+  "?? tests/support/p5_cp4_first_cause.py",
+  "?? tests/support/p5_d9_b3_outage_first.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-D9-B3-FOUR-NB-R2: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 3}; .cache/linux-gate/DIAG-P5-D9-B3-FOUR-NB-R2/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  " M tests/integration/service/paper_cp4s_child.py",
+  " M tests/integration/service/test_tool_intake.py",
+  " M tests/unit/service/test_default_paper_full_path.py",
+  "?? conftest.py",
+  "?? tests/support/p5_cp4_first_cause.py",
+  "?? tests/support/p5_d9_b3_outage_first.py"
+ ],
+ "head_after": "d9b097a9f5962f45f8e48eeaa61e966dc4731180"
+}

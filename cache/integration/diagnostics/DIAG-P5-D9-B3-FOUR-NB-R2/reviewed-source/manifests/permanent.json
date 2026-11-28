@@ -1,0 +1,50 @@
+{
+  "schema": "p5-b2-default-lifetimes-r2-permanent",
+  "status": "FROZEN_PERMANENT_HARNESS_ONLY_STATIC_PENDING_UNRUN",
+  "base_head_root_reported": "d9b097",
+  "source_files": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_file": "execution.before.py",
+      "candidate_file": "execution.candidate.py",
+      "before_sha256": "e20d448ed5a3a04a8f221232d6ec9225e6030c7878a6480e1055a81c23b31828",
+      "candidate_sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_file": "full_path.before.py",
+      "candidate_file": "full_path.candidate.py",
+      "before_sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714",
+      "candidate_sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+    }
+  ],
+  "staging": [],
+  "product_changes": 0,
+  "diagnostic_code_in_source_files": false,
+  "source_pins": {
+    "tests/unit/service/test_default_paper_execution.py": "e20d448ed5a3a04a8f221232d6ec9225e6030c7878a6480e1055a81c23b31828",
+    "tests/unit/service/test_default_paper_full_path.py": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714",
+    "tests/unit/service/test_default_paper_bootstrap.py": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6",
+    "tests/unit/service/test_native_paper_inputs.py": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+    "tests/unit/service/test_native_paper_service.py": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+    "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+    "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
+    "src/trader/sys/service/paper_service.py": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+    "src/trader/sys/service/execution_bootstrap.py": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+    "src/trader/sys/service/paper_financial_source.py": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+  },
+  "artifacts": {
+    "permanent.patch": "75fbcfd2944d5927ebdc54fe245b8d834efaee9c9216306d1207490c573c5f2e",
+    "permanent-proof.json": "122bc1b9f279cf60bd52313bb783c0fc427178faba23a841c9646e741f1b6262",
+    "separation-and-limits.json": "22aeabdbd99b87a7bf52f491f51592b0a23f0e6d7cdbf3e301a98d8c659acd56",
+    "README.md": "678c5d793de929d95460f74d5f00a09c1634ba130f69fc27d4ff95837e21cc2e"
+  },
+  "optional_temporary_diagnostic": {
+    "manifest": "diagnostic/MANIFEST.json",
+    "sha256": "05eb40361e1d3982fa246f165704e654952100b59e2f9ab3e03b3322b0ca8a99",
+    "not_shipped": true
+  },
+  "runtime": "UNRUN_PENDING_LINUX",
+  "qualification": "NONE"
+}

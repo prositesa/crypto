@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "status": "FROZEN_TEMPORARY_CP4_FIRSTCAUSE_ONLY_UNRUN",
+  "measured_base_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "source_files": [
+    {
+      "path": "tests/integration/service/paper_cp4s_child.py",
+      "before_file": "paper_cp4s_child.before.py",
+      "before_sha256": "a3f533553b216e66eb797f197b1e8dcadd6b9914bf1b92fa096ddb186dc1ef1c",
+      "candidate_file": "paper_cp4s_child.candidate.py",
+      "candidate_sha256": "b07048aa282abb5e619f89deacbb0c08f1874860d4d7aadd035d578d1e209716",
+      "temporary_diagnostic_not_shipped": true
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_cp4_first_cause.py",
+      "file": "p5_cp4_first_cause.py",
+      "sha256": "2248c7d70246a60f7b15b4560ec6962433a2c1df8d542681a4f1bcde2d4efe79"
+    }
+  ],
+  "selectors": [
+    "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]",
+    "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]"
+  ],
+  "output": "OriginalP5-CP4S-ACTUAL failurefile/note retainsnew firstbodyerror+stage+originalSYSTEMguard facts; stdout/READY untouched",
+  "source_pins": [
+    {
+      "path": "tests/integration/service/paper_cp4s_child.py",
+      "sha256": "a3f533553b216e66eb797f197b1e8dcadd6b9914bf1b92fa096ddb186dc1ef1c"
+    },
+    {
+      "path": "tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "sha256": "0384653c9fc54e2a7481dab4a14fa942dfe2f1377ef24b5d4852e33eb410c18b"
+    },
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "82ba6824872f7cf44692e33adc2639a6b3ace475eb5b582e24c959d9bf75a6c3"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    }
+  ],
+  "accepted_dependency_to_include_not_edit": {
+    "path": "tests/unit/service/test_default_paper_full_path.py",
+    "measured_original_sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714",
+    "clean_permanent_candidate_sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d",
+    "reason": "Originalfailure-forwarding belongs existingRootdefaultlifetimesrepair; Rootmustbindacceptedcomposition before DIAG. No duplicate commonfixture change."
+  },
+  "packet_files": {
+    "actual-analysis.json": "6b27debeb34e42771ab4b96aff1def982280d47e4254227084154f215cd99aa3",
+    "structural-proof.json": "2d965088ab8495411f542818f38a15bfd1302559a096fd465448c50382f95006",
+    "diagnostic.patch": "00861d7379e13819510a3c300f8c135cad5227c2c3ac67d986c6c25170088124"
+  },
+  "no_change": "No productSource/commonfixture/marketobserver/timers/assertions/money/FULL/kill/oracles/recorder/risk changes. Source-only compile/AST, Root alone Linux/SSH/Git; no job launched.",
+  "qualification": "NONE; nativeoriginal2 remainRED/unknown, priorGREENs12+35proofs reused, diagnosticnotshipped"
+}

@@ -1,0 +1,324 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/config/test_posture_and_phase_gate.py::test_the_phase_5_report_lists_every_exit_name_in_registry_order tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state
+FFFFFFF.........                                                         [100%]
+=================================== FAILURES ===================================
+_______ test_the_phase_5_report_lists_every_exit_name_in_registry_order ________
+tests/unit/config/test_posture_and_phase_gate.py:307: in test_the_phase_5_report_lists_every_exit_name_in_registry_order
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+_ test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h1_pass] _
+tests/unit/config/test_posture_and_phase_gate.py:325: in test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+_ test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h2_pass] _
+tests/unit/config/test_posture_and_phase_gate.py:325: in test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+_ test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h3_pass] _
+tests/unit/config/test_posture_and_phase_gate.py:325: in test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+_ test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h4_pass] _
+tests/unit/config/test_posture_and_phase_gate.py:325: in test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+_ test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h5_pass] _
+tests/unit/config/test_posture_and_phase_gate.py:325: in test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+_ test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass] _
+tests/unit/config/test_posture_and_phase_gate.py:325: in test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier
+    evidence, rows = _report_exit_evidence()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/config/test_posture_and_phase_gate.py:283: in _report_exit_evidence
+    assert set(row) == {
+E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}
+E     
+E     Extra items in the left set:
+E     'current_receipt'
+E     
+E     Full diff:
+E       {
+E     +     'current_receipt',
+E           'established',
+E           'evidence_group',
+E           'formal_phase_pass',
+E           'key',
+E           'remaining',
+E           'status',
+E       }
+==================================== PASSES ====================================
+_ test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt _
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007daa9a7fc6c0 [Thread-210] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daa997fa6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daa98ff96c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daa9affd6c0 [store-writer_0] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 677 in dump_json
+  File "/work/src/trader_domain/risk_inputs.py", line 2347 in reservation_ledger
+  File "/work/src/trader_domain/risk_inputs.py", line 2361 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader/store/repos/paper_risk.py", line 660 in parse
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader/store/repos/paper_risk.py", line 668 in model
+  File "/work/src/trader/store/repos/paper_risk.py", line 674 in _native_setting_origin
+  File "/work/src/trader/store/repos/paper_risk.py", line 296 in origin_bindings
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader/store/repos/paper_risk.py", line 450 in _paper_risk_event_from_bytes_full
+  File "/work/src/trader/store/repos/paper_risk.py", line 436 in parse
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader/store/repos/paper_risk.py", line 441 in from_bytes
+  File "/work/src/trader/store/repos/paper_risk.py", line 3262 in primary_effects_pending
+  File "/work/src/trader/store/repos/paper.py", line 1225 in _native_primary_effects
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 3951 in <lambda>
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daa9b7fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daa9bfff6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daaa8c2e6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daaa942f6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daaaa4316c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007daab430a380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_observed.py", line 606 in test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_____ test_genuine_single_commit_refuses_only_restricting_content[quality] _____
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": true, "data_unknown": false, "decision": "APPROVED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": []}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": true, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 31302950], ["refresh_return", 31578018], ["refresh_enter", 51767686], ["refresh_return", 52153263], ["refresh_enter", 72320382], ["refresh_return", 72656264], ["refresh_enter", 93409754], ["refresh_return", 93749215], ["refresh_enter", 114969824], ["refresh_return", 115596047], ["refresh_enter", 136103109], ["refresh_return", 136378202], ["refresh_enter", 157112092], ["refresh_return", 158099427], ["refresh_enter", 179254935], ["refresh_return", 180128598], ["refresh_enter", 202128912], ["refresh_return", 203014984], ["refresh_enter", 224222010], ["refresh_return", 224984842], ["refresh_enter", 245422893], ["refresh_return", 246434292], ["refresh_enter", 267090260]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+______ test_genuine_single_commit_refuses_only_restricting_content[probe] ______
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": true, "data_unknown": false, "decision": "APPROVED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": []}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["fresh_helper_return", 11921869], ["fault_observer_armed", 11961501], ["gates_armed", 11989094], ["before_negative_task", 11989662], ["original_decide_enter", 12024953], ["funding_capture_enter", 57599961], ["preparation_exit", 1106584067]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+___ test_genuine_single_commit_refuses_only_restricting_content[invalidate] ____
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": true, "data_unknown": false, "decision": "APPROVED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": []}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": true, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 30892845], ["refresh_return", 31247634], ["refresh_enter", 52258700], ["refresh_return", 52639966], ["refresh_enter", 73061374], ["refresh_return", 73720689], ["refresh_enter", 94261353], ["refresh_return", 95019600], ["refresh_enter", 115423482], ["refresh_return", 116098030], ["refresh_enter", 136927607], ["refresh_return", 137584741], ["refresh_enter", 158250210], ["refresh_return", 158820021], ["refresh_enter", 179284177], ["refresh_return", 179842137], ["refresh_enter", 200184506], ["refresh_return", 200719003], ["refresh_enter", 221177034], ["refresh_return", 221489103], ["refresh_enter", 242037285], ["refresh_return", 242623987], ["refresh_enter", 262917217]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+____ test_detached_request_failure_remains_until_original_close_consumes_it ____
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 RuntimeError exception in shielded future
+future: <Task finished name='Task-1180' coro=<NativePaperExecution._evaluate() done, defined at /work/src/trader/sys/service/paper_execution.py:620> exception=RuntimeError('actual detached original MARKET failure')>
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_execution.py", line 623, in _evaluate
+    await self._observe_market(deadline_ns)
+  File "/work/src/trader/sys/service/paper_execution.py", line 504, in _observe_market
+    result = await self._financial.observe_flat_market(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self._runtime, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2191, in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+  File "/work/tests/unit/service/test_default_paper_execution.py", line 749, in returned
+    raise error
+RuntimeError: actual detached original MARKET failure
+7 failed, 9 passed in 147.70s (0:02:27)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T22:18:15.210972+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 442636, "steps": {"snapshot": {"exit": 0, "seconds": 78.4, "tail": "{\"files\": 2763, \"directories\": 206, \"skipped\": 0}", "files": 2763, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 149.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_phase_5_report_lists_every_exit_name_in_registry_order", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}, {"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h1_pass]", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}, {"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h2_pass]", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}, {"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h3_pass]", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}, {"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h4_pass]", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}, {"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h5_pass]", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}, {"id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]", "kind": "failed", "fingerprint": "fd1eb11eb3cf98692601e275eac9cc9fb037314f0b53d49ee6ad4f4421e199cf", "lines": ["E   AssertionError: assert {'formal_phase_pass', 'key', 'evidence_group', 'status', 'current_receipt', 'remaining', 'established'} == {'formal_phase_pass', 'key', 'evidence_group', 'status', 'remaining', 'established'}", "E", "E     Extra items in the left set:", "E     'current_receipt'", "E", "E     Full diff:", "E       {", "E     +     'current_receipt',", "E           'established',", "E           'evidence_group',", "E           'formal_phase_pass',", "E           'key',", "E           'remaining',", "E           'status',", "E       }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_phase_5_report_lists_every_exit_name_in_registry_order
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h1_pass]
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h2_pass]
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h3_pass]
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h4_pass]
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h5_pass]
+  - failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]
+RED DIAG-P5-22CF-TEST-REPAIRS-XB-R1: pytest-B: 8 finding(s)

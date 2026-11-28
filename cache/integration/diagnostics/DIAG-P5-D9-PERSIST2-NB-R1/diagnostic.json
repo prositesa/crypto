@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-D9-PERSIST2-NB-R1",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Exact original Store canary refusal and RC20 SYSTEM result-observation timeout persisted natively after their x86 cases passed; observe original delivery and timeout ordering under recorded test3 load. Four-case native diagnostic is terminal, archived and cleaned.",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/p5_d9_delivery_first.py",
+  "?? tests/support/p5_d9_market_first.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_first.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-D9-PERSIST2-NB-R1: router pytest-B: 3 strict finding(s); pytest-B {'failed': 2}; .cache/linux-gate/DIAG-P5-D9-PERSIST2-NB-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/p5_d9_delivery_first.py",
+  "?? tests/support/p5_d9_market_first.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_first.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "head_after": "d9b097a9f5962f45f8e48eeaa61e966dc4731180"
+}

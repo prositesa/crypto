@@ -89,11 +89,18 @@ async def _genuine_query(
         system_cases._live_setting_peer(actual),
     ):
         await primary_cases._prepare_original_primary_for_source_error(actual)
-        report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
+        report, _primary_deadline = await primary_cases._submit_primary_after_setting_as_production(
+            actual
+        )
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
+        # This independent READ lifecycle starts after the completed PRIMARY request.
+        # One functional deadline covers open, every query and finish without renewal.
+        deadline = (
+            active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        )
         if open_stage:
             assert key in await receiver.open(deadline_ns=deadline)
         yield _GenuineQuery(active.case, actual.engine, receiver, key, deadline)

@@ -25,6 +25,7 @@ from pydantic import TypeAdapter
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.oms_normal_inputs import stream_event
 from tests.unit.risk.test_native_paper_journal_kernel import _journal_data
+from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
@@ -573,11 +574,28 @@ async def _assert_primary_reopen(
         assert debts
         assert not case.owner._works
         assert not case.paper._native_commits
-        with pytest.raises(
-            NativePaperFinancialUnavailableError,
-            match="PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE",
-        ):
-            await case.runtime.restore_initial_risk()
+        before_mark = original_bootstrap._actual_native_mark(case.public_source)[1]
+        prior_quiet, prior_emitting = case.peer_quiet[0], case.peer_emitting[0]
+        case.peer_quiet[0], case.peer_emitting[0] = False, True
+        try:
+            # Bootstrap paused synthetic mark DATA; this independent restore needs
+            # a new genuine published reception, with the peer live through its read.
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                while True:
+                    market = case.public_source._controller._repository._capture_root().market
+                    assert market is not None
+                    snapshot = market.observations.instruments[original_bootstrap.BTC].snapshot
+                    received = snapshot.mark_received_mono_ns
+                    if received is not None and received > before_mark:
+                        break
+                    await asyncio.sleep(0.02)
+                with pytest.raises(
+                    NativePaperFinancialUnavailableError,
+                    match="PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE",
+                ):
+                    await case.runtime.restore_initial_risk()
+        finally:
+            case.peer_quiet[0], case.peer_emitting[0] = prior_quiet, prior_emitting
         assert encode_paper_root(case.owner._capture_root()) == completed.root
         assert case.owner.machine_snapshot() is machine
 

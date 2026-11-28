@@ -103,7 +103,7 @@ class PaperMarket:
             raise ValueError("book/top lineage is unavailable or inconsistent")
         verdict = self.view.verdict(key.symbol)
         if (
-            verdict.status is not VerdictStatus.PASS
+            verdict.status not in {VerdictStatus.PASS, VerdictStatus.WARN}
             or verdict.provisional
             or verdict.excluded
             or not verdict.gate_open

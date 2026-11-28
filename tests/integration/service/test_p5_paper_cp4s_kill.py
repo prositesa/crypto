@@ -25,6 +25,8 @@ pytestmark = pytest.mark.skipif(
     sys.platform != "linux", reason="real Linux pidfd/SIGKILL acceptance"
 )
 CHILD = Path(__file__).with_name("paper_cp4s_child.py")
+# Native complete-work maximum104.300s; doubled and rounded up to30s.
+CP4_PROTOCOL_TIMEOUT_S = 210.0
 
 
 def _start(directory: Path, mode: str) -> Child:
@@ -44,7 +46,7 @@ def _start(directory: Path, mode: str) -> Child:
 
 def _read_line(child: Child, directory: Path) -> str:
     try:
-        return child.read_line()
+        return child.read_line(protocol_timeout_s=CP4_PROTOCOL_TIMEOUT_S)
     except BaseException as error:
         facts = directory / "cp4s-failure.json"
         if facts.is_file():

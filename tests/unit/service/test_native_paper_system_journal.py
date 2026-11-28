@@ -375,6 +375,7 @@ async def _actual_setting_chain(
     *,
     observe_cost: bool = True,
     observe_pages: bool = False,
+    observe_market: bool = False,
 ) -> AsyncIterator[_ActualSettingChain]:
     with pytest.MonkeyPatch.context() as lifetime:
         async with actor_cases._controlled_manual_chain(
@@ -427,7 +428,22 @@ async def _actual_setting_chain(
                 )
                 try:
                     case.financial.bind_entry(records, original.plans, prices)
-                    yield _ActualSettingChain(original, records, engine, coordinator)
+                    if observe_market:
+                        # As NativePaperExecution._prepare_settings: real MARKET before intake.
+                        # Other callers keep ownership of their own observation by default.
+                        try:
+                            await actor_cases._resume_declared_peer(original)
+                            deadline = (
+                                case.paper.owner.clock.monotonic_ns()
+                                + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            await actor_cases._observe_market_as_production(original, deadline)
+                            yield _ActualSettingChain(original, records, engine, coordinator)
+                        finally:
+                            case.peer_quiet[0] = True
+                            case.peer_emitting[0] = False
+                    else:
+                        yield _ActualSettingChain(original, records, engine, coordinator)
                 finally:
                     try:
                         await case.financial.quiesce_economic()
@@ -530,7 +546,7 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             case = active.case
@@ -628,7 +644,7 @@ def test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_deb
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
@@ -756,7 +772,7 @@ def test_genuine_created_system_origin_is_readonly_current_machine_data(
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -925,10 +941,12 @@ def test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_o
     async def create() -> tuple[DispatchRecord, PaperSaved, tuple[tuple[str, PaperRiskEvent], ...]]:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
+            before_saved = original.plans._owned().venue._saved
+            assert before_saved is not None
             deadline = (
                 active.case.paper.owner.clock.monotonic_ns()
                 + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -951,8 +969,7 @@ def test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_o
             assert len(history.latest) == 1
             saved = history.latest[0]
             assert saved is not None
-            assert saved.transition.operation == "GENESIS"
-            assert saved.revision == 1
+            assert saved == before_saved
             assert not active.case.owner._works
             return record, saved, await _original_case_events(active.case)
 
@@ -1352,7 +1369,7 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
     async def commit_setting() -> tuple[PaperSaved, bytes, bytes, object, object]:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -1701,7 +1718,7 @@ async def _exercise_genuine_system_source_error(
     try:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             try:
                 original = actual.original

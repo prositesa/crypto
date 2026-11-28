@@ -193,7 +193,7 @@ def test_actual_setting_refuses_an_installed_successor_machine_before_any_effect
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(
-                active, initial_inputs, observe_cost=False
+                active, initial_inputs, observe_cost=False, observe_market=True
             ) as actual,
         ):
             await _approved_setting(actual)
@@ -239,7 +239,7 @@ def test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction(
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(
-                active, initial_inputs, observe_cost=False
+                active, initial_inputs, observe_cost=False, observe_market=True
             ) as actual,
         ):
             await _approved_setting(actual)
@@ -293,7 +293,7 @@ def test_actual_primary_dispatch_restriction_judges_the_current_root_by_content(
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(
-                active, initial_inputs, observe_cost=False
+                active, initial_inputs, observe_cost=False, observe_market=True
             ) as actual,
         ):
             await _approved_setting(actual)

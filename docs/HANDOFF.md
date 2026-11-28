@@ -47,6 +47,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 - CLAIM 2026-11-28 Root01a20925 / win-naji: P6 stopped>6h; Root retains P5 timing hunks in test_native_paper_{system_journal,economic_currentness,primary_observed,query_lifecycle}.py, test_system_incremental_after_own_full.py/test_hypothesis.py; adds test_default_paper_execution._owner_case DATA-lifetime repair until RETURN. Other P6 work held.
 
+- CLAIM 2026-11-28 Root01a20925 / win-naji: stopped owners>6h; Root owns only keys.py PROTECT_VERIFY_DEADLINE_MS measured-default hunk and actual consumer/hash rows until RETURN. Other keys/hunks, especially Claude daily/DD/venue-loss decisions, stay held.
+
 - TO shared-test owners FROM Root01a20925 / win-naji: CP4 protocol reads need210s after native104.300s complete work; Child.read_line gets an optional per-read bound, preserving default/READY/kill/reap60s. Only CP4 uses it; original12 Linux contracts passed.
 
 - **CLAIM 2026-11-27 Root01a20925 / win-naji, shared qualifier:** Approved native-batch additions in _wf/claude-85437152/{qualify.py,run_with_receipt.py} adopted under Root lease until RETURN; ordinary focused flow AST held, source C0 and Linux controls24 GREEN. pregate/other workflow files stay with their owners; sync LOCK_HELD debt preserved.

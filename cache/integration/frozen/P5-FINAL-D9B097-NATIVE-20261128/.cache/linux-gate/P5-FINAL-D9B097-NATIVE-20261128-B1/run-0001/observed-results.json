@@ -1,0 +1,67 @@
+{
+ "label": "P5-FINAL-D9B097-NATIVE-20261128-B1",
+ "run": "run-0001",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3b8bf04f2de3546a64e1d4aca41417a43db62540cfc4e56e509bb24b5880e0a3",
+   "lines": [
+    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_SETTING_ORIGINAL_RESULT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+   "lines": [
+    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+   ]
+  },
+  {
+   "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+   "lines": [
+    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+   ]
+  },
+  {
+   "id": "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+   "lines": [
+    "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+   "lines": [
+    "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

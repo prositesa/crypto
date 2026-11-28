@@ -12,7 +12,7 @@
   "p5_current_block": "Measured quality GuardRead stale10.989716013s/10s: missingproductionMARKET fixture repairedc0df. Original3 x86running18115; native3 then finaltrain/merge. CP4pass retained, firstintermittentmarketrefusal notguessedfixed.",
   "user_last_status_answer": "Several hours at least, may extend to tomorrow; no guaranteed ETA. Continue Phase5 complete scope.",
   "phase_acceptance": false,
-  "next": "Keepmonitoring existing52736whole and66908native only. NativeA actualGREEN2030 receiptstable; x86A2030+toolsGREEN. Do not rerun completedmembers. Officialnativebatch handles3serialB andarchive; waitfinalsourceclean+receipts. Thenactualmatchingmerge/18rows/OptionB/memory/release.",
+  "next": "Monitor original frozen52736whole and66908native B2/B3 to terminal, preserve GREEN. Five original failed nodes now x86DIAG5PASS120.66s exactd9/noSourcechange, archiveverified/ownedremoved. After nativebatch releases test3, one native passive same5 to capture exact failed operands/complete timings, then measured repair only and strictdelta assessment afterallREDcomplete.",
   "data_pr215": "MERGED eeb128686af553cd57e9e501e917c648a0c6364d verified",
   "data_input_retired": "archive73b4cf74/readback2519/sharedcleanupverified",
   "data_deploy": "SUCCESS official R4 attempt17/exit0; all8 selfchecks; exact8remoteSHA/sixactualOSFLOCK workerpairs/newstoredstream+ratio progress verified through14:23UTC",
@@ -22130,12 +22130,13 @@
     "source_r7": "C0; zero-delta guardPASS",
     "source_r9": "C0/staticGREEN; SENT+quality4PASS5",
     "native_batch_workflow": "ADOPTED2; C0/controls24GREEN; collectionUNREADY",
-    "final_train_status": "RUNNING_D9B097_WHOLE_AND_NATIVE",
-    "current_blocker": "ONE final whole stillrunning. x86A2030GREEN+alltoolsGREEN; nativeA2030GREEN1846.7s. NativeB1/B2/B3 andx86B pending, thenexactmerge/closure. No Source changes or repeated checks.",
+    "final_train_status": "RUNNING_B1_RED5_FIRST_PREDICATES_UNRESOLVED",
+    "current_blocker": "Native B1 complete:21994PASS/5FAIL/8223.6s; two original market-verdict predicates missing, original setting-result proof absent, and two RC20 original operation timeouts. No cause guessed. B2/B3 andx86B stillrunning.",
     "furthest_native": "Exact466e genuine current35 default PAPER order/FULL/open-position cash/census physical cold recovery and old10/new35 migration with original deadlines all passed, no override or observer.",
     "remaining": [
-      "Verify measured quality production-MARKET fixture on existing3 Linux/native originals; all real timeguards unchanged.",
-      "Freeze current-main exactfinalhead; one whole x86+nativeA/threeB, integratedreview/exactheadmerge/OptionB closure."
+      "Finish current frozen x86 whole and native B2/B3 without source changes; preserve completed GREEN evidence.",
+      "Capture only the original failure operands and complete-operation timings for five B1 failures; apply measured owning repair only.",
+      "After terminal RED assess strict repair delta rules, qualify exact repaired source, match-head merge and OptionB/18rows closure."
     ]
   },
   "root_active_pregate": {
@@ -23593,7 +23594,7 @@
     "candidate_manifest_sha256": "1ba93ef4078637455556abf6719c3966fd2b51c45ec5e4b4f6c151d29cee4f5e"
   },
   "root_active_final_train": {
-    "stage": "ONE_FINAL_WHOLE_X86_AND_NATIVE_RUNNING",
+    "stage": "ONE_WHOLE_TRAIN_RUNNING_B1_RED_FIRST_FAILURE_INVESTIGATION",
     "session_id": 45519,
     "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
     "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
@@ -23654,6 +23655,20 @@
         "verdict": "GREEN",
         "identity": "PROVEN_CLEAN_AND_UNCHANGED",
         "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+      },
+      {
+        "label": "P5-FINAL-D9B097-NATIVE-20261128-B1",
+        "leg": "B",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-D9B097-NATIVE-20261128-B1.json",
+        "selected": 21999,
+        "passed": 21994,
+        "expected_selected": 21999,
+        "deselected": 0,
+        "expected_deselected": 0,
+        "seconds": 8223.6,
+        "verdict": "RED",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
       }
     ],
     "x86_A_component": {
@@ -23661,7 +23676,15 @@
       "seconds": 437.6,
       "status": "GREEN_STEP_ONLY_WHOLE_RUNNING"
     },
-    "native_current": "A_GREEN2030; nextserialB shards running"
+    "native_current": "A_GREEN2030; B1_RED_21994PASS_5FAIL; B2_RUNNING; B3_QUEUED",
+    "b1_failures": [
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch"
+    ],
+    "source_modification_forbidden_while_running": true
   },
   "p5_final_train_96107e": {
     "stage": "FULL_PREGATE_PREPARE",
@@ -23687,7 +23710,7 @@
     "worktree_removed": true
   },
   "p5_final_train_d9b097": {
-    "stage": "ONE_FINAL_WHOLE_X86_AND_NATIVE_RUNNING",
+    "stage": "ONE_WHOLE_TRAIN_RUNNING_B1_RED_FIRST_FAILURE_INVESTIGATION",
     "session_id": 45519,
     "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
     "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
@@ -23748,6 +23771,20 @@
         "verdict": "GREEN",
         "identity": "PROVEN_CLEAN_AND_UNCHANGED",
         "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+      },
+      {
+        "label": "P5-FINAL-D9B097-NATIVE-20261128-B1",
+        "leg": "B",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-D9B097-NATIVE-20261128-B1.json",
+        "selected": 21999,
+        "passed": 21994,
+        "expected_selected": 21999,
+        "deselected": 0,
+        "expected_deselected": 0,
+        "seconds": 8223.6,
+        "verdict": "RED",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
       }
     ],
     "x86_A_component": {
@@ -23755,7 +23792,15 @@
       "seconds": 437.6,
       "status": "GREEN_STEP_ONLY_WHOLE_RUNNING"
     },
-    "native_current": "A_GREEN2030; nextserialB shards running"
+    "native_current": "A_GREEN2030; B1_RED_21994PASS_5FAIL; B2_RUNNING; B3_QUEUED",
+    "b1_failures": [
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch"
+    ],
+    "source_modification_forbidden_while_running": true
   },
   "p5_integrated_final_source_review_current": {
     "path": ".cache/p5-closure-20261123/review/phase5-final-96107e-integrated-source-association.json",
@@ -23764,5 +23809,60 @@
     "findings": [],
     "covered_src_paths": 18,
     "next_head_entire_src_tree_identical": true
-  }
+  },
+  "p5_d9_b1_failures_current": {
+    "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+    "status": "MEASURED_BOUNDARIES_ONLY_CAUSE_UNKNOWN",
+    "passed": 21994,
+    "failed": 5,
+    "seconds": 8223.6,
+    "nodeids": [
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch"
+    ],
+    "private_owners": {
+      "market2": "p5_cp4_capture/.cache/p5-final-d9-repair-20261128/market-first-r1",
+      "setting": "p5_integrated_review/.cache/p5-final-d9-repair-20261128/setting-first-r1",
+      "rc20": "p5_money_scenarios/.cache/p5-final-d9-repair-20261128/rc20-first-r1"
+    },
+    "tracked_source_untouched": true,
+    "x86_first_passive_diagnostic": {
+      "label": "DIAG-P5-D9-FIRST5-XB-R2",
+      "session": 37134,
+      "terminal": true,
+      "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+      "original_product_tests": "5PASS120.66s",
+      "original_gate_exit": 0,
+      "qualification": "NONE_DIAGNOSTIC_ONLY",
+      "original_native_B1_remains": "RED5; native failed operands still unresolved, no cause guessed",
+      "frozen_removed": true,
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-D9-FIRST5-XB-R2.zip",
+        "sha256": "3342aa1337188cd8b0b6546f3b7ea0ce96599ed5a4196735ccfb1cb32055e1d1"
+      },
+      "secondary_errors": [],
+      "observer_capture": {
+        "qualification": "NONE_DIAGNOSTIC_ONLY",
+        "sha256": "ad63fb13dec4248035adff3ca78197b66239229424e897acb010f5d15f64ff5c",
+        "records": 7,
+        "prefix_counts": {
+          "P5_D9_MARKET_FIRST_FAULT ": 2,
+          "P5_EX_T18_SETTING_FIRST ": 1,
+          "P5-B1-CAUSAL ": 4
+        },
+        "parse_errors": [],
+        "missing_prefixes": [],
+        "interpretation": "Original records preserved, including UNKNOWN, RED and exact rP duplicates; no acceptance inferred."
+      },
+      "observer_limits": "RC20 race20 retains honest UNKNOWN unreturned spans; no observer errors/overflow. No timeout reproduced; no complete missing operation duration inferred.",
+      "manifest_sha256": "302614187fb650fe0081d171457201bc08423892aac7d3675fa69c4b8d20730d",
+      "caller_sha256": "caf9c717855525b3039cc2960d5c7733a3cf8bb84d9ad6ccb896f0a656b00e3d",
+      "native_not_started": "test3 still exclusively held by original B2/B3 batch; no additional native or tracked edits",
+      "static_preflight_lesson": "R1 isolated Ruff default target falsely refused BaseExceptionGroup; no runtime created. R2 explicitly uses actual unchanged project lint target py313 (runtime3.14)."
+    }
+  },
+  "root_status_saved_utc": "2026-11-28T15:07:00Z"
 }

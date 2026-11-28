@@ -1222,15 +1222,15 @@
         "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
         "src/trader/sys/service/paper_service.py": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
         "tests/unit/service/test_paper_processing_waits.py": "bf2f0890cbfbff097136aee635f0f9e0fc8d0f35732359b3ff8c1abfef1435f4",
-        "tests/unit/service/test_paper_runtime.py": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
-        "tests/unit/service/test_default_paper_full_path.py": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+        "tests/unit/service/test_paper_runtime.py": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
       },
       "owned_containers_absent": true,
       "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
-      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference.",
+      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference. The later full-path exception-preservation harness is associated under current_test_contract_repair; its original calibration bytes remain at the exact historical git reference.",
       "historical_source_git_refs": {
         "src/trader/sys/service/paper_financial_source.py": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py",
-        "tests/unit/service/test_default_paper_execution.py": "0e56c4af5fbeedd84bb8227741dd089840a12eff:tests/unit/service/test_default_paper_execution.py"
+        "tests/unit/service/test_default_paper_execution.py": "0e56c4af5fbeedd84bb8227741dd089840a12eff:tests/unit/service/test_default_paper_execution.py",
+        "tests/unit/service/test_default_paper_full_path.py": "d9b097a9f5962f45f8e48eeaa61e966dc4731180:tests/unit/service/test_default_paper_full_path.py"
       }
     },
     "after_source_head": "9451525f4010176e83a516f7dbc542f684841dad",
@@ -1603,6 +1603,34 @@
       },
       "status": "FOCUSED_COMPONENT_GREEN_FINAL_WHOLE_PENDING",
       "phase_closed": false
+    }
+  },
+  "current_test_contract_repair": {
+    "source_head": "22cf9d3341f0b528f625edec0f79f7be0c335027",
+    "main_included": "1177aaed6a1c0cc9dbbcbded58f406c54f26b3bb",
+    "scope": "Six measured test-only report, positive preparation, immediate metadata-control baseline and original exception/observer retirement fixes; no product guard or time value changed.",
+    "source_sha256": {
+      "tests/unit/config/test_posture_and_phase_gate.py": "a0d6a8639ee78da84c5558544efe26583ed7f3a30a603dbacae785db733af6b1",
+      "tests/unit/service/test_native_paper_system_journal.py": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1",
+      "tests/unit/service/test_native_paper_system_settings.py": "1f6f625b621424bd684a34944bc498b8e6ab5b690a6382374bbb0276a840fdf1",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py": "812297ca0ba05ec207999a13fc55a6f3f64e7127e279c14f838b012d1757ee00",
+      "tests/unit/service/test_default_paper_execution.py": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48",
+      "tests/unit/service/test_default_paper_full_path.py": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+    },
+    "packet_manifests": [
+      "b2dba6e4be5452150b85abe58797d961dcb408185e170957f5fd036a14cd7d69",
+      "6960fda762c03dca377549c05992ca5e04f05658c361833cb39e7d3afa629de5",
+      "9f24832788551226dba67893478d7ca898aac52192185cd5a472601c5f7de8df",
+      "b2931573cd0eca9f43929912c31268c5967328cacaa8e3f788c6d9848d8fee30"
+    ],
+    "static": "Ruff/format PASS; complete PG22cf mypy and fences passed, refused only original historical full-path pin incorrectly retained in current map; moved that pin to exact historical git reference.",
+    "runtime": "PENDING_FOCUSED_AND_FINAL_QUALIFICATION",
+    "phase_acceptance": false,
+    "retained_original_final_train": {
+      "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+      "x86_archive_sha256": "d8df72c2a6cc7cbb929538e7b7124a929958378c790785154d083ae5412c4473",
+      "native_archive_sha256": "b3140f227f59a756f6d8a0c564ef334e9d136f367bd85f4d44e71824506d861b",
+      "status": "RED_X868_NATIVE26_AND_ONE_TEARDOWN_ERROR"
     }
   }
 }

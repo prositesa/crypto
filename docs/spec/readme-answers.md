@@ -2579,3 +2579,7 @@ Continue Draft PR53 `codex/p8-gemini-provider` at `e337e85d5c54ca1f9d9400accc324
 ## 2026-11-28 — TEST2-LOAN-PR229-20261128
 
 PR229 (history part 2) needed its two native legs while Root P5 held test3 for its final train, and ROUTER-PHASE-DEDICATED-TARGETS-20261124 forbids borrowing another phase's container. Claude listed test3 (busy), test2 (Phase 7, idle until Phases 5 and 6 close), test (Phase 6, user-stopped with held items) and a fourth container (the user's RouterOS act, memory tight). User: «اي» to borrowing test2. Decision: test2 is lent to Claude for exactly the two PR229 native legs (B and A) at the qualified head; every other run keeps the dedicated targets; no Phase 7 item is touched.
+
+## 2026-11-28 — RISK-LIMITS-AFTER-P5-MERGE-20261128
+
+Claude asked whether to prepare the RISK-LIMITS-USER-20261127 and HUMAN-WAITS-ONLY-20261127 code now on a separate branch built from PR216's head (ready at closure, but conflicts while Codex still edits the same keys, risk-engine and doc files), or only after PR216 merges. User: «لا بعد الدمج». Decision: that code starts only after PR216 (Phase 5) merges into main, as the first Claude step after the merge; no early branch. The dead-code clean-up and the four documents stay after the merge too. Nothing else changes.

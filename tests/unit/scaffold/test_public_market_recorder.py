@@ -478,7 +478,8 @@ def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
 
 
 def _outside_window() -> recorder.PublicRefusalError:
-    return recorder.PublicRefusalError(*recorder.OKX_OUTSIDE_WINDOW)
+    # The venue's measured answer (router, 2026-11-28), written out: never the code's constant.
+    return recorder.PublicRefusalError("50030", "Illegal time range")
 
 
 @pytest.mark.parametrize(("metric", "period"), [("long_short", "1H"), ("taker", "5m")])

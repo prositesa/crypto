@@ -406,8 +406,21 @@ def _five_minute_handover(
     return False, fresh and "latest" in _ratio_state(progress / "latest" / (spec.area + ".json"))
 
 
+def _latest_holds_frontier(progress: Path, spec: Ratio) -> bool:
+    """The 'ratios' worker polls this five-minute series and holds a durable frontier."""
+    return spec.period == LATEST_PERIODS[spec.venue] and "latest" in _ratio_state(
+        progress / "latest" / (spec.area + ".json")
+    )
+
+
 def _missed(
-    state: dict[str, Any], frontier: int, pending: dict[str, Any], peak: int, *, history: bool
+    state: dict[str, Any],
+    frontier: int,
+    pending: dict[str, Any],
+    peak: int,
+    *,
+    history: bool,
+    handover: bool = False,
 ) -> dict[str, Any]:
     state = {
         **state,
@@ -415,7 +428,7 @@ def _missed(
         "complete": False,
         "gap": "durable_frontier_not_available",
     }
-    if history:
+    if history and not handover:
         return state
     # The exchange no longer serves the rows after the 'ratios' worker's durable
     # frontier. Keep that missing range on record and record newer rows from the
@@ -423,7 +436,29 @@ def _missed(
     missing = {"after_ms": frontier, "before_ms": pending["before"] + 1}
     state = {**state, "latest": peak, "gaps": [*sequence(state.get("gaps", [])), missing]}
     state.pop("catchup", None)
+    if handover:
+        # A history catchup of a five-minute series can never reach a frontier older than
+        # the exchange's window again (OKX 5m: about 48 h); the 'ratios' worker already
+        # owns the newer rows, so the series is handed over with its missing range on
+        # record instead of failing on every pass. It stays incomplete.
+        state["handed_over"] = True
     return state
+
+
+async def _publish_missed(
+    cursor_path: Path, spec: Ratio, state: dict[str, Any], frontier: int
+) -> None:
+    """Publish a catchup that cannot reach its durable frontier; only a handed-over
+    five-minute history series ends without an error."""
+    await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
+    if not state.get("handed_over", False):
+        raise ValueError("ratio catchup did not reach durable frontier")
+    LOG.warning(
+        "ratio %s: history catchup cannot reach its frontier %s; handed over with the "
+        "missing range recorded",
+        spec.area,
+        frontier,
+    )
 
 
 def _caught_up(state: dict[str, Any], peak: int, *, bridge: bool) -> dict[str, Any]:
@@ -471,9 +506,16 @@ async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, histo
         if catchup:
             peak = max(latest, pending.get("latest", frontier) if pending else frontier)
             if not rows and pending is not None and peak > frontier:
-                state = _missed(state, frontier, pending, peak, history=history)
-                await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
-                raise ValueError("ratio catchup did not reach durable frontier")
+                missed = _missed(
+                    state,
+                    frontier,
+                    pending,
+                    peak,
+                    history=history,
+                    handover=history and _latest_holds_frontier(progress, spec),
+                )
+                await _publish_missed(cursor_path, spec, missed, frontier)
+                return
             if oldest is None or oldest <= frontier:
                 state = _caught_up(state, peak, bridge=bridge)
                 finished = True

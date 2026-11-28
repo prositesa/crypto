@@ -76,7 +76,7 @@ class RefusingPages(Pages):
         assert params is not None
         if "end" in params and int(params["end"]) < self.stamps[0]:
             self.before.append(int(params["end"]))
-            raise recorder.PublicRefusalError(*recorder.OKX_OUTSIDE_WINDOW)
+            raise recorder.PublicRefusalError("50030", "Illegal time range")
         return await super().get(venue, path, params)
 
 
@@ -783,3 +783,60 @@ def test_okx_window_refusal_never_claims_an_unbridged_history_gap_complete(
     assert saved["complete"] is False
     assert saved["gap"] == "durable_frontier_not_available"
     assert saved["catchup"]["before"] == 500 * 300_000 - 1
+
+
+@pytest.mark.parametrize("latest_frontier", [True, False])
+def test_stuck_five_minute_history_hands_over_at_the_okx_window(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    latest_frontier: bool,
+) -> None:
+    """The router's stuck OKX 5m history cursors (backfill 'before' and frontier older than
+    the 48 h window): the first pass ends the backfill, the next catchup cannot reach the old
+    frontier; with a 'ratios' frontier it hands over with the missing range recorded, without
+    one it keeps failing loudly as before."""
+    _room(monkeypatch)
+    monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+    spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+    journal = recorder.Journal(tmp_path)
+    journal.publish(spec.area, [{"ts": 3_000_000, "data": ["3000000", "0.50"]}])
+    cursor = tmp_path / "progress/history" / (spec.area + ".json")
+    stuck = {"before": 400 * 300_000 - 1, "latest": 3_000_000, "complete": False}
+    recorder.publish_bytes(cursor, recorder.canonical(stuck))
+    if latest_frontier:
+        recorder.publish_bytes(
+            tmp_path / "progress/latest" / (spec.area + ".json"),
+            recorder.canonical({"latest": 1510 * 300_000, "checked_ms": 1}),
+        )
+    # Pass 1: the backfill page is outside the window and ends the backfill.
+    peer = RefusingPages(first=500)
+    asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+    assert peer.before == [400 * 300_000 - 1]
+    ended = json.loads(cursor.read_bytes())
+    assert ended["complete"] is True
+    assert ended["latest"] == 3_000_000
+    # Pass 2: the catchup walks to the window edge and cannot reach the old frontier.
+    peer = RefusingPages(first=500)
+    missing = [{"after_ms": 3_000_000, "before_ms": 500 * 300_000}]
+    if latest_frontier:
+        asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+        state = json.loads(cursor.read_bytes())
+        assert state["handed_over"] is True
+        assert state["complete"] is False
+        assert state["gaps"] == missing
+        assert state["latest"] == 1510 * 300_000
+        assert "catchup" not in state
+        # Later passes leave the series to the 'ratios' worker.
+        later = RefusingPages(first=500)
+        asyncio.run(recorder._record_ratio(journal, later, spec, history=True))
+        assert later.before == []
+    else:
+        with pytest.raises(ValueError, match="did not reach durable frontier"):
+            asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+        state = json.loads(cursor.read_bytes())
+        assert "handed_over" not in state
+        assert state["complete"] is False
+        assert state["catchup"]["before"] == 500 * 300_000 - 1
+    assert peer.before[0] is None
+    assert peer.before[-1] == 500 * 300_000 - 1
+    assert {row["ts"] for row in _rows(tmp_path / spec.area)} == {3_000_000, *peer.stamps}

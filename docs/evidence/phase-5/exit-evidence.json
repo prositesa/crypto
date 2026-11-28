@@ -1708,6 +1708,18 @@
       "store_actual_leaf": "finish original precheck good, VERIFIED/censusTrue;55.935701114s remained; original debt read did not complete and finish caught NativePaperPrimaryReadDeadlineError/READ_UNAVAILABLE1867. Elapsed56.663226859s is lower bound, not ideal budget.",
       "source_omission": "Same synchronous Writer debt-read lacks existing publish/financial replay job scope; primary_effects_pending and completions fully decode same immutable risk rows repeatedly. Existing scope supplies once_by_bytes_detached; no proposed guard/time change.",
       "rc20": "Changed batch not reached. TX1/TX2 completedappliedTrue/errorNone1.288/1.040s; prepareREADY12.424s then original finish_setting missing result. No measured6/8 timeout in this run; producer/replay branch UNKNOWN."
+    },
+    "debt_read_scope_repair": {
+      "source_parent": "a0e47cde05",
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13",
+      "candidate_manifest_sha256": "a0535bf59a4d5d94e2eb9c5a4aea1555ab063f83d24ab68cb3bbce82b4eda181",
+      "change": "One existing publish-job replay/financial scope with-item on same synchronous Writer debt read; original method body/guards/SQL/read_budget/clock/returns AST held.",
+      "before_evidence": "Native attempted remaining55.935701114s, didnot complete; no full-work cost/lock claim.",
+      "static": "Ruff/format PASS",
+      "runtime": "PENDING_EXACT_CURRENT_SOURCE_LINUX_THEN_NATIVE_WITH_LOAD",
+      "source_review": "PENDING_ONE_INTEGRATED_REVIEW_AFTER_MEASURED_SOURCE_REPAIRS",
+      "phase_acceptance": false
     }
   }
 }

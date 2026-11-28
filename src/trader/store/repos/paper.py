@@ -4263,7 +4263,10 @@ class PaperRepository:
     ) -> tuple[tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]]:
         if writer.transaction_active:
             raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
-        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+        with (
+            writer.read_budget(self._primary_read_check(writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             journal, current = self._risk, self._risk_publication
             repository = self._native_owner

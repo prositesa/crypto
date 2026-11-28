@@ -2131,7 +2131,7 @@ def test_a_dropped_daily_counts_by_its_landing_day_and_its_month_against_the_rec
     disk: HistoryDisk, net: Net, receipt_ms: int
 ) -> None:
     """delete_data counts a dropped daily by the day it landed (its mtime), not the day it goes
-    (PR2 closing review): October's days landed the hour after each ended and go 50 days later,
+    (PR2 closing review): October's days landed the hour after each ended and go ~51 days later,
     when the month is sealed, as steady, netting out what they added; by the deletion day they
     were backfill. When October ended at or before the move receipt (the move brought those
     dailies along), its month file lands as backfill and its dailies net out as backfill too, so

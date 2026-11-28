@@ -1,0 +1,59 @@
+{
+ "label": "QUAL-OKXWIN-C03F84-NATIVE-B",
+ "head": "c03f84d471d9dc7a433b85011c9a92c44c0ebcfd",
+ "base": "c61d5699f0c03d622862a1bd2ce7cb1ac42ab57d",
+ "leg": "B",
+ "target": "test2",
+ "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-okx\\B4",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OKXWIN-C03F84-NATIVE-B",
+ "status": "LEG_RUNNING",
+ "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "owner_pid": 181776,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKXWIN-C03F84-NATIVE-B\\source.json",
+ "before": {
+  "utc": "2026-11-28T20:21:17Z",
+  "head": "c03f84d471d9dc7a433b85011c9a92c44c0ebcfd",
+  "tree": "0ed075fd65612e2e44759c8828189a04efe75994",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "80c19bdc8173b24ab97a7cbd5dce04566b5256b915846aaddfead37c2968ba22"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "pregate_stdout_sha256": "0f2c7d4ba6af874c54c66d9493a3bc94722e63c2295e4aa9a0bb1c7140970d9d",
+  "source_head": "c03f84d471d9dc7a433b85011c9a92c44c0ebcfd",
+  "source_tree": "0ed075fd65612e2e44759c8828189a04efe75994",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "required": [
+  "tests/architecture",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ]
+}

@@ -45,7 +45,7 @@ import json
 import sqlite3
 import sys
 import threading
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from dataclasses import replace
 from functools import partial
 from types import MappingProxyType, ModuleType
@@ -2765,49 +2765,63 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                     census = await physical_census(case)
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
-                    with (
-                        _observe_original_evaluate_fault(timeline=timeline),
-                        _genuine_decision_stale_gates() as gates,
-                    ):
-                        (
-                            entered,
-                            start,
-                            first_returned,
-                            first,
-                            _full_returned,
-                            full,
-                            selected,
-                            returns,
-                        ) = gates
-                        timeline.mark("gates_armed")
-                        timeline.mark("before_negative_task")
-                        subject = asyncio.create_task(_one_original_decision_commit(actual, case))
-                        try:
-                            await read_cases._stage(case, entered, subject)
-                            (work,) = selected
-                            assert case.owner._works[work] is work._capture
-                            assert work._task is subject
-                            assert work._physical_commit is None
-                            await _advance_genuine_stale_metadata(
-                                actual, case, work, metadata_change
+                    # Keep actual DATA live for this positive metadata-only case;
+                    # the final original quality recheck must still judge real content.
+                    quality_peer = (
+                        _live_actual_manual_canaries(
+                            actual,
+                            case.paper.owner.clock.monotonic_ns()
+                            + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS,
+                        )
+                        if metadata_change == "quality"
+                        else nullcontext()
+                    )
+                    async with quality_peer:
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                        ):
+                            (
+                                entered,
+                                start,
+                                first_returned,
+                                first,
+                                _full_returned,
+                                full,
+                                selected,
+                                returns,
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_negative_task")
+                            subject = asyncio.create_task(
+                                _one_original_decision_commit(actual, case)
                             )
-                            _actual_clock_publication_data_refusals(work)
-                            start.set()
-                            await read_cases._stage(case, first_returned, subject)
-                            await _single_commit_outcome(
-                                case, (work, subject, census), returns, metadata_change, first
-                            )
-                            assert await case.paper.owner.run(
-                                lambda writer: not writer.transaction_active
-                            )
-                        except BaseException as error:
-                            errors.append(error)
-                            raise
-                        finally:
-                            start.set()
-                            first.set()
-                            full.set()
-                            await _join_stale_subject(subject, errors[0] if errors else None)
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                assert case.owner._works[work] is work._capture
+                                assert work._task is subject
+                                assert work._physical_commit is None
+                                await _advance_genuine_stale_metadata(
+                                    actual, case, work, metadata_change
+                                )
+                                _actual_clock_publication_data_refusals(work)
+                                start.set()
+                                await read_cases._stage(case, first_returned, subject)
+                                await _single_commit_outcome(
+                                    case, (work, subject, census), returns, metadata_change, first
+                                )
+                                assert await case.paper.owner.run(
+                                    lambda writer: not writer.transaction_active
+                                )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                first.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
 
     asyncio.run(scenario())
 

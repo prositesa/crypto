@@ -66,7 +66,7 @@
       "key": "router_arm64_green",
       "status": "ACTUAL_FAILURES_CLOSED_REQUIRED_FINAL_NATIVE_GATE",
       "established": "Both actual native blockers are closed: protection1PASS/30a and E18 including real UID10PASS/ba. Diagnostic component results only.",
-      "remaining": "ONE final exact-source native fullB/required encodingA on target test3, recording load and including the original SI5 latency file.",
+      "remaining": "Original full d9 train completed RED (x868 failures; native26 failures plus one teardown error). Resolve actual causes, then qualify exact current-main repaired source under final-train/delta rules; no current formal acceptance.",
       "evidence_group": "native_h3",
       "formal_phase_pass": false
     },
@@ -142,7 +142,7 @@
       "key": "regression_green",
       "status": "REQUIRED_SAME_SINGLE_FINAL_WORKFLOW",
       "established": "Current e139 qualifying B40 completed1959PASS/2130.80s; not RUNNING.",
-      "remaining": "Use same verifier workflow; no second near-whole B40 campaign.",
+      "remaining": "Original full d9 train completed RED (x868 failures; native26 failures plus one teardown error). Resolve actual causes, then qualify exact current-main repaired source under final-train/delta rules; no current formal acceptance.",
       "evidence_group": "root",
       "formal_phase_pass": false
     },
@@ -977,7 +977,7 @@
     "phase_closed": false,
     "user_decision_pending": false,
     "seconds": 46.56,
-    "next": "All measured repairs verified; corrected exact-source whole x86 and first full test3 A/3B, then exact-head merge and complete closure. RP1 thorough90 and other23 properties retained; no second property run.",
+    "next": "Resolve original native connection-canary cadence and SYSTEM result-delivery ordering plus B3 first predicates from the active four-case diagnostic; reuse unchanged GREEN. Then qualify actual current-main repair source per strict delta eligibility, exact-head merge and OptionB closure. Original full d9 x868 FAIL/native26 FAIL+one teardown error archived and cleaned; no phase acceptance.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
@@ -1068,7 +1068,10 @@
         "budget_change_authority": "P5-CONFIG-ACTIVATION-WAIT-20261127"
       }
     },
-    "current_measured_timing_repair": "MEASURED_SOURCE_REPAIR_STATIC_GREEN; ACTUAL_DEFAULT_AND_DEADLINE_X86_GREEN16; INTEGRATED_SOURCE_REVIEW_CLOSED0"
+    "current_measured_timing_repair": "MEASURED_SOURCE_REPAIR_STATIC_GREEN; ACTUAL_DEFAULT_AND_DEADLINE_X86_GREEN16; INTEGRATED_SOURCE_REVIEW_CLOSED0",
+    "status": "OPEN_ORIGINAL_FINAL_TRAIN_RED; TEST_ONLY_REPAIRS_FUNCTIONAL9_AND_REPORT7_DIAGNOSTIC_PASS",
+    "current_posttrain_repair": "current_test_contract_repair",
+    "retained_earlier_component_fields": "The earlier source_parent, terminal_component, runtime and nested component facts in this object retain historical evidence, not current phase closure."
   },
   "current_native_focused": {
     "head": "a3a997cbb9a1c9865949e3f9f52bc3799eba73bb",
@@ -1632,7 +1635,7 @@
       "archive_sha256": "0aaba8b658426d1895b84404e028b1a4eb849ea6474c739c875baddf181e319d",
       "owned_frozen_removed": true,
       "qualification": "NONE_DIAGNOSTIC_ONLY",
-      "remaining": "Only changed seven report cases need focused verification; nine unchanged functional passes retained. Original native causes and final exact-source acceptance remain OPEN."
+      "remaining": "Nine unchanged functional passes retained; corrected seven report cases now PASS on483cdf56. Native original causes and final exact-source qualification remain OPEN."
     },
     "phase_acceptance": false,
     "retained_original_final_train": {
@@ -1643,10 +1646,19 @@
     },
     "report_schema_correction": {
       "before_source_head": "22cf9d3341f0b528f625edec0f79f7be0c335027",
-      "before_sha256": "a0d6a8639ee78da84c5558544efe26583ed7f3a30a603dbacae785db733af6b1",
       "source_parent": "e14e9969b26a42ea3547d05a49bc5df62f3e83f3",
       "after_sha256": "9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb",
-      "cause": "Original producer rows include optional typed current_receipt and current_terminal path/hash references; preserve required six fields, validate both known optional references, refuse all other keys. No acceptance boolean change."
+      "cause": "Original producer rows include optional typed current_receipt and current_terminal path/hash references; preserve required six fields, validate both known optional references, refuse all other keys. No acceptance boolean change.",
+      "before_source_git_ref": "22cf9d3341f0b528f625edec0f79f7be0c335027:tests/unit/config/test_posture_and_phase_gate.py",
+      "runtime": {
+        "label": "DIAG-P5-483C-REPORT7-XB-R1",
+        "head": "483cdf56f94a20007f70498c2a7f2853dfad59e1",
+        "passed": 7,
+        "failed": 0,
+        "archive_sha256": "6abdf4c4e6af88f7fdcbf56651396906e4467d01fda106d2a7a487124052a4f3",
+        "owned_frozen_removed": true,
+        "qualification": "NONE_DIAGNOSTIC_ONLY"
+      }
     }
   }
 }

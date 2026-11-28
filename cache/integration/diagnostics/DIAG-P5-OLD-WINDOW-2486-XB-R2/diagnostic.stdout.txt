@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_upgrade_recovers_original_protection_window_without_human_row
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_default_upgrade_recovers_original_protection_window_without_human_row __
+tests/integration/service/test_p5_paper_cp4s_kill.py:236: in test_default_upgrade_recovers_original_protection_window_without_human_row
+    test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(
+tests/integration/service/test_p5_paper_cp4s_kill.py:121: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(_read_line(second, directory))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/service/test_p5_paper_cp4s_kill.py:228: in read
+    line = original_read(child, directory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/service/test_p5_paper_cp4s_kill.py:52: in _read_line
+    return child.read_line(protocol_timeout_s=CP4_PROTOCOL_TIMEOUT_S)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:318: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 839, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 825, in main
+E       asyncio.run(
+E       ~~~~~~~~~~~^
+E           _run(
+E           ^^^^^
+E       ...<4 lines>...
+E           )
+E           ^
+E       )
+E       ^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 693, in _run
+E       runtime = await owner.start_paper()
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 327, in start_paper
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 535, in _start_paper
+E       return await self._observe_paper_service(service, deadline)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 548, in _observe_paper_service
+E       runtime = await service.start()
+E                 ^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 373, in start
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 297, in _start
+E       financial = await self._preparation.quiesce()
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/retained_job.py", line 113, in quiesce
+E       return await self._collect()
+E              ^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/retained_job.py", line 86, in _collect
+E       result = await asyncio.shield(bridge)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+E       result = ctx.run(self.task)
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+E       return fn(*args, **kwargs)
+E     File "/work/src/trader/sys/service/retained_job.py", line 57, in _run
+E       return operation()
+E     File "/work/src/trader/sys/service/paper_service.py", line 245, in _prepare
+E       return paper_financial_source.load_native_flat_financial_source(
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E           inputs.settings,
+E           ^^^^^^^^^^^^^^^^
+E       ...<4 lines>...
+E           authorities=inputs.authorities,
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 6077, in load_native_flat_financial_source
+E       return NativePaperFinancialSource(
+E           settings, store, market, keys, deadline_ns=deadline_ns, authorities=authorities
+E       )
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 1024, in __init__
+E       policy = _adopt_stored_policy(stored, policy)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 6015, in _adopt_stored_policy
+E       raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED
+E   P5-CP4S-ACTUAL {"cold": null, "obligations": null, "observation_count": 0, "observations": [], "primary": null, "ready": null, "startup": null, "trace": [], "trace_count": 0}
+E   
+E   P5-CP4S-ACTUAL {"cold":null,"obligations":null,"observation_count":0,"observations":[],"primary":null,"ready":null,"startup":null,"trace":[],"trace_count":0}
+1 failed in 28.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T08:45:49.261418+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 300492, "steps": {"snapshot": {"exit": 0, "seconds": 79.8, "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}", "files": 2759, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_upgrade_recovers_original_protection_window_without_human_row", "kind": "failed", "fingerprint": "0290e8465c903a5727e49cb7433d971933ebbea2b0432b40700bb0efa4766741", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in main", "E       asyncio.run(", "E       ~~~~~~~~~~~^", "E           _run(", "E           ^^^^^", "E       ...<4 lines>...", "E           )", "E           ^", "E       )", "E       ^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       runtime = await owner.start_paper()", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "E       return await self._observe_paper_service(service, deadline)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "E       runtime = await service.start()", "E                 ^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "E       financial = await self._preparation.quiesce()", "E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/retained_job.py\", line N, in quiesce", "E       return await self._collect()", "E              ^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/retained_job.py\", line N, in _collect", "E       result = await asyncio.shield(bridge)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       result = ctx.run(self.task)", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       return fn(*args, **kwargs)", "E     File \"/work/src/trader/sys/service/retained_job.py\", line N, in _run", "E       return operation()", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _prepare", "E       return paper_financial_source.load_native_flat_financial_source(", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "E           inputs.settings,", "E           ^^^^^^^^^^^^^^^^", "E       ...<4 lines>...", "E           authorities=inputs.authorities,", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in load_native_flat_financial_source", "E       return NativePaperFinancialSource(", "E           settings, store, market, keys, deadline_ns=deadline_ns, authorities=authorities", "E       )", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in __init__", "E       policy = _adopt_stored_policy(stored, policy)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _adopt_stored_policy", "E       raise NativePaperFinancialUnavailableError(\"PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED\")", "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED", "E   P5-CP4S-ACTUAL {\"cold\": null, \"obligations\": null, \"observation_count\": 0, \"observations\": [], \"primary\": null, \"ready\": null, \"startup\": null, \"trace\": [], \"trace_count\": 0}", "E", "E   P5-CP4S-ACTUAL {\"cold\":null,\"obligations\":null,\"observation_count\":0,\"observations\":[],\"primary\":null,\"ready\":null,\"startup\":null,\"trace\":[],\"trace_count\":0}"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_upgrade_recovers_original_protection_window_without_human_row
+RED DIAG-P5-OLD-WINDOW-2486-XB-R2: pytest-B: 3 finding(s)

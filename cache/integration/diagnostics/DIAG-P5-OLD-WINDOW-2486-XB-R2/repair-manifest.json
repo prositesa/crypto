@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "FROZEN_BEFORE_SOURCE_CONTROL_R2_UNRUN",
+  "source_expected_head": "7a4f7b510ba13a546040440cdc4de877e2447953",
+  "product_baseline": "d19815e6272f5da51aa30c3149f8ddc67828e94c",
+  "source_files": [
+    {
+      "path": "tests/integration/service/paper_cp4s_child.py",
+      "before_file": "before/tests/integration/service/paper_cp4s_child.py",
+      "before_sha256": "c98cc8a9fafa62984b0848953e64f4d43c047e60a134676de7409cff59e51bc6",
+      "candidate_file": "candidate/tests/integration/service/paper_cp4s_child.py",
+      "candidate_sha256": "e4151bc626564f1a9641d71f1f5ad0408f9ac18a8ce96b4293f20057ef8f574e"
+    },
+    {
+      "path": "tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "before_file": "before/tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "before_sha256": "8a2c79d388c8766bd656d7c5a148b4e789d17660b08ecbfe5c6532976a27e790",
+      "candidate_file": "candidate/tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "candidate_sha256": "0384653c9fc54e2a7481dab4a14fa942dfe2f1377ef24b5d4852e33eb410c18b"
+    }
+  ],
+  "node": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_upgrade_recovers_original_protection_window_without_human_row",
+  "packet_files": {
+    "change.patch": "509568f15b17108c709168cc58c4761084804e629aabaa467b4fa41f45fd4b63",
+    "r1-to-r2.patch": "8c8553ccbd671e2440f80e097f5fcdab05ecdc9cf675c677f06c6cb4a2073bce",
+    "structural-proof.json": "5af6be79181275fe1fa4606c557f27ea85699652e498226b572a278b66598964"
+  },
+  "product_source_changes": [],
+  "before_must_measure": "Actual first failure at original durable10/current35 recovery predicate; R1 setupRED is not credited.",
+  "runtime": "UNRUN-PENDING-LINUX"
+}

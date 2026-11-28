@@ -1,0 +1,53 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-OLD-WINDOW-2486-XB-R2",
+ "expected_head": "2486611f30a4a219a9faa94bf867b98ba8a541e9",
+ "root_before": {
+  "utc": "2026-11-28T08:45:26Z",
+  "head": "2486611f30a4a219a9faa94bf867b98ba8a541e9",
+  "tree": "f4c693eb04b6dda7c5ce2f5abacc19397b0c20dc",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "70df3ac149e7dd9c0ff3562fe9336ad3695c870932d09d00cd469f7750b7fcc3"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T08:45:29Z",
+  "head": "2486611f30a4a219a9faa94bf867b98ba8a541e9",
+  "tree": "f4c693eb04b6dda7c5ce2f5abacc19397b0c20dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "70df3ac149e7dd9c0ff3562fe9336ad3695c870932d09d00cd469f7750b7fcc3"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/integration/service/paper_cp4s_child.py",
+   "before_file": "before/tests/integration/service/paper_cp4s_child.py",
+   "before_sha256": "c98cc8a9fafa62984b0848953e64f4d43c047e60a134676de7409cff59e51bc6",
+   "candidate_file": "candidate/tests/integration/service/paper_cp4s_child.py",
+   "candidate_sha256": "e4151bc626564f1a9641d71f1f5ad0408f9ac18a8ce96b4293f20057ef8f574e"
+  },
+  {
+   "path": "tests/integration/service/test_p5_paper_cp4s_kill.py",
+   "before_file": "before/tests/integration/service/test_p5_paper_cp4s_kill.py",
+   "before_sha256": "8a2c79d388c8766bd656d7c5a148b4e789d17660b08ecbfe5c6532976a27e790",
+   "candidate_file": "candidate/tests/integration/service/test_p5_paper_cp4s_kill.py",
+   "candidate_sha256": "0384653c9fc54e2a7481dab4a14fa942dfe2f1377ef24b5d4852e33eb410c18b"
+  }
+ ],
+ "selectors": [
+  "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_upgrade_recovers_original_protection_window_without_human_row"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "737fc78754c7921e462722f75bc76981a21422dd1ea5124c319158b0e59fb453",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Original14 positive setting/system/economic/source-reuse cases with exact source parameter IDs. No observer, CP4 rerun or new tests."
+}

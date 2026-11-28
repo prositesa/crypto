@@ -107,10 +107,15 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
         executions history (api/history/v3/market/<symbol>/executions, 1000 a page, continuation
         token), one file per complete month and per day of the current month, days sealed into the
         month, each unit once it ended KRAKEN_TRADES_SETTLE ago (one hour: the history's lag was
-        measured at seconds on 2026-11-27, plus a documented margin); timestamps non-decreasing,
-        execution uids unique among the executions of one timestamp (overlapping pages land there),
-        every row inside the unit; each row keeps the maker, taker and old taker orders' orderType
-        as given (the only trade-type marker the venue publishes).
+        measured at seconds on 2026-11-27, plus a documented margin); rows in non-decreasing order
+        of the element timestamp (the venue's own page order is not by timestamp in some eras: a row
+        up to KRAKEN_TRADES_REORDER_MS below the highest timestamp seen is put in its place, a later
+        one is a refusal), execution uids unique among the executions of one timestamp (overlapping
+        pages land there), every row inside the unit; each row keeps the element and the execution
+        timestamp (they differ by milliseconds in some eras) and the maker, taker and old taker
+        orders' orderType as given (the only trade-type marker the venue publishes). Files written
+        before the execution timestamp column (KRAKEN_TRADES_HEADER_V1) stay valid: their two
+        timestamps were equal on every row, and they are read with the column filled from the first.
 A file whose format is not one of the measured ones is a per-file refusal
 (<venue>-trades.refused.jsonl), asked again after REFUSED_RETRY_DAYS or by another program version,
 never blocking the other files. A file whose download failed (checksum, length, gzip or ZIP CRC, an
@@ -183,6 +188,7 @@ import datetime as dt
 import fcntl
 import gzip
 import hashlib
+import heapq
 import http.client
 import io
 import json
@@ -731,7 +737,11 @@ KRAKEN_ORDER_COLUMNS = (
     "timestamp_ms",
     "last_update_ms",
 )
-KRAKEN_TRADES_HEADER = ",".join(
+# The header of the trade files written up to 2026-11-28: no execution timestamp column. That
+# program refused every element whose execution timestamp differed from the element timestamp, so
+# each of their rows had both equal; read_trade_lines reads them with the column filled from
+# timestamp_ms, and a month is sealed from such daily files in the current format.
+KRAKEN_TRADES_HEADER_V1 = ",".join(
     [
         "timestamp_ms",
         "execution_uid",
@@ -745,7 +755,22 @@ KRAKEN_TRADES_HEADER = ",".join(
         "event_uid",
     ]
 )
+# timestamp_ms is the element timestamp (the venue pages, filters and orders by it); the execution
+# timestamp is kept beside it. Measured 2026-11-28 (keyless executions GETs from the laptop, 1 a
+# second; claude-85437152 kraken-ts-20261128/FACTS.md): the element timestamp was 1 to 107 ms after
+# the execution timestamp on some rows of 2025-03..2026-10-06 and equal on every sampled row before
+# and after; it was never earlier. No relation between the two is required here: both are kept.
+KRAKEN_TRADES_HEADER = KRAKEN_TRADES_HEADER_V1 + ",execution_timestamp_ms"
+KRAKEN_TRADES_NCOL_V1 = KRAKEN_TRADES_HEADER_V1.count(",") + 1
 KRAKEN_TRADES_NCOL = KRAKEN_TRADES_HEADER.count(",") + 1
+# How far below the highest element timestamp seen a venue row may come and still be put in its
+# place (TradeWriter); a row below one already written is a refusal of the unit. Measured
+# 2026-11-28 (claude-85437152 kraken-ts-20261128/FACTS.md): the executions history's page order is
+# not by timestamp in 2022-06..2025-01, the same order ascending, descending and in split windows
+# (2023-06-01 00-03 UTC: 2,691 executions each way, none repeated, none outside the window); whole
+# PF_XBTUSD months 2023-08 (314,167 rows) went at most 30.2 s below the highest timestamp seen.
+# Margin: ten minutes, 20 x that; the cost is only the rows held meanwhile (a few thousand).
+KRAKEN_TRADES_REORDER_MS = 10 * 60_000
 KRAKEN_CRYPTO = frozenset(
     {  # kr-design KC4: the closed allow-list; any other category is not crypto
         "DeFi",
@@ -5548,9 +5573,10 @@ def kraken_order(value: object, symbol: str, what: str) -> list[str]:
 
 
 def kraken_execution(element: object, symbol: str) -> tuple[int, str, str]:
-    """(timestamp, execution uid, CSV line) of one executions element in the measured shape
+    """(element timestamp, execution uid, CSV line) of one executions element in the measured shape
     (history-measure SUMMARY 3): {uid, timestamp, event: {Execution: {execution: {...},
-    takerReducedQuantity}}}, the element and execution timestamps equal."""
+    takerReducedQuantity}}}. The element and the execution timestamp are both kept (the last
+    column; they differ by milliseconds in some eras, KRAKEN_TRADES_HEADER)."""
     item = kraken_keys(element, KRAKEN_ELEMENT_KEYS, frozenset(), "element")
     event = kraken_keys(item["event"], frozenset({"Execution"}), frozenset(), "event")
     wrapper = kraken_keys(event["Execution"], KRAKEN_EVENT_KEYS, frozenset(), "Execution")
@@ -5558,8 +5584,7 @@ def kraken_execution(element: object, symbol: str) -> tuple[int, str, str]:
         wrapper["execution"], KRAKEN_EXECUTION_KEYS, KRAKEN_EXECUTION_OPTIONAL, "execution"
     )
     stamp = kraken_stamp(item["timestamp"], "element timestamp")
-    if kraken_stamp(execution["timestamp"], "execution timestamp") != stamp:
-        raise Refused("element and execution timestamps differ")
+    executed = kraken_stamp(execution["timestamp"], "execution timestamp")
     uid = kraken_text(execution["uid"], "execution uid")
     cells = [
         stamp,
@@ -5577,6 +5602,7 @@ def kraken_execution(element: object, symbol: str) -> tuple[int, str, str]:
         else:
             cells += [""] * len(KRAKEN_ORDER_COLUMNS)
     cells.append(kraken_text(item["uid"], "element uid"))
+    cells.append(executed)
     return int(stamp), uid, ",".join(cells)
 
 
@@ -5663,8 +5689,9 @@ def kraken_executions(
 
 
 class TradeOrder:
-    """The order rules of a trade unit: timestamps non-decreasing inside [start, end), execution
-    uids unique among the executions of one timestamp (paging overlaps land there)."""
+    """The order rules of a written trade unit: timestamps non-decreasing inside [start, end),
+    execution uids unique among the executions of one timestamp (paging overlaps land there).
+    TradeWriter puts the venue's rows in this order first (KRAKEN_TRADES_REORDER_MS)."""
 
     def __init__(self, start: int, end: int) -> None:
         self.start, self.end = start, end
@@ -5691,53 +5718,83 @@ class TradeOrder:
 
 
 class TradeWriter:
-    """A trade unit streamed into <file>.part (gzip, mtime 0) under the order rules."""
+    """A trade unit streamed into <file>.part (gzip, mtime 0) under the order rules. Rows are held
+    until the highest timestamp seen is KRAKEN_TRADES_REORDER_MS past them and written in timestamp
+    order (rows of one timestamp in the order they came), so a venue row up to that far below an
+    earlier one lands in its place; a row below one already written breaks TradeOrder (a refusal).
+    At most the rows of that window are held."""
 
     def __init__(self, path: Path, start: int, end: int) -> None:
         self.path = path
         self.order = TradeOrder(start, end)
+        self.held: list[tuple[int, int, str, str]] = []  # heap of (timestamp, arrival, uid, line)
+        self.arrivals = 0
+        self.high: int | None = None
         self.raw = path.open("wb")
         self.gz = gzip.GzipFile(filename="", mode="wb", fileobj=self.raw, compresslevel=6, mtime=0)
         self.gz.write((KRAKEN_TRADES_HEADER + "\n").encode("ascii"))
 
     def add(self, rows: Iterable[tuple[int, str, str]]) -> None:
         for ts, uid, line in rows:
-            self.order.add(ts, uid, self.path.name)
-            self.gz.write((line + "\n").encode("ascii"))
+            heapq.heappush(self.held, (ts, self.arrivals, uid, line))
+            self.arrivals += 1
+            self.high = ts if self.high is None else max(self.high, ts)
+            while self.held and self.held[0][0] <= self.high - KRAKEN_TRADES_REORDER_MS:
+                self.emit(heapq.heappop(self.held))
+
+    def emit(self, item: tuple[int, int, str, str]) -> None:
+        ts, _arrival, uid, line = item
+        self.order.add(ts, uid, self.path.name)
+        self.gz.write((line + "\n").encode("ascii"))
+
+    def flush(self) -> None:
+        """Write every held row (the unit's walk has ended)."""
+        while self.held:
+            self.emit(heapq.heappop(self.held))
 
     def close(self) -> None:
+        self.flush()
         self.gz.close()
         self.raw.flush()
         os.fsync(self.raw.fileno())
         self.raw.close()
 
     def abort(self) -> None:
+        self.held.clear()
         with contextlib.suppress(OSError, ValueError, EOFError):
             self.gz.close()
         self.raw.close()
 
 
 def read_trade_lines(path: Path, start: int, end: int) -> Iterator[tuple[int, str, str]]:
-    """Every row of a written trade unit, checked: the gzip stream, the header, the column count,
-    the order rules (non-decreasing timestamps inside [start, end), uids unique per timestamp)."""
+    """Every row of a written trade unit, checked: the gzip stream, the header (the current one or
+    KRAKEN_TRADES_HEADER_V1), the column count, both timestamps, the order rules (non-decreasing
+    timestamps inside [start, end), uids unique per timestamp). Lines come in the current format:
+    a V1 line gets its execution timestamp from its timestamp_ms (equal on every V1 row)."""
     order = TradeOrder(start, end)
     try:
         with gzip.open(path, "rb") as handle:
-            if handle.readline() != (KRAKEN_TRADES_HEADER + "\n").encode("ascii"):
+            header = handle.readline()
+            if header == (KRAKEN_TRADES_HEADER + "\n").encode("ascii"):
+                ncol, v1 = KRAKEN_TRADES_NCOL, False
+            elif header == (KRAKEN_TRADES_HEADER_V1 + "\n").encode("ascii"):
+                ncol, v1 = KRAKEN_TRADES_NCOL_V1, True
+            else:
                 raise DataError(f"{path.name}: header is not the trades header")
             for raw in handle:
                 if not raw.endswith(b"\n"):
                     raise DataError(f"{path.name}: torn last line")
                 line = raw[:-1].decode("ascii")
                 cells = line.split(",", 2)
-                if line.count(",") + 1 != KRAKEN_TRADES_NCOL or not cells[0].isdigit():
+                executed = cells[0] if v1 else line.rpartition(",")[2]
+                if line.count(",") + 1 != ncol or not cells[0].isdigit() or not executed.isdigit():
                     raise DataError(f"{path.name}: bad line {line[:80]!r}")
                 ts = int(cells[0])
                 try:
                     order.add(ts, cells[1], path.name)
                 except Refused as exc:  # a written file: damage, not a format of the venue
                     raise DataError(str(exc)) from None
-                yield ts, cells[1], line
+                yield ts, cells[1], (f"{line},{executed}" if v1 else line)
     except (OSError, EOFError, UnicodeDecodeError, zlib.error) as exc:
         raise DataError(f"{path.name}: {type(exc).__name__}: {exc}") from None
 

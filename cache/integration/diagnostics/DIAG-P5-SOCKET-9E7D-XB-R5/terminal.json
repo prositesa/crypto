@@ -1,0 +1,57 @@
+{
+ "status": "SOCKET_OBSERVER_COMPATIBLE_RAW_ROWS_COMPLETE",
+ "qualification": "NONE_DIAGNOSTIC_COMPONENT_ONLY",
+ "label": "DIAG-P5-SOCKET-9E7D-XB-R5",
+ "head": "9e7d063e7af2d72a01310ba436404102885a5bcc",
+ "tree": "b00746d0be328eae266d84069bf9bb40ea437b0d",
+ "passed": 1,
+ "step_seconds": 17.7,
+ "known_observer_nodes": [
+  "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys"
+ ],
+ "source_file_sha256": {
+  "tests/unit/service/test_default_paper_execution.py": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329"
+ },
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "d4f566e914a4702c9fd44fdb7d2e5cac4c5e62264103a28f7553d5e9b8dd4f10",
+  "tests/support/native_causes_guard_capture.py": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+  "tests/support/native_causes_extra_capture.py": "612bc36c5f16922486963d212d39acb5f1b7ab44ba507373db73ffd113b17893"
+ },
+ "observer_outputs_sha256": "99c83806525ed9cb5becdfb5a2dad06dfd17f5a122b7ddf6163624b207caf9db",
+ "rows": 3785,
+ "counts": {
+  "fake_http_start.return": 3,
+  "fake_ws_start.return": 2,
+  "transport_abort.return": 218,
+  "transport_abort.start": 218,
+  "transport_base_init.return": 210,
+  "transport_base_init.start": 210,
+  "transport_close.return": 202,
+  "transport_close.start": 202,
+  "transport_connection_lost.return": 210,
+  "transport_connection_lost.start": 210,
+  "transport_del.return": 210,
+  "transport_del.start": 210,
+  "transport_force_close.return": 218,
+  "transport_force_close.start": 218,
+  "transport_socket_close.return": 202,
+  "transport_socket_close.start": 202,
+  "transport_socket_connection_lost.return": 210,
+  "transport_socket_connection_lost.start": 210,
+  "transport_socket_init.return": 210,
+  "transport_socket_init.start": 210
+ },
+ "limits": {
+  "faults": 8,
+  "rows": 8192,
+  "weak_objects": 1024
+ },
+ "observer_errors": [],
+ "overflow": false,
+ "owned_Docker_absent": true,
+ "original_temp_files_removed": true,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-SOCKET-9E7D-XB-R5.zip",
+ "archive_sha256": "fd6c0c8658a35f43a745d2b024830ad3535546f4b2a19de3f64922dfc7d63972",
+ "owned_worktree_removed": true
+}

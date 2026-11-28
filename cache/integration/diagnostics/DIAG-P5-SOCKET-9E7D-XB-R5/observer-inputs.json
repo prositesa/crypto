@@ -1,0 +1,89 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-SOCKET-9E7D-XB-R5",
+ "expected_head": "9e7d063e7af2d72a01310ba436404102885a5bcc",
+ "before": {
+  "utc": "2026-11-28T02:29:59Z",
+  "head": "9e7d063e7af2d72a01310ba436404102885a5bcc",
+  "tree": "b00746d0be328eae266d84069bf9bb40ea437b0d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "14e77369ac9b17ffc2c0c7e0bf09d577a94df1cedbb31ac84a42ae1da97666a2"
+ },
+ "after_clean": {
+  "utc": "2026-11-28T02:31:55Z",
+  "head": "9e7d063e7af2d72a01310ba436404102885a5bcc",
+  "tree": "b00746d0be328eae266d84069bf9bb40ea437b0d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "14e77369ac9b17ffc2c0c7e0bf09d577a94df1cedbb31ac84a42ae1da97666a2"
+ },
+ "nodes": [
+  "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys"
+ ],
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "d4f566e914a4702c9fd44fdb7d2e5cac4c5e62264103a28f7553d5e9b8dd4f10",
+  "tests/support/native_causes_guard_capture.py": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+  "tests/support/native_causes_extra_capture.py": "612bc36c5f16922486963d212d39acb5f1b7ab44ba507373db73ffd113b17893"
+ },
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "manifest_sha256": "e3379b702c3caf7bca47e3e7c86dee13854f913ef72947ff580d737aa886e148",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "captured_outputs": {
+  "observer_records": 3,
+  "observer_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-SOCKET-9E7D-XB-R5\\captured\\observer-outputs.jsonl",
+  "observer_sha256": "99c83806525ed9cb5becdfb5a2dad06dfd17f5a122b7ddf6163624b207caf9db",
+  "snapshots": [
+   {
+    "stage": "ORIGINAL_CALL_REPORT",
+    "original_outcome": "passed",
+    "events": 3785,
+    "rows_retained": 3785,
+    "limits": {
+     "faults": 8,
+     "rows": 8192,
+     "weak_objects": 1024
+    },
+    "status": "OBSERVED_ONLY"
+   },
+   {
+    "stage": "FINAL_AFTER_ORIGINAL_RETIREMENT",
+    "original_outcome": null,
+    "events": 3785,
+    "rows_retained": 3785,
+    "limits": {
+     "faults": 8,
+     "rows": 8192,
+     "weak_objects": 1024
+    },
+    "status": "OBSERVED_ONLY"
+   },
+   {
+    "stage": "ORIGINAL_CALL_REPORT",
+    "original_outcome": "passed",
+    "events": 3785,
+    "rows_retained": 3785,
+    "limits": {
+     "faults": 8,
+     "rows": 8192,
+     "weak_objects": 1024
+    },
+    "status": "OBSERVED_ONLY"
+   }
+  ],
+  "issues": [],
+  "compatibility": "RAW_SOCKET_ROWS_COMPLETE",
+  "qualification": "NONE; original errors/outcomes/unknown origins retained"
+ },
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "cleanup": "Only four verified owned files removed when terminal and unchanged. Worktree retained: Root must archive/verify logs before original q.cleanup."
+}

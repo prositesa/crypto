@@ -1,0 +1,279 @@
+router P5-FINAL-0E56C4-NATIVE-20261127-B3: root@172.31.0.5:/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z, 2758 files, job pytest-B, target test3 (trader-test3 at root@172.31.0.5), logs .cache/linux-gate/P5-FINAL-0E56C4-NATIVE-20261127-B3/run-0001
+Looking in links: /run/si5-e18-tool-fixture/inputs/wheels
+Processing /run/si5-e18-tool-fixture/inputs/wheels/alembic-1.20.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 12))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/annotated_types-0.8.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 15))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/anyio-4.15.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 18))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 22))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 27))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/h11-0.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 31))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpcore2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 34))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpx2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 37))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/idna-3.20-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 40))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/mako-1.4.3-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 43))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/markupsafe-3.0.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 47))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pycparser-3.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 51))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic-2.13.5-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 54))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 58))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/sqlalchemy-2.1.3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 63))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/truststore-0.10.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 67))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_extensions-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 70))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_inspection-0.4.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 73))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 77))
+Installing collected packages: websockets, typing-inspection, typing-extensions, truststore, sqlalchemy, pydantic-core, pydantic, pycparser, markupsafe, mako, idna, httpx2, httpcore2, h11, cryptography, cffi, anyio, annotated-types, alembic
+
+Successfully installed alembic-1.20.0 annotated-types-0.8.0 anyio-4.15.1 cffi-2.1.1 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 mako-1.4.3 markupsafe-3.0.4 pycparser-3.0 pydantic-2.13.5 pydantic-core-2.46.5 sqlalchemy-2.1.3 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 websockets-17.2
+===== install: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work
+===== pytest-B: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /data/s/B/report-pytest-B.json --basetemp=/data/s/B/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain tests/unit/ctl tests/unit/marketdata tests/contract tests/hardening/h1 tests/hardening/h2 tests/hardening/h3/test_gate_adversary.py tests/hardening/h3/test_secret_canary.py tests/hardening/h3/test_spies.py tests/hardening/h3/test_write_paths.py tests/hardening/h4 tests/hardening/h5 tests/unit/vault tests/unit/binance_market tests/integration tests/unit/scanner tests/unit/marketcheck tests/unit/sim tests/unit/control tests/unit/bus tests/probes -k not ((test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E12-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E5-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-88) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-89) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E1-KNOWN-RANDOM-CID) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E1-CF-01-BOOK-HASH-DOMAIN) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E1-CF-04-UNTRUSTED-SNAPSHOT) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E2-KNOWN-GTX-AS-GTD) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-01-TERMINAL-REGRESSION) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-02-CUMULATIVE-DECREASE) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-06-APPROVED-BODY-REWRITE) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-07) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-08) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-85) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-27) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-70) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-74) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-75) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-78) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-91a) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-91b) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-93) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-94) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-E14-CLOSE) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-92) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R07) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R08) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R10) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R15) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R12) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E14R-R17) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-05) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-06b) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-07) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-08) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-09) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-10) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-11) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-12) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-13) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-14) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-15) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E11-CF-16) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E15-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E15-CF-02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E15-CF-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E15-CF-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E15-CF-05) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-08) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-10) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-15) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-16) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-17) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-18) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-19) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-20) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-25) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-26) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-27) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-28) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-29) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-30) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-31) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-32) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-33) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-34) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-35) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-36) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-NEW-BOOL-VERSION-ACCEPTED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-SI5-NEW-PEER-POLICY-MUTABLE) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-05) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-07) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-08) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-09) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-10) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-11) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-12) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and GATE-H1FIX-13) or (test_mutations.py and test_m01_submit_without_its_duplicate_check) or (test_mutations.py and test_m02_submit_without_its_instrument_lock) or (test_mutations.py and test_m03_dispatch_ignoring_a_lost_claim) or (test_mutations.py and test_m04_db_claim_granting_a_handed_row) or (test_mutations.py and test_m05_ai_intent_passing_a_manual_symbol) or (test_mutations.py and test_m06_client_id_not_recomputed_deterministically) or (test_mutations.py and test_m07_a_new_connection_carrying_a_stored_key) or (test_mutations.py and test_m08_a_sent_row_treated_as_never_sent) or (test_mutations.py and test_m09_a_gate_answer_of_another_request_taken_as_its_own) or (test_mutations.py and test_m12_a_begun_emergency_step_sent_again) or (test_mutations.py and test_m13_a_spare_handed_out_twice) or (test_mutations.py and test_m14_a_write_connection_carrying_two_requests) or (test_mutations.py and test_m15_dispatch_slice_without_its_duplicate_check) or (test_mutations.py and test_m16_paper_without_its_durable_dispatch_identity) or (test_mutations.py and test_h2_m01_resume_settling_a_sent_row_never_sent_is_caught) or (test_mutations.py and test_h2_m02_a_boot_clock_gate_without_the_wall_mark_is_caught) or (test_mutations.py and test_h2_m03_reading_during_a_418_ban_is_caught) or (test_mutations.py and test_h2_m04_the_day_from_the_host_clock_is_caught) or (test_mutations.py and test_h2_m05_a_loss_at_exactly_midnight_dropped_from_today_is_caught) or (test_mutations.py and test_h2_m06_a_silenced_durability_sentinel_is_caught) or (test_mutations.py and test_h2_m07_a_guard_order_bound_on_an_unknown_write_status_is_caught) or (test_mutations.py and test_h2_m08_never_sent_across_a_boot_change_is_caught) or (test_mutations.py and test_h2_m10_a_torn_tail_read_as_a_chain_break_is_caught) or (test_mutations.py and test_h2_m12_a_paper_catch_up_dropping_the_midnight_funding_is_caught) or (test_drift_mutations.py and test_m01_a_failed_read_captured_as_flat_is_caught) or (test_drift_mutations.py and test_m02_a_skipped_per_instrument_failure_is_caught) or (test_drift_mutations.py and test_m03_sbox_unknown_taken_as_sent_is_caught) or (test_drift_mutations.py and test_m04_gps_exempted_without_sbox_sent_is_caught) or (test_drift_mutations.py and test_m05_gps_treated_as_d14_is_caught) or (test_drift_mutations.py and test_m06_a_stable_count_kept_across_a_failed_read_is_caught) or (test_drift_mutations.py and test_m07_a_repeated_n13_sweep_is_caught) or (test_drift_mutations.py and test_m08_a_stop_never_resolved_by_id_is_caught) or (test_drift_mutations.py and test_m09_a_cursor_moved_past_a_failed_read_is_caught) or (test_drift_mutations.py and test_m10_a_void_handed_on_every_read_is_caught) or (test_drift_mutations.py and test_m11_a_protect_that_flattens_is_caught) or (test_drift_mutations.py and test_m12_a_cancel_key_that_changes_per_call_is_caught) or (test_hsuites_kills.py and test_h3_m06_a_rogue_safe_box_allow_list_row_fails_the_venue_row_pin) or (test_hsuites_kills.py and test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin) or (test_write_paths.py and test_mutation_an_aliased_or_bound_factory_reference_fails_the_seam_pin) or (test_write_paths.py and test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard) or (test_write_paths.py and test_mutation_the_live_lock_forced_open_lets_the_repairs_reach_sbox_sock) or (test_write_paths.py and test_mutation_a_default_write_target_fails_the_named_transport_guard) or (test_write_paths.py and test_mutation_a_non_get_method_member_fails_the_named_transport_guard) or (test_write_paths.py and test_mutation_a_non_get_request_line_fails_the_h3_wire_guard) or (test_write_paths.py and test_mutation_the_live_lock_forced_open_lets_the_guard_reach_sbox_sock) or (test_write_paths.py and test_mutation_the_live_lock_forced_open_fails_the_named_software_lock_guard) or (test_write_paths.py and test_mutation_a_licence_minted_without_phase_gate_hands_a_frame_to_the_gate) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and H3-M08-COMPUTED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-13) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-28) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-29) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-30) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-32) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-33) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-35) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-36) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-37) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-38) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-39) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-40) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-64) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-65) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-66) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-67) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-81) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P08) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P09) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-P11) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-G01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-G03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-S01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-S02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-S03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-E01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E12R-E02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-05) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E16-CF-07) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E16-PACKAGE-LINE-COUNT-9) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-60) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E17-VERB-BEYOND-LIST) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-84) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and F-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and F-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and F-05) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and F-06) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and F-07) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and SI6R-M19) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-17) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-31) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-45) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-46) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-47) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-48) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-49) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-50) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-51) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-52) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-53) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-54) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-54-E13) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-55) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and M5-55-E13) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E3-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E3-CF-02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E3-CF-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E3-CF-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E13-CF-01) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E13-CF-02) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E13-CF-03) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-E13-CF-04) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E13-FOREIGN-POSITION-PROTECTED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E8-COINM-ALGO-VERIFIED) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9-SILENCE-ON-DATA-FRAMES) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9R-U9) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9R-U10) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9R-S2) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9R-R4) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9R-R6) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and E9R-R7) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and MV17R-M09) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and MV17R-M20) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and MV17R-M23) or (test_mutation_round.py and test_run_row_is_killed_in_the_call_phase and NEW-P5-RECOVERY-CASH-01))
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+...............Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/architecture/rules/scope.py", line 1364 in _docstring_ids
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/architecture/rules/scope.py", line 1693 in _kraken_findings
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/architecture/rules/scope.py", line 1733 in scan_scope_law
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/unit/ctl/test_market_scope.py", line 142 in findings_in_src
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/unit/ctl/test_market_scope.py", line 149 in test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  <invalid frame>
+........................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+...............................................Timeout (0:02:00)!
+Thread 0x0000ffff977ef160 [child-pipe-read] (most recent call first):
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/unit/store/support.py", line 236 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffff967cf160 [child-pipe-read] (most recent call first):
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/unit/store/support.py", line 236 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffff96fdf160 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/unit/store/support.py", line 246 in next_line
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/unit/store/support.py", line 289 in read_line
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/integration/execution/h2_simulation_campaign.py", line 151 in _kill
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/integration/execution/h2_simulation_campaign.py", line 214 in run_original_simulation_campaign
+  File "/data/test-runs/P5-FINAL-0E56C4-NATIVE-20261127-B3-20261128T013548Z/B/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

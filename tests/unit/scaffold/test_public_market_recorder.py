@@ -6,7 +6,8 @@ import asyncio
 import gzip
 import json
 import os
-from typing import TYPE_CHECKING, Any
+import urllib.request
+from typing import TYPE_CHECKING, Any, Self
 
 import pytest
 import websockets
@@ -100,7 +101,10 @@ class PublicPeer:
 
     async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
         self.calls.append((venue, path, params))
-        return self.replies.pop(0)
+        reply = self.replies.pop(0)
+        if isinstance(reply, BaseException):
+            raise reply
+        return reply
 
 
 def test_ratio_wire_contracts_keep_exact_values_and_page_before_boundary() -> None:
@@ -471,3 +475,79 @@ def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
     assert len(gaps) == 1
     assert gaps[0]["data"]["from_ms"] == old_stamp
     assert gaps[0]["data"]["to_ms"] >= old_stamp
+
+
+def _outside_window() -> recorder.PublicRefusalError:
+    # The venue's measured answer (router, 2026-11-28), written out: never the code's constant.
+    return recorder.PublicRefusalError("50030", "Illegal time range")
+
+
+@pytest.mark.parametrize(("metric", "period"), [("long_short", "1H"), ("taker", "5m")])
+def test_okx_history_backfill_completes_at_the_served_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, metric: str, period: str
+) -> None:
+    """OKX answers an end time older than its served window with 50030 'Illegal time range'
+    (measured on the router 2026-11-28), not an empty page; the backfill ends there."""
+    _room(monkeypatch)
+    monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+    spec = recorder.Ratio("okx", "YGG", metric, period)
+    rows = (
+        [["7200000", "1.25", "1"], ["3600000", "1.20", "1"]]
+        if metric == "taker"
+        else [
+            ["7200000", "1.25"],
+            ["3600000", "1.20"],
+        ]
+    )
+    peer = PublicPeer([{"data": rows}, _outside_window()])
+    asyncio.run(recorder._record_ratio(recorder.Journal(tmp_path), peer, spec, history=True))
+    assert [call[2].get("end") if call[2] else None for call in peer.calls] == [None, "3599999"]
+    assert {row["ts"] for row in _rows(tmp_path / spec.area)} == {3_600_000, 7_200_000}
+    state = json.loads((tmp_path / "progress/history" / (spec.area + ".json")).read_bytes())
+    assert state["complete"] is True
+    assert state["latest"] == 7_200_000
+
+
+@pytest.mark.parametrize(
+    ("before", "refusal"),
+    [
+        (None, ("50030", "Illegal time range")),
+        (3_599_999, ("50011", "Illegal time range")),
+        (3_599_999, ("50030", "Too Many Requests")),
+    ],
+)
+def test_okx_other_refusals_still_fail_loudly(before: int | None, refusal: tuple[str, str]) -> None:
+    spec = recorder.Ratio("okx", "YGG", "long_short", "1H")
+    peer = PublicPeer([recorder.PublicRefusalError(*refusal)])
+    with pytest.raises(recorder.PublicRefusalError) as caught:
+        asyncio.run(spec.page(peer, before=before))
+    assert (caught.value.code, caught.value.message) == refusal
+    assert caught.value.args == (f"public API refused: {refusal[0]}",)
+
+
+@pytest.mark.parametrize(
+    ("body", "code", "message"),
+    [
+        (b'{"code":"50030","msg":"Illegal time range","data":[]}', "50030", "Illegal time range"),
+        (b'{"retCode":10001,"retMsg":"params error","result":{}}', "10001", "params error"),
+    ],
+)
+def test_public_refusal_keeps_the_venue_code_and_message(
+    monkeypatch: pytest.MonkeyPatch, body: bytes, code: str, message: str
+) -> None:
+    class Response:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_exc: object) -> None:
+            return None
+
+        def read(self, _limit: int) -> bytes:
+            return body
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_k: Response())
+    url = recorder.HOSTS["okx"] + "/api/v5/rubik/stat/contracts/long-short-account-ratio"
+    with pytest.raises(recorder.PublicRefusalError) as caught:
+        recorder.PublicHTTP._get(url)
+    assert (caught.value.code, caught.value.message) == (code, message)
+    assert isinstance(caught.value, ValueError)

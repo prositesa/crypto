@@ -606,7 +606,7 @@ def _select_registered_default_version(verify_default_ms: int) -> None:
         for key in original
     )
     assert all(old is new for old, new in zip(original, selected, strict=True) if old.name != name)
-    configuration_keys.REGISTERED_KEYS = selected
+    pytest.MonkeyPatch().setattr(configuration_keys, "REGISTERED_KEYS", selected)
 
 
 async def _default_version_settings(

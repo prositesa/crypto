@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Focused native components GREEN: actual35s PAPER order/FULL/nonflat/old10-new35 cold recovery; quality/invalidate2PASS at62d6 with specialized AST held; probe1PASS49.86s at82c317 after measured live-DATA setup repair. Current main c61d56/PR229 joined before freeze. Remaining: ONE exact-source whole x86/nativeA+3serialB, final review association, merge/OptionB closure. Receipt: .cache/integration/diagnostics/DIAG-P5-PROBE-LIVE-82C317-NB-R2.
+- State: All focused native failures resolved; actual35/nonflat/legacy upgrade and quality/invalidate/probe components GREEN. Current-main96107 full PG stopped before any whole/native launch: CP4 Final registry assignment and policy fixture bare-key self-oracle. Test-only repairs use the original process-lifetime pytest patch API and literal config-row inputs/version oracles; production src unchanged. Integrated source association C0 on18src/6bf768, whole src tree held; final freeze/full PG, whole x86/nativeA+3B and merge/OptionB OPEN. Receipt: .cache/integration/qualifications/P5-FINAL-96107E-NATIVE-20261128.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

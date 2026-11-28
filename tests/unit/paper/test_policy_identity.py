@@ -211,14 +211,23 @@ def test_default_upgrade_keeps_all_other_versions_and_seed_provenance_bound(
     async def scenario() -> None:
         with financial_rig(tmp_path / changed) as fixture:
             old = _protection_default_settings(10_000)
-            key, value = {
-                "other-setting": (EXEC_REPORT_WAIT_MS, "9000"),
-                "protection-row": (PROTECT_VERIFY_DEADLINE_MS, "35000"),
-                "seed-origin": (PAPER_STARTING_EQUITY_USD, '"10000"'),
-            }[changed]
-            documents = (row(key, value, actor=HUMAN),)
+            documents = (
+                {
+                    "other-setting": row(EXEC_REPORT_WAIT_MS, "9000", actor=HUMAN),
+                    "protection-row": row(PROTECT_VERIFY_DEADLINE_MS, "35000", actor=HUMAN),
+                    "seed-origin": row(PAPER_STARTING_EQUITY_USD, '"10000"', actor=HUMAN),
+                }[changed],
+            )
             current = _protection_default_settings(35_000, documents)
-            assert current.version_of(key) == 1
+            assert current.version_of(EXEC_REPORT_WAIT_MS) == (
+                1 if changed == "other-setting" else 0
+            )
+            assert current.version_of(PROTECT_VERIFY_DEADLINE_MS) == (
+                1 if changed == "protection-row" else 0
+            )
+            assert current.version_of(PAPER_STARTING_EQUITY_USD) == (
+                1 if changed == "seed-origin" else 0
+            )
             stored = _policy_with_settings_identity(fixture.policy, old)
             fresh = _policy_with_settings_identity(_restarted(fixture.policy), current, documents)
             original = encode_financial(stored)

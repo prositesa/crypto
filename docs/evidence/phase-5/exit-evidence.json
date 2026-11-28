@@ -504,7 +504,33 @@
       "no_native_recovery_or_relabel": true
     },
     "current_main_before_final_freeze": "c61d5699f0c03d622862a1bd2ce7cb1ac42ab57d",
-    "current_status": "ALL_FOCUSED_NATIVE_FAILURES_RESOLVED; ONE_NEW_EXACT_HEAD_FINAL_TRAIN_PENDING"
+    "current_status": "ALL_FOCUSED_NATIVE_FAILURES_RESOLVED; ONE_NEW_EXACT_HEAD_FINAL_TRAIN_PENDING",
+    "pregate_96107_refusal": {
+      "head": "96107e1c206aaaa4e88d3441943c5dc15f59ed94",
+      "status": "PREGATE_RED_BEFORE_ANY_WHOLE_OR_NATIVE_LAUNCH",
+      "archive_sha256": "228d8087da6986f269cff0c587617058034621778eef64cb9209de73d3d8d00d",
+      "worktree_removed": true,
+      "measured_findings": [
+        "mypy CP4child609 cannot assign Final REGISTERED_KEYS",
+        "policy_identity217 bare financial Key object in fixture map is unpinned subject constant"
+      ],
+      "test_only_repairs": [
+        "Use existing pytest MonkeyPatch public API for the isolated process-wide code-version default; lifetime and selected tuple unchanged",
+        "Pass keys directly to actual config-row builder with same literal payloads; pin selected and unselected version oracles to literal0/1"
+      ],
+      "production_src_tree_held": "8bec4426ad976acb55da28ff94bfe98addd702c8",
+      "runtime_after": "PENDING_REQUIRED_FINAL_WHOLE_NO_EXTRA_DIAGNOSTIC"
+    },
+    "integrated_source_review": {
+      "head": "96107e1c206aaaa4e88d3441943c5dc15f59ed94",
+      "path": ".cache/p5-closure-20261123/review/phase5-final-96107e-integrated-source-association.json",
+      "sha256": "6bf76897e86d9ff5669a1f6ac36a0c4b6ccc1db6a5427b13aec33cb40481b5b0",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "findings": [],
+      "src_tree": "8bec4426ad976acb55da28ff94bfe98addd702c8",
+      "current_test_only_repair": "Reassociate by exact entire src tree equality; no repeat source review or runtime credit",
+      "scope": "18 changed src paths covered by prior exact C0, all15 Claude production paths held, risk decisions and 11unchanged final-caller functions held; sampler original error/stop/join/archive ordering reviewed"
+    }
   },
   "component_obligations": {
     "evidence": "root-component-evidence.json",

@@ -34,7 +34,15 @@
   "tracked_files": 2534,
   "tracked_index_sha256": "707d7037dfcfd015ff3540865d886432d4c5812e8a4cfa236c8797ff587e4aa1"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-28T10:39:05Z",
+  "head": "88f896129e5a4f6c0079fbd0644e1412e6aa7262",
+  "tree": "0607b8c78150ff2fd14a7081655a51361b34202d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "707d7037dfcfd015ff3540865d886432d4c5812e8a4cfa236c8797ff587e4aa1"
+ },
  "scope": {
   "base": "77a0c86975a2061ffc9f3a5e608f6dd61f57299d",
   "delta": true,
@@ -103,10 +111,12 @@
    "tests/hardening/h3/test_tripwire_mutations.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-HPR2-88F896-NATIVE-B: router pytest-B: strict checks passed; pytest-B {'passed': 2142}; .cache/linux-gate/QUAL-HPR2-88F896-NATIVE-B/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 690744
 }

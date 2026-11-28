@@ -1,0 +1,46 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-PROBE-COMMIT-41F65C-XB-R1",
+ "expected_head": "41f65ca853f5a054b874898ae047fd56869ad7d6",
+ "root_before": {
+  "utc": "2026-11-28T10:57:59Z",
+  "head": "41f65ca853f5a054b874898ae047fd56869ad7d6",
+  "tree": "8d647d18c3ff84559208529bbfbff2a898d5026c",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "cfb138003297190462f32da289101d2db9b03e5a2ac419b71b490020f5d26f1c"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T10:58:02Z",
+  "head": "41f65ca853f5a054b874898ae047fd56869ad7d6",
+  "tree": "8d647d18c3ff84559208529bbfbff2a898d5026c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "cfb138003297190462f32da289101d2db9b03e5a2ac419b71b490020f5d26f1c"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "before_file": "before/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "candidate_file": "candidate/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "before_sha256": "e17540da60a38084e1c1aff657c90e33cd35e2a9b59460627cada4f3e5496ccb",
+   "candidate_sha256": "1f28416022a03e144a07faff6895b128123ec2c4458c8e4e7d1df7a3e430d3ee"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "0c6c57d3d787d18a899b8e115b367ac562e9130622f3d7dec61eea853ae2a7b3",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "ONLY original probe with passive commit-admission observer; native quality/invalidate GREEN not replayed. No product/time/guard changes."
+}

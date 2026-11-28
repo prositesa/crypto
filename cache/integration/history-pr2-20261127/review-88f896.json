@@ -1,0 +1,127 @@
+{
+ "head": "88f896129e5a4f6c0079fbd0644e1412e6aa7262",
+ "base": "b72748fc9c",
+ "tree": "0607b8c78150ff2fd14a7081655a51361b34202d",
+ "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+ "findings": [],
+ "recorded_utc": "2026-11-28T10:46:53.418154+00:00",
+ "reviewer": "Claude 85437152 workflows: per-part adversarial reviews (wf_9d4e8be7-d82), dedicated Bybit/OKX/Kraken reviews (wf_21d816df-e33), integrated review with three lenses (wf_2c2f08ae-b5b), fix/verify rounds (wf_6be00f5a-72d, wf_bb940ea2-e09, wf_d461072c-7c5, wf_4e381609-205, wf_2eab2df6-bb9, wf_0489e038-175, wf_93f9532b-a81), closing review and deploy-plan check (wf_e103cd9e-22b), closing nits (wf_eea0614a-3d6)",
+ "clean_source_verified": true,
+ "files": {
+  "AGENTS.md": {
+   "sha256": "57001528352ed0949457130cc915d069abd19d046f211f7dd78a49c505bb2cf5",
+   "blob": "36e86f0a11dfab832cad476deb62ee1ebee8035f"
+  },
+  "deploy/router/PUBLIC-HISTORY.md": {
+   "sha256": "55d538c73feb63d1e87076d11161cab5ecf9a15278717b42d8f33fd7ddd54d8d",
+   "blob": "75eecd31890b941e388636b300c85287ac6054ec"
+  },
+  "deploy/router/PUBLIC-MARKET.md": {
+   "sha256": "9b103fe2f609c609dad0f3ce068957bee1168a1d09de0351d3fffc49271681a8",
+   "blob": "6d7ed6a90a7694749c9685c5c57eb3e390aa7c62"
+  },
+  "deploy/router/history.json": {
+   "sha256": "1e36ad2b3fd8ba50a14dcbb7398e62ddde22440177c2ed03bdfc575bfd32159c",
+   "blob": "9648c0f3be7bde6b7a80b2c0cf37118e32ed09db"
+  },
+  "deploy/router/history_move.py": {
+   "sha256": "ccae9c714d6e13708bde0ca2a7d0fed778bc3bcac96e651d240f7dd933548348",
+   "blob": "c1ff0d09d6f8e55406af84c05bc490b507fbfa43"
+  },
+  "deploy/router/mirror.py": {
+   "sha256": "cc7b75eaeb9ef3417f6bab7437fee8f9aa69ff9f75e3aea7329341ce28662079",
+   "blob": "c4437452f0ab80ed2c7c2598b9fffcd834b49d3b"
+  },
+  "deploy/router/start-public-market.sh": {
+   "sha256": "df5d4305a635ee621bc22c931978cb9d328e65cf8d4fbd297a0c1c1bcf266e49",
+   "blob": "2c697f1b09b960cc30a1191f323ac49716add66d"
+  },
+  "deploy/router/start-recorder.sh": {
+   "sha256": "8bb7b2397935488d10f587664e2f67211ef2b841c85dedfdfffcfcb8d356c304",
+   "blob": "9d8b667f0063243cb01490f23e65df2183924515"
+  },
+  "deploy/router/venues.py": {
+   "sha256": "e4b3e4ca23740fb95384614b00cd395fa024da1ea6182cee65a2a429fadecaae",
+   "blob": "26a374d4c2e1334896a66672a0cbefff5210bfd2"
+  },
+  "docs/HANDOFF.md": {
+   "sha256": "9664d79ada16d7fa576dc297a4ec9565875830200f5bccfcd3b7d6cfbfe5136c",
+   "blob": "76e58326a670e920e6921892a93d829a6f1dc9e6"
+  },
+  "docs/spec/mistakes-ledger.md": {
+   "sha256": "ccda410012dde39ab4fc38576b42148bf244d7db89d62bf729845230eaa907d9",
+   "blob": "cf6d10e6823be09fc9c15b2c1da47e6ca6fc9878"
+  },
+  "docs/spec/readme-answers.md": {
+   "sha256": "a22ea8636451969e70771fc0045b3cf2d413f28426b2e41fa162ce514337bfd4",
+   "blob": "4ebb7855afa2ba77c3134e5265e5991d0507f071"
+  },
+  "scripts/public_market_history.py": {
+   "sha256": "87db3baa750f244a68c6df691c3e56ddf21d7952450b1e498824513a91e9aad0",
+   "blob": "9f43461e90b9c489d934181cc9e07385731a38f2"
+  },
+  "scripts/public_market_reconcile.py": {
+   "sha256": "eba065e3946f01aaeec73d44197746c27f0b488e69b0cf1c18ff444b19c0e0c7",
+   "blob": "82976bd498031ba326145219b759feca0ca54eea"
+  },
+  "tests/architecture/test_tripwires.py": {
+   "sha256": "6887192f6a7b49c0068f63b0b581936363eaf045da6078b585d0af420366d100",
+   "blob": "d82b5018b017b2eb200c015ea1306eb95ccc9ac4"
+  },
+  "tests/unit/deploy/test_tape_recorder_restart.py": {
+   "sha256": "d70c0c78e3cf96ad51c762a20147b86b73dcbe1165d4555a3d3300bf289021d3",
+   "blob": "d865f58ead3ec7ec6e376bd7f8c4beaa8556d843"
+  },
+  "tests/unit/scaffold/test_history_growth.py": {
+   "sha256": "09d13d87ca1923423b13cf0380f8ccb0ad8054259fd1b679367a85664616abf6",
+   "blob": "63b7140fc836c740c26d402b210a2caf0a098b31"
+  },
+  "tests/unit/scaffold/test_history_guard.py": {
+   "sha256": "52b7bbbf6a2cde9b40006a9067772c55faaa1a210a071f0dbf5ecad6d6b7ec5c",
+   "blob": "16dad1ec178fa0d9978f091eb7f55c65b917d661"
+  },
+  "tests/unit/scaffold/test_history_move.py": {
+   "sha256": "7ad77c0fcf71b9cedc2b92161e6f87f6036de3d734d064bc8a36ac0254e9ad27",
+   "blob": "f8bdb695ae992644c102b37cd913fbbb2d999292"
+  },
+  "tests/unit/scaffold/test_mirror.py": {
+   "sha256": "329fd52c5245e8b3eb59a6953846afb5c113f4af09af785f32c68d3702cc46e0",
+   "blob": "943fb4056c93e746d4b7740e6cf0b26fd3f69c4e"
+  },
+  "tests/unit/scaffold/test_public_market_history.py": {
+   "sha256": "fbc600377a601cfb5dbfbd13ff912cdee06b1e008c250d7b8ed7f033d7abaa42",
+   "blob": "f7c42c8d7227259f77e05e40e3541990f539f14c"
+  },
+  "tests/unit/scaffold/test_public_market_reconcile.py": {
+   "sha256": "74f6f64d25f5bce1c2cfd3a6525a9688173ac53818bd9a2d6a8a00f4fe097712",
+   "blob": "b0195dbf0d89baa3ced537fd73750f5ea81dacba"
+  },
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py": {
+   "sha256": "33f57cd61fd692ccc6fe775e01e2b447ed68cef91b485aa8fa1c5663a8598611",
+   "blob": "75d3189d09d5efbbf56c38568c7fa8da31a152cf"
+  },
+  "tests/unit/scaffold/test_public_market_startup.py": {
+   "sha256": "d86b68338357f85c8046d51cf7b4adecde4803f25a6d943b59a01e314f5f9b53",
+   "blob": "645033a1de830f15f439d6130513414ace136259"
+  },
+  "tests/unit/scaffold/test_venues_fullspeed.py": {
+   "sha256": "5bf2500d6013b730942a24e593b82d578843f686292aa488c2f826c276152146",
+   "blob": "f670c016809379160f2ccf38a44f9f0cf9ad65c3"
+  },
+  "tests/unit/scaffold/test_venues_okx_funding_patch.py": {
+   "sha256": "fde5aef53fb14347e03d4535d2a47d3bb26972b7eaa0ebccf3ff200e3713074e",
+   "blob": "b58f6b976d4718fa9595cb4c887240f170838fbd"
+  },
+  "tests/unit/scaffold/test_venues_trades.py": {
+   "sha256": "79b967361e8f34c0c144278223cef96ec445d3a2d3333567247164e9f6a39017",
+   "blob": "d64a1a68a41ae9cae48f922328257fd33eebff32"
+  }
+ },
+ "review_scope": [
+  "Integrated review of aaf54c5993 (contracts, data safety, deploy) and every code finding fixed and re-verified; first-run Linux failures (unclosed HTTPError, two mirror tests) repaired; closing review of aaf54c5993..e5d052ddd9: no blocking or should-fix; its nits fixed and verified in c471b391f4; 2e0853b49c docs/test-comment only."
+ ],
+ "deferred_low_notes": [
+  "Kraken trade settle margin (1 h) measured from the laptop, not the router (TIME-CALIBRATION): re-measure on the router after deploy.",
+  "A file of a rolled year landing in the milliseconds between a tool floor read and roll second listing is narrowed, healed by the next roll."
+ ]
+}

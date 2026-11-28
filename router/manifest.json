@@ -30,92 +30,6 @@
       }
     },
     {
-      "name": "restart_venues",
-      "src": "cache/venues/restart-venues.sh",
-      "dst": "/data/archive/restart-venues.sh",
-      "mode": "0755",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "../sync-router/docker_unittest.py"
-        ],
-        "cwd": "cache/venues"
-      },
-      "after": [
-        "sh",
-        "-n",
-        "/data/archive/restart-venues.sh"
-      ],
-      "restart": null
-    },
-    {
-      "name": "start_venues",
-      "src": "cache/venues/start-venues.sh",
-      "dst": "/data/archive/start-venues.sh",
-      "mode": "0755",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "../sync-router/docker_unittest.py"
-        ],
-        "cwd": "cache/venues"
-      },
-      "after": [
-        "sh",
-        "-n",
-        "/data/archive/start-venues.sh"
-      ],
-      "restart": [
-        "sh",
-        "/data/archive/restart-venues.sh"
-      ]
-    },
-    {
-      "name": "venues_enabled",
-      "src": "cache/venues/venues.enabled",
-      "dst": "/data/archive/venues.enabled",
-      "mode": "0644",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "../sync-router/docker_unittest.py"
-        ],
-        "cwd": "cache/venues"
-      },
-      "after": null,
-      "restart": [
-        "sh",
-        "/data/archive/restart-venues.sh"
-      ]
-    },
-    {
-      "name": "venues",
-      "src": "repo/deploy/router/venues.py",
-      "dst": "/data/archive/venues.py",
-      "mode": "0644",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "public_release_receipts.py"
-        ],
-        "cwd": "cache/sync-router"
-      },
-      "after": [
-        "/data/recorder/venv/bin/python",
-        "-I",
-        "-c",
-        "import hashlib,pathlib; p=pathlib.Path('/data/archive/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='fb31fdec4324ba85fb20ef2f76d09e82f7b04afc49dd211c0bd26854b2b65e7c'; compile(b,str(p),'exec')"
-      ],
-      "restart": [
-        "sh",
-        "/data/archive/restart-venues.sh"
-      ]
-    },
-    {
       "name": "restart_recorder",
       "src": "cache/recorder/restart-recorder.sh",
       "dst": "/data/recorder/restart-recorder.sh",
@@ -315,27 +229,6 @@
       "restart": null
     },
     {
-      "name": "public_market_reconcile",
-      "src": "repo/scripts/public_market_reconcile.py",
-      "dst": "/data/recorder/public_market_reconcile.py",
-      "mode": "0644",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "public_release_receipts.py"
-        ],
-        "cwd": "cache/sync-router"
-      },
-      "after": [
-        "/data/recorder/venv/bin/python",
-        "-I",
-        "/data/recorder/public_market_reconcile.py",
-        "--help"
-      ],
-      "restart": null
-    },
-    {
       "name": "public_deribit_recorder",
       "src": "repo/scripts/public_deribit_recorder.py",
       "dst": "/data/recorder/public_deribit_recorder.py",
@@ -353,51 +246,6 @@
         "-I",
         "/data/recorder/public_deribit_recorder.py",
         "--help"
-      ],
-      "restart": null
-    },
-    {
-      "name": "public_aggtrades_seed",
-      "src": "cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
-      "dst": "/data/recorder/aggTrades-seed-plan.json",
-      "mode": "0644",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "public_release_receipts.py"
-        ],
-        "cwd": "cache/sync-router"
-      },
-      "after": [
-        "/data/recorder/venv/bin/python",
-        "-I",
-        "/data/recorder/public_market_history.py",
-        "check-plan",
-        "--inventory",
-        "/data/recorder/market-symbols.json",
-        "--initial-plan",
-        "/data/recorder/aggTrades-seed-plan.json"
-      ],
-      "restart": null
-    },
-    {
-      "name": "start_public_market",
-      "src": "repo/deploy/router/start-public-market.sh",
-      "dst": "/data/recorder/start-public-market.sh",
-      "mode": "0755",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "public_release_receipts.py"
-        ],
-        "cwd": "cache/sync-router"
-      },
-      "after": [
-        "sh",
-        "-n",
-        "/data/recorder/start-public-market.sh"
       ],
       "restart": null
     },
@@ -428,35 +276,9 @@
       ]
     },
     {
-      "name": "public_market_history",
-      "src": "repo/scripts/public_market_history.py",
-      "dst": "/data/recorder/public_market_history.py",
-      "mode": "0644",
-      "test": {
-        "argv": [
-          "{python}",
-          "-I",
-          "public_release_receipts.py"
-        ],
-        "cwd": "cache/sync-router"
-      },
-      "after": [
-        "/data/recorder/venv/bin/python",
-        "-I",
-        "/data/recorder/public_market_history.py",
-        "--help"
-      ],
-      "restart": [
-        "sh",
-        "/data/recorder/start-public-market.sh",
-        "restart",
-        "archive"
-      ]
-    },
-    {
-      "name": "start_recorder",
-      "src": "repo/deploy/router/start-recorder.sh",
-      "dst": "/data/recorder/start-recorder.sh",
+      "name": "start_public_market",
+      "src": "repo/deploy/router/start-public-market.sh",
+      "dst": "/data/recorder/start-public-market.sh",
       "mode": "0755",
       "test": {
         "argv": [
@@ -469,12 +291,9 @@
       "after": [
         "sh",
         "-n",
-        "/data/recorder/start-recorder.sh"
+        "/data/recorder/start-public-market.sh"
       ],
-      "restart": [
-        "sh",
-        "/data/recorder/start-recorder.sh"
-      ]
+      "restart": null
     },
     {
       "name": "history_move",
@@ -517,6 +336,233 @@
         "--config",
         "/data/recorder/history.json",
         "check"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "roll"
+      ]
+    },
+    {
+      "name": "mirror",
+      "src": "repo/deploy/router/mirror.py",
+      "dst": "/data/recorder/mirror.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/mirror.py",
+        "check",
+        "--config",
+        "/data/recorder/history.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "mirror"
+      ]
+    },
+    {
+      "name": "public_market_history",
+      "src": "repo/scripts/public_market_history.py",
+      "dst": "/data/recorder/public_market_history.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_history.py",
+        "check",
+        "--config",
+        "/data/recorder/history.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "archive"
+      ]
+    },
+    {
+      "name": "venues",
+      "src": "repo/deploy/router/venues.py",
+      "dst": "/data/recorder/venues.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,pathlib,subprocess,sys; p=pathlib.Path('/data/recorder/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='e4b3e4ca23740fb95384614b00cd395fa024da1ea6182cee65a2a429fadecaae'; compile(b,str(p),'exec'); subprocess.run([sys.executable,'-I',str(p),'check','--config','/data/recorder/history.json'],check=True)"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "venues"
+      ]
+    },
+    {
+      "name": "public_market_reconcile",
+      "src": "repo/scripts/public_market_reconcile.py",
+      "dst": "/data/recorder/public_market_reconcile.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_reconcile.py",
+        "check",
+        "--config",
+        "/data/recorder/history.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "reconcile"
+      ]
+    },
+    {
+      "name": "start_recorder",
+      "src": "repo/deploy/router/start-recorder.sh",
+      "dst": "/data/recorder/start-recorder.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/start-recorder.sh"
+      ],
+      "restart": null
+    },
+    {
+      "name": "start_venues",
+      "src": "cache/sync-router/retired/start-venues.sh",
+      "dst": "/data/archive/start-venues.sh",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p",
+        "/data/archive/start-venues.sh",
+        "107868e8bac6b3948d00c1fbf6e221b9cba0a3d4eec8727ef9f8e4b284a78de3"
+      ],
+      "restart": null
+    },
+    {
+      "name": "restart_venues",
+      "src": "cache/sync-router/retired/restart-venues.sh",
+      "dst": "/data/archive/restart-venues.sh",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p",
+        "/data/archive/restart-venues.sh",
+        "2823f1f549c1fe635b42741d55f764f29bca1ecf603f08203e591f7c6823d516"
+      ],
+      "restart": null
+    },
+    {
+      "name": "venues_archive_copy",
+      "src": "cache/sync-router/retired/archive-venues.py",
+      "dst": "/data/archive/venues.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p; compile(b,p,'exec')",
+        "/data/archive/venues.py",
+        "71268373abe3c658ea2c084e3c905bf03f513485c9ce95659c085638028fb617"
+      ],
+      "restart": null
+    },
+    {
+      "name": "mirror_archive_copy",
+      "src": "cache/sync-router/retired/archive-mirror.py",
+      "dst": "/data/archive/mirror.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p; compile(b,p,'exec')",
+        "/data/archive/mirror.py",
+        "11bfa86f9d2690e911027068e0cd13aee78e0c3d82a5b307f48346cc9251e226"
       ],
       "restart": null
     }

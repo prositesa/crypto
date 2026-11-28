@@ -1,0 +1,38 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-QUALITY-MARKET-62D6CC-NB-R2",
+ "expected_head": "62d6ccfb4da296dcb3fdbfe7270e9d002e72115e",
+ "root_before": {
+  "utc": "2026-11-28T10:40:57Z",
+  "head": "62d6ccfb4da296dcb3fdbfe7270e9d002e72115e",
+  "tree": "04add947ffb603e31c3e9c81794173f8cf1889f1",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ee45a06b0e0fff326c82202169e78a4d8959417efbcc62fbadac26c8cb44df75"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T10:41:01Z",
+  "head": "62d6ccfb4da296dcb3fdbfe7270e9d002e72115e",
+  "tree": "04add947ffb603e31c3e9c81794173f8cf1889f1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ee45a06b0e0fff326c82202169e78a4d8959417efbcc62fbadac26c8cb44df75"
+ },
+ "candidate_files": [],
+ "selectors": [
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "2ec8e480f29d9ff9c789bf707d32865296b10fa903e0e8b9ee4dc86658641a52",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Only original three positive quality/probe/invalidate controls plus native load; no source overlay, observer or time-value change."
+}

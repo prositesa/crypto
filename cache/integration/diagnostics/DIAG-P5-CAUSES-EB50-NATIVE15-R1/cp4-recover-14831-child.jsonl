@@ -1,0 +1,73 @@
+{"elapsed_ns": 435170, "event": "PROCESS_START", "mode": "recover", "pid": 14831, "sequence": 1, "session": 14831}
+{"elapsed_ns": 457663, "event": "IMPORT_START", "sequence": 2}
+{"elapsed_ns": 8238685464, "event": "IMPORT_RETURN", "sequence": 3}
+{"elapsed_ns": 8240688902, "event": "START", "original_inputs": {}, "role": "main", "sequence": 4}
+{"elapsed_ns": 8241758146, "event": "START", "original_inputs": {"cut_state": "SENT", "recover": true}, "role": "original_run", "sequence": 5}
+{"elapsed_ns": 8253488319, "event": "ORIGINAL_RUN_LINE", "line": 606, "original_error": null, "sequence": 6}
+{"elapsed_ns": 9280459568, "event": "ORIGINAL_RUN_LINE", "line": 611, "original_error": null, "sequence": 7}
+{"elapsed_ns": 11174053590, "event": "ORIGINAL_RUN_LINE", "line": 627, "original_error": null, "sequence": 8}
+{"elapsed_ns": 11174137656, "event": "START", "original_inputs": {}, "role": "public.start_paper", "sequence": 9}
+{"elapsed_ns": 14563801294, "event": "START", "original_inputs": {}, "role": "runtime.start", "sequence": 10}
+{"elapsed_ns": 14564139344, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 11}
+{"elapsed_call_ns": 22776949162, "elapsed_ns": 37341096386, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 12}
+{"elapsed_call_ns": 22777820755, "elapsed_ns": 37341612996, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "NativePaperRiskRepository", "role": "runtime.start", "sequence": 13}
+{"elapsed_ns": 39115422122, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 14}
+{"elapsed_ns": 39115849226, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578635950876990, "wait_ms": 90000}, "sequence": 15}
+{"elapsed_ns": 39116114130, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 16}
+{"elapsed_call_ns": 642144901, "elapsed_ns": 39758261592, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 17}
+{"elapsed_call_ns": 643332013, "elapsed_ns": 39758735268, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "PaperSystemCalculation", "role": "runtime.observe", "sequence": 18}
+{"elapsed_ns": 42183673558, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 19}
+{"elapsed_ns": 42184141088, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578634296037765, "wait_ms": 90000}, "sequence": 20}
+{"elapsed_ns": 42184574991, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 21}
+{"elapsed_call_ns": 8641985478, "elapsed_ns": 50826560722, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 22}
+{"elapsed_call_ns": 8643343439, "elapsed_ns": 50827000785, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "PaperObservedCalculation", "role": "runtime.observe", "sequence": 23}
+{"elapsed_ns": 53123753781, "event": "START", "original_inputs": {}, "role": "runtime.restart_metadata", "sequence": 24}
+{"elapsed_ns": 53124719680, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 25}
+{"elapsed_ns": 53124836905, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578649965561638, "wait_ms": 90000}, "sequence": 26}
+{"elapsed_ns": 53124988944, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 27}
+{"event": "ORIGINAL_PARENT_60S_BOUND", "events": 27, "mode": "recover", "observer_errors": [], "overflow": false, "pid": 14831, "qualification": "NONE; unreturned original spans are UNKNOWN; first child is intentionally SIGKILLed", "session": 14831, "stats": {"main": {"max_completed_ns": 0, "returned": 0, "started": 1}, "original_run": {"max_completed_ns": 0, "returned": 0, "started": 1}, "public.start_paper": {"max_completed_ns": 0, "returned": 0, "started": 1}, "runtime.observe": {"max_completed_ns": 8643343439, "returned": 2, "started": 3}, "runtime.restart_metadata": {"max_completed_ns": 0, "returned": 0, "started": 1}, "runtime.start": {"max_completed_ns": 22777820755, "returned": 1, "started": 1}, "runtime.worker": {"max_completed_ns": 22776949162, "returned": 3, "started": 4}}, "unknown_reused_frames": 0, "unreturned": ["main", "original_run", "public.start_paper", "runtime.restart_metadata", "runtime.observe", "runtime.worker"]}
+{"elapsed_call_ns": 12911771472, "elapsed_ns": 66036762443, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 28}
+{"elapsed_call_ns": 12912504067, "elapsed_ns": 66037205840, "event": "RETURN", "original_error": null, "returned_none": true, "returned_type": "NoneType", "role": "runtime.observe", "sequence": 29}
+{"elapsed_call_ns": 12913499926, "elapsed_ns": 66037243533, "event": "RETURN", "original_error": null, "returned_none": true, "returned_type": "NoneType", "role": "runtime.restart_metadata", "sequence": 30}
+{"elapsed_ns": 79028230625, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 31}
+{"elapsed_ns": 79028678221, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578662878093797, "wait_ms": 90000}, "sequence": 32}
+{"elapsed_ns": 79028954912, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 33}
+{"elapsed_call_ns": 4020917760, "elapsed_ns": 83049875379, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 34}
+{"elapsed_call_ns": 4022209083, "elapsed_ns": 83050423027, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "PaperStateCalculation", "role": "runtime.observe", "sequence": 35}
+{"elapsed_ns": 83055043991, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 36}
+{"elapsed_ns": 83055220016, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578679895899709, "wait_ms": 90000}, "sequence": 37}
+{"elapsed_ns": 83055375801, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 38}
+{"elapsed_call_ns": 475809366, "elapsed_ns": 83531182554, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 39}
+{"elapsed_call_ns": 476641226, "elapsed_ns": 83531669577, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "NativePaperConfigurationResult", "role": "runtime.observe", "sequence": 40}
+{"elapsed_ns": 87968351450, "event": "START", "original_inputs": {"deadline_ns": 578680450251793, "route": "PRIMARY"}, "role": "financial.observe", "sequence": 41}
+{"elapsed_ns": 87979689546, "event": "START", "original_inputs": {}, "role": "financial.worker", "sequence": 42}
+{"elapsed_ns": 87987034354, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 43}
+{"elapsed_ns": 87987236299, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578680450251793, "wait_ms": 90000}, "sequence": 44}
+{"elapsed_ns": 87987596629, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 45}
+{"elapsed_call_ns": 5147383293, "elapsed_ns": 93134980015, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 46}
+{"elapsed_call_ns": 5249708474, "elapsed_ns": 93236732601, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "NativePaperSourceV2", "role": "runtime.observe", "sequence": 47}
+{"elapsed_ns": 98207812811, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 48}
+{"elapsed_ns": 98208173489, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578680450251793, "wait_ms": 90000}, "sequence": 49}
+{"elapsed_ns": 98208390100, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 50}
+{"elapsed_call_ns": 1031496720, "elapsed_ns": 99239886380, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 51}
+{"elapsed_call_ns": 1032535444, "elapsed_ns": 99240332563, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "PaperObservedCalculation", "role": "runtime.observe", "sequence": 52}
+{"elapsed_call_ns": 16011869867, "elapsed_ns": 103991561212, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_EconomicOutcome", "role": "financial.worker", "sequence": 53}
+{"elapsed_call_ns": 16023416228, "elapsed_ns": 103991755398, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "PaperSaved", "role": "financial.observe", "sequence": 54}
+{"elapsed_ns": 104000372235, "event": "START", "original_inputs": {"deadline_ns": 578700832701075, "route": "PRIMARY"}, "role": "financial.observe", "sequence": 55}
+{"elapsed_ns": 104000915698, "event": "START", "original_inputs": {}, "role": "financial.worker", "sequence": 56}
+{"elapsed_ns": 104008662542, "event": "START", "original_inputs": {"wait_ms": 90000}, "role": "runtime.observe", "sequence": 57}
+{"elapsed_ns": 104008852901, "event": "ORIGINAL_RUNTIME_BOUNDARY", "line": 504, "original_error": null, "original_inputs": {"deadline": 578700832701075, "wait_ms": 90000}, "sequence": 58}
+{"elapsed_call_ns": 92834981016, "elapsed_ns": 104009112312, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "NativePaperRuntime", "role": "public.start_paper", "sequence": 59}
+{"elapsed_ns": 104009311430, "event": "ORIGINAL_RUN_LINE", "line": 660, "original_error": null, "sequence": 60}
+{"elapsed_ns": 104009497296, "event": "START", "original_inputs": {}, "role": "runtime.worker", "sequence": 61}
+{"elapsed_ns": 104224898145, "event": "ORIGINAL_RUN_LINE", "line": 677, "original_error": null, "sequence": 62}
+{"elapsed_ns": 104226960689, "event": "ORIGINAL_RUN_LINE", "line": 677, "original_error": null, "sequence": 63}
+{"elapsed_ns": 104228347318, "event": "ORIGINAL_RUN_LINE", "line": 611, "original_error": null, "sequence": 64}
+{"elapsed_call_ns": 419852587, "elapsed_ns": 104429346710, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_Outcome", "role": "runtime.worker", "sequence": 65}
+{"elapsed_call_ns": 421170950, "elapsed_ns": 104429818279, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "NativePaperSourceV2", "role": "runtime.observe", "sequence": 66}
+{"elapsed_call_ns": 1878783487, "elapsed_ns": 105879699558, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "_EconomicOutcome", "role": "financial.worker", "sequence": 67}
+{"elapsed_call_ns": 1879487387, "elapsed_ns": 105879841690, "event": "RETURN", "original_error": null, "returned_none": false, "returned_type": "PaperSaved", "role": "financial.observe", "sequence": 68}
+{"elapsed_ns": 105899997409, "event": "ORIGINAL_RUN_LINE", "line": 606, "original_error": null, "sequence": 69}
+{"elapsed_call_ns": 97777496308, "elapsed_ns": 106019227215, "event": "RETURN", "original_error": null, "returned_none": true, "returned_type": "NoneType", "role": "original_run", "sequence": 70}
+{"elapsed_call_ns": 97780985387, "elapsed_ns": 106021663382, "event": "RETURN", "original_error": null, "returned_none": true, "returned_type": "NoneType", "role": "main", "sequence": 71}
+{"event": "REPORTER_FINAL", "events": 71, "mode": "recover", "observer_errors": [], "overflow": false, "pid": 14831, "qualification": "NONE; unreturned original spans are UNKNOWN; first child is intentionally SIGKILLed", "session": 14831, "stats": {"financial.observe": {"max_completed_ns": 16023416228, "returned": 2, "started": 2}, "financial.worker": {"max_completed_ns": 16011869867, "returned": 2, "started": 2}, "main": {"max_completed_ns": 97780985387, "returned": 1, "started": 1}, "original_run": {"max_completed_ns": 97777496308, "returned": 1, "started": 1}, "public.start_paper": {"max_completed_ns": 92834981016, "returned": 1, "started": 1}, "runtime.observe": {"max_completed_ns": 12912504067, "returned": 8, "started": 8}, "runtime.restart_metadata": {"max_completed_ns": 12913499926, "returned": 1, "started": 1}, "runtime.start": {"max_completed_ns": 22777820755, "returned": 1, "started": 1}, "runtime.worker": {"max_completed_ns": 22776949162, "returned": 9, "started": 9}}, "unknown_reused_frames": 0, "unreturned": []}

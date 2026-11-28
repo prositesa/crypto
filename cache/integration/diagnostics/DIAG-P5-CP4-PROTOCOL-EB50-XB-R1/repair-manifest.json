@@ -1,0 +1,38 @@
+{
+  "status": "FROZEN_CACHE_CANDIDATE_UNRUN_PENDING_ROOT_LINUX",
+  "files": [
+    {
+      "path": "tests/unit/store/support.py",
+      "before_sha256": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+      "candidate_sha256": "233a677940683811443a225ce7abb7da2339f437020cccda56fe358e587f4491"
+    },
+    {
+      "path": "tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "before_sha256": "e0b27ada126eec9018b3f16dcfe91d9a939c59a93224bbabcdd69373e3baf587",
+      "candidate_sha256": "8a2c79d388c8766bd656d7c5a148b4e789d17660b08ecbfe5c6532976a27e790"
+    }
+  ],
+  "patch_sha256": "faeff1549dfb45491d0a42c1d5e5afdfbba0d9697f909b8710ac68dec09d3661",
+  "measurement": {
+    "path": "MEASUREMENT.json",
+    "sha256": "a9a992b09b1d35e56262f85e95d35a1fb16042ebbca76030ed490e1bec87e173"
+  },
+  "owning_change": "CP4 read helper uses public Child.read_line(protocol_timeout_s=210.0) for both original cuts and cold result. No private PipeReader override, global timeout mutation or cloned/donor callable.",
+  "shared_helper_justification": "Current Child.read_line has no per-read public budget. Owner-only implementation would need forbidden global timeout patch/private-reader bypass/function cloning. Optional keyword is scoped to one stdout next_line; EOF wait/stderr collection/READY/pidfd/kill/release/dispose keep unchanged timeout_s60.",
+  "source_proof": {
+    "whole_default_support_ast_restored": true,
+    "normalization": "Drop finite override validator/keyword/import, choose defaultNone branch, restore changed docstrings: whole old support AST identical. Every method except read_line byte/AST held.",
+    "whole_collected_cp4_test_ast_identical": true,
+    "SENT_OUTCOME_parametrization_held": true,
+    "original_child_source_sha256": "c98cc8a9fafa62984b0848953e64f4d43c047e60a134676de7409cff59e51bc6",
+    "production_source_changes": false,
+    "child_functional_watchdog_protection_deadlines_held": true,
+    "byte_pins": "Before snapshots are exact raw source bytes; candidate preserves each source original newline convention."
+  },
+  "validation": "2 candidate file texts parsed/compiled with stdlib only; no product imports/runtime/tests/Git/gh/SSH. Root runs original owning CP4 module both sent-full/outcome-full on isolated candidate x86, then required native affected validation.",
+  "linux_nodes": [
+    "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]",
+    "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]"
+  ],
+  "active_native15_and_diagnostic_packets_unchanged": true
+}

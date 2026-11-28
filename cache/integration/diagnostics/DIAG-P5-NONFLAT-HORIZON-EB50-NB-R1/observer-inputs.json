@@ -1,0 +1,62 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "label": "DIAG-P5-NONFLAT-HORIZON-EB50-NB-R1",
+ "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+ "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+ "target": "test3",
+ "before": {
+  "utc": "2026-11-28T06:14:13Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "nodes": [
+  "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+ ],
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "40cd73949a755cf3a03456d25fba2b4704d681011d32f6977897d27e599eb54a",
+  "tests/support/native_b3_money_capture.py": "dc859a5fdaf5cf6219677f88a78f06a489918c4190feba0c876e05626a8dc685"
+ },
+ "compatibility": {
+  "x86_root_review": {
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\b3-complete-work-native-r1\\native15-compatibility-review.ROOT-APPROVED-EB50.json",
+   "sha256": "8d4165bd3fcbf7ef598639e91c4bf64fb1817233aa1b53b7938c367ba5f61fdd"
+  },
+  "AST_reuse_sha256": "07b38fd1a4cccc69b9c938debb46dc7be3de9f3f9aef4a76964c5833ea60649c",
+  "scope": "diagnostic compatibility only"
+ },
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "captured_outputs": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-NONFLAT-HORIZON-EB50-NB-R1\\nonflat-observer-outputs.jsonl",
+  "sha256": "fe94c0332c9dd5c90b2b713cdba7d932f889355d399137d597bf7dad48611531",
+  "rows": 2,
+  "status": "OBSERVED_ONLY",
+  "qualification": "NONE; original RED and observer UNKNOWN are unchanged"
+ },
+ "source_before": {
+  "utc": "2026-11-28T06:14:08Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "source_now": {
+  "utc": "2026-11-28T06:16:17Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "cleanup": "After original byte-verified archive only"
+}

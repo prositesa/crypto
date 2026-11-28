@@ -1,0 +1,67 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-SETTING-OBS-EB50-XB-R1",
+ "expected_head": "eb50f662ed9a38c7030a2910062458339636bc66",
+ "root_before": {
+  "utc": "2026-11-28T06:11:18Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T06:11:21Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/unit/service/test_native_paper_system_journal.py",
+   "before_sha256": "d97a3cb02692c4d2aecb7c8f2cae5057f980c550850b43fbd72acd351e8528b1",
+   "candidate_sha256": "cdfe20972130e76f07a49636245a1a0e28d445b2a37d672c4781cee2eef06f82"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_economic_currentness.py",
+   "before_sha256": "1be6e1d3b836cbc99775e592c794de65c1e2f7c3c2cbb3b3564cce34d11b8461",
+   "candidate_sha256": "64b056db584e8f9268c1f3715d304687d87cb3f1a1e1919272f622a21b474cc4"
+  },
+  {
+   "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+   "before_sha256": "37cecd6d6a980237af78ed833ca3e68849bc70c4b55bfaf221f9d5c25adf3838",
+   "candidate_sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[worker]",
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_refuses_an_installed_successor_machine_before_any_effect[operation]",
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_setting_is_never_judged_by_the_primary_dispatch_restriction",
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+  "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]",
+  "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[foreign_commit]",
+  "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "3560239ba529a2bc239d5bb4619d755b9cabcaa648111db875423e29fa910b9d",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Original14 positive setting/system/economic/source-reuse cases with exact source parameter IDs. No observer, CP4 rerun or new tests."
+}

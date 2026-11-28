@@ -1,0 +1,50 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-CP4-PROTOCOL-EB50-XB-R1",
+ "expected_head": "eb50f662ed9a38c7030a2910062458339636bc66",
+ "root_before": {
+  "utc": "2026-11-28T05:59:13Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T05:59:17Z",
+  "head": "eb50f662ed9a38c7030a2910062458339636bc66",
+  "tree": "46fe663c58bb8afc38e799b2fee5cee87e8a86ba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "94cf0df33f3c7ef2ed82dc6acb3a8b5b175faacb435b5004778f7a053772dc82"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/unit/store/support.py",
+   "before_sha256": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+   "candidate_sha256": "233a677940683811443a225ce7abb7da2339f437020cccda56fe358e587f4491"
+  },
+  {
+   "path": "tests/integration/service/test_p5_paper_cp4s_kill.py",
+   "before_sha256": "e0b27ada126eec9018b3f16dcfe91d9a939c59a93224bbabcdd69373e3baf587",
+   "candidate_sha256": "8a2c79d388c8766bd656d7c5a148b4e789d17660b08ecbfe5c6532976a27e790"
+  }
+ ],
+ "selectors": [
+  "tests/integration/service/test_p5_paper_cp4s_kill.py",
+  "tests/unit/store/test_support_bounded_waits.py"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "7b2c0ab62fc57e6a4514e4fa6c9cbfbcdd5c14626759076cf47f501ac99b521e",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Original CP4 whole module both cuts plus ten existing public Child default/retirement boundary tests. No observer or new tests."
+}

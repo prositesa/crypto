@@ -29,10 +29,13 @@ CHILD = Path(__file__).with_name("paper_cp4s_child.py")
 CP4_PROTOCOL_TIMEOUT_S = 210.0
 
 
-def _start(directory: Path, mode: str) -> Child:
+def _start(directory: Path, mode: str, *, verify_default_ms: int | None = None) -> Child:
+    arguments = [sys.executable, "-I", str(CHILD), str(directory), mode]
+    if verify_default_ms is not None:
+        arguments.append(str(verify_default_ms))
     return Child(
         subprocess.Popen(
-            [sys.executable, "-I", str(CHILD), str(directory), mode],
+            arguments,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -205,3 +208,56 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
             ]
     finally:
         second.dispose()
+
+
+def test_default_upgrade_recovers_original_protection_window_without_human_row(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Real old10s default SENT/FULL survives cold35s default without a policy row."""
+    original_start, original_read = _start, _read_line
+    messages: list[dict[str, object]] = []
+
+    def start(directory: Path, mode: str) -> Child:
+        return original_start(
+            directory, mode, verify_default_ms=35_000 if mode == "recover" else 10_000
+        )
+
+    def read(child: Child, directory: Path) -> str:
+        line = original_read(child, directory)
+        messages.append(json.loads(line))
+        return line
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sys.modules[__name__], "_start", start)
+        patch.setattr(sys.modules[__name__], "_read_line", read)
+        # Keep all original real-SIGKILL/QUERY/no-second-POST/FULL/money oracles.
+        test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(
+            tmp_path, "SENT", capsys
+        )
+    directory = tmp_path / "paper"
+    assert json.loads((directory / "cp4s-default-seed.json").read_bytes()) == {
+        "value": 10_000,
+        "version": 0,
+        "explicit_rows": 0,
+    }
+    assert json.loads((directory / "cp4s-default-recover.json").read_bytes()) == {
+        "value": 35_000,
+        "version": 0,
+        "explicit_rows": 0,
+    }
+    before, recovered = messages
+    facts = cast("dict[str, object]", before["facts"])
+    first_fill = cast("int", facts["first_fill_mono_ns"])
+    original_deadline = cast("int", facts["protection_deadline_mono_ns"])
+    assert original_deadline - first_fill == 10_000 * 1_000_000
+    assert recovered["protected"] is True
+    assert recovered["protection_windows"] == [
+        {
+            "first_fill_mono_ns": first_fill,
+            "trade_deadline_mono_ns": original_deadline,
+            "cover_deadline_mono_ns": original_deadline,
+            "binding_deadline_mono_ns": original_deadline,
+        }
+    ]

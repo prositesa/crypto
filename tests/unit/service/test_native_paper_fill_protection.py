@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 initial_inputs = delivery.initial_inputs
 crossing_peer = delivery.crossing_peer
 __all__ = ["crossing_peer", "initial_inputs"]
-PROTECTION_VERIFY_MS = 10_000
+PROTECTION_VERIFY_MS = 35_000
 
 
 def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:

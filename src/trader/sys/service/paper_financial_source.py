@@ -18,7 +18,7 @@ from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 from threading import Lock
-from types import AsyncGeneratorType, FunctionType, TracebackType
+from types import AsyncGeneratorType, FunctionType, MappingProxyType, TracebackType
 from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 from pydantic import TypeAdapter
@@ -42,8 +42,9 @@ from trader.config.keys import (
     PAPER_QUEUE_AHEAD_FACTOR,
     PAPER_SEED,
     PHASE_5_JOURNAL_KEYS,
+    PROTECT_VERIFY_DEADLINE_MS,
 )
-from trader.config.settings import Settings
+from trader.config.settings import DEFAULT_VERSION, Settings
 from trader.execution.dispatch import (
     _bind as _dispatch_bind,
 )
@@ -231,6 +232,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
     from trader_domain.venue_models import VenueScope
+    from trader_domain.virtual_account import VirtualAccountConfig
 
 
 _PRIMARY_ORDER_NOT_FOUND_CODE = -2013
@@ -968,19 +970,7 @@ class NativePaperFinancialSource:
                 raise NativePaperFinancialUnavailableError(
                     "PAPER_NATIVE_PERPETUAL_FUNDING_REQUIRED"
                 )
-            identity = sha256(
-                canonical_bytes(
-                    {
-                        "settings": _SETTINGS_VALUE_IDENTITY(settings).decode("ascii"),
-                        "versions": dict(settings.versions),
-                        "seed": {
-                            "key": seed.origin.key,
-                            "version": seed.origin.version,
-                            "source": seed.origin.source,
-                        },
-                    }
-                )
-            ).hexdigest()
+            identity = _native_flat_policy_identity(settings, seed)
             # Original virtual_account._paper_account USD/USDT seed convention.
             # This is neither an observed FX quote nor a current conversion for ENTRY.
             policy = PaperFinancialPolicy(
@@ -1021,7 +1011,7 @@ class NativePaperFinancialSource:
                 core.settings.path.parent, busy_timeout_ms=core.settings.busy_timeout_ms
             )
             if stored is not None:
-                policy = _adopt_stored_policy(stored, policy)
+                policy = _adopt_protection_default_policy(stored, policy, settings, seed)
                 profiles = tuple(row.profile for row in policy.instruments)
             configured = tuple(
                 PaperSettings(
@@ -5982,6 +5972,70 @@ def _fresh_restore_cut(origin: _SourceOrigin, binding: _RuntimeBinding) -> Nativ
         return origin.funding.capture(max_age_ns=origin.max_age_ns)
 
     return asyncio.run_coroutine_threadsafe(observe(), binding.loop).result()
+
+
+def _native_flat_policy_identity(settings: Settings, seed: VirtualAccountConfig) -> str:
+    """The original complete settings/version/seed fingerprint, without exclusions."""
+    return sha256(
+        canonical_bytes(
+            {
+                "settings": _SETTINGS_VALUE_IDENTITY(settings).decode("ascii"),
+                "versions": dict(settings.versions),
+                "seed": {
+                    "key": seed.origin.key,
+                    "version": seed.origin.version,
+                    "source": seed.origin.source,
+                },
+            }
+        )
+    ).hexdigest()
+
+
+_PROTECTION_DEFAULT_BEFORE_UPGRADE_MS = 10_000
+_PROTECTION_DEFAULT_AFTER_UPGRADE_MS = 35_000
+
+
+def _adopt_protection_default_policy(
+    stored: PaperFinancialPolicy,
+    fresh: PaperFinancialPolicy,
+    settings: Settings,
+    seed: VirtualAccountConfig,
+) -> PaperFinancialPolicy:
+    """Recognize only the measured absent-row protection default10s to35s upgrade.
+
+    Recompute the exact old fingerprint with every other value, version and seed
+    origin retained. No arbitrary identifier change or financial delta qualifies;
+    the original byte comparison still checks every financial field and returns
+    the unchanged stored policy, never a new seed or a rewritten history.
+    """
+    if (
+        stored.policy_id != fresh.policy_id
+        and settings.get(PROTECT_VERIFY_DEADLINE_MS) == _PROTECTION_DEFAULT_AFTER_UPGRADE_MS
+        and settings.version_of(PROTECT_VERIFY_DEADLINE_MS) == DEFAULT_VERSION
+        and len(stored.pools) == len(fresh.pools) == 1
+    ):
+        current_identity = _native_flat_policy_identity(settings, seed)
+        if (
+            fresh.policy_id == "NATIVE-FLAT-" + current_identity
+            and fresh.pools[0].seed_id == "PAPER-CORE-" + current_identity
+        ):
+            previous_values = dict(settings.values)
+            previous_values[PROTECT_VERIFY_DEADLINE_MS.name] = _PROTECTION_DEFAULT_BEFORE_UPGRADE_MS
+            previous_settings = replace(settings, values=MappingProxyType(previous_values))
+            previous_identity = _native_flat_policy_identity(previous_settings, seed)
+            if (
+                stored.policy_id == "NATIVE-FLAT-" + previous_identity
+                and stored.pools[0].seed_id == "PAPER-CORE-" + previous_identity
+            ):
+                fresh = fresh.model_copy(
+                    update={
+                        "policy_id": stored.policy_id,
+                        "pools": (
+                            fresh.pools[0].model_copy(update={"seed_id": stored.pools[0].seed_id}),
+                        ),
+                    }
+                )
+    return _adopt_stored_policy(stored, fresh)
 
 
 def _adopt_stored_policy(

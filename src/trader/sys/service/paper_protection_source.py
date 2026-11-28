@@ -992,8 +992,6 @@ async def begin_market_stage(
     binding: _ProtectionBinding,
     captured: object,
     desk: ProtectionDesk,
-    *,
-    verify_deadline_ms: int,
 ) -> tuple[_ProtectionStage, AlgoEvent | OrderEvent, tuple[VenueFill, ...]]:
     """Adopt the actual retained MARKET delivery through original Store/Source checks."""
     observed, data = await _market_origin(binding, captured)
@@ -1002,7 +1000,7 @@ async def begin_market_stage(
         observed,
         desk,
         deadline_ns=data.deadline_ns,
-        verify_deadline_ms=verify_deadline_ms,
+        verify_deadline_ms=records_module.original_verify_deadline_ms(observed),
     )
     stage.delivery = data
     _stage_current(stage)

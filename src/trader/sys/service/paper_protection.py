@@ -280,24 +280,27 @@ class NativePaperProtection:
                 event_ordinal,
                 deadline_ns=deadline_ns,
             )
+            # A settings default upgrade cannot reinterpret an approved old
+            # origin, including a resting PRIMARY that fills after the upgrade.
+            verify_deadline_ms = records_module.original_verify_deadline_ms(origin)
             if not recovery:
                 deadline_ns = min(
                     deadline_ns,
-                    origin.first_fill_mono_ns + owner.keys.verify_deadline_ms * 1_000_000,
+                    origin.first_fill_mono_ns + verify_deadline_ms * 1_000_000,
                 )
             # Cold QUERY uses its caller's configured READ budget. The restored
             # cover's first-fill deadline and every TX/send cap remain original.
             binding, fills = records_module.initial_binding(
                 origin,
                 current_boot_id=owner.engine._boot_id,
-                verify_deadline_ms=owner.keys.verify_deadline_ms,
+                verify_deadline_ms=verify_deadline_ms,
             )
             stage = await source_module.begin_stage(
                 owner.binding,
                 origin,
                 owner.desk,
                 deadline_ns=deadline_ns,
-                verify_deadline_ms=owner.keys.verify_deadline_ms,
+                verify_deadline_ms=verify_deadline_ms,
             )
             if recovery:
                 await source_module.recover_stop(stage)
@@ -368,7 +371,6 @@ class NativePaperProtection:
                 owner.binding,
                 captured,
                 owner.desk,
-                verify_deadline_ms=owner.keys.verify_deadline_ms,
             )
             await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
             # Desk's intermediate checkpoints never consume this delivery. The

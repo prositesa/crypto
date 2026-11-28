@@ -79,6 +79,24 @@ def protection_cover_type() -> type[Cover]:
     return Cover
 
 
+def original_verify_deadline_ms(origin: PaperProtectionOrigin) -> int:
+    """Read the approved durable plan's window without renewing its first-fill time.
+
+    This is DATA only. The caller must obtain the origin through the original
+    retained Store/Source observation; it grants no custody or publication role.
+    """
+    if type(origin) is not PaperProtectionOrigin:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VERIFY_INTERVAL_REQUIRED")
+    start = origin.facts.now_mono_ns
+    deadline = origin.facts.protection_deadline_mono_ns
+    if type(start) is not int or type(deadline) is not int:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VERIFY_INTERVAL_REQUIRED")
+    interval = deadline - start
+    if interval <= 0 or interval % 1_000_000:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VERIFY_INTERVAL_REQUIRED")
+    return interval // 1_000_000
+
+
 def initial_binding(
     origin: PaperProtectionOrigin, *, current_boot_id: str, verify_deadline_ms: int
 ) -> tuple[TradeBinding, tuple[VenueFill, ...]]:

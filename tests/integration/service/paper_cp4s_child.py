@@ -16,6 +16,7 @@ import select
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -36,6 +37,9 @@ from tests.unit.service import test_native_paper_inputs as inputs  # noqa: E402
 from tests.unit.service import test_native_paper_order_records as actors  # noqa: E402
 from trader.adapters.paper.venue import PaperVenue  # noqa: E402
 from trader.config import ConfigRow, load_settings  # noqa: E402
+from trader.config import keys as configuration_keys  # noqa: E402
+from trader.config.keys import PROTECT_VERIFY_DEADLINE_MS  # noqa: E402
+from trader.config.settings import DEFAULT_VERSION  # noqa: E402
 from trader.execution.engine import ExecEngine  # noqa: E402
 from trader.execution.protection import ProtectionStatus  # noqa: E402
 from trader.store import core_database_settings  # noqa: E402
@@ -585,7 +589,63 @@ def _restore_peer(
     }
 
 
-async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:  # noqa: PLR0915 -- One child lifecycle retains its first failure through retirement.
+def _select_registered_default_version(verify_default_ms: int) -> None:
+    """One code-version default for EVERY genuine registry in this isolated child.
+
+    Keep it until physical process exit, including original failure cleanup.
+    No option means no change; no ConfigRow or configuration function is replaced.
+    """
+    assert verify_default_ms in (10_000, 35_000)
+    original = configuration_keys.REGISTERED_KEYS
+    name = PROTECT_VERIFY_DEADLINE_MS.name
+    assert sum(key.name == name for key in original) == 1
+    selected = tuple(
+        replace(key, default=replace(key.default, value=verify_default_ms))
+        if key.name == name
+        else key
+        for key in original
+    )
+    assert all(old is new for old, new in zip(original, selected, strict=True) if old.name != name)
+    configuration_keys.REGISTERED_KEYS = selected
+
+
+async def _default_version_settings(
+    directory: Path,
+    settings: Settings,
+    store: ExecutionStoreRuntime,
+    *,
+    verify_default_ms: int,
+    recover: bool,
+) -> Settings:
+    """Record actual absent-row settings; original replay compiles the same defaults."""
+    capture = await asyncio.to_thread(NativeConfigurationRepository(store.core_writer).capture)
+    assert capture is not None
+    rows = tuple(ConfigRow.model_validate_json(raw, strict=True) for raw in capture.rows)
+    assert all(row.key != PROTECT_VERIFY_DEADLINE_MS.name for row in rows)
+    assert settings.get(PROTECT_VERIFY_DEADLINE_MS) == verify_default_ms
+    assert settings.version_of(PROTECT_VERIFY_DEADLINE_MS) == DEFAULT_VERSION
+    (
+        directory / ("cp4s-default-recover.json" if recover else "cp4s-default-seed.json")
+    ).write_bytes(
+        canonical_bytes(
+            {
+                "value": settings.get(PROTECT_VERIFY_DEADLINE_MS),
+                "version": settings.version_of(PROTECT_VERIFY_DEADLINE_MS),
+                "explicit_rows": 0,
+            }
+        )
+        + b"\n"
+    )
+    return settings
+
+
+async def _run(  # noqa: PLR0915 -- One child lifecycle retains its first failure through retirement.
+    directory: Path,
+    *,
+    recover: bool,
+    cut_state: str,
+    verify_default_ms: int | None = None,
+) -> None:
     expected = (
         cast("dict[str, object]", json.loads((directory / "cp4s-cut.json").read_bytes()))
         if recover
@@ -605,6 +665,14 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:  # no
         )
         async with context as opened:
             settings, store = opened[:2]
+            if verify_default_ms is not None:
+                settings = await _default_version_settings(
+                    directory,
+                    settings,
+                    store,
+                    verify_default_ms=verify_default_ms,
+                    recover=recover,
+                )
             initial = (rig, streams, settings, store)
             exchange = actors._declared_native_exchange(rig.futures.server_time_ms())
             with default._one_listed_contract(rig), _external_crossing(monkeypatch) as controlled:
@@ -685,6 +753,29 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:  # no
                                     "saved": _saved_facts(saved),
                                     "protected": protected,
                                     "placement_depths": [cover.depth for cover in covers],
+                                    **(
+                                        {
+                                            "protection_windows": [
+                                                {
+                                                    "first_fill_mono_ns": (
+                                                        cover.trade.first_fill_mono_ns
+                                                    ),
+                                                    "trade_deadline_mono_ns": (
+                                                        cover.trade.protection_deadline_mono_ns
+                                                    ),
+                                                    "cover_deadline_mono_ns": (
+                                                        cover.deadline_mono_ns
+                                                    ),
+                                                    "binding_deadline_mono_ns": (
+                                                        cover.binding.trade.protection_deadline_mono_ns
+                                                    ),
+                                                }
+                                                for cover in covers
+                                            ]
+                                        }
+                                        if verify_default_ms is not None
+                                        else {}
+                                    ),
                                     "cover_algos": [
                                         None
                                         if cover.algo is None
@@ -731,6 +822,10 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:  # no
 
 def main() -> None:
     directory, mode = Path(sys.argv[1]), sys.argv[2]
+    assert len(sys.argv) in (3, 4)
+    verify_default_ms = None if len(sys.argv) == 3 else int(sys.argv[3])
+    if verify_default_ms is not None:
+        _select_registered_default_version(verify_default_ms)
     assert mode in {"kill", "kill-outcome", "recover"}
     assert os.getpid() == os.getsid(0)
     watchdog = threading.Timer(3 * WAIT_S, lambda: os._exit(124))
@@ -742,6 +837,7 @@ def main() -> None:
                 directory,
                 recover=mode == "recover",
                 cut_state="OUTCOME" if mode == "kill-outcome" else "SENT",
+                verify_default_ms=verify_default_ms,
             )
         )
     finally:

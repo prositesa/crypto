@@ -781,7 +781,6 @@
     "status": "X86_NATURAL_OPEN_POSITION_RESTART_AND_SEVEN_CONTROLS_GREEN_NATIVE_PENDING",
     "source_sha256": {
       "src/trader/sys/service/paper_recovery.py": "f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77",
-      "src/trader/sys/service/paper_financial_source.py": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
       "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
       "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "da5b2d49707edb86f87d51e4b5a137f1267921d64753818862ca2c9502947c3a"
     },
@@ -822,7 +821,10 @@
       "credit": "Actual named NEW-P5-RECOVERY-CASH-01 test passed its official round; no native/phase pass inferred"
     },
     "amended_recorded_outage": "GREEN1 inside DIAG-P5-CP4-MONEY-OUTAGE-15115F9-XB; original replay RED retained and future catch-up P13. Approved durable incomplete/exclusion actual acceptance passed.",
-    "source_pin_role": "CURRENT_SOURCE_ASSOCIATION after retained incremental source reviews; original causal measurements retain cause_head/archive and the original mapping is preserved in git 7e9a41f2b4102c96327387aaf1ad921e44f822cd:docs/evidence/phase-5/exit-evidence.json. No historical runtime retagging."
+    "source_pin_role": "CURRENT_SOURCE_ASSOCIATION after retained incremental source reviews; original causal measurements retain cause_head/archive and the original mapping is preserved in git 7e9a41f2b4102c96327387aaf1ad921e44f822cd:docs/evidence/phase-5/exit-evidence.json. No historical runtime retagging.",
+    "source_git_refs": {
+      "src/trader/sys/service/paper_financial_source.py": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py"
+    }
   },
   "current_source_cleanup": {
     "status": "OPEN",
@@ -993,7 +995,6 @@
       "archive_sha256": "114b89543c45ce16c8422a2a21b15278739e01f5370f55b6504350f57c2d701a"
     },
     "measured_native_repairs": {
-      "funding_source_sha256": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
       "configuration_source_sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190",
       "change": "Only whole-history before read-time cut and five fixed schema objects/ten construction substitutions; real Core/Writer/FULL/currentness/freshness/deadlines retained.",
       "temporary_observers": "REMOVED6_WITH_EXACT_TARGETED_SUBJECT_RESTORATION; facts/receipts archived",
@@ -1020,7 +1021,8 @@
         "archive_sha256": "0dff629ee18b3fe53eb7217d67f499ce78a928c5d7ee6bae904f6a40d0cbdd67",
         "held_other_passed": 20
       },
-      "source_pin_role": "CURRENT_SOURCE_ASSOCIATION including reviewed local processing floor; original native causal3 measurement/archive/head remain historical. Original funding hash is preserved in git 7e9a41f2b4102c96327387aaf1ad921e44f822cd:docs/evidence/phase-5/exit-evidence.json; latest actual-default GREEN16 in current_time_calibration."
+      "source_pin_role": "CURRENT_SOURCE_ASSOCIATION including reviewed local processing floor; original native causal3 measurement/archive/head remain historical. Original funding hash is preserved in git 7e9a41f2b4102c96327387aaf1ad921e44f822cd:docs/evidence/phase-5/exit-evidence.json; latest actual-default GREEN16 in current_time_calibration.",
+      "funding_source_git_ref": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py"
     },
     "time_calibration_user_decision": {
       "id": "TIME-CALIBRATION-ALL-PHASES-20261127",
@@ -1187,19 +1189,21 @@
         "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
         "src/trader/risk/paper_prepared.py": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
         "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
-        "src/trader/sys/service/paper_financial_source.py": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
         "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
         "src/trader/sys/service/paper_processing_waits.py": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0",
         "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
         "src/trader/sys/service/paper_service.py": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
         "tests/unit/service/test_paper_processing_waits.py": "bf2f0890cbfbff097136aee635f0f9e0fc8d0f35732359b3ff8c1abfef1435f4",
-        "tests/unit/service/test_default_paper_execution.py": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
         "tests/unit/service/test_paper_runtime.py": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
         "tests/unit/service/test_default_paper_full_path.py": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
       },
       "owned_containers_absent": true,
       "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
-      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference."
+      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference.",
+      "historical_source_git_refs": {
+        "src/trader/sys/service/paper_financial_source.py": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py",
+        "tests/unit/service/test_default_paper_execution.py": "0e56c4af5fbeedd84bb8227741dd089840a12eff:tests/unit/service/test_default_paper_execution.py"
+      }
     },
     "after_source_head": "9451525f4010176e83a516f7dbc542f684841dad",
     "affected_x86": {
@@ -1223,7 +1227,6 @@
         "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
         "src/trader/risk/paper_prepared.py": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
         "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
-        "src/trader/sys/service/paper_financial_source.py": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
         "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
         "src/trader/sys/service/paper_processing_waits.py": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0",
         "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
@@ -1231,7 +1234,46 @@
         "tests/unit/service/test_paper_processing_waits.py": "bf2f0890cbfbff097136aee635f0f9e0fc8d0f35732359b3ff8c1abfef1435f4"
       },
       "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
-      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference."
+      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference.",
+      "historical_source_git_refs": {
+        "src/trader/sys/service/paper_financial_source.py": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py"
+      }
+    }
+  },
+  "current_protection_default_upgrade": {
+    "scope": "CURRENT_SOURCE_ONLY_LINUX_AND_NATIVE35_PENDING_NOT_PHASE_ACCEPTANCE",
+    "source_parent": "0d258378fe9c0589993a7925b52380eb47ea6b71",
+    "cause": {
+      "native_label": "DIAG-P5-PROTECT-FULL-D198-NB-R1",
+      "native_complete_initial_work_ns": 17181013392,
+      "native_archive_sha256": "facc703678cc98df3432f4e8e40b631023d5f2960acdfd8149433e186224ac2f",
+      "native_scope": "DIAG90 calibration only; original nonflat/cold/cash controls passed, not actual35 acceptance",
+      "native_load_samples": 28,
+      "native_load1_range": [
+        0.63,
+        2.19
+      ],
+      "upgrade_before_label": "DIAG-P5-OLD-WINDOW-2486-XB-R2",
+      "upgrade_before_first_refusal": "PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED",
+      "upgrade_before_archive_sha256": "a9909322e241d61b54e6abad0813f69b96181f26bfbabddc44fc1d82700d6582"
+    },
+    "default_ms": 35000,
+    "margin": "Twice complete initial work, rounded upward5s;103.7132455545percent headroom",
+    "old_approved_orders": "Keep original durable plan interval and first-fill/deadline for both cold recovery and later fills; never reinterpret under current default",
+    "financial_compatibility": "Only exact absent-row10-to35 fingerprint transition; all other settings/versions/seed provenance and full financial-byte comparison remain",
+    "source_sha256": {
+      "src/trader/config/keys.py": "ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959",
+      "src/trader/sys/service/paper_protection_records.py": "49bccf25d5d79a32917d7151db11140dab5ca259261425c1218e270c1a575d4a",
+      "src/trader/sys/service/paper_protection.py": "ba9b03f4044c3269ccfc99b72aad0f906618af534947b7901aa595089864b418",
+      "src/trader/sys/service/paper_protection_source.py": "a0d6ef79a6874d7b06b0d2a350ddbff692e443de747cb83ae60467275423fefd",
+      "src/trader/sys/service/paper_financial_source.py": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    "runtime": "UNRUN-PENDING-LINUX",
+    "phase_closed": false,
+    "review": {
+      "path": ".cache/p5-closure-20261123/review/phase5-protection-verify-default-r1-integrated-source-review.json",
+      "sha256": "c8c5ffdf4ff11532708c0a0f21aec300e7aab99ac8e5626f95f7ccfaae92b431",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY"
     }
   }
 }

@@ -2725,7 +2725,7 @@ EXEC_CLOSE_LIMIT_TTL_S: Final = int_key(
 )
 PROTECT_VERIFY_DEADLINE_MS: Final = int_key(
     "protect.verify_deadline_ms",
-    default=10000,
+    default=35_000,
     source=f"EXECUTION 9.2, C-02; {_E12}: verified within this of the first fill, else closed",
 )
 PROTECT_WORKING_TYPE: Final[Key[str]] = Key(

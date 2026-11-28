@@ -1,4 +1,9 @@
-"""Real Linux files and durable SQLite scheduler transitions, no provider traffic."""
+"""Real Linux files and durable SQLite scheduler transitions, no provider traffic.
+
+HISTORY-DESIGN 5 and 6.2: plan format 2 filtered to the live inventory (any size), an owner-v1
+mark accepted, an unsealed source RETRY without a write under the root, WAITING_HISTORY_DISK
+publishes nothing, and the installed file runs alone from its config.
+"""
 
 from __future__ import annotations
 
@@ -18,10 +23,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from scripts import public_market_history as history
 from scripts import public_market_reconcile as reconcile
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
+from tests.unit.scaffold.test_history_guard import make_disk
+from tests.unit.scaffold.test_public_market_history import _plan, _seal_receipt
 
 STAMP = 1_704_067_200_000
 DAY = "2024-01-01"
@@ -239,7 +247,7 @@ def test_recorder_compaction_replaces_file_snapshot_without_duplicate_or_lost_tr
         assert worker.poll()["processed"] == []
 
 
-def test_archive_version_and_foreign_change_recheck_then_cache_visible_refusal(
+def test_archive_version_change_rechecks_and_a_foreign_change_awaits_owner_verification(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -257,21 +265,23 @@ def test_archive_version_and_foreign_change_recheck_then_cache_visible_refusal(
         assert len(revised["processed"]) == 1
         assert revised["job_counts"] == {"MATCHED": 1}
         original = path.read_bytes()
-        expected = hashlib.sha256(original).hexdigest()
         path.write_bytes(original.replace(b"100.2500", b"100.2600"))
-        calls: list[str] = []
+        hashed: list[Path] = []
+        file_sha = reconcile.file_sha
 
-        def checksum(row: reconcile.Archive) -> str:
-            calls.append(row.key)
-            return expected
+        def observed(source: Path, check: Any = reconcile.continue_job) -> str:
+            hashed.append(source)
+            return file_sha(source, check)
 
-        monkeypatch.setattr(reconcile, "official_checksum", checksum)
+        monkeypatch.setattr(reconcile, "file_sha", observed)
+        before = sorted(item.name for item in path.parent.iterdir())
         changed = worker.poll()
         assert changed["status"] == "ATTENTION"
-        assert changed["job_counts"] == {"REFUSED": 1}
-        assert "official archive SHA" in changed["attention"][0]["error"]
+        assert changed["job_counts"] == {"RETRY_PENDING": 1}
+        assert "awaiting owner verification" in changed["attention"][0]["error"]
         assert worker.poll()["attention"] == changed["attention"]
-        assert calls == [archives[0].key]
+        assert path not in hashed
+        assert sorted(item.name for item in path.parent.iterdir()) == before
         assert path.read_bytes() != original
 
 
@@ -468,70 +478,342 @@ def test_open_and_unsealed_receive_days_are_not_indexed_and_day_waits_for_next_r
         assert worker.poll()["processed"] == []
 
 
-def test_standalone_isolated_loop_loads_actual_adjacent_history_without_core_imports(
-    tmp_path: Path,
-) -> None:
-    installed = tmp_path / "installed"
-    installed.mkdir()
-    script = Path(reconcile.__file__)
-    shutil.copyfile(script, installed / script.name)
-    shutil.copyfile(
-        script.with_name("public_market_history.py"), installed / "public_market_history.py"
-    )
-    inventory = tmp_path / "inventory.json"
-    inventory.write_bytes(reconcile.canonical({"schema": 1, "symbols": SYMBOLS}))
-    rows: list[object] = []
-    plan = tmp_path / "plan.json"
-    plan.write_bytes(
-        reconcile.canonical(
-            {
-                "owner": reconcile.HISTORY_OWNER,
-                "inventory_sha256": hashlib.sha256(inventory.read_bytes()).hexdigest(),
-                "rows": rows,
-                "rows_sha256": hashlib.sha256(reconcile.canonical(rows)).hexdigest(),
-                "selected_files": 0,
-                "selected_bytes": 0,
-            }
-        )
-    )
-    bootstrap = """import importlib.util,sys
+BOOTSTRAP = """import importlib.util,sys
 spec=importlib.util.spec_from_file_location('installed_reconcile',sys.argv[1])
 module=importlib.util.module_from_spec(spec)
 sys.modules[spec.name]=module
 spec.loader.exec_module(module)
 module.capacity=lambda *args: None
 code=module.main(sys.argv[2:])
-assert not any(name.startswith(('trader','pydantic')) for name in sys.modules)
+assert not any(name.startswith(('trader','pydantic','public_market')) for name in sys.modules)
 raise SystemExit(code)
 """
+
+
+def _installed_run(tmp_path: Path, *arguments: str) -> tuple[int, list[dict[str, Any]], str]:
+    installed = tmp_path / "installed"
+    installed.mkdir(exist_ok=True)
+    script = Path(reconcile.__file__)
+    shutil.copyfile(script, installed / script.name)  # alone: no adjacent history tool
     result = run_owned(
-        [
-            sys.executable,
-            "-I",
-            "-c",
-            bootstrap,
-            str(installed / script.name),
-            "loop",
-            "--poll-once",
-            "--live-root",
-            str(tmp_path / "live"),
-            "--archive-root",
-            str(tmp_path / "archive"),
-            "--output-root",
-            str(tmp_path / "out"),
-            "--inventory",
-            str(inventory),
-            "--history-plan",
-            str(plan),
-        ],
+        [sys.executable, "-I", "-c", BOOTSTRAP, str(installed / script.name), *arguments],
         encoding="utf-8",
         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
-    assert result.returncode == 0, result.stderr
-    report = json.loads(result.stdout)
-    assert report["status"] in {"OK", "PAUSED"}
-    assert report["scope"] == "observed_live_business_days"
-    assert report["job_counts"] == {}
+    lines = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+    return result.returncode, lines, result.stderr
+
+
+def test_standalone_installed_loop_runs_alone_from_its_config_and_waits_for_the_disk(
+    tmp_path: Path,
+) -> None:
+    disk = make_disk(tmp_path)
+    _seal_receipt(disk)
+    inventory = tmp_path / "inventory.json"
+    inventory.write_bytes(reconcile.canonical({"schema": 1, "symbols": list(SYMBOLS)}))
+    plan = disk.root.joinpath(*reconcile.PLAN_PATH)
+    plan.parent.mkdir(parents=True)
+    plan.write_bytes(history.canonical(_plan([])))
+    live = tmp_path / "live"
+    arguments = (
+        "loop",
+        "--poll-once",
+        "--config",
+        str(disk.config),
+        "--run-dir",
+        str(disk.run),
+        "--live-root",
+        str(live),
+        "--inventory",
+        str(inventory),
+    )
+    code, reports, stderr = _installed_run(tmp_path, *arguments)
+    assert code == 0, stderr
+    assert reports[-1]["status"] in {"OK", "PAUSED"}
+    assert reports[-1]["scope"] == "observed_live_business_days"
+    assert reports[-1]["job_counts"] == {}
+    assert (disk.run / reconcile.WORKER_LOCK).exists()
+    progress = live / "progress" / "reconciliation.json"
+    assert progress.exists()
+    progress.unlink()
+    (disk.mount / ".trader-history-disk").unlink()
+    before = sorted(str(item.relative_to(disk.mount)) for item in disk.mount.rglob("*"))
+    code, reports, stderr = _installed_run(tmp_path, *arguments)
+    assert code == 0, stderr
+    assert [report["status"] for report in reports] == ["WAITING_HISTORY_DISK"]
+    assert reports[0]["error"].startswith("marker:")
+    assert not progress.exists()
+    assert sorted(str(item.relative_to(disk.mount)) for item in disk.mount.rglob("*")) == before
+
+
+def test_check_is_read_only_and_loop_refuses_a_live_root_on_the_history_disk(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    disk = make_disk(tmp_path)
+    assert reconcile.main(["check", "--config", str(disk.config)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["guard"].startswith("receipt:")
+    assert report["root"] == str(disk.root)
+    assert not disk.run.exists()
+    inside = ["loop", "--config", str(disk.config), "--live-root", str(disk.root / "live")]
+    assert reconcile.main(inside) == 2
+    assert not (disk.root / "live").exists()
+    disk.config.write_text("{}", encoding="utf-8")
+    assert reconcile.main(["check", "--config", str(disk.config)]) == 2
+
+
+def test_a_run_dir_other_than_the_configs_is_refused_for_check_and_loop(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    disk = make_disk(tmp_path)
+    started: list[Path] = []
+
+    def loop(_args: object, _cfg: object, run_dir: Path) -> int:
+        started.append(run_dir)
+        return 0
+
+    monkeypatch.setattr(reconcile, "loop_cli", loop)
+    other, live = tmp_path / "elsewhere", tmp_path / "live"
+    config = ["--config", str(disk.config)]
+    # history_move reads only the config's run_dir: another one would hide this worker.
+    assert reconcile.main(["check", *config, "--run-dir", str(other)]) == 2
+    assert reconcile.main(["loop", *config, "--run-dir", str(other), "--live-root", str(live)]) == 2
+    assert started == []
+    assert capsys.readouterr().err.count("REFUSED: --run-dir") == 2
+    assert not other.exists()
+    assert not disk.run.exists()
+    assert reconcile.main(["check", *config, "--run-dir", disk.cfg["run_dir"]]) == 0
+    assert json.loads(capsys.readouterr().out)["run_dir"] == disk.cfg["run_dir"]
+    assert reconcile.main(["loop", *config, "--live-root", str(live)]) == 0  # default: the config's
+    assert started == [disk.run]
+
+
+def test_waiting_history_disk_publishes_nothing_and_records_no_job(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    _chunk(config, [_live()])
+    verdict = ["marker: /history/.trader-history-disk: missing"]
+    with contextlib.closing(
+        reconcile.Scheduler(
+            config, archives=lambda: archives, clock=lambda: clock[0], disk=lambda: verdict[0]
+        )
+    ) as worker:
+        waiting = worker.poll()
+        assert waiting["status"] == "WAITING_HISTORY_DISK"
+        assert waiting["error"] == verdict[0]
+        assert not (config.output_root / "progress").exists()
+        assert worker.db.execute("SELECT count(*) FROM jobs").fetchone()[0] == 0
+        assert worker.db.execute("SELECT count(*) FROM files").fetchone()[0] == 0
+        verdict[0] = ""
+        assert worker.poll()["job_counts"] == {"MATCHED": 1}
+
+
+def test_a_missing_archive_counts_as_absent_only_while_the_guard_passes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    row = _archive(config)
+    archives.append(row)
+    _chunk(config, [_live()])
+    (config.archive_root / row.key).unlink()  # the disk went away under the poll
+    answers = ["", "root-missing: archive"]
+    with contextlib.closing(
+        reconcile.Scheduler(
+            config,
+            archives=lambda: archives,
+            clock=lambda: clock[0],
+            disk=lambda: answers.pop(0) if answers else "",
+        )
+    ) as worker:
+        lost = worker.poll()
+        assert lost["status"] == "WAITING_HISTORY_DISK"
+        assert worker.db.execute("SELECT count(*) FROM jobs").fetchone()[0] == 0
+        assert not (config.output_root / "progress").exists()
+        assert worker.poll()["job_counts"] == {"WAITING_ARCHIVE": 1}
+
+
+def test_a_mark_of_another_archive_version_retries_that_job_and_the_others_still_run(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.extend([_archive(config), _archive(config, symbol="ETHUSDT")])
+    _chunk(config, [_live(), _live("ETHUSDT")])
+    archives[0] = dataclasses.replace(archives[0], etag='"v2"')  # re-published; its mark names v1
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        first = worker.poll()
+        assert first["status"] == "ATTENTION"
+        assert first["job_counts"] == {"MATCHED": 1, "RETRY_PENDING": 1}
+        assert [row["symbol"] for row in first["attention"]] == ["BTCUSDT"]
+        assert "awaiting owner verification" in first["attention"][0]["error"]
+        _mark(config.archive_root / archives[0].key, archives[0])  # the owner re-seals v2
+        assert worker.poll()["job_counts"] == {"MATCHED": 2}
+
+
+def test_a_job_awaiting_owner_verification_decodes_nothing_and_takes_no_job_slot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    config = dataclasses.replace(config, max_jobs=1)
+    archives.extend([_archive(config), _archive(config, symbol="ETHUSDT")])
+    btc = _chunk(config, [_live()])
+    _chunk(config, [_live("ETHUSDT")])
+    archives[0] = dataclasses.replace(archives[0], etag='"v2"')  # re-published; its mark names v1
+    decoded: list[Path] = []
+    calls: list[str] = []
+    decode, original = reconcile.Scheduler._decode, reconcile.reconcile_day
+
+    def counted_decode(
+        worker: reconcile.Scheduler, path: Path, before: list[int], scratch: sqlite3.Connection
+    ) -> tuple[str, dict[tuple[str, str], int], int]:
+        decoded.append(path)
+        return decode(worker, path, before, scratch)
+
+    def counted(request: reconcile.Request) -> dict[str, Any]:
+        calls.append(request.symbol)
+        return original(request)
+
+    monkeypatch.setattr(reconcile.Scheduler, "_decode", counted_decode)
+    monkeypatch.setattr(reconcile, "reconcile_day", counted)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        first = worker.poll()
+        # BTCUSDT sorts first: its RETRY takes no slot of max_jobs=1, so ETHUSDT runs this poll.
+        assert first["job_counts"] == {"MATCHED": 1, "RETRY_PENDING": 1}
+        assert [row["symbol"] for row in first["processed"]] == ["ETHUSDT"]
+        assert calls == ["ETHUSDT"]
+        assert "awaiting owner verification" in first["attention"][0]["error"]
+        assert btc in decoded  # a changed live file is decoded once, by the refresh
+        decoded.clear()
+        again = worker.poll()
+        # Unchanged files: the waiting job decodes nothing and never reaches reconcile_day.
+        assert decoded == []
+        assert calls == ["ETHUSDT"]
+        assert again["processed"] == []
+        assert again["attention"] == first["attention"]
+        assert again["job_counts"] == first["job_counts"]
+
+
+def test_an_os_error_of_a_failing_disk_waits_and_with_the_guard_passing_is_reported(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    _chunk(config, [_live()])
+
+    def failing() -> list[reconcile.Archive]:
+        raise OSError(5, "Input/output error")
+
+    answers = ["", "fsid: /history is not the filesystem of the disk"]
+    with contextlib.closing(
+        reconcile.Scheduler(
+            config,
+            archives=failing,
+            clock=lambda: clock[0],
+            disk=lambda: answers.pop(0) if answers else "",
+        )
+    ) as worker:
+        lost = worker.poll()
+        assert lost["status"] == "WAITING_HISTORY_DISK"
+        assert lost["error"].startswith("fsid:")
+        assert not (config.output_root / "progress").exists()
+        refused = worker.poll()
+        assert refused["status"] == "REFUSED"
+        assert "Input/output error" in refused["error"]
+        assert (config.output_root / "progress" / "reconciliation.json").exists()
+
+
+def test_an_unresolved_key_of_another_depth_never_refuses_the_catalogue() -> None:
+    btc = history.Archive(
+        "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip",
+        3,
+        "2024-02-01T00:00:00Z",
+        '"v1"',
+    )
+    deeper = {
+        "key": "data/futures/um/monthly/aggTrades/SOLUSDT/export/part.zip",
+        "size": 5,
+        "modified": "date",
+        "etag": '"x"',
+        "classification": "unknown-zip",
+        "disposition": "unresolved-coverage",
+        "reason": "invalid USD-M archive key",
+    }
+    plan = _plan([btc], unresolved=[deeper], blocked={"SOLUSDT": "unresolved"})
+    catalogue = reconcile.plan_catalogue(plan, ("BTCUSDT", "SOLUSDT"))
+    assert [row.key for row in catalogue] == [btc.key]
+
+
+def test_the_plan_catalogue_is_format_2_filtered_to_the_live_inventory() -> None:
+    body = b"zip"
+    btc, eth, sol = (
+        history.Archive(
+            f"data/futures/um/monthly/aggTrades/{symbol}/{symbol}-aggTrades-2024-01.zip",
+            len(body),
+            "2024-02-01T00:00:00Z",
+            '"v1"',
+        )
+        for symbol in ("BTCUSDT", "ETHUSDT", "SOLUSDT")
+    )
+    blocked_row = {
+        "key": "data/futures/um/monthly/aggTrades/SOLUSDT/unexplained.zip",
+        "size": 5,
+        "modified": "date",
+        "etag": '"x"',
+        "classification": "unknown-zip",
+        "disposition": "unresolved-coverage",
+        "reason": "invalid archive date",
+    }
+    plan = _plan([btc, eth, sol], unresolved=[blocked_row], blocked={"SOLUSDT": "unresolved"})
+    catalogue = reconcile.plan_catalogue(plan, ("BTCUSDT", "SOLUSDT"))
+    assert [row.key for row in catalogue] == [btc.key]
+    assert reconcile.plan_catalogue(plan, ("ETHUSDT",))[0].identity() == eth.identity()
+    tampered = {**plan, "selected_bytes": plan["selected_bytes"] + 1}
+    with pytest.raises(reconcile.RefusedError, match="totals differ"):
+        reconcile.plan_catalogue(tampered, ("BTCUSDT",))
+    digest = {**plan, "rows_sha256": "0" * 64}
+    with pytest.raises(reconcile.RefusedError, match="durable digest"):
+        reconcile.plan_catalogue(digest, ("BTCUSDT",))
+    with pytest.raises(reconcile.PausedError, match="format-2"):
+        reconcile.plan_catalogue({**plan, "owner": reconcile.HISTORY_OWNER}, ("BTCUSDT",))
+
+
+def test_the_inventory_may_hold_any_number_of_unique_symbols(tmp_path: Path) -> None:
+    path = tmp_path / "market-symbols.json"
+    path.write_bytes(reconcile.canonical({"symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"]}))
+    assert reconcile.inventory(path)[0] == ("BTCUSDT", "ETHUSDT", "SOLUSDT")
+    for symbols in ([], ["BTCUSDT", "BTCUSDT"], ["btcusdt"]):
+        path.write_bytes(reconcile.canonical({"symbols": symbols}))
+        with pytest.raises(reconcile.RefusedError, match="unique valid symbols"):
+            reconcile.inventory(path)
+
+
+def test_a_scheduler_of_three_symbols_reconciles_with_one_job_each_by_default(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    config = dataclasses.replace(config, symbols=("BTCUSDT", "ETHUSDT", "SOLUSDT"))
+    archives.extend(_archive(config, symbol=symbol) for symbol in config.symbols)
+    _chunk(config, [_live(symbol) for symbol in config.symbols])
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        assert worker.config.max_jobs == 3
+        assert worker.poll()["job_counts"] == {"MATCHED": 3}
+    with pytest.raises(reconcile.RefusedError, match="non-empty unique valid inventory"):
+        reconcile.Scheduler(
+            dataclasses.replace(config, symbols=()), archives=list, clock=lambda: clock[0]
+        )
 
 
 def test_actual_scheduler_writer_lock_and_capacity_pause_preserve_the_first_owner(
@@ -642,7 +924,7 @@ def test_late_publication_floor_pause_recovers_without_input_changes(
         assert worker.poll()["processed"] == []
 
 
-def test_legacy_index_jobs_and_source_marks_upgrade_once_with_old_bytes_preserved(
+def test_legacy_unsealed_marks_wait_for_the_owner_and_old_bytes_stay_preserved(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -675,38 +957,24 @@ def test_legacy_index_jobs_and_source_marks_upgrade_once_with_old_bytes_preserve
                 "",
             ),
         )
-        old.execute(
-            "CREATE TABLE jobs(symbol TEXT,day TEXT,input TEXT,status TEXT,receipt TEXT,"
-            "error TEXT,PRIMARY KEY(symbol,day))"
-        )
-        old.execute(
-            "INSERT INTO jobs VALUES(?,?,?,?,?,?)",
-            ("BTCUSDT", DAY, "legacy-input", "MATCHED", "legacy-receipt", ""),
-        )
         old.commit()
     preserved = {item: item.read_bytes() for item in (legacy_mark, legacy_index, history_mark)}
-    calls = []
-
-    def checksum(archive: reconcile.Archive) -> str:
-        calls.append(archive.key)
-        digest: str = value["sha256"]
-        return digest
-
-    monkeypatch.setattr(reconcile, "official_checksum", checksum)
+    source_mark = reconcile.source_mark_path(config.output_root, row, reconcile.fingerprint(path))
     with contextlib.closing(
         reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
     ) as worker:
+        waiting = worker.poll()
+        assert waiting["job_counts"] == {"RETRY_PENDING": 1}
+        assert "awaiting owner verification" in waiting["attention"][0]["error"]
+        assert not source_mark.exists()
+        assert {item: item.read_bytes() for item in preserved} == preserved
+        _mark(path, row)  # public-history re-seals the moved file
         assert worker.poll()["job_counts"] == {"MATCHED": 1}
-        assert calls == [row.key]
         assert worker.poll()["processed"] == []
-        assert calls == [row.key]
-        proof = json.loads(
-            reconcile.source_mark_path(
-                config.output_root, row, reconcile.fingerprint(path)
-            ).read_bytes()
-        )
+        proof = json.loads(source_mark.read_bytes())
         assert proof["verified_after_ctime_ns"] > proof["stat"][-1]
-    assert {item: item.read_bytes() for item in preserved} == preserved
+    assert legacy_mark.read_bytes() == preserved[legacy_mark]
+    assert legacy_index.read_bytes() == preserved[legacy_index]
 
 
 def test_live_index_seal_rechecks_same_size_restored_mtime_physical_rewrite(

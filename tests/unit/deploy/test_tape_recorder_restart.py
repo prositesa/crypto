@@ -31,7 +31,18 @@ if TYPE_CHECKING:
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 XV = ("binance", "bybit", "okx", "kraken-btc-eth", "kraken-other")
-PUBLIC = {"live", "ratios", "history", "archive", "reconcile", "deribit", "liquidations"}
+PUBLIC = {
+    "live",
+    "ratios",
+    "history",
+    "archive",
+    "reconcile",
+    "deribit",
+    "liquidations",
+    "mirror",
+    "venues",
+    "roll",
+}
 START = Path(__file__).resolve().parents[3] / "deploy/router/start-recorder.sh"
 PUBLIC_START = Path(__file__).resolve().parents[3] / "deploy/router/start-public-market.sh"
 COMMAND = Path(__file__).resolve().parents[3] / "deploy/router/restart_tape_recorder.py"

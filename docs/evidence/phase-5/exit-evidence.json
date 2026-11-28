@@ -1241,7 +1241,7 @@
     }
   },
   "current_protection_default_upgrade": {
-    "scope": "CURRENT_SOURCE_ONLY_LINUX_AND_NATIVE35_PENDING_NOT_PHASE_ACCEPTANCE",
+    "scope": "CURRENT_SOURCE_LINUX42_AND_NATIVE16_COMPONENT_PROVEN_NOT_PHASE_ACCEPTANCE",
     "source_parent": "0d258378fe9c0589993a7925b52380eb47ea6b71",
     "cause": {
       "native_label": "DIAG-P5-PROTECT-FULL-D198-NB-R1",
@@ -1312,7 +1312,30 @@
     "first_refusal": "risk.inputs._current493 returns stale; original CALC_FAILURE",
     "repair": "Only the original positive quality/probe/invalidate fixture opts into existing _actual_setting_chain observe_market=True, as production; no timestamp restamp, refresh retry, guard or deadline change",
     "cp4_error_witness": "On failure only, copy immutable verdict from original traceback; complete old success AST unchanged. Initial CP4 market failure is not falsely declared repaired.",
-    "runtime": "UNRUN-PENDING-LINUX_THREE_EXISTING_CASES",
+    "runtime": {
+      "head": "62d6ccfb4da296dcb3fdbfe7270e9d002e72115e",
+      "x86": {
+        "label": "DIAG-P5-QUALITY-MARKET-62D6CC-XB-R2",
+        "passed": 3,
+        "seconds": 36.12,
+        "archive_sha256": "7ca000268aa2dea0055bcd92691d6e0f8b09d144592a7d02699e7f4a1222d672"
+      },
+      "native": {
+        "label": "DIAG-P5-QUALITY-MARKET-62D6CC-NB-R2",
+        "passed": 2,
+        "failed": 1,
+        "seconds": 93.86,
+        "passed_ids": [
+          "quality",
+          "invalidate"
+        ],
+        "failed_id": "probe",
+        "first_result": "Original APPROVED then commit PaperDecisionCalculation(after=None,result=Stale); precise original commit_admission predicate UNKNOWN, measure next",
+        "archive_sha256": "fdec16eb3c311f90e9e7263530702db99f92bee56b6439a20ff201c5293b4623",
+        "frozen_removed": true,
+        "remote_owned_cleanup": "VERIFIED_BY_CALLER"
+      }
+    },
     "temporary_diagnostics": "All overlays/helpers removed with verified owned cleanup; Source still has no temporary callbacks",
     "phase_closed": false,
     "fixture_protocol_correction": {

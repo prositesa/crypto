@@ -664,6 +664,7 @@ def test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999() -> None:
         timeout=600,
         check=False,
     )
+    sys.stdout.write(done.stdout)
     words = dict(item.split("=", 1) for item in done.stdout.split() if "=" in item)
     assert int(words["documents"]) >= 3, done.stdout  # 1 Hz markPrice and both reloads
     assert float(words["p99_ms"]) <= bench.P99_MS, done.stdout

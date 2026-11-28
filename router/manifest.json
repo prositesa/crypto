@@ -226,7 +226,11 @@
         "/data/recorder/public_market_recorder.py",
         "--selftest"
       ],
-      "restart": null
+      "restart": [
+        "sh",
+        "-c",
+        "sh /data/recorder/start-public-market.sh reload ratios && sh /data/recorder/start-public-market.sh reload history && sh /data/recorder/start-public-market.sh reload live && sh /data/recorder/start-public-market.sh reload deribit && sh /data/recorder/start-public-market.sh reload liquidations"
+      ]
     },
     {
       "name": "public_deribit_recorder",
@@ -247,7 +251,12 @@
         "/data/recorder/public_deribit_recorder.py",
         "--help"
       ],
-      "restart": null
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "deribit"
+      ]
     },
     {
       "name": "public_liquidation_recorder",

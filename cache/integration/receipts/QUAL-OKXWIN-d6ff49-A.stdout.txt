@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+..................................................................       [100%]
+66 passed in 13.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T11:42:59.031356+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79736, "steps": {"snapshot": {"exit": 0, "seconds": 28.6, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 14.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 66}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-OKXWIN-d6ff49-A: pytest-A

@@ -1,0 +1,123 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_recorder_recovery.py::test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state tests/unit/scaffold/test_public_market_recorder_recovery.py::test_stuck_five_minute_history_hands_over_at_the_okx_window
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state[False] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_fresh_catchup_keeps_only_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x797ef9ddfa80>
+latest_frontier = False
+
+    @pytest.mark.parametrize("latest_frontier", [True, False])
+    def test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        latest_frontier: bool,
+    ) -> None:
+        """A fresh catchup cut off by the end of the night keeps its bridge in the pending state
+        only when it started while 'ratios' held its frontier. Without that proof, a 'ratios'
+        frontier that appears before the next night does not let the resumed catchup hand over."""
+        _room(monkeypatch)
+        clock = {"now": 22 * 3_600_000}
+        monkeypatch.setattr(recorder, "now_ms", lambda: clock["now"])
+        spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+        journal = recorder.Journal(tmp_path)
+        cursor = tmp_path / "progress/history" / (spec.area + ".json")
+        recorder.publish_bytes(
+            cursor, recorder.canonical({"latest": 3_000_000, "before": 0, "complete": True})
+        )
+        latest_cursor = tmp_path / "progress/latest" / (spec.area + ".json")
+        if latest_frontier:
+            recorder.publish_bytes(
+                latest_cursor,
+                recorder.canonical({"latest": 1510 * 300_000, "checked_ms": 1}),
+            )
+    
+        class NightEnds(RefusingPages):
+            async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
+                page = await super().get(venue, path, params)
+                clock["now"] = 4 * 3_600_000  # 04:00 UTC: the next page waits for the night
+                return page
+    
+        peer = NightEnds(first=500)
+        asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+        state = json.loads(cursor.read_bytes())
+        assert peer.before == [None]
+>       assert ("bridge" in state["catchup"]) is latest_frontier
+E       AssertionError: assert ('bridge' in {'before': 303299999, 'bridge': True, 'frontier': 3000000, 'latest': 453000000}) is False
+
+tests/unit/scaffold/test_public_market_recorder_recovery.py:932: AssertionError
+______ test_stuck_five_minute_history_hands_over_at_the_okx_window[False] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_stuck_five_minute_history1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x797ef9a6d7b0>
+latest_frontier = False
+
+    @pytest.mark.parametrize("latest_frontier", [True, False])
+    def test_stuck_five_minute_history_hands_over_at_the_okx_window(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        latest_frontier: bool,
+    ) -> None:
+        """The router's stuck OKX 5m history cursors (backfill 'before' and frontier older than
+        the 48 h window): the first pass ends the backfill, the next catchup cannot reach the old
+        frontier; with a 'ratios' frontier it hands over with the missing range recorded, without
+        one it keeps failing loudly as before."""
+        _room(monkeypatch)
+        monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+        spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+        journal = recorder.Journal(tmp_path)
+        journal.publish(spec.area, [{"ts": 3_000_000, "data": ["3000000", "0.50"]}])
+        cursor = tmp_path / "progress/history" / (spec.area + ".json")
+        stuck = {"before": 400 * 300_000 - 1, "latest": 3_000_000, "complete": False}
+        recorder.publish_bytes(cursor, recorder.canonical(stuck))
+        if latest_frontier:
+            recorder.publish_bytes(
+                tmp_path / "progress/latest" / (spec.area + ".json"),
+                recorder.canonical({"latest": 1510 * 300_000, "checked_ms": 1}),
+            )
+        # Pass 1: the backfill page is outside the window and ends the backfill.
+        peer = RefusingPages(first=500)
+        asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+        assert peer.before == [400 * 300_000 - 1]
+        ended = json.loads(cursor.read_bytes())
+        assert ended["complete"] is True
+        assert ended["latest"] == 3_000_000
+        # Pass 2: the catchup walks to the window edge and cannot reach the old frontier.
+        peer = RefusingPages(first=500)
+        missing = [{"after_ms": 3_000_000, "before_ms": 500 * 300_000}]
+        if latest_frontier:
+            asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+            state = json.loads(cursor.read_bytes())
+            assert state["handed_over"] is True
+            assert state["complete"] is False
+            assert state["gaps"] == missing
+            assert state["latest"] == 1510 * 300_000
+            assert "catchup" not in state
+            # Later passes leave the series to the 'ratios' worker.
+            later = RefusingPages(first=500)
+            asyncio.run(recorder._record_ratio(journal, later, spec, history=True))
+            assert later.before == []
+        else:
+            with pytest.raises(ValueError, match="did not reach durable frontier"):
+                asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+            state = json.loads(cursor.read_bytes())
+            assert "handed_over" not in state
+            assert state["complete"] is False
+            assert state["catchup"]["before"] == 500 * 300_000 - 1
+            # A fresh catchup without a 'ratios' frontier stores no bridge.
+>           assert "bridge" not in state["catchup"]
+E           AssertionError: assert 'bridge' not in {'before': 149999999, 'bridge': True, 'frontier': 3000000, 'latest': 453000000}
+
+tests/unit/scaffold/test_public_market_recorder_recovery.py:841: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_recorder_recovery.py::test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state[False]
+FAILED tests/unit/scaffold/test_public_market_recorder_recovery.py::test_stuck_five_minute_history_hands_over_at_the_okx_window[False]
+2 failed, 2 passed in 2.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T12:51:08.263180+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67316, "steps": {"snapshot": {"exit": 0, "seconds": 71.2, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_recorder_recovery.py::test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state[False]", "kind": "failed", "fingerprint": "830c15692d5c34b777d8edcd45a95219bd3de4be536e8d403f89a2e16a891248", "lines": ["E       AssertionError: assert ('bridge' in {'before': 303299999, 'bridge': True, 'frontier': 3000000, 'latest': 453000000}) is False"]}, {"id": "tests/unit/scaffold/test_public_market_recorder_recovery.py::test_stuck_five_minute_history_hands_over_at_the_okx_window[False]", "kind": "failed", "fingerprint": "e599c05f98e60c6aedc98dfb618d0c9c6486ea56dff92b4518b9d8c5d3f848c9", "lines": ["E           AssertionError: assert 'bridge' not in {'before': 149999999, 'bridge': True, 'frontier': 3000000, 'latest': 453000000}"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_recorder_recovery.py::test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state[False]
+  - failed: tests/unit/scaffold/test_public_market_recorder_recovery.py::test_stuck_five_minute_history_hands_over_at_the_okx_window[False]
+RED DIAG-OKXWIN-MUT-bridge-B: pytest-B: 3 finding(s)

@@ -1,0 +1,40 @@
+{
+ "label": "P5-FINAL-D9B097-COLLECT-20261128-AD",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-11-28T11:57:00.397043+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 179416,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 100.7,
+   "tail": "{\"files\": 2763, \"directories\": 206, \"skipped\": 0}",
+   "files": 2763,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

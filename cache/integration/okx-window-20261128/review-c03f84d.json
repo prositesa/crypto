@@ -1,0 +1,53 @@
+{
+ "head": "c03f84d471d9dc7a433b85011c9a92c44c0ebcfd",
+ "base": "c61d5699f0",
+ "tree": "0ed075fd65612e2e44759c8828189a04efe75994",
+ "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+ "findings": [],
+ "recorded_utc": "2026-11-28T12:53:26.599738+00:00",
+ "reviewer": "three independent review workflows (Claude 85437152 ultracode): 4+3+2 dimension reviewers, two adversarial skeptics per finding; journals under ~/.claude/projects/.../subagents/workflows/wf_ab46d79c-6f3, wf_1518c3c8-58f, wf_9920003a-89b",
+ "clean_source_verified": true,
+ "files": [
+  "deploy/router/PUBLIC-MARKET.md",
+  "docs/spec/mistakes-ledger.md",
+  "scripts/public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "review_scope": "whole PR230 diff origin/main...HEAD (OKX 50030 'Illegal time range' window refusal, five-minute history handover with proven bridge, tests, PUBLIC-MARKET.md, mistakes ledger)",
+ "rounds": [
+  {
+   "head": "2c20b315a0",
+   "upheld_by_both": [
+    "stuck OKX 5m history cursors would loop on 'did not reach durable frontier' after the window fix (fixed d7a94a3201)",
+    "refusal fixtures reused the code constant (fixed d7a94a3201)"
+   ],
+   "refuted": 6
+  },
+  {
+   "head": "d7a94a3201",
+   "upheld": [
+    "resumed catchup could hand over without PR227's bridge proof (one skeptic; fixed 0f56562a8f)",
+    "no test for the resumed handover (both; fixed 0f56562a8f)",
+    "deribit and liquidation recorders load public_market_recorder.py but were not restarted (one skeptic; manifest chain extended, ledger corrected)"
+   ],
+   "refuted": 4
+  },
+  {
+   "head": "0f56562a8f",
+   "upheld_by_both": [
+    "mutant 'store the bridge on every fresh catchup' survived (fixed c03f84d471; DIAG-OKXWIN-MUT-bridge-B RED 2 failed 2 passed against the mutant)"
+   ],
+   "refuted": 1,
+   "logic_findings": 0
+  }
+ ],
+ "evidence": {
+  "x86": [
+   "QUAL-OKXWIN-c03f84-A GREEN 72 passed",
+   "QUAL-OKXWIN-c03f84-B GREEN 1578 passed"
+  ],
+  "native": "pending test3 release (Root P5)"
+ },
+ "deferred_low_notes": "Known and accepted by PR227's design: one bridging catchup rewrites rows the 'ratios' worker also wrote (one-time overlap per series). Other periods (1H/1D) keep the loud policy when a history catchup cannot reach its frontier (only after an outage longer than OKX's window)."
+}

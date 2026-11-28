@@ -6,10 +6,10 @@
  "target": "test2",
  "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-okx\\B4",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OKXWIN-C03F84-NATIVE-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 181776,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKXWIN-C03F84-NATIVE-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OKXWIN-C03F84-NATIVE-B.json",
  "before": {
   "utc": "2026-11-28T20:21:17Z",
   "head": "c03f84d471d9dc7a433b85011c9a92c44c0ebcfd",
@@ -55,5 +55,16 @@
  "scope_platform": "native",
  "x86_only_mutation_policy": [
   "tests/hardening/h3/test_tripwire_mutations.py"
- ]
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-28T20:49:36Z",
+  "head": "c03f84d471d9dc7a433b85011c9a92c44c0ebcfd",
+  "tree": "0ed075fd65612e2e44759c8828189a04efe75994",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "80c19bdc8173b24ab97a7cbd5dce04566b5256b915846aaddfead37c2968ba22"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

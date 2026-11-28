@@ -13,9 +13,10 @@ import sys
 import zipfile
 
 CANON = Path('C:/Users/NSDAA/CRYPTO')
-CONFIG = CANON / '.cache/integration/history-pr2-20261127/qualified-release.json'
+# The current release (PR230, merged 1177aaed6a); PR229's version is retired/public_release_receipts-pr229-88f896.py.
+CONFIG = CANON / '.cache/integration/okx-window-20261128/qualified-release.json'
 EXPECTED = {('x86', 'A'), ('x86', 'B'), ('native', 'A'), ('native', 'B')}
-PAYLOAD = {'deploy/router/mirror.py', 'deploy/router/venues.py', 'deploy/router/start-public-market.sh', 'deploy/router/start-recorder.sh', 'deploy/router/history.json', 'deploy/router/history_move.py', 'scripts/public_market_history.py', 'scripts/public_market_reconcile.py'}
+PAYLOAD = {'scripts/public_market_recorder.py'}
 
 
 def require(condition: object, message: str) -> None:

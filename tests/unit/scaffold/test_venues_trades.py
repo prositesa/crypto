@@ -1968,7 +1968,7 @@ def test_kraken_unit_puts_rows_up_to_the_reorder_window_in_timestamp_order(
                 element("c3", day + 20),
                 element("c4", day + 10),
                 element("c5", day + 30 + window),  # c1..c4 stay held until here
-                element("c6", day + 11 + window),  # window - 19 below c5: still in its place
+                element("c6", day + 11 + window),  # 19 ms below c5, above the written c1
             ],
         ),
     )
@@ -1981,6 +1981,50 @@ def test_kraken_unit_puts_rows_up_to_the_reorder_window_in_timestamp_order(
     saved = venues.Ledger("kraken", "trades").get(kraken_day(day)["key"])
     assert saved is not None
     assert (saved["rows"], saved["first"], saved["last"]) == (6, day + 10, day + 30 + window)
+
+
+def test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp(
+    disk: HistoryDisk, net: Net
+) -> None:
+    """The deepest step measured (PF_XBTUSD 2023-08, whole month, 2026-11-28): a row 30,205 ms
+    below the highest element timestamp seen so far, and below a row that came before it. The
+    window must hold that earlier row until the deep one arrives; any window under 30,205 ms
+    writes r1 first and then refuses r3."""
+    day = ms(2023, 8, 1)
+    measured_depth = 30_205  # written out: the venue's measured value, never the code's constant
+    net.route(
+        KRAKEN_TRADES,
+        pages(
+            [element("r1", day + 11), element("r2", day + 10 + measured_depth)],
+            [element("r3", day + 10)],  # measured_depth below r2, 1 ms below r1
+        ),
+    )
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+    files.close()
+    rows = unit_lines(disk.root / kraken_day(day)["key"])
+    assert [row[1] for row in rows] == ["r3", "r1", "r2"]
+
+
+def test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order(
+    disk: HistoryDisk, net: Net
+) -> None:
+    """Rows of one element timestamp are written in the order the venue sent them, not by uid
+    (z1 came before a1); every row still held when the walk ends is written in timestamp order
+    (they came in falling order, all inside one window)."""
+    day = ms(2023, 6, 1)
+    net.route(
+        KRAKEN_TRADES,
+        pages(
+            [element("f50", day + 50), element("z1", day + 40), element("a1", day + 40)],
+            [element("f30", day + 30), element("f20", day + 20), element("f10", day + 10)],
+        ),
+    )
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+    files.close()
+    rows = unit_lines(disk.root / kraken_day(day)["key"])
+    assert [row[1] for row in rows] == ["f10", "f20", "f30", "z1", "a1", "f50"]
 
 
 @pytest.mark.parametrize(
@@ -2239,19 +2283,37 @@ def test_a_kraken_month_is_sealed_from_daily_files_of_the_previous_format(
     assert [r[columns.index("execution_timestamp_ms")] for r in rows] == [r[0] for r in rows]
 
 
-@pytest.mark.parametrize("damage", ["execution timestamp", "column count", "header"])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "execution timestamp",
+        "missing middle cell",
+        "extra middle cell",
+        "current-width line under the V1 header",
+        "header",
+    ],
+)
 def test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header(
     tmp_path: Path, damage: str
 ) -> None:
+    """Each damage keeps the first and last cells digits where it can, so the column count (not
+    the digit checks) is what refuses the middle-cell and V1-header cases."""
     day = ms(2026, 11, 20)
     line = venues.kraken_execution(element("e1", day + 10, executed=day + 9), "PF_XBTUSD")[2]
+    cells = line.split(",")
     header = venues.KRAKEN_TRADES_HEADER
     if damage == "execution timestamp":
         line = line.rpartition(",")[0] + ",9x"
-    elif damage == "column count":
-        line = line.rpartition(",")[0]  # a V1-length line under the current header
+    elif damage == "missing middle cell":
+        line = ",".join(cells[:2] + cells[3:])
+    elif damage == "extra middle cell":
+        line = ",".join([*cells[:2], "1", *cells[2:]])
+    elif damage == "current-width line under the V1 header":
+        header = venues.KRAKEN_TRADES_HEADER_V1
     else:
         header = venues.KRAKEN_TRADES_HEADER_V1 + ",extra"
+    assert cells[0].isdigit()
+    assert line.rpartition(",")[2].isdigit() or damage == "execution timestamp"
     path = tmp_path / "unit.csv.gz"
     path.write_bytes(gzip.compress(f"{header}\n{line}\n".encode("ascii"), 6, mtime=0))
     with pytest.raises(venues.DataError):
@@ -2783,22 +2845,30 @@ def test_a_manifest_whose_rows_did_not_change_is_not_written_again(disk: History
 def test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured(
     disk: HistoryDisk, net: Net
 ) -> None:
+    """Measured 2026-11-28: before is honoured (exclusive, on the element timestamp). Were it not,
+    the walk goes on past a page that reaches end, because a later page can still hold a row
+    before end in an unsorted era (d4), and stops at the first page lying a whole
+    KRAKEN_TRADES_REORDER_MS past end; the page after it is never asked."""
     day = ms(2026, 11, 20)
     end = day + venues.DAY
+    window = venues.KRAKEN_TRADES_REORDER_MS
     net.route(
         KRAKEN_TRADES,
         pages(
             [element("d1", day + 10)],
             [element("d2", day + 20), element("d3", end + 5)],  # reaches the next unit
-            [element("d4", end + 3_600_000)],  # what a venue ignoring before would send next
+            [element("d4", end - 100), element("d5", end + window + 1)],  # d4 still belongs here
+            [element("d6", end + 2 * window)],  # wholly a window past end: the walk stops
+            [element("d7", end + 3 * window)],  # what a venue ignoring before would send next
         ),
     )
     files = venues.TradeFiles.open("kraken", seals=True)
     assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
     files.close()
-    assert len(net.calls) == 2
+    assert len(net.calls) == 4
     uid = venues.KRAKEN_TRADES_HEADER.split(",").index("execution_uid")
-    assert [row[uid] for row in unit_lines(disk.root / kraken_day(day)["key"])] == ["d1", "d2"]
+    rows = unit_lines(disk.root / kraken_day(day)["key"])
+    assert [row[uid] for row in rows] == ["d1", "d2", "d4"]
 
 
 # ---------------------------------------------------------------- roll-off, failures and holds

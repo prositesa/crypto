@@ -755,9 +755,10 @@ KRAKEN_TRADES_HEADER_V1 = ",".join(
         "event_uid",
     ]
 )
-# timestamp_ms is the element timestamp (the venue pages, filters and orders by it); the execution
-# timestamp is kept beside it. Measured 2026-11-28 (keyless executions GETs from the laptop, 1 a
-# second; claude-85437152 kraken-ts-20261128/FACTS.md): the element timestamp was 1 to 107 ms after
+# timestamp_ms is the element timestamp (the venue's since/before filter by it, measured 2026-11-28;
+# the files are written in its order); the execution timestamp is kept beside it. Measured
+# 2026-11-28 (keyless executions GETs from the laptop, 1 a second; claude-85437152
+# kraken-ts-20261128/FACTS.md): the element timestamp was 1 to 107 ms after
 # the execution timestamp on some rows of 2025-03..2026-10-06 and equal on every sampled row before
 # and after; it was never earlier. No relation between the two is required here: both are kept.
 KRAKEN_TRADES_HEADER = KRAKEN_TRADES_HEADER_V1 + ",execution_timestamp_ms"
@@ -769,7 +770,8 @@ KRAKEN_TRADES_NCOL = KRAKEN_TRADES_HEADER.count(",") + 1
 # not by timestamp in 2022-06..2025-01, the same order ascending, descending and in split windows
 # (2023-06-01 00-03 UTC: 2,691 executions each way, none repeated, none outside the window); whole
 # PF_XBTUSD months 2023-08 (314,167 rows) went at most 30.2 s below the highest timestamp seen.
-# Margin: ten minutes, 20 x that; the cost is only the rows held meanwhile (a few thousand).
+# Margin: ten minutes, 20 x that; the cost is only the rows held meanwhile (a few thousand). The
+# walk's stop for a venue ignoring before uses the same bound (kraken_executions).
 KRAKEN_TRADES_REORDER_MS = 10 * 60_000
 KRAKEN_CRYPTO = frozenset(
     {  # kr-design KC4: the closed allow-list; any other category is not crypto
@@ -5648,15 +5650,17 @@ def kraken_page(
 def kraken_executions(
     ctx: Ctx, symbol: str, start: int, end: int
 ) -> Iterator[list[tuple[int, str, str]]]:
-    """The executions of [start, end) page by page (1000 each, ascending), continued with the
-    continuation token until the answer carries none (or no element), or a page reaches end. since
-    is start - 1 and before is end, and rows outside [start, end) are dropped, so the unit is
-    complete whether the venue reads since/before inclusive or exclusive (not measured); the stop
-    at end keeps a walk from paging on to the present if before were not honoured (not measured
-    either). The token is the body's continuationToken, else the Next-Continuation-Token header
-    (measured equal to it); a full page whose Is-Truncated header (measured "true" on a truncated
-    page; its value on a last page was not measured) says more follow but which carries no token
-    anywhere is a DataError, never the unit's end."""
+    """The executions of [start, end) page by page (1000 each, in the venue's ascending order),
+    continued with the continuation token until the answer carries none (or no element). since is
+    start - 1 and before is end, and rows outside [start, end) are dropped. Measured 2026-11-28
+    (kraken-ts-20261128/FACTS.md): both filter by the element timestamp, since inclusive and before
+    exclusive, so no row at or after end comes back. If before were ever not honoured, the walk
+    stops at the first page whose every row is KRAKEN_TRADES_REORDER_MS or more past end: the page
+    order is not by timestamp in some eras, so a page reaching end alone does not prove that no
+    later row falls before it. The token is the body's continuationToken, else the
+    Next-Continuation-Token header (measured equal to it); a full page whose Is-Truncated header
+    (measured "true" on a truncated page; its value on a last page was not measured) says more
+    follow but which carries no token anywhere is a DataError, never the unit's end."""
     token = ""
     seen: set[str] = set()
     path = KRAKEN_TRADES_PATH.format(symbol=symbol)
@@ -5675,7 +5679,7 @@ def kraken_executions(
         page = [kraken_execution(element, symbol) for element in elements]
         yield [row for row in page if start <= row[0] < end]
         nxt = data.get("continuationToken") or head.get("next-continuation-token")
-        if not elements or page[-1][0] >= end:
+        if not elements or min(row[0] for row in page) >= end + KRAKEN_TRADES_REORDER_MS:
             return
         if not isinstance(nxt, str) or not nxt:
             full = len(elements) >= KRAKEN_TRADES_PAGE

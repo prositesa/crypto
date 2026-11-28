@@ -1,0 +1,71 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_genuine_single_commit_refuses_only_restricting_content[quality] _____
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2826: in test_genuine_single_commit_refuses_only_restricting_content
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2766: in scenario
+    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2210: in _fresh_actual_manual_funding
+    assert case.peer_quiet[0] is True
+E   assert False is True
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["preparation_exit", 10697084]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+______ test_genuine_single_commit_refuses_only_restricting_content[probe] ______
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2826: in test_genuine_single_commit_refuses_only_restricting_content
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2766: in scenario
+    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2210: in _fresh_actual_manual_funding
+    assert case.peer_quiet[0] is True
+E   assert False is True
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["preparation_exit", 10151052]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+___ test_genuine_single_commit_refuses_only_restricting_content[invalidate] ____
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2826: in test_genuine_single_commit_refuses_only_restricting_content
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2766: in scenario
+    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2210: in _fresh_actual_manual_funding
+    assert case.peer_quiet[0] is True
+E   assert False is True
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["preparation_exit", 11098173]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+3 failed in 27.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T10:28:17.810956+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 278076, "steps": {"snapshot": {"exit": 0, "seconds": 86.2, "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}", "files": 2759, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]", "kind": "failed", "fingerprint": "2409fc3927524d6dd09f8fe3edf147a1cef6521a7283215f0978e20f7a94e7e1", "lines": ["E   assert False is True"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]", "kind": "failed", "fingerprint": "2409fc3927524d6dd09f8fe3edf147a1cef6521a7283215f0978e20f7a94e7e1", "lines": ["E   assert False is True"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]", "kind": "failed", "fingerprint": "2409fc3927524d6dd09f8fe3edf147a1cef6521a7283215f0978e20f7a94e7e1", "lines": ["E   assert False is True"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[invalidate]
+RED DIAG-P5-QUALITY-MARKET-C0DF2A-XB-R1: pytest-B: 5 finding(s)

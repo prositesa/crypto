@@ -1,0 +1,46 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-QUALITYHOOK-466E70-XB-R2",
+ "expected_head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+ "root_before": {
+  "utc": "2026-11-28T09:59:59Z",
+  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "tree": "67c3c6a0f013eaf50db7d336bed75d0168bbd7cd",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ca2641f85b69be1eb0cfc59e157285d340cc796a69398ffb1f37669a93395cc7"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T10:00:03Z",
+  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "tree": "67c3c6a0f013eaf50db7d336bed75d0168bbd7cd",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ca2641f85b69be1eb0cfc59e157285d340cc796a69398ffb1f37669a93395cc7"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "before_file": "before/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "candidate_file": "candidate/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "before_sha256": "497ae009b8af6055db805e18906770242050eb70036217e3682b881972669d76",
+   "candidate_sha256": "541e236adc0a06cf75be310a9decfbad69438a3b70d421e05e9aba6ad7a2e0a0"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "ed9bf17a2fa28e61d4f20e621af1236539dcae40bbda4475b6b5f27d473e3282",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "ONLY original quality with corrected passive observer; CP4 GREEN not replayed. No product/time/guard changes."
+}

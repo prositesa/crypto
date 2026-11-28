@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "source_expected_head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "source_files": [
+    {
+      "path": "tests/integration/service/paper_cp4s_child.py",
+      "before_file": "before/tests/integration/service/paper_cp4s_child.py",
+      "candidate_file": "candidate/tests/integration/service/paper_cp4s_child.py",
+      "before_sha256": "067e30f9dedfa5fd07ac4aac872c70613ff39445424e3c57fe5da18d4fc28cf5",
+      "candidate_sha256": "37003f3d922a5f5d5c26a2360946d53b89c39fbc75cafa6b22ac62bd21e617ee"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_file": "before/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "candidate_file": "candidate/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "497ae009b8af6055db805e18906770242050eb70036217e3682b881972669d76",
+      "candidate_sha256": "b532745205db2f83a8a26eb7823655d0badaa5492d1667fd7acdc525279af36b"
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_cp4_market_first_fault.py",
+      "file": "staging/tests/support/p5_cp4_market_first_fault.py",
+      "sha256": "c89028461626b00b7f2b1de2cad537b7e568555de67b2f7087104fc5df1be8b5"
+    }
+  ],
+  "source_pins": {
+    "src/trader/adapters/paper/market.py": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948",
+    "src/trader/adapters/paper/venue.py": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996",
+    "src/trader/marketdata/state.py": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
+    "src/trader/sys/service/paper_financial_source.py": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0",
+    "src/trader/sys/service/paper_service.py": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+    "src/trader/sys/service/execution_bootstrap.py": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+    "tests/integration/service/test_p5_paper_cp4s_kill.py": "0384653c9fc54e2a7481dab4a14fa942dfe2f1377ef24b5d4852e33eb410c18b",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "497ae009b8af6055db805e18906770242050eb70036217e3682b881972669d76",
+    "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
+    "src/trader/risk/inputs.py": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d",
+    "src/trader/sys/service/paper_funding.py": "eee66b267b2169549cf940e3c08410240ca7d7d7611888310e0207d027696e91",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+  },
+  "monitor_driver": {
+    "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-whole-repair-20261127/b3-complete-work-native-r1/native15_caller.py",
+    "sha256": "0c1cb2f365438fc3e9e4b91c9807bc62adc43514c896c45f0c72ef253f81ad59"
+  },
+  "sampler": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\observe_router_load_for_measurement.py",
+    "sha256": "90ed7cd2f7e9cd4f11a0bbf8e7259baa4725ae33d82d866f585a921d1fdce4e3"
+  },
+  "static_original_AST_proofs": [
+    {
+      "path": "tests/integration/service/paper_cp4s_child.py",
+      "all_original_AST_after_removing_only_DIAG": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "all_original_AST_after_removing_only_DIAG": true
+    }
+  ],
+  "input_manifests": [
+    {
+      "path": "cp4-market-first-fault-r1/MANIFEST.json",
+      "sha256": "cadc98c013b44b97cb9f79cedb87634cd4fa5232c2a82d19839e0ed8203f63ec"
+    },
+    {
+      "path": "quality-first-fault-r1/MANIFEST.json",
+      "sha256": "785a1a6db5600166803ec3eb9566f450241dd63c05886e4ff15742f62077493c"
+    }
+  ],
+  "scope": "Only original two failed cases, passive exact predicates; retain16native/42x86; no clock/guard/time-value/producer/refresh/retry/Source change"
+}

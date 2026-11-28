@@ -1,0 +1,54 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-FIRSTFAULT2-466E70-NB-R3",
+ "expected_head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+ "root_before": {
+  "utc": "2026-11-28T10:08:14Z",
+  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "tree": "67c3c6a0f013eaf50db7d336bed75d0168bbd7cd",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ca2641f85b69be1eb0cfc59e157285d340cc796a69398ffb1f37669a93395cc7"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T10:08:19Z",
+  "head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "tree": "67c3c6a0f013eaf50db7d336bed75d0168bbd7cd",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "ca2641f85b69be1eb0cfc59e157285d340cc796a69398ffb1f37669a93395cc7"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/integration/service/paper_cp4s_child.py",
+   "before_file": "before/tests/integration/service/paper_cp4s_child.py",
+   "before_sha256": "067e30f9dedfa5fd07ac4aac872c70613ff39445424e3c57fe5da18d4fc28cf5",
+   "candidate_file": "candidate/tests/integration/service/paper_cp4s_child.py",
+   "candidate_sha256": "37003f3d922a5f5d5c26a2360946d53b89c39fbc75cafa6b22ac62bd21e617ee"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "before_file": "before/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "candidate_file": "candidate/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "before_sha256": "497ae009b8af6055db805e18906770242050eb70036217e3682b881972669d76",
+   "candidate_sha256": "efe855cf64c0ca9d2cf35e9c4081c2d3f1f06936122e466570887a5aefef0d04"
+  }
+ ],
+ "selectors": [
+  "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "4dbfe992f06123ce52837442e20e4a466f096fc8b9611cbed60c93891374d553",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Only the two failed original cases with temporary passive measurements; no other original case or time-value change."
+}

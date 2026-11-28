@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source_files": [
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_file": "before/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "candidate_file": "candidate/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "497ae009b8af6055db805e18906770242050eb70036217e3682b881972669d76",
+      "candidate_sha256": "541e236adc0a06cf75be310a9decfbad69438a3b70d421e05e9aba6ad7a2e0a0"
+    }
+  ],
+  "source_expected_head": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+  "scope": "ONLY quality observer API correction; original quality scenario untouched. CP4/x86 PASS1 reused from original8791 archive. No product/time/guard change.",
+  "source_pins": {
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "497ae009b8af6055db805e18906770242050eb70036217e3682b881972669d76",
+    "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
+    "src/trader/risk/inputs.py": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d",
+    "src/trader/sys/service/paper_funding.py": "eee66b267b2169549cf940e3c08410240ca7d7d7611888310e0207d027696e91",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader/sys/service/paper_financial_source.py": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "original_quality_r2_manifest_sha256": "170159f29b2495b587850ad1d1e71bc2cb31ac141544b42412959c42526d0fdb"
+}

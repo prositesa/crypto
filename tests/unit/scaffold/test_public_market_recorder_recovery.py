@@ -837,6 +837,8 @@ def test_stuck_five_minute_history_hands_over_at_the_okx_window(
         assert "handed_over" not in state
         assert state["complete"] is False
         assert state["catchup"]["before"] == 500 * 300_000 - 1
+        # A fresh catchup without a 'ratios' frontier stores no bridge.
+        assert "bridge" not in state["catchup"]
     assert peer.before[0] is None
     assert peer.before[-1] == 500 * 300_000 - 1
     assert {row["ts"] for row in _rows(tmp_path / spec.area)} == {3_000_000, *peer.stamps}
@@ -892,12 +894,15 @@ def test_resumed_five_minute_catchup_hands_over_only_with_its_proven_bridge(
     assert peer.before == [600 * 300_000 - 1, 500 * 300_000 - 1]
 
 
-def test_fresh_bridging_catchup_keeps_its_bridge_in_the_pending_state(
+@pytest.mark.parametrize("latest_frontier", [True, False])
+def test_fresh_catchup_keeps_only_a_proven_bridge_in_the_pending_state(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    latest_frontier: bool,
 ) -> None:
-    """A fresh catchup started while 'ratios' holds its frontier, cut off by the end of the
-    night, keeps its bridge in the pending state for the next night."""
+    """A fresh catchup cut off by the end of the night keeps its bridge in the pending state
+    only when it started while 'ratios' held its frontier. Without that proof, a 'ratios'
+    frontier that appears before the next night does not let the resumed catchup hand over."""
     _room(monkeypatch)
     clock = {"now": 22 * 3_600_000}
     monkeypatch.setattr(recorder, "now_ms", lambda: clock["now"])
@@ -907,10 +912,12 @@ def test_fresh_bridging_catchup_keeps_its_bridge_in_the_pending_state(
     recorder.publish_bytes(
         cursor, recorder.canonical({"latest": 3_000_000, "before": 0, "complete": True})
     )
-    recorder.publish_bytes(
-        tmp_path / "progress/latest" / (spec.area + ".json"),
-        recorder.canonical({"latest": 1510 * 300_000, "checked_ms": 1}),
-    )
+    latest_cursor = tmp_path / "progress/latest" / (spec.area + ".json")
+    if latest_frontier:
+        recorder.publish_bytes(
+            latest_cursor,
+            recorder.canonical({"latest": 1510 * 300_000, "checked_ms": 1}),
+        )
 
     class NightEnds(RefusingPages):
         async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
@@ -922,6 +929,23 @@ def test_fresh_bridging_catchup_keeps_its_bridge_in_the_pending_state(
     asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
     state = json.loads(cursor.read_bytes())
     assert peer.before == [None]
-    assert state["catchup"]["bridge"] is True
+    assert ("bridge" in state["catchup"]) is latest_frontier
+    assert state["catchup"].get("bridge", False) is latest_frontier
     assert state["catchup"]["before"] == 1011 * 300_000 - 1
     assert "handed_over" not in state
+    if latest_frontier:
+        return
+    # The 'ratios' frontier appears before the next night; the resumed catchup reaches the
+    # window edge and must keep failing loudly instead of handing over.
+    recorder.publish_bytes(
+        latest_cursor, recorder.canonical({"latest": 1510 * 300_000, "checked_ms": 1})
+    )
+    clock["now"] = 22 * 3_600_000
+    resumed = RefusingPages(first=500)
+    with pytest.raises(ValueError, match="did not reach durable frontier"):
+        asyncio.run(recorder._record_ratio(journal, resumed, spec, history=True))
+    state = json.loads(cursor.read_bytes())
+    assert "handed_over" not in state
+    assert "gaps" not in state
+    assert "bridge" not in state["catchup"]
+    assert resumed.before[0] == 1011 * 300_000 - 1

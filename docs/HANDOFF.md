@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native PAPER/durable restart/protection/E18 retained. RP1 thorough90 PASS. Actual486 A RED2 repaired/owning-file288 PASS; B intentionally incomplete, both old freezes removed. Next corrected whole+first test3 A/3B. Receipt: .cache/integration/run-logs/DIAG-P5-VENUE-FIXTURE-486442-XB.zip.
+- State: PAPER/recovery/protection/E18 retained; whole0e56 RED1 clock fixture now3 PASS. Native A2030 GREEN/B1 RED8; B2/B3 pending. Receipt: .cache/integration/run-logs/DIAG-P5-POSTFULL-CLOCK-0E56-XB-R1.zip.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -93,7 +93,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native E2E/protection/E18 retained; RP1 thorough90 PASS. Latest actual A2 repaired/all288 owning-file PASS, old B intentionally incomplete. Corrected whole+first test3 A/3B, exact-head merge/closure remain. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | PAPER/recovery/protection/E18 retained. Whole0e56 clock fixture repaired3 PASS; native A2030 GREEN/B1 RED8, B2/B3 pending. Native causes/acceptance, merge and OptionB closure remain. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

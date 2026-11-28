@@ -2435,6 +2435,36 @@ async def _hold_actual_clock_measurement(
         release()
 
 
+async def _refresh_original_clock_after_full(
+    case: InitialCase, *, deadline: int
+) -> ClockRefreshResult:
+    """Pause only synthetic DATA for this post-FULL probe; retain the caller's deadline."""
+    previous_flags = case.peer_quiet[0], case.peer_emitting[0]
+    try:
+        case.peer_quiet[0], case.peer_emitting[0] = True, False
+        clock = case.paper.owner.clock
+        remaining = deadline - clock.monotonic_ns()
+        assert remaining > 0, "post-FULL clock measurement exceeded the original deadline"
+        async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
+            while True:
+                observed_market = case.owner._capture_root().market
+                await asyncio.sleep(2 * loopback_peer.PUSH_EVERY_S)
+                assert clock.monotonic_ns() < deadline, (
+                    "post-FULL clock measurement deadline expired"
+                )
+                if case.owner._capture_root().market is not observed_market:
+                    continue
+                refreshed = await case.clock.service.refresh_once()
+                assert clock.monotonic_ns() < deadline, (
+                    "post-FULL clock measurement deadline expired"
+                )
+                # STALE means the actual whole-root CAS lost; it never receives install credit.
+                if refreshed is not ClockRefreshResult.STALE:
+                    return refreshed
+    finally:
+        case.peer_quiet[0], case.peer_emitting[0] = previous_flags
+
+
 async def _first_decision_return(
     case: InitialCase,
     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
@@ -2477,7 +2507,10 @@ async def _first_decision_return(
         return
     _actual_full_return(case, work, returns[0])
     after_full = case.owner._capture_root()
-    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+    assert (
+        await _refresh_original_clock_after_full(case, deadline=deadline)
+        is ClockRefreshResult.INSTALLED
+    )
     assert case.owner._capture_root().clock is not after_full.clock
     first.set()
 

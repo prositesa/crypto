@@ -502,7 +502,9 @@
       "candidate_receipt_sha256": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be",
       "canonical_adoption": "Root-owned shared-tool adoption follows the notice in this same repair commit; original e59f implementation retained in the frozen workflow packet",
       "no_native_recovery_or_relabel": true
-    }
+    },
+    "current_main_before_final_freeze": "c61d5699f0c03d622862a1bd2ce7cb1ac42ab57d",
+    "current_status": "ALL_FOCUSED_NATIVE_FAILURES_RESOLVED; ONE_NEW_EXACT_HEAD_FINAL_TRAIN_PENDING"
   },
   "component_obligations": {
     "evidence": "root-component-evidence.json",
@@ -515,7 +517,7 @@
     "runtime_adoptions": 0,
     "disposition": "Saved concrete reference-only comparisons and consumed controls retained; final review joins actual consumers. No extra package install or future-phase obligation."
   },
-  "current_runtime_jobs": 0,
+  "current_runtime_jobs": [],
   "formal_phase_closed": false,
   "post_audit_source_delta": {
     "base": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
@@ -1515,13 +1517,66 @@
       "cause": "Pausing all DATA for synthetic quiet funding requires real canary clear hold before restart; the account and original intent age during that wait",
       "repair": "Onlyprobe keeps production MARKET peer and native per-collect quote/funding/depth refresh; no quiet funding/canary rewarm. quality/invalidate specialized AST exact, all current clocks, pointer/CAS assertions and oracles held.",
       "candidate_manifest_sha256": "1ba93ef4078637455556abf6719c3966fd2b51c45ec5e4b4f6c151d29cee4f5e",
-      "runtime": "PENDING_LINUX_NATIVE_ORIGINAL_PROBE_ONLY",
+      "runtime": {
+        "x86": {
+          "label": "DIAG-P5-PROBE-LIVE-82C317-XB-R2",
+          "head": "82c317c6ab1a1abbcc9308cbaa882dabfcc70f2d",
+          "passed": 1,
+          "pytest_step_seconds": 17.0,
+          "archive_sha256": "278711f195f6765d0205a4bedab55bc7118f1a8c443491eb0bf127eded8bc681",
+          "frozen_removed": true
+        },
+        "native": {
+          "label": "DIAG-P5-PROBE-LIVE-82C317-NB-R2",
+          "head": "82c317c6ab1a1abbcc9308cbaa882dabfcc70f2d",
+          "passed": 1,
+          "seconds": 49.86,
+          "pytest_step_seconds": 53.5,
+          "archive_sha256": "36e840d336a115845c33fab1e34dfb98396aa53ff13f4005c64a45ba8669120e",
+          "load_samples": 12,
+          "load_errors": [],
+          "frozen_removed": true,
+          "owned_remote_removed": true,
+          "temporary_overlay": false,
+          "temporary_observer": false
+        },
+        "status": "ACTUAL_ORIGINAL_PROBE_GREEN_COMPONENT_ONLY"
+      },
       "static_guard": {
         "path": ".cache/p5-final-whole-repair-20261127/positive_fixture_guard_r2.py",
         "sha256": "82a2d5ab6c79bc98e9bbd17e13b64a0d60321e2ce993da25ef96eebb520b807b",
         "actual_before_refused": true,
         "actual_candidate_allowed": true
       }
+    },
+    "all_three_native_components": {
+      "quality_invalidate": {
+        "head": "62d6ccfb4da296dcb3fdbfe7270e9d002e72115e",
+        "label": "DIAG-P5-QUALITY-MARKET-62D6CC-NB-R2",
+        "passed_ids": [
+          "quality",
+          "invalidate"
+        ],
+        "whole_original_job_remains": "RED1probe/2PASS",
+        "archive_sha256": "fdec16eb3c311f90e9e7263530702db99f92bee56b6439a20ff201c5293b4623",
+        "current_specialized_ast": "EXACT_HELD_BY_PROBE_R2_SOURCE_PROOF"
+      },
+      "probe": {
+        "label": "DIAG-P5-PROBE-LIVE-82C317-NB-R2",
+        "head": "82c317c6ab1a1abbcc9308cbaa882dabfcc70f2d",
+        "passed": 1,
+        "seconds": 49.86,
+        "pytest_step_seconds": 53.5,
+        "archive_sha256": "36e840d336a115845c33fab1e34dfb98396aa53ff13f4005c64a45ba8669120e",
+        "load_samples": 12,
+        "load_errors": [],
+        "frozen_removed": true,
+        "owned_remote_removed": true,
+        "temporary_overlay": false,
+        "temporary_observer": false
+      },
+      "status": "FOCUSED_COMPONENT_GREEN_FINAL_WHOLE_PENDING",
+      "phase_closed": false
     }
   }
 }

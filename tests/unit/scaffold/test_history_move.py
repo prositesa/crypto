@@ -865,6 +865,120 @@ def test_prune_refuses_a_plan_row_without_a_string_key(bad_row: object, disk: Di
     assert source_files(disk) == before
 
 
+REFUSED = "manifests/public-history/aggTrades-refused.json"
+SHA_REFUSAL = "official SHA256/size mismatch; existing bytes preserved"
+
+
+def refusals(rows: dict[str, dict[str, Any]], owner: str = OWNER) -> bytes:
+    """The body public_market_history's Refusals.save writes (state/aggTrades-refused.json)."""
+    return json.dumps({"owner": owner, "rows": rows, "traversal": 3, "open": False}).encode()
+
+
+def refusal(at_ms: int, reason: str = SHA_REFUSAL) -> dict[str, Any]:
+    return {
+        "reason": reason,
+        "first_seen_ms": at_ms,
+        "last_seen_ms": at_ms,
+        "count": 1,
+        "traversal": 3,
+    }
+
+
+def refuse(disk: Disk, rel: str, at_ms: int, reason: str = SHA_REFUSAL) -> None:
+    put(disk.root / REFUSED, refusals({rel: refusal(at_ms, reason)}))
+
+
+def test_prune_keeps_and_lists_a_moved_plan_zip_public_history_refused(disk: Disk) -> None:
+    """A moved plan zip public-history refused after the receipt (a held file that no longer
+    matches the published one) is never re-sealed: prune keeps its NVMe source, lists it with the
+    reason and goes on (before, it refused for ever)."""
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    refuse(disk, AGG, done["completed_ms"] + 1)
+    source = (disk.src / AGG).read_bytes()
+    assert prune(disk) == 0
+    assert (disk.src / AGG).read_bytes() == source
+    report = receipt(disk, "prune-receipt.json")
+    assert report["counts"]["refused_kept"] == 1
+    assert f"{AGG}: public-history refused it: {SHA_REFUSAL}" in report["kept"]
+    assert not (disk.src / KLINES).exists()  # the other verified sources went
+
+
+def test_prune_keeps_a_refused_plan_zip_whose_destination_copy_is_gone(disk: Disk) -> None:
+    """A refused moved zip whose copy is gone from the root (public-history preserved a partial
+    instead) keeps its NVMe source: neither the missing copy nor the missing seal refuses."""
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    (disk.root / AGG).unlink()
+    reason = "partial rollback/oversize, fully rechecked and preserved"
+    refuse(disk, AGG, done["completed_ms"] + 1, reason)
+    assert prune(disk) == 0
+    assert (disk.src / AGG).read_bytes() == b"aggTrades zip body"
+    report = receipt(disk, "prune-receipt.json")
+    assert f"{AGG}: public-history refused it: {reason}" in report["kept"]
+
+
+def test_prune_still_refuses_an_unsealed_plan_zip_public_history_did_not_refuse(
+    disk: Disk,
+) -> None:
+    """Only the refused zip is excused: another moved plan zip neither re-sealed nor refused still
+    refuses, until public-history re-seals it."""
+    build_source(disk.src)
+    put(disk.src / AGG_FEB, b"february aggTrades zip body")
+    put(disk.src / PLAN, json.dumps({"rows": [{"key": AGG}, {"key": AGG_FEB}]}).encode())
+    done = finish_move(disk)
+    passes(disk, done["completed_ms"] + 1)
+    refuse(disk, AGG, done["completed_ms"] + 1)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+    seal(disk, AGG_FEB, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert (disk.src / AGG).is_file()
+    assert not (disk.src / AGG_FEB).exists()
+
+
+def _refused_another_row(disk: Disk, at_ms: int) -> None:
+    refuse(disk, AGG_FEB, at_ms)
+
+
+def _refused_before_the_receipt(disk: Disk, at_ms: int) -> None:
+    refuse(disk, AGG, at_ms - 2)
+
+
+def _refused_by_another_owner(disk: Disk, at_ms: int) -> None:
+    put(disk.root / REFUSED, refusals({AGG: refusal(at_ms)}, owner="another-tool"))
+
+
+def _refused_without_a_reason(disk: Disk, at_ms: int) -> None:
+    put(disk.root / REFUSED, refusals({AGG: refusal(at_ms) | {"reason": None}}))
+
+
+def _refused_through_a_symlink(disk: Disk, at_ms: int) -> None:
+    elsewhere = put(disk.src.parent / "refused-elsewhere.json", refusals({AGG: refusal(at_ms)}))
+    (disk.root / REFUSED).parent.mkdir(parents=True, exist_ok=True)
+    (disk.root / REFUSED).symlink_to(elsewhere)
+
+
+NO_REFUSAL: dict[str, Callable[[Disk, int], None]] = {
+    "another row refused": _refused_another_row,
+    "refused before the receipt": _refused_before_the_receipt,
+    "a file of another owner": _refused_by_another_owner,
+    "a row without a reason": _refused_without_a_reason,
+    "a symlinked refusal file": _refused_through_a_symlink,
+}
+
+
+@pytest.mark.parametrize("case", sorted(NO_REFUSAL))
+def test_prune_refuses_an_unsealed_plan_zip_without_a_valid_refusal(case: str, disk: Disk) -> None:
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    NO_REFUSAL[case](disk, done["completed_ms"] + 1)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
 def test_prune_keeps_a_source_file_that_was_never_verified(disk: Disk) -> None:
     ready_to_prune(disk)
     late = put(disk.src / "public-dvol/BTC/1/late.json.gz", b"written after the move")
@@ -1174,21 +1288,32 @@ def rolled(disk: Disk, clock: Clock, usage: Usage) -> Disk:
     return disk
 
 
-def samples(disk: Disk, days: int, per_day: int, usage: Usage, *, backfill: bool = False) -> None:
-    """One sample a day for the last `days` days, growing per_day bytes a day, up to now."""
-    folder = disk.root / history_move.ROLLING
-    folder.mkdir(exist_ok=True)
-    lines = [
-        json.dumps(
-            {
-                "at_ms": NOW_MS - back * DAY_MS,
-                "used_bytes": usage.used - back * per_day,
-                "backfill": backfill,
-            }
-        )
-        for back in range(days, 0, -1)
-    ]
-    (folder / "usage.jsonl").write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+def counter_row(sl: int = 0, sd: int = 0, bl: int = 0, bd: int = 0) -> dict[str, int]:
+    return {
+        "steady_landed": sl,
+        "steady_deleted": sd,
+        "backfill_landed": bl,
+        "backfill_deleted": bd,
+    }
+
+
+def write_counters(disk: Disk, tool: str, rows: dict[int, dict[str, int]]) -> Path:
+    """<root>/manifests/growth/<tool>.json as a data tool writes it: rows by days back from
+    today (NOW_MS; 0 is today, which roll leaves out)."""
+    folder = disk.root / history_move.GROWTH_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    days = {history_move.growth_day(NOW_MS - back * DAY_MS): row for back, row in rows.items()}
+    body = {"schema": 1, "tool": tool, "updated_ms": NOW_MS, "days": days}
+    path = folder / f"{tool}.json"
+    path.write_text(json.dumps(body), encoding="utf-8")
+    return path
+
+
+def steady(disk: Disk, days: int, per_day: int, *, tool: str = "venues") -> None:
+    """A data tool that landed per_day steady bytes on each of the last `days` complete UTC days
+    (and nothing yet today, as its last flush wrote it)."""
+    rows = {back: counter_row(sl=per_day) for back in range(1, days + 1)}
+    write_counters(disk, tool, rows | {0: counter_row()})
 
 
 def ledger(disk: Disk) -> list[dict[str, Any]]:
@@ -1208,27 +1333,25 @@ def present(disk: Disk, rels: tuple[str, ...]) -> list[str]:
     return [rel for rel in rels if (disk.root / rel).exists()]
 
 
-def test_roll_takes_no_action_with_fewer_than_7_days_of_samples(rolled: Disk, usage: Usage) -> None:
-    samples(rolled, 6, 50 * GB, usage)
+def test_roll_takes_no_action_with_fewer_than_7_covered_days(rolled: Disk) -> None:
+    steady(rolled, 6, 50 * GB)
     assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "measuring"
-    assert status(rolled)["measured_days"] == 6
+    assert status(rolled)["covered_days"] == 6
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
     assert ledger(rolled) == []
 
 
-def test_roll_takes_no_action_while_the_forecast_has_room(rolled: Disk, usage: Usage) -> None:
-    samples(rolled, 10, 1 * GB, usage)  # 100 GB above the floor at 1 GB a day: 100 days
+def test_roll_takes_no_action_while_the_forecast_has_room(rolled: Disk) -> None:
+    steady(rolled, 10, 1 * GB)  # 100 GB above the floor at 1 GB a day: 100 days
     assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "room"
     assert status(rolled)["days_left"] == 100
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
 
 
-def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(
-    rolled: Disk, usage: Usage
-) -> None:
-    samples(rolled, 10, 10 * GB, usage)  # 10 days left, below the 60-day forecast
+def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(rolled: Disk) -> None:
+    steady(rolled, 10, 10 * GB)  # 10 days left, below the 60-day forecast
     assert cli(rolled, "roll") == 0
     assert present(rolled, TRADES_2020) == []
     assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
@@ -1254,6 +1377,11 @@ def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(
     floor = json.loads((rolled.root / history_move.ROLLING / "floor-year.json").read_bytes())
     assert floor["earliest_trade_year"] == 2021
     assert status(rolled)["decision"] == "rolled-off"
+    assert (start["trigger"], start["covered_days"], start["growth_bytes_per_day"]) == (
+        "forecast",
+        10,
+        10 * GB,
+    )
 
 
 def test_roll_waits_for_prune_after_a_move_with_source_data(
@@ -1261,11 +1389,12 @@ def test_roll_waits_for_prune_after_a_move_with_source_data(
 ) -> None:
     """A roll-off before prune-nvme would delete moved files prune still compares: roll waits
     (no action) until prune-receipt.json names the move receipt."""
+    del usage  # fs_usage replaced: 100 GB above the floor, no full disk
     done = moved(disk)
     for rel in (*TRADES_2020, *TRADES_LATER):
         put(disk.root / rel, f"bytes of {rel}".encode())
     clock.now_ms, clock.step_ms = NOW_MS, 0
-    samples(disk, 10, 10 * GB, usage)  # 10 days left: a roll-off is due
+    steady(disk, 10, 10 * GB)  # 10 days left: a roll-off is due
     assert cli(disk, "roll") == 0
     assert status(disk)["decision"] == "waiting-prune"
     assert present(disk, TRADES_2020) == list(TRADES_2020)
@@ -1278,23 +1407,23 @@ def test_roll_waits_for_prune_after_a_move_with_source_data(
     assert present(disk, TRADES_2020) == []
 
 
-def test_roll_never_deletes_the_current_year(rolled: Disk, usage: Usage) -> None:
+def test_roll_never_deletes_the_current_year(rolled: Disk) -> None:
     for rel in (*TRADES_2020, *TRADES_LATER):
         if rel not in TRADES_CURRENT:
             (rolled.root / rel).unlink()
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     assert cli(rolled, "roll") == 1  # needed but impossible: a real failure
     assert present(rolled, TRADES_CURRENT) == list(TRADES_CURRENT)
     assert [row["event"] for row in ledger(rolled)] == ["error"]
     assert not (rolled.root / history_move.ROLLING / "floor-year.json").exists()
 
 
-def test_roll_is_blocked_by_a_hold_naming_the_year(rolled: Disk, usage: Usage) -> None:
+def test_roll_is_blocked_by_a_hold_naming_the_year(rolled: Disk) -> None:
     holds = rolled.root / history_move.HOLDS
     holds.mkdir()
     hold = {"schema": 1, "holder": "lab:job-7", "kind": "lab", "years": [2020], "reason": "lab"}
     (holds / "lab-job-7.json").write_text(json.dumps(hold), encoding="utf-8")
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "held"
     assert status(rolled)["holders"] == ["lab:job-7"]
@@ -1305,20 +1434,20 @@ def test_roll_is_blocked_by_a_hold_naming_the_year(rolled: Disk, usage: Usage) -
     assert present(rolled, TRADES_2020) == []
 
 
-def test_roll_refuses_a_malformed_hold(rolled: Disk, usage: Usage) -> None:
+def test_roll_refuses_a_malformed_hold(rolled: Disk) -> None:
     holds = rolled.root / history_move.HOLDS
     holds.mkdir()
     (holds / "broken.json").write_text("{not json", encoding="utf-8")
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     assert cli(rolled, "roll") == 1
     assert [row["event"] for row in ledger(rolled)] == ["error"]
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
 
 
 def test_roll_writes_the_ledger_and_floor_year_before_any_unlink(
-    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     seen: list[tuple[str, bool, bool]] = []
     original = os.unlink
     floor = rolled.root / history_move.ROLLING / "floor-year.json"
@@ -1340,8 +1469,33 @@ def test_roll_writes_the_ledger_and_floor_year_before_any_unlink(
     assert all(started and floored for _rel, started, floored in seen)
 
 
-def test_roll_with_a_failing_guard_deletes_nothing(rolled: Disk, usage: Usage) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+def test_a_trade_file_that_lands_just_before_the_floor_write_is_rolled_off_too(
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (fix-verify finding 3): roll listed the year's files before it wrote
+    floor-year.json, so a file of that year a trade tool published in between (it had read the
+    old floor) was never deleted: an orphan of a rolled year, which the next roll spends its
+    one-year step on. The year is listed again after the floor write; the completion row counts
+    the late file (listed_files) while the start row keeps its own listing."""
+    steady(rolled, 10, 10 * GB)
+    late = "bybit/trades/ETHUSDT/ETHUSDT2020-11-30.csv.gz"
+    write_floor = history_move.Roller.floor_year
+
+    def landing_first(roller: history_move.Roller, year: int) -> None:
+        put(rolled.root / late, b"published before the floor moved")
+        write_floor(roller, year)
+
+    monkeypatch.setattr(history_move.Roller, "floor_year", landing_first)
+    assert cli(rolled, "roll") == 0
+    assert present(rolled, (*TRADES_2020, late)) == []
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+    start, complete = ledger(rolled)
+    assert start["files"] == len(TRADES_2020)
+    assert complete["listed_files"] == complete["deleted_files"] == len(TRADES_2020) + 1
+
+
+def test_roll_with_a_failing_guard_deletes_nothing(rolled: Disk) -> None:
+    steady(rolled, 10, 10 * GB)
     (rolled.mount / ".trader-history-disk").write_text("another disk\n", encoding="utf-8")
     before = tree(rolled.mount)
     assert cli(rolled, "roll") == 0  # waits for the disk; not a roll-off failure
@@ -1351,7 +1505,7 @@ def test_roll_with_a_failing_guard_deletes_nothing(rolled: Disk, usage: Usage) -
 def test_roll_resumes_an_interrupted_roll_off(
     rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     original = os.unlink
     calls: list[str] = []
 
@@ -1385,11 +1539,11 @@ def usage_rows(disk: Disk) -> int:
 
 
 def test_a_resumed_roll_off_reads_the_holds_before_its_first_unlink(
-    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Item D: a hold naming the year of an unfinished roll-off closes it (aborted-held) instead
     of keeping it open for ever; that run samples first and floor-year.json is not written."""
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     original = os.unlink
 
     def failing(path: Any, *args: Any, **kwargs: Any) -> None:
@@ -1423,12 +1577,12 @@ def test_a_resumed_roll_off_reads_the_holds_before_its_first_unlink(
 
 
 def test_a_roll_off_reads_the_holds_again_right_before_its_first_unlink(
-    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A lab job registers the year after the first holds read and before any deletion: the
     roll-off is closed with an aborted-held row, floor-year.json is not written and nothing stays
     open, so the runs while the hold lasts sample and decide afresh (item D)."""
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     holds = rolled.root / history_move.HOLDS
     holds.mkdir()
     original = history_move.read_holds
@@ -1470,10 +1624,8 @@ def test_a_roll_off_reads_the_holds_again_right_before_its_first_unlink(
     assert json.loads(floor.read_bytes())["earliest_trade_year"] == 2021
 
 
-def test_roll_is_busy_not_failed_while_another_command_holds_the_lock(
-    rolled: Disk, usage: Usage
-) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+def test_roll_is_busy_not_failed_while_another_command_holds_the_lock(rolled: Disk) -> None:
+    steady(rolled, 10, 10 * GB)
     with (rolled.run / history_move.LOCK_NAME).open("a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         assert cli(rolled, "roll") == 0
@@ -1484,98 +1636,229 @@ def test_roll_is_busy_not_failed_while_another_command_holds_the_lock(
     assert present(rolled, TRADES_2020) == []
 
 
-def test_roll_leaves_backfill_and_pre_receipt_samples_out_of_the_growth(
-    rolled: Disk, usage: Usage
-) -> None:
-    folder = rolled.root / history_move.ROLLING
-    folder.mkdir()
-    receipt_ms = receipt(rolled)["completed_ms"]
-    before_receipt = [
-        {"at_ms": receipt_ms - back * DAY_MS, "used_bytes": back * -500 * GB, "backfill": False}
-        for back in range(20, 0, -1)
-    ]
-    during_backfill = [
-        {
-            "at_ms": NOW_MS - back * DAY_MS,
-            "used_bytes": usage.used - back * 300 * GB,
-            "backfill": True,
-        }
-        for back in range(20, 0, -1)
-    ]
-    lines = [json.dumps(row) for row in (*before_receipt, *during_backfill)]
-    (folder / "usage.jsonl").write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
-    holds = rolled.root / history_move.HOLDS
-    holds.mkdir()
-    hold = {
-        "schema": 1,
-        "holder": "backfill:bybit",
-        "kind": "backfill",
-        "years": [],
-        "reason": "plan",
-    }
-    (holds / "backfill-bybit.json").write_text(json.dumps(hold), encoding="utf-8")
-    assert cli(rolled, "roll") == 0
-    assert status(rolled)["decision"] == "measuring"
-    assert status(rolled)["measured_days"] == 0
-    assert json.loads((folder / "usage.jsonl").read_bytes().splitlines()[-1])["backfill"] is True
-    assert present(rolled, TRADES_2020) == list(TRADES_2020)
-
-
-def test_roll_measures_growth_only_after_the_move_receipt_within_the_window(
-    rolled: Disk, usage: Usage
-) -> None:
-    """The receipt completed 10 days ago, inside the 30-day window: the 50 GB/day before it (the
-    move itself) is not growth; the 1 GB/day after it leaves 100 days, so there is room."""
-    path = rolled.root / history_move.MOVE / "receipt.json"
-    path.write_bytes(
-        json.dumps(json.loads(path.read_bytes()) | {"completed_ms": NOW_MS - 10 * DAY_MS}).encode()
-    )
-
-    def used(back: int) -> int:
-        if back <= 9:
-            return usage.used - back * GB
-        return usage.used - 9 * GB - (back - 9) * 50 * GB
-
-    rows = [
-        {"at_ms": NOW_MS - back * DAY_MS, "used_bytes": used(back), "backfill": False}
-        for back in range(25, 0, -1)
-    ]
-    folder = rolled.root / history_move.ROLLING
-    folder.mkdir()
-    (folder / "usage.jsonl").write_text(
-        "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
-    )
+def test_backfill_bytes_never_count_as_growth(rolled: Disk) -> None:
+    """ROLL-GROWTH-COUNTERS: only steady counts enter the forecast. 400 GB of backfill a day
+    (a whole-history download) beside 1 GB of steady growth leaves 100 days: room; counted as
+    growth it would roll off a year at once (data loss)."""
+    rows = {back: counter_row(sl=GB, bl=400 * GB, bd=3 * GB) for back in range(1, 11)}
+    write_counters(rolled, "archive", rows)
     assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "room"
-    assert status(rolled)["measured_days"] == 9
-    assert status(rolled)["days_left"] == 100
+    assert (status(rolled)["growth_bytes_per_day"], status(rolled)["days_left"]) == (GB, 100)
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert ledger(rolled) == []
+
+
+def test_steady_growth_of_every_tool_adds_up_and_triggers_the_forecast(rolled: Disk) -> None:
+    """The steady counts of mirror, venues and archive add up; each alone leaves room."""
+    for tool in ("mirror", "venues", "archive"):
+        steady(rolled, 10, 1 * GB, tool=tool)  # 1 GB a day each: 100 days alone, 33 together
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    start = ledger(rolled)[0]
+    assert (start["trigger"], start["growth_bytes_per_day"], start["covered_days"]) == (
+        "forecast",
+        3 * GB,
+        10,
+    )
+    assert present(rolled, TRADES_2020) == []
+
+
+def test_deletions_of_steady_files_reduce_the_growth(rolled: Disk) -> None:
+    """A daily file deleted after its monthly landed is no growth: 10 GB landed and 9.5 GB
+    deleted a day is 0.5 GB of growth, 200 days above the floor; landed alone it would roll."""
+    rows = {back: counter_row(sl=10 * GB, sd=9 * GB + GB // 2) for back in range(1, 11)}
+    write_counters(rolled, "mirror", rows)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "room"
+    assert status(rolled)["days_left"] == 200
+    shrinking = {back: counter_row(sl=GB, sd=2 * GB) for back in range(1, 11)}
+    write_counters(rolled, "mirror", shrinking)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "not-growing"
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
 
 
-def test_roll_measures_again_from_zero_after_a_completed_roll_off(
-    rolled: Disk, usage: Usage
-) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+def test_a_full_disk_rolls_off_a_year_whatever_the_coverage(rolled: Disk, usage: Usage) -> None:
+    """Below rolling.full_margin_bytes above the floor a year goes even with no counters at all:
+    a full disk always frees a year."""
+    usage.avail = 1000 + 20 * GB - 1  # one byte below the 20 GB margin above the 1000-byte floor
     assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "rolled-off"
-    assert cli(rolled, "roll") == 0  # the samples before the roll-off no longer count
+    start = ledger(rolled)[0]
+    assert (start["trigger"], start["covered_days"], start["year"]) == ("full", 0, 2020)
+    assert present(rolled, TRADES_2020) == []
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+    usage.avail += 1  # exactly at the margin: no full disk, and nothing measured yet
+    assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "measuring"
-    assert status(rolled)["measured_days"] == 0
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+
+
+def test_the_full_margin_is_the_configs(rolled: Disk, usage: Usage) -> None:
+    usage.avail = 1000 + 5 * GB  # 5 GB above the floor
+    rolled.cfg["rolling"]["full_margin_bytes"] = GB  # the schema's minimum
+    rolled.write_config()
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "measuring"
+    rolled.cfg["rolling"]["full_margin_bytes"] = 5 * GB + 1
+    rolled.write_config()
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    assert status(rolled)["full_margin_bytes"] == 5 * GB + 1
+
+
+def test_the_old_deadlock_at_the_floor_ends_in_a_roll_off(rolled: Disk, usage: Usage) -> None:
+    """The floor is reached and nothing downloads: the backfill waits for space and every pass
+    of the tools counts nothing. Before, roll waited for usage samples without a backfill hold
+    while the tools waited for space (and a stale hold or stamp kept roll measuring for ever);
+    now the full-disk trigger frees the oldest year, a stale hold stamp left by an older version
+    is no hold, and the next run decides again from the measured free space."""
+    usage.avail = 1000  # at the floor
+    for tool in ("mirror", "venues", "archive"):
+        write_counters(rolled, tool, {back: counter_row() for back in range(31)})
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    stale = {"schema": 1, "holder": "archive", "last_ms": NOW_MS - DAY_MS}
+    (holds / "archive-backfill.lastheld").write_text(json.dumps(stale), encoding="utf-8")
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    assert (status(rolled)["covered_days"], status(rolled)["growth_bytes_per_day"]) == (30, 0)
+    assert ledger(rolled)[0]["trigger"] == "full"
+    assert present(rolled, TRADES_2020) == []
+    usage.avail = 1000 + 500 * GB  # the year freed its space
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "not-growing"
     assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
     assert [row["event"] for row in ledger(rolled)] == ["start", "complete"]
 
 
-def test_estimate_growth_counts_only_clean_intervals_after_since() -> None:
-    rows = [
-        {"at_ms": day * DAY_MS, "used_bytes": day * 5, "backfill": day in {4, 5}}
-        for day in range(11)
-    ]
-    # Samples after day 0: the intervals touching the backfill days 4 and 5 are left out, so
-    # 1-2, 2-3, 6-7, 7-8, 8-9 and 9-10 remain: 6 clean days of 5 bytes each.
-    assert history_move.estimate_growth(rows, 0, 10 * DAY_MS, 30) == (5.0, 6.0)
-    assert history_move.estimate_growth(rows, 8 * DAY_MS, 10 * DAY_MS, 30) == (5.0, 1.0)
-    assert history_move.estimate_growth(rows, 0, 10 * DAY_MS, 7) == (5.0, 4.0)
-    assert history_move.estimate_growth(rows[:2], 0, 10 * DAY_MS, 30) == (0.0, 0.0)
+def test_a_lab_hold_still_blocks_its_year_on_a_full_disk(rolled: Disk, usage: Usage) -> None:
+    usage.avail = 1000
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    (holds / "lab-job-9.json").write_text(json.dumps(LAB_HOLD_2020), encoding="utf-8")
+    assert cli(rolled, "roll") == 0
+    assert (status(rolled)["decision"], status(rolled)["trigger"]) == ("held", "full")
+    assert status(rolled)["holders"] == ["lab:job-9"]
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert ledger(rolled) == []
+
+
+@pytest.mark.parametrize(
+    "hold",
+    [
+        {"schema": 1, "holder": "archive", "kind": "backfill", "years": [], "reason": "plan"},
+        {"schema": 1, "holder": "venues/bybit", "kind": "backfill", "years": [2020], "reason": "x"},
+        {"schema": 1, "holder": "lab:job-1", "kind": "lab", "years": [], "reason": "no year"},
+    ],
+    ids=["backfill-no-years", "backfill-with-years", "lab-without-a-year"],
+)
+def test_a_backfill_hold_or_a_hold_without_a_year_is_refused(
+    rolled: Disk, hold: dict[str, Any]
+) -> None:
+    """Holds are for lab and learning jobs only: the kind "backfill" is no longer accepted."""
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    (holds / "old.json").write_text(json.dumps(hold), encoding="utf-8")
+    steady(rolled, 10, 10 * GB)
+    assert history_move.hold_ok(hold) is False
+    assert cli(rolled, "roll") == 1
+    assert [row["event"] for row in ledger(rolled)] == ["error"]
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_steady_growth_counts_the_complete_days_of_the_window_any_tool_covers() -> None:
+    def day(back: int) -> str:
+        return history_move.growth_day(NOW_MS + 5 * 3_600_000 - back * DAY_MS)
+
+    now = NOW_MS + 5 * 3_600_000  # 05:00 of 2026-06-15
+    counters = {
+        "mirror": {day(0): counter_row(sl=999), day(1): counter_row(sl=10), day(3): counter_row()},
+        "venues": {
+            day(1): counter_row(sl=20, sd=4, bl=7000),
+            day(2): counter_row(sl=6, bd=9000),
+            day(30): counter_row(sl=30),
+            day(31): counter_row(sl=500),  # before the 30-day window
+        },
+    }
+    # today (999) and day 31 are left out; days 1, 2, 3 and 30 are covered: (10 + 16 + 6 + 30) / 4
+    assert history_move.steady_growth(counters, now, 30) == (62 / 4, 4)
+    assert history_move.steady_growth(counters, now, 2) == (32 / 2, 2)
+    assert history_move.steady_growth({}, now, 30) == (0.0, 0)
+    assert history_move.steady_growth({"mirror": {day(0): counter_row(sl=5)}}, now, 30) == (0.0, 0)
+
+
+def test_roll_counters_survive_its_runs_and_a_restart_of_the_tools(rolled: Disk) -> None:
+    """roll only reads the counters: every run (a restart of roll included) forecasts from the
+    same files the tools keep adding to."""
+    path = history_move.GROWTH_DIR
+    steady(rolled, 10, 1 * GB)
+    before = (rolled.root / path / "venues.json").read_bytes()
+    assert cli(rolled, "roll") == 0
+    assert cli(rolled, "roll") == 0
+    assert (rolled.root / path / "venues.json").read_bytes() == before
+    assert status(rolled)["decision"] == "room"
+
+
+MALFORMED_COUNTERS: dict[str, object] = {
+    "torn": b'{"schema": 1, "tool": "venues", "updated_ms": 1, "days": {',
+    "another tool": {"schema": 1, "tool": "mirror", "updated_ms": 1, "days": {}},
+    "schema 2": {"schema": 2, "tool": "venues", "updated_ms": 1, "days": {}},
+    "negative": {
+        "schema": 1,
+        "tool": "venues",
+        "updated_ms": 1,
+        "days": {"2026-06-14": counter_row(sl=-1)},
+    },
+    "text count": {
+        "schema": 1,
+        "tool": "venues",
+        "updated_ms": 1,
+        "days": {"2026-06-14": counter_row() | {"steady_landed": "9"}},
+    },
+    "bad day": {"schema": 1, "tool": "venues", "updated_ms": 1, "days": {"14.06.2026": {}}},
+    "too deep": b"[" * 5000 + b"]" * 5000,
+    "too big": b" " * (1 << 20) + b"{}",
+    "a list": b"[]",
+}
+
+
+@pytest.mark.parametrize("case", sorted(MALFORMED_COUNTERS))
+def test_malformed_counters_never_crash_roll_and_are_logged_and_left_out(
+    rolled: Disk, case: str
+) -> None:
+    """A tool's counters that cannot be read are left out, logged and listed in status.json; the
+    forecast goes on from the other tools (here mirror's 10 GB a day: a roll-off)."""
+    folder = rolled.root / history_move.GROWTH_DIR
+    folder.mkdir(parents=True)
+    body = MALFORMED_COUNTERS[case]
+    data = body if isinstance(body, bytes) else json.dumps(body).encode()
+    (folder / "venues.json").write_bytes(data)
+    steady(rolled, 10, 10 * GB, tool="mirror")
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "rolled-off"
+    assert set(status(rolled)["growth_unreadable"]) == {"venues"}
+    log = (rolled.run / history_move.LOG_NAME).read_text(encoding="utf-8")
+    assert "roll: growth counters of venues left out" in log
+
+
+def test_counters_that_are_a_symlink_folder_or_fifo_are_left_out_without_blocking(
+    rolled: Disk,
+) -> None:
+    folder = rolled.root / history_move.GROWTH_DIR
+    folder.mkdir(parents=True)
+    rolled.run.mkdir(exist_ok=True)
+    good = rolled.run / "good.json"
+    good.write_text(
+        json.dumps({"schema": 1, "tool": "venues", "updated_ms": 1, "days": {}}), encoding="utf-8"
+    )
+    (folder / "venues.json").symlink_to(good)
+    (folder / "mirror.json").mkdir()
+    os.mkfifo(folder / "archive.json")
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "measuring"
+    assert set(status(rolled)["growth_unreadable"]) == {"venues", "mirror", "archive"}
 
 
 def test_trade_patterns_cover_the_four_venue_layouts_only() -> None:
@@ -1734,9 +2017,9 @@ def test_prune_checks_the_guard_before_every_coin_m_deletion(
 
 
 def test_roll_checks_the_guard_before_every_trade_file(
-    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     deleted = pull_after_first_unlink(monkeypatch, rolled, rolled.root)
     assert cli(rolled, "roll") == 1
     assert len(deleted) == 1
@@ -1803,9 +2086,9 @@ def test_prune_removes_no_folder_of_another_filesystem_below_the_source(
 
 
 def test_roll_removes_no_empty_folder_of_another_filesystem(
-    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    samples(rolled, 10, 10 * GB, usage)
+    steady(rolled, 10, 10 * GB)
     mount = rolled.root / "bybit/trades/mnt"
     mount.mkdir()
     foreign_device(monkeypatch, mount)

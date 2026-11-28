@@ -2,6 +2,9 @@
 
 The peer reproduces the observed five-family acceptance boundary. This does not
 claim that OKX's documented maximum is five; the production documentation says ten.
+The archive lives on a real history disk on the test filesystem (history_disk: the
+guard's positive control, a disk UUID built to match statvfs f_fsid, and a complete
+move receipt), configured through history.json like the router.
 """
 
 from __future__ import annotations
@@ -13,14 +16,16 @@ import hashlib
 import http.client
 import io
 import json
+import os
 import ssl
 import threading
 import urllib.parse
 import zipfile
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import pairwise
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from deploy.router import venues
@@ -33,6 +38,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+HIGH = 0x0123456789ABCDEF
 MONTH = "2022-01"
 BEGIN = 1_640_966_400_000  # 2022-01-01 00:00UTC+8.
 FAMILIES = {"BTC-USDT", "ANC-USDT", "ENJ-USDT", "AAPL-USDT"} | {
@@ -43,6 +49,85 @@ CANDLE_URL = (
     "https://static.okx.com/cdn/okex/traderecords/candlesticks/daily/20220101/"
     "allswap-candlesticks-2022-01-01.zip"
 )
+
+
+def uuid_for(fsid: int) -> str:
+    """A disk UUID whose ext4 fsid (low 8 bytes XOR high 8 bytes, little-endian) is fsid."""
+    raw = (fsid ^ HIGH).to_bytes(8, "little") + HIGH.to_bytes(8, "little")
+    text = raw.hex()
+    return f"{text[:8]}-{text[8:12]}-{text[12:16]}-{text[16:20]}-{text[20:]}"
+
+
+@dataclass
+class HistoryDisk:
+    """A history disk on the test filesystem: mount, root, run dir and the history.json config."""
+
+    mount: Path
+    root: Path
+    run: Path
+    config: Path
+    cfg: dict[str, Any]
+
+    def write_config(self) -> None:
+        self.config.write_text(json.dumps(self.cfg), encoding="utf-8")
+
+    def argv(self, *command: str) -> list[str]:
+        return [*command, "--config", str(self.config)]
+
+
+def history_disk(
+    tmp_path: Path,
+    *,
+    enabled: tuple[str, ...] = ("bybit", "okx", "kraken"),
+    okx_from: str = "earliest",
+) -> HistoryDisk:
+    """The guard passes for real: canonical root inside a 0755 mount owned by this uid, a marker
+    naming a UUID whose fsid rule equals statvfs(mount).f_fsid, /proc as the separate filesystem,
+    and the complete move receipt of item 7."""
+    base = tmp_path.resolve()
+    mount = base / "history"
+    mount.mkdir()
+    mount.chmod(0o755)
+    root = mount / "archive"
+    root.mkdir()
+    root.chmod(0o755)
+    uuid = uuid_for(os.statvfs(mount).f_fsid)
+    (mount / ".trader-history-disk").write_text(uuid + "\n", encoding="utf-8")
+    move = root / "manifests" / "move"
+    move.mkdir(parents=True)
+    # completed_ms 0: the move completed before every period a test lands (growth counters)
+    receipt = {"status": "complete", "root": str(root), "disk_uuid": uuid, "completed_ms": 0}
+    (move / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+    cfg: dict[str, Any] = {
+        "schema": 1,
+        "root": str(root),
+        "run_dir": str(base / "run"),
+        "disk": {
+            "mount": str(mount),
+            "marker": ".trader-history-disk",
+            "uuid": uuid,
+            "min_bytes": 1,
+            "separate_from": ["/proc"],
+        },
+        "floor": {"share": 0, "extra_bytes": 1000},
+        "trades": {venue: {"from": "earliest"} for venue in ("binance", "bybit", "okx", "kraken")},
+        "venues": {venue: {"enabled": venue in enabled} for venue in ("bybit", "okx", "kraken")},
+        "mbit": {"archive": 0, "venues": 0, "mirror": 0},
+        "rolling": {"forecast_days": 60, "growth_window_days": 30, "full_margin_bytes": 20 * 10**9},
+    }
+    cfg["trades"]["okx"]["from"] = okx_from
+    disk = HistoryDisk(mount, root, base / "run", base / "history.json", cfg)
+    disk.run.mkdir(mode=0o700)
+    disk.write_config()
+    return disk
+
+
+def use_disk(monkeypatch: pytest.MonkeyPatch, disk: HistoryDisk) -> None:
+    """The module state main() sets from the config, set for direct calls (restored afterwards)."""
+    monkeypatch.setattr(venues, "CFG", disk.cfg)
+    monkeypatch.setattr(venues, "ROOT", disk.root)
+    monkeypatch.setattr(venues, "RUN_DIR", disk.run)
+    monkeypatch.setattr(venues, "GROWTH", None)  # the growth counters of this test's root only
 
 
 def packed(member: str, body: str) -> bytes:
@@ -73,8 +158,8 @@ class Clock(venues.Clock):
 
 
 class Peer:
-    def __init__(self, root: Path, clock: Clock, tls: ssl.SSLContext) -> None:
-        self.root, self.clock = root, clock
+    def __init__(self, disk: HistoryDisk, clock: Clock, tls: ssl.SSLContext) -> None:
+        self.disk, self.root, self.run, self.clock = disk, disk.root, disk.run, clock
         self.listings: list[tuple[list[str], float, str, str, str]] = []
         self.file_gets: list[str] = []
         self.lock_observations: list[bool] = []
@@ -183,7 +268,7 @@ class Peer:
 
     def work_lock_held(self) -> bool:
         try:
-            with (self.root / ".venues.lock").open("rb") as descriptor:
+            with (self.run / ".venues.lock").open("rb") as descriptor:
                 try:
                     fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
@@ -191,6 +276,9 @@ class Peer:
         except FileNotFoundError:
             return False
         return False
+
+    def main(self, *command: str) -> int:
+        return venues.main(self.disk.argv(*command))
 
     def close(self) -> None:
         self.server.shutdown()
@@ -201,8 +289,9 @@ class Peer:
 
 @pytest.fixture
 def peer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Peer]:
-    root = tmp_path / "archive"
-    root.mkdir()
+    # OKX only; its trade months lie outside the scope here (the trade stage has its own tests).
+    disk = history_disk(tmp_path, enabled=("okx",), okx_from="2099-01")
+    use_disk(monkeypatch, disk)
     clock = Clock()
     material = make_server_certificate(
         tmp_path, "funding", make_ca(tmp_path, "funding"), loopback_names()
@@ -210,7 +299,7 @@ def peer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Peer]:
     original = http.client.HTTPSConnection
     trusted = ssl.create_default_context(cafile=str(material.ca_file))
     with contextlib.ExitStack() as cleanup:
-        server = Peer(root, clock, material.server_context())
+        server = Peer(disk, clock, material.server_context())
         cleanup.callback(server.close)
 
         def connect(host: str, *, timeout: float) -> http.client.HTTPSConnection:
@@ -229,7 +318,6 @@ def peer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Peer]:
         client = SimpleNamespace(**vars(http.client))
         client.HTTPSConnection = connect
         monkeypatch.setattr(venues, "http", SimpleNamespace(client=client))
-        monkeypatch.setattr(venues, "ROOT", root)
         monkeypatch.setattr(venues, "CLOCK", clock)
         monkeypatch.setattr(
             venues,
@@ -329,15 +417,35 @@ def assert_funding_files(peer: Peer) -> None:
 
 
 def test_actual50025_boundary_produces_complete12_family_files_and_resumes(peer: Peer) -> None:
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert_funding_files(peer)
     assert_batches(peer)
     before = {path: path.read_bytes() for path in peer.root.glob("okx/funding/*/*.zip")}
     listings, gets = len(peer.listings), len(peer.file_gets)
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert len(peer.listings) == listings
     assert len(peer.file_gets) == gets
     assert all(path.read_bytes() == body for path, body in before.items())
+
+
+def test_a_family_that_is_not_crypto_gets_no_patch_file(peer: Peer) -> None:
+    """PR2 integrated review (data-safety 2): decision 1 (crypto only) covers the non-trade history
+    too, so the funding patch lists only the families okx_family_class calls crypto (instCategory
+    "1", or none recorded, and never tokenized gold); the month records the families it left out
+    with their rule."""
+    universe = {"AAPL-USDT-SWAP": {"category": "3", "listTime": 0, "state": "live"}}
+    venues.write_atomic(venues.mfile("okx", "universe", ".json"), venues.dump_json(universe))
+    assert peer.main("fetch", "okx") == 0
+    assert [len(families) for families, *_rest in peer.listings] == [5, 5, 1]
+    admitted = {family for families, *_rest in peer.listings for family in families}
+    assert admitted == FAMILIES - {"AAPL-USDT"}
+    manifest = venues.read_manifest("okx", "funding")
+    assert manifest is not None
+    assert {row["key"].split("/")[2].removesuffix("-SWAP") for row in manifest} == admitted
+    checkpoint = venues.load_json(venues.mfile("okx", "funding-patch", ".json"))
+    assert isinstance(checkpoint, dict)
+    assert checkpoint[MONTH]["families"] == 11
+    assert checkpoint[MONTH]["excluded"] == {"AAPL-USDT": "okx-instCategory:3"}
 
 
 def test_checkpoint_failure_after_manifest_publication_relists_without_omission(
@@ -353,7 +461,7 @@ def test_checkpoint_failure_after_manifest_publication_relists_without_omission(
 
     with monkeypatch.context() as fault:
         fault.setattr(venues, "write_atomic", broken)
-        assert venues.main(["fetch", "okx"]) == 1
+        assert peer.main("fetch", "okx") == 1
     assert_batches(peer)
     manifest = venues.read_manifest("okx", "funding")
     assert manifest is not None
@@ -361,7 +469,7 @@ def test_checkpoint_failure_after_manifest_publication_relists_without_omission(
     assert not checkpoint.exists()
     assert peer.file_gets == []
     count = len(peer.listings)
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert_batches(peer, offset=count)
     assert_funding_files(peer)
 
@@ -381,13 +489,13 @@ def test_reserve_refusal_keeps_complete_plan_then_recovers_without_relisting(
                 )
             ),
         )
-        assert venues.main(["fetch", "okx"]) == 1
+        assert peer.main("fetch", "okx") == 1
     assert_batches(peer)
     assert peer.file_gets == []
     assert not list(peer.root.glob("okx/funding/*/*.zip"))
     assert not venues.complete_mark("okx").exists()
     count = len(peer.listings)
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert len(peer.listings) == count
     assert_funding_files(peer)
 
@@ -395,7 +503,7 @@ def test_reserve_refusal_keeps_complete_plan_then_recovers_without_relisting(
 def test_corrupt_archive_is_not_adopted_and_checkpoint_allows_retry(peer: Peer) -> None:
     damaged = min(peer.files)
     peer.corrupt.add(damaged)
-    assert venues.main(["fetch", "okx"]) == 1
+    assert peer.main("fetch", "okx") == 1
     assert_batches(peer)
     key = (
         "okx/funding/"
@@ -408,6 +516,6 @@ def test_corrupt_archive_is_not_adopted_and_checkpoint_allows_retry(peer: Peer) 
     assert not target.exists()
     peer.corrupt.clear()
     count = len(peer.listings)
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert len(peer.listings) == count
     assert_funding_files(peer)

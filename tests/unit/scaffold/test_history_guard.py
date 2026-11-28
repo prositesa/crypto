@@ -18,15 +18,22 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from deploy.router import history_move
+from deploy.router import history_move, mirror, venues
+from scripts import public_market_history, public_market_reconcile
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GUARD = "history_guard"
-# Every file that holds a copy of the guard; PR2 adds mirror.py, venues.py and the two scripts.
-GUARD_COPIES = ("deploy/router/history_move.py",)
+# Every file that holds a copy of the guard.
+GUARD_COPIES = (
+    "deploy/router/history_move.py",
+    "deploy/router/mirror.py",
+    "deploy/router/venues.py",
+    "scripts/public_market_history.py",
+    "scripts/public_market_reconcile.py",
+)
 GUARD_HOMES = ("deploy/router", "scripts")
 CLOCK_WORDS = frozenset(
     {"time", "datetime", "monotonic", "monotonic_ns", "time_ns", "perf_counter", "sleep", "now"}
@@ -85,7 +92,7 @@ def make_disk(tmp_path: Path) -> Disk:
         "trades": {venue: {"from": "earliest"} for venue in ("binance", "bybit", "okx", "kraken")},
         "venues": {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")},
         "mbit": {"archive": 0, "venues": 0, "mirror": 0},
-        "rolling": {"forecast_days": 60, "growth_window_days": 30},
+        "rolling": {"forecast_days": 60, "growth_window_days": 30, "full_margin_bytes": 20 * 10**9},
     }
     disk = Disk(mount, root, base / "run", src, base / "history.json", cfg)
     disk.write_config()
@@ -340,7 +347,98 @@ def test_the_deployed_config_follows_schema_1_with_the_rolling_years_values() ->
     )
     assert cfg["venues"] == {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")}
     assert set(cfg["mbit"].values()) == {0}
-    assert cfg["rolling"]["forecast_days"] == 60
+    assert cfg["rolling"] == {
+        "forecast_days": 60,
+        "growth_window_days": 30,
+        "full_margin_bytes": 20 * 10**9,
+    }
+
+
+def _config_checkers() -> dict[str, Callable[[object], str]]:
+    """config_problem of every history tool that reads history.json (one closed schema)."""
+    return {
+        "history_move": history_move.config_problem,
+        "mirror": mirror.config_problem,
+        "venues": venues.config_problem,
+        "public_market_history": public_market_history.config_problem,
+        "public_market_reconcile": public_market_reconcile.config_problem,
+    }
+
+
+@pytest.mark.parametrize(
+    ("margin", "accepted"),
+    [
+        (20 * 10**9, True),
+        (10**9, True),
+        (10**9 - 1, False),
+        (0, False),
+        (-1, False),
+        (True, False),
+        ("20e9", False),
+        (2.0e10, False),
+    ],
+)
+def test_every_tool_reads_rolling_full_margin_bytes_as_an_integer_of_at_least_1_gb(
+    disk: Disk, margin: object, accepted: bool
+) -> None:
+    """ROLL-GROWTH-COUNTERS: rolling.full_margin_bytes (history_move roll frees a year whenever
+    the free space above the floor is below it) is part of the one closed schema, so every tool
+    accepts the deployed config and refuses a malformed value alike; a config without it refuses
+    too. PR2 review finding 3: 0 was accepted and switched the full-disk trigger off (the tools
+    stop at or just above the floor, so the free space above it is never below 0: the floor
+    deadlock came back); at least 1 GB, above the gap any tool stops within."""
+    disk.cfg["rolling"]["full_margin_bytes"] = margin
+    for tool, problem in _config_checkers().items():
+        found = problem(disk.cfg)
+        assert (found == "") is accepted, (tool, found)
+        if not accepted:
+            assert found == "rolling.full_margin_bytes must be an integer >= 1000000000", tool
+    del disk.cfg["rolling"]["full_margin_bytes"]
+    for tool, problem in _config_checkers().items():
+        assert problem(disk.cfg).startswith("rolling keys must be exactly"), tool
+    deployed = json.loads((PROJECT_ROOT / "deploy/router/history.json").read_bytes())
+    assert {
+        tool: problem(deployed) for tool, problem in _config_checkers().items()
+    } == dict.fromkeys(_config_checkers(), "")
+
+
+@pytest.mark.parametrize(
+    ("window", "accepted"),
+    [(7, True), (30, True), (61, True), (6, False), (62, False), (365, False)],
+)
+def test_every_tool_caps_rolling_growth_window_days_at_the_days_the_counters_keep(
+    disk: Disk, window: int, accepted: bool
+) -> None:
+    """PR2 review finding 2: the growth counters keep 62 UTC days (today and 61 complete ones),
+    but the schema allowed up to 3650. A longer window silently shortened the average, and as
+    the same window classes steady against backfill, 365 would have counted a year of backfill
+    as steady and rolled off one year a day. Every tool refuses it alike."""
+    disk.cfg["rolling"]["growth_window_days"] = window
+    for tool, problem in _config_checkers().items():
+        found = problem(disk.cfg)
+        assert (found == "") is accepted, (tool, found)
+        if not accepted:
+            assert found == "rolling.growth_window_days must be 7..61", tool
+
+
+def test_the_window_cap_and_the_margin_minimum_are_pinned_in_every_copy() -> None:
+    """The window cap is the last complete day the growth counters keep (62 days: today and 61
+    complete ones); the margin minimum (1 GB) lies far above the 1 MiB chunk the archive tool
+    stops within."""
+    assert history_move.GROWTH_KEEP_DAYS == 62
+    assert history_move.MAX_WINDOW_DAYS == 61
+    assert mirror.MAX_WINDOW_DAYS == 61
+    assert venues.MAX_WINDOW_DAYS == 61
+    assert public_market_history.MAX_WINDOW_DAYS == 61
+    assert public_market_reconcile.MAX_WINDOW_DAYS == 61
+    assert history_move.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert mirror.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert venues.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert public_market_history.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert public_market_reconcile.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert public_market_history.CHUNK == 1_048_576
+    assert {mirror.GROWTH_KEEP_DAYS, venues.GROWTH_KEEP_DAYS} == {history_move.GROWTH_KEEP_DAYS}
+    assert public_market_history.GROWTH_KEEP_DAYS == history_move.GROWTH_KEEP_DAYS
 
 
 def _guard_defs() -> dict[str, ast.FunctionDef]:

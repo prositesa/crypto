@@ -64,7 +64,11 @@ fixture had paused DATA. Resuming after that synthetic pause then consumed the r
 original account/guard aged62.686669680s beyond10s and the intent expired. Probe now
 keeps production MARKET and the existing per-collect quote/funding/depth producers
 live throughout; only its synthetic quiet preparation is skipped. No timestamp,
-real age limit, clock/CAS or FULL oracle changed. Linux/nativeprobe remains pending. CP4 success
+real age limit, clock/CAS or FULL oracle changed. Original probe passed on Linux
+and test3 at82c317 (native49.86s,12 load samples/errors0), without a temporary observer.
+Quality/invalidate retain their native2 passes at62d6; their specialized ASTs are
+exactly held by the probe-only repair. These are focused components, not whole
+acceptance or relabelling of the original RED job. CP4 success
 is retained; its earlier intermittent market refusal is not falsely called repaired.
 An error-only traceback witness preserves that future original predicate.
 
@@ -160,7 +164,9 @@ native A2030 passed; B recorded58494 passes and34 failures. The old whole x86
 clock-fixture failure and measured native causes are retained with their repairs.
 They are never relabelled GREEN or presented as acceptance of a different source.
 
-After the actual35 critical packet passes, freeze the exact current-main carrier.
+The actual35 critical cases and final probe correction passed natively. The carrier
+joins current main c61d56/PR229 before freezing, so no stale tree is used.
+Freeze that exact clean carrier.
 Retain one GREEN full pre-gate, then run one whole x86 gate and the native A subset
 plus three serial B shards on test3, each below6 hours. The shared qualifier owns
 collection identity, receipts, exact-source join, byte-verified archive and cleanup.

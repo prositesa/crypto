@@ -1340,6 +1340,35 @@ def test_landed_and_dropped_files_are_counted_steady_or_backfill_by_their_period
     }
 
 
+def test_a_dropped_daily_of_a_month_that_ended_before_the_receipt_counts_as_backfill(
+    disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 closing review: the move brings along dailies of months that ended before its
+    receipt. Such a month's monthly lands as backfill (it ended before the counters started), so
+    drop_daily nets its dailies out as backfill too, although each landed the hour after its day:
+    counted steady, they had no steady landing against them and steady growth read low for a
+    window after the move. A daily of the month the receipt falls in, also one the move brought
+    along, keeps the landing-day rule."""
+    monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
+    disk.receipt(completed_ms=calendar.timegm((2026, 9, 15, 0, 0, 0)) * 1000)
+    august, september = monthly(month="2026-08"), monthly(month="2026-09")
+    net.publish(august, b"a" * 500)  # ended 2026-09-01, before the receipt: backfill
+    net.publish(september, b"s" * 300)  # ended 2026-10-01, after it and in the window: steady
+    held = (("2026-08-31", b"d" * 7, (2026, 9, 1, 1)), ("2026-09-01", b"e" * 11, (2026, 9, 2, 1)))
+    for day, data, landed in held:  # each landed the hour after its day, before the receipt
+        path = disk.put(daily(day=day), data, f"{sha(data)} {LM1}\n")
+        at_ns = calendar.timegm((*landed, 0, 0)) * 10**9
+        os.utime(path, ns=(at_ns, at_ns))
+    assert mirror.fetch("daily", [(august, 500, LM1), (september, 300, LM1)]) == {"ok": 2}
+    assert not (disk.root / daily(day="2026-08-31")).exists()  # dropped: the monthly verified
+    assert not (disk.root / daily(day="2026-09-01")).exists()
+    assert counters(disk) == {
+        "2026-10-16": growth_row(
+            steady_landed=300, steady_deleted=11, backfill_landed=500, backfill_deleted=7
+        )
+    }
+
+
 def test_a_republished_file_counts_its_new_bytes_landed_and_the_held_copy_deleted(
     disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1627,11 +1656,23 @@ def test_fetch_2_without_a_manifest_is_refused(disk: Disk, net: FakeNet) -> None
     assert not (disk.manifests() / "stage2.tsv").exists()
 
 
-def test_rate_limited_selection_is_refused_and_not_repeated(disk: Disk, net: FakeNet) -> None:
-    net.fapi[EXCHANGE_INFO] = 429
+@pytest.mark.parametrize(
+    "refused", [pytest.param(EXCHANGE_INFO, id="exchangeInfo"), pytest.param(TICKER, id="ticker")]
+)
+def test_rate_limited_selection_is_refused_and_not_repeated(
+    disk: Disk, net: FakeNet, refused: str
+) -> None:
+    """A 429 of exchangeInfo (catalogue) or of ticker/24hr (fetch_selection) refuses the list and
+    is never asked again. Its HTTPError holds the response and is closed at the refusal, not left
+    to the garbage collector (PR2 closing review: the net fixture closes every fake error at its
+    teardown, so this is checked right after the refusal)."""
+    net.fapi[refused] = 429
     with pytest.raises(mirror.ManifestError):
         mirror.build_manifest2(TODAY)
-    assert net.fapi_gets == [EXCHANGE_INFO]
+    asked = [EXCHANGE_INFO, TICKER]
+    assert net.fapi_gets == asked[: asked.index(refused) + 1]
+    assert len(net.errors) == 1
+    assert net.errors[0].closed
     assert not (disk.manifests() / "stage2.tsv").exists()
 
 

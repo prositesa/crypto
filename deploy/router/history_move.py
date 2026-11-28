@@ -105,9 +105,10 @@ Interfaces for the PR2 tools:
         the bytes of the data files the tool landed and deleted each UTC day (the last 62 days),
         written atomically under the guard at least once per pass and every 5 minutes while files
         land. A file is steady when the period it covers (the day or month its name ends with)
-        ended within rolling.growth_window_days before the day it landed or was deleted, and for
-        a landing also after receipt.json's completed_ms (the counters start with it: the first
-        whole-history download is backfill however recent its periods), else backfill. A
+        ended within rolling.growth_window_days before the day it landed (for a deleted file
+        too: its mtime), and after receipt.json's completed_ms (the counters start with it: the
+        first whole-history download is backfill however recent its periods; for a deleted file:
+        its month ended after it), else backfill. A
         missing file adds nothing; an unreadable or malformed one is left out, logged
         and listed in status.json (growth_unreadable), never a failure.
 
@@ -135,9 +136,12 @@ read again (also when an unfinished roll-off resumes): a hold now naming the yea
 roll-off with an aborted-held ledger row, writes no floor-year.json and deletes nothing (nothing
 stays open; a later run starts afresh); else floor-year.json fsync'd, the year's files listed again
 (the trade tools read floor-year.json right before they publish a file, so a file of that year
-that landed after the first listing is deleted too, never left behind as an orphan), the deletions
-under the guard, a completion row (with listed_files, the files of that second listing, which can
-exceed the start row's files by such late files). One year per run; an unfinished roll-off (a start
+that landed after the first listing is deleted too; that narrows the orphan window, it does not
+close it: a file a tool publishes in the milliseconds between its floor-year.json read and this
+listing passing its folder is left behind, and it heals at the next roll-off, which picks that
+year again as the oldest left and deletes it), the deletions under the guard, a completion row
+(with listed_files, the files of that second listing, which can exceed the start row's files by
+such late files). One year per run; an unfinished roll-off (a start
 row closed by neither a completion nor an aborted-held row) is completed first. A real failure
 writes an error row in ledger.jsonl and exits 1; waiting, no-action, held and busy runs (another
 history_move command holds the lock) exit 0.
@@ -2481,9 +2485,12 @@ class Roller:
         written, nothing deleted, nothing left open). Else floor-year.json, then the year's files
         are listed (after the floor write: a trade tool reads floor-year.json right before it
         publishes a file, so a file of that year that landed since the start row's listing is in
-        this one and is not left behind as an orphan, PR2 integrated review), every one deleted
-        under the guard, then the completion row with the number listed (listed_files). Rerun
-        after a crash, it completes the same year."""
+        this one, PR2 integrated review; that narrows the orphan window, it does not close it: a
+        file a tool publishes in the milliseconds between its floor-year.json read and this
+        listing passing its folder is left behind, and it heals at the next roll-off, which picks
+        that year again as the oldest left), every one deleted under the guard, then the
+        completion row with the number listed (listed_files). Rerun after a crash, it completes
+        the same year."""
         if blocking := holders_of(read_holds(self.root), year):
             self.row(
                 self.ledger,

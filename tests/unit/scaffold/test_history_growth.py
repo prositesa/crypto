@@ -41,6 +41,7 @@ WRITER = (
     "GROWTH_FLUSH_MS",
     "GROWTH_DATE_RE",
     "growth_period_end",
+    "growth_month_end",
     "growth_mtime_ms",
     "growth_since",
     "growth_kind",
@@ -315,8 +316,8 @@ def test_a_held_copy_counts_with_its_landing_and_a_dropped_daily_by_its_landing_
     """A re-published file nets its size change: the held copy it replaces counts as deleted
     with the landing's kind (backfill when its period ended before the receipt). A daily file
     deleted after its monthly landed counts by the window from the day it landed (its mtime),
-    the receipt not applied, so a steady monthly that covers days before the receipt is netted
-    out by all of its dailies."""
+    the receipt applied only to its month, so a steady monthly that covers days before the
+    receipt is netted out by all of its dailies."""
     write_receipt(root, NOW_MS - 3 * HOUR_MS)
     writer = Writer(root)
     writer.growth.flushed_ms = writer.now
@@ -325,7 +326,7 @@ def test_a_held_copy_counts_with_its_landing_and_a_dropped_daily_by_its_landing_
     writer.growth.landed(9, after, held=4)
     writer.growth.landed(3, after)  # nothing held: no deletion
     writer.growth.deleted(50, before, before + HOUR_MS)  # landed the hour its day ended: steady
-    writer.growth.deleted(6, ms(2026, 10, 1), NOW_MS - DAY_MS)  # landed 56 days late: backfill
+    writer.growth.deleted(6, ms(2026, 10, 1), NOW_MS - DAY_MS)  # month before the receipt
     assert writer.growth.flush() is True
     assert writer.days() == {"2026-11-27": row(sl=12, sd=4 + 50, bl=120, bd=100 + 6)}
 
@@ -345,13 +346,64 @@ def test_a_deleted_daily_counts_by_the_day_it_landed_not_the_day_it_goes(root: P
     for day in range(1, 32):  # each daily landed the hour after its day ended
         end = ms(2026, 10, day) + DAY_MS
         writer.growth.deleted(10, end, end + HOUR_MS)
-    writer.growth.deleted(5, ms(2026, 9, 2), ms(2026, 10, 30))  # backfilled 58 days late
+    writer.growth.deleted(5, ms(2026, 9, 2), ms(2026, 10, 30))  # September: before the receipt
     assert writer.growth.flush() is True
     assert writer.days() == {"2026-11-03": row(sd=31 * 10, bd=5)}
     done = root / "done.zip"
     done.write_bytes(b"x")
     os.utime(done, ns=(0, 1_764_000_000_123_456_789))
     assert mirror.growth_mtime_ms(done.stat()) == 1_764_000_000_123
+
+
+def test_a_deleted_daily_of_a_month_that_ended_by_the_receipt_counts_as_backfill(
+    root: Path,
+) -> None:
+    """PR2 closing review: a monthly of a month that ended at or before the move receipt lands as
+    backfill, so the dailies of that month the move brought along, deleted once the monthly lands
+    after the move, count as backfill too, however promptly each landed. Counted steady by their
+    landing day, they had no steady landing to net against and steady growth read low for up to
+    growth_window_days after the move. A daily of a later month keeps the landing-day rule
+    (steady when it landed promptly, backfill when late); without a receipt every deletion is
+    backfill, as every landing is."""
+    writer = Writer(root, window=30)
+    writer.now = ms(2026, 11, 3) + 9 * HOUR_MS
+    writer.growth.flushed_ms = writer.now
+
+    def drop(nbytes: int, month: int, day: int, late_days: int = 0) -> None:
+        """Delete the daily of 2026-month-day, landed the hour after its day (plus late_days)."""
+        end = ms(2026, month, day) + DAY_MS
+        writer.growth.deleted(nbytes, end, end + HOUR_MS + late_days * DAY_MS)
+
+    write_receipt(root, ms(2026, 10, 1))  # the very end of September: at, not after it
+    drop(1, 9, 1)
+    drop(2, 9, 30)
+    drop(4, 10, 1)  # October ended after the receipt: by its landing day, steady
+    drop(8, 10, 2, late_days=31)  # landed 31 days after its day: backfill
+    write_receipt(root, ms(2026, 10, 20))
+    drop(16, 10, 31)  # October ended 2026-11-01, after the receipt: steady
+    drop(32, 9, 15)  # September ended before it: backfill
+    (root / "manifests" / "move" / "receipt.json").unlink()
+    drop(64, 10, 31)  # no receipt: backfill
+    assert writer.growth.flush() is True
+    assert writer.days() == {"2026-11-03": row(sd=4 + 16, bd=1 + 2 + 8 + 32 + 64)}
+
+
+def test_the_month_a_period_end_falls_in() -> None:
+    """growth_month_end of growth_period_end: a daily's month (its first and last day too), a
+    monthly's own end, December into January; None for a name without a date or a month past
+    the calendar."""
+
+    def month(name: str) -> int | None:
+        return mirror.growth_month_end(mirror.growth_period_end(name))
+
+    assert month("BTCUSDT-1m-2026-10-01.zip") == ms(2026, 11, 1)
+    assert month("BTCUSDT-1m-2026-10-31.zip") == ms(2026, 11, 1)
+    assert month("BTCUSDT-1m-2026-10.zip") == ms(2026, 11, 1)
+    assert month("BTCUSDT-1m-2024-02-29.zip") == ms(2024, 3, 1)
+    assert month("BTCUSDT-1m-2026-12-31.zip") == ms(2027, 1, 1)
+    assert month("BTCUSDT-1m-2026-12.zip") == ms(2027, 1, 1)
+    assert month("part-00000-c000.zip") is None  # a Spark part export names no date
+    assert mirror.growth_month_end(ms(9999, 12, 31)) is None  # the daily of 9999-12-30
 
 
 def test_the_size_cap_and_the_flush_interval_are_pinned() -> None:

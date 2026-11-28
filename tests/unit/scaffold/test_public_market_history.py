@@ -1443,6 +1443,44 @@ def test_the_daily_prune_counts_each_deleted_zip_by_the_day_it_landed(
     assert _counters(disk) == {"2024-03-10": _growth(sd=30 + 20, bd=50)}
 
 
+def test_the_daily_prune_counts_dailies_of_a_month_that_ended_before_the_receipt_as_backfill(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 closing review: main's tool fetched dailies for months without a monthly and never
+    pruned, so the move brings along dailies of months that ended before its receipt; the first
+    traversal after the move seals their monthlies (backfill: they ended before the receipt) and
+    the prune deletes the dailies. Each landed the day after its day, so by its landing day it was
+    netted out as steady with no steady landing against it, and steady growth read low for a
+    window after the move. A deleted daily whose month ended at or before the receipt counts as
+    backfill; a daily of the month the receipt falls in keeps the landing-day rule."""
+    _ready(monkeypatch)
+    march = (dt.date(2024, 3, 10) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: march)
+    receipt = disk.root / "manifests" / "move" / "receipt.json"
+    since = (dt.date(2024, 2, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    body = json.loads(receipt.read_bytes()) | {"completed_ms": since}
+    receipt.write_text(json.dumps(body), encoding="utf-8")
+    data = _zip_bytes()
+    january, february = _row(data, date="2024-01"), _row(data, date="2024-02")
+    for monthly in (january, february):
+        _held(disk.root, data, monthly)
+    folder = disk.root / history.DAILY_FOLDER / "BTCUSDT"
+    folder.mkdir(parents=True)
+    landed = {
+        "2024-01-30": (b"j" * 40, dt.date(2024, 1, 31)),  # January ended before the receipt
+        "2024-02-10": (b"f" * 30, dt.date(2024, 2, 11)),  # February ended after it: steady
+    }
+    for day, (zipped, at) in landed.items():
+        path = folder / f"BTCUSDT-aggTrades-{day}.zip"
+        path.write_bytes(zipped)
+        _landed_at(path, at)
+    work = history.Work.of(disk.cfg, Peer())
+    assert history.prune_dailies(work, [january, february]) == 2
+    assert list(folder.iterdir()) == []
+    assert work.growth.flush() is True
+    assert _counters(disk) == {"2024-03-10": _growth(sd=30, bd=40)}
+
+
 def test_counts_a_failed_flush_kept_reach_the_next_pass(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

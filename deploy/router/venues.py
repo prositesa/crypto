@@ -137,12 +137,12 @@ instrument snapshot) and every daily file deleted after its month landed is coun
 62 days), trade and non-trade data of all three venues alike. A file is steady when the period its
 name ends with (a day or a month; OKX names a UTC+8 one) ended within the config's
 rolling.growth_window_days before the day it lands (for a deleted file: the day it landed, its
-mtime), and for a landing also after the move receipt's completed_ms (the first whole-history
-download, newest periods first, is backfill however recent its periods), else backfill; a file that
-replaces a held copy counts the held copy as deleted with the landing's kind. The file is rewritten
-atomically under the guard at the end of every pass and every 5 minutes while files land; a failing
-guard or write keeps the counts. Manifests, ledgers, registers, state and partial files are not
-counted. The program writes no hold (holds are for lab jobs only).
+mtime), and after the move receipt's completed_ms (the first whole-history download, newest periods
+first, is backfill however recent its periods; for a deleted file: its month ended after it), else
+backfill; a file that replaces a held copy counts the held copy as deleted with the landing's kind.
+The file is rewritten atomically under the guard at the end of every pass and every 5 minutes while
+files land; a failing guard or write keeps the counts. Manifests, ledgers, registers, state and
+partial files are not counted. The program writes no hold (holds are for lab jobs only).
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and
@@ -1658,11 +1658,25 @@ def growth_period_end(name: str) -> int | None:
     return (end - dt.date(1970, 1, 1)).days * GROWTH_DAY_MS
 
 
+def growth_month_end(end_ms: int | None) -> int | None:
+    """The ms right after the month of a period that ended at end_ms (growth_period_end): a daily
+    file's month, a monthly file's own end; None when end_ms is None or that month ends beyond
+    the calendar. Growth.deleted holds it against the move receipt."""
+    if end_ms is None:
+        return None
+    try:
+        last = dt.date(1970, 1, 1) + dt.timedelta(days=(end_ms - 1) // GROWTH_DAY_MS)
+        end = dt.date(last.year + last.month // 12, last.month % 12 + 1, 1)
+    except (ValueError, OverflowError):
+        return None
+    return (end - dt.date(1970, 1, 1)).days * GROWTH_DAY_MS
+
+
 def growth_since(root: Path) -> int | None:
     """completed_ms of the complete move receipt <root>/manifests/move/receipt.json (written by
     history_move.py final or init): the data tools write the root only after it, so the counters
     start with it. None when the receipt is missing, unreadable, not complete or names no such
-    time: a landing then counts as backfill, never as growth."""
+    time: a landing or a deletion then counts as backfill, never as growth."""
     data, problem = growth_read(root / "manifests" / "move" / "receipt.json")
     if problem or data is None:
         return None
@@ -1700,8 +1714,9 @@ class Growth:
     deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
     with the config's rolling.growth_window_days read then and the day the file landed (the call
     for landed(), the file's mtime for deleted()); a landing is steady only when its period also
-    ended after the move receipt (growth_since). flush() adds the counts to the file
-    as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
+    ended after the move receipt (growth_since), a deletion only when its month did
+    (growth_month_end). flush() adds the counts to the file as it is on the disk (a restart
+    loses nothing flushed) together with today's row, zero when
     nothing landed (the day is covered), atomically and with the guard's verdict read right
     before; a failing guard or a failed write keeps the counts for the next flush, and an
     unreadable or malformed file is logged and counted again from now. A count flushes by itself
@@ -1743,16 +1758,27 @@ class Growth:
 
     def deleted(self, nbytes: int, end_ms: int | None, landed_ms: int) -> None:
         """A data file of nbytes was deleted by the tool (a daily file once its monthly landed),
-        counted at the UTC day of the call but steady or backfill by the window from the day it
-        landed (landed_ms, its mtime: growth_mtime_ms), so a file that landed steady is netted out
-        as steady whenever it goes. By the day of the deletion, a daily of a month's first days
-        that landed steady fell out of the window before its monthly landed and was netted as
-        backfill (PR2 integrated review, contracts 4 and data-safety 5). The move receipt is not
-        applied: a daily that landed before it (copied by the move, which keeps its mtime, and
-        never counted) is netted by the window from its landing day too, so a steady monthly
-        that covers days before the receipt is netted out by those dailies."""
+        counted at the UTC day of the call. Backfill when its month (growth_month_end) ended at or
+        before the move receipt (growth_since; no receipt: backfill too): a monthly of that month
+        is backfill whenever it lands (landed()), so its dailies net out as backfill. Counted
+        steady by their landing day, the dailies of such months that the move brought along,
+        deleted when the first passes after the move land their monthlies, had no steady landing
+        to net against and pulled steady growth low for up to growth_window_days (PR2 closing
+        review). A daily of a month that ended after the receipt is steady or backfill by the
+        window from the day it landed (landed_ms, its mtime: growth_mtime_ms), so one that landed
+        steady is netted out as steady whenever it goes: by the day of the deletion, a daily of a
+        month's first days that landed steady fell out of the window before its monthly landed
+        and was netted as backfill (PR2 integrated review, contracts 4 and data-safety 5). Such a
+        daily that landed before the receipt (copied by the move, which keeps its mtime, and
+        never counted) is netted by its landing day too, so a steady monthly that covers days
+        before the receipt is netted out by those dailies."""
         at = self.clock()
-        kind = growth_kind(end_ms, landed_ms, self.window_days(), 0)
+        month_end = growth_month_end(end_ms)
+        since = growth_since(self.root)
+        if month_end is None or since is None or month_end <= since:
+            kind = "backfill"
+        else:
+            kind = growth_kind(end_ms, landed_ms, self.window_days(), 0)
         self.add(at, {f"{kind}_deleted": nbytes})
 
     def add(self, at: int, counts: dict[str, int]) -> None:

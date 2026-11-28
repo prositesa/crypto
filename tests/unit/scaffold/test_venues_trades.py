@@ -2120,13 +2120,25 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
     assert growth_totals() == growth_row(sl=month_bytes, bl=daily_bytes, bd=daily_bytes)
 
 
-def test_a_dropped_daily_counts_by_the_day_it_landed_not_the_day_it_goes(
-    disk: HistoryDisk, net: Net
+@pytest.mark.parametrize(
+    "receipt_ms",
+    [
+        pytest.param(0, id="month-after-the-receipt"),
+        pytest.param(ms(2026, 11, 2), id="month-before-the-receipt"),
+    ],
+)
+def test_a_dropped_daily_counts_by_its_landing_day_and_its_month_against_the_receipt(
+    disk: HistoryDisk, net: Net, receipt_ms: int
 ) -> None:
     """delete_data counts a dropped daily by the day it landed (its mtime), not the day it goes
     (PR2 closing review): October's days landed the hour after each ended and go 50 days later,
     when the month is sealed, as steady, netting out what they added; by the deletion day they
-    were backfill."""
+    were backfill. When October ended at or before the move receipt (the move brought those
+    dailies along), its month file lands as backfill and its dailies net out as backfill too, so
+    steady growth is not pulled low after the move."""
+    receipt = disk.root / "manifests" / "move" / "receipt.json"
+    body = json.loads(receipt.read_bytes())
+    receipt.write_text(json.dumps(body | {"completed_ms": receipt_ms}), encoding="utf-8")
     month = ms(2026, 10, 1)
     held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}
 
@@ -2162,7 +2174,10 @@ def test_a_dropped_daily_counts_by_the_day_it_landed_not_the_day_it_goes(
     month_bytes = (disk.root / str(row["key"])).stat().st_size
     after = growth_totals()
     sealed = {key: after[key] - before[key] for key in venues.GROWTH_KEYS}
-    assert sealed == growth_row(sl=month_bytes, sd=daily_bytes)
+    if receipt_ms < venues.next_month(month):
+        assert sealed == growth_row(sl=month_bytes, sd=daily_bytes)
+    else:
+        assert sealed == growth_row(bl=month_bytes, bd=daily_bytes)
 
 
 def since_days(urls: list[str]) -> list[int]:

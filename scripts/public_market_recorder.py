@@ -512,7 +512,11 @@ async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, histo
                     pending,
                     peak,
                     history=history,
-                    handover=history and _latest_holds_frontier(progress, spec),
+                    # Only a catchup that started fresh while 'ratios' held its frontier
+                    # (PR227's bridge, kept in its pending state across nights) may hand over.
+                    handover=history
+                    and (bridge or pending.get("bridge") is True)
+                    and _latest_holds_frontier(progress, spec),
                 )
                 await _publish_missed(cursor_path, spec, missed, frontier)
                 return
@@ -521,7 +525,10 @@ async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, histo
                 finished = True
             else:
                 before = oldest - 1
-                pending = {"frontier": frontier, "before": before, "latest": peak}
+                carried = bridge or (pending is not None and pending.get("bridge") is True)
+                pending = {"frontier": frontier, "before": before, "latest": peak} | (
+                    {"bridge": True} if carried else {}
+                )
                 state = {**state, "catchup": pending, "checked_ms": now_ms(), "complete": False}
                 finished = False
         elif history:

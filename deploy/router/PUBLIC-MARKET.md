@@ -40,7 +40,12 @@ time and pacing, and supply no execution clock or trading authority.
   Bybit 5min): after the backfill, one catchup that starts while `ratios` holds its
   own frontier bridges the two, then only `ratios` writes their newer rows, so no
   row is fetched and written twice. An empty response records only what the
-  endpoint returned, not a promise of unavailable exchange history.
+  endpoint returned, not a promise of unavailable exchange history. OKX answers an
+  end time older than its served window (measured 2026-11-28: 5m about 48 h, 1H
+  about 30 days) with 50030 `Illegal time range`; only that exact answer, on a page
+  with an end time, ends a walk like an empty response. A bridging catchup that can
+  no longer reach its old frontier hands the series to `ratios` with the missing
+  range kept as `gaps` (it stays incomplete).
 - `live` starts the pinned Binance routed `/market/stream` aggTrade subscription
   and Bybit's public linear trades. Bybit taker base/quote amounts are computed
   from the documented taker side, with bounded trade-ID duplicate suppression.

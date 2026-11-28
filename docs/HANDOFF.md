@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native actual35s order/FULL/nonflat/old10-new35 cold recovery proven. Positive fixture repair Linux3PASS; native quality/invalidate PASS2, probe alone returns Stale at commit after actual APPROVED. Probe predicate reproduced on Linux: GLOBAL_NO_TRADE/BREADTH_FEED_FAULT with61/61 stale after its peer was paused; keep genuine stream live for this positive probe. Linux/native1 pending; retain every earlier GREEN. Final train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-QUALITY-MARKET-62D6CC-NB-R2.
+- State: Native actual35s order/FULL/nonflat/old10-new35 cold recovery proven. Positive fixture repair Linux3PASS; native quality/invalidate PASS2, probe alone returns Stale at commit after actual APPROVED. Probe pause then real clear-hold aged account62.686669680s/10s and intent; repeated predicate measured on Linux. Probe now keeps the existing production MARKET peer and per-collect reads live without quiet funding/canary re-warm; Linux/native1 pending. Other2 native GREEN retained. Final train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-QUALITY-MARKET-62D6CC-NB-R2.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -112,7 +112,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native actual35/nonflat/legacy upgrade proven; Linux3PASS/nativequality+invalidate2PASS. Probe GLOBAL_NO_TRADE/BREADTH61/61 stale measured; live-peer fixture repair awaits Linux/native1. Final train/merge/OptionB OPEN. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native actual35/nonflat/legacy upgrade proven; Linux3PASS/nativequality+invalidate2PASS. Probe pause/clear-hold aged real account62.687s/10s; production-live preparation repair awaits Linux/native1. Final train/merge/OptionB OPEN. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

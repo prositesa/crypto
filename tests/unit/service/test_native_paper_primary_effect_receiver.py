@@ -2759,14 +2759,16 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                 ) as actual,
             ):
                 case = active.case
-                # The production MARKET helper leaves its declared peer live.
-                # Restore the existing funding fixture's required quiescent entry.
-                case.peer_quiet[0], case.peer_emitting[0] = True, False
+                # Probe keeps the production MARKET peer and per-collect reads live.
+                # Other cases retain their existing quiet funding preparation.
+                if metadata_change != "probe":
+                    case.peer_quiet[0], case.peer_emitting[0] = True, False
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
                 ) as timeline:
                     census = await physical_census(case)
-                    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                    if metadata_change != "probe":
+                        await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     # Keep actual DATA live for this positive metadata-only case;
                     # the final original quality recheck must still judge real content.
@@ -2776,7 +2778,7 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                             case.paper.owner.clock.monotonic_ns()
                             + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS,
                         )
-                        if metadata_change in ("quality", "probe")
+                        if metadata_change == "quality"
                         else nullcontext()
                     )
                     async with quality_peer:

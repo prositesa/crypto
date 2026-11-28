@@ -1499,6 +1499,29 @@
       },
       "repair": "Use the existing real live-canary context for positive probe as well as quality; invalidation stays negative. No guard, time, clock, money or FULL oracle changes.",
       "runtime": "PENDING_LINUX_NATIVE_ORIGINAL_PROBE_ONLY"
+    },
+    "probe_live_preparation_r2": {
+      "before_head": "0070711f1adafc3a520ed3c8c317bf781aad9e59",
+      "actual_before_label": "DIAG-P5-PROBE-INITIAL-007071-XB-R1",
+      "archive_sha256": "86a02cb6cb4b0299ec8ca6ef2d7275282796c7dbfa6006b5e318562587499e5c",
+      "capture": "OBSERVED_ONLY/errors0/overflowfalse/masksrestored",
+      "first_original_predicate": {
+        "as_of_ns": 1795864418562866400,
+        "now_utc_ns": 1795864481249536080,
+        "age_ns": 62686669680,
+        "max_age_ns": 10000000000,
+        "return": "stale"
+      },
+      "cause": "Pausing all DATA for synthetic quiet funding requires real canary clear hold before restart; the account and original intent age during that wait",
+      "repair": "Onlyprobe keeps production MARKET peer and native per-collect quote/funding/depth refresh; no quiet funding/canary rewarm. quality/invalidate specialized AST exact, all current clocks, pointer/CAS assertions and oracles held.",
+      "candidate_manifest_sha256": "1ba93ef4078637455556abf6719c3966fd2b51c45ec5e4b4f6c151d29cee4f5e",
+      "runtime": "PENDING_LINUX_NATIVE_ORIGINAL_PROBE_ONLY",
+      "static_guard": {
+        "path": ".cache/p5-final-whole-repair-20261127/positive_fixture_guard_r2.py",
+        "sha256": "82a2d5ab6c79bc98e9bbd17e13b64a0d60321e2ce993da25ef96eebb520b807b",
+        "actual_before_refused": true,
+        "actual_candidate_allowed": true
+      }
     }
   }
 }

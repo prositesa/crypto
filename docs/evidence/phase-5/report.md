@@ -60,8 +60,11 @@ The fixture now includes production MARKET before its positive decision.
 The three original controls passed on Linux62d6. Native quality/invalidate passed;
 probe alone reached APPROVED then returned Stale at commit. Linux reproduced the
 same failure: original GLOBAL_NO_TRADE with61/61 breadth feeds stale while its
-fixture had paused DATA. The existing live-peer context now covers that positive
-probe too; its original Linux/native result is pending, with all guards retained. CP4 success
+fixture had paused DATA. Resuming after that synthetic pause then consumed the real canary clear hold: the
+original account/guard aged62.686669680s beyond10s and the intent expired. Probe now
+keeps production MARKET and the existing per-collect quote/funding/depth producers
+live throughout; only its synthetic quiet preparation is skipped. No timestamp,
+real age limit, clock/CAS or FULL oracle changed. Linux/nativeprobe remains pending. CP4 success
 is retained; its earlier intermittent market refusal is not falsely called repaired.
 An error-only traceback witness preserves that future original predicate.
 

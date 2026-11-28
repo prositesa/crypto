@@ -1,0 +1,105 @@
+{
+ "label": "P5-FINAL-D9B097-X86-20261128",
+ "run": "run-0001",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "schedule": "serial",
+ "job_order": [
+  "tools",
+  "pytest-A",
+  "pytest-B"
+ ],
+ "selections": {
+  "A": [
+   "tests/architecture",
+   "tests/unit/config/test_static_rules.py",
+   "tests/unit/config/test_bootstrap.py",
+   "tests/unit/ctl/test_entry.py",
+   "tests/unit/ctl/test_market_entry.py",
+   "tests/unit/store/test_database_names.py",
+   "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+   "tests/unit/scanner/test_scanner_goldens.py"
+  ],
+  "B": []
+ },
+ "floors": {
+  "A": 1850,
+  "B": 15800
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-28T12:08:59.352129+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 393556,
+   "durations": {
+    "snapshot": 84.6,
+    "install": 2.6,
+    "ruff-check": 0.5,
+    "ruff-format": 0.2,
+    "mypy": 8.6,
+    "lint-imports": 3.6,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-28T12:10:44.943085+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 412012,
+   "durations": {
+    "snapshot": 37.3,
+    "install": 2.0,
+    "pytest-A": 440.1
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-28T12:19:55.346888+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 2108772,
+   "durations": {
+    "snapshot": 27.3,
+    "install": 1.0,
+    "pytest-B": 12375.6
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "passed": 2030
+  },
+  "pytest-B": {
+   "failed": 8,
+   "passed": 59288,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_phase_5_report_lists_every_exit_name_in_registry_order",
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h1_pass]",
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h2_pass]",
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h3_pass]",
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h4_pass]",
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h5_pass]",
+  "new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]",
+  "new pytest failed in leg B: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution"
+ ],
+ "notes": []
+}

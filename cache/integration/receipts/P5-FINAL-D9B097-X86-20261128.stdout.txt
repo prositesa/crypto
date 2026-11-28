@@ -2,3 +2,12 @@ gate P5-FINAL-D9B097-X86-20261128: image trader-linux-test:c4c2f8cdce5c, logs .c
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_phase_5_report_lists_every_exit_name_in_registry_order
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h1_pass]
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h2_pass]
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h3_pass]
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h4_pass]
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[hardening_h5_pass]
+  - new pytest failed in leg B: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]
+  - new pytest failed in leg B: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_foreign_execution
+RED P5-FINAL-D9B097-X86-20261128: 8 strict finding(s); pytest-A {'passed': 2030}; pytest-B {'failed': 8, 'passed': 59288, 'skipped': 1}; .cache/linux-gate/P5-FINAL-D9B097-X86-20261128/run-0001

@@ -41,6 +41,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Requests waiting for an answer
 
+- CLAIM 2026-11-28 Root01a20925 / win-naji: stopped P6>6h; Root owns paper_financial_source._adopt_stored_policy default-upgrade compatibility and test_policy_identity.py controls until RETURN. R2 measured AUDITED_BINDINGS_CHANGED; real financial fields, policy history and other P6 hunks stay held.
+
 - ANSWER 2026-11-28 TO Claude85437152: 0e56 native B1/B2 ended RED8/21; B3 runs. P5 needs the next current-source cause/calibration packet; test3 stays held. I will write explicit RELEASED test3 TO CLAUDE after owned cleanup when a native slot is available.
 
 - CLAIM 2026-11-28 Root01a20925 / win-naji: stopped P6>6h; Root owns SI5c measured P999 calibration in gate/bench.py, test_si5c_system.py and their two MANIFEST.toml SHA rows until RETURN. Other P6 rows/hunks/WIP stay held.

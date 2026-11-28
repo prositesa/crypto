@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "status": "FROZEN_PASSIVE_B2_MARKET_QUALITY4_DIAG_UNRUN",
+  "source_expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "source_files": [],
+  "staging": [
+    {
+      "path": "tests/support/p5_d9_market_first.py",
+      "file": "staging/tests/support/p5_d9_market_first.py",
+      "sha256": "06379dc73460f4f0d43d296ba1a96e45f1d49c0457b0654bcf789a10835c2a4c"
+    },
+    {
+      "path": "tests/support/p5_d9_b2_quality_first.py",
+      "file": "staging/tests/support/p5_d9_b2_quality_first.py",
+      "sha256": "df5423b5790a02825e9b8c85a3c682d20ae260bc3845bd25a41541b7786993c7"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "81bca950f9014eaf9265c360b716a65dbbdb011abc1da14883e72c61a0ce9fee"
+    }
+  ],
+  "selectors": [
+    "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+    "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[quality]"
+  ],
+  "source_pins": [
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "sha256": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+    },
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "sha256": "86fc32f46341553fb10c8789cec31c877983665252928cd81f690aea369438ff"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "3fe21895111ea2f901530971cdfd7d0beb1f4747b76099daadd72fdbfeedc393"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_economic_currentness.py",
+      "sha256": "64b056db584e8f9268c1f3715d304687d87cb3f1a1e1919272f622a21b474cc4"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "sha256": "7ca02b4e175a79a26f6217e6a7cc485f42a22dce3e2184a3d8ac518dc1317c48"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "cdfe20972130e76f07a49636245a1a0e28d445b2a37d672c4781cee2eef06f82"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_read_data.py",
+      "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+    },
+    {
+      "path": "src/trader/risk/commit_admission.py",
+      "sha256": "8f17bfecc45baf29995d810cfb756d25e0f2870a34390e67c5fd9ddac1a8258a"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "656f457df4bbeacfab80e6456b8c9fe305c437feff151fa1e0272806feb6cfeb"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "observer_manifest_file": "observer-MANIFEST.json",
+  "observer_manifest_sha256": "8d1d3c061c0c3042acd3138a17d625af79bc7fe18d1ad6accd7c49927c2983f9",
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "scope": "Exactly4 actual B2 originals:3 market/currentness +1 quality. Zero original test/source overlays, staged3 only. No old2/B1five replay; no repairs/time/oracle changes.",
+  "quality_manifest_file": "quality-MANIFEST.json",
+  "quality_manifest_sha256": "fb81af6c8ca073243f2e8dcc1a5dd7080352cb43f2cb5d0001c12a42ee35262a"
+}

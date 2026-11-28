@@ -97,30 +97,37 @@ async def _owner_case(
                     else (service_cases.BTC,),
                     ai_health=ai_health,
                 )
-                try:
-                    with _extra_key_startup_marks(rig, monkeypatch) if two_keys else nullcontext():
-                        runtime = await service.start()
-                        if runtime is None:
-                            startup = service._startup
-                            assert type(startup) is asyncio.Task
-                            runtime = await asyncio.shield(startup)
-                            assert service._startup is startup
-                    assert type(runtime) is NativePaperRuntime
-                    assert service.runtime is runtime
-                    owner = service._execution
-                    assert type(owner) is NativePaperExecution
-                    assert service.preview_inputs is not None
-                    preview = service.preview_inputs
-                    assert preview is not None
-                    assert owner.risk is preview.risk
-                    initial = (rig, streams, settings, store)
-                    with (
-                        _genuine_market_peer(initial, service) if declared else nullcontext(),
-                        _extra_key_market(initial, monkeypatch) if two_keys else nullcontext(),
-                    ):
+                async with AsyncExitStack() as market_peers:
+                    try:
+                        with (
+                            _extra_key_startup_marks(rig, monkeypatch)
+                            if two_keys
+                            else nullcontext()
+                        ):
+                            runtime = await service.start()
+                            if runtime is None:
+                                startup = service._startup
+                                assert type(startup) is asyncio.Task
+                                runtime = await asyncio.shield(startup)
+                                assert service._startup is startup
+                        assert type(runtime) is NativePaperRuntime
+                        assert service.runtime is runtime
+                        owner = service._execution
+                        assert type(owner) is NativePaperExecution
+                        assert service.preview_inputs is not None
+                        preview = service.preview_inputs
+                        assert preview is not None
+                        assert owner.risk is preview.risk
+                        initial = (rig, streams, settings, store)
+                        market_peers.enter_context(
+                            _genuine_market_peer(initial, service) if declared else nullcontext()
+                        )
+                        market_peers.enter_context(
+                            _extra_key_market(initial, monkeypatch) if two_keys else nullcontext()
+                        )
                         yield service, owner
-                finally:
-                    await service.close()
+                    finally:
+                        await service.close()
 
 
 @contextmanager

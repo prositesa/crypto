@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native PAPER/FULL/SIGKILL/cold QUERY proven. Measured repair union adopted, review C0; Linux CP4 12 + settings14 PASS, native seeds560/SI5c PASS. Final0e56 RED34 held; remaining causes and exact-source final train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-CAUSES-EB50-NATIVE15-R1.
+- State: Native PAPER/FULL/SIGKILL/cold QUERY proven. Fixed measured test DATA retirement before service.close; product guards held. Native4 RED4 retained; quality/debt/SYSTEM causes, exact-source final train and merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-NATIVE4-5F8F-NB-R1.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -103,7 +103,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Measured10-file repair union/review C0; Linux CP4 12/settings14 PASS, native seeds560/SI5c PASS; final0e56 RED34 retained. Remaining causes, affected native/current exact-source final train, merge/OptionB closure OPEN. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Measured test DATA-lifetime fix; native4 RED4 retained. Prior Linux CP4/settings, native seeds/SI5c GREEN held. Three remaining causes, final exact-source train and merge/OptionB closure OPEN. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

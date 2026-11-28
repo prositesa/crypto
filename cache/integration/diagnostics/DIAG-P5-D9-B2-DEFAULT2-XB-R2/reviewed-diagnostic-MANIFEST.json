@@ -1,0 +1,36 @@
+{
+  "schema": "p5-b2-default-lifetimes-r2-temporary-diagnostic",
+  "status": "TEMPORARY_DIAG_ONLY_COMPILED_STATIC_PENDING_UNRUN",
+  "before_association": "Exact R2 permanent candidate bytes; bind only after their adoption or explicit Root assembly, not silently to d9 original bytes.",
+  "source_files": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_file": "execution.before.py",
+      "candidate_file": "execution.overlay.py",
+      "before_sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48",
+      "candidate_sha256": "2297b6c097bc33e62aa557993655d5d61a113a3f81f1bd1d802a09bcca969282"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_file": "full_path.before.py",
+      "candidate_file": "full_path.overlay.py",
+      "before_sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d",
+      "candidate_sha256": "eeae127d0b426070f0eb10eaf2bf29de5f0065faeaa4d83543528b3281c4ca06"
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_b2_default_lifetimes_diag.py",
+      "cache_file": "p5_b2_default_lifetimes_diag.py",
+      "sha256": "072bf27fa0ddd858b5f3f16e9d9ceaae6bc9a6f9ed96a6b2fedde45b3a3499b8"
+    }
+  ],
+  "output_prefix": "P5_B2_FIRST_RETIREMENT ",
+  "artifacts": {
+    "diagnostic.patch": "2106102ddd28c81c33efade7744090eaa8794efb3879c5d34796ff0dba84be97",
+    "proof.json": "6186ef7d1e24adc85c994d16d6ee535472de769f6ea1a327cd6677f1490f8799"
+  },
+  "not_shipped": true,
+  "runtime": "UNRUN_PENDING_LINUX",
+  "qualification": "NONE_DIAGNOSTIC_ONLY"
+}

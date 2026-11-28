@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "status": "FROZEN_DEFAULT2_PERMANENT_PLUS_PRIVATE_DIAG_UNRUN",
+  "source_expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "source_files": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_file": "before/tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "e20d448ed5a3a04a8f221232d6ec9225e6030c7878a6480e1055a81c23b31828",
+      "permanent_file": "permanent/tests/unit/service/test_default_paper_execution.py",
+      "permanent_sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48",
+      "candidate_file": "candidate/tests/unit/service/test_default_paper_execution.py",
+      "candidate_sha256": "2297b6c097bc33e62aa557993655d5d61a113a3f81f1bd1d802a09bcca969282",
+      "diagnostic_not_shipped": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_file": "before/tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714",
+      "permanent_file": "permanent/tests/unit/service/test_default_paper_full_path.py",
+      "permanent_sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d",
+      "candidate_file": "candidate/tests/unit/service/test_default_paper_full_path.py",
+      "candidate_sha256": "eeae127d0b426070f0eb10eaf2bf29de5f0065faeaa4d83543528b3281c4ca06",
+      "diagnostic_not_shipped": true
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_b2_default_lifetimes_diag.py",
+      "file": "staging/tests/support/p5_b2_default_lifetimes_diag.py",
+      "sha256": "072bf27fa0ddd858b5f3f16e9d9ceaae6bc9a6f9ed96a6b2fedde45b3a3499b8"
+    }
+  ],
+  "selectors": [
+    "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state"
+  ],
+  "source_pins": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "e20d448ed5a3a04a8f221232d6ec9225e6030c7878a6480e1055a81c23b31828"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "permanent_manifest_file": "permanent-MANIFEST.json",
+  "permanent_manifest_sha256": "b2931573cd0eca9f43929912c31268c5967328cacaa8e3f788c6d9848d8fee30",
+  "diagnostic_manifest_file": "diagnostic-MANIFEST.json",
+  "diagnostic_manifest_sha256": "05eb40361e1d3982fa246f165704e654952100b59e2f9ab3e03b3322b0ca8a99",
+  "diagnostic_not_shipped": true,
+  "assembly": "Original d9 -> exact clean permanent2 -> exact declared temporary2 context overlays. Only1 staged helper; no conftest/adapter/new observer code. Clean permanent bytes archived separately.",
+  "purpose": "Expose original body/retirement first cause on2 original cases; no production/time/oracle changes or old-case replay. Native oldcause remains UNKNOWN until actual values."
+}

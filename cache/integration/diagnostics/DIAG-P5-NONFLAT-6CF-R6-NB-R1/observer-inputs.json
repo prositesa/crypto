@@ -1,0 +1,67 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "label": "DIAG-P5-NONFLAT-6CF-R6-NB-R1",
+ "head": "6cfb8f65fe8227440527d8af49a62e48af031099",
+ "tree": "b3ec6acf9d5516586e7e2432238e17a7958db2fe",
+ "target": "test3",
+ "before": {
+  "utc": "2026-11-28T07:35:36Z",
+  "head": "6cfb8f65fe8227440527d8af49a62e48af031099",
+  "tree": "b3ec6acf9d5516586e7e2432238e17a7958db2fe",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "0abdfce3b92d3bc90c45b28b2a7f35f4870db8edb5bde861081e8bb4f3160e6e"
+ },
+ "nodes": [
+  "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+ ],
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "34b38449f8a6ff7053bce7524e95c0bc5b1dec58cb7cee7a1a641d18b92fa794",
+  "tests/support/native_remaining_capture.py": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+  "tests/support/native_causes_extra_capture.py": "612bc36c5f16922486963d212d39acb5f1b7ab44ba507373db73ffd113b17893",
+  "tests/support/native_b3_money_capture.py": "dc859a5fdaf5cf6219677f88a78f06a489918c4190feba0c876e05626a8dc685"
+ },
+ "compatibility": {
+  "current_x86_root_review": {
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\native4-measured-6cf-r6\\R6-X86-ROOT-REVIEW.json",
+   "sha256": "9fc957e71a7a2a62a4dd661e0562d3737cc82fc1499be73da6f142a01649312e"
+  },
+  "current_x86_archive_sha256": "14b3faf068b29b42d46059bc53379e18cc25e9881151d6de948fd76d53db0337",
+  "scope": "Diagnostic compatibility only; no phase acceptance"
+ },
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "captured_outputs": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-NONFLAT-6CF-R6-NB-R1\\native-original-facts.json",
+  "sha256": "2b4b6b625dc743403b0d013b7d24b6864731214a68d0ad060d5ca5ec2c517f03",
+  "unique_original_nodes": [
+   "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+  ],
+  "rows": 2,
+  "status": "OBSERVED_ONLY",
+  "qualification": "NONE"
+ },
+ "source_before": {
+  "utc": "2026-11-28T07:35:29Z",
+  "head": "6cfb8f65fe8227440527d8af49a62e48af031099",
+  "tree": "b3ec6acf9d5516586e7e2432238e17a7958db2fe",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "0abdfce3b92d3bc90c45b28b2a7f35f4870db8edb5bde861081e8bb4f3160e6e"
+ },
+ "source_now": {
+  "utc": "2026-11-28T07:40:19Z",
+  "head": "6cfb8f65fe8227440527d8af49a62e48af031099",
+  "tree": "b3ec6acf9d5516586e7e2432238e17a7958db2fe",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "0abdfce3b92d3bc90c45b28b2a7f35f4870db8edb5bde861081e8bb4f3160e6e"
+ },
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "cleanup": "After original byte-verified archive only"
+}

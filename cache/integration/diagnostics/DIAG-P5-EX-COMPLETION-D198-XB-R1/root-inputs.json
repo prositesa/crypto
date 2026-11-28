@@ -1,0 +1,14 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "source": {
+  "utc": "2026-11-28T07:44:38Z",
+  "head": "d19815e6272f5da51aa30c3149f8ddc67828e94c",
+  "tree": "92efabadc1ea2b048ab0ce252fc2201d9538c0d9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "de5ec6c9d54552f54e3535ebb74531a5d41cc2de8ce869a198b10d224bc5be73"
+ },
+ "node": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+ "reason": "R6 original EX_T18 observed intermediate CANCELED then debt assertion before same owner QUERY/FULL completed3.213s later. Join original owner in owning fixture under same deadline, all original final assertions/real clocks held."
+}

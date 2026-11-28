@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-MEASURED-5F8F2C-B-R1",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 130696,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P5-MEASURED-5F8F2C-B-R1\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-MEASURED-5F8F2C-B-R1.json",
  "before": {
   "utc": "2026-11-28T06:29:19Z",
   "head": "5f8f2c5ac6d538d83bb8c8bcbaf265736f85b708",
@@ -87,5 +87,16 @@
   "tests/unit/sys/venues/test_start_kill.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-28T07:52:33Z",
+  "head": "5f8f2c5ac6d538d83bb8c8bcbaf265736f85b708",
+  "tree": "ffcc5295507b4a1a05c2226991e45b587ca29b44",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "b0178df8fad050be17edd2138e330bcf06e6cdcf1eea6db4d44ee16a374f0349"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

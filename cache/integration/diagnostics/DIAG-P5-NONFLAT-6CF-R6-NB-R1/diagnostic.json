@@ -1,0 +1,27 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-NONFLAT-6CF-R6-NB-R1",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Original nonflat passes current6cf x86 with R6 observer; previous native4 failed at original SYSTEM6s cutoff. Measure original cutoff/remaining/Writer/stack and retained10s protection traceback under actual router load. EX debt now reproducedx86 and is being repaired separately; default and quality native proof joins later focused packet. One original case, all guards/times unchanged, no phase acceptance or budget increase.",
+ "head": "6cfb8f65fe8227440527d8af49a62e48af031099",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/native_b3_money_capture.py",
+  "?? tests/support/native_causes_extra_capture.py",
+  "?? tests/support/native_causes_plugin.py",
+  "?? tests/support/native_remaining_capture.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-NONFLAT-6CF-R6-NB-R1: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-NONFLAT-6CF-R6-NB-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/native_b3_money_capture.py",
+  "?? tests/support/native_causes_extra_capture.py",
+  "?? tests/support/native_causes_plugin.py",
+  "?? tests/support/native_remaining_capture.py"
+ ],
+ "head_after": "6cfb8f65fe8227440527d8af49a62e48af031099"
+}

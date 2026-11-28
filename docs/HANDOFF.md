@@ -19,6 +19,9 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - RESULT 2026-11-29: nativeFOUR3 PASS/1 outage240s timeout, archive5ed8c709; PERSIST2 two later failures/cause split above, archive223f9c7b; both exact d9 diagnostics terminal, owned frozen/remote cleanup and archive readback proven. No three-PASS replay or phase credit.
 - REPAIR 2026-11-29: fresh_ioc_race now gives settings its original90s and captures one shared90s for all20 only after READY; no value/TTL/guard/oracle changed. Measured prepare22.176s + submitmax66.622s had left52.185ms at first timeout; candidate991a9f97, static PASS, changed-case Linux/native verification OPEN.
 
+- RESULT 2026-11-29: CENSUS-RACE20 native2 FAIL, archive6346905c/owned cleanup true: Store finish had55.936s left then actual debt read hit READ_UNAVAILABLE; current RC20 failed before gather with missing setting result despite completed TX1/TX2 (not a6/8 timeout). Its producer/replay branch remains UNKNOWN.
+- CLAIM 2026-11-29 Root01a20925 / win-naji: src/trader/store/repos/paper.py::_native_primary_stage_debts only; measured native debt-read timeout plus verified omission of the existing same-Writer job replay scope duplicates exact immutable risk-row decoding. Add existing scope with all original read_budget/transaction/currentness/SQL/return checks held; exact current-source verification and integrated Source review pending. No product timer change.
+
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
 - State: USER-STOP-P6-20261126, saved and stopped; resume only at the user's instruction. Furthest: installed-role B346 accepted; metadata15 component CLOSED (receipt DIAG-P6-SBOX-META-C621-TEST-20261126, TERMINAL0).

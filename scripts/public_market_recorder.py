@@ -182,6 +182,22 @@ class Journal:
         return len(rows)
 
 
+class PublicRefusalError(ValueError):
+    """A public endpoint answered with a non-zero venue code (retCode/code) and its message."""
+
+    def __init__(self, code: object, message: object) -> None:
+        super().__init__(f"public API refused: {code}")
+        self.code = str(code)
+        self.message = str(message)
+
+
+# OKX rubik statistics serve a fixed window per period (measured on the router 2026-11-28:
+# 5m about 48 h, 1H about 30 days) and answer an end time outside it with this code and
+# message instead of an empty page. Only that exact pair, on a page with an end time, means
+# "nothing older is served"; every other refusal still fails loudly.
+OKX_OUTSIDE_WINDOW = ("50030", "Illegal time range")
+
+
 class PublicGET(Protocol):
     async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object: ...
 
@@ -222,7 +238,8 @@ class PublicHTTP:
         if isinstance(value, dict) and (
             value.get("retCode", 0) != 0 or value.get("code", "0") != "0"
         ):
-            raise ValueError(f"public API refused: {value.get('retCode', value.get('code'))}")
+            code = value.get("retCode", value.get("code"))
+            raise PublicRefusalError(code, value.get("retMsg", value.get("msg", "")))
         return value
 
 
@@ -283,7 +300,12 @@ class Ratio:
             params["instType"] = "CONTRACTS"
         if before is not None:
             params["end"] = str(before)
-        response = mapping(await http.get("okx", path, params))
+        try:
+            response = mapping(await http.get("okx", path, params))
+        except PublicRefusalError as exc:
+            if before is None or (exc.code, exc.message) != OKX_OUTSIDE_WINDOW:
+                raise
+            return []
         rows: list[dict[str, Any]] = []
         expected_fields = 3 if self.metric == "taker" else 2
         for value in sequence(response["data"]):
@@ -384,8 +406,21 @@ def _five_minute_handover(
     return False, fresh and "latest" in _ratio_state(progress / "latest" / (spec.area + ".json"))
 
 
+def _latest_holds_frontier(progress: Path, spec: Ratio) -> bool:
+    """The 'ratios' worker polls this five-minute series and holds a durable frontier."""
+    return spec.period == LATEST_PERIODS[spec.venue] and "latest" in _ratio_state(
+        progress / "latest" / (spec.area + ".json")
+    )
+
+
 def _missed(
-    state: dict[str, Any], frontier: int, pending: dict[str, Any], peak: int, *, history: bool
+    state: dict[str, Any],
+    frontier: int,
+    pending: dict[str, Any],
+    peak: int,
+    *,
+    history: bool,
+    handover: bool = False,
 ) -> dict[str, Any]:
     state = {
         **state,
@@ -393,7 +428,7 @@ def _missed(
         "complete": False,
         "gap": "durable_frontier_not_available",
     }
-    if history:
+    if history and not handover:
         return state
     # The exchange no longer serves the rows after the 'ratios' worker's durable
     # frontier. Keep that missing range on record and record newer rows from the
@@ -401,7 +436,29 @@ def _missed(
     missing = {"after_ms": frontier, "before_ms": pending["before"] + 1}
     state = {**state, "latest": peak, "gaps": [*sequence(state.get("gaps", [])), missing]}
     state.pop("catchup", None)
+    if handover:
+        # A history catchup of a five-minute series can never reach a frontier older than
+        # the exchange's window again (OKX 5m: about 48 h); the 'ratios' worker already
+        # owns the newer rows, so the series is handed over with its missing range on
+        # record instead of failing on every pass. It stays incomplete.
+        state["handed_over"] = True
     return state
+
+
+async def _publish_missed(
+    cursor_path: Path, spec: Ratio, state: dict[str, Any], frontier: int
+) -> None:
+    """Publish a catchup that cannot reach its durable frontier; only a handed-over
+    five-minute history series ends without an error."""
+    await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
+    if not state.get("handed_over", False):
+        raise ValueError("ratio catchup did not reach durable frontier")
+    LOG.warning(
+        "ratio %s: history catchup cannot reach its frontier %s; handed over with the "
+        "missing range recorded",
+        spec.area,
+        frontier,
+    )
 
 
 def _caught_up(state: dict[str, Any], peak: int, *, bridge: bool) -> dict[str, Any]:
@@ -449,15 +506,29 @@ async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, histo
         if catchup:
             peak = max(latest, pending.get("latest", frontier) if pending else frontier)
             if not rows and pending is not None and peak > frontier:
-                state = _missed(state, frontier, pending, peak, history=history)
-                await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
-                raise ValueError("ratio catchup did not reach durable frontier")
+                missed = _missed(
+                    state,
+                    frontier,
+                    pending,
+                    peak,
+                    history=history,
+                    # Only a catchup that started fresh while 'ratios' held its frontier
+                    # (PR227's bridge, kept in its pending state across nights) may hand over.
+                    handover=history
+                    and (bridge or pending.get("bridge") is True)
+                    and _latest_holds_frontier(progress, spec),
+                )
+                await _publish_missed(cursor_path, spec, missed, frontier)
+                return
             if oldest is None or oldest <= frontier:
                 state = _caught_up(state, peak, bridge=bridge)
                 finished = True
             else:
                 before = oldest - 1
-                pending = {"frontier": frontier, "before": before, "latest": peak}
+                carried = bridge or (pending is not None and pending.get("bridge") is True)
+                pending = {"frontier": frontier, "before": before, "latest": peak} | (
+                    {"bridge": True} if carried else {}
+                )
                 state = {**state, "catchup": pending, "checked_ms": now_ms(), "complete": False}
                 finished = False
         elif history:

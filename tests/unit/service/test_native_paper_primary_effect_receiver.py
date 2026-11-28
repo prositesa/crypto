@@ -1125,6 +1125,7 @@ async def _advance_genuine_stale_metadata(
     metadata_change: str,
 ) -> None:
     """One real volatile publication after the DECISION Work was issued."""
+    control_before = case.owner._capture_root()
     if metadata_change == "quality":
         _advance_original_decision_quality(actual, work)
     else:
@@ -1132,7 +1133,7 @@ async def _advance_genuine_stale_metadata(
     current, before = (case.owner._capture_root(), work._before)
     assert current is not before
     assert current.head == before.head
-    assert (current.clock is before.clock) is (metadata_change == "quality")
+    assert (current.clock is control_before.clock) is (metadata_change == "quality")
     assert all(
         getattr(current, name) is getattr(before, name)
         for name in ("books", "receipts", "contexts", "records")

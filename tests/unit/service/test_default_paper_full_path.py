@@ -165,11 +165,26 @@ async def _default_runtime(
         context = owner.runtime(rig.clock)
         with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
             public = await context.__aenter__()
+            primary: BaseException | None = None
             try:
                 await public.hub.start()
                 yield owner, public
+            except BaseException as error:
+                primary = error
+                raise
             finally:
-                await context.__aexit__(None, None, None)
+                try:
+                    await context.__aexit__(
+                        None if primary is None else type(primary),
+                        primary,
+                        None if primary is None else primary.__traceback__,
+                    )
+                except BaseException as cleanup:
+                    if primary is not None and cleanup is not primary:
+                        raise BaseExceptionGroup(
+                            "original scenario and runtime retirement", [primary, cleanup]
+                        ) from None
+                    raise
         assert owner.workers_retired
         assert owner.disposal_ready
 

@@ -24,6 +24,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.test_default_paper_bootstrap import _join_startup_witness_task
 from trader.config.settings import Settings
 from trader.execution import dispatch as original_dispatch
 from trader.execution.engine import ExecEngine, ExecStatus
@@ -98,6 +99,7 @@ async def _owner_case(
                     ai_health=ai_health,
                 )
                 async with AsyncExitStack() as market_peers:
+                    primary: BaseException | None = None
                     try:
                         with (
                             _extra_key_startup_marks(rig, monkeypatch)
@@ -126,8 +128,18 @@ async def _owner_case(
                             _extra_key_market(initial, monkeypatch) if two_keys else nullcontext()
                         )
                         yield service, owner
+                    except BaseException as error:
+                        primary = error
+                        raise
                     finally:
-                        await service.close()
+                        try:
+                            await service.close()
+                        except BaseException as cleanup:
+                            if primary is not None and cleanup is not primary:
+                                raise BaseExceptionGroup(
+                                    "owner body and service retirement", [primary, cleanup]
+                                ) from None
+                            raise
 
 
 @contextmanager
@@ -764,17 +776,31 @@ async def _detached_failure_scenario(
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+            primary: BaseException | None = None
+            observer_retrieved = False
             try:
-                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                gate_entered = await asyncio.to_thread(
+                    entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+                if not gate_entered and observer.done():
+                    observer_retrieved = True
+                    observer.result()
+                assert gate_entered
                 observer.cancel()
                 with pytest.raises(asyncio.CancelledError):
                     await observer
+                observer_retrieved = True
                 ledger = owner._requests
                 seen_ledger.append(ledger)
                 assert len(ledger) == 1
                 retained = next(iter(ledger))
+            except BaseException as error:
+                primary = error
+                raise
             finally:
                 release.set()
+                if not observer_retrieved:
+                    await _retire_request_observer(observer, primary)
             with pytest.raises(RuntimeError) as actual:
                 await asyncio.shield(retained)
             assert actual.value is failure
@@ -1532,3 +1558,18 @@ def test_default_paper_execution_pins_its_subject_constants() -> None:
     assert OrderState.SENT.value == "SENT"
     assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
     assert WriteOperation.LEVERAGE.value == "LEVERAGE"
+
+
+async def _retire_request_observer[T](
+    observer: asyncio.Task[T], primary: BaseException | None
+) -> None:
+    failures: list[BaseException] = []
+    cancelled_here = not observer.done()
+    if cancelled_here:
+        observer.cancel()
+    await _join_startup_witness_task(observer, failures, cancelled_expected=cancelled_here)
+    secondary = [error for error in failures if error is not primary]
+    if secondary:
+        if primary is not None:
+            secondary.insert(0, primary)
+        raise BaseExceptionGroup("request observer cleanup", secondary) from None

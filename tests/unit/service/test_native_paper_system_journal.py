@@ -35,6 +35,7 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
     FUNCTIONAL_NS,
     _gate_original_history,
     _quiesce_peer_at_original_bootstrap,
+    _resume_peer_at_fresh_restore,
     _start_with_original_peer_drain,
 )
 from tests.unit.store.test_native_configuration import _seed_data
@@ -1158,6 +1159,7 @@ async def _reopen_actual_economic_case(  # noqa: PLR0912, PLR0915 -- Original ge
                     _quiesce_peer_at_original_bootstrap(
                         emitting, bootstrap_entered, response_gate
                     ) as (cuts, entered),
+                    _resume_peer_at_fresh_restore(emitting, source),
                     initial_cases.observe_original_setup_failure(),
                     _observe_economic_restore(financial, runtime, restore_mode),
                 ):

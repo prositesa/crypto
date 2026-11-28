@@ -1,0 +1,26 @@
+{
+ "qualification": "NONE_DIAG_ONLY_NOT_PRODUCTION_10S_OR_PHASE_ACCEPTANCE",
+ "head": "d19815e6272f5da51aa30c3149f8ddc67828e94c",
+ "tree": "92efabadc1ea2b048ab0ce252fc2201d9538c0d9",
+ "target": "test3",
+ "inputs_sha256": "a1f09b626fe42fb8135b0ceff175645e5155989b1a5d13bd6a7189bea7a14fd5",
+ "node": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts",
+ "override": {
+  "path": "tests/unit/service/test_native_paper_financial_source.py",
+  "file": "override.py",
+  "before_sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+  "after_sha256": "bc26e975bd515aa9f1f8a176056165a0e64ede0cc8883f32052211af8186761a",
+  "meaning": "Only real isolated PAPER input protect.verify_deadline_ms90s; default10s held in source, no qualification or productionideal."
+ },
+ "staging_sha256": {
+  "conftest.py": "8d842e43e6ba03c5426ea873ad15c8a85e1274206716f419211f6fed53f074b7",
+  "tests/support/native_causes_plugin.py": "34b38449f8a6ff7053bce7524e95c0bc5b1dec58cb7cee7a1a641d18b92fa794",
+  "tests/support/native_remaining_capture.py": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+  "tests/support/native_causes_extra_capture.py": "612bc36c5f16922486963d212d39acb5f1b7ab44ba507373db73ffd113b17893",
+  "tests/support/native_b3_money_capture.py": "47145b6b8576d36c19823b1262b949215923d7f500573ba442f1b61665d846ad"
+ },
+ "single_calibration_value_ms": 90000,
+ "original_enclosing_seconds": 360,
+ "original_gate_exit": 0,
+ "official_child_terminal": true
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "status": "FROZEN_BEFORE_SOURCE_CONTROL_UNRUN",
+  "source_expected_head": "7a4f7b510ba13a546040440cdc4de877e2447953",
+  "source_product_baseline": "d19815e6272f5da51aa30c3149f8ddc67828e94c",
+  "source_files": [
+    {
+      "path": "tests/integration/service/paper_cp4s_child.py",
+      "before_file": "before/tests/integration/service/paper_cp4s_child.py",
+      "before_sha256": "c98cc8a9fafa62984b0848953e64f4d43c047e60a134676de7409cff59e51bc6",
+      "candidate_file": "candidate/tests/integration/service/paper_cp4s_child.py",
+      "candidate_sha256": "4c9f0307cf26553c6fef093ceef17aa3d672ebd6d1e3472e6f7bd9a0b30a3efc",
+      "inverse_text_whole_module_byte_held": true
+    },
+    {
+      "path": "tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "before_file": "before/tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "before_sha256": "8a2c79d388c8766bd656d7c5a148b4e789d17660b08ecbfe5c6532976a27e790",
+      "candidate_file": "candidate/tests/integration/service/test_p5_paper_cp4s_kill.py",
+      "candidate_sha256": "0384653c9fc54e2a7481dab4a14fa942dfe2f1377ef24b5d4852e33eb410c18b",
+      "inverse_text_whole_module_byte_held": true
+    }
+  ],
+  "patch_sha256": "5289b80db273435061029ca7776a4033793347701e557bbfcdde8ded91aa3c6c",
+  "node": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_upgrade_recovers_original_protection_window_without_human_row",
+  "product_source_changes": [],
+  "contract": "Real Registry clone changes one DEFAULT_VERSION0 key at each actual lifecycle; same actual ConfigRows capture has no protection row. Original SENT/FULL\u2192SIGKILL\u2192coldQUERY and every original money/FULL/physical identity oracle reused; extra asserts current35 and identical original10 firstfill/trade/cover/binding deadlines. No settings.get mock, fake clock, Source donor, persisted-row edit or deadline renewal.",
+  "before_expectation": "Exact existing initial_binding rejects durable10 against current35; preserve real beforeRED and original predicate, not an expected-pass/waiver.",
+  "runtime": "UNRUN-PENDING-ROOT-LINUX"
+}

@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-PROTECT-FULL-D198-NB-R1",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Native original stop verified before10s but checkpoint Writer recheck expired. Measure complete initial protection, both durable checkpoints and retirement under router load using ONE declared isolated PAPER protect=90s calibration ceiling. Original360s/6s/4s/TTL/FULL and original node held; no qualification for10s or production ideal.",
+ "head": "d19815e6272f5da51aa30c3149f8ddc67828e94c",
+ "status_before": [
+  " M tests/unit/service/test_native_paper_financial_source.py",
+  "?? conftest.py",
+  "?? tests/support/native_b3_money_capture.py",
+  "?? tests/support/native_causes_extra_capture.py",
+  "?? tests/support/native_causes_plugin.py",
+  "?? tests/support/native_remaining_capture.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-PROTECT-FULL-D198-NB-R1: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-P5-PROTECT-FULL-D198-NB-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  " M tests/unit/service/test_native_paper_financial_source.py",
+  "?? conftest.py",
+  "?? tests/support/native_b3_money_capture.py",
+  "?? tests/support/native_causes_extra_capture.py",
+  "?? tests/support/native_causes_plugin.py",
+  "?? tests/support/native_remaining_capture.py"
+ ],
+ "head_after": "d19815e6272f5da51aa30c3149f8ddc67828e94c"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "p5-b3-intake-setting-first-r1",
+  "status": "FROZEN_TEMPORARY_DIAGNOSTIC_ONLY_UNRUN",
+  "base_head_root_reported": "d9b097",
+  "source_files": [
+    {
+      "path": "tests/integration/service/test_tool_intake.py",
+      "before_file": "tool_intake.before.py",
+      "candidate_file": "tool_intake.overlay.py",
+      "before_sha256": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7",
+      "candidate_sha256": "e6762c1d0073d1e6fc581a72cc78737bff51f186b916245d7348ba1c6ad100ed"
+    }
+  ],
+  "original_node": "tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent",
+  "output_prefix": "P5_B3_INTAKE_SETTING_FIRST ",
+  "source_pins": {
+    "tests/integration/service/test_tool_intake.py": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7",
+    "src/trader/sys/service/paper_settings.py": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b",
+    "src/trader/execution/engine.py": "1594e6da9e34fa0baefeac3ab3f415c56d5480f198031dc168cc9f229e1fc61f",
+    "src/trader/execution/settings_writes.py": "d37f6f3158486fb81f8a2bff74c7489a6058af1b2b117d68b9dec45cb6971db9",
+    "src/trader/sys/service/paper_financial_source.py": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0",
+    "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
+    "src/trader/execution/system.py": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+    "src/trader/execution/dispatch.py": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+  },
+  "staging": [],
+  "permanent_changes": 0,
+  "product_changes": 0,
+  "artifacts": {
+    "DIAG.patch": "b03a1c5fa413a606659e3e03d90a3e148d9335f10dda021ae560a08a58ba43a0",
+    "setting-helper.py": "9ddd76041a5bc114f62703b156d63bb27b0d3df86fe41d52599d5cd875b7a723",
+    "cause.json": "e5cbdc694f22bd76dbfdfa765f670325e79542f86158f12369efc558ee1fe41e",
+    "source-proof.json": "e5e6270bcc43708f9a74d013712d04b19bfd1a1053946dd09515df10dd083ee3",
+    "README.md": "9645a00c3b7ad50a2593953c5acca510daa8f25c805d8aa3e69d1369b2bc3f48"
+  },
+  "runtime": "UNRUN_PENDING_LINUX",
+  "static": "PENDING_ROOT_CANONICAL_DIAGNOSTIC_STATIC",
+  "qualification": "NONE_DIAGNOSTIC_ONLY"
+}

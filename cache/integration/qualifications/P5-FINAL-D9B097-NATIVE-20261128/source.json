@@ -7,8 +7,8 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-D9B097-NATIVE-20261128",
- "status": "BATCH_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "BATCH_RED",
+ "leg_launched": true,
  "owner_pid": 51888,
  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-NATIVE-20261128\\result.json",
  "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-D9B097-NATIVE-20261128",
@@ -45,8 +45,8 @@
   "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "pregate.process.json": "b684f0107adfa38183a5c8ee7a6590a379b2483f98ce94df64759b7db39dddcf"
  },
- "worktree_removed": false,
- "exit": 0,
+ "worktree_removed": true,
+ "exit": 1,
  "collect_state": "TERMINAL_COMPLETE",
  "collection_command": [
   "C:\\Python314\\python.exe",
@@ -1293,7 +1293,41 @@
    "verdict": "RED",
    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
    "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-D9B097-NATIVE-20261128-B3",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-D9B097-NATIVE-20261128-B3.json",
+   "selected": 16844,
+   "passed": 16840,
+   "expected_selected": 16844,
+   "deselected": 255,
+   "expected_deselected": 255,
+   "seconds": 12360.8,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
   }
  ],
- "native_status": "RUNNING"
+ "native_status": "RED",
+ "native_router_load": {
+  "terminal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-D9B097-NATIVE-20261128\\native-load\\terminal.json",
+  "sha256": "1be3d32852ac5803480bdba440ab5832ef3460acc471100fa494945c6e7a7f88",
+  "samples": 3309,
+  "utc": "2026-11-28T21:43:41.069046+00:00",
+  "errors": [],
+  "coverage": "See actual timestamp range; missing intervals UNKNOWN",
+  "original_test_not_cancelled": true
+ },
+ "after": {
+  "utc": "2026-11-28T21:43:41Z",
+  "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-D9B097-NATIVE-20261128.zip",
+ "archive_sha256": "b3140f227f59a756f6d8a0c564ef334e9d136f367bd85f4d44e71824506d861b"
 }

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "status": "FROZEN_PASSIVE_DIAG_UNRUN",
+  "nodeids": [
+    "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_marks_unreplayed_outage_and_excludes_affected_results"
+  ],
+  "source_files": [
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "before_file": "before/tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "before_sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993",
+      "candidate_file": "candidate/tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "candidate_sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993",
+      "stage_change_required": false
+    }
+  ],
+  "staging": [
+    {
+      "cache_file": "staging/tests/support/p5_d9_b3_outage_first.py",
+      "stage_path": "tests/support/p5_d9_b3_outage_first.py",
+      "sha256": "0c153f9f6b8967b35a3b5682850f1c3d162cbd2c2b513885b49e53947f350975"
+    }
+  ],
+  "pytest_plugins": [
+    "tests.support.p5_d9_b3_outage_first"
+  ],
+  "report_marker": "P5_D9_B3_OUTAGE_FIRST_FAULT",
+  "loader": "No conftest; Root may add the one module to its declarative pytest_plugins tuple. No monitoring is enabled for any other node.",
+  "source_pins": [
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "cdfe20972130e76f07a49636245a1a0e28d445b2a37d672c4781cee2eef06f82"
+    },
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+    }
+  ],
+  "actual_log_sha256": "45ca5c3fd1ed68e2f77075b33296a4719ad7c32f05e4f5aeb383aa5afdf229c0",
+  "analysis_sha256": "51a69e08e1dd1d013bff6e0f54d6224d276c88d299ef22d51826f9d5184d3ba2",
+  "structural_proof_sha256": "a73f65e29c30230f4dd249e9ad7adff4f1d34998adc8a127829a62edfc7c9424",
+  "no_source_fix_or_deadline_changes": true,
+  "runtime": "UNRUN-PENDING-LINUX"
+}

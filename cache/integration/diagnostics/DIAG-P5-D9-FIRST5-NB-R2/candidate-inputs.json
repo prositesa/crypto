@@ -1,0 +1,187 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-D9-FIRST5-NB-R2",
+ "expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "root_before": {
+  "utc": "2026-11-28T21:50:49Z",
+  "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T21:50:57Z",
+  "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "36c2a112b4793f75475d1e2f4632223bea9faf3a10eb8ab5485db23de6bb4aab"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/sim/test_campaign_ex.py",
+   "before_file": "before/tests/sim/test_campaign_ex.py",
+   "candidate_file": "candidate/tests/sim/test_campaign_ex.py",
+   "before_sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036",
+   "candidate_sha256": "b22faf6155dde7d0f54b6479324103f63e3f05d9e7d7404a6e73c122a6133fd6"
+  }
+ ],
+ "staging": [
+  {
+   "path": "tests/support/p5_d9_market_first.py",
+   "file": "staging/tests/support/p5_d9_market_first.py",
+   "sha256": "f2d7b72c3964adce32a6ebfb4e9565745ec65080dd10aac108dc4863c7036ee2"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "file": "staging/tests/support/p5_d9_rc20_base.py",
+   "sha256": "b62720f43a603a7bfe2ec100761bdc14fcea49f3c0194b50d1374f8032a1d746"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_first.py",
+   "file": "staging/tests/support/p5_d9_rc20_first.py",
+   "sha256": "5beeb2682a3a521ad535dbce91b52396111724030117faeaa1c9a1e0425d5e78"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "ba5480f4944a1f1827ba2f710a1814e16b86aa6d90242171586fdd6c75e44300"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "src/trader/adapters/paper/market.py",
+   "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+  },
+  {
+   "path": "src/trader/adapters/paper/venue.py",
+   "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+  },
+  {
+   "path": "src/trader/marketdata/state.py",
+   "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+  },
+  {
+   "path": "src/trader/sys/service/execution_bootstrap.py",
+   "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+  },
+  {
+   "path": "src/trader/sys/service/paper_execution.py",
+   "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+  },
+  {
+   "path": "src/trader/sys/service/paper_financial_source.py",
+   "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  {
+   "path": "src/trader/sys/service/paper_service.py",
+   "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+  },
+  {
+   "path": "src/trader_domain/market_quality.py",
+   "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  {
+   "path": "tests/sim/campaign_support.py",
+   "sha256": "3fe21895111ea2f901530971cdfd7d0beb1f4747b76099daadd72fdbfeedc393"
+  },
+  {
+   "path": "tests/sim/test_campaign_ex.py",
+   "sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036"
+  },
+  {
+   "path": "tests/sim/test_campaign_rc.py",
+   "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_observed.py",
+   "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+   "sha256": "86fc32f46341553fb10c8789cec31c877983665252928cd81f690aea369438ff"
+  },
+  {
+   "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+   "sha256": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6"
+  }
+ ],
+ "selectors": [
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+  "tests/sim/test_campaign_rc.py::test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+  "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+  "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/sim/test_campaign_ex.py",
+   "sha256": "b22faf6155dde7d0f54b6479324103f63e3f05d9e7d7404a6e73c122a6133fd6",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_market_first.py",
+   "sha256": "f2d7b72c3964adce32a6ebfb4e9565745ec65080dd10aac108dc4863c7036ee2",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "sha256": "b62720f43a603a7bfe2ec100761bdc14fcea49f3c0194b50d1374f8032a1d746",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_first.py",
+   "sha256": "5beeb2682a3a521ad535dbce91b52396111724030117faeaa1c9a1e0425d5e78",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "ba5480f4944a1f1827ba2f710a1814e16b86aa6d90242171586fdd6c75e44300",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-whole-repair-20261127/b3-complete-work-native-r1/native15_caller.py",
+  "sha256": "0c1cb2f365438fc3e9e4b91c9807bc62adc43514c896c45f0c72ef253f81ad59"
+ },
+ "native_sampler": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-closure-20261123/observe_router_load_for_measurement.py",
+  "sha256": "90ed7cd2f7e9cd4f11a0bbf8e7259baa4725ae33d82d866f585a921d1fdce4e3"
+ },
+ "router_reason": "The exact original B1 five failed natively on d9 but passed x86; capture original first predicates and complete worker timings under recorded test3 load after the full batch released the target.",
+ "repair_manifest_sha256": "302614187fb650fe0081d171457201bc08423892aac7d3675fa69c4b8d20730d",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Only the five actual d9 B1 failed original cases; one EX_T18 observer overlay plus five owned staged helpers; no product/time/guard/oracle changes."
+}

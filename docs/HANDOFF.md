@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native PAPER/FULL/SIGKILL/cold QUERY proven. Complete protection17.181s measured under load;35s default and original-window/strict financial-ID upgrade repair adopted, Linux pending. Final native/train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-PROTECT-FULL-D198-NB-R1.
+- State: Native actual35s PAPER order/FULL/nonflat cash+census/cold recovery and old10/new35 original-window upgrade proven. Latest packet16PASS2FAIL; passive2 then CP4PASS/qualityRED at GuardRead age10.989716013s>10s. Missing production MARKET preparation repaired in that fixture; Linux/native3 pending. Final train/merge OPEN. Receipt: .cache/integration/diagnostics/DIAG-P5-FIRSTFAULT2-466E70-NB-R3.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -109,7 +109,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Fixture repairs Linux PASS5 retained; actual native complete protection17.181s selects35s. Strict default-upgrade/old-window repair Linux pending; focused native, exact final train and merge/OptionB closure OPEN. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native actual35 nonflat/legacy upgrade proven;16native GREEN retained. Last quality guard age10.9897s/10s repaired by real MARKET setup; focused3, final train and merge/OptionB closure OPEN. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

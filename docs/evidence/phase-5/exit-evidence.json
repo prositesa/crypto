@@ -1268,12 +1268,52 @@
       "src/trader/sys/service/paper_protection_source.py": "a0d6ef79a6874d7b06b0d2a350ddbff692e443de747cb83ae60467275423fefd",
       "src/trader/sys/service/paper_financial_source.py": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
     },
-    "runtime": "UNRUN-PENDING-LINUX",
+    "runtime": {
+      "x86": {
+        "label": "DIAG-P5-PROTECT-UPGRADE-466E70-XB-R1",
+        "passed": 42,
+        "failed": 0,
+        "archive_sha256": "5a2c690402811ca002d679c3f94cb9ff61c252ddeb3485565b03a239a5850558"
+      },
+      "native": {
+        "label": "DIAG-P5-PROTECT-UPGRADE-466E70-NB-R1",
+        "passed": 16,
+        "failed": 2,
+        "archive_sha256": "f844a66c937a92124ea33ad3f3b61001634920ae131cd890383f0282514e6dfd",
+        "furthest": "Actual35 default nonflat/cash/census cold recovery and old10/new35 absent-row original-window upgrade passed, zero overrides/temporaryobservers",
+        "load_samples": 108,
+        "load_errors": []
+      },
+      "native_failed_two_measurement": {
+        "label": "DIAG-P5-FIRSTFAULT2-466E70-NB-R3",
+        "passed": 1,
+        "failed": 1,
+        "archive_sha256": "38214b0272a8963ccf7061701a2b22dcc8bd04e62fc8baf2e0df85e48060a8b0",
+        "cp4_outcome": "Original case passed with passive capture; initial market refusal predicate remains UNKNOWN, no guessed product repair",
+        "quality": "Original GuardRead._current returned stale at10.989716013s versus10s; real production MARKET preparation missing from the positive fixture",
+        "observer_errors": [],
+        "qualification": "NONE_DIAG_ONLY"
+      }
+    },
     "phase_closed": false,
     "review": {
       "path": ".cache/p5-closure-20261123/review/phase5-protection-verify-default-r1-integrated-source-review.json",
       "sha256": "c8c5ffdf4ff11532708c0a0f21aec300e7aab99ac8e5626f95f7ccfaae92b431",
       "status": "CLOSED0_SOURCE_REVIEW_ONLY"
     }
+  },
+  "current_quality_guard_fixture_repair": {
+    "source_parent": "466e708cbec6d515b75c516a52e05a327ce11c9e",
+    "actual_before_label": "DIAG-P5-FIRSTFAULT2-466E70-NB-R3",
+    "guard_as_of_ns": 1795860784150886755,
+    "guard_decision_now_utc_ns": 1795860795140602768,
+    "guard_age_ns": 10989716013,
+    "guard_max_age_ns": 10000000000,
+    "first_refusal": "risk.inputs._current493 returns stale; original CALC_FAILURE",
+    "repair": "Only the original positive quality/probe/invalidate fixture opts into existing _actual_setting_chain observe_market=True, as production; no timestamp restamp, refresh retry, guard or deadline change",
+    "cp4_error_witness": "On failure only, copy immutable verdict from original traceback; complete old success AST unchanged. Initial CP4 market failure is not falsely declared repaired.",
+    "runtime": "UNRUN-PENDING-LINUX_THREE_EXISTING_CASES",
+    "temporary_diagnostics": "All overlays/helpers removed with verified owned cleanup; Source still has no temporary callbacks",
+    "phase_closed": false
   }
 }

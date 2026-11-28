@@ -2755,7 +2755,7 @@ def test_genuine_single_commit_refuses_only_restricting_content(
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
                 system_cases._actual_setting_chain(
-                    active, initial_inputs, observe_cost=False
+                    active, initial_inputs, observe_cost=False, observe_market=True
                 ) as actual,
             ):
                 case = active.case

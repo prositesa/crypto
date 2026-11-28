@@ -794,6 +794,7 @@ async def _run(  # noqa: PLR0915 -- One child lifecycle retains its first failur
                         except BaseException as error:
                             facts = {
                                 "cold": observed.cold,
+                                "market_verdict_at_original_raise": _original_market_failure(error),
                                 "ready": observed.ready,
                                 "obligations": observed.obligations,
                                 "primary": observed.primary,
@@ -818,6 +819,44 @@ async def _run(  # noqa: PLR0915 -- One child lifecycle retains its first failur
                                 error, "P5-CP4S-ACTUAL " + json.dumps(facts, sort_keys=True)
                             )
                             raise
+
+
+def _original_market_failure(error: BaseException) -> dict[str, object] | None:
+    """Copy immutable verdict DATA from the original traceback before fixture cleanup."""
+    from trader_domain.market_quality import SymbolVerdict  # noqa: PLC0415 -- Error-only DATA schema.
+
+    try:
+        trace = error.__traceback__
+        for _ in range(64):
+            if trace is None:
+                return None
+            frame = trace.tb_frame
+            if frame.f_code.co_name == "observation" and frame.f_code.co_filename.replace(
+                "\\", "/"
+            ).endswith("/src/trader/adapters/paper/market.py"):
+                local = frame.f_locals
+                verdict = local.get("verdict")
+                if not isinstance(verdict, SymbolVerdict):
+                    return {"status": "UNKNOWN", "line": trace.tb_lineno}
+                return {
+                    "status": "ORIGINAL_RAISE_DATA",
+                    "line": trace.tb_lineno,
+                    "now_mono_ns": local.get("now"),
+                    "market_max_age_ns": local.get("max_age_ns"),
+                    "as_of_mono_ns": verdict.as_of_mono_ns,
+                    "state": verdict.state.value,
+                    "own_state": verdict.own_state.value,
+                    "provisional": verdict.provisional,
+                    "excluded": verdict.excluded,
+                    "gate_open": verdict.gate_open,
+                    "book_judged": verdict.book_judged,
+                    "reasons": verdict.reasons,
+                    "ntc_codes": tuple(code.value for code in verdict.ntc_codes),
+                }
+            trace = trace.tb_next
+    except Exception as diagnostic_error:  # noqa: BLE001 -- Preserve the subject's original failure.
+        return {"status": "UNKNOWN", "diagnostic_error": type(diagnostic_error).__name__}
+    return None
 
 
 def main() -> None:

@@ -2575,3 +2575,7 @@ The user asked for Kimi to take work from phases 7–9 so the project closes soo
 Continue Draft PR53 `codex/p8-gemini-provider` at `e337e85d5c54ca1f9d9400accc3248916392bce6`, preserving prior Phase 17–20 work and the qualified gate921 A41100/B41100, B53/ARM51 and review evidence without replay. First reconcile the artifact goal's report/PR status with those terminal receipts, then claim a genuinely missing unowned Gemini component in a narrow one-goal follow-up. Exclusive files are claimed in HANDOFF before editing. No main-branch switch, Phase5/6/shared-tool files, LIVE, paid calls, account sign-in, credentials, RouterOS, deployment or new schedule is authorized.
 
 (Copied to main 2026-11-27 by Claude 85437152 from PR205 claude/p08-lane under DECISIONS-ON-MAIN-20261127; historical: superseded by KIMI-ENDED-20261109 and KIMI-P8-20261109.)
+
+## 2026-11-28 — TEST2-LOAN-PR229-20261128
+
+PR229 (history part 2) needed its two native legs while Root P5 held test3 for its final train, and ROUTER-PHASE-DEDICATED-TARGETS-20261124 forbids borrowing another phase's container. Claude listed test3 (busy), test2 (Phase 7, idle until Phases 5 and 6 close), test (Phase 6, user-stopped with held items) and a fourth container (the user's RouterOS act, memory tight). User: «اي» to borrowing test2. Decision: test2 is lent to Claude for exactly the two PR229 native legs (B and A) at the qualified head; every other run keeps the dedicated targets; no Phase 7 item is touched.

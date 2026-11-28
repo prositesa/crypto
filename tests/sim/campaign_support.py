@@ -492,5 +492,9 @@ async def wait_entry_canceled(
             assert order.order_id == entry.order.order_id
             assert order.cumulative_quantity == 0
             if order.state is OrderState.CANCELED:
+                # CANCELED is visible before this owner's terminal QUERY/FULL.
+                # Join its original operation; perform no I/O while holding the lock.
+                async with case.execution._lock:
+                    pass
                 return order
             await events.get()

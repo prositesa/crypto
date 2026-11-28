@@ -2120,6 +2120,51 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
     assert growth_totals() == growth_row(sl=month_bytes, bl=daily_bytes, bd=daily_bytes)
 
 
+def test_a_dropped_daily_counts_by_the_day_it_landed_not_the_day_it_goes(
+    disk: HistoryDisk, net: Net
+) -> None:
+    """delete_data counts a dropped daily by the day it landed (its mtime), not the day it goes
+    (PR2 closing review): October's days landed the hour after each ended and go 50 days later,
+    when the month is sealed, as steady, netting out what they added; by the deletion day they
+    were backfill."""
+    month = ms(2026, 10, 1)
+    held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        start = int(query["since"][0]) + 1
+        chunk = [element(uid, start + 100 * n) for n, uid in enumerate(held.get(start, []))]
+        return json_answer({"len": len(chunk), "elements": chunk, "continuationToken": None})
+
+    net.route(KRAKEN_TRADES, serve)
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("kraken", seals=True)
+    for day in held:
+        assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
+    daily_bytes = 0
+    for day in held:  # each landed the hour after its day ended (its mtime says so)
+        path = disk.root / kraken_day(day)["key"]
+        daily_bytes += path.stat().st_size
+        landed_ns = (day + venues.DAY + 3_600_000) * 10**6
+        os.utime(path, ns=(landed_ns, landed_ns))
+    before = growth_totals()  # the dailies' own landings at TODAY: backfill
+    row = {
+        "key": venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", month, monthly=True),
+        "symbol": "PF_XBTUSD",
+        "start": month,
+        "end": venues.next_month(month),
+        "kind": "m",
+    }
+    held.clear()
+    assert venues.kraken_trade_unit(ctx, files, row) == "sealed"
+    files.close()
+    assert not list((disk.root / "kraken" / "trades" / "PF_XBTUSD").glob("*-2026-10-0?.csv.gz"))
+    month_bytes = (disk.root / str(row["key"])).stat().st_size
+    after = growth_totals()
+    sealed = {key: after[key] - before[key] for key in venues.GROWTH_KEYS}
+    assert sealed == growth_row(sl=month_bytes, sd=daily_bytes)
+
+
 def since_days(urls: list[str]) -> list[int]:
     """The unit start (since + 1) of each executions request."""
     return [

@@ -1627,11 +1627,23 @@ def test_fetch_2_without_a_manifest_is_refused(disk: Disk, net: FakeNet) -> None
     assert not (disk.manifests() / "stage2.tsv").exists()
 
 
-def test_rate_limited_selection_is_refused_and_not_repeated(disk: Disk, net: FakeNet) -> None:
-    net.fapi[EXCHANGE_INFO] = 429
+@pytest.mark.parametrize(
+    "refused", [pytest.param(EXCHANGE_INFO, id="exchangeInfo"), pytest.param(TICKER, id="ticker")]
+)
+def test_rate_limited_selection_is_refused_and_not_repeated(
+    disk: Disk, net: FakeNet, refused: str
+) -> None:
+    """A 429 of exchangeInfo (catalogue) or of ticker/24hr (fetch_selection) refuses the list and
+    is never asked again. Its HTTPError holds the response and is closed at the refusal, not left
+    to the garbage collector (PR2 closing review: the net fixture closes every fake error at its
+    teardown, so this is checked right after the refusal)."""
+    net.fapi[refused] = 429
     with pytest.raises(mirror.ManifestError):
         mirror.build_manifest2(TODAY)
-    assert net.fapi_gets == [EXCHANGE_INFO]
+    asked = [EXCHANGE_INFO, TICKER]
+    assert net.fapi_gets == asked[: asked.index(refused) + 1]
+    assert len(net.errors) == 1
+    assert net.errors[0].closed
     assert not (disk.manifests() / "stage2.tsv").exists()
 
 

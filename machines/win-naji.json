@@ -179,8 +179,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "Connection to 172.31.0.2 port 22 timed out",
-  "reachable": false
+  "detail": "20 files",
+  "reachable": true
  },
  "skipped": [
   {
@@ -93324,7 +93324,7 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 29262,
+   "bytes": 40246,
    "path": "cache/integration/receipts/P5-FINAL-0E56C4-NATIVE-20261127-B3.stdout.txt",
    "reason": "ChangedWhileReadingError"
   },
@@ -94641,6 +94641,11 @@
   {
    "bytes": 14644,
    "path": "cache/integration/run-logs/DIAG-P5-BARE-868b66-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 40573,
+   "path": "cache/integration/run-logs/DIAG-P5-BENCHMARK-BOUNDARY-1F64-XB-R1.zip",
    "reason": "excluded suffix"
   },
   {
@@ -98621,6 +98626,16 @@
   {
    "bytes": 7473,
    "path": "cache/integration/run-logs/QUAL-HMOVE-c27069-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8453,
+   "path": "cache/integration/run-logs/QUAL-HPR2-88f896-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8773,
+   "path": "cache/integration/run-logs/QUAL-HPR2-88f896-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -276775,7 +276790,7 @@
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/history-pr2-20261127",
+  "sync-wip/win-naji/claude/p5-path-merge",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/e18-uid-integration-20261126",
   "sync-wip/win-naji/e18-v3-integration-20261126",
@@ -276792,8 +276807,8 @@
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "2edb0641f6959848d18813122de26c5c6d467e1b",
-   "dirty": false,
+   "commit": "1f64ecdadb571af63c5048cf56d5513ac46bfef6",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
   {
@@ -277176,6 +277191,18 @@
   },
   {
    "branch": "",
+   "commit": "88f896129e5a4f6c0079fbd0644e1412e6aa7262",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-pr2c\\A"
+  },
+  {
+   "branch": "",
+   "commit": "88f896129e5a4f6c0079fbd0644e1412e6aa7262",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-pr2c\\B"
+  },
+  {
+   "branch": "",
    "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-rdc\\A2"
@@ -277236,8 +277263,8 @@
   },
   {
    "branch": "claude/history-pr2-20261127",
-   "commit": "e5d052ddd98d53d92dc75ce6bd72fc3d073234ac",
-   "dirty": true,
+   "commit": "88f896129e5a4f6c0079fbd0644e1412e6aa7262",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-pr2"
   },
   {
@@ -277299,6 +277326,12 @@
    "commit": "957c9baad1e54c12065d40470ea269467c739f86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-957-NATIVE-B"
+  },
+  {
+   "branch": "",
+   "commit": "88f896129e5a4f6c0079fbd0644e1412e6aa7262",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HPR2-88f896-B"
   },
   {
    "branch": "",

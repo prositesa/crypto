@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "review": "Same P5 integrated review; benchmark timing calibration delta and affected integration only",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "calibration_source_status": "CLOSED0_SOURCE_ONLY; measured number is authorized and no other executable logic changes",
+  "parent_reported_head": "2edb064; product before candidate exact0e56c4af5fbeedd84bb8227741dd089840a12eff",
+  "candidate": {
+    "directory": ".cache/p5-final-whole-repair-20261127/b2-time-controls-r1",
+    "manifest_sha256": "b13310f049b0477154deebbc31ad78f74b540db501adb02ef62d07c87b667119",
+    "patch_sha256": "7f0d2a24abdd6f4fb3d418088b5dc8d911606961eb6c29588d7e70ccccb0a72d",
+    "analysis_sha256": "a711ee015ffad70d709ce9d8f4744dcf269ece477459bbd69894b17f090229f5",
+    "bench_before_sha256": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b",
+    "bench_candidate_sha256": "4ba4b2cdc0d1d6fe2ba33c78cbc42328a39b2e54f7bda216758518d0a16bf515",
+    "test_before_sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84",
+    "test_candidate_sha256": "7075087f3e332962d8a33ff89e4085afa4be3f8ee5a86fb637b066750c46bafc"
+  },
+  "findings": [],
+  "authority": {
+    "latest": "docs/spec/readme-answers.md:2555 TIME-CALIBRATION-ALL-PHASES-20261127 explicitly covers every time-valued control, completed actual-router measurement under recorded representative load, purposeful margin and unchanged safety/workflow. It supersedes the older numeric p99.9=6ms setting for a measured calibration; no new permission needed.",
+    "precedence": "RULES-PRECEDENCE later explicit user decision wins; P5S29/30 retain SI5 native acceptance rather than defer it to P6. Installed-image/U13 deferrals do not move this node.",
+    "phase_rule": "P5S29/30 keep the same native coverage and serial dedicated test3 run; this review neither grants phase acceptance nor changes quiet-window/load or native skip rules."
+  },
+  "actual_measurement": {
+    "raw_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P5-FINAL-0E56C4-NATIVE-20261127-B2.stdout.txt",
+    "raw_sha256": "3b08df6aaac4bdac9ad436dd042193242a55cdf47f4dfb4bd3e6da8c2b71fb36",
+    "raw_line": 1477,
+    "literal": "writes=3000 p50_ms=1.998 p99_ms=4.077 p999_ms=7.094 max_ms=8.802 documents=9 OVER",
+    "completion_proof": "Original bench.run returns Report only after all3000 loop iterations; every iteration checks SENT. The child printed the normal complete report/OVER; the parent fails its p999 assertion. This is a complete latency distribution, not a failed timeout lower bound. Original B2 remains RED.",
+    "margin": "10ms is2.906ms/40.964% above measured p999 and1.198ms/13.611% above measured maximum; p99 remains5ms (actual4.077ms). Purpose is this benchmark per-write gate-added tail, excluding provider RTT; no safety wait/freshness/order horizon is widened."
+  },
+  "load_independent_recompute": {
+    "directory": ".cache/p5-native-final-adoption-20261127/final-train-20261127-r3/native-load",
+    "utc_filter": [
+      "2026-11-27T22:21:00+00:00",
+      "2026-11-28T00:44:00+00:00"
+    ],
+    "samples": 825,
+    "exit_values": [
+      0
+    ],
+    "cpu_count_values": [
+      16
+    ],
+    "loadavg_min": [
+      1.71,
+      2.27,
+      2.87
+    ],
+    "loadavg_max": [
+      13.87,
+      9.69,
+      6.79
+    ],
+    "max_memory_current_bytes": 3720364032,
+    "filename_hash_aggregate": "9ac64d1e88fc1d6e35f0d84c17252076e2f82d0da80678fa8d7fbcaa0935b9c0",
+    "algorithm": "SHA256 UTF8 sorted(filename+NUL+fileSHA256+LF)",
+    "limits": "Batch host view, not a per-test timestamp/causal workload attribution or a universal guarantee. Sampler later TimeoutExpired25s at00:44:29 leaves later context UNKNOWN. Candidate analysis states these limits; no missing samples are invented."
+  },
+  "executable_scope": {
+    "bench_AST_differences": "Exactly3 constant values differ: module docstring, standalone P99 documentation string, and P999_MS6.0->10.0. All function/class bodies including Report.ok, _percentile, run, main and the complete socket/sign/WAL/SENT/close/error/OS pipeline are held.",
+    "system_test_AST": "Exactly docstring changed; all other AST including function ID/decorators/timeout600/documents>=3/two percentiles/child exit0 is identical.",
+    "held_constants": [
+      "P99_MS5.0",
+      "WRITES3000",
+      "MARKET_SYMBOLS700",
+      "EXCHANGE_SYMBOLS2000",
+      "KRAKEN_INSTRUMENTS400"
+    ],
+    "no_partial_sampling": "No warm-up, trimming, quantile estimator, write count or failure filtering changed."
+  },
+  "affected_integration": {
+    "direct_importers": [
+      "tests/safebox/gate/test_si5c_system.py (bench threshold consumer)",
+      "tests/safebox/gate/test_web_pins_leaf.py (bench exchange_info_document/market_document sibling importer; definitions are unchanged)"
+    ],
+    "manifest_validators": [
+      "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+    ],
+    "stable_node_consumers": [
+      "scripts/linux_gate.py:556 ROUTER_ONLY_TESTS exact ID",
+      "tests/unit/scaffold/test_linux_gate.py:81 LATENCY exact ID",
+      "tests/unit/scaffold/test_linux_gate_router.py:88 exact ID",
+      "docs/spec/readme-answers.md:1565 historical exact ID"
+    ],
+    "why_old_6ms_name_stays": "The name is a stable qualification selector, not the limit oracle. Both benchmark Report.ok and the original assertion consume bench.P999_MS. Keeping the old ID preserves the exact router-only rule and scaffold contracts, without adding a skip, renaming a qualification obligation or retagging old RED evidence. Updated test docstring states the measured bound.",
+    "static_grants": [
+      "tests/architecture/rules/scope_sb.py benchmark crypto/scope path allowances unchanged",
+      "tests/architecture/test_tripwires.py benchmark scope fixture unchanged"
+    ],
+    "other_numeric_pins": "No other executable P999_MS consumer or independent6.0 literal pin found in src/tests/scripts. Older readme/plan6ms statements are historical authority superseded by latest explicit calibration decision; no historical rewrite requested. linux_gate comment also describes the historical router-only decision and has no threshold authority."
+  },
+  "source_pins": {
+    "src/trader_safebox/gate/bench.py": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b",
+    "tests/safebox/gate/test_si5c_system.py": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84",
+    "src/trader_safebox/data/MANIFEST.toml": "dc6dc18741cddbb6c1a5ccf27bf9e9e978099c7606a6f7a1f5508fd74bc47ac4",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/safebox/gate/test_web_pins_leaf.py": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+    "tests/unit/scaffold/test_linux_gate.py": "30780fe02ed2b069660263b38d0154de8b90f895058ae9637ac6f07c6d9deb3d",
+    "tests/unit/scaffold/test_linux_gate_router.py": "f49744589033a6d4713b6723346864f6f021b5373f27f5038e5c8fdf982f8e58",
+    "scripts/linux_gate.py": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+    "docs/spec/readme-answers.md": "605c4dea7edf06fb4e8176a5faf4e0bd49571bbac3acd0afd2bbfcf66d5de858",
+    "docs/spec/RULES-PRECEDENCE.md": "8e3cb43b2d54eaf27c594ecc9367ea38ef776b83323c6ca5a9eea79d1de153c7",
+    "docs/evidence/phase-5/SIMPLIFY-PROPOSAL-P5.md": "ce7b12f636b3a59e7e5df009945a3f046f25e1839ea71fb9f4fb5e1eed9594ab",
+    "tests/architecture/rules/scope_sb.py": "b66f8d902c288739c73eac81248762db342323bee5e7d6785aeff43983e857e6",
+    "tests/architecture/test_tripwires.py": "eff57d4732042898f74245003c275f49b0062b35c38561f7adba768d4641ac98"
+  },
+  "prior_integration": "Parent prior P5 integrated C0879b stays held. This is only the real benchmark delta/affected integration sweep; no17-project or unrelated product review.",
+  "limits": "CLOSED0 source review only. Original B2 remains RED. No Source adoption or new runtime has occurred. Root owns the Linux boundary/importer DIAG and required native/final acceptance.",
+  "closed_findings": [
+    {
+      "id": "P5-BENCHMARK-CALIBRATION-IR-01",
+      "severity": "P2",
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "lines": [
+        1223,
+        1225,
+        1277,
+        1279
+      ],
+      "title": "Both changed safe-box files retain their old manifest hashes",
+      "actual": "The candidate contains no MANIFEST.toml update. Its bench.py candidate is4ba4b2cdc0d1d6fe2ba33c78cbc42328a39b2e54f7bda216758518d0a16bf515 while manifest1225 retains8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b. The test candidate is7075087f3e332962d8a33ff89e4085afa4be3f8ee5a86fb637b066750c46bafc while1279 retains3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84.",
+      "affected_consumer": "tests/safebox/frozen/test_boundary.py:243 test_every_safe_box_file_matches_its_manifest_sha256 computes actual bytes and asserts wrong=={}, so exact adoption of current patch would fail with both entries. No runtime performed by reviewer.",
+      "minimum_repair": "Update only those two FILE hashes to the exact final candidate byte hashes in the same repair; preserve the manifest row set/kinds/other hashes and the existing validator. No bypass or waiver.",
+      "status": "CLOSED_SOURCE_ONLY",
+      "resolution": "Exact assembled candidate manifest updates only the two required FILE sha256 fields to the actual final candidate byte hashes. Parsed row count/order/paths/kinds and every other field/top-level value are unchanged."
+    }
+  ],
+  "ir01_exact_fix": {
+    "prior_open_review_sha256": "d39459f8853726b02d3d5eb07d6bef1febc9ef4e09bfd966d825a849254f7657",
+    "adoption_directory": ".cache/p5-final-whole-repair-20261127/b2-benchmark-adoption-r1",
+    "assembly_manifest_sha256": "94b01b00585c8c27f03047935383ea68bdd7ba1f0858916084d8dc4dbb4b3dde",
+    "source_static_sha256": "20d9e8c97f880a434a09f65bb2bf22889fc6d273ba5eda3eb5edf682f25673bd",
+    "safebox_manifest_before_sha256": "dc6dc18741cddbb6c1a5ccf27bf9e9e978099c7606a6f7a1f5508fd74bc47ac4",
+    "safebox_manifest_candidate_sha256": "3405cd93addac284b680390ff39a0111e391ea3f4954aee66b4fe364d6abfd47",
+    "changed_rows": {
+      "src/trader_safebox/gate/bench.py": "4ba4b2cdc0d1d6fe2ba33c78cbc42328a39b2e54f7bda216758518d0a16bf515",
+      "tests/safebox/gate/test_si5c_system.py": "7075087f3e332962d8a33ff89e4085afa4be3f8ee5a86fb637b066750c46bafc"
+    },
+    "parsed_other_rows_kinds_fields": "IDENTICAL; only exact two hashes changed",
+    "candidate_file_bytes": "MATCH exact prior reviewed bench/test candidates",
+    "static_scope": "Root source-static format/Ruff GREEN noted only; no reviewer runtime or qualification credit",
+    "current_base_from_parent": "1f64ec; ordinary main77a0 HANDOFF-only merge plus limited P999 claim; before source held",
+    "verification": "Read-only stdlib TOML/hash comparison; no tests, gates, imports, Git/SSH or Source edits. Same integrated review finding only; no broad re-audit."
+  }
+}

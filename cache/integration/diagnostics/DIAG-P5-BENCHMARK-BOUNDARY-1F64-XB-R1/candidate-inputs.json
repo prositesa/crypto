@@ -1,0 +1,48 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_COMPONENT_ONLY",
+ "head": "1f64ecdadb571af63c5048cf56d5513ac46bfef6",
+ "before": {
+  "utc": "2026-11-28T02:05:25Z",
+  "head": "1f64ecdadb571af63c5048cf56d5513ac46bfef6",
+  "tree": "2322697d874ebce393d5d885ddbcd6444cc77753",
+  "detached": false,
+  "status_porcelain": [
+   " M src/trader_safebox/data/MANIFEST.toml",
+   " M src/trader_safebox/gate/bench.py",
+   " M tests/safebox/gate/test_si5c_system.py"
+  ],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "9c1e3723a168cf485f53c93b4d620c39b92c6990527bffe8c91c776be60d476e"
+ },
+ "exit": 0,
+ "selection": [
+  "tests/safebox/frozen/test_boundary.py",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/safebox/gate/test_web_pins_leaf.py"
+ ],
+ "exact_changed_source": [
+  {
+   "path": "src/trader_safebox/gate/bench.py",
+   "before_sha256": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b",
+   "sha256": "4ba4b2cdc0d1d6fe2ba33c78cbc42328a39b2e54f7bda216758518d0a16bf515",
+   "proposal_bytes_held": true,
+   "format_AST_held": true,
+   "ruff": "All checks passed!"
+  },
+  {
+   "path": "tests/safebox/gate/test_si5c_system.py",
+   "before_sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84",
+   "sha256": "7075087f3e332962d8a33ff89e4085afa4be3f8ee5a86fb637b066750c46bafc",
+   "proposal_bytes_held": true,
+   "format_AST_held": true,
+   "ruff": "All checks passed!"
+  },
+  {
+   "path": "src/trader_safebox/data/MANIFEST.toml",
+   "before_sha256": "dc6dc18741cddbb6c1a5ccf27bf9e9e978099c7606a6f7a1f5508fd74bc47ac4",
+   "sha256": "3405cd93addac284b680390ff39a0111e391ea3f4954aee66b4fe364d6abfd47"
+  }
+ ],
+ "runtime_measurement": "OriginalnativeB2 complete3000writes retained; originalREDnotretagged",
+ "source_unchanged_during_run": true
+}

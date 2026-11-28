@@ -1720,6 +1720,35 @@
       "runtime": "PENDING_EXACT_CURRENT_SOURCE_LINUX_THEN_NATIVE_WITH_LOAD",
       "source_review": "PENDING_ONE_INTEGRATED_REVIEW_AFTER_MEASURED_SOURCE_REPAIRS",
       "phase_acceptance": false
+    },
+    "outage_complete_calibration": {
+      "label": "DIAG-P5-D9-OUTAGE-CAL-NB-R2",
+      "source_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+      "archive_sha256": "47eec989d0ba410d2d1ed8ca4ced6a2a16b6997a3e606b8fa1345c2e816e08ec",
+      "passed": 1,
+      "failed": 0,
+      "scenario_completed_ns": 241808536609,
+      "test_completed_ns": 241812699723,
+      "public_start_ns": [
+        21028106076,
+        73589491903
+      ],
+      "completed_all_original_returns": true,
+      "observer_errors": [],
+      "overflow": false,
+      "unreturned_UNKNOWN": [],
+      "load_samples": 32,
+      "load1_min_median_max": [
+        5.57,
+        7.095,
+        8.47
+      ],
+      "router_cpu_count": 16,
+      "shared_host_load_not_attributed_to_target": true,
+      "proposed_final_test_outer_seconds": 510,
+      "formula": "ceil((2 * 241.812699723) / 30) * 30; real inner deadlines/guards unchanged. Temporary2400 ceiling not shipped.",
+      "qualification": "NONE_CALIBRATION_ONLY_FINAL_EXACT_SOURCE_GATE_PENDING",
+      "owned_frozen_removed": true
     }
   }
 }

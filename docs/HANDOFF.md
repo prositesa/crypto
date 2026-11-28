@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: PAPER/recovery/protection/E18 retained; whole0e56 RED1 clock fixture now3 PASS. Native A2030 GREEN/B1 RED8; B2/B3 pending. Receipt: .cache/integration/run-logs/DIAG-P5-POSTFULL-CLOCK-0E56-XB-R1.zip.
+- State: PAPER/recovery/protection/E18 retained; clock fixture3 PASS/2edb. Native0e56 A2030 GREEN, B1 RED8, B2 RED21/19665 PASS; B3 pending. Receipt: .cache/integration/receipts/P5-FINAL-0E56C4-NATIVE-20261127-B2.json.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -40,6 +40,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Open checks (read-only, running): Phases 1-4 against today's decisions; merged code that lost its use. Next: report them to the user; the post-Phase-5 order and the portal split await his word.
 
 ## Requests waiting for an answer
+
+- CLAIM 2026-11-28 Root01a20925 / win-naji: stopped P6>6h; Root owns SI5c measured P999 calibration in gate/bench.py, test_si5c_system.py and their two MANIFEST.toml SHA rows until RETURN. Other P6 rows/hunks/WIP stay held.
 
 - **CLAIM 2026-11-27 Root01a20925 / win-naji, shared qualifier:** Approved native-batch additions in _wf/claude-85437152/{qualify.py,run_with_receipt.py} adopted under Root lease until RETURN; ordinary focused flow AST held, source C0 and Linux controls24 GREEN. pregate/other workflow files stay with their owners; sync LOCK_HELD debt preserved.
 
@@ -93,7 +95,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | PAPER/recovery/protection/E18 retained. Whole0e56 clock fixture repaired3 PASS; native A2030 GREEN/B1 RED8, B2/B3 pending. Native causes/acceptance, merge and OptionB closure remain. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Clock fixture3 PASS/2edb; native0e56 A2030 GREEN/B1 RED8/B2 RED21, B3 pending. Measure shared native causes and completed child work; exact-source acceptance/merge/OptionB closure remain. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

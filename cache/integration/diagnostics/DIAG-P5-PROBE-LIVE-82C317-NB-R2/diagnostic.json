@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-PROBE-LIVE-82C317-NB-R2",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Probe synthetic DATA pause produced GLOBAL_NO_TRADE and then real clear-hold aged guard62.686669680s/10s onLinux007071. Verify onlyoriginalprobe with production MARKET peer and original per-collect producers kept live throughout. No timestamp/age/clock/CAS/FULL changes; nativequality/invalidate2GREEN and prior16native retained. No overlays or observers.",
+ "head": "82c317c6ab1a1abbcc9308cbaa882dabfcc70f2d",
+ "status_before": [],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-PROBE-LIVE-82C317-NB-R2: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-P5-PROBE-LIVE-82C317-NB-R2/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "82c317c6ab1a1abbcc9308cbaa882dabfcc70f2d"
+}

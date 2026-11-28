@@ -2846,9 +2846,10 @@ def test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured(
     disk: HistoryDisk, net: Net
 ) -> None:
     """Measured 2026-11-28: before is honoured (exclusive, on the element timestamp). Were it not,
-    the walk goes on past a page that reaches end, because a later page can still hold a row
-    before end in an unsorted era (d4), and stops at the first page lying a whole
-    KRAKEN_TRADES_REORDER_MS past end; the page after it is never asked."""
+    the walk goes on past a page that reaches end, past a page lying wholly within a window after
+    end, and past a page that starts a window after end, because in an unsorted era a later page
+    can still hold a row before end (d7); it stops at the first page whose every row lies a whole
+    KRAKEN_TRADES_REORDER_MS past end, and the page after it is never asked."""
     day = ms(2026, 11, 20)
     end = day + venues.DAY
     window = venues.KRAKEN_TRADES_REORDER_MS
@@ -2857,18 +2858,19 @@ def test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured(
         pages(
             [element("d1", day + 10)],
             [element("d2", day + 20), element("d3", end + 5)],  # reaches the next unit
-            [element("d4", end - 100), element("d5", end + window + 1)],  # d4 still belongs here
-            [element("d6", end + 2 * window)],  # wholly a window past end: the walk stops
-            [element("d7", end + 3 * window)],  # what a venue ignoring before would send next
+            [element("d4", end + 5), element("d5", end + 20_000)],  # wholly in [end, end + window)
+            [element("d6", end + window + 5), element("d7", end - 100)],  # starts past the window
+            [element("d8", end + 2 * window)],  # every row a window past end: the walk stops
+            [element("d9", end + 3 * window)],  # what a venue ignoring before would send next
         ),
     )
     files = venues.TradeFiles.open("kraken", seals=True)
     assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
     files.close()
-    assert len(net.calls) == 4
+    assert len(net.calls) == 5
     uid = venues.KRAKEN_TRADES_HEADER.split(",").index("execution_uid")
     rows = unit_lines(disk.root / kraken_day(day)["key"])
-    assert [row[uid] for row in rows] == ["d1", "d2", "d4"]
+    assert [row[uid] for row in rows] == ["d1", "d2", "d7"]
 
 
 # ---------------------------------------------------------------- roll-off, failures and holds

@@ -2583,3 +2583,7 @@ PR229 (history part 2) needed its two native legs while Root P5 held test3 for i
 ## 2026-11-28 — RISK-LIMITS-AFTER-P5-MERGE-20261128
 
 Claude asked whether to prepare the RISK-LIMITS-USER-20261127 and HUMAN-WAITS-ONLY-20261127 code now on a separate branch built from PR216's head (ready at closure, but conflicts while Codex still edits the same keys, risk-engine and doc files), or only after PR216 merges. User: «لا بعد الدمج». Decision: that code starts only after PR216 (Phase 5) merges into main, as the first Claude step after the merge; no early branch. The dead-code clean-up and the four documents stay after the merge too. Nothing else changes.
+
+## 2026-11-28 — TEST2-LOAN-PR230-20261128
+
+PR230 (OKX ratio window fix, exact head c03f84d471) waited only for its two native legs while Root P5 holds test3 for its final runs; its deploy is due before about 2026-12-24 or the OKX 1H ratio rows stalled since 2026-11-24 fall out of OKX's 30-day window. Claude reported the wait; the user answered «ماتنفع الحاويه الثانيه ؟؟» (won't the other container do?). Decision, the same scope as TEST2-LOAN-PR229-20261128: test2 (Phase 7, idle until Phases 5 and 6 close) is lent to Claude for exactly PR230's two native legs (B and A) at c03f84d471, one at a time under its own lock, with Root P5's test3 job as the only other native job (the global maximum of two holds). Every other run keeps the dedicated targets; no Phase 7 item, held run folder or test2 role is touched.

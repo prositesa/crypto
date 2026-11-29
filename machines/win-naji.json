@@ -49,6 +49,7 @@
   "sync-backup/win-naji/codex/oi-stale-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/okx-funding-outcome-ten-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/okx-funding-ten-negative-never-merge-20261125",
+  "sync-backup/win-naji/codex/p5-53ab-native-repair",
   "sync-backup/win-naji/codex/p5-coordination-20261124",
   "sync-backup/win-naji/codex/p5-cover-old-20261126",
   "sync-backup/win-naji/codex/p5-financial-own-output-parse-mutant-20261126",
@@ -170,7 +171,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "bd217ce70177a70085a2c2d06fec4395e7a63c85",
+ "commit": "c7f449b1f7c8c4eb9aad15941366413635be3eda",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -55414,6 +55415,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 1094,
+   "path": "cache/integration/diagnostics/DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1/recovery-r2/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 1031330,
    "path": "cache/integration/diagnostics/DIAG-P5-7B341-CENSUS-RC20-NB-R1/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -56292,6 +56298,11 @@
    "bytes": 78,
    "path": "cache/integration/frozen/P5-FINAL-53AB907-20261129-NATIVE/.git",
    "reason": "unsafe name"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/frozen/P5-FINAL-53AB907-20261129-NATIVE/scripts/__pycache__/",
+   "reason": "excluded directory"
   },
   {
    "bytes": 7258,
@@ -58884,7 +58895,7 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 1289055,
+   "bytes": 1321422,
    "path": "cache/integration/p5-continuity-20261124/current-v7.json",
    "reason": "ChangedWhileReadingError"
   },
@@ -92324,6 +92335,16 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 555057,
+   "path": "cache/integration/qualifications/P5-FINAL-53AB907-20261129-NATIVE/interrupted-b2-data-r1/original-failed-case-data.tar.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13837499,
+   "path": "cache/integration/qualifications/P5-FINAL-53AB907-20261129-NATIVE/interrupted-b2-data-r1/router-pack.tar.gz",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 12533554,
    "path": "cache/integration/qualifications/P5-FINAL-53AB907-20261129-NATIVE/native-batch-manifest.json",
    "reason": "possible secret (private key)"
@@ -94781,6 +94802,16 @@
   {
    "bytes": 78338,
    "path": "cache/integration/run-logs/DIAG-P5-53AB-INITIAL-P4-3-XB-R1.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 260424,
+   "path": "cache/integration/run-logs/DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1-RECOVERED-DATA.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 487128,
+   "path": "cache/integration/run-logs/DIAG-P5-53AB-SYSTEM-CAL-XB-R1.zip",
    "reason": "excluded suffix"
   },
   {
@@ -277370,6 +277401,8 @@
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1-SOURCE",
+  "sync-wip/win-naji/codex/p5-53ab-native-repair",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/e18-uid-integration-20261126",
   "sync-wip/win-naji/e18-v3-integration-20261126",
@@ -277380,7 +277413,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "bd217ce70177a70085a2c2d06fec4395e7a63c85",
+   "commit": "c7f449b1f7c8c4eb9aad15941366413635be3eda",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -277407,6 +277440,12 @@
    "commit": "31d72b57a02665ab9c1a328dc1d715a5fa151004",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-economic-cut-20261124"
+  },
+  {
+   "branch": "codex/p5-53ab-native-repair",
+   "commit": "962cdf77215bb416ed2449ce2dc0ff067f268369",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\source-repair"
   },
   {
    "branch": "",
@@ -277875,6 +277914,12 @@
    "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-rdc-carrier"
+  },
+  {
+   "branch": "",
+   "commit": "53ab907849d933b824f270166f217185e4db8ded",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostic-worktrees\\DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1-SOURCE"
   },
   {
    "branch": "",

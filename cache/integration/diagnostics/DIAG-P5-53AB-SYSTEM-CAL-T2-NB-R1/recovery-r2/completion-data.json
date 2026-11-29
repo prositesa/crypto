@@ -1,0 +1,65 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_COMPLETION_DATA_ONLY",
+ "original_client_exit": 3,
+ "original_receipts_unchanged": {
+  "caller-terminal.json": "91b649e4560e63d2848fc256ab55d0d91947a01c4a68aaf7d86106d80ce0519c",
+  "diagnostic.process.json": "90aea3662db4fe939836c829293d160a8ae88d52cda521abeed5297fe50e903d",
+  "diagnostic.json": "c1bb56cbc216efbe490ccffcdbb40bd651eb57cbb0e538131cdf8c800a64b3a7"
+ },
+ "native_complete": true,
+ "native_report": {
+  "exit_status": 0,
+  "outcomes": {
+   "passed": 2
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "skip_ids": {}
+ },
+ "native_seconds": 332.6,
+ "source_head": "53ab907849d933b824f270166f217185e4db8ded",
+ "source_tree": "d1b9e7a6472a0bb2ef36250947d2b92a9fb9c1dc",
+ "candidate_files": [
+  {
+   "path": "src/trader/sys/service/paper_settings.py",
+   "before_file": "before/src/trader/sys/service/paper_settings.py",
+   "before_sha256": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b",
+   "candidate_file": "candidate/src/trader/sys/service/paper_settings.py",
+   "candidate_sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+  },
+  {
+   "path": "src/trader/execution/settings_writes.py",
+   "before_file": "before/src/trader/execution/settings_writes.py",
+   "before_sha256": "d37f6f3158486fb81f8a2bff74c7489a6058af1b2b117d68b9dec45cb6971db9",
+   "candidate_file": "candidate/src/trader/execution/settings_writes.py",
+   "candidate_sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+  },
+  {
+   "path": "src/trader/sys/service/paper_order_records.py",
+   "before_file": "before/src/trader/sys/service/paper_order_records.py",
+   "before_sha256": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b",
+   "candidate_file": "candidate/src/trader/sys/service/paper_order_records.py",
+   "candidate_sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+  }
+ ],
+ "packet_sha256": "122db49a341e909600d9f42d9a7cfb53bfee237a456d1cc0392e0ede2752e748",
+ "remote_owner": {
+  "pgid": 29453,
+  "leader_start": 67231184
+ },
+ "remote_group_empty": true,
+ "load": "Original samples retained including sample28 SSH255 gap; no backfill or inferred uninterrupted load",
+ "observer_capture": {
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "sha256": "cd326697de2b7d8c42c354579299812cf17f1299d1eba07c8164d302831d5818",
+  "records": 1,
+  "prefix_counts": {
+   "P5-B1-CAUSAL ": 1
+  },
+  "parse_errors": [],
+  "missing_prefixes": [],
+  "interpretation": "Original records preserved, including UNKNOWN, RED and exact rP duplicates; no acceptance inferred."
+ },
+ "cleanup": "NOT_REQUESTED_BEFORE_ARCHIVE"
+}

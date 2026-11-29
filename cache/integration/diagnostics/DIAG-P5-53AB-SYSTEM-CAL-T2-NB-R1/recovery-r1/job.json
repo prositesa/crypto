@@ -1,0 +1,14 @@
+{
+ "schema": "linux-gate-router-job-v1",
+ "label": "DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1",
+ "mode": "pytest",
+ "leg": "B",
+ "args": [
+  "-rP",
+  "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+  "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary"
+ ],
+ "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+ "target": "test2",
+ "files": 2768
+}

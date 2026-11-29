@@ -158,6 +158,26 @@ def _awaiting(config: reconcile.LoopConfig, symbol: str) -> reconcile.Archive:
     return row
 
 
+def _counted(days: dict[str, int], *, older_days: int = 0, older: int = 0) -> dict[str, Any]:
+    """The report of one uncovered reason: total groups, newest days, older days folded."""
+    return {"total": sum(days.values()) + older, "days": days, "older_days": older_days}
+
+
+def _verified(config: reconcile.LoopConfig, symbol: str) -> reconcile.Archive:
+    """A downloaded daily archive whose owner mark names its exact version (the reconcile of
+    these jobs is stubbed: the bytes are never read)."""
+    row = reconcile.Archive(_daily_key(symbol), 3, "2024-02-01T00:00:00Z", '"v1"')
+    path = config.archive_root / row.key
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"zip")
+    path.with_name(path.name + ".public-history.ok.json").write_bytes(
+        reconcile.canonical(
+            {"owner": reconcile.HISTORY_OWNER, "archive": row.identity(), "sha256": "0" * 64}
+        )
+    )
+    return row
+
+
 def _write_plan(
     config: reconcile.LoopConfig, rows: list[reconcile.Archive], blocked: set[str]
 ) -> Path:
@@ -381,7 +401,7 @@ def test_unobserved_history_and_undated_artifacts_never_create_historical_fills(
         _chunk(config, [_live("ETHUSDT")])
         unplanned = worker.poll()
         # No plan row for ETHUSDT: counted for its day, no job and no WAITING_ARCHIVE.
-        assert (unplanned["job_counts"], unplanned["unplanned"]) == ({}, {DAY: 1})
+        assert (unplanned["job_counts"], unplanned["unplanned"]) == ({}, _counted({DAY: 1}))
         assert unplanned["status"] == "OK"
         assert not list(config.output_root.rglob("missing-*.jsonl.gz"))
         archives.append(
@@ -907,14 +927,15 @@ def test_563_live_symbols_are_counted_unplanned_or_blocked_never_refused_and_pla
         assert first["status"] == "ATTENTION", first["error"]
         # Jobs only for plan rows: unplanned and blocked groups are never WAITING_ARCHIVE.
         assert first["job_counts"] == {"MATCHED": 2, "RETRY_PENDING": 60, "WAITING_ARCHIVE": 1}
-        assert first["unplanned"] == {DAY: 563 - 2 - 60 - 1 - 10}
-        assert first["blocked"] == {DAY: 10}
+        assert first["unplanned"] == _counted({DAY: 563 - 2 - 60 - 1 - 10})
+        assert first["blocked"] == _counted({DAY: 10})
         assert sorted(row["symbol"] for row in first["processed"]) == matched
         # The attention list keeps its own bound and names no uncovered group.
         assert [row["symbol"] for row in first["attention"]] == awaiting[: reconcile.REPORT_ROWS]
         progress = config.output_root / "progress" / "reconciliation.json"
         published = json.loads(progress.read_bytes())
-        assert (published["unplanned"], published["blocked"]) == ({DAY: 490}, {DAY: 10})
+        assert published["unplanned"] == _counted({DAY: 490})
+        assert published["blocked"] == _counted({DAY: 10})
         # The plan lists three unplanned symbols, unblocks one and drops the absent row.
         listed = ["T061USDT", "T100USDT", "T101USDT", "T102USDT"]
         rows = [row for row in rows if row.key.split("/")[5] not in {absent, "T061USDT"}]
@@ -925,7 +946,10 @@ def test_563_live_symbols_are_counted_unplanned_or_blocked_never_refused_and_pla
         assert sorted(row["symbol"] for row in second["processed"]) == listed
         # The absent row's WAITING_ARCHIVE job does not outlive its plan row.
         assert second["job_counts"] == {"MATCHED": 6, "RETRY_PENDING": 60}
-        assert (second["unplanned"], second["blocked"]) == ({DAY: 488}, {DAY: 9})
+        assert (second["unplanned"], second["blocked"]) == (
+            _counted({DAY: 488}),
+            _counted({DAY: 9}),
+        )
         assert second["status"] == "ATTENTION"
         assert worker.poll()["processed"] == []
     clock[0] = NIGHT + 12 * 3_600_000  # 09:00 UTC: the restarted worker pauses at once
@@ -935,9 +959,170 @@ def test_563_live_symbols_are_counted_unplanned_or_blocked_never_refused_and_pla
         paused = worker.poll()
         assert paused["status"] == "PAUSED"
         # The counts are durable: a paused poll and a restart still publish them.
-        assert (paused["unplanned"], paused["blocked"]) == ({DAY: 488}, {DAY: 9})
+        assert (paused["unplanned"], paused["blocked"]) == (
+            _counted({DAY: 488}),
+            _counted({DAY: 9}),
+        )
         assert paused["job_counts"] == second["job_counts"]
-        assert json.loads(progress.read_bytes())["unplanned"] == {DAY: 488}
+        assert json.loads(progress.read_bytes())["unplanned"] == _counted({DAY: 488})
+
+
+def test_a_live_day_covered_only_by_its_monthly_row_is_a_job_reconciled_from_that_row(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, _archives, clock = _setup(tmp_path, monkeypatch)
+    monthly = _archive(config, count=2, monthly=True)
+    assert monthly.key.endswith("/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip")
+    catalogue, blocked = reconcile.catalogue_reader(_write_plan(config, [monthly], set()))
+    _chunk(config, [_live(), _live(aggregate=2)])
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=catalogue, blocked=blocked, clock=lambda: clock[0])
+    ) as worker:
+        result = worker.poll()
+        assert result["job_counts"] == {"MATCHED": 1}
+        assert result["unplanned"] == _counted({})
+        receipt = json.loads(Path(result["processed"][0]["receipt"]).read_bytes())
+        assert receipt["archive"] == monthly.identity()
+        assert receipt["matched_day_rows"] == 2
+
+
+def test_the_monthly_row_replacing_a_months_daily_rows_rekeys_and_reconciles_the_job(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, _archives, clock = _setup(tmp_path, monkeypatch)
+    daily = _archive(config)
+    catalogue, blocked = reconcile.catalogue_reader(_write_plan(config, [daily], set()))
+    _chunk(config, [_live()])
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=catalogue, blocked=blocked, clock=lambda: clock[0])
+    ) as worker:
+        first = worker.poll()
+        assert first["job_counts"] == {"MATCHED": 1}
+        receipt = json.loads(Path(first["processed"][0]["receipt"]).read_bytes())
+        assert receipt["archive"] == daily.identity()
+        # Binance publishes the month: public_market_history selects the monthly ZIP, drops the
+        # month's daily rows from the plan and deletes the verified daily ZIP and its mark.
+        monthly = _archive(config, monthly=True)
+        listed = [history.Archive(**row.identity()) for row in (daily, monthly)]
+        selected = [reconcile.Archive(**row.identity()) for row in history.select_rows(listed)]
+        assert selected == [monthly]
+        path = config.archive_root / daily.key
+        path.unlink()
+        path.with_name(path.name + ".public-history.ok.json").unlink()
+        _write_plan(config, selected, set())
+        swapped = worker.poll()
+        # The same job is re-keyed by its archive and reconciled again, never dropped as
+        # unplanned.
+        assert [(row["symbol"], row["day"]) for row in swapped["processed"]] == [("BTCUSDT", DAY)]
+        assert swapped["job_counts"] == {"MATCHED": 1}
+        assert swapped["unplanned"] == _counted({})
+        receipt = json.loads(Path(swapped["processed"][0]["receipt"]).read_bytes())
+        assert receipt["archive"] == monthly.identity()
+        assert worker.poll()["processed"] == []
+
+
+def test_a_job_row_left_beside_an_uncovered_group_by_an_older_release_is_deleted(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    _chunk(config, [_live("ETHUSDT")])
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        assert worker.poll()["unplanned"] == _counted({DAY: 1})
+    # A rollback to the previous release and a re-deploy over the same index: that release
+    # wrote a WAITING_ARCHIVE job for the group and knows no uncovered table.
+    index = config.output_root / "reconciliation" / f"index-{reconcile.CACHE_POLICY}.sqlite"
+    with contextlib.closing(sqlite3.connect(index)) as old:
+        old.execute(
+            "INSERT INTO jobs VALUES(?,?,?,?,?,?)",
+            ("ETHUSDT", DAY, "0" * 64, "WAITING_ARCHIVE", "", ""),
+        )
+        old.commit()
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        result = worker.poll()
+        assert result["status"] == "OK"
+        assert result["job_counts"] == {}
+        assert result["unplanned"] == _counted({DAY: 1})
+        assert worker.db.execute("SELECT count(*) FROM jobs").fetchone()[0] == 0
+
+
+def test_a_multi_day_uncovered_backlog_reports_its_newest_days_and_totals(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, _archives, clock = _setup(tmp_path, monkeypatch)
+    width = reconcile.REPORT_ROWS + 2
+    days = [reconcile.utc_day(STAMP + index * reconcile.DAY_MS) for index in range(width)]
+    trades = [STAMP + index * reconcile.DAY_MS for index in range(width)]
+    rows = [_live("AAAUSDT", trade=trade) for trade in trades]  # unplanned on every day
+    rows += [_live("CCCUSDT", trade=trade) for trade in trades[-3:]]  # unplanned, newest 3
+    rows += [_live("BBBUSDT", trade=trade) for trade in trades[:2]]  # blocked, oldest 2
+    catalogue, blocked = reconcile.catalogue_reader(_write_plan(config, [], {"BBBUSDT"}))
+    _chunk(config, rows)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=catalogue, blocked=blocked, clock=lambda: clock[0])
+    ) as worker:
+        report = worker.poll()
+        assert (report["status"], report["job_counts"]) == ("OK", {})
+        newest = {day: 2 if day in days[-3:] else 1 for day in days[2:]}
+        assert len(newest) == reconcile.REPORT_ROWS == 50
+        # Per day for the newest 50 days; the 2 older days stay in the total only.
+        assert report["unplanned"] == _counted(newest, older_days=2, older=2)
+        assert report["unplanned"]["total"] == width + 3
+        assert report["blocked"] == _counted({days[0]: 1, days[1]: 1})
+        # The index keeps every group.
+        assert worker.db.execute("SELECT count(*) FROM uncovered").fetchone()[0] == width + 5
+
+
+def test_a_group_moving_between_unplanned_and_blocked_counts_under_its_current_reason(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, _archives, clock = _setup(tmp_path, monkeypatch)
+    catalogue, blocked = reconcile.catalogue_reader(_write_plan(config, [], set()))
+    _chunk(config, [_live("ETHUSDT")])
+    one, none = _counted({DAY: 1}), _counted({})
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=catalogue, blocked=blocked, clock=lambda: clock[0])
+    ) as worker:
+        first = worker.poll()
+        assert (first["unplanned"], first["blocked"]) == (one, none)
+        _write_plan(config, [], {"ETHUSDT"})  # the plan blocks it
+        second = worker.poll()
+        assert (second["unplanned"], second["blocked"]) == (none, one)
+        _write_plan(config, [], set())  # and lists no row for it again
+        third = worker.poll()
+        assert (third["unplanned"], third["blocked"]) == (one, none)
+        assert third["job_counts"] == {}
+
+
+def test_the_report_lists_report_rows_processed_jobs_and_counts_the_rest(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    symbols = [f"P{index:02d}USDT" for index in range(reconcile.REPORT_ROWS + 1)]
+    archives.extend(_verified(config, symbol) for symbol in symbols)
+    _chunk(config, [_live(symbol) for symbol in symbols])
+
+    def reconciled(request: reconcile.Request) -> dict[str, Any]:
+        return {"status": "MATCHED", "receipt": f"receipt-{request.symbol}"}
+
+    monkeypatch.setattr(reconcile, "reconcile_day", reconciled)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        report = worker.poll()
+        assert report["job_counts"] == {"MATCHED": 51}
+        assert [row["symbol"] for row in report["processed"]] == symbols[:50]
+        assert report["processed_more"] == 1
+        assert worker.poll()["processed_more"] == 0
 
 
 def test_a_refused_poll_names_at_most_report_rows_live_file_errors(

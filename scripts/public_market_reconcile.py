@@ -29,9 +29,10 @@ the rows of the plan symbols it does not block; a symbol the plan blocks (an unr
 unknown contract type, a refused listing) supplies no coverage. The live symbols are those of the
 live files, any number of them (LIVE-DESIGN 9.1; no symbol list file is read): a settled live
 (symbol, business day) becomes a job only when the plan has its daily or monthly row; the others
-are counted per day in progress/reconciliation.json as unplanned or blocked, never refused, never
-WAITING_ARCHIVE or attention, and become jobs once the plan lists them. --max-jobs bounds the
-reconcile jobs of one poll whatever the number of symbols. The worker lock is
+are counted in progress/reconciliation.json as unplanned or blocked (a total and the newest 50
+days), never refused, never WAITING_ARCHIVE or attention, and become jobs once the plan lists
+them. --max-jobs bounds the reconcile jobs of one poll whatever the number of symbols; the
+report lists at most 50 of them. The worker lock is
 <run_dir>/reconcile.worker.lock; the scheduler lock and index stay with the outputs. --run-dir,
 when given, must be the config's run_dir exactly (history_move reads only that one): another
 value exits 2 before anything is created. check is read-only and creates nothing.
@@ -94,8 +95,9 @@ PLAN_ROW_KEYS = frozenset({"key", "size", "modified", "etag"})
 CONFIG = "/data/recorder/history.json"
 # Reconcile jobs per poll by default (LIVE-DESIGN 9.1), whatever the number of live symbols.
 DEFAULT_MAX_JOBS = 1000
-# Rows of the report's attention list and of a refused poll's live-file errors: the bound the
-# report had with the pinned fifty symbols, kept apart from the job budget.
+# Rows of each report list (attention, processed jobs, a refused poll's live-file errors) and
+# days of its uncovered counts: the size the report had with the pinned fifty symbols, kept
+# apart from the job budget. Every poll prints and republishes the report.
 REPORT_ROWS = 50
 UNCOVERED = ("unplanned", "blocked")
 WORKER_LOCK = "reconcile.worker.lock"
@@ -1306,6 +1308,7 @@ class Scheduler:
                 "CREATE TABLE IF NOT EXISTS uncovered(symbol TEXT,day TEXT,"
                 "reason TEXT NOT NULL,PRIMARY KEY(symbol,day))"
             )
+            self.db.execute("CREATE INDEX IF NOT EXISTS uncovered_days ON uncovered(reason,day)")
             self.db.execute("CREATE TEMP TABLE current_files(path TEXT PRIMARY KEY)")
             self.db.commit()
             fsync_dir(self.root)
@@ -1501,29 +1504,42 @@ class Scheduler:
         return "" if any(key in catalogue for key in keys) else "unplanned"
 
     def _record_coverage(self, symbol: str, day: str, reason: str) -> None:
-        """Keep the uncovered row of one group ("" when the plan covers it); an uncovered group
-        loses its job row in the same transaction, so a job never outlives its plan row and a
-        group the plan lists later starts as a new job."""
+        """Keep the uncovered row of one group ("" when the plan covers it). An uncovered group
+        has no job row: its DELETE runs even when the stored reason is unchanged (normally a
+        no-op), so a row an older release left in the same index never stays, a job never
+        outlives its plan row and a group the plan lists later starts as a new job."""
         old = self.db.execute(
             "SELECT reason FROM uncovered WHERE symbol=? AND day=?", (symbol, day)
         ).fetchone()
-        if (old[0] if old else "") == reason:
-            return
+        stored = old[0] if old else ""
         if reason:
-            self.db.execute("INSERT OR REPLACE INTO uncovered VALUES(?,?,?)", (symbol, day, reason))
             self.db.execute("DELETE FROM jobs WHERE symbol=? AND day=?", (symbol, day))
-        else:
+            if stored != reason:
+                self.db.execute(
+                    "INSERT OR REPLACE INTO uncovered VALUES(?,?,?)", (symbol, day, reason)
+                )
+        elif stored:
             self.db.execute("DELETE FROM uncovered WHERE symbol=? AND day=?", (symbol, day))
-        self.db.commit()
+        self.db.commit()  # no open transaction is left behind (a no-op when nothing changed)
 
-    def _uncovered_counts(self) -> dict[str, dict[str, int]]:
-        """Per reason, the number of uncovered live groups of each business day."""
-        counts: dict[str, dict[str, int]] = {reason: {} for reason in UNCOVERED}
-        for day, reason, count in self.db.execute(
-            "SELECT day,reason,count(*) FROM uncovered GROUP BY day,reason ORDER BY day,reason"
-        ):
-            counts[reason][day] = count
-        return counts
+    def _uncovered_report(self) -> dict[str, dict[str, Any]]:
+        """Per reason: the number of uncovered live groups, their per-day counts for the newest
+        REPORT_ROWS business days and how many older days the total also holds; the index
+        keeps every group."""
+        report: dict[str, dict[str, Any]] = {}
+        for reason in UNCOVERED:
+            total, days = self.db.execute(
+                "SELECT count(*),count(DISTINCT day) FROM uncovered WHERE reason=?", (reason,)
+            ).fetchone()
+            newest = dict(
+                self.db.execute(
+                    "SELECT day,count(*) FROM uncovered WHERE reason=? "
+                    "GROUP BY day ORDER BY day DESC LIMIT ?",
+                    (reason, REPORT_ROWS),
+                ).fetchall()
+            )
+            report[reason] = {"total": total, "days": newest, "older_days": days - len(newest)}
+        return report
 
     def _source(
         self,
@@ -1820,11 +1836,12 @@ class Scheduler:
             "changed_files": changed,
             "indexed_files": self.db.execute("SELECT count(*) FROM files").fetchone()[0],
             "unpartitioned_archives": undated,
-            "processed": processed,
+            "processed": processed[:REPORT_ROWS],
+            "processed_more": len(processed[REPORT_ROWS:]),
             "job_counts": counts,
             "attention": attention,
-            # Settled live groups without a job, per business day (LIVE-DESIGN 9.1).
-            **self._uncovered_counts(),
+            # Settled live groups without a job (LIVE-DESIGN 9.1), bounded per reason.
+            **self._uncovered_report(),
         }
         try:
             publish(

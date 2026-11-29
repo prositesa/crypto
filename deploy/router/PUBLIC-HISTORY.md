@@ -138,11 +138,13 @@ for its own lock and log and for `mirror.pass.json` and `venues.pass.json`.
 `reconcile` reads no symbol list (LIVE-DESIGN 9.1): it takes the symbols of the live
 Binance files, any number of them, and its coverage from the aggTrades plan v2. A settled
 live symbol-day becomes a job only when the plan has its daily or monthly row and does not
-block the symbol; the others are counted per business day as `unplanned` or `blocked` in
+block the symbol; the others are counted as `unplanned` or `blocked` in
 `progress/reconciliation.json`, never refused, never `WAITING_ARCHIVE` or attention, and
 become jobs once the plan lists them. `--max-jobs` (default 1000) bounds the jobs of one
-poll whatever the number of symbols. The old `--inventory` argument is refused (exit 2), so
-the start script and reconcile ship in one release and reload together.
+poll whatever the number of symbols. The report stays bounded: per reason a total, the
+counts of the newest 50 days and the number of older days; at most 50 processed jobs listed
+with a count of the rest (the index keeps everything). The old `--inventory` argument is
+refused (exit 2), so the start script and reconcile ship in one release and reload together.
 
 ```sh
 sh /data/recorder/start-public-market.sh                  # start every supervisor (idempotent)

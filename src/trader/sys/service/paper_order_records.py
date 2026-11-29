@@ -31,6 +31,7 @@ from trader.risk.paper_prepared import _runtime_capture
 from trader.sys.service import paper_entry_cancel
 from trader.sys.service.paper_entry import NativePaperAdmittedEntry, NativePaperEntryAdmission
 from trader.sys.service.paper_entry import _owner as _admission_owner
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
@@ -989,7 +990,8 @@ def _system_request(  # noqa: C901, PLR0912 -- Keep old settings body and distin
     wait = owner.runtime._settings.get(EXEC_REPORT_WAIT_MS)
     if type(wait) is not int or wait <= 0 or owner.runtime._report_wait != wait:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_REPORT_WAIT_REQUIRED")
-    bound = now + wait * 1_000_000
+    processing_wait = paper_processing_wait_ms(wait)
+    bound = now + processing_wait * 1_000_000
     evidence = None
     if phase is NativePaperSystemPhase.TX1:
         if (

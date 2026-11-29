@@ -16,4 +16,4 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Never archive sessions](feedback_never-archive-sessions.md) — never archive, clear or delete any conversation/session, and never offer to (user 2026-11-09)
 - [Question over-engineering](feedback_question-overengineering.md) — challenge a costly check's premise before optimizing it; proportionate protection on a home router
 - [Build all, then portal sign-in](feedback_build-all-then-portal.md) — build every provider (Kimi too) first; he enters all subscriptions and exchange keys via the portal at the end
-- [Router memory limits](project_router-memory-limits-reminder.md) — trader-vps memory-high 12 GiB throttles the whole container (pinned 2026-11-29 by download cache, deploy rolled back); RouterOS change is his act
+- [Router memory limits](project_router-memory-limits-reminder.md) — trader-vps memory-high=14G=max since 2026-11-29 (12 GiB throttled everything); /container/set restarts it; recheck at Phase 8

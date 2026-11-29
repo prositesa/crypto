@@ -1,0 +1,66 @@
+{
+ "label": "P5-FINAL-53AB907-20261129-NATIVE-B2",
+ "head": "53ab907849d933b824f270166f217185e4db8ded",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/safebox",
+   "tests/unit/deploy",
+   "tests/unit/service",
+   "tests/unit/adapters",
+   "tests/unit/scaffold",
+   "tests/unit/config",
+   "tests/unit/paper",
+   "tests/unit/venues",
+   "tests/unit/trigger",
+   "tests/unit/sys",
+   "tests/unit/stream",
+   "tests/unit/exchange_core"
+  ],
+  "selections": {
+   "B": [
+    "tests/safebox",
+    "tests/unit/deploy",
+    "tests/unit/service",
+    "tests/unit/adapters",
+    "tests/unit/scaffold",
+    "tests/unit/config",
+    "tests/unit/paper",
+    "tests/unit/venues",
+    "tests/unit/trigger",
+    "tests/unit/sys",
+    "tests/unit/stream",
+    "tests/unit/exchange_core"
+   ]
+  },
+  "floors": {
+   "B": 1
+  }
+ },
+ "router": {
+  "host": "root@172.31.0.5",
+  "run": "/data/test-runs/P5-FINAL-53AB907-20261129-NATIVE-B2-20261129T055325Z",
+  "removed": false
+ },
+ "target": {
+  "name": "test3",
+  "hostname": "trader-test3",
+  "host": "root@172.31.0.5",
+  "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+ },
+ "pack": {
+  "files": 2762,
+  "directories": 206,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "INFRA",
+ "findings": [
+  "no result came back from the router"
+ ]
+}

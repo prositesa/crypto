@@ -7,10 +7,10 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-53AB907-20261129-NATIVE",
- "status": "RESUMING_ORIGINAL_NATIVE_BATCH",
- "leg_launched": false,
+ "status": "ERROR_PRESERVED",
+ "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
  "owner_pid": 572128,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-53AB907-20261129-NATIVE\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-53AB907-20261129-NATIVE\\result.json",
  "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-53AB907-20261129-NATIVE",
  "before": {
   "utc": "2026-11-29T00:15:07Z",
@@ -1248,5 +1248,39 @@
   ],
   "x86_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-X86.json",
   "x86_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-53AB907-20261129-X86\\runner-summary.json"
- }
+ },
+ "native_batch_manifest_sha256": "128d042ffde9ca167c3f415411ec46e9c71d5fd5111a4d760863881c16423de6",
+ "native_batch_canonical_sha256": "ec409b7a638da3c8c387a9f57747ce70afba36fade2403674a22d2816a479ca4",
+ "native_parts": [
+  {
+   "label": "P5-FINAL-53AB907-20261129-NATIVE-A",
+   "leg": "A",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-A.json",
+   "selected": 2030,
+   "passed": 2030,
+   "expected_selected": 2030,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 1827.8,
+   "verdict": "GREEN",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-53AB907-20261129-NATIVE-B1",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-B1.json",
+   "selected": 21999,
+   "passed": 21996,
+   "expected_selected": 21999,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 8347.9,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  }
+ ],
+ "native_status": "RUNNING",
+ "error": "RuntimeError: native batch member terminality/source/owned remote cleanup unproven"
 }

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "status": "FROZEN_3_ORIGINAL_INITIAL_P4_PASSIVE_DIAG_UNRUN",
+  "source_expected_head": "53ab907849d933b824f270166f217185e4db8ded",
+  "source_expected_src_tree": "285e4f6080feac70e3e3647cf45188b6c9ec248c",
+  "selectors": [
+    "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]",
+    "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+    "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary"
+  ],
+  "source_files": [],
+  "staging": [
+    {
+      "path": "tests/support/p5_d9_rc20_base.py",
+      "file": "staging/tests/support/p5_d9_rc20_base.py",
+      "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_d9_rc20_remaining.py",
+      "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+      "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/native_causes_guard_capture.py",
+      "file": "staging/tests/support/native_causes_guard_capture.py",
+      "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+      "change": "BYTE_EXACT_REUSE_OF_PRIOR_GUARD_OPERAND_CONSUMER"
+    },
+    {
+      "path": "tests/support/p5_53ab_initial_p4.py",
+      "file": "staging/tests/support/p5_53ab_initial_p4.py",
+      "sha256": "c9d88512c1083e3c7573c2df99b83b0ece14f58fa6b92ac284fe7430362ec5ca",
+      "change": "Bounded first initial-intake/latest/quality fields added to existing base monitoring lifecycle"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "15582894c0a4bc977ca533d5054f720ae7ee5b2578a252343a2eef1ce5569717",
+      "change": "Declarative one-plugin tuple; active only for the three exact original node IDs"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "src/trader/execution/intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "sha256": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+    },
+    {
+      "path": "src/trader/sys/service/paper_settings.py",
+      "sha256": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "4fd3c30e660860eaa0c4f7ed9b5f3100b085cbf2de6871076edd8d254284a2ea"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+    },
+    {
+      "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+      "sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "26a15318aff4738127bab10be4a3bcacfc8d5afd08eb66abc4d5a1960a41ba48",
+  "analysis_sha256": "451c1a9904a8bff8c5aa180f5aa81ca66f911284490ee92b2b7e0a9a78c6e93a",
+  "structural_proof_sha256": "5d7a4d1b8ccc4f7c54ec6e3d94e4cf0e0eb070a02c3a2b0efde7957e528bcd97",
+  "caller_recipe_sha256": "cb265d3e86981249b6cd4958a61b4ab631b81065b6b6f27ebee7c16f33e2cf3c",
+  "runtime": "UNRUN-PENDING-LINUX"
+}

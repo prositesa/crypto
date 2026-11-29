@@ -1,0 +1,27 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-53AB-INITIAL-P4-3-T2-NB-R1",
+ "leg": "B",
+ "target": "test2",
+ "router_reason": "User explicitly approved one-time test2 DIAG loan 2026-11-29 call_e4a2441ccf8d49dfa12b1f7140aad3e4; routing-only manifest3bd3aa1a69d8ce0424fba0e593cd6c698f0844075fa37c5b5910953e8c2be7c3; actual H53ab nativeB1 initial-P4 failures3, no source overlays; observer and x86 proof31b999 unchanged. Final qualification stays test3; max2 native jobs, preserve P7/Claude work.",
+ "head": "53ab907849d933b824f270166f217185e4db8ded",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_53ab_initial_p4.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-53AB-INITIAL-P4-3-T2-NB-R1: router pytest-B: 2 strict finding(s); pytest-B {'failed': 2, 'passed': 1}; .cache/linux-gate/DIAG-P5-53AB-INITIAL-P4-3-T2-NB-R1/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_53ab_initial_p4.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "head_after": "53ab907849d933b824f270166f217185e4db8ded"
+}

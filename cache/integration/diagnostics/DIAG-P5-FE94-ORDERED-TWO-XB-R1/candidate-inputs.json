@@ -1,0 +1,285 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-FE94-ORDERED-TWO-XB-R1",
+ "expected_head": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+ "root_before": {
+  "utc": "2026-11-29T22:20:54Z",
+  "head": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+  "tree": "c088a21b5351c5af96ed4308b092eaee5540958e",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "57bb884a70300065a9a96e6f5b9d52353f9821c60bd7e3e7aa50ca63ea74487a"
+ },
+ "detached_before": {
+  "utc": "2026-11-29T22:20:57Z",
+  "head": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+  "tree": "c088a21b5351c5af96ed4308b092eaee5540958e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "57bb884a70300065a9a96e6f5b9d52353f9821c60bd7e3e7aa50ca63ea74487a"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "file": "staging/tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "change": "BYTE_IDENTICAL_TO_VALID_INDIVIDUAL_PLUGIN"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "change": "BYTE_IDENTICAL_TO_VALID_INDIVIDUAL_PLUGIN"
+  },
+  {
+   "path": "tests/support/native_causes_guard_capture.py",
+   "file": "staging/tests/support/native_causes_guard_capture.py",
+   "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+   "change": "BYTE_IDENTICAL_TO_VALID_INDIVIDUAL_PLUGIN"
+  },
+  {
+   "path": "tests/support/p5_primary_preapproval_capture.py",
+   "file": "staging/tests/support/p5_primary_preapproval_capture.py",
+   "sha256": "e8c84470ab4af9e87f35c4f0a4f634faa153f663c6754107dc58a5c340041267",
+   "change": "BYTE_IDENTICAL_TO_VALID_INDIVIDUAL_PLUGIN"
+  },
+  {
+   "path": "tests/support/p5_economic_current_capture.py",
+   "file": "staging/tests/support/p5_economic_current_capture.py",
+   "sha256": "0e1600dc019273ed62f67b3959567d87a1c5af642ccacc5968fab6473200659f",
+   "change": "BYTE_IDENTICAL_TO_VALID_INDIVIDUAL_PLUGIN"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "f4a1ccc82d443d7754accb18b8b74312ae92996698f79addc75b12cdb394208d",
+   "change": "DECLARATIVE_TWO_PLUGIN_LOADER"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "pyproject.toml",
+   "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  {
+   "path": "src/trader/execution/intake.py",
+   "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+  },
+  {
+   "path": "src/trader/risk/engine.py",
+   "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+  },
+  {
+   "path": "src/trader/risk/inputs.py",
+   "sha256": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d"
+  },
+  {
+   "path": "src/trader/risk/virtual_account.py",
+   "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+  },
+  {
+   "path": "src/trader_domain/clock.py",
+   "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  {
+   "path": "src/trader_domain/market_quality.py",
+   "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  {
+   "path": "src/trader_domain/risk_inputs.py",
+   "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+  },
+  {
+   "path": "src/trader_domain/risk_evaluate.py",
+   "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+  },
+  {
+   "path": "tests/unit/store/test_primary_observed_source_after_own_full.py",
+   "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449"
+  },
+  {
+   "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+   "sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_observed.py",
+   "sha256": "4785ff0b7f40ef3577fd320a88917063d786fcc8488897c8f8f2653da0c92e92"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_system_journal.py",
+   "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_execution.py",
+   "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_full_path.py",
+   "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+  },
+  {
+   "path": "src/trader/marketdata/link.py",
+   "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77"
+  },
+  {
+   "path": "src/trader/marketdata/supervisor.py",
+   "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+  },
+  {
+   "path": "src/trader/marketdata/ingest.py",
+   "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+  },
+  {
+   "path": "src/trader/adapters/binance/stream_names.py",
+   "sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19"
+  },
+  {
+   "path": "src/trader_domain/stream_seam.py",
+   "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+  },
+  {
+   "path": "tests/unit/ctl/test_market_loopback_hub.py",
+   "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+  },
+  {
+   "path": "tests/contract/stream/scripted_server.py",
+   "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "sha256": "812297ca0ba05ec207999a13fc55a6f3f64e7127e279c14f838b012d1757ee00"
+  },
+  {
+   "path": "src/trader_domain/risk_verdict.py",
+   "sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+  },
+  {
+   "path": "src/trader_domain/risk_ports.py",
+   "sha256": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_economic_currentness.py",
+   "sha256": "64b056db584e8f9268c1f3715d304687d87cb3f1a1e1919272f622a21b474cc4"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_read_data.py",
+   "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_initial_state.py",
+   "sha256": "4e597c14a2ead1941ead02a62614a906ff44063ca3f490685b6f07eec4b4b693"
+  },
+  {
+   "path": "src/trader/sys/service/paper_financial_source.py",
+   "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  {
+   "path": "src/trader/risk/commit_admission.py",
+   "sha256": "8f17bfecc45baf29995d810cfb756d25e0f2870a34390e67c5fd9ddac1a8258a"
+  },
+  {
+   "path": "src/trader/risk/memory_store.py",
+   "sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23"
+  },
+  {
+   "path": "src/trader/risk/market_source.py",
+   "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c"
+  },
+  {
+   "path": "src/trader/admin/ctl/clock_service.py",
+   "sha256": "e3af21d3cd4c2325bd86ec7ed7fb967c7fb31755b8b9c09fee2a1c089e5ce16e"
+  },
+  {
+   "path": "src/trader/marketdata/publisher.py",
+   "sha256": "d5580e91c84969b94b865b7a43858ecafaf8467947025d04adc4d06c13ef996c"
+  },
+  {
+   "path": "src/trader/marketdata/session.py",
+   "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303"
+  },
+  {
+   "path": "src/trader/marketdata/state.py",
+   "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+  },
+  {
+   "path": "src/trader_domain/clock_service.py",
+   "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+  },
+  {
+   "path": "src/trader_domain/market_source.py",
+   "sha256": "0e6594f630c0a75e0ad3f91980e29156401bdb60fd40ce0330c1f1f31c9c34d6"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+ ],
+ "native_subjects": [
+  "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/native_causes_guard_capture.py",
+   "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_primary_preapproval_capture.py",
+   "sha256": "e8c84470ab4af9e87f35c4f0a4f634faa153f663c6754107dc58a5c340041267",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_economic_current_capture.py",
+   "sha256": "0e1600dc019273ed62f67b3959567d87a1c5af642ccacc5968fab6473200659f",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "f4a1ccc82d443d7754accb18b8b74312ae92996698f79addc75b12cdb394208d",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": null,
+ "native_sampler": null,
+ "router_reason": null,
+ "repair_manifest_sha256": "978a459b73dcc658085dab2e377997be8d008716287f36849dcfa623151d60c9",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Current fe94 original economic then preapproval cases in one process before probe mutation, zero tracked overlays, passive original-answer and guard operands only. Original guards, clocks, assertions and result unchanged. Root-only finite diagnostic; native test2 after same-input actual x86 observer compatibility."
+}

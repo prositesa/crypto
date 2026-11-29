@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-FE94-ORDERED-TWO-T2-NB-R1",
+ "leg": "B",
+ "target": "test2",
+ "router_reason": "Native15 ordered economic clock invalidation then preapproval failed, standalone probe now passes; capture only original two-node process context with unchanged subjects and validated passive observers.",
+ "head": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py",
+  "?? tests/support/p5_economic_current_capture.py",
+  "?? tests/support/p5_primary_preapproval_capture.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-FE94-ORDERED-TWO-T2-NB-R1: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 1}; .cache/linux-gate/DIAG-P5-FE94-ORDERED-TWO-T2-NB-R1/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py",
+  "?? tests/support/p5_economic_current_capture.py",
+  "?? tests/support/p5_primary_preapproval_capture.py"
+ ],
+ "head_after": "fe94b991c690b01c2b4725741b2953e21e90a45d"
+}

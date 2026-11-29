@@ -81,6 +81,17 @@ PEER = (
 import argparse, fcntl, json, os, select, signal, socket, sys
 from pathlib import Path
 
+def descriptor_open(number):
+    try:
+        os.fstat(number)
+    except OSError:
+        return False
+    return True
+
+# The script's takeover, reload and launcher locks are its fds 7, 8 and 9. Sampled before this
+# peer opens any descriptor of its own, so each field says whether the worker INHERITED one: a
+# venue worker opens one more lock (the shared .live.lock), which puts its own wake pipe on fd 7.
+inherited = {number: descriptor_open(number) for number in (7, 8, 9)}
 parser = argparse.ArgumentParser()
 parser.add_argument("mode", nargs="?")
 parser.add_argument("--root", type=Path)
@@ -100,18 +111,11 @@ mode = {"public_market_reconcile.py": "reconcile", "public_deribit_recorder.py":
 endpoint = os.environ["FAKE_PUBLIC_ENDPOINT"]
 transport = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
 
-def descriptor_open(number):
-    try:
-        os.fstat(number)
-    except OSError:
-        return False
-    return True
-
 def emit(event):
     transport.sendto(json.dumps({"event": event, "mode": mode, "pid": os.getpid(),
         "parent": os.getppid(), "uid": os.getuid(), "group": os.getpgrp(),
-        "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": descriptor_open(9),
-        "reload_fd": descriptor_open(8), "takeover_fd": descriptor_open(7),
+        "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": inherited[9],
+        "reload_fd": inherited[8], "takeover_fd": inherited[7],
         "attempt": attempt}).encode(), endpoint)
 
 # Like the real history tools, the history workers lock in the run directory, before any
@@ -663,7 +667,11 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     for row in ready:
         assert row["uid"] == 1000
         assert row["parent"] == row["session"] == row["group"]
+        # No worker inherits a lock fd of the script; a plain start involves no reload, so this
+        # also checks the fixture's own probe for every mode, venue workers included.
         assert row["launcher_fd"] is False
+        assert row["reload_fd"] is False
+        assert row["takeover_fd"] is False
         # Exact argv: only live-binance (pinned) and reconcile read the inventory; history tools
         # read the config.
         assert row["args"] == expected_args(workers, row["mode"])
@@ -1819,7 +1827,8 @@ def test_reload_of_several_modes_whose_stops_outlast_the_wait_leaves_one_replace
     with gate.open("a", encoding="utf-8") as closed_gate:
         fcntl.flock(closed_gate, fcntl.LOCK_EX)
         old = {mode: workers.foreground(mode) for mode in listed}
-        original = {mode: workers.ready(frozenset({mode}))[0] for mode in listed}
+        # ready() returns every ready row so far; take each mode's own.
+        original = {mode: ready_rows(workers.ready(frozenset({mode})), mode)[0] for mode in listed}
         result = workers.reload(*listed)
         assert result.returncode == 1, result.stdout + result.stderr
         assert "supervisor running" not in result.stdout
@@ -1858,7 +1867,9 @@ def test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal(
     original = []
     for mode in running:
         workers.foreground(mode)
-        original.append(workers.ready(frozenset({mode}))[0])
+        # ready() returns every ready row so far, so [0] would repeat mirror's; take this mode's.
+        (row,) = ready_rows(workers.ready(frozenset({mode})), mode)
+        original.append(row)
     supervisors = [os.pidfd_open(row["parent"]) for row in original]
     try:
         # Another reload of one listed mode holds its reload lock: the whole request is refused.

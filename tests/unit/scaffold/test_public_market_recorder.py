@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 LIVE_JSON = PROJECT_ROOT / "deploy" / "router" / "live.json"
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+REAL_SELECTOR_LOOP = asyncio.SelectorEventLoop
 # The shipped settings (LIVE-DESIGN 6), written out: today's scope, Binance pinned, Bybit
 # taker buckets without raw rows, OKX idle; every other key at its design default.
 LIVE_DEFAULT: dict[str, Any] = {
@@ -675,7 +676,9 @@ def _write_live(folder: Path, config: object) -> Path:
 
 
 def _main(monkeypatch: pytest.MonkeyPatch, argv: list[str]) -> int:
-    loop = asyncio.SelectorEventLoop()
+    # Always a fresh real loop: after an earlier call in the same test the patched name returns
+    # that call's loop, already closed by its finally.
+    loop = REAL_SELECTOR_LOOP()
     monkeypatch.setattr(asyncio, "SelectorEventLoop", lambda: loop)
     monkeypatch.setattr(loop, "add_signal_handler", lambda *_args: None)
     monkeypatch.setattr("sys.argv", ["public-market", *argv])

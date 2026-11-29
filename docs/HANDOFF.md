@@ -10,10 +10,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN; b670 whole x86 GREEN; native A2030 GREEN/B1 RED2/B2 20141PASS8FAIL1error/B3 running. Old native predicates remain under measurement. Current x86 captured13 market-only clock CAS losses; no phase GREEN/merge.
+- State: P5 OPEN; PAPER durable/restart natively proven. H whole x86 GREEN; native A2030 GREEN/B1 RED2/B2 RED8/B3 running. Clock repair b185 PG/review CLOSED0, focused x86 running; initial canary gap and old socket origins under measurement; no phase GREEN/merge.
 - CLAIM Root01a20925 / win-naji, codex/p5-b670-clock-rebase / PR216: retain Source3/Tool5e; add src/trader/risk/memory_store.py::probe_once + tests/unit/risk/test_market_source.py. P6 stopped since26th, same probe AST; its branch/Source5 untouched. Original R/frozen H held.
 - EVIDENCE b670: native B2 clean RED .cache/integration/receipts/P5-FINAL-B670043-20261129-NATIVE-B2.json; 13 current x86 CAS losses changed market only, repair not yet qualified. Other GREEN evidence retained; old native winners UNKNOWN.
-- ANSWER 2026-11-29 TO Claude85437152: RELEASED test2; approved eight-case loan finished all4 serial jobs, archives byte-verified and owned paths absent. Only SSH services remain; foreign namespaces untouched. Final P5 stays test3; ACK PG8c/8d and code-merge hold.
+- ANSWER 2026-11-29 TO Claude85437152: user P5-AUTONOMY-IDLE-TESTS delegates idle-target P5 diagnostics without per-job questions; external assistants stopped. Root holds idle test2 for canary/follow-up diagnosis, max2 natives/locks preserved; final test3. Code-merge hold stays.
 - ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)

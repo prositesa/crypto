@@ -27636,7 +27636,7 @@
       "refusal": "Preserveanynonzero/UNKNOWN/locks; no oldH qualification, no falseGREEN/deltaexception."
     },
     "final_train_b670": {
-      "updated_utc": "2026-11-29T17:24:26.468059+00:00",
+      "updated_utc": "2026-11-29T18:47:33.580690+00:00",
       "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
       "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
       "src_tree": "1ab01ed698be3fb436008f54252f9f309dab8065",
@@ -27726,7 +27726,19 @@
           "data_scope": "Read-only metadata of own test3 group, not acceptance. Original group active; source collection beforeB1 at11:28:01Z."
         },
         "B2": "RUNNING originalsameH officialmember",
-        "B3": "UNLAUNCHED_PENDING_ORIGINAL_SERIAL_RUN"
+        "B3": "UNLAUNCHED_PENDING_ORIGINAL_SERIAL_RUN",
+        "last_read_only_process": {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-b670043-20261129\\B3-READONLY-PROCESS-1908.json",
+          "actual_utc": "2026-11-29T19:06:37.013121+00:00",
+          "pytest_pid": 15057,
+          "pytest_elapsed": "1h48m",
+          "active_child_pid": 1457,
+          "child_age_seconds": 3,
+          "child_cpu_percent": 99.4,
+          "host_load_1m": 5.49,
+          "observation": "H2longkill-loop activelyspawningrealchildren; notinferhangfrom120sfaulthandler or bufferedprogress",
+          "test_started_or_mutated": false
+        }
       },
       "source_review": {
         "status": "CLOSED0_SOURCE_ONLY",
@@ -27734,21 +27746,16 @@
         "sha256": "0bea69eb2d9a65792c2ffb5e482fbdfa4e33659a08331c9227ad85cbc6f8c2df"
       },
       "publisher": "CACHE ONLY; manifest078cf806915762490a2e10f2f26b05490722474426050f9e12088db330703f0e",
-      "next": "Root reads actual B2 failure predicates and three disjoint passive x86 packets; preserve original H/test3 B3 to terminal/archive. No new native loan or source fix before measured cause; no repeated successful old tests.",
+      "next": "Wait currentFixtureA5 via4122 and originalHnativeB3 via3735; no directpoll69842/9661. CurrentclockB185qualGREEN14762 archived/cleaned. Native14target2 afterrealcurrentXBterminal; then freeze currentmain composition and requiredfinaltrain exacthead. OldGCunknown: no guessedfix, no healthy4rerun. Otherassistantsstopped; no perjobpermissionquestions.",
       "sync": {
-        "latest_attempt_session": 61388,
-        "exit_code": 1,
-        "status": "LOCK_HELD",
-        "lock_preserved": true,
-        "no_root_sync_active": true,
-        "older_results_preserved": {
-          "latest_attempt_session": 73953,
-          "exit_code": 1,
-          "status": "LOCK_HELD",
-          "lock_preserved": true,
-          "no_root_sync_active": true,
-          "older_results_preserved": "67610 TERMINAL1 LOCK_HELD; mandatory attempt recorded; current exact-H gates keep running."
-        }
+        "terminal": true,
+        "exit": 0,
+        "refused_local_deletions": 68649,
+        "deleted_propagated": false,
+        "conflicts": 0,
+        "code_pushed": "nothing",
+        "state_up": 3256,
+        "state_down": 0
       },
       "last_user_eta": {
         "reported_utc": "2026-11-29T11:36:28Z",
@@ -27916,15 +27923,11 @@
         }
       },
       "last_verified_native": {
-        "utc": "2026-11-29T17:24:26.468034+00:00",
-        "parts": {
-          "A": "GREEN2030",
-          "B1": "RED22000PASS2FAIL",
-          "B2": "RED20141PASS8FAIL1ERROR",
-          "B3": "RUNNING"
-        },
-        "qualification": "PENDING_COMPLETE_RED_NATIVE_TRAIN",
-        "frozen": "LIVE_PRESERVED"
+        "utc": "2026-11-29T20:29:07+00:00",
+        "B3_progress_percent": 89,
+        "receipt_stdout": "P5-FINAL-B670043-20261129-NATIVE-B3.stdout.txt",
+        "qualification": "PARTIAL_NOT_TERMINAL",
+        "original_controller_cell": "3735"
       },
       "p6_handover_ack": {
         "decision": "P6-ALL-TO-CODEX-20261129",
@@ -27945,7 +27948,388 @@
         "risk_primary_owner": "Root",
         "x86_primary_session": 60013,
         "x86_primary_label": "DIAG-P5-B670-B2-PRIMARY-XB-R1",
-        "native_probe": "NOT_LAUNCHED; test2 loan RELEASED; original B3 continues"
+        "native_probe": "NOT_LAUNCHED; test2 loan RELEASED; original B3 continues",
+        "fresh_eight_user_approved": {
+          "status": "COMPLETED_TEST2_RELEASED_DOCS_MAIN_VERIFIED",
+          "question_id": "call_7d5545cc13bd416e9ff3353a7e355917",
+          "user_answer": "اعتماد إعارة الحزمة وتوثيقها فقط على main (موصى به)",
+          "decision": "P5-TEST2-B670-B2-EIGHT-DIAG-LOAN-20261129",
+          "docs_main_commit": "adc123e6e05124cff675e8182b76f803995374d7",
+          "remote_verified": true,
+          "proposal": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\B2-EIGHT-TEST2-DIAGNOSTIC-PROPOSAL.json",
+          "proposal_sha256": "7c1ecb6b5f4e9dbb370dfa9b3162cfadaf34c03488eabe0ad4da61d94b61bd13",
+          "four_serial_native_jobs": true,
+          "max_native": 2,
+          "target": "test2",
+          "prelaunch_idle_read": "Only PID1,sed,sshd and currentps; official lock never bypassed",
+          "packet1": {
+            "state": "TERMINAL_ARCHIVED_OWNED_CLEANUP_VERIFIED",
+            "label": "DIAG-P5-B670-OWNER-SENT-T2-NB-R1",
+            "terminal": true,
+            "frozen_removed": true,
+            "exit": 0,
+            "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-B670-OWNER-SENT-T2-NB-R1.zip",
+            "archive_sha256": "fa59f54aba9b892d45eb9999f42d4c7fd0f5bca0ad5a3eb3862c40b6bb279bcf",
+            "summary_count": 1,
+            "router_removed": [
+              true
+            ],
+            "router": [
+              {
+                "run": "/data/test-runs/DIAG-P5-B670-OWNER-SENT-T2-NB-R1-20261129T181553Z",
+                "stale_lock": "",
+                "swept": [],
+                "host": "root@172.31.0.4",
+                "removed": true
+              }
+            ]
+          },
+          "packet2": {
+            "state": "TERMINAL_ARCHIVED_OWNED_CLEANUP_VERIFIED",
+            "label": "DIAG-P5-B670-CLOSE-OBSERVER-T2-NB-R2",
+            "terminal": true,
+            "frozen_removed": true,
+            "exit": 0,
+            "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-B670-CLOSE-OBSERVER-T2-NB-R2.zip",
+            "archive_sha256": "5eb1e5488079669a1df9125e0b9dc8021485f9181bc5bba661fad0fd4232d27e",
+            "summary_count": 1,
+            "router_removed": [
+              true
+            ],
+            "router": [
+              {
+                "run": "/data/test-runs/DIAG-P5-B670-CLOSE-OBSERVER-T2-NB-R2-20261129T182201Z",
+                "stale_lock": "",
+                "swept": [],
+                "host": "root@172.31.0.4",
+                "removed": true
+              }
+            ]
+          },
+          "packet3": {
+            "state": "TERMINAL_ARCHIVED_OWNED_CLEANUP_VERIFIED",
+            "label": "DIAG-P5-B670-CLOCKMATCH-T2-NB-R2",
+            "terminal": true,
+            "frozen_removed": true,
+            "exit": 1,
+            "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-B670-CLOCKMATCH-T2-NB-R2.zip",
+            "archive_sha256": "6e1ed0544802393121d47192cea23a3d760f9306c562371b763b159567b936cb",
+            "summary_count": 1,
+            "router_removed": [
+              true
+            ],
+            "router": [
+              {
+                "run": "/data/test-runs/DIAG-P5-B670-CLOCKMATCH-T2-NB-R2-20261129T182645Z",
+                "stale_lock": "",
+                "swept": [],
+                "host": "root@172.31.0.4",
+                "removed": true
+              }
+            ]
+          },
+          "packet4": {
+            "state": "TERMINAL_ARCHIVED_OWNED_CLEANUP_VERIFIED",
+            "label": "DIAG-P5-B670-B2-PRIMARY-T2-NB-R1",
+            "terminal": true,
+            "frozen_removed": true,
+            "exit": 1,
+            "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-B670-B2-PRIMARY-T2-NB-R1.zip",
+            "archive_sha256": "fa9005ce491d5c434dc1a9ce9e1e7d368a4f0ddfa0427db389738bd9e8538c68",
+            "summary_count": 1,
+            "router_removed": [
+              true
+            ],
+            "router": [
+              {
+                "run": "/data/test-runs/DIAG-P5-B670-B2-PRIMARY-T2-NB-R1-20261129T183150Z",
+                "stale_lock": "",
+                "swept": [],
+                "host": "root@172.31.0.4",
+                "removed": true
+              }
+            ]
+          },
+          "source_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+          "qualification": "NONE_DIAGNOSTIC_ONLY",
+          "final_native_target": "test3",
+          "prior_loan": "RELEASED_NOT_REUSED",
+          "sync10606": {
+            "terminal": true,
+            "exit": 0,
+            "refused_local_deletions": 68649,
+            "deleted_propagated": false,
+            "conflicts": 0,
+            "code_pushed": "nothing",
+            "state_up": 3256,
+            "state_down": 0
+          },
+          "source_repair_W": {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-repair-worktree",
+            "branch": "codex/p5-b670-clock-rebase",
+            "claim_commit": "6f8457c169",
+            "current_doc_merge": "652274295e",
+            "claimed_source": "src/trader/risk/memory_store.py::OwnedClockController.probe_once",
+            "claimed_test": "tests/unit/risk/test_market_source.py",
+            "source_candidate_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+            "status": "COMMITTED_CURRENT_OFFICIAL_PREGATE_GREEN_FOCUSED_LINUX_RUNNING_NOT_PHASE_ACCEPTED",
+            "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+            "causal_old": "2expectedFAIL1PASS",
+            "causal_new": "3PASS",
+            "pregate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-cas-design\\formal-pregate-b185-r1\\result.json",
+            "focused_label": "QUAL-P5-CLOCK-B185-XB-B-R1",
+            "focused_session": 70961
+          },
+          "updated_utc": "2026-11-29T18:47:33.580690+00:00",
+          "release_main_commit": "f625598e64ee170da589dd1144063fc8dc288b40",
+          "release_remote_verified": true,
+          "release_readback": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\TEST2-RELEASE-READBACK-20261129.json",
+          "unique_functional_result": {
+            "passed": 5,
+            "failed": 3,
+            "total": 8
+          }
+        },
+        "x86_primary": {
+          "label": "DIAG-P5-B670-B2-PRIMARY-XB-R1",
+          "pass": 1,
+          "seconds": 40.64,
+          "valid_records": 2,
+          "archive_sha256": "136991f15074ac3a663e02640b9d47bba09d134b5fd80465b5e11a8cbdade77a"
+        },
+        "x86_default_R1": {
+          "label": "DIAG-P5-B670-DEFAULT-LIFECYCLE-3-XB-R1",
+          "pass": 3,
+          "seconds": 45.6,
+          "first2_valid": true,
+          "closed": "R1_UNKNOWN_tuple_codec; R2 correctedone reused",
+          "archive_sha256": "568b8bec08fb1328439159adc6bac4ec8f9e83d04ff79823d58af5e8e04e2f58"
+        },
+        "x86_closed_R2": {
+          "label": "DIAG-P5-B670-CLOSE-OBSERVER-XB-R2",
+          "pass": 1,
+          "valid": true,
+          "archive_sha256": "024c7c695fa07b8dad4acc41da62d03eaa387c1612faff8a15beb0637a1d54a5",
+          "no_rerun_first2": true
+        },
+        "x86_clock_R1": {
+          "label": "DIAG-P5-B670-CLOCKMATCH-XB-R1",
+          "pass": 4,
+          "seconds": 43.8,
+          "CAS": 88,
+          "lost_market_only": 13,
+          "explicit_once": 3,
+          "explicit_once_all_installed": true,
+          "archive_sha256": "9f1e599613dd5169fb24137ed4721f6551e746a41c9b2c520b4807d98992ffac",
+          "missing_status_global": "corrected R2one, no other3 rerun"
+        },
+        "x86_clock_R2": {
+          "label": "DIAG-P5-B670-CLOCKMATCH-XB-R2",
+          "pass": 1,
+          "seconds": 17.1,
+          "valid_status_global_LATENCY": true,
+          "archive_sha256": "d3fa004ef5d2415f5cec267b6e2eee61f9ee7c4559bd8ec17b4dad17d6a07192",
+          "scope": "SYSTEM1; original3/CAS88 reused; rawOffsetnotproducedUNKNOWN"
+        },
+        "native_current_results": {
+          "primary_status": "RED_REJECTED_NTC_STALE_MARKET_DATA",
+          "primary_observer": "overallUNKNOWN_CAP64_FOR89REPORT; independentguard89OBSERVED_ONLY_errors0_overflowfalse; do not conflate",
+          "primary_measured_predicate": "forwarded symbol DISCONNECTED / global NO_TRADE; MD01canary silence3197ms exceeds3000ms; all72riskfreshchecks true; exactcanarygapcauseUNKNOWN",
+          "primary_analysis": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\native-result-analysis\\DELIVERY.json",
+          "clock_probe_status": "2REPRODUCED_DIRECT_REFRESH_STALE; marketonlyidentitymove; all6siblingssame",
+          "clock_analysis": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-matcher\\native-r2-conclusion\\conclusion.json",
+          "default_status": "3PASS_validscope; originalsuitecausesUNKNOWN",
+          "qualification": "NONE_DIAGNOSTIC_ONLY"
+        },
+        "canary_followon_x86": {
+          "label": "DIAG-P5-B670-PRIMARY-CANARY-XB-R1",
+          "session": 46212,
+          "terminal": true,
+          "exit": 0,
+          "actual": "1PASS41.0s",
+          "archive_sha256": "72b011365a9555aedc0ac4e7490f0dd765db90260c8444f79eb2a8646222afd5",
+          "archive_byte_verified": true,
+          "official_child_terminal": true,
+          "frozen_removed": true,
+          "observer_analysis": {
+            "report": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\canary-r1\\analysis-x86\\DELIVERY.json",
+            "sha256": "2fa9dfbe80bbab306715f81c9f55e5ad376fac227ae392b0ab4d30d1e931ba40",
+            "status": "OBSERVED_ONLY_COMPLETE_RETIRED",
+            "events": 81,
+            "exact_4way_wires": 11,
+            "observer_errors": 0,
+            "overflow": false,
+            "trim": 0,
+            "pending_sends": 0,
+            "native_old_cause": "UNKNOWN_PENDING_NATIVE_PROVENANCE"
+          },
+          "native": "UNRUN_TEST3_AFTER_ORIGINAL_B3_TERMINAL_ONLY",
+          "manifest_x86_sha256": "8d582cd3f48f5fbc9c64adc7bd21c5eb3d410f776844a95de490315386a1586e",
+          "manifest_native_sha256": "ca66a80409d24338ec282b4e89b14b027fc9a64fddbf183232aca2b382a95565",
+          "static_preflight": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\canary-r1\\ROOT-STATIC-PREFLIGHT.json"
+        },
+        "canary_followon_native": {
+          "label": "DIAG-P5-B670-PRIMARY-CANARY-T2-NB-R1",
+          "session": 4935,
+          "state": "TERMINAL1_REAPED_ARCHIVED_OWNED_CLEANUP_VERIFIED",
+          "target": "test2",
+          "manifest_sha256": "2134f27d1a7ac5802833a867617c24f0b61d9ac811cca1259a2a79c5953c27e4",
+          "actual_current_idle_verified_before_launch": true,
+          "qualification": "NONE_DIAGNOSTIC_ONLY",
+          "seconds": 149.1,
+          "archive_sha256": "a0291629793a4e4dcdc72d7e74d9bbc7b38fb9410bf1741f186a86dfcdbe5983",
+          "analysis_sha256": "996e54f732ed87caab8f7a54afeb0261b521abc57bf5d9d61ad8b5c313c59b74",
+          "actual": "INITIAL_PRIMARY_APPROVED; completedPRIMARY then REOPENpremarkNone failed",
+          "canary_gap_ns": 3601310786,
+          "before_preparation_gap_ns": 3249603728,
+          "observer": "OBSERVED_ONLY699events148unique4wayjoins; retired; allerrors0"
+        },
+        "predecessor_origin_x86": {
+          "label": "DIAG-P5-B670-PREDECESSOR-ORIGIN-4-XB-R1",
+          "session": 12944,
+          "state": "RUNNING",
+          "scope": "startup_cancel,reaper_cancel,realconnectionconstructor,CREATED; successful3notreplayed",
+          "manifest_sha256": "e21453368c49c4b56e1ba75c0488aa53b9e35f596a28f57788ed34ce47357d6a",
+          "static_F821_monitoring_sourcepins": "PASS",
+          "qualification": "NONE_DIAGNOSTIC_ONLY"
+        },
+        "fixture_repair": {
+          "head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
+          "src_tree_held": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+          "actor_sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4",
+          "reopen_sha256": "4785ff0b7f40ef3577fd320a88917063d786fcc8488897c8f8f2653da0c92e92",
+          "causal_old": "1expectedFAIL14.8s exactearlyreturn",
+          "causal_new": "1PASS16.2s",
+          "causal_proof": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\canary-r1\\fixture-final-causal-r1\\ACTUAL-OLD-NEW.json",
+          "current_qualifier": {
+            "session": 69842,
+            "label": "QUAL-P5-FIXTURE-A5BE-XB-B-R1",
+            "state": "RUNNING",
+            "full_current_PG": "GREEN",
+            "base": "b185bd4d2387f28bc324288921b6eb613b764283",
+            "affected_paths": 10,
+            "source_frozen_unchanged": true,
+            "monitor_cell": "4122",
+            "only_consumer_of_session69842": "cell4122",
+            "last_progress_percent": 69
+          },
+          "native_repaired_source": "PENDING_X86_THEN_ONEFOCUSED_PACKET; finaltest3"
+        },
+        "predecessor_origin_native": {
+          "label": "DIAG-P5-B670-PREDECESSOR-ORIGIN-4-T2-NB-R1",
+          "session": 45572,
+          "state": "TERMINAL0_REAPED_ARCHIVED_OWNED_CLEANUP_VERIFIED",
+          "actual_passed": 4,
+          "seconds": 138.6,
+          "archive_sha256": "add5d89ecd6bd29a9d967d6866cc04bb3b1733f7291ed561224e4f695a3063ed",
+          "analysis_sha256": "6cb34f2f1f3f14e6f791ce929ffdd5e9343c42f07b7e7b82d62bd2c6c87c7fac",
+          "physical_allocations": 365,
+          "physical_retirements": 365,
+          "active": 0,
+          "unclosed": 0,
+          "loops_created": 10,
+          "loops_closed": 10,
+          "observation": "VALID_SCOPE_LIMITED; historicalfullB2allocatorUNKNOWN; no speculativefix or healthyrepeat"
+        }
+      },
+      "isolated_clock_repair": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-repair-worktree",
+        "branch": "codex/p5-b670-clock-rebase",
+        "claim_commit": "6f8457c169",
+        "current_doc_merge": "652274295e",
+        "claimed_source": "src/trader/risk/memory_store.py::OwnedClockController.probe_once",
+        "claimed_test": "tests/unit/risk/test_market_source.py",
+        "source_candidate_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+        "status": "COMMITTED_CURRENT_OFFICIAL_PREGATE_GREEN_FOCUSED_LINUX_RUNNING_NOT_PHASE_ACCEPTED",
+        "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+        "causal_old": "2expectedFAIL1PASS",
+        "causal_new": "3PASS",
+        "pregate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-cas-design\\formal-pregate-b185-r1\\result.json",
+        "focused_label": "QUAL-P5-CLOCK-B185-XB-B-R1",
+        "focused_session": 70961,
+        "source_review": {
+          "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+          "verdict": "CLOSED0_SOURCE_REVIEW_ONLY",
+          "findings": 0,
+          "report": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-integrated-review\\review-b185bd4.json",
+          "sha256": "4997a9e178a43c1afb12bbe6c2e28304946ea7b2d30fcb4f560af940cecd4386",
+          "all_reviewed_bytes_verified": true,
+          "runtime_acceptance": "PENDING"
+        },
+        "qualification_monitor": {
+          "functions_exec_cell": "4039",
+          "owns_unified_session": 70961,
+          "state": "TERMINAL0_REAPED",
+          "label": "QUAL-P5-CLOCK-B185-XB-B-R1"
+        },
+        "remote_branch": {
+          "branch": "codex/p5-b670-clock-rebase",
+          "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+          "normal_push": true,
+          "ls_remote_verified": true,
+          "pr216_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+          "product_main_unchanged": true
+        },
+        "src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+        "tests_tree": "21aadd106386e4a909331fc1b2d67edd796e353d",
+        "qualified_x86": {
+          "label": "QUAL-P5-CLOCK-B185-XB-B-R1",
+          "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+          "actual_passed": 14762,
+          "deselected": 1,
+          "failed": 0,
+          "seconds": 3595.5,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-CLOCK-B185-XB-B-R1.zip",
+          "archive_sha256": "4605bc306f39a3d646d09e41a4b23f20a280cd63da02dd05dbee8402b6787d1a",
+          "worktree_removed": true,
+          "component": "clock repair affected38 officialB qualification; no phaseacceptance"
+        },
+        "current_head": "36b5fb7e679232c39da4df37b29398aab8f806f5",
+        "remote_current_head_verified": "36b5fb7e679232c39da4df37b29398aab8f806f5",
+        "claim_fixture_main_merge": "d0438dc85c8d31eb807a6c53cc509ed4d0c1ec3b",
+        "code_and_tests_head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
+        "current_status": "CLEAN_36B5_DOC_RESULT_AFTER_A5_TESTFIX; srcb084/tests21a unchanged; remotea5verified; currentQualFrozenA5untouched"
+      },
+      "workflow_current_observation": {
+        "pregate_sha256": "6a3fc72138512d68235e9f562bc3299cc5dacf3470f2fbddbe79e57fbf13b349",
+        "q53c3_rA64d": "UNCHANGED",
+        "PG": "8c/8d changedafter original fullPG; no currentHreceipt retag or livecontrolleredit; futurecallers must use currentofficialPG"
+      },
+      "sync_latest_attempt": {
+        "session": 95996,
+        "terminal": true,
+        "exit": 1,
+        "status": "LOCKHELD_PRESERVED",
+        "no_lock_break": true
+      },
+      "user_delegation_20261129": {
+        "status": "APPROVED_AND_DOCS_MAIN_VERIFIED",
+        "scoped_question": "call_111b6aca6b504901af554833a4b81e46",
+        "scoped_approval": "PRIMARYcanary1test2job+docs-onlymain",
+        "followup_user_delegation": "Continue Phase5 autonomously without routinepermissionquestions; no otherassistantworking",
+        "decision": "P5-AUTONOMY-IDLE-TESTS-20261129",
+        "main": "1cf091f8f5727b22d369a8af1c2dacef51e29e1a",
+        "remote_verified": true,
+        "scope": "NecessaryP5diagnosticfollowups mayuseidleofficialtestcontainerswithoutnewperpacketloans; owners/locks/foreignwork/realgatespreserved; max2native; finaltest3; no newphase/user-onlyacts",
+        "no_pending_permission": true
+      },
+      "repaired_native_packet": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\REPAIRED-NATIVE-14-PACKET.json",
+        "state": "PREPARED_NOT_LAUNCHED_WAIT_FIXTURE_X86_TERMINAL",
+        "target": "test2",
+        "selectors": 14,
+        "final_acceptance_target": "test3",
+        "no_approval_required": "P5-AUTONOMY-IDLE-TESTS main1cf",
+        "no_other_assistant_active": true
+      },
+      "future_final_controller": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep",
+        "delivery_sha256": "36f35320bf56067944f4f74b36656b764318f124318905c1c46576dc3c4f7144",
+        "controller_sha256": "f01cdce471395dbd9a4210b82dcdf14ef4a92d88b4b3c4d82852636822138aa0",
+        "root_preflight": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep\\ROOT-PREFLIGHT.json",
+        "state_initialized": false,
+        "scope": "Onlyinit/main AST +currentofficialPGpin; oldHlivepacket unchanged; actualfinalhead/main/base/stem mustsupplied afterPrerequisites; no guessedcounts/evidence/closurepublisher"
       }
     },
     "pre_b670_stale_root_status_preserved": {

@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Any, Protocol, TextIO
 import websockets
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine
+    from collections.abc import Coroutine, Iterator
 
 LOG = logging.getLogger("public-market")
 HOSTS = {
@@ -1224,6 +1224,36 @@ def take_lock(root: Path, name: str) -> TextIO:
     return handle
 
 
+def share_lock(root: Path, name: str) -> TextIO:
+    """A shared hold on .<name>.lock, refused while take_lock(root, name) is held and refusing
+    it in turn; several shared holders coexist."""
+    durable_directory(root)
+    handle = (root / f".{name}.lock").open("a+", encoding="utf-8")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BaseException:
+        handle.close()
+        raise
+    return handle
+
+
+@contextlib.contextmanager
+def mode_locks(root: Path, mode: str, venue: str | None) -> Iterator[None]:
+    """The mode's exclusive lock; a venue worker holds a shared .live.lock first, for its life.
+
+    The combined live and the venue workers write the same trades, gaps and progress files and
+    compact the same closed days, which only the process lock makes theirs: a worker is refused
+    while the combined live holds .live.lock, the combined live while any worker holds its share,
+    and workers of different venues coexist, each with its own exclusive .live-<venue>.lock.
+    """
+    if venue is None:
+        with take_lock(root, mode):
+            yield
+    else:
+        with share_lock(root, "live"), take_lock(root, f"live-{venue}"):
+            yield
+
+
 def selftest() -> None:
     with tempfile.TemporaryDirectory(prefix="public-market-selftest-") as folder:
         root = Path(folder)
@@ -1300,8 +1330,7 @@ def main() -> int:
         except LiveConfigError as exc:
             print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
             return 1
-    # Each venue worker holds its own lock (.live-<venue>.lock); the combined live keeps .live.lock.
-    with take_lock(args.root, args.mode if args.venue is None else f"live-{args.venue}"):
+    with mode_locks(args.root, args.mode, args.venue):
         loop = asyncio.SelectorEventLoop()
         task: asyncio.Task[None] | None = None
         try:

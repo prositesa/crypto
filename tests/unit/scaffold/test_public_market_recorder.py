@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import copy
 import gzip
 import json
@@ -19,7 +20,7 @@ from scripts import public_market_recorder as recorder
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine
+    from collections.abc import Coroutine, Iterator
 
     from websockets.asyncio.server import ServerConnection
 
@@ -690,6 +691,7 @@ def _refuse_lock(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("this command line must not take a recording lock")
 
     monkeypatch.setattr(recorder, "take_lock", refused)
+    monkeypatch.setattr(recorder, "share_lock", refused)
 
 
 def test_shipped_live_settings_keep_todays_scope_and_pass_check_config(
@@ -913,44 +915,118 @@ def test_live_venue_cli_refuses_foreign_or_incomplete_arguments(
     assert "error:" in capsys.readouterr().err
 
 
+def _inventory(folder: Path) -> tuple[Path, list[str]]:
+    pinned = [f"C{i}USDT" for i in range(59, 9, -1)]
+    path = folder / "symbols.json"
+    recorder.publish_bytes(path, recorder.canonical({"schema": 1, "symbols": pinned}))
+    return path, pinned
+
+
 @pytest.mark.parametrize("venue", [None, "binance", "bybit", "okx"])
 def test_main_runs_each_venue_worker_under_its_own_lock(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, venue: str | None
 ) -> None:
     root = tmp_path / "recording"
-    pinned = [f"C{i}USDT" for i in range(59, 9, -1)]
-    symbols = tmp_path / "symbols.json"
-    recorder.publish_bytes(symbols, recorder.canonical({"schema": 1, "symbols": pinned}))
+    symbols, pinned = _inventory(tmp_path)
     config = _write_live(tmp_path / "settings", LIVE_DEFAULT)
-    names: list[str] = []
+    events: list[str] = []
     calls: list[tuple[Path, str | None, object, list[str] | None]] = []
-    real_lock = recorder.take_lock
+    real_take, real_share = recorder.take_lock, recorder.share_lock
 
-    def tracked(path: Path, name: str) -> TextIO:
-        names.append(name)
-        return real_lock(path, name)
+    @contextlib.contextmanager
+    def exclusive(path: Path, name: str) -> Iterator[TextIO]:
+        with real_take(path, name) as handle:
+            events.append(f"exclusive {name}")
+            yield handle
+        events.append(f"released {name}")
+
+    @contextlib.contextmanager
+    def shared(path: Path, name: str) -> Iterator[TextIO]:
+        with real_share(path, name) as handle:
+            events.append(f"shared {name}")
+            yield handle
+        events.append(f"released shared {name}")
 
     async def worker(
         root: Path, venue: str, settings: recorder.LiveSettings, symbols: list[str] | None
     ) -> None:
+        events.append("recording")
         calls.append((root, venue, settings.current, symbols))
 
     async def combined(root: Path, symbols: list[str]) -> None:
+        events.append("recording")
         calls.append((root, None, None, symbols))
 
-    monkeypatch.setattr(recorder, "take_lock", tracked)
+    monkeypatch.setattr(recorder, "take_lock", exclusive)
+    monkeypatch.setattr(recorder, "share_lock", shared)
     monkeypatch.setattr(recorder, "live_worker", worker)
     monkeypatch.setattr(recorder, "live", combined)
     argv = ["live", "--root", str(root), "--inventory", str(symbols)]
     if venue is not None:
         argv += ["--venue", venue, "--config", str(config)]
     assert _main(monkeypatch, argv) == 0
+    # The shared .live.lock is taken before the venue lock, held for the worker's whole life
+    # and released last; the combined live takes only its exclusive .live.lock, as before.
+    assert events == (
+        ["exclusive live", "recording", "released live"]
+        if venue is None
+        else [
+            "shared live",
+            f"exclusive live-{venue}",
+            "recording",
+            f"released live-{venue}",
+            "released shared live",
+        ]
+    )
     lock = "live" if venue is None else f"live-{venue}"
-    assert names == [lock]
-    assert sorted(path.name for path in root.iterdir()) == [f".{lock}.lock"]
+    assert {path.name for path in root.iterdir()} == {f".{lock}.lock", ".live.lock"}
     expected_symbols = pinned if venue in (None, "binance") else None
     expected_settings = None if venue is None else LIVE_DEFAULT
     assert calls == [(root, venue, expected_settings, expected_symbols)]
+
+
+@pytest.mark.parametrize(
+    ("venue", "other"), [("binance", "bybit"), ("bybit", "okx"), ("okx", "binance")]
+)
+def test_combined_live_and_venue_workers_refuse_each_other_before_any_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, venue: str, other: str
+) -> None:
+    """Both would write trades/gaps/progress of the same venue and compact the same closed day,
+    which only the process lock makes theirs (review of 1f6d08d566)."""
+    root = tmp_path / "recording"
+    symbols, _pinned = _inventory(tmp_path)
+    config = _write_live(tmp_path / "settings", LIVE_DEFAULT)
+    combined = ["live", "--root", str(root), "--inventory", str(symbols)]
+    started: list[str | None] = []
+
+    def refused(*_args: object) -> object:
+        raise AssertionError("a refused recorder must not start recording")
+
+    async def worker(_root: Path, venue: str, *_args: object) -> None:
+        started.append(venue)
+
+    def run_worker(name: str) -> int:
+        return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+
+    monkeypatch.setattr(recorder, "live", refused)
+    monkeypatch.setattr(recorder, "live_worker", refused)
+    with recorder.take_lock(root, "live"), pytest.raises(BlockingIOError):
+        run_worker(venue)
+    # Refused at its shared hold, before its own venue lock file existed.
+    assert [path.name for path in root.iterdir()] == [".live.lock"]
+    with recorder.share_lock(root, "live"), recorder.take_lock(root, f"live-{venue}"):
+        with pytest.raises(BlockingIOError):
+            _main(monkeypatch, combined)
+        with pytest.raises(BlockingIOError):
+            run_worker(venue)
+        monkeypatch.setattr(recorder, "live_worker", worker)
+        assert run_worker(other) == 0
+    assert started == [other]
+    assert {path.name for path in root.iterdir()} == {
+        ".live.lock",
+        f".live-{venue}.lock",
+        f".live-{other}.lock",
+    }
 
 
 def test_venue_worker_with_invalid_settings_refuses_before_its_lock(
@@ -965,23 +1041,39 @@ def test_venue_worker_with_invalid_settings_refuses_before_its_lock(
     assert not root.exists()
 
 
-def test_each_venue_worker_holds_its_own_process_lock(tmp_path: Path) -> None:
-    with recorder.take_lock(tmp_path, "live-binance"):
-        with (
-            recorder.take_lock(tmp_path, "live-bybit"),
-            recorder.take_lock(tmp_path, "live-okx"),
-            recorder.take_lock(tmp_path, "live"),
-        ):
+def test_venue_worker_locks_coexist_but_exclude_the_combined_live_and_their_own_venue(
+    tmp_path: Path,
+) -> None:
+    # A running combined live refuses every venue worker's shared hold.
+    with recorder.mode_locks(tmp_path, "live", None):
+        for venue in ("binance", "bybit", "okx"):
+            with pytest.raises(BlockingIOError), recorder.mode_locks(tmp_path, "live", venue):
+                pass
+    # Workers of different venues coexist; the combined live and the same venue are refused.
+    with (
+        recorder.mode_locks(tmp_path, "live", "binance"),
+        recorder.mode_locks(tmp_path, "live", "bybit"),
+    ):
+        with pytest.raises(BlockingIOError), recorder.mode_locks(tmp_path, "live", None):
             pass
-        with pytest.raises(BlockingIOError):
-            recorder.take_lock(tmp_path, "live-binance")
-    with recorder.take_lock(tmp_path, "live-binance") as acquired:
-        assert not acquired.closed
+        with pytest.raises(BlockingIOError), recorder.mode_locks(tmp_path, "live", "binance"):
+            pass
+        with recorder.mode_locks(tmp_path, "live", "okx"):
+            pass
+    # One worker left still refuses the combined live; with none left it starts again.
+    with recorder.mode_locks(tmp_path, "live", "okx"), pytest.raises(BlockingIOError):
+        recorder.take_lock(tmp_path, "live")
+    with recorder.mode_locks(tmp_path, "live", None):
+        pass
+    # Every other mode keeps its own exclusive lock only.
+    with recorder.mode_locks(tmp_path, "ratios", None), pytest.raises(BlockingIOError):
+        recorder.take_lock(tmp_path, "ratios")
     assert sorted(path.name for path in tmp_path.iterdir()) == [
         ".live-binance.lock",
         ".live-bybit.lock",
         ".live-okx.lock",
         ".live.lock",
+        ".ratios.lock",
     ]
 
 

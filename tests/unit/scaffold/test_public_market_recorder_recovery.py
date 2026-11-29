@@ -538,6 +538,9 @@ def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # 
     async def shutdown() -> None:
         with pytest.raises(BlockingIOError):
             real_lock(root, lock)
+        # A venue worker's shared .live.lock still refuses the combined live here.
+        with pytest.raises(BlockingIOError):
+            real_lock(root, "live")
         assert not exited.is_set()
         release.set()
         await real_shutdown()
@@ -557,7 +560,9 @@ def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # 
         if not loop.is_closed():
             loop.close()
     assert exited.is_set()
-    assert sorted(path.name for path in root.iterdir()) == [f".{lock}.lock"]
+    assert {path.name for path in root.iterdir()} == {f".{lock}.lock", ".live.lock"}
+    with real_lock(root, "live") as combined:
+        assert not combined.closed
     with real_lock(root, lock) as unlocked:
         assert not unlocked.closed
 

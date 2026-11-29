@@ -4148,6 +4148,46 @@ def test_an_acknowledged_subscribe_ends_the_refusal_of_its_topic(
     }
 
 
+def test_a_refused_topic_with_no_ack_ends_its_refusal_at_its_first_trade(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The measured 'already subscribed' case: a request [BBB, CCC] where BBB was refused before
+    and CCC is already subscribed. Bybit subscribes BBB (it comes before CCC) but answers with the
+    refusal of CCC, so BBB gets no success ack: only its first trade, through _frame, ends its
+    refusal, with its own row closed, the refusal gone from the progress file and no stopped row
+    for it after a restart."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = _open_pool(tmp_path, ["BBBUSDT", "CCCUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("BBBUSDT", "c00-1"))
+    # The next refresh lifts the block and the socket sends BBB with CCC, already subscribed.
+    c00.blocked.clear()
+    c00.pending = {"c00-3": ["BBBUSDT", "CCCUSDT"]}
+    c00.subscribed = frozenset({"BBBUSDT", "CCCUSDT"})
+    message = "error:already subscribed,topic:publicTrade.CCCUSDT"
+    pool._frame(c00, {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": "c00-3"})
+    assert c00.refused_since == {"BBBUSDT": REFUSAL_MS}
+    assert c00.subscribed == frozenset({"BBBUSDT", "CCCUSDT"})
+    first_trade_ms = REFUSAL_MS + 5_000
+    clock[0] = first_trade_ms
+    pool._frame(c00, _trade_frame("BBBUSDT", "first-"))
+    assert c00.refused_since == {}
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    rows = [row for row in _gap_rows(tmp_path) if row["symbols"] == ["BBBUSDT"]]
+    assert len(rows) == 2
+    assert {(row["from_ms"], row["to_ms"]) for row in rows} == {
+        (REFUSAL_MS, None),
+        (REFUSAL_MS, first_trade_ms),
+    }
+    restart_ms = TRADE_MS + 60_000
+    clock[0] = restart_ms
+    recorder.BybitPool(tmp_path, ["BBBUSDT", "CCCUSDT"], lambda: 15_000).plan()
+    assert [row for row in _gap_rows(tmp_path) if row.get("stopped_ms") == restart_ms] == []
+
+
 def test_a_late_refusal_of_a_symbol_the_refresh_removed_leaves_no_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

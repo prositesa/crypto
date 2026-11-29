@@ -1792,8 +1792,8 @@ class BybitPool:
             members = layout[key]
             down = min(starts[symbol] for symbol in members)
             connection = BybitConnection(key, members, _carried(members, prior), down)
-            # A refused member stays refused on its new connection, and keeps capping its saved
-            # coverage at the refusal.
+            # A refused member's own refusal (and block) moves with it to its new connection, keyed
+            # by symbol: its gap counts from its refusal; the connection's coverage is not capped.
             connection.refused_since = {s: refused[s] for s in members if s in refused}
             connection.blocked = {s for s in members if s in blocked}
             connections[key] = connection

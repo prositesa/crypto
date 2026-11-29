@@ -1,0 +1,41 @@
+{
+  "schema": "router-transport-r3-static-semantic-compatibility-v1",
+  "runtime": "NO_FUNCTION_EXECUTION_NO_IMPORT_NO_RUNTIME_RERUN",
+  "r2_source_sha256": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+  "r3_source_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+  "inverse_ast_equal": true,
+  "permitted_inverse_counts": {
+    "suppress_import": 1,
+    "named_constant_declaration": 1,
+    "named_constant_uses": 2,
+    "safe_suppress": 1,
+    "cast_type_quote": 1
+  },
+  "reasoning": {
+    "noqa_and_format": "Comments/layout only",
+    "cast_quote": "typing.cast returns its value unchanged; type argument is not used at runtime",
+    "SSH_TRANSPORT_EXIT": "Final literal255 substituted at the original two sites; native deadlines/branches untouched",
+    "suppress": "Replaces only try/except BrokenPipeError:pass after actual result save, with the same exception match"
+  },
+  "controls": {
+    "pipe_controls.py": {
+      "test_count": 7,
+      "only_candidate_input_pin_changed": true,
+      "r2_sha256": "3180c3b712cda823aa4d0a15aa4a7512cd084c4317d8f81fb17b3aec7fbc5eb8",
+      "r3_sha256": "7fe0554a1c49ddf81e5a97d176b2937a9d0f6a1a2d249140d4cbbef453092416"
+    },
+    "transport_controls.py": {
+      "test_count": 9,
+      "only_candidate_input_pin_changed": true,
+      "r2_sha256": "1d55505bce6c169283c3047189adff1894f15d8e82ef3a030ec7ba3f72cc3cf6",
+      "r3_sha256": "c7882161c41aca92a1ffc48547db5b57e700628a8c3f05a469a32dde3ac0d14a"
+    }
+  },
+  "r2_actual_runtime_association": {
+    "reported_by": "Root",
+    "linux_result": "7+9 PASS no issues",
+    "candidate_sha256": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+    "archive_sha256": "20f95f637bfdaea366e01ad9a7c4b293fb1c4425a8fd47e45269e37c29b93a73",
+    "r3_runtime": "NOT_RERUN; Root decides focused verification/adoption; no new runtime GREEN claim"
+  }
+}

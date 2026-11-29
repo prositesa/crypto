@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 3a8075139414f37a98fd7cd393851749e8c440f8 merge-base 3a8075139, HEAD c7503bc03, 2 changed files (2 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-c7503bc032-rvonappv
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=c7503bc032
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/scaffold/test_tape_day_files_funding.py", "tests/unit/scaffold/test_tape_kraken.py", "tests/unit/scaffold/test_tape_statistics_focus.py", "tests/unit/scaffold/test_tape_statistics_recovery.py"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_tape_kraken.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 5 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/unit/scaffold/test_tape_day_files_funding.py tests/unit/scaffold/test_tape_kraken.py tests/unit/scaffold/test_tape_statistics_focus.py tests/unit/scaffold/test_tape_statistics_recovery.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: tests/unit/scaffold/test_tape_kraken.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_tape_kraken.py

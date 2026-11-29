@@ -1,0 +1,83 @@
+{
+  "schema": "router-original-transport-repair-packet-v2",
+  "state": "UNREADY_SOURCE_REVIEW_AND_LINUX_CONTROLS_REQUIRED",
+  "runtime": "UNRUN; no candidate/baseline/product import or test, no official/source edits, Git, Docker, remote, launch, stop, cleanup or lock action",
+  "carrier_reported_by_Root": "216e5c7f4992c05150ea3d290bd4439760457c13",
+  "baseline_sha256": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+  "candidate_sha256": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+  "files": {
+    "baseline/linux_gate.py": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+    "candidate/linux_gate.py": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+    "harness-only.patch": "430ddc2ed10b60456dcef08528f3b3ef27add34455fde5d95e727ca8a038f632",
+    "pipe_controls.py": "3180c3b712cda823aa4d0a15aa4a7512cd084c4317d8f81fb17b3aec7fbc5eb8",
+    "README.md": "cf8dab6dca1772ab970de0343a9403c40e3deeef2dbd8b72b92532d764dbff9a",
+    "router-transport.patch": "eb1e186fe0656dba0d03581684837283c9074e037f4b3c60d772a13159cab7c7",
+    "transport_controls.py": "1d55505bce6c169283c3047189adff1894f15d8e82ef3a030ec7ba3f72cc3cf6"
+  },
+  "static_validation": {
+    "ast_compile_only": "PASS",
+    "changed_existing_functions": [
+      "_copy_stream",
+      "_run_child",
+      "router_inner_main",
+      "router_clean_main",
+      "clean_command",
+      "_clean",
+      "_router_run",
+      "_parser"
+    ],
+    "added_functions": [
+      "_echo_output",
+      "_transport_completion_owner"
+    ],
+    "budgets_start_timeout_owner_evaluator_held": true,
+    "test_counts": {
+      "pipe_controls.py": 7,
+      "transport_controls.py": 9
+    }
+  },
+  "controls": {
+    "state": "UNRUN_PENDING_ROOT_LINUX",
+    "pipe": {
+      "tests": 7,
+      "sha256": "3180c3b712cda823aa4d0a15aa4a7512cd084c4317d8f81fb17b3aec7fbc5eb8"
+    },
+    "transport": {
+      "tests": 9,
+      "sha256": "1d55505bce6c169283c3047189adff1894f15d8e82ef3a030ec7ba3f72cc3cf6"
+    },
+    "commands": [
+      "python -I /controls/pipe_controls.py --candidate /controls/candidate/linux_gate.py --baseline /controls/baseline/linux_gate.py",
+      "python -I /controls/transport_controls.py --candidate /controls/candidate/linux_gate.py --baseline /controls/baseline/linux_gate.py"
+    ],
+    "classification": "Workflow controls only, not product/native/phase acceptance"
+  },
+  "constraints": {
+    "polling": false,
+    "new_clock_read": false,
+    "new_deadline": false,
+    "native_start_command_unchanged": true,
+    "same_run_only": true,
+    "no_relaunch_or_test_rerun": true,
+    "no_qualifier_recovery_route": true,
+    "explicit_cancel_uses_original_owner_cleanup": true,
+    "unexpected_error_is_not_EPIPE": true,
+    "automatic_wait_for_later_completion": "NOT_IMPLEMENTED fixed600 SCP API has no original remaining-budget parameter",
+    "exceptional_lock_release_lifecycle": "UNRESOLVED_EXISTING_RISK; empty record never availability; review must decide readiness",
+    "historical_B2_cause": "INFERENCE; future controls can prove code vulnerability, not historical causation",
+    "delta_condition2": "Tracked linux_gate.py adoption is an excluded path; no old-source/delta gate credit"
+  },
+  "predecessor": {
+    "manifest_sha256": "1b7fa0e3278d0bd29c55de8a4b249f3679b1500efef673d7197e5dae7766aad4",
+    "preserved_unchanged": true
+  },
+  "harness_repair": {
+    "finding": "Fixture.run StringIO stdout has no .buffer for actual console echo",
+    "changed_python_items": [
+      "Fixture.run"
+    ],
+    "candidate_source_held": true,
+    "candidate_sha256": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+    "validation": "Source/data hash checks and AST/compile only; runtime UNRUN"
+  }
+}

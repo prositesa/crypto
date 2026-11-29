@@ -1,0 +1,73 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-L0-e1386a-A",
+ "label": "QUAL-L0-e1386a-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-L0-e1386a-A",
+  "--",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_journal_copies.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T09:04:50Z",
+  "head": "e1386ab22577561c33c19d36021f974126effe6b",
+  "tree": "1fe53ce6a3257e12d2c429b3cf9c5314d6711966",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "a2e0da482358738f06f575bd2ab38c8316888882609433fecbebdff1cfe3b698"
+ },
+ "after": {
+  "utc": "2026-11-29T09:06:12Z",
+  "head": "e1386ab22577561c33c19d36021f974126effe6b",
+  "tree": "1fe53ce6a3257e12d2c429b3cf9c5314d6711966",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "a2e0da482358738f06f575bd2ab38c8316888882609433fecbebdff1cfe3b698"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py"
+   ],
+   "pregate_stdout_sha256": "30caca48c430916a1e2045979a9035a90e8c75f9cf28df9dc21b02fa33c9d01c",
+   "source_head": "e1386ab22577561c33c19d36021f974126effe6b",
+   "source_tree": "1fe53ce6a3257e12d2c429b3cf9c5314d6711966",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-L0-e1386a-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 448492
+}

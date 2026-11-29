@@ -1,0 +1,1529 @@
+{
+  "summary": "Read-only map of current main against LIVE-DESIGN (all-venue live trades): what is done, partial or missing per section",
+  "agentCount": 6,
+  "logs": [],
+  "result": {
+    "maps": [
+      {
+        "area": "recorder",
+        "items": [
+          {
+            "design_ref": "S1 Binance row",
+            "item": "Binance live scope: every crypto USDT/USDC PERPETUAL (contractType PERPETUAL, marginAsset==quoteAsset, TRADIFI_PERPETUAL excluded), status TRADING|PENDING_TRADING (563)",
+            "status": "MISSING",
+            "evidence": "Only the pinned 50: inventory() :246-257 (SYMBOL_COUNT=50 :51, regex [A-Z0-9]+USDT) fed by main() :1050 via --inventory :1030-1035; URL built from that list :901-904",
+            "remaining": "New Binance live catalogue builder + state 'pinned' keeps inventory() only for that state (S6)"
+          },
+          {
+            "design_ref": "S1 Bybit row (raw)",
+            "item": "Bybit raw trades scope: crypto (symbolType '' or innovation) USDT + USDC (...PERP) LinearPerpetual, Trading|PreLaunch (584)",
+            "status": "MISSING",
+            "evidence": "bybit_symbols :319-341 = status Trading, LinearPerpetual, quoteCoin USDT, every symbolType; its regex [A-Z0-9]+USDT (:339) refuses USDC names; raw rows never written for Bybit (:948-949)",
+            "remaining": "New live-only Bybit catalogue function (do NOT widen bybit_symbols: ratio_catalogue :360 uses it)"
+          },
+          {
+            "design_ref": "S1 Bybit row (taker buckets), S1 last para",
+            "item": "Taker buckets keep today's scope (USDT LinearPerpetual Trading, every symbolType) 'until Q-L1'",
+            "status": "SUPERSEDED",
+            "evidence": "Behaviour exists: TakerBuckets :800-877 fed by bybit_symbols via live() :984. Its rationale (wait for Q-L1) is gone: DATA-TOOLS-DESIGN-ANSWERS-20261127 (1) = live recording crypto only, TradFi not recorded",
+            "remaining": "Owner decision needed: narrow taker buckets to crypto (answer 1 reading) or keep the 838-symbol scope incl. stock/ETF/commodity/forex; connection subscribes union, writers filter"
+          },
+          {
+            "design_ref": "S1 OKX row",
+            "item": "OKX trades-all, crypto (instCategory \"1\") linear USDT/USDC SWAP, state live|preopen (289)",
+            "status": "MISSING",
+            "evidence": "No OKX stream code in recorder; HOSTS has okx https://www.okx.com (:42) for ratios only",
+            "remaining": "Catalogue, business-URL connection, trades-all parsing, raw writer trades/okx"
+          },
+          {
+            "design_ref": "S1 Kraken row + answer (1)",
+            "item": "Kraken stays in tape_recorder; TradFi PF_ narrowed in the same change (answer 1)",
+            "status": "MISSING",
+            "evidence": "deploy/router/tape_recorder.py live_perpetuals :1156-1169 filters only KRAKEN_SYMBOL_RE PF_[A-Z0-9]{1,30}USD (:1025), tradeable, not isExpired; no category filter",
+            "remaining": "Exclude TradFi categories (design 0.3: xStocks, Equities, Commodities, Forex, Pre-IPO, Indices; measure field name on /instruments first); test_tape_kraken.py"
+          },
+          {
+            "design_ref": "S1 'Never recorded live'",
+            "item": "No coin-margined, dated, spot, margin, options live recording",
+            "status": "DONE",
+            "evidence": "Recorder only opens wss://fstream.binance.com/market/stream (:902) and wss://stream.bybit.com/v5/public/linear (:906) with LinearPerpetual filter; tape_recorder PF_ only (:1025) excludes PI_/FI_/FF_",
+            "remaining": "New catalogues must keep these exclusions (COIN-M-REMOVED, FUTURES-ONLY-BUILD)"
+          },
+          {
+            "design_ref": "S2 bullet 1",
+            "item": "One worker process per venue: live --venue binance|bybit|okx --root ... --config /data/recorder/live.json",
+            "status": "MISSING",
+            "evidence": "main() :1025-1070: mode choices ('ratios','history','live') :1027; no --venue/--config; --inventory :1030-1035",
+            "remaining": "Add --venue/--config; keep in scripts/public_market_recorder.py (no new scripts/ file: test_tripwires public_clocks :295-305 has a row only for existing files)"
+          },
+          {
+            "design_ref": "S2 bullet 2",
+            "item": "Remove combined live TaskGroup; locks .live-binance/.live-bybit/.live-okx.lock",
+            "status": "MISSING",
+            "evidence": "live() :980-999 = TaskGroup{stream(binance), bybit_stream}; take_lock(args.root, args.mode) :1045 -> <root>/.live.lock (take_lock :1002-1010)",
+            "remaining": "Per-venue lock name; start script modes live-binance/bybit/okx (S12, outside this area)"
+          },
+          {
+            "design_ref": "S2 bullet 3",
+            "item": "ratios/history unchanged; live catalogue is a new function",
+            "status": "PARTIAL",
+            "evidence": "ratios() :554-582 / ratio_catalogue :344-370 untouched and use bybit_symbols :360",
+            "remaining": "Live catalogue functions not written (S3)"
+          },
+          {
+            "design_ref": "S2 bullet 4",
+            "item": "Per worker: one catalogue task, N connection tasks, shared StreamBatch per area (trades, gaps, catalogue), one compactor; state off = idle process re-reading settings every 60 s; Binance filter as set lookup",
+            "status": "MISSING",
+            "evidence": "stream() :880-977 is ONE connection owning its own StreamBatch(trades) :882, gaps :883, TakerBuckets :884, compactor :885, progress :886; Binance filter :933 'data.get(\"s\") in symbols' on a list",
+            "remaining": "Restructure; stream() already carries noqa C901/PLR0912/PLR0915 (:880) so split into helpers, no new waivers (lesson 23)"
+          },
+          {
+            "design_ref": "S3 table Binance",
+            "item": "Binance catalogue GET https://fapi.binance.com/fapi/v1/exchangeInfo; host added to closed HOSTS",
+            "status": "MISSING",
+            "evidence": "HOSTS :40-43 = bybit, okx only; PublicHTTP._get :226-243 enforces netloc in HOSTS values; refusal check :238-242 (code != \"0\")",
+            "remaining": "Add host; NOTE public_liquidation_recorder.py :718-728 loads this file and uses module.PublicHTTP._get, so a new HOSTS entry widens its allowed hosts until L0 lands"
+          },
+          {
+            "design_ref": "S3 table Bybit/OKX",
+            "item": "Bybit live catalogue (cursor pages, Trading|PreLaunch, USDC) and OKX /api/v5/public/instruments?instType=SWAP (live|preopen)",
+            "status": "MISSING",
+            "evidence": "Only bybit_symbols :319-341 (cursor loop + repeated-cursor refusal reusable); no OKX instruments reader",
+            "remaining": "Two new builders + response-shaped fixtures (S14.2)"
+          },
+          {
+            "design_ref": "S3 bullets 1-2",
+            "item": "Refresh every catalogue_refresh_s (300) with subscribe/unsubscribe on the open connection, no reconnect/gap; failed refresh keeps last set; drop > max_drop_fraction 0.10 refused",
+            "status": "MISSING",
+            "evidence": "Bybit catalogue read once per stream() lifetime: live().bybit_stream :981-995 re-reads only after stream() exits (floor path); stream() never returns otherwise; Binance list static. Last-good-scope pattern exists only for ratios (_catalogue_retry :373-381; test_catalogue_refresh_failure_retains_last_validated_scope_and_keeps_recording recovery :676)",
+            "remaining": "Refresh task, diff subscribe/unsubscribe per venue, drop-fraction guard"
+          },
+          {
+            "design_ref": "S3 bullet 3",
+            "item": "Journal area catalogue/<venue> rows {added, removed, assignment digest, source sha256}; progress/catalogue/<venue>.json",
+            "status": "MISSING",
+            "evidence": "No catalogue area or progress/catalogue in recorder",
+            "remaining": "Write both; one writer per venue worker"
+          },
+          {
+            "design_ref": "S3 bullet 4 (Kraken)",
+            "item": "KRAKEN_INSTRUMENTS_EVERY_S 3600 -> 300",
+            "status": "MISSING",
+            "evidence": "tape_recorder.py :1048 KRAKEN_INSTRUMENTS_EVERY_S = 3600.0, used in poll_kraken_instruments :1358; diff-subscribe on open connection already exists (KrakenTrades.update :1217-1230, subscribe :1232+)",
+            "remaining": "Change constant + test_tape_kraken.py"
+          },
+          {
+            "design_ref": "S4.1 Binance",
+            "item": "streams_per_connection 250 (max 1024); first batch in ?streams=, rest via SUBSCRIBE batches of 200 paced <=5/s; ready when every {\"result\":null,\"id\":n} acked; error answer reopens",
+            "status": "MISSING",
+            "evidence": "One URL with all symbols :901-904; no SUBSCRIBE, ack or error-id handling",
+            "remaining": "All; acceptance of 200-param SUBSCRIBE on /market/stream still to be measured (S16)"
+          },
+          {
+            "design_ref": "S4.1 Bybit",
+            "item": "Split connections so args JSON < args_chars_per_connection 15000; heartbeat 20 s",
+            "status": "PARTIAL",
+            "evidence": "Heartbeat exists: HEARTBEAT_S=20 :56, ping :922-924. No split: one subscribe of all symbols :914-919; whole-set check len(json.dumps(args)) > WS_ARGS_LIMIT (21_000, :55) in live() :985-991 raises and retries every 60 s (:993-995)",
+            "remaining": "Per-connection split by args length"
+          },
+          {
+            "design_ref": "S4.1 OKX",
+            "item": "One business connection, subscribe requests < 60 KB, <= requests_per_hour 400, text ping after 25 s idle, <= 1 connect/s",
+            "status": "MISSING",
+            "evidence": "None",
+            "remaining": "All"
+          },
+          {
+            "design_ref": "S4.2",
+            "item": "Stable assignment c00..; persisted in progress/catalogue/<venue>.json; new symbol to most-room connection; re-split only on cap change",
+            "status": "MISSING",
+            "evidence": "None",
+            "remaining": "All"
+          },
+          {
+            "design_ref": "S4.3",
+            "item": "Binance rotation at rotate_after_s 82800 + index*1800; overlap_s 30 (<=300) dedupe by (symbol, a) in bounded window; failed successor = ordinary gap",
+            "status": "MISSING",
+            "evidence": "No rotation; reusable bounded-id pattern: TakerBuckets ids/queue :809-811, :833-838 with ID_WINDOW=100_000 :53",
+            "remaining": "All"
+          },
+          {
+            "design_ref": "S4.4",
+            "item": "Backoff 1->60 s + 0-1 s jitter; <=1 attempt/s per worker; refusal (Bybit success:false, OKX event:error, Binance error id) reconnects and logs its code",
+            "status": "PARTIAL",
+            "evidence": "backoff=1 :907, doubled to max 60 :967-968, reset after STABLE_STREAM_S=60 :57/:953-954; Bybit success False -> ValueError reconnect :939-940; log only exception text :963",
+            "remaining": "Jitter (random is allowed in scripts/: EXC-2 entropy rule covers only exec_static EXECUTION_ROOTS), per-worker attempt pacing, Binance/OKX refusal parsing, code in log"
+          },
+          {
+            "design_ref": "S5.1",
+            "item": "trades/binance/<receive day>/ unchanged names; rows {ts, data}",
+            "status": "DONE",
+            "evidence": "StreamBatch(journal,'trades/binance') :882 -> Journal.publish :160-182 writes <area>/<day>/<sha256>.jsonl.gz; sealed.jsonl.gz :695; row shape StreamBatch.append :590-591",
+            "remaining": "Keep shared by all Binance connections (reconcile reads these)"
+          },
+          {
+            "design_ref": "S5.1",
+            "item": "New areas trades/bybit/<day>/ and trades/okx/<day>/",
+            "status": "MISSING",
+            "evidence": "Bybit raw skipped (:948-949); no OKX",
+            "remaining": "Same Journal naming and compaction"
+          },
+          {
+            "design_ref": "S5.2",
+            "item": "Bybit raw rows and TakerBuckets from ONE publicTrade subscription; test: fake server gets each publicTrade.<SYM> exactly once",
+            "status": "MISSING",
+            "evidence": "stream(): takers.observe :941-942, then 'if takers is None: batch.append(value)' :948-949 skips raw",
+            "remaining": "Write raw for raw scope, observe for taker scope, from the union subscription; add test"
+          },
+          {
+            "design_ref": "S5.3 progress",
+            "item": "progress/streams/<venue>/<conn>.json {latest_ms, symbols, symbols_sha256, opened_ms}; legacy progress/streams/<venue>.json read once as first gap start, never written again",
+            "status": "MISSING",
+            "evidence": "Single file progress/streams/<venue>.json :886-888, written {latest_ms} in flush :897",
+            "remaining": "Per-connection files + legacy migration (router today: binance.json, bybit.json)"
+          },
+          {
+            "design_ref": "S5.3 gaps",
+            "item": "Gap rows (area gaps/<venue>) gain conn, symbols_sha256, symbol list; lossless rotation writes none",
+            "status": "MISSING",
+            "evidence": "Rows {from_ms,to_ms} :945 and {from_ms,to_ms:None,stopped_ms} :973; area gaps/<venue> :883 unchanged",
+            "remaining": "Add fields; reconcile reader compatibility (outside this area)"
+          },
+          {
+            "design_ref": "S5.3 status",
+            "item": "Hourly progress/streams/<venue>/status.json: messages, raw bytes, rows, compressed bytes, CPU s (/proc/self/stat), max RSS, receive lag p50/p99 per conn, reconnects, gaps, FLOOR",
+            "status": "MISSING",
+            "evidence": "None. Clock rule: tests/architecture/rules/clock.py HOST_CLOCK_READS flags time.process_time*, os.times, perf_counter; only now_ms :66-68 and monotonic_s :71 may read clocks (test_tripwires.py public_clocks :295-305)",
+            "remaining": "Use /proc/self/stat for CPU, now_ms/monotonic_s for time"
+          },
+          {
+            "design_ref": "S5.4",
+            "item": "StreamCompactor/compact_stream_day take the venue; one compactor per worker for its trades/<venue>",
+            "status": "MISSING",
+            "evidence": "compact_stream_day :685-726 path fixed root/'trades'/'binance'/day :689; StreamCompactor :729-797 fixed at :741 (__init__ scan) and :759 (_collect); compactor only for binance :885",
+            "remaining": "Parameterize venue; recovery tests for bybit/okx"
+          },
+          {
+            "design_ref": "S6",
+            "item": "Settings file deploy/router/live.json -> /data/recorder/live.json (schema 1, closed keys)",
+            "status": "MISSING",
+            "evidence": "Not tracked on origin/main (deploy/router/history.json is the existing pattern, manifest row history_config)",
+            "remaining": "Create file + manifest row live_config"
+          },
+          {
+            "design_ref": "S6 states",
+            "item": "Binance pinned|measure|on; Bybit raw and OKX state off|measure|on; measure until end of first full UTC day then progress/measure/<venue>-<day>.json and return",
+            "status": "MISSING",
+            "evidence": "None",
+            "remaining": "All"
+          },
+          {
+            "design_ref": "S6 re-read",
+            "item": "Workers re-read every 60 s; invalid file keeps last valid",
+            "status": "MISSING",
+            "evidence": "None",
+            "remaining": "All"
+          },
+          {
+            "design_ref": "S6 check-config",
+            "item": "public_market_recorder.py check-config validates closed keys/ranges (manifest 'after')",
+            "status": "MISSING",
+            "evidence": "No such mode (:1027). Reusable pattern: deploy/router/history_move.py _closed :350, _int :363, config_problem :473, load_config :488; public_market_history.py check --config",
+            "remaining": "Add mode; stdlib-only structural check for the Windows deploy test"
+          },
+          {
+            "design_ref": "S6 classes",
+            "item": "Per-venue 'classes': [\"crypto\"]",
+            "status": "SUPERSEDED",
+            "evidence": "DATA-TOOLS-DESIGN-ANSWERS-20261127 (1): crypto only, TradFi never recorded",
+            "remaining": "Either drop the key or accept only [\"crypto\"]"
+          },
+          {
+            "design_ref": "S6 prune",
+            "item": "prune.binance {enabled false, min_age_days 7} read only by reconcile",
+            "status": "SUPERSEDED",
+            "evidence": "Answer (5): prune oldest verified Binance live day files when NVMe forecast < 60 days (approved, so not a default-false Q-L2 wait); reconcile has no prune code on main",
+            "remaining": "Key semantics follow answer (5) (trigger = forecast < warn_days 60, oldest first); implementation in reconcile (S10, outside this area)"
+          },
+          {
+            "design_ref": "S6 last bullet",
+            "item": "Settings class in public_release_receipts.py (settings-file-only change accepted with unchanged code hashes)",
+            "status": "MISSING",
+            "evidence": ".cache/sync-router/public_release_receipts.py main() :73-95: changes after qualified_head must all be docs/ (:80), PAYLOAD equality (:90); CONFIG :17 = .cache/integration/kraken-ts-20261129/qualified-release.json; PAYLOAD :19 = {'deploy/router/venues.py'}",
+            "remaining": "Add settings class (live.json and history.json), extend PAYLOAD with deploy/router/live.json in the new release"
+          },
+          {
+            "design_ref": "S8 storage-report",
+            "item": "progress/storage/<venue>.json per worker + read-only storage-report printing days to floor; FLOOR visible",
+            "status": "MISSING",
+            "evidence": "None. Existing floor guards: Journal.publish :165-167 (f_blocks*frsize/10 + FLOOR_EXTRA_BYTES 20e9 :50); seal_stream_members :654-658. Floor path: flush in except :964 re-raises -> stream() exits; Binance kills live() TaskGroup -> worker exits; Bybit caught in bybit_stream :993-995 (60 s retry)",
+            "remaining": "Writer + report (history_move.py rolling forecast is the history-disk analog, not reusable as is)"
+          }
+        ],
+        "facts": [
+          "origin/main head 3a80751394; scripts/public_market_recorder.py = 1074 lines; none of the LIVE-DESIGN recorder changes is on main or on any branch (remote/local branch list and worktrees checked; no live/all-trades branch). Recorder changes since the design: PR227 94828906fe (dead 'select' mode removed, docstring) and PR230 (OKX ratio window, PublicRefusalError :185-191, OKX_OUTSIDE_WINDOW :198) only; PRs 228/229/231 did not touch it.",
+          "Design line -> current main: live TaskGroup :909-928 -> :980-999; take_lock :931-939 -> :1002-1010; WS_ARGS check :914-920 -> :985-991; Binance filter :862 -> :933; raw skip :877-878 -> :948-949; backoff :896-897 -> :967-968; progress :815 -> :886; StreamBatch :514-525 -> :585-596; compaction :614-726 -> :685-797 (fixed binance paths :689, :741, :759); ID window :762-767 -> :833-838; bybit_symbols :297-319 -> :319-341; inventory :229-240 -> :246-257; floor re-raise :893 -> :964; HOSTS :40-43 and Journal floor :165-167 unchanged.",
+          "Constants on main: SYMBOL_COUNT 50 (:51), REST_PAGE_SIZE 500 (:52, also stream flush size :950), ID_WINDOW 100_000 (:53), WS_ARGS_LIMIT 21_000 (:55), HEARTBEAT_S 20 (:56), STABLE_STREAM_S 60 (:57), CATALOGUE_ATTEMPTS 3 / CATALOGUE_RETRY_S 5 (:58-59), FLOOR_EXTRA_BYTES 20e9 (:50). PublicHTTP.get paces 1 request/s per venue (:212-224), 418/429/403 -> >=600 s.",
+          "Cross-import (L0, coordinator chose it): public_liquidation_recorder.py :718-728 loads public_market_recorder.py by spec_from_file_location and uses now_ms, monotonic_s, Journal, PublicHTTP._get; public_deribit_recorder.py :707-716 uses now_ms, monotonic_s, Journal. Any change of these names, HOSTS or Journal reaches both services at their next start, so L0 should merge before the Live PR. Clock tripwire tests/architecture/test_tripwires.py public_clocks :295-305 has rows for recorder (now_ms, monotonic_s), public_market_history.py, public_market_reconcile.py only; L0 adds two rows.",
+          "Start script deploy/router/start-public-market.sh (546 lines): MODES :41 = 'live ratios history archive reconcile deribit liquidations mirror venues roll'; known_mode :46-51; live worker argv :494-496 = public_market_recorder.py live --root $DATA/tape/public-market --inventory $INVENTORY (INVENTORY=$RECORDER/market-symbols.json :26); reload accepts exactly one mode (:421-424, '[ \"$#\" = 2 ]'); restart only archive|liquidations (:415-419). sync_state.py SSH_TIMEOUT_S = 120.0 (:131).",
+          "Reconcile dependency for Binance widening (outside this area): public_market_reconcile.py still takes --inventory (:1934, also passed by start script :483), inventory() :1762 accepts any non-empty distinct list, but refuses 'live payload outside the live inventory' (:1356) and 'archive catalogue outside the live inventory' (:1210); --max-jobs defaults to the inventory size (:1936). Binance measure/on must wait for R1.",
+          "Manifest .cache/sync-router/manifest.json (24 entries): public_market_recorder after = [venv python, -I, recorder, --selftest], restart = sh -c chain 'reload ratios && reload history && reload live && reload deribit && reload liquidations' (sequential); start_public_market after sh -n, restart null; market_symbols src cache/integration/public-market-20261124/pinned-market-symbols.json -> /data/recorder/market-symbols.json with 50-symbol JSON check; history_config repo/deploy/router/history.json -> /data/recorder/history.json after history_move.py --config ... check, restart reload roll (pattern for live_config); tape_recorder restart restart_tape_recorder.py; public_liquidation_recorder restart 'restart liquidations'; public_deribit_recorder restart 'reload deribit'. No live_config row.",
+          "public_release_receipts.py: CONFIG :17 kraken-ts-20261129 release, PAYLOAD :19 {'deploy/router/venues.py'}; requires 4 GREEN qualifications (x86/native A/B) + CLOSED review; only docs/ may change after qualified_head (:80). Live PR needs a new release file and PAYLOAD.",
+          "Tests covering the area: tests/unit/scaffold/test_public_market_recorder.py (553 lines: inventory :174, bybit cursor :188, taker buckets :195, process lock :215, real websocket reconnect/gap test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap :390); test_public_market_recorder_recovery.py (951 lines: malformed bybit arrays :298, compaction :317-438, :718, :729, main lock drain :488, ratio catalogue refusal/refresh :644, :676); test_public_market_startup.py (MODES :38-39, live argv with --inventory :605-606, 'restart live' refused :1108-1117, reload refusals :1484); test_tape_kraken.py (Kraken). Linux legs only: recorder imports fcntl and main() refuses non-POSIX (:1037-1038).",
+          "Coordination: HANDOFF board row ALL-TRADES-ALL-VENUES-20261126 (:115, Claude 85437152) and Now entry :76 (still says 'trade history: last 12 months' - stale vs HISTORY-FULL-ON-USB/ROLLING-YEARS). P6-PREP-AND-DATA-PARALLEL-20261129: data-tool branches merge to main only after PR216 merges.",
+          "Decision set to apply: DATA-TOOLS-DESIGN-ANSWERS-20261127 (crypto USDT/USDC perpetuals only; Kraken TradFi narrowed in same change; prune Binance verified live days when NVMe forecast < 60 days), FUTURES-ONLY-BUILD-20261127, COIN-M-REMOVED-20261127, HISTORY-ON-USB-20261127 (live tape stays on /data/tape/public-market NVMe; history on /history per deploy/router/history.json)."
+        ]
+      },
+      {
+        "area": "reconcile",
+        "items": [
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (drop SYMBOL_COUNT)",
+            "item": "Remove SYMBOL_COUNT = 50",
+            "status": "DONE",
+            "evidence": "Removed by commit 792359f351 (merged in PR #229, 4774a89854). No SYMBOL_COUNT in scripts/public_market_reconcile.py on origin/main 3a80751394.",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (Scheduler 'SAME pinned fifty' check)",
+            "item": "Drop the exactly-50 Scheduler check",
+            "status": "DONE",
+            "evidence": "Scheduler.__init__ :1248-1257 now accepts any non-empty, unique, SYMBOL-valid config.symbols ('bounded scheduler and a non-empty unique valid inventory required'). Test test_a_scheduler_of_three_symbols_reconciles_with_one_job_each_by_default (_loop.py:800).",
+            "remaining": "The check still requires an inventory (config.symbols). It must go or change when R1 removes the inventory (see the 'reads no inventory file' item)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (live payload refusal, old :1039-1040)",
+            "item": "Remove the refusal of live rows outside the inventory",
+            "status": "PARTIAL",
+            "evidence": "Scheduler._decode_rows :1355-1356 still raises RefusedError('live payload outside the live inventory'). The wording changed but the refusal is still there. _refresh caches it as files.error, and _poll :1702-1707 then REFUSES the whole poll ('live input index refused'). No test covers it.",
+            "remaining": "Remove it. This is the review-finding-2 blocker: with the recorder widened (measure/on), every Binance day is refused while the inventory is market-symbols.json (50 symbols)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (dated_archive inventory refusal, old :903-905)",
+            "item": "Remove dated_archive's inventory refusal",
+            "status": "PARTIAL",
+            "evidence": "dated_archive :1200-1228 :1209-1210 still raises 'archive catalogue outside the live inventory' when symbol not in self.config.symbols (Scheduler._catalogue :1434-1445 passes config.symbols). It is unreachable in practice, because plan_catalogue already filters to the inventory.",
+            "remaining": "Remove it, or re-scope it to the plan's symbol set, once there is no inventory."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (inventory-change refusal, old :1414-1419)",
+            "item": "Remove the 'inventory changed' refusal",
+            "status": "MISSING",
+            "evidence": "catalogue_reader :1832-1850 re-reads inventory() whenever the fingerprint of the inventory or the plan changes, and raises RefusedError('live inventory changed; restart with its actual catalogue') at :1844-1845.",
+            "remaining": "Remove it with the inventory. catalogue_reader should then key its cache on the plan fingerprint only."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (--inventory, old :1463)",
+            "item": "Drop --inventory; reconcile reads no inventory file",
+            "status": "MISSING",
+            "evidence": "main :1934 --inventory (default INVENTORY :90 '/data/recorder/market-symbols.json'); inventory() :1762-1776; loop_cli :1865-1868 and LoopConfig.symbols :1137. The docstring :12 and :27-29 describe the inventory. start-public-market.sh :26 sets INVENTORY and :481-483 passes --inventory to reconcile. tests/unit/scaffold/test_public_market_startup.py expected_args :589-602 pins '--inventory'. The comment at :635 says only live and reconcile read it; the fake worker parser is at :88. Docs: deploy/router/PUBLIC-MARKET.md:13-21 and PUBLIC-HISTORY.md:135,:196.",
+            "remaining": "Remove the option, constant, function and argv, and update the start script, the startup test, the reconcile tests that use --inventory (_loop.py:512-528, test_the_inventory_may_hold_any_number_of_unique_symbols :790) and the two docs in the same change. Order: the start script must be on the router before the reconcile 'reload reconcile' runs, or the old argv '--inventory' makes the new reconcile exit 2 in an argparse loop."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (SYMBOL grammar kept)",
+            "item": "Symbols still match the SYMBOL grammar",
+            "status": "DONE",
+            "evidence": "SYMBOL :85 (r'[A-Z0-9_㐀-䶿一-鿿]+\\Z'), enforced in live_record :847-852 and reconcile_day :993.",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (coverage from plan v2)",
+            "item": "A (symbol, business day) job exists only when the plan has its covering row",
+            "status": "PARTIAL",
+            "evidence": "plan_catalogue :1800-1820 reads the format-2 plan, but filters it to the inventory: `wanted = frozenset(symbols) - set(blocked)` at :1819. _run_jobs :1542-1647 makes a jobs row for EVERY members group (SELECT DISTINCT symbol,day FROM members), whether or not a plan row exists. _source :1447-1507 returns None both when no plan row exists and when the plan row's zip or mark is not on disk yet.",
+            "remaining": "Filter by plan symbols minus blocked, not by inventory. Create jobs only for groups whose plan row (daily day or monthly month) exists, and split 'no plan row' (unplanned) from 'plan row but archive not landed' (WAITING_ARCHIVE)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (unplanned counting)",
+            "item": "A live symbol without a plan row is counted per day as 'unplanned' in progress/reconciliation.json, never refused",
+            "status": "MISSING",
+            "evidence": "There is no 'unplanned' anywhere. Today such a group gets jobs status WAITING_ARCHIVE (_run_jobs :1575). Plan-blocked symbols get the same. The _poll report (:1739-1750) has the keys owner, at_ms, scope, status, error, changed_files, indexed_files, unpartitioned_archives, processed, job_counts, attention. Any WAITING_ARCHIVE job turns the overall status into WAITING_ARCHIVE (:1736-1737), so an unplanned symbol would keep that status forever. Re-keying when the plan later lists the symbol already works, because _job_key :1649-1662 includes the archive identity.",
+            "remaining": "Add per-day unplanned counts to the report. Keep them out of WAITING_ARCHIVE/ATTENTION, and add a test with a 563-symbol fixture (design 14.2)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.1 (--max-jobs default 1000)",
+            "item": "--max-jobs default 1000",
+            "status": "MISSING",
+            "evidence": "main :1936 has no default ('default: the number of inventory symbols'). LoopConfig.max_jobs :1138 is 0. Scheduler.__init__ :1248-1249 replaces 0 with len(config.symbols), and :1255 caps it at MAX_FILES (100_000, :76). main :1950 requires a positive value.",
+            "remaining": "Set the default to 1000 without using len(symbols). Note that max_jobs is also the LIMIT of the errors query (:1704) and the attention list (:1731) in the report, so 1000 makes those lists up to 1000 rows long. The test at _loop.py:811 asserts the default max_jobs == 3."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.2 / HISTORY-DESIGN 5 (standalone)",
+            "item": "Do not load public_market_history.py",
+            "status": "DONE",
+            "evidence": "No public_market/importlib imports. Archive :516 is its own copy. Test test_reconcile_is_standalone_and_loads_no_other_router_script (test_public_market_reconcile.py:625). The tripwire row 'scripts/public_market_reconcile.py': {'utc_ms'} is at tests/architecture/test_tripwires.py:304-306.",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.2 (plan-v2 reader)",
+            "item": "Plan-v2 reader (owner, digest, totals)",
+            "status": "DONE",
+            "evidence": "PLAN_PATH :87 (<root>/manifests/public-history/aggTrades-plan.json), PLAN_OWNER :69, PLAN_FORMAT :70; read_plan :1823; plan_catalogue :1800 checks rows_sha256, unresolved_sha256, selected_files/bytes and blocked; plan_symbol :1793. Tests: test_the_plan_catalogue_is_format_2_filtered_to_the_live_inventory (_loop.py:756), test_an_unresolved_key_of_another_depth_never_refuses_the_catalogue (:735).",
+            "remaining": "Only the inventory filter changes under R1."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.2 (read-only guard)",
+            "item": "Read-only history guard; nothing written or hashed under /history",
+            "status": "DONE",
+            "evidence": "history_guard :358 is a verbatim copy; its AST identity is enforced through GUARD_COPIES in tests/unit/scaffold/test_history_guard.py:30-36. loop_cli disk() :1870-1871 uses need_receipt=True. _source :1447 accepts only sealed marks. source_sha :661 never hashes the zip and raises RetryableError(AWAITING_OWNER). verification_barrier is applied to live (NVMe) files only (:1331). Tests: test_an_unsealed_source_retries_and_creates_nothing_under_a_read_only_root (:324), test_changed_archive_stat_waits_for_owner_verification_and_is_never_hashed (:299).",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.2 (WAITING_HISTORY_DISK)",
+            "item": "WAITING_HISTORY_DISK publishes nothing when /history is absent or wrong",
+            "status": "DONE",
+            "evidence": "Scheduler.poll :1675-1682; waiting() :1664-1673 (not published); _disk_present :1309-1313 (a missing archive counts as absent only while the guard passes); the _poll OSError path :1712-1717 raises HistoryDiskWaitError; loop_cli :1896-1901 emits one line per verdict change. Tests (_loop.py): :507, :591, :614, :705.",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.3 (scale, R2)",
+            "item": "Measure full width; R2 (one decode per sealed day into per-symbol gzip runs, one symbol at a time) if needed before Binance 'on'",
+            "status": "MISSING",
+            "evidence": "Not measured and not built (it is conditional). _poll :1690-1700 makes records.sqlite in output_root/reconciliation/.poll-*/. _refresh :1377-1432 decodes EVERY changed live file in full (raw bodies kept) before any job; max_jobs does not bound this. reconcile_day :1017-1018 makes join.sqlite in output_root/reconciliation/binance/<SYM>/<DAY>/.join-*/. capacity() :589-592 sets the floor total/10 + EXTRA_RESERVE (20e9, :82) and raises RetryableError, which _check :1315-1322 turns into PausedError. Night window NIGHT_BEGIN/NIGHT_END :79-80; _poll starts with _check, so polls run only 21-03 UTC.",
+            "remaining": "Measure on the first full-width day: peak temporary bytes, wall time, index growth. Add R2 only if the measurement requires it. A cost the design does not mention, also unmeasured: _run_jobs computes _snapshots and _source for every members group on every night poll BEFORE the unchanged-key skip (:1563-1574). That is an lstat of the zip plus an lstat and read of the mark on /history per group, so /history metadata reads per poll grow with symbols x retained live days until prune."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 9.4 (output placement)",
+            "item": "Receipts, missing, issues and index stay on the NVMe under /data/tape/public-market/reconciliation; reconcile only reads /history",
+            "status": "DONE",
+            "evidence": "reconcile_day :1003 folder = output_root/reconciliation/binance/<SYM>/<DAY>. source_mark_path :688 is under output_root/reconciliation/sources/sealed-ctime-v2. The index is output_root/reconciliation/index-sealed-ctime-v2.sqlite (:1270). The report goes to output_root/progress/reconciliation.json (:1753). main :1953 refuses live or output roots on the history disk (outside_history :1853). The start script :481-483 passes --output-root $DATA/tape/public-market. Test test_check_is_read_only_and_loop_refuses_a_live_root_on_the_history_disk (_loop.py:549).",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "LIVE-DESIGN 10 + 6 + 12 (prune setting)",
+            "item": "Reconcile reads prune.binance {enabled, min_age_days 7} from live.json (--live-config)",
+            "status": "MISSING",
+            "evidence": "deploy/router/live.json does not exist on origin/main. Reconcile has no --live-config. history.json's schema is closed (CONFIG_KEYS :99-101) and shared through copies with history_move/mirror/venues/public_market_history (test_history_guard.py:364 config_problem), so prune does not belong there. The live reconcile argv on main (start script :481-483) has no --live-config. The design's '--archive-root' argv is superseded by --config root (PR229); cfg['root'] must be inside disk.mount (_paths_problem :250-260).",
+            "remaining": "Add live.json, its check, --live-config, the start-script argv and a manifest row (design 14.3)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 10 as amended by DATA-TOOLS-DESIGN-ANSWERS-20261127 (5)",
+            "item": "Prune trigger: only when the NVMe forecast falls below 60 days, oldest Binance live day files first",
+            "status": "MISSING",
+            "evidence": "Section 10 has no forecast gate and no oldest-first order: it prunes after every poll when enabled, with 'Prune stays off until Q-L2'. The user answered Q-L2 yes WITH the condition 'forecast below 60 days, oldest first'. The forecast inputs from design 8 (progress/storage/<venue>.json, public_market_recorder.py storage-report, storage.warn_days 60) do not exist on main.",
+            "remaining": "Add a forecast reader (or a dependency on the storage files from section 8). Prune oldest receive days first and stop once the forecast is back at warn_days or higher. Decide whether 'enabled' stays as a kill switch (default true after the answer) or is dropped."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 10 conditions 1-4",
+            "item": "Prune a sealed receive-day file only if: the guard passes and the root is inside /history; age > min_age_days and stat == indexed stat; every members group of the file has a MATCHED/FILLED receipt listing this file with the same stat and a sealed, stat-bound .public-history.ok.json; nothing else touched",
+            "status": "MISSING",
+            "evidence": "No prune code exists. Building blocks on main: history_guard(cfg, need_receipt=True) :358; files.stat is canonical(fingerprint) (:1395-1416), where fingerprint :547 = [st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns]; members(file, symbol, day, rows), indexed members_group :1287-1291; jobs.receipt holds the receipt path (:1631-1642). The receipt :1082-1121 contains live_files [{path, stat, sha256}] and status MATCHED/FILLED/MISMATCH/REVIEW_REQUIRED. sealed() :683 checks the mark. source_sha :661 ALSO accepts reconcile's own source mark, so condition 3's '/history mark' needs its own check.",
+            "remaining": "Implement it with each condition failing alone in tests (design 14.2), including crossover groups without a receipt and unplanned/WAITING groups."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 10 (ledger, order, crash)",
+            "item": "fsync'd ledger reconciliation/pruned/binance/<day>.json first, then PRUNED, unlink, directory fsync; finish after a crash",
+            "status": "MISSING",
+            "evidence": "Only temp files are ever unlinked (:622, :643, :838). The Scheduler docstring :1236 says 'no original file is ever unlinked by this worker'. publish() :604 and fsync_dir :563 exist. The ledger must NOT be put under trades/binance/<day>/: receive_day_files :1188-1197 refuses any unknown non-dot file there.",
+            "remaining": "Implement it and test the crash between ledger and unlink."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 10 (PRUNED job state)",
+            "item": "PRUNED is final; reconcile never re-runs a pruned group",
+            "status": "MISSING",
+            "evidence": "There is no PRUNED status (jobs.status TEXT, :1293-1295). Current code would undo it: _refresh :1425-1430 deletes members of files that vanished and every job left without members, and _run_jobs :1569-1574 re-runs any group whose key changed (the key includes the live snapshots). A crossover group whose remaining rows sit in receive day D+1 would re-run as almost 'everything missing' and copy the archive day into NVMe 'missing' artifacts.",
+            "remaining": "Keep PRUNED rows through _refresh and skip them in _run_jobs. Count PRUNED in job_counts without attention or WAITING_ARCHIVE, and test that it never re-runs."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 10 (scope)",
+            "item": "Bybit, OKX and Kraken live files and reconcile outputs are not pruned",
+            "status": "DONE",
+            "evidence": "Trivially true today: live_files :1152 reads only trades/binance, and nothing original is unlinked.",
+            "remaining": "Keep it so when prune is added."
+          }
+        ],
+        "facts": [
+          "Base: origin/main 3a80751394 (same as the local main). scripts/public_market_reconcile.py is 1960 lines. Its last reconcile changes came from PR #227 (23023f46e1) and PR #229 (792359f351 standalone; ef207ae4ee rolling.full_margin_bytes; dff7846ef5 run-dir; 7d76a301bc; 5b10a7053a). PRs 228, 230 and 231 did not touch the R1 or prune parts. No live/ALL-TRADES branch exists on origin.",
+          "Main argv: loop --config C --run-dir R --live-root L [--output-root O] [--inventory I] [--poll-seconds N] [--max-jobs N] [--poll-once]; check --config C [--run-dir R]. The archive root is cfg['root'] from /data/recorder/history.json (deploy/router/history.json: root /history/archive, disk.mount /history, run_dir /data/recorder/public-market-run, rolling.forecast_days 60). LIVE-DESIGN 12's '--archive-root' is superseded by this.",
+          "Key constants (line): OWNER :67 'public-market-reconcile-v1', HISTORY_OWNER :68, PLAN_OWNER :69, CACHE_POLICY :71 'sealed-ctime-v2', MAX_FILES :76 = 100000, CAPACITY_ROWS :78, NIGHT_BEGIN/END :79-80 = 21/3, DEFAULT_POLL_SECONDS :81 = 60, EXTRA_RESERVE :82 = 20e9, SYMBOL :85, PLAN_PATH :87, CONFIG :89, INVENTORY :90, WORKER_LOCK :91, CONFIG_KEYS :99, AWAITING_OWNER :130.",
+          "Key functions (line): capacity :589, fingerprint :547, publish :604, source_sha :661, sealed :683, source_mark_path :688, live_record :841, reconcile_day :984, LoopConfig :1133, live_files :1152, receive_day_files :1188, dated_archive :1200, Scheduler :1231 (__init__ :1239, _check :1315, _decode_rows :1340, _refresh :1377, _catalogue :1434, _source :1447, _snapshots :1509, _run_jobs :1542, _job_key :1649, waiting :1664, poll :1675, _poll :1684), inventory :1762, plan_catalogue :1800, read_plan :1823, catalogue_reader :1832, outside_history :1853, loop_cli :1862, check :1909, main :1923.",
+          "Index file: <output_root>/reconciliation/index-sealed-ctime-v2.sqlite with tables meta(owner), files(path, stat, sha, error, verified_after_ctime_ns), members(file, symbol, day, rows), jobs(symbol, day, input, status, receipt, error). Scheduler lock: <output_root>/reconciliation/scheduler.lock. Worker lock: <run_dir>/reconcile.worker.lock. Job statuses today: WAITING_ARCHIVE, RETRY_PENDING, REFUSED, MATCHED, FILLED, MISMATCH, REVIEW_REQUIRED.",
+          "Tests covering the area: tests/unit/scaffold/test_public_market_reconcile_loop.py (1004 lines; SYMBOLS :36 = 50 symbols; it imports scripts.public_market_history plus test_history_guard.make_disk and test_public_market_history._plan/_seal_receipt), tests/unit/scaffold/test_public_market_reconcile.py (660), tests/unit/scaffold/test_history_guard.py (GUARD_COPIES :30-36; config_problem map :364; MAX_WINDOW_DAYS/MIN_FULL_MARGIN_BYTES asserts :433-438), tests/unit/scaffold/test_public_market_startup.py (reconcile expected_args :589-602 with --inventory; fake worker :88-125, which locks <output_root>/.reconcile.lock), tests/architecture/test_tripwires.py :304-306. Linux legs only.",
+          "Manifest (.cache/sync-router/manifest.json) row public_market_reconcile: src repo/scripts/public_market_reconcile.py, dst /data/recorder/public_market_reconcile.py, after 'python -I public_market_reconcile.py check --config /data/recorder/history.json', restart 'sh start-public-market.sh reload reconcile' (already the design's row). start_public_market: after 'sh -n', restart null. market_symbols: src cache/integration/public-market-20261124/pinned-market-symbols.json, after asserts exactly 50 [A-Z0-9]+USDT. Manifest order: market_symbols, public_market_recorder, start_public_market, history_move, history_config, public_market_history, public_market_reconcile.",
+          ".cache/sync-router/public_release_receipts.py: CONFIG :17 = .cache/integration/kraken-ts-20261129/qualified-release.json, PAYLOAD :19 = {'deploy/router/venues.py'}. A reconcile, start-script or live.json deploy needs a new release file whose PAYLOAD includes them, with four GREEN qualifications.",
+          "start-public-market.sh: INVENTORY :26, CONFIG :27, MODES :41 'live ratios history archive reconcile deribit liquidations mirror venues roll', reconcile exec :479-483, single-mode reload exists. The live recorder still reads --inventory (:494-496), and public_market_recorder.py :1033 defaults to /data/recorder/market-symbols.json (50 symbols, deploy/router/market-symbols.json schema 1).",
+          "Plan v2 (public_market_history.py PLAN_OWNER :125) holds every listed and delisted crypto USDT/USDC perpetual and excludes TRADIFI_PERPETUAL (TRADFI_TYPES :179). Once crypto-only live recording is widened, unplanned live symbols should be mainly new listings before their first archive day or plan refresh. Plan-blocked symbols are a separate case (plan 'blocked' dict) and are indistinguishable from unplanned in the code today.",
+          "Cross-design risk, not in either design: HISTORY-ROLLING-YEARS deletes the oldest complete calendar year of Binance aggTrades on /history. A pruned live day whose archive year is later rolled off then exists nowhere; the user accepted losing the oldest history. PRUNED must stay final even after its archive vanishes. For unpruned jobs a rolled-off archive changes _job_key (archive None), and the job goes back to WAITING_ARCHIVE.",
+          "Design 10's 'unlink then directory fsync' leaves an empty trades/binance/<day>/ folder. live_files accepts empty folders. Never write the ledger into that folder, because receive_day_files refuses unknown non-dot files."
+        ]
+      },
+      {
+        "area": "start",
+        "items": [
+          {
+            "design_ref": "12 Modes",
+            "item": "live-binance/live-bybit/live-okx replace live in the mode set, the boot start loop, run and launch_worker",
+            "status": "MISSING",
+            "evidence": "origin/main 3a80751394 deploy/router/start-public-market.sh: MODES :41 and known_mode :48 still list 'live'. The start loop :406 boots it. launch_worker :494-496 execs `public_market_recorder.py live --root $DATA/tape/public-market --inventory $INVENTORY`. scripts/public_market_recorder.py main :1027 has choices ('ratios','history','live') and no --venue or --config.",
+            "remaining": "Add the three modes to MODES, known_mode, launch_worker and USAGE :42. Add matching recorder CLI (--venue, --config, check-config)."
+          },
+          {
+            "design_ref": "12 retired set",
+            "item": "Retired set {live}: reload stops it and never starts it; a no-op when it is not running",
+            "status": "MISSING",
+            "evidence": "The script has no retired-set concept. reload :421-424 refuses any mode outside known_mode. reload_mode :367-400 always starts a supervisor after stop. On STILL_STOPPING :382-392 it starts a takeover replacement `run MODE`.",
+            "remaining": "Add a RETIRED list that passes the reload check but is refused by start/run. Stop it with `supervision stop`, never start it, and never start a takeover for it. The old `live` worker holds `.live.lock`, which is a different lock from `.live-V.lock`. So reload must finish stopping `live` before it starts live-binance or live-bybit, otherwise two writers run on trades/binance and progress/streams/{binance,bybit}.json at once. If `live` returns STILL_STOPPING (3), its successors must not start."
+          },
+          {
+            "design_ref": "12 reload MODE...",
+            "item": "Reload several modes in parallel: check every holder, SIGTERM them all via pidfd, wait <=60 s for all, start each, wait <=10 s for the new holders",
+            "status": "PARTIAL",
+            "evidence": "Done for a single mode. owns() :207-213 checks uid, cmdline == [/bin/sh, SELF, run, MODE], session leader and launcher flock; stop() :240-269 also checks pgid==pid and alive, then pidfd_send_signal :263 and waits STOP_WAIT (default 60, :34, env PUBLIC_MARKET_STOP_WAIT_S). With no supervisor it just starts one (:245-247). started() :271-302 waits 200x50 ms = 10 s. waiting() :309-336 handles the takeover. Unknown mode is refused before any signal (:423). Missing: the dispatch requires `[ \"$#\" = 2 ]` (:422), so there is no multi-mode or parallel form. SUPERVISION takes exactly one mode (argv[2]; args ACTION MODE RECORDER DATA RUN CONFIG SCRIPT STOP_WAIT [PID]). The per-mode reload lock uses fd 8 via `exec 8>>` (:372), and helpers close it with `8>&-`.",
+            "remaining": "Validate every listed mode first, refusing any unknown mode or foreign holder before any signal. Then stop all modes in parallel, with a barrier before any start. Keep the per-mode STILL_STOPPING, takeover and started/waiting semantics, which main added after the design (review finding 1, verify defects A/B). Keep fds 7/8/9 out of workers: tests only check fds 7, 8 and 9, so use per-mode subshells that reuse fd 8 instead of new fd numbers."
+          },
+          {
+            "design_ref": "12 timing",
+            "item": "Multi-mode reload stays under 75 s, inside sync_state's 120 s per router call",
+            "status": "PARTIAL",
+            "evidence": "scripts/sync_state.py: SSH_TIMEOUT_S = 120.0 (:131) applies to each router_call (:3207-3212), so copy, install, after and restart each get 120 s separately. deploy_entry :3326-3350 runs copy, install, after (rollback on failure), then restart, and does not roll back when restart fails. The recorder row's restart today is ONE `sh -c` chain of five sequential single-mode reloads (ratios && history && live && deribit && liquidations). Worst case is 5 x (60+10) = 350 s, which exceeds 120. Actual runtime measured 10 s (HANDOFF :38, PR230 deploy 21:32:58-21:33:08 UTC 2026-11-28).",
+            "remaining": "Implement the parallel form: worst case 60 + 10 s plus helper startup. Add a test that bounds wall time using PUBLIC_MARKET_STOP_WAIT_S."
+          },
+          {
+            "design_ref": "12 worker argv table: live-V",
+            "item": "`$RECORDER/public_market_recorder.py live --venue V --root $DATA/tape/public-market --config $RECORDER/live.json`, lock $DATA/tape/public-market/.live-V.lock",
+            "status": "MISSING",
+            "evidence": "Current live argv: start script :495-496. take_lock (recorder :1002-1010) creates `.{name}.lock` and main :1045 calls take_lock(args.root, args.mode), which gives `.live.lock`. The script's CONFIG variable is history.json (:27). INVENTORY=$RECORDER/market-symbols.json (:26).",
+            "remaining": "Add a new variable such as LIVE_CONFIG=$RECORDER/live.json; do not reuse $CONFIG. Name the lock live-$venue. The design argv drops --inventory, but the pinned state still needs market-symbols.json. Either keep `--inventory \"$INVENTORY\"` or name the path in live.json; otherwise the worker reads the hard default /data/recorder/market-symbols.json and ignores the PUBLIC_MARKET_RECORDER_DIR test and relocation override."
+          },
+          {
+            "design_ref": "12 worker argv table: reconcile",
+            "item": "`loop --live-root ... --archive-root (HISTORY) --output-root ... --live-config $RECORDER/live.json`, lock reconciliation/scheduler.lock",
+            "status": "PARTIAL",
+            "evidence": "--archive-root is SUPERSEDED by the HISTORY merges PR228/229. Main execs `public_market_reconcile.py loop --config $CONFIG --run-dir $RUN --live-root $DATA/tape/public-market --output-root $DATA/tape/public-market --inventory $INVENTORY` (start script :481-483). Locks: worker lock $RUN/reconcile.worker.lock (reconcile WORKER_LOCK :91) plus $output_root/reconciliation/scheduler.lock (:1261-1264). Reconcile main :1923-1956 has --inventory (:1934, default INVENTORY :90) and --max-jobs (default = number of inventory symbols, :1936). There is no --live-config.",
+            "remaining": "Add --live-config to the argv only when reconcile reads `prune` (section 10). Dropping --inventory is R1 (section 9.1, another area)."
+          },
+          {
+            "design_ref": "12 restart archive|liquidations stays",
+            "item": "restart limited to archive|liquidations",
+            "status": "DONE",
+            "evidence": "start script :415-420. SUPERVISION restart() :176-205 with worker_identity :122-130 (archive -> $RUN/archive.worker.lock; liquidations -> .liquidations.lock).",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "0.2 / 12 ratios+history supervisors pass --inventory",
+            "item": "Reload needed because the running ratios/history supervisors still pass --inventory",
+            "status": "SUPERSEDED",
+            "evidence": "PR227 removed it from the script (:497-499: 'ratios and history never read the pinned inventory'). HANDOFF :41 records a reload of ratios/history on 2026-11-28 11:3x UTC, and all five modes were reloaded at the PR230 deploy at 21:32:58 UTC.",
+            "remaining": "none"
+          },
+          {
+            "design_ref": "14.3 live_config",
+            "item": "NEW row repo/deploy/router/live.json -> /data/recorder/live.json, after = stdlib JSON check (schema 1, closed keys), restart null",
+            "status": "MISSING",
+            "evidence": "Main has no deploy/router/live.json. .cache/sync-router/manifest.json (24 entries) has no live_config row. The `python -I -c` after pattern exists in the rows market_symbols (idx 8), xv_replay_frames (idx 5) and venues (idx 17).",
+            "remaining": "Add the row with test {python} -I public_release_receipts.py, cwd cache/sync-router, like the other repo rows. Place it BEFORE public_market_recorder, because deploy runs in manifest order (deploy_plan :3287, deploy_entries :3398-3410, which stop at the first failure)."
+          },
+          {
+            "design_ref": "14.3 start_public_market",
+            "item": "Content change; after sh -n; restart null",
+            "status": "PARTIAL",
+            "evidence": "Row idx 12: src repo/deploy/router/start-public-market.sh, dst /data/recorder/start-public-market.sh, mode 0755, after ['sh','-n',dst], restart null.",
+            "remaining": "The row is correct, but its manifest ORDER is wrong. It sits at idx 12, AFTER public_market_recorder at idx 9. On the Live deploy the recorder's restart (`reload live live-binance ...`) would run against the OLD script, fail as an unknown mode or bad argument count, and stop the deploy before the new script lands. Move this row before public_market_recorder, or deploy it first with --only."
+          },
+          {
+            "design_ref": "14.3 public_market_recorder",
+            "item": "after `--selftest` then `check-config /data/recorder/live.json`; restart `reload live live-binance live-bybit live-okx ratios history`",
+            "status": "PARTIAL",
+            "evidence": "Row idx 9: after ['/data/recorder/venv/bin/python','-I','/data/recorder/public_market_recorder.py','--selftest']. restart is a sh -c chain of five single reloads: ratios, history, live, deribit, liquidations (added 2026-11-28, backup .cache/integration/history-pr2-20261127/manifest-pre-restartfix-20261128.json).",
+            "remaining": "after is one argv list (sync_state _argv :3071), so running two commands needs `sh -c '... --selftest && ... check-config ...'` or one python -c. Change restart to one multi-mode reload. deribit and liquidations must stay in the list until L0 is deployed, because both still load public_market_recorder.py at run time (public_liquidation_recorder.py :718-719, public_deribit_recorder.py :707-708). Q-L3 = L0 and 14.4 deploys L0 first; then they drop out."
+          },
+          {
+            "design_ref": "14.3 public_market_reconcile",
+            "item": "after --help; restart reload reconcile",
+            "status": "SUPERSEDED",
+            "evidence": "Row idx 18: after `public_market_reconcile.py check --config /data/recorder/history.json` (a stricter HISTORY row), restart ['sh', start-public-market.sh, 'reload', 'reconcile'].",
+            "remaining": "none for the start-script area"
+          },
+          {
+            "design_ref": "14.3 public_liquidation_recorder",
+            "item": "after --help; restart `restart liquidations` (fix stray 10755)",
+            "status": "DONE",
+            "evidence": "Row idx 11: after `--help`, restart ['sh','/data/recorder/start-public-market.sh','restart','liquidations']; no stray 10755.",
+            "remaining": "Only the L0 content change (another area)."
+          },
+          {
+            "design_ref": "14.3 public_deribit_recorder",
+            "item": "after --help; restart reload deribit",
+            "status": "DONE",
+            "evidence": "Row idx 10: after `--help`, restart ['sh', start-public-market.sh, 'reload', 'deribit'].",
+            "remaining": "Only the L0 content change."
+          },
+          {
+            "design_ref": "14.3 tape_recorder",
+            "item": "after --help; restart restart_tape_recorder.py",
+            "status": "DONE",
+            "evidence": "Row idx 3: src repo/deploy/router/tape_recorder.py, after --help, restart ['/data/recorder/venv/bin/python','-I','/data/recorder/restart_tape_recorder.py']. restart_tape_recorder row is idx 2.",
+            "remaining": "Content changes (refresh 300 s, TradFi narrowing) are another area."
+          },
+          {
+            "design_ref": "14.3 market_symbols REMOVED later",
+            "item": "Retire market-symbols.json through history_move stop-old retirement list after Binance on + R1 + plan v2",
+            "status": "MISSING",
+            "evidence": "Row idx 8 is still present, which is correct since it is not due yet: src cache/integration/public-market-20261124/pinned-market-symbols.json, after asserts 50 USDT symbols. deploy/router/history_move.py stop_old (:1503) only stops old mirror/venues processes. It has no file-retirement list for market-symbols.json or its .sync-prev.",
+            "remaining": "Later step (14.4 step 8). The file-retirement mechanism the design assumes does not exist yet."
+          },
+          {
+            "design_ref": "6 / 14.1 public_release_receipts PAYLOAD",
+            "item": "PAYLOAD gains deploy/router/live.json (and the Live release files)",
+            "status": "MISSING",
+            "evidence": ".cache/sync-router/public_release_receipts.py :19 PAYLOAD = {'deploy/router/venues.py'} (the PR231 release). main :89 requires config['files'] == PAYLOAD exactly; :90-91 pins the sha256 of each payload file.",
+            "remaining": "New PAYLOAD = every Live/L0 file shipped in that release, including deploy/router/live.json."
+          },
+          {
+            "design_ref": "14.1 public_release_receipts CONFIG",
+            "item": "CONFIG points to the new release file",
+            "status": "MISSING",
+            "evidence": ":17 CONFIG = .cache/integration/kraken-ts-20261129/qualified-release.json (qualified_head 78df27f647, merged fe7fabf63b, files venues.py only). retired/ holds pr229-88f896 and pr230-c03f84 copies; the PR231 copy is not retired yet. There are 0 non-docs changes from 78df27f to origin/main 3a80751394, so the current proof still passes.",
+            "remaining": "Save the current file as retired/public_release_receipts-pr231-78df27.py (existing convention). Point CONFIG at the new release proof with four GREEN qualifications and a CLOSED review."
+          },
+          {
+            "design_ref": "6 settings class",
+            "item": "Accept a change of deploy/router/live.json alone (and history.json) after qualification when it passes a stdlib structural check and every code file keeps its qualified sha256",
+            "status": "MISSING",
+            "evidence": "main() :81 refuses any non-docs/ change since qualified_head, and :90-91 sha-pins every payload file. The script has no settings or structural-check path (stdlib only; runs on Windows, where the recorder cannot import fcntl).",
+            "remaining": "Add an allow-list of changed paths: docs/ plus the listed settings files. Exempt only those files from the sha pin, validate them structurally (schema 1, closed keys, ranges, the same rules as recorder check-config), and keep every other config['files'] sha check. HISTORY's history.json settings class is not implemented either."
+          },
+          {
+            "design_ref": "14.2 deploy test",
+            "item": "Test: settings class accepted only for the listed settings file with valid structure and unchanged code hashes",
+            "status": "MISSING",
+            "evidence": "There is no test of public_release_receipts.py. The only cache-side precedent is .cache/sync-router/retired/tests/test_retired.py.",
+            "remaining": "Write it cache-side; the receipts script lives in .cache and travels via sync-state."
+          },
+          {
+            "design_ref": "14.2 test_public_market_startup.py",
+            "item": "MODES updated; parallel multi-mode reload <75 s; retired live stopped not started; foreign/unknown refused before signals; restart-live test rewritten",
+            "status": "MISSING",
+            "evidence": "tests/unit/scaffold/test_public_market_startup.py (1857 lines): MODES :39 includes 'live'. expected_args :581-608 (live branch :605-606 has --inventory). worker_lock :611-617 (`.{mode}.lock`). The fake PEER argparse :82-92 has no --venue or --live-config, and its lock is `root/.{args.mode}.lock` (:120-123). 'live' is used as the example mode at :1108-1117 (restart refused; design's old :1021-1032), :1181, :1204, :1224, :1262, :1350 and :1482-1495; the case ['reload','live','extra'] at :1484 assumes a single mode. Reload tests: :1359, :1402, :1419, :1440 (old-script-text pattern, useful for retiring a running old `live`), :1478, :1497, :1565, :1625, :1677.",
+            "remaining": "All of the listed test work. Recorder tests that use take_lock(...,'live'): test_public_market_recorder.py :216-218, _recovery.py :463-554 (argv with --inventory at :544). Liquidation and deribit tests assert that `.live.lock` is absent (:1241, :898)."
+          }
+        ],
+        "facts": [
+          "Canonical C:/Users/NSDAA/CRYPTO HEAD = origin/main = 3a80751394, clean. The start script's last change is 5e16cb6a76; the recorder's last change is 0f56562a8f (PR230).",
+          "start-public-market.sh line map on main: RECORDER :22, DATA :23, RUN :24, PY :25, INVENTORY :26, CONFIG=history.json :27, CONFLICT=75 :29, MAX_BACKOFF=30 :30, ROLL_INTERVAL :32, STOP_WAIT default 60 :34, STILL_STOPPING=3 :36, TAKEOVER :39-40, MODES :41, USAGE :42, known_mode :46-51, SUPERVISION python :94-352, supervision() :354-360, restart_worker :362-365, reload_mode :367-400, dispatch :402-433, own_session :83-90, launcher lock fd 9 :437, takeover fd 7 :443, stop_group :466-472, launch_worker :475-501, supervisor loop :508-546.",
+          "SUPERVISION exact supervisor identity: [b'/bin/sh', SELF, b'run', MODE]. The launcher lock is $RUN/MODE.launcher.lock, the takeover lock $RUN/MODE.takeover.lock and the reload lock $RUN/MODE.reload.lock. Logs go to $RUN/MODE.log and $RUN/startup.log.",
+          "The deploy tool deploys changed entries only, in MANIFEST ORDER, and stops at the first failure (sync_state.py deploy_plan :3287-3310, deploy_entries :3398-3410). Each changed entry runs copy (scp to dst.sync-new), install (dst.sync-prev kept), after (rollback on failure), then restart (no rollback if it fails). Each of these is a separate router_call with SSH_TIMEOUT_S=120 (:131, :3212).",
+          "Manifest order hazard: public_market_recorder is idx 9 but start_public_market is idx 12. A multi-mode restart in the recorder row would run on the old script unless the order changes. live_config must also precede the recorder if the recorder's after runs check-config.",
+          "Manifest .cache/sync-router/manifest.json has 24 entries, auto_deploy false. Every repo/ entry uses test {python} -I public_release_receipts.py, cwd cache/sync-router (one global release gate). Indices: 2 restart_tape_recorder, 3 tape_recorder, 8 market_symbols, 9 public_market_recorder, 10 public_deribit_recorder, 11 public_liquidation_recorder, 12 start_public_market, 13 history_move, 14 history_config (restart reload roll), 15 mirror, 16 public_market_history, 17 venues, 18 public_market_reconcile, 19 start_recorder.",
+          "Current public_market_recorder restart: ['sh','-c','sh /data/recorder/start-public-market.sh reload ratios && ... reload history && ... reload live && ... reload deribit && ... reload liquidations'] (sequential). Measured 10 s in practice (HANDOFF :38).",
+          "L0 is not on main: public_liquidation_recorder.py :718-719 and public_deribit_recorder.py :707-708 still load public_market_recorder.py with spec_from_file_location. Until L0 deploys, deribit and liquidations must stay in the recorder's restart list.",
+          "Recorder on main (1074 lines): WS_ARGS_LIMIT=21_000 :55, inventory() :246, bybit_symbols :319, stream() :880, live() :980-999 (TaskGroup of binance + bybit_stream), take_lock :1002-1010 (.{name}.lock), selftest :1013, main :1025-1071 (choices ratios/history/live :1027, --inventory default /data/recorder/market-symbols.json :1030-1035, take_lock(args.root, args.mode) :1045). There is no check-config, storage-report, --venue or --config.",
+          "Reconcile on main (1960 lines): CONFIG :89, INVENTORY :90, WORKER_LOCK 'reconcile.worker.lock' :91, scheduler lock output_root/reconciliation/scheduler.lock :1261-1264, main :1923-1956 (--config, --run-dir, --live-root, --output-root, --inventory, --poll-seconds 60, --max-jobs default = number of inventory symbols, --poll-once). There is no --archive-root (the archive root comes from history.json) and no --live-config.",
+          "public_release_receipts.py: CANON :15, CONFIG :17 -> .cache/integration/kraken-ts-20261129/qualified-release.json (head 78df27f6476844eaf0610e2fbc55dee398a8892f, merged fe7fabf63b), EXPECTED legs :18, PAYLOAD :19 = {'deploy/router/venues.py'}, docs-only rule :81, clean-status rule :82, PAYLOAD equality :89, sha pins :90-91. Retired copies: retired/public_release_receipts-pr229-88f896.py and -pr230-c03f84.py.",
+          "start-recorder.sh :47-48 calls `sh /data/recorder/start-public-market.sh` with no arguments at boot. That starts every mode in MODES, so retiring `live` from MODES stops it at the next boot even without a reload.",
+          "Old and new live workers do NOT exclude each other by kernel lock: .live.lock vs .live-binance.lock and .live-bybit.lock. The launcher locks also differ ($RUN/live.launcher.lock vs $RUN/live-V.launcher.lock). Reload ordering is the only guard against two writers.",
+          "The test fake PEER (test_public_market_startup.py :79-123) derives mode from argv[1] for recorder modes and locks `root/.{mode}.lock`. Its argparse would reject --venue or --live-config, so it must gain those flags and lock `.live-{venue}.lock`. Worker events report fds 7/8/9 only (emit :101-106).",
+          "Owner-side tests covering this area: tests/unit/scaffold/test_public_market_startup.py, test_public_market_recorder.py, test_public_market_recorder_recovery.py, test_public_liquidation_recorder.py, test_public_deribit_recorder.py, test_public_market_reconcile.py, test_public_market_reconcile_loop.py, test_tape_kraken.py (Linux legs only).",
+          "HANDOFF :41: PR227's deploy had left workers on old code because the manifest restart was null. That is why the recorder and deribit rows now restart. The decision P6-PREP-AND-DATA-PARALLEL-20261129 (readme-answers :2595) says the data-tool branches merge only after PR216."
+        ]
+      },
+      {
+        "area": "kraken",
+        "items": [
+          {
+            "design_ref": "LIVE-DESIGN 3 (Kraken bullet) / 14.2 test_tape_kraken",
+            "item": "KRAKEN_INSTRUMENTS_EVERY_S 3600 -> 300",
+            "status": "MISSING",
+            "evidence": "origin/main 3a80751394: deploy/router/tape_recorder.py:1048 KRAKEN_INSTRUMENTS_EVERY_S = 3600.0 (design cited :1043); used only in poll_kraken_instruments :1345-1358 (wait_until at :1358, KRAKEN_RETRY_S=60.0 at :1049 when a read fails or yields nothing). REST budget is already enforced by KrakenRest :1107 (KRAKEN_MIN_GAP_S 0.5 at :1054, shared by all Kraken polls; today's hourly load: tickers 60, status 12, depth 26, instruments 1, so 300 s adds 11 calls an hour).",
+            "remaining": "Set the constant to 300.0. Rewrite the 'hourly'/'every hour' wording at :33 (module docstring), :1192 and :1194 (KrakenTrades docstring) and :1348 (poll_kraken_instruments docstring). Keep :40 and :1197: they describe the hourly traffic stats (KRAKEN_STATS_EVERY_S :1059). Test tests/unit/scaffold/test_tape_kraken.py::test_hourly_instrument_refresh_updates_the_open_subscription (:191-246) uses the constant only by name (waits == [hour, minute, minute, hour]), so it will not fail on the change by itself. Add a pin of 300.0 (design 14.2) and rename the test."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 3 (Kraken bullet)",
+            "item": "Diff-subscribe on the open Kraken connection (no reconnect for new or gone listings)",
+            "status": "DONE",
+            "evidence": "tape_recorder.py KrakenTrades.update :1217-1230 swaps the frozenset and sets and replaces the changed Event. KrakenTrades.subscribe :1232-1272 sends the whole list first, then on the same socket subscribes the new products and unsubscribes the gone ones in chunks of KRAKEN_SUBSCRIBE_CHUNK=200 (:1045), then waits on changed. Wired in main() :1655-1672 (record_stream 'trades', base kraken, subscribe=kraken.subscribe). Tests in test_tape_kraken.py: test_subscribe_sends_the_whole_list_then_each_listing_diff_on_the_open_connection :130, test_a_failed_subscribe_send_ends_only_the_subscriber :163, test_hourly_instrument_refresh_updates_the_open_subscription :191.",
+            "remaining": "None. With 300 s, new listings are picked up within 5 minutes and still need no reconnect."
+          },
+          {
+            "design_ref": "DATA-TOOLS-DESIGN-ANSWERS-20261127 decision 1 (supersedes LIVE-DESIGN 1 Kraken row, 13 'TradFi PF_ (41) stay recorded until Q-L1', 15 Q-L1)",
+            "item": "Narrow Kraken TradFi feeds in tape_recorder to crypto perpetuals, in the same change",
+            "status": "MISSING",
+            "evidence": "live_perpetuals :1156-1169 keeps only KRAKEN_SYMBOL_RE PF_[A-Z0-9]{1,30}USD (:1025), tradeable is not False and not isExpired. It has no category filter, so all live PF_ (196, 41 of them TradFi per design 0.3) are subscribed. A reference classifier already exists in deploy/router/venues.py: kraken_class :5966-5979, KRAKEN_TRADFI :691 {xStocks, Equities, Commodities, Forex, Pre-IPO, Indices}, KRAKEN_CRYPTO :776-793, KRAKEN_CRYPTO_SEEN :803-812 (adds Stablecoin, Real-world assets, NFT, Payment and value, Social, Interoperability, Culture, DTF), TOKENIZED_GOLD :696 {XAUT, PAXG} (Kraken lists PF_PAXGUSD and PF_XAUTUSD under category 'Stablecoin'). Under that rule an unknown or empty category gives None: not planned, warned, never crypto by default. The /instruments rows carry 'category' (venues.py :6178 reads r.get('category') from the same endpoint).",
+            "remaining": "Copy the classifier into tape_recorder.py (stdlib standalone payload; it must not import venues.py, same reason as L0/design 11). Apply it in live_perpetuals or poll_kraken_instruments, including the gold exclusion and a warning for unknown categories. Update the fixtures that have no 'category' and would otherwise give empty sets: test_tape_kraken.py :191 instruments() rows and :249 test_live_perpetuals_are_tradeable_unexpired_pf_names. Add a TradFi, gold and unknown-category test. Removing the 41 TradFi symbols triggers update() 'gone', so they are unsubscribed on the open socket; tape has no max_drop_fraction guard (design 3's guard covers only the recorder venues). Decide and record whether the other two whole-answer Kraken feeds count as 'TradFi feeds': poll_kraken_tickers :1361-1385 writes the full /tickers rows list (TradFi PF_, PI_ and FI_ rows included; it needs PF_USDTUSD for 'usdt') and poll_kraken_status :1388-1424 writes every /instruments/status entry. poll_kraken_depth :1448 uses KRAKEN_FLOOR :1026-1040 (13 crypto) and is not affected. Precedent: PR227 (eee9da69d5) narrowed Binance depth but kept books/um as the whole answer. Update the module docstring :32-34 ('every live PF_')."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 13 (first bullet) and 0.4",
+            "item": "Kraken Derivatives WebSocket sunset (1 March 2027): separate task row on the HANDOFF board now (probe the Unified WebSocket trade channel, then a tape_recorder change)",
+            "status": "MISSING",
+            "evidence": "docs/HANDOFF.md on main has no row or line mentioning 1 March 2027, sunset, deprecation or Unified WebSocket (grep). The Kraken lines :37, :40, :41, :42 cover history/PR231 only. The board rows :114-131 have no Kraken WS task. tape_recorder.py:1023 KRAKEN_WS = 'wss://futures.kraken.com/ws/v1' is the feed being retired. The design folder has no probe evidence (the only matches are LIVE-DESIGN :56-57 and :307-308).",
+            "remaining": "Add one board row (owner Claude 85437152, deadline 2027-03-01): a measured read-only probe of the Unified WebSocket trade channel, then a tape_recorder change with its own tests and release. No code change before that measurement."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 13 (second bullet), HOT-TAPE-KEPT-20261126, PLAN .cache/p10-design/PLAN.md:3180",
+            "item": "Core hot aggTrade: one dated HANDOFF line TO CODEX once Binance live is 'on'",
+            "status": "PARTIAL",
+            "evidence": "HANDOFF.md:79 (TO CODEX 01a187fc, Phases 10-11) already says, undated and unconditional, 'core's hot aggTrade tape is dropped because the recorder records all trades'. PLAN.md:3180 (ADDENDUM ALL-TRADES-ALL-VENUES-20261126) states the same, but still names 'Binance USD-M and COIN-M' (COIN-M since removed). The design's dated line ('covers every crypto Binance USD-M perpetual since <day>') is due only at 14.4 step 7. Binance live is still pinned to 50 (manifest row market_symbols: after-check asserts len 50), so :79 currently claims more coverage than exists.",
+            "remaining": "When Binance is 'on', replace HANDOFF:79's claim with the dated design line. Until then, consider marking :79 as conditional. No edit of Phase 10 files. Not part of the tape_recorder change."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 14.3 row tape_recorder",
+            "item": "Manifest row tape_recorder (content change, restart through restart_tape_recorder.py)",
+            "status": "DONE",
+            "evidence": ".cache/sync-router/manifest.json entries[] name 'tape_recorder': src repo/deploy/router/tape_recorder.py -> dst /data/recorder/tape_recorder.py, mode 0644; test {python} -I public_release_receipts.py cwd cache/sync-router; after /data/recorder/venv/bin/python -I /data/recorder/tape_recorder.py --help; restart ['/data/recorder/venv/bin/python','-I','/data/recorder/restart_tape_recorder.py']. Row restart_tape_recorder: dst /data/recorder/restart_tape_recorder.py, after '... restart_tape_recorder.py --help', restart null. Row start_recorder: repo/deploy/router/start-recorder.sh, after sh -n, restart null.",
+            "remaining": "The row needs no change, but the deploy test blocks it. public_release_receipts.py has PAYLOAD = {'deploy/router/venues.py'} (:18) and CONFIG = .cache/integration/kraken-ts-20261129/qualified-release.json (:16; qualified_head 78df27f647, merged fe7fabf63b; main has no non-docs change since then, so it is valid now). A tape_recorder deploy needs a new release file with deploy/router/tape_recorder.py in PAYLOAD, four GREEN qualifications (x86 A/B and native A/B) on the exact head, and a CLOSED0 review, plus the CONFIG/PAYLOAD edit (design 14.1)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 14.3/14.4 step 4 (tape_recorder restart)",
+            "item": "How restart_tape_recorder.py restarts the tape recorder",
+            "status": "DONE",
+            "evidence": "deploy/router/restart_tape_recorder.py (276 lines, sha256 21c55943...). restart() :221-247: must run as uid 1000 (TRADER_UID). Takes the non-blocking flock /data/recorder/tape.restart.lock. lock_pid() reads the PID line from /data/tape/.lock (written by tape_recorder.take_lock :1621). verify_owner() :112-131 requires the same uid, argv exactly [/data/recorder/venv/bin/python, -I, /data/recorder/tape_recorder.py], session and group leader, and FLOCK ADVISORY WRITE on the lock via /proc fdinfo. Then SIGTERM through pidfd and up to WAIT_S=60 s for exit; on timeout it refuses with no SIGKILL and no new start. start_original() :182-218 runs /bin/sh /data/recorder/start-recorder.sh in a new session, needs exit 0 and a stdout line 'recorder started', and joins its session children. The new owner is then verified again. start-recorder.sh also starts the five xv workers and start-public-market.sh only if they are not running (flock check). Tests: tests/unit/deploy/test_tape_recorder_restart.py (8 tests, :229-396).",
+            "remaining": "No change needed. Deploy risk: on SIGTERM, main() calls join_gzip_workers() with no timeout (:543-547, :1693). A BackgroundDayFiles gzip of a finished day file (Kraken tickers, about 200 MB plain), which runs just after 00:00 UTC, can exceed the 60 s wait. restart then refuses and starts no replacement, so do not deploy near the UTC day change. A restart also reconnects the Kraken WS: record_stream writes a connect gap row (snapshot_gap is empty after a process restart because last_trade starts empty)."
+          }
+        ],
+        "facts": [
+          "Canonical HEAD = origin/main = 3a8075139414 (docs commit P6-PREP-AND-DATA-PARALLEL-20261129). LIVE-DESIGN.md sha256 starts faa11fc76b7e, matching readme-answers DATA-TOOLS-DESIGN-ANSWERS-20261127 (:2514).",
+          "File hashes on main: deploy/router/tape_recorder.py 1f0db723e7f29fe8... (1718 lines), deploy/router/restart_tape_recorder.py 21c5594337501d8b... (276 lines), deploy/router/start-recorder.sh 8bb7b2397935488d...",
+          "Last tape_recorder.py commits on main all come from PR227 (b0b8c0f1d8): eee9da69d5 depth crypto USDT/USDC only, 8766287b43 liquidations perpetual-only, 6658fc6d2c public-IP watch removed, 763f01194f COIN-M, OI, selftest and Windows paths removed. 9e0ddff51f made restart_tape_recorder read the PID from the lock. PRs 228-231 did not touch tape_recorder.py (PR229 changed tests/unit/deploy/test_tape_recorder_restart.py and start-recorder.sh; PR231 changed venues.py only).",
+          "Current Kraken constants in tape_recorder.py: KRAKEN_WS :1023, KRAKEN_API :1024, KRAKEN_SYMBOL_RE :1025, KRAKEN_FLOOR :1026-1040, KRAKEN_PING_S 30 :1041, KRAKEN_STABLE_S 30 :1042, KRAKEN_SUBSCRIBE_CHUNK 200 :1045, KRAKEN_INSTRUMENTS_EVERY_S 3600 :1048, KRAKEN_RETRY_S 60 :1049, KRAKEN_TICKERS_EVERY_S 60 :1050, KRAKEN_STATUS_EVERY_S 300 :1051, KRAKEN_DEPTH_EVERY_S 1800 :1052, KRAKEN_MIN_GAP_S 0.5 :1054, KRAKEN_PAUSE_S 600 :1055, KRAKEN_STATS_EVERY_S 3600 :1059.",
+          "Kraken functions on main: KrakenRest :1107, live_perpetuals :1156, kraken_ready :1172, trade_time :1184, KrakenTrades :1189 (update :1217, subscribe :1232, observe :1274, snapshot_gap :1307), poll_kraken_instruments :1345, poll_kraken_tickers :1361, poll_kraken_status :1388, top_levels :1427, poll_kraken_depth :1448, main() :1640 (Kraken tasks :1655-1675). ROOT = /data/tape (TAPE_ROOT env) at :110: the tape stays on the NVMe and the HISTORY-ON-USB move does not affect it.",
+          "tape_recorder.py is a standalone stdlib payload (ruff noqa INP001). Copy the Kraken classifier from venues.py (kraken_class :5966, KRAKEN_TRADFI :691, KRAKEN_CRYPTO_SEEN :803, TOKENIZED_GOLD :696) rather than import it, as in the Q-L3 'L0 own copies' choice.",
+          "Tests covering the area: tests/unit/scaffold/test_tape_kraken.py (9 tests; helpers Socket :55, ScriptedRest :176, instruments() :185), tests/unit/deploy/test_tape_recorder_restart.py, tests/unit/scaffold/test_tape_day_files_funding.py, test_tape_statistics_focus.py, test_tape_statistics_recovery.py. No tests/architecture, tests/hardening, scripts/ or src/ pin of tape_recorder.py exists (grep). Linux legs only, never on this Windows host.",
+          "No open PR (216, 217, 211, 213, 210 checked) and no remote branch with commits since 2026-11-26 changes tape_recorder.py, restart_tape_recorder.py, start-recorder.sh or the two tape test files, so the one-writer rule is clear for a Claude data-tools branch. Merge waits for PR216 (P6-PREP-AND-DATA-PARALLEL-20261129).",
+          "Deploy gate: the manifest test for tape_recorder is cache/sync-router/public_release_receipts.py. It refuses unless every change since the release's qualified_head is under docs/, and its PAYLOAD set must equal the release file list. So a tape_recorder change needs a new .cache/integration/<release>/qualified-release.json and the PAYLOAD/CONFIG edit in the same deploy step.",
+          "Stale wording to fix in the same docs pass: HANDOFF.md:76 (ALL-TRADES 'trade history: last 12 months', superseded by HISTORY-ON-USB/HISTORY-ROLLING-YEARS), HANDOFF.md:79 (undated hot-aggTrade drop), PLAN.md:3180 ('Binance USD-M and COIN-M')."
+        ]
+      },
+      {
+        "area": "L0",
+        "items": [
+          {
+            "design_ref": "LIVE-DESIGN s11 bullet 1 / 14.1 (liquidation cross-import)",
+            "item": "Remove the run-time load of public_market_recorder.py from scripts/public_liquidation_recorder.py",
+            "status": "MISSING",
+            "evidence": "origin/main 3a80751394: public_liquidation_recorder.py main() 712-739; lines 718-725 importlib.util.spec_from_file_location('public_liquidation_journal', Path(__file__).with_name('public_market_recorder.py')), module_from_spec, sys.modules[spec.name]=module, exec_module; 726 Clock(module.now_ms, module.monotonic_s); 727 writer=module.Journal(args.root); 728 PublicHTTP(clock, module.PublicHTTP._get) with '# noqa: SLF001'. Imports importlib.util (21) and sys (27) are used only there.",
+            "remaining": "Replace the load with local copies; drop 'import importlib.util' and 'import sys' (else F401); drop the SLF001 noqa if the GET copy is a plain function."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 bullet 1 / 14.1 (deribit cross-import)",
+            "item": "Remove the run-time load of public_market_recorder.py from scripts/public_deribit_recorder.py",
+            "status": "MISSING",
+            "evidence": "public_deribit_recorder.py main() 700-727; comment 706; 707-714 spec_from_file_location('public_deribit_journal', ...public_market_recorder.py), sys.modules, exec_module; 715 Clock(module.now_ms, module.monotonic_s); 716 writer=module.Journal(args.root). Deribit takes no GET from the recorder: it has its own closed-host PublicHTTP.read (459-511, staticmethod read 483). importlib.util (16) and sys (22) are used only in main.",
+            "remaining": "Local copies of now_ms, monotonic_s and Journal plus its dependencies; drop the importlib.util and sys imports."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 bullet 2 (copies)",
+            "item": "Each file gets its own copies of fsync_directory, durable_directory, publish_bytes, Journal, the closed-host GET (liquidation only) and now_ms/monotonic_s",
+            "status": "MISSING",
+            "evidence": "Recorder sources on main: HOSTS 40-43 (bybit https://api.bybit.com, okx https://www.okx.com), NAME 49, FLOOR_EXTRA_BYTES 50, now_ms 66-68 (time.time_ns()//1_000_000 with '# noqa: TID251 -- ...'), monotonic_s 71-72 (time.monotonic(), noqa TID251), canonical 87-88, fsync_directory 91-96, durable_directory 99-121, publish_bytes 124-150, class Journal 153-182, class PublicRefusalError(ValueError) 185-191 (2-arg __init__, str 'public API refused: {code}'), class PublicHTTP 205-243 with @staticmethod at 226 and def _get 227-243 (two '# noqa: S310' lines). Free names measured by AST: now_ms/monotonic_s {time}; canonical {json}; fsync_directory {os}; durable_directory {fsync_directory, stat}; publish_bytes {durable_directory, fsync_directory, os, tempfile}; Journal {FLOOR_EXTRA_BYTES, NAME, canonical, dt, durable_directory, gzip, hashlib, os, publish_bytes, Any, Path}; _get {HOSTS, PublicRefusalError, json, urllib}. The design list omits canonical, NAME, FLOOR_EXTRA_BYTES, HOSTS and the recorder's PublicRefusalError, but the copies need them.",
+            "remaining": "Liquidation needs new imports time, stat, tempfile, gzip, hashlib, 'datetime as dt' and urllib.request. It already has re, json, os, urllib.parse/error, Path and Any. It also needs NAME, FLOOR_EXTRA_BYTES, HOSTS and canonical. Deribit needs new imports time, stat, tempfile, gzip, hashlib, 'datetime as dt' and re (re is not imported today), plus NAME, FLOOR_EXTRA_BYTES and canonical. NAME CLASH in liquidation: its own class PublicRefusalError(ConnectionError) at 417-418 is used at 488, 506 and 598 (stream() sets backoff to REFUSAL_BACKOFF_S). A verbatim _get copy would bind to it. Behaviour would change: the catalogue_failure error=str(error) text would become a tuple repr instead of 'public API refused: <code>'; the catch in bybit() at about 625 (OSError, ValueError, ...) catches either class. So rename one class and give the AST test an explicit rename map, or rename liquidation's WS class (no test references liquidation.PublicRefusalError). Deribit's PublicRefusalError (366-367, test :335) is untouched. Copy the docstrings verbatim (they are in the AST). Keep the noqa comments: they are not in the AST but ruff needs them. Journal.publish's annotation must stay list[dict[str, Any]], not the local Record alias. Harmless shadows: in deribit, retry_after(value, now_ms: int) at 409 has a parameter named now_ms, and the Clock dataclass fields are named now_ms/monotonic_s; in liquidation, the local 'stamp' in Journal.publish shadows the global function stamp() (119-124)."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 bullet 2 / 14.2 (AST identity test)",
+            "item": "A test asserts the copies are AST-identical to the recorder's",
+            "status": "MISSING",
+            "evidence": "The repo already has this pattern: tests/unit/scaffold/test_history_guard.py:457 test_every_guard_copy_is_ast_identical_and_listed (ast.dump(include_attributes=False), every copy listed, the set of dumps has length 1) and the free-name check test_the_guard_reads_no_clock_and_uses_only_copyable_names; also test_history_growth.py:508. Those tests import every copy module, so the pre-gate selects them.",
+            "remaining": "Selection gap: _wf/claude-85437152/pregate.py chooses affected tests by import graph (step 6). Every scripts/*.py change adds only tests/architecture. If the liquidation and deribit tests stop importing scripts.public_market_recorder (design 14.2), a recorder-only change will not select an identity test placed there. Either put the identity test in tests/architecture or keep it in a module that imports the recorder. For _get, compare args/body/returns and normalise the name and decorator if the copy is a module-level function, or keep it as a @staticmethod _get in a differently named class."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 14.2 (unit tests stop using the recorder)",
+            "item": "test_public_liquidation_recorder.py and test_public_deribit_recorder.py stop importing the recorder",
+            "status": "MISSING",
+            "evidence": "tests/unit/scaffold/test_public_liquidation_recorder.py (1348 lines): line 25 'from scripts import public_market_recorder as shared'; shared.Journal at 382, 523, 590, 922, 959, 993, 1048, 1174, 1236; shared.now_ms/monotonic_s at 753, 877, 1123; installed-CLI test 1245-1348 (test_isolated_installed_cli_loads_actual_sibling_...) copies BOTH files into installed/. tests/unit/scaffold/test_public_deribit_recorder.py (1182 lines): line 27 imports shared; shared.Journal at 222, 633, 670, 724, 755, 782, 833; installed-CLI test 901-1012 (..._with_actual_sibling_...) copies both. The room() helpers (liq 46, deribit 75) patch os.statvfs globally, so they keep working with the copies.",
+            "remaining": "Switch to liquidation.Journal/now_ms/monotonic_s and deribit.Journal. Rewrite the two installed-CLI tests to copy only their own file, proving they run standalone, and rename them. Run on Linux legs only."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 bullet 2 / 14.2 (clock tripwire rows)",
+            "item": "tests/architecture/test_tripwires.py public_clocks gains a row per file",
+            "status": "MISSING",
+            "evidence": "test_no_host_clock_read_outside_the_clock_module at 290. Comment at 292-294 ('either file'). public_clocks dict at 295-307 has rows for recorder now_ms/monotonic_s, history utc_ms/monotonic_s and reconcile utc_ms. The loop at 308-329 requires exactly one top-level FunctionDef per helper name and exactly [('CLK-1', detail)] inside it. Details: 'time.time_ns reads the host clock' and 'time.monotonic reads the host clock'. The final _render(...)==[] at 338 rejects any other read.",
+            "remaining": "Add 'scripts/public_liquidation_recorder.py' and 'scripts/public_deribit_recorder.py', each {now_ms: time.time_ns..., monotonic_s: time.monotonic...}, and update the comment. Shared file, one writer: open PR216 (claude/p5-path-merge) and PR217 (codex/p6-phase-join-01a20b61) both change test_tripwires.py, though not in 290-338. PR216 adds one import line at 30, so the block moves +1 after it merges. Announce in HANDOFF first (design 14.1)."
+          },
+          {
+            "design_ref": "Task area: tests/architecture/rules/sources.py",
+            "item": "Scanner discovery covers the two scripts",
+            "status": "DONE",
+            "evidence": "rules/sources.py:12 CODE_ROOTS=('src','tests','scripts','tools'); python_files() at 33-44; test_tripwires.py:94 ALL_CODE=python_files(*CODE_ROOTS). The two files are already scanned. The scope, hygiene, money and suppression scans run on SRC_CODE only (test_tripwires 382, 1303, 1309) and do not see scripts/.",
+            "remaining": "No change needed."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 (Q-L3) / PUBLIC-RECORDER-RAW-CLOCK-20261124",
+            "item": "Record the extension of the raw receive-clock allowance to the two workers",
+            "status": "MISSING",
+            "evidence": "readme-answers.md:2295-2299 limits the allowance to recorder now_ms/monotonic_s and history utc_ms/monotonic_s. RULES-PRECEDENCE.md:104 says 'only in the two standalone public recorder/history workers named there' (reconcile's row was already added without amending it). Q-L3 is not among the five answers in DATA-TOOLS-DESIGN-ANSWERS-20261127 (readme-answers 2514-2516), so the coordinator's L0 choice is not recorded on main.",
+            "remaining": "Record the Q-L3 = L0 choice and the extended file list in readme-answers and RULES-PRECEDENCE:104. pregate step 8b (DECISIONS-ON-MAIN-20261127) refuses a readme-answers section that is only on the branch, so commit the text to main first."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 bullet 2 / 14.3 (manifest restart rows)",
+            "item": "public_liquidation_recorder restart 'restart liquidations' (fix stray 10755); public_deribit_recorder 'reload deribit'; after --help",
+            "status": "DONE",
+            "evidence": ".cache/sync-router/manifest.json entries[11] public_liquidation_recorder: after [venv python, -I, /data/recorder/public_liquidation_recorder.py, --help], restart ['sh','/data/recorder/start-public-market.sh','restart','liquidations'], with no 10755 argument (fixed by the PR227 clean-up carrier). entries[10] public_deribit_recorder: after --help, restart [... 'reload','deribit']. Both test commands are '{python} -I public_release_receipts.py' (cwd cache/sync-router). start-public-market.sh on main supports 'restart archive|liquidations' (USAGE line 42; worker_identity 121-130 expects argv '-I <recorder>/public_liquidation_recorder.py --root <data>/tape/public-market') and single-mode 'reload MODE' (deribit is valid, MODES line 41). The workers launch at start-public-market.sh 485 (deribit) and 487 (liquidations).",
+            "remaining": "None for these rows. Content changes ride the L0 deploy."
+          },
+          {
+            "design_ref": "LIVE-DESIGN s11 fallback bullet / 14.3 recorder row",
+            "item": "Fallback: keep the import and add liquidations/deribit to the recorder's reload list",
+            "status": "SUPERSEDED",
+            "evidence": "Superseded by the coordinator's Q-L3 = L0 choice. The interim is still live: manifest entries[9] public_market_recorder restart = 'sh -c' chain reload ratios && reload history && reload live && reload deribit && reload liquidations (added 2026-11-28, mistakes-ledger:927). No freeze contract test exists in test_public_market_recorder.py.",
+            "remaining": "After L0 is deployed, the 'reload deribit' and 'reload liquidations' steps in entries[9] are no longer needed (design 14.3's recorder row omits them). Multi-mode reload is not on main (that is the Live PR), so keep the single-mode chain form."
+          },
+          {
+            "design_ref": "LIVE-DESIGN 14.1 / 14.4 step 2 (L0 deploy)",
+            "item": "L0 own PR, release file, deploy and a check that both services resume",
+            "status": "MISSING",
+            "evidence": "No L0 branch or PR exists, and there is no HANDOFF board row or claim. .cache/sync-router/public_release_receipts.py: CONFIG line 16 = .cache/integration/kraken-ts-20261129/qualified-release.json; PAYLOAD line 18 = {'deploy/router/venues.py'}. main() requires four GREEN qualifications (x86 A/B, native A/B), a CLOSED0_SOURCE_REVIEW_ONLY review, PAYLOAD equal to config files, and only docs/ changed after qualified_head. HANDOFF c7f449b1f7 and P6-PREP-AND-DATA-PARALLEL-20261129 hold code merges to main until PR216 merges.",
+            "remaining": "Claim the work and announce it in HANDOFF; open its own PR. A new release file is needed, with PAYLOAD {scripts/public_liquidation_recorder.py, scripts/public_deribit_recorder.py} and qualifications on the merged head; native runs go on test2 (TEST2-FOR-DATA-TOOLS-20261129). Merge after PR216, then deploy through sync_state.py deploy. Afterwards compare each worker's start time with its file mtime (mistakes-ledger:927 rule)."
+          }
+        ],
+        "facts": [
+          "Read-only check against origin/main = 3a80751394 (canonical working tree, same commit). Nothing edited or run.",
+          "Measured behaviour hazard: the liquidation recorder already defines PublicRefusalError(ConnectionError) at 417-418, used at 488, 506 and 598. The recorder's _get raises the recorder's PublicRefusalError(ValueError, 2-arg). A verbatim copy would bind to the wrong class: catalogue_failure rows would show a tuple-repr error text, and the stream() isinstance check would match. Keep the classes distinct.",
+          "The copies need more than the design lists: canonical (recorder 87-88), NAME (49), FLOOR_EXTRA_BYTES (50) for both files; HOSTS (40-43) and the recorder's PublicRefusalError (185-191) for liquidation. Plus imports time, stat, tempfile, gzip, hashlib, datetime as dt; urllib.request (liquidation); re (deribit).",
+          "Current main line numbers. public_liquidation_recorder.py (743 lines): imports 14-38, Clock 79-81, mapping 107, sequence 113, stamp 119-124, joined 152-174, Buffer 177-230, PublicHTTP 233-271 (__init__(clock, request), mutex), PublicRefusalError 417-418, stream 569-602, bybit 615-660, run 672-703, lock 706-709 (.liquidations.lock), main 712-739. public_deribit_recorder.py (731 lines): imports 9-33, Clock 71-73, joined 87-97, Buffer 100-149, PublicRefusalError 366-367, retry_after 409, PublicHTTP 459-511, lock 693-697 (.deribit-options.lock; comment at 694 relies on the CLI Journal), main 700-727.",
+          "public_market_recorder.py is 1074 lines. selftest 1013, main 1025-1070. Journal.publish checks os.statvfs against the floor f_blocks*f_frsize//10 + FLOOR_EXTRA_BYTES (20e9) and writes <root>/<area>/<UTC day>/<sha256>.jsonl.gz through publish_bytes.",
+          "Covering tests (Linux legs only): tests/unit/scaffold/test_public_liquidation_recorder.py, tests/unit/scaffold/test_public_deribit_recorder.py, tests/architecture/test_tripwires.py (290-338), and tests/unit/scaffold/test_public_market_startup.py (mode map 93-94, 274-275; unaffected by L0). AST-identity pattern to reuse: tests/unit/scaffold/test_history_guard.py:445-478 and test_history_growth.py:508.",
+          "Clock scanner: tests/architecture/rules/clock.py flags time.time_ns and time.monotonic as CLK-1. A tz-aware dt.datetime.fromtimestamp(..., dt.UTC) is accepted (CLK-2 only without tz). ruff banned-api TID251 (pyproject 190-195) needs the inline '# noqa: TID251 -- ...' copied. scripts/** per-file ignores (pyproject 220) are INP001, T201, S603, S607.",
+          "Pre-gate facts (_wf/claude-85437152/pregate.py). Affected tests come only from the import graph; any scripts/*.py change adds tests/architecture. Step 8b refuses a readme-answers '## ' section that is not already on origin/main.",
+          "Manifest (.cache/sync-router/manifest.json, 24 entries): [9] public_market_recorder (after --selftest; restart chain reload ratios/history/live/deribit/liquidations); [10] public_deribit_recorder (after --help; restart reload deribit); [11] public_liquidation_recorder (after --help; restart restart liquidations); [12] start_public_market (mode 0755, after sh -n, restart null).",
+          "Ownership: PR216 (claude/p5-path-merge) and PR217 (codex/p6-phase-join-01a20b61) both modify tests/architecture/test_tripwires.py, outside 290-338. Neither touches the two recorders or their tests. Old codex liquidation/deribit branches are merged, except sync-wip/win-naji/codex/liquidations-four-20261125 (old WIP).",
+          "No Q-L3 decision text exists on main. RULES-PRECEDENCE.md:104 still says the allowance covers only 'the two standalone public recorder/history workers named there'."
+        ]
+      }
+    ],
+    "plan": {
+      "prs": [
+        {
+          "name": "D0 docs commit on main: decisions, claims, board rows (no code)",
+          "goal": "Put on main what every later branch needs before its pre-gate runs: the Q-L3 = L0 choice, the claims and notices, and the corrected stale wording.",
+          "files": [
+            "docs/spec/readme-answers.md",
+            "docs/spec/RULES-PRECEDENCE.md",
+            "docs/HANDOFF.md"
+          ],
+          "steps": [
+            "readme-answers: add a section recording that the coordinator chose Q-L3 = L0 under PLAN item 5. The approved LIVE-DESIGN s11/s15 delegates Q-L3 to the coordinator, and the design was approved with 'اعتمد الكل' (DATA-TOOLS-DESIGN-ANSWERS-20261127). The section extends PUBLIC-RECORDER-RAW-CLOCK-20261124 (readme-answers :2295-2299) to scripts/public_liquidation_recorder.py and scripts/public_deribit_recorder.py. This must be on origin/main BEFORE the L0 branch: pregate step 8b refuses a readme section that exists only on the branch.",
+            "RULES-PRECEDENCE.md:104: replace 'the two standalone public recorder/history workers named there' with the actual file list: recorder, history, reconcile (its utc_ms row already exists at test_tripwires :304-306), liquidation, deribit.",
+            "HANDOFF: anchored edits (lesson 34: exactly one match each). (a) ALL-TRADES row :115 and Now :76: replace the stale 'trade history: last 12 months' with HISTORY-FULL-ON-USB/HISTORY-ROLLING-YEARS, and list this PR sequence. (b) New claim row L0-OWN-COPIES (Claude 85437152). (c) New row KRAKEN-WS-SUNSET-20270301 (owner Claude): run a read-only probe of the Unified WebSocket trade channel, then a tape_recorder change, deadline 2027-03-01 (LIVE-DESIGN 13). (d) Mark :79 (core hot aggTrade dropped) as conditional on Binance 'on'. The dated line replaces it only at W3 (design 13). Do not edit .cache/p10-design/PLAN.md (Phase 10 file); its 'COIN-M' wording at :3180 goes into the later TO CODEX line. (e) Shared-infrastructure notice TO CODEX (parallel law 4): the L0 PR edits tests/architecture/test_tripwires.py public_clocks only (:290-338, shifting +1 after PR216 adds an import at :30). Open PR217 (codex/p6-phase-join-01a20b61) also changes this file outside that block; ask for RELEASED or agree that L0 merges after it.",
+            "No user question is open. Q-L1 and Q-L2 are answered by DATA-TOOLS-DESIGN-ANSWERS (1) and (5), and Q-L3 is delegated to the coordinator."
+          ],
+          "tests": [
+            "None (docs only). After the commit, run pregate 8b against an L0 branch base to prove the section is on main."
+          ],
+          "depends_on": [],
+          "measurements_needed_first": []
+        },
+        {
+          "name": "PR1 L0: liquidation and Deribit recorders get their own journal/clock/GET copies",
+          "goal": "Remove the run-time load of public_market_recorder.py from the two archival workers, with no behaviour change (LIVE-DESIGN 11, Q-L3 = L0).",
+          "files": [
+            "scripts/public_liquidation_recorder.py",
+            "scripts/public_deribit_recorder.py",
+            "tests/unit/scaffold/test_public_liquidation_recorder.py",
+            "tests/unit/scaffold/test_public_deribit_recorder.py",
+            "tests/unit/scaffold/test_public_journal_copies.py (NEW)",
+            "tests/architecture/test_tripwires.py"
+          ],
+          "steps": [
+            "Liquidation first resolves a name clash: its own class PublicRefusalError(ConnectionError) at :417-418 (used at :488, :506, :598; no test references it) is renamed, e.g. StreamRefusalError. Otherwise a verbatim _get copy would raise the WS class, catalogue_failure rows would carry a tuple repr, and stream() would back off as if refused.",
+            "Liquidation then copies verbatim from public_market_recorder.py on main: NAME :49, FLOOR_EXTRA_BYTES :50, now_ms :66-68, monotonic_s :71-72, canonical :87-88, fsync_directory :91-96, durable_directory :99-121, publish_bytes :124-150, Journal :153-182, PublicRefusalError(ValueError) :185-191 and _get :227-243. Keep _get as an @staticmethod in a differently named class, or as a module-level function. Its HOSTS is its own {bybit, okx} constant and is NOT identity-pinned, so later recorder HOSTS changes no longer widen it. Docstrings are copied verbatim (they are in the AST). Copy the noqa comments TID251 (clock) and S310 x2. Keep Journal.publish's annotation list[dict[str, Any]].",
+            "Liquidation imports: add time, stat, tempfile, gzip, hashlib, 'datetime as dt', urllib.request; remove importlib.util (:21) and sys (:27), or F401 fires. In main() :712-739: Clock(now_ms, monotonic_s), Journal(args.root), PublicHTTP(clock, own _get), and drop the SLF001 noqa.",
+            "Deribit copies NAME, FLOOR_EXTRA_BYTES, now_ms, monotonic_s, canonical, fsync_directory, durable_directory, publish_bytes and Journal. It takes no GET copy: it has its own PublicHTTP.read at :459-511. Imports: add time, stat, tempfile, gzip, hashlib, 'datetime as dt' and re (NAME is a compiled regex; re is not imported today); remove importlib.util (:16) and sys (:22). Fix main() :700-727 and the comment at :694 (lock relies on the CLI Journal). The shadows are harmless: retry_after(value, now_ms) at :409 and the Clock fields now_ms/monotonic_s.",
+            "Before writing, re-run the AST free-name census of each copied function on the branch base (rule 5)."
+          ],
+          "tests": [
+            "NEW test_public_journal_copies.py imports scripts.public_market_recorder, public_liquidation_recorder and public_deribit_recorder, so the pre-gate import graph selects it whenever any of the three changes. The liquidation/deribit tests stop importing the recorder, so an identity test placed there would not be selected. It asserts ast.dump(include_attributes=False) equality for each copied name, with an explicit normalisation of the enclosing class name/decorator for _get only, HOSTS excluded. It also asserts the two workers contain no importlib, spec_from_file_location or 'public_market_recorder' text. Pattern: test_history_guard.py:445-478.",
+            "test_public_liquidation_recorder.py: replace 'from scripts import public_market_recorder as shared' (:25). shared.Journal at :382, 523, 590, 922, 959, 993, 1048, 1174, 1236 and shared.now_ms/monotonic_s at :753, 877, 1123 become liquidation.*. Rewrite the installed-CLI test (:1245-1348) to copy ONLY its own file and rename it (standalone proof). Keep the '.live.lock absent' assertion (:1241).",
+            "test_public_deribit_recorder.py: the same changes at :27 and shared.Journal :222, 633, 670, 724, 755, 782, 833. Rewrite and rename the installed-CLI test at :901-1012; keep :898.",
+            "test_tripwires.py public_clocks (:295-307) gains two rows {now_ms: 'time.time_ns reads the host clock', monotonic_s: 'time.monotonic reads the host clock'}, and the comment at :292-294 is updated.",
+            "Linux legs only (all three scripts import fcntl)."
+          ],
+          "depends_on": [
+            "D0",
+            "PR216 merged (merge only; branch, pre-gate and focused legs may run now)"
+          ],
+          "measurements_needed_first": [
+            "None external. Read-only source census on the branch base: free names per copied function (rule 5), and the call sites of the liquidation WS refusal class."
+          ]
+        },
+        {
+          "name": "PR2 Kraken: crypto-only PF_ trades and instrument refresh every 300 s (tape_recorder)",
+          "goal": "Apply DATA-TOOLS-DESIGN-ANSWERS (1) to Kraken (TradFi PF_ no longer recorded, narrowed in this change) and LIVE-DESIGN 3 (refresh 3600 -> 300 s).",
+          "files": [
+            "deploy/router/tape_recorder.py",
+            "tests/unit/scaffold/test_tape_kraken.py"
+          ],
+          "steps": [
+            "Change KRAKEN_INSTRUMENTS_EVERY_S at :1048 from 3600.0 to 300.0. Rewrite 'hourly' at :33, :1192, :1194 and :1348; keep :40 and :1197 (traffic stats, KRAKEN_STATS_EVERY_S :1059). REST cost: +11 calls/h, under the shared KrakenRest pacing (KRAKEN_MIN_GAP_S 0.5 :1054).",
+            "Copy the classifier into tape_recorder, which is a standalone stdlib payload and must never import venues.py. Copy from deploy/router/venues.py: kraken_class :5966-5979, KRAKEN_TRADFI :691, KRAKEN_CRYPTO :776-793, KRAKEN_CRYPTO_SEEN :803-812, TOKENIZED_GOLD :696. Apply it in live_perpetuals (:1156-1169). Keep crypto only; exclude PF_PAXGUSD/PF_XAUTUSD (listed under 'Stablecoin'). An unknown or empty category is excluded with one warning per new category, never treated as crypto by default. Update the docstring at :32-34 ('every live PF_').",
+            "Diff-subscribe (KrakenTrades.update :1217-1230, subscribe :1232-1272, chunks of 200 :1045) already unsubscribes the dropped TradFi names on the open socket. No reconnect or code change is needed there.",
+            "Whole-answer feeds poll_kraken_tickers (:1361-1385; needs PF_USDTUSD) and poll_kraken_status (:1388-1424): decide after the consumer measurement below, following the PR227 precedent (books/um kept as the whole answer). Record the decision in the PR body and HANDOFF. This is an owner decision under answer (1), not a user question. poll_kraken_depth uses KRAKEN_FLOOR (13 crypto) and is unaffected."
+          ],
+          "tests": [
+            "Pin KRAKEN_INSTRUMENTS_EVERY_S == 300.0. Rename test_hourly_instrument_refresh_updates_the_open_subscription (:191-246); it only uses the constant by name.",
+            "Give a 'category' to the instruments() fixture (:185) and to test_live_perpetuals_are_tradeable_unexpired_pf_names (:249); without one they become empty sets.",
+            "New tests: TradFi categories excluded; PAXG/XAUT excluded; unknown or empty category excluded and warned; a TradFi name dropped by refresh is unsubscribed on the open socket with no reconnect.",
+            "AST identity of the classifier copy against venues.py, in test_tape_kraken.py (it imports both modules, so either change selects it).",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR216 merged (merge only)"
+          ],
+          "measurements_needed_first": [
+            "Keyless GET from the laptop of futures.kraken.com /derivatives/api/v3/instruments: per-category count of tradeable, unexpired PF_ (design 0.3 says 41 TradFi of 196), and any category outside KRAKEN_TRADFI and KRAKEN_CRYPTO_SEEN. Confirm the field name 'category' on the rows (venues.py :6178 reads it).",
+            "Read-only grep of readers of the kraken tickers/status day files, before deciding their scope."
+          ]
+        },
+        {
+          "name": "W1 release + deploy (cache-side): L0 + Kraken",
+          "goal": "Deploy PR1 and PR2 in one release (LIVE-DESIGN 14.4 step 2, plus tape_recorder brought forward).",
+          "files": [
+            ".cache/sync-router/public_release_receipts.py",
+            ".cache/sync-router/retired/public_release_receipts-pr231-78df27.py (NEW copy of the current file)",
+            ".cache/integration/<w1>/qualified-release.json (NEW)"
+          ],
+          "steps": [
+            "After PR216 merges: build one carrier with PR1 and PR2 on current main. Pre-gate it; run the four full qualifications (x86 A/B first, then native A/B on test2 under TEST2-FOR-DATA-TOOLS-20261129, at most 2 native jobs including Root P5's test3) and a CLOSED0 review on the carrier head. Merge it.",
+            "Release proof: CONFIG -> the new file; PAYLOAD = {scripts/public_liquidation_recorder.py, scripts/public_deribit_recorder.py, deploy/router/tape_recorder.py}.",
+            "Timing fact: main() refuses unless `git diff --name-only qualified_head HEAD` is docs/ only. So qualify on the head that main becomes, and deploy before ANY other non-docs merge to main (Codex/Root merges included), or requalify.",
+            "Deploy through sync_state.py deploy. Manifest rows [10] deribit (reload deribit), [11] liquidations (restart liquidations) and [3] tape_recorder (restart_tape_recorder.py) already have the right after/restart; no manifest change.",
+            "Never deploy tape_recorder near 00:00 UTC. join_gzip_workers has no timeout (:543-547, :1693), so a day-file gzip can exceed restart WAIT_S 60, and the restart then refuses with no replacement.",
+            "After deploy: compare each worker's start time with its file mtime (mistakes-ledger :927); confirm both services resume and the Kraken subscription set contains no TradFi names.",
+            "Recorder row [9] restart still chains 'reload deribit && reload liquidations'. Drop them at W2a, the next recorder change."
+          ],
+          "tests": [
+            "Receipts script GREEN on main. Post-deploy checks as above."
+          ],
+          "depends_on": [
+            "PR1",
+            "PR2",
+            "PR216 merged"
+          ],
+          "measurements_needed_first": []
+        },
+        {
+          "name": "PR3 live settings file + check-config + per-venue worker processes (behaviour-preserving)",
+          "goal": "Introduce deploy/router/live.json and run each venue in its own 'live --venue V' process, keeping today's scope (Binance pinned 50, Bybit taker buckets, OKX off) (LIVE-DESIGN 2, 6).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "deploy/router/live.json (NEW)",
+            "tests/unit/scaffold/test_public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+          ],
+          "steps": [
+            "live.json schema 1 with the design 6 keys. Drop the per-venue 'classes' key: answer (1) makes crypto a constant. prune.binance keeps {enabled, min_age_days}; its trigger is forecast < storage.warn_days 60, per answer (5).",
+            "New mode `check-config PATH`: a pure stdlib structural validator (closed keys, types, ranges: streams_per_connection 1..1024, overlap_s <=300, 0 < max_drop_fraction < 1, ...). Allowed state values are only those implemented by the deployed code: here Binance 'pinned', Bybit raw 'off', OKX 'off'. Later PRs widen the set.",
+            "New `live --venue binance|bybit --config PATH`. Remove the combined TaskGroup live() :980-999. Lock with take_lock(root, 'live-'+venue) (take_lock :1002-1010 -> .live-<venue>.lock instead of take_lock(args.root, args.mode) :1045). `live` without --venue is refused (exit 2) before any lock: during deploy, an old supervisor may briefly exec the new file with the old argv.",
+            "Binance 'pinned' keeps inventory() :246-257 / SYMBOL_COUNT :51. Keep --inventory (default /data/recorder/market-symbols.json :1033) on the binance worker until market-symbols retirement. This is an owner deviation from the design argv table: it keeps the PUBLIC_MARKET_RECORDER_DIR override honest. Bybit worker = today's bybit_stream logic unchanged.",
+            "Re-read the config every 60 s; an invalid file keeps the last valid one and logs. State off = idle process, no connection.",
+            "ratios/history (:554-582, ratio_catalogue :344-370 using bybit_symbols :360) unchanged. Leave stream() :880-977 unchanged here."
+          ],
+          "tests": [
+            "check-config refusals: unknown key, missing key, out of range, wrong type, state not implemented.",
+            "Lock names .live-binance.lock and .live-bybit.lock. Update the take_lock(...,'live') tests at test_public_market_recorder.py :216-218 and _recovery.py :463-554, including the argv with --inventory at :544.",
+            "60 s re-read with an invalid file keeping the last valid one (no real-clock deadline, rule 3); off = idle with no socket; 'live' without --venue refused.",
+            "Adapt the real-websocket reconnect/gap test (:390) to --venue.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR216 merged (merge only)"
+          ],
+          "measurements_needed_first": []
+        },
+        {
+          "name": "PR4 start script: live-binance/live-bybit/live-okx modes, retired 'live', parallel multi-mode reload",
+          "goal": "Make the supervisor and reload match the per-venue workers, inside the 120 s per-call deploy limit (LIVE-DESIGN 12).",
+          "files": [
+            "deploy/router/start-public-market.sh",
+            "tests/unit/scaffold/test_public_market_startup.py",
+            "deploy/router/PUBLIC-MARKET.md"
+          ],
+          "steps": [
+            "MODES :41, known_mode :46-51 and USAGE :42: replace live with live-binance live-bybit live-okx. Add a RETIRED list {live}: reload accepts it, stops it via `supervision stop` and never starts it, never takes it over, and treats an absent one as a no-op. start/run refuse it. At boot, start-recorder.sh :47-48 starts only MODES, so live is retired at boot too.",
+            "launch_worker :494-496 runs `$PY -I $RECORDER/public_market_recorder.py live --venue V --root $DATA/tape/public-market --config $LIVE_CONFIG`, plus `--inventory $INVENTORY` for binance only. Add the new variable LIVE_CONFIG=$RECORDER/live.json; $CONFIG stays history.json (:27).",
+            "reload MODE...: the dispatch at :421-424 accepts one or more modes. Validate EVERY mode and every launcher-lock holder (owns() :207-213: uid, cmdline [/bin/sh, SELF, run, MODE], session leader, flock) before any signal. Then stop all of them in parallel: per-mode subshells reuse fd 8 for each mode's reload lock (:372); fds 7/8/9 must not reach workers. Barrier, then start each and wait <=10 s (started() :271-302). Keep the per-mode STILL_STOPPING (3) and takeover semantics (waiting() :309-336, :382-392).",
+            "Ordering guard: the old 'live' (.live.lock, $RUN/live.launcher.lock) and the new live-V (.live-V.lock) do NOT exclude each other. If 'live' is listed and returns STILL_STOPPING, live-binance and live-bybit are not started, so two writers on trades/binance and progress/streams/{binance,bybit}.json are impossible.",
+            "SUPERVISION (python :94-352) stays single-mode (argv[2]) and is called per mode. restart archive|liquidations stays (:415-420).",
+            "PUBLIC-MARKET.md: modes, live.json, reload usage."
+          ],
+          "tests": [
+            "MODES :39. The fake PEER argparse (:82-92) gains --venue/--config/--inventory and locks .live-<venue>.lock (:120-123); update expected_args :581-608 and worker_lock :611-617.",
+            "Rewrite the 'restart live refused' test (:1108-1117) for live-binance. The case ['reload','live','extra'] (:1484) becomes the multi-mode, unknown-mode refusal.",
+            "New tests: parallel reload of 3+ modes within PUBLIC_MARKET_STOP_WAIT_S + 10 s plus slack (not 3x); retired live stopped and not started; a STILL_STOPPING old live blocks its successors; a foreign holder or unknown mode is refused with zero SIGTERMs sent; worker fds 7/8/9 closed (emit :101-106); retiring an old-script `live` (old-script-text pattern :1440).",
+            "Update the other uses of 'live' as the example mode: :1181, 1204, 1224, 1262, 1350, 1482-1495.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR3"
+          ],
+          "measurements_needed_first": []
+        },
+        {
+          "name": "PR5 Bybit connection pool: split by args length, stable assignment, per-connection progress and gap rows",
+          "goal": "Remove the single-connection Bybit limit (21,000 chars, 20,162 used on 2026-11-27) and add the venue-agnostic connection infrastructure (LIVE-DESIGN 2 bullet 4, 4.1 Bybit, 4.2, 4.4, 5.3).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py"
+          ],
+          "steps": [
+            "Per worker: one catalogue task, N connection tasks, a shared StreamBatch per area (trades, gaps, catalogue) and one compactor. Split stream() (:880, which already carries noqa C901/PLR0912/PLR0915) into helpers with no new waivers (lesson 23).",
+            "Bybit: split connections so each connection's json.dumps(args) < args_chars_per_connection (15000). This replaces the whole-set WS_ARGS_LIMIT check in live() (:985-991) and its 60 s refusal loop. Heartbeat HEARTBEAT_S 20 (:56) is kept.",
+            "Stable assignment c00, c01, ... persisted in progress/catalogue/bybit.json. A new symbol goes to the connection with the most room; re-split only when the cap changes.",
+            "progress/streams/bybit/<conn>.json {latest_ms, symbols, symbols_sha256, opened_ms}. The legacy progress/streams/bybit.json (today :886-888, flush :897) is read once as the first gap start and never written again.",
+            "Gap rows in area gaps/bybit gain conn, symbols_sha256 and symbols. Measured: no other code reads gap rows (reconcile has no 'gaps' reference), so only recorder tests change.",
+            "Reconnect: backoff 1->60 s (:907, :967-968) plus 0-1 s jitter (random is allowed in scripts/; the entropy rule covers only exec_static EXECUTION_ROOTS); <=1 attempt/s per worker; the refusal code is logged (Bybit success:false :939-940).",
+            "Taker scope unchanged here: bybit_symbols :319-341."
+          ],
+          "tests": [
+            "Each connection's args < setting and never > 21,000; the assignment survives a restart; a new symbol goes to the connection with the most room; per-connection progress files; legacy file used once as first gap start; gap row fields; jitter bounds; refusal reconnect logs the code.",
+            "Keep the real-websocket test (:390) and the malformed Bybit array recovery test (_recovery.py :298).",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR3"
+          ],
+          "measurements_needed_first": [
+            "Keyless GET of the Bybit instruments catalogue (as in design 0.3): current json length of the taker subscription args.",
+            "Read-only router check of /data/recorder/public-market-run/live.log for 'Bybit catalogue unavailable'. If already over 21,000, Bybit taker recording is stopped now, and W2a moves first."
+          ]
+        },
+        {
+          "name": "PR6 R1: reconcile reads no inventory; unplanned counted; --max-jobs 1000",
+          "goal": "Let reconcile accept any number of live Binance symbols, with coverage taken from plan v2, so Binance 'measure' is not refused (LIVE-DESIGN 9.1, review finding 2).",
+          "files": [
+            "scripts/public_market_reconcile.py",
+            "deploy/router/start-public-market.sh",
+            "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+            "tests/unit/scaffold/test_public_market_reconcile.py",
+            "tests/unit/scaffold/test_public_market_startup.py",
+            "deploy/router/PUBLIC-MARKET.md",
+            "deploy/router/PUBLIC-HISTORY.md"
+          ],
+          "steps": [
+            "Remove the refusal 'live payload outside the live inventory' in Scheduler._decode_rows (:1355-1356). Today it caches files.error, and _poll (:1702-1707) then refuses the whole poll.",
+            "Remove dated_archive's 'archive catalogue outside the live inventory' (:1209-1210) or re-scope it to the plan symbol set. Remove catalogue_reader's 'live inventory changed' (:1844-1845) and key its cache on the plan fingerprint only.",
+            "Drop --inventory (:1934), INVENTORY (:90), inventory() (:1762-1776), LoopConfig.symbols (:1137), its use in loop_cli (:1865-1868) and the Scheduler.__init__ inventory requirement (:1248-1257). Update the docstrings at :12, :27-29 and :1236.",
+            "plan_catalogue :1819 filters to plan symbols minus blocked (not the inventory). _run_jobs (:1542-1647) creates jobs only for groups whose plan row exists. Groups with no plan row are counted per day as 'unplanned' in progress/reconciliation.json (_poll report :1739-1750); plan-blocked groups get their own count. Both are excluded from WAITING_ARCHIVE and attention (:1736-1737). _job_key (:1649-1662) already re-keys when the plan later lists a symbol.",
+            "--max-jobs defaults to 1000 (:1936), independent of len(symbols); MAX_FILES cap :76 kept. Note that it also bounds the errors query (:1704) and the attention list (:1731).",
+            "Start script: the reconcile exec (:479-483) drops `--inventory $INVENTORY`. The manifest already deploys start_public_market [12] before public_market_reconcile [18], and the new reconcile exits 2 on the old argv, so both must ship in one release.",
+            "Docs: PUBLIC-MARKET.md :13-21; PUBLIC-HISTORY.md :135 and :196."
+          ],
+          "tests": [
+            "A 563-symbol live fixture with some unplanned and some blocked symbols: counted, never refused, never WAITING_ARCHIVE, and turned into jobs once the plan lists them.",
+            "--inventory refused by argparse. Default max_jobs 1000 (replace the _loop.py:811 assertion == 3). Replace test_the_inventory_may_hold_any_number_of_unique_symbols (:790) and the --inventory uses at _loop.py:512-528. Rename the plan-filter test (:756).",
+            "Startup: reconcile expected_args (:589-602) without --inventory; update the comment at :635.",
+            "Keep the standalone, guard and WAITING_HISTORY_DISK tests (_loop.py :507, 549, 591, 614, 705; reconcile :299, :324, :625).",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR4 (same start script file, sequential single writer)"
+          ],
+          "measurements_needed_first": [
+            "None before code. The full-width cost (9.3) is measured on the Binance measure day, see W3."
+          ]
+        },
+        {
+          "name": "W2a release + deploy (cache-side): per-venue workers, parallel reload, Bybit split, R1",
+          "goal": "LIVE-DESIGN 14.4 step 4 (scope unchanged) plus R1 on the router before any Binance widening (steps 6-7 precondition).",
+          "files": [
+            ".cache/sync-router/manifest.json",
+            ".cache/sync-router/public_release_receipts.py",
+            ".cache/integration/<w2a>/qualified-release.json (NEW)"
+          ],
+          "steps": [
+            "Build one carrier with PR3, PR4, PR5 and PR6, then follow the W1 procedure: four qualifications, CLOSED0 review, deploy before any other non-docs merge to main.",
+            "PAYLOAD = {scripts/public_market_recorder.py, scripts/public_market_reconcile.py, deploy/router/start-public-market.sh, deploy/router/live.json}. Retire the W1 receipts copy into retired/.",
+            "Manifest: add the NEW row live_config (repo/deploy/router/live.json -> /data/recorder/live.json, test public_release_receipts.py, after = a stdlib `python -I -c` schema-1 check, restart null).",
+            "Manifest ORDER fix: deploy runs in manifest order and stops at the first failure (sync_state deploy_plan :3287, deploy_entries :3398-3410). Place live_config and start_public_market (now idx 12) BEFORE public_market_recorder (idx 9); otherwise the recorder's multi-mode restart runs the old script and fails.",
+            "Recorder row: after = `sh -c '<venv python> -I .../public_market_recorder.py --selftest && <venv python> -I .../public_market_recorder.py check-config /data/recorder/live.json'` (after is one argv, _argv :3071). restart = `sh /data/recorder/start-public-market.sh reload live live-binance live-bybit live-okx ratios history` (deribit and liquidations no longer needed after W1's L0).",
+            "Reconcile row [18] unchanged: its restart 'reload reconcile' picks up the argv without --inventory.",
+            "After deploy: gap rows of the switch are seconds only; the old .live.lock holder is gone; three venue workers run (OKX idle); reconcile polls with an unplanned count of 0 on pinned 50."
+          ],
+          "tests": [
+            "Receipts script GREEN. Post-deploy checks as above."
+          ],
+          "depends_on": [
+            "W1",
+            "PR3",
+            "PR4",
+            "PR5",
+            "PR6"
+          ],
+          "measurements_needed_first": []
+        },
+        {
+          "name": "PR7 release-tool settings class (cache-side, no repo PR)",
+          "goal": "Let a settings-only change of live.json or history.json deploy with the qualified code hashes unchanged, so a measure/on flip costs a deploy and not four legs (LIVE-DESIGN 6 last bullet, 14.2 deploy test).",
+          "files": [
+            ".cache/sync-router/public_release_receipts.py",
+            "cache-side test next to it, e.g. .cache/sync-router/tests/test_public_release_receipts.py (NEW; precedent retired/tests/test_retired.py)"
+          ],
+          "steps": [
+            "main() :80-81: allowed changed paths = docs/ plus SETTINGS {deploy/router/live.json, deploy/router/history.json}. Only those files are exempt from the per-file sha pin (:90-91). Every other config['files'] sha check and the PAYLOAD equality (:89) stay.",
+            "Validate the changed settings files structurally with stdlib copies: the live validator from recorder check-config (PR3), and history_move.py config_problem (:473) for history.json.",
+            "A cache-side test parses the source text (ast.parse, no import: the recorder imports fcntl and cannot run on Windows) and asserts the copies are AST-identical to the deployed validators.",
+            "Re-copy the validator whenever check-config widens its states (PR8, PR9, PR11); each release re-proves identity."
+          ],
+          "tests": [
+            "Accepted: only listed settings file changed, valid structure, code hashes unchanged.",
+            "Refused: invalid structure, any other non-docs file changed, a code hash changed, an unlisted settings file."
+          ],
+          "depends_on": [
+            "PR3 (schema and validator)"
+          ],
+          "measurements_needed_first": []
+        },
+        {
+          "name": "PR8 status, storage files and storage-report",
+          "goal": "Provide the hourly status the measure day and gate 7.3 read, and the storage forecast that answer (5) and MONITOR-ALERT-EARLY need (LIVE-DESIGN 5.3 status, 8).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py"
+          ],
+          "steps": [
+            "Hourly progress/streams/<venue>/status.json: messages, raw bytes, rows, compressed bytes, CPU seconds from /proc/self/stat (utime+stime via os.sysconf ticks), max RSS from /proc/self/status, receive lag p50/p99 per connection (now_ms minus exchange event time), reconnects, gaps, FLOOR flag.",
+            "Clock rule: only now_ms (:66-68) and monotonic_s (:71) read clocks (test_tripwires public_clocks). No time.process_time, os.times or perf_counter (rules/clock.py HOST_CLOCK_READS).",
+            "progress/storage/<venue>.json: published bytes per closed UTC day, filesystem free bytes.",
+            "New mode `storage-report` (read-only): days to the floor (total/10 + FLOOR_EXTRA_BYTES 20e9, the same as Journal.publish :165-167), with the formula chosen from the measurement below. Write the arithmetic as a pure function, because PR12 (prune) copies it AST-identically into the standalone reconcile.",
+            "Floor path unchanged (flush re-raise :964 -> worker exits -> supervisor retry); status shows FLOOR."
+          ],
+          "tests": [
+            "Status fields from a fake stream and a fake /proc file path; days-to-floor arithmetic; FLOOR shown when Journal refuses; floor path keeps every file.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR5"
+          ],
+          "measurements_needed_first": [
+            "Design 16: daily growth of the other NVMe tapes (futures_data, kraken, funding, liquidations, deribit, reconcile outputs). Read-only per-day du on the router, before the forecast formula depends on it. Also decide from it whether the forecast uses summed per-tape growth or the filesystem's own free-bytes trend."
+          ]
+        },
+        {
+          "name": "PR9 Bybit live catalogue with 300 s refresh, diff-subscribe and taker scope narrowed to crypto",
+          "goal": "Add the Bybit raw-scope catalogue and live refresh on open connections (LIVE-DESIGN 1 Bybit row, 3).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py"
+          ],
+          "steps": [
+            "New live-only catalogue function; do NOT widen bybit_symbols (:319-341, regex [A-Z0-9]+USDT :339; ratio_catalogue :360 uses it). It reads cursor pages, reusing the repeated-cursor refusal, and keeps LinearPerpetual with status Trading|PreLaunch, quote USDT or USDC (names ...PERP), symbolType '' or 'innovation' (crypto).",
+            "Taker buckets (TakerBuckets :800-877) narrowed to crypto under answer (1); the design's 'until Q-L1' wait is superseded. The connection subscribes the union of raw and taker scope; the writers filter.",
+            "Catalogue task every catalogue_refresh_s (300): subscribe/unsubscribe the diff on the open connections (no reconnect, no gap row). A failed refresh keeps the last set. A drop larger than max_drop_fraction (0.10) is refused: the set is kept and the refusal logged (pattern _catalogue_retry :373-381).",
+            "Journal area catalogue/bybit rows {added, removed, assignment digest, source sha256}, plus progress/catalogue/bybit.json shared with PR5's assignment.",
+            "Ratios: unchanged in this train (design 2 bullet 3). Record a follow-up board row on whether answer (1) also narrows ratio_catalogue."
+          ],
+          "tests": [
+            "Response-shaped fixtures (rule 5): TradFi symbolTypes excluded, PreLaunch kept, USDC ...PERP kept.",
+            "A new listing is subscribed on the open connection with no reconnect and no gap; failure keeps the old set; a large drop is refused; taker scope is crypto only.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR5"
+          ],
+          "measurements_needed_first": [
+            "Keyless GET of the Bybit instruments-info (linear) catalogue: the actual field values today for USDC perpetuals (symbol, quoteCoin, settleCoin, contractType, status, symbolType values) used for the fixtures."
+          ]
+        },
+        {
+          "name": "PR10 Bybit raw trades with off|measure|on, and compaction by venue",
+          "goal": "Write Bybit raw rows from the same publicTrade subscription that feeds taker buckets, and compact every venue's trades area (LIVE-DESIGN 5.1, 5.2, 5.4, 6 states).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+          ],
+          "steps": [
+            "Remove the raw skip 'if takers is None: batch.append(value)' (:948-949). Raw rows {ts, data} go to trades/bybit/<receive day>/ for the raw scope, and takers.observe (:941-942) runs for the taker scope, from one frame.",
+            "Bybit 'raw' state off|measure|on. measure = catalogue scope until the end of the first full UTC day, then write progress/measure/bybit-<day>.json from status and return to off. check-config allows measure/on for bybit raw; re-copy into PR7.",
+            "compact_stream_day (:685-726) and StreamCompactor (:729-797) take the venue (fixed trades/binance paths :689, :741, :759); one compactor per worker (today binance only, :885). Journal naming is unchanged (sealed.jsonl.gz :695)."
+          ],
+          "tests": [
+            "The fake server receives each publicTrade.<SYM> exactly once while both raw rows and taker buckets fill.",
+            "measure returns at the end of the UTC day and writes the measure file; settings re-read takes effect.",
+            "Recovery: compaction of trades/bybit like Binance (pattern _recovery.py :317-438, :718, :729).",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR5",
+            "PR8",
+            "PR9"
+          ],
+          "measurements_needed_first": [
+            "None before code. Raw JSON bytes per day against the csv.gz archive (design 16) are measured on the Bybit measure day (gate 7.3)."
+          ]
+        },
+        {
+          "name": "PR11 OKX worker: SWAP catalogue, business trades-all connection, raw writer",
+          "goal": "Record every crypto USDT/USDC linear OKX swap trade (LIVE-DESIGN 1 OKX row, 3, 4.1 OKX, 5.1).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+          ],
+          "steps": [
+            "Catalogue: GET /api/v5/public/instruments?instType=SWAP through PublicHTTP (okx host already at :42; the OKX refusal check in _get :238-242 applies). Keep instCategory '1', linear ctType, settleCcy USDT|USDC, state live|preopen. Use the PR9 refresh mechanism.",
+            "One business connection; subscribe requests < 60 KB; <= requests_per_hour (400); text 'ping' after 25 s idle; <= 1 connect/s. event:error reconnects and logs its code.",
+            "Raw rows {ts, data} to trades/okx/<day>/, compacted by the venue-parameterized compactor.",
+            "State off|measure|on, the same as Bybit raw. check-config widens; re-copy into PR7."
+          ],
+          "tests": [
+            "Catalogue fixture filtering; request size and hourly budget; idle ping; trades-all parsing from a captured push; event:error reconnect; compaction of trades/okx.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR5",
+            "PR8",
+            "PR9",
+            "PR10"
+          ],
+          "measurements_needed_first": [
+            "Read the official OKX docs for the business URL and the trades-all channel, then capture one keyless push from the laptop as the fixture source (rule 5: contract before fixture).",
+            "Re-read today's instruments field values (instCategory, ctType, settleCcy, state).",
+            "Trades vs trades-all per push and against the archive is gate 7.3(e) on the measure day, not a pre-code input."
+          ]
+        },
+        {
+          "name": "W2b release + deploy (cache-side), then OKX and Bybit raw measure flips",
+          "goal": "LIVE-DESIGN 14.4 step 5: deploy the venue features, then measure OKX and Bybit raw for one day and switch them on.",
+          "files": [
+            ".cache/sync-router/manifest.json",
+            ".cache/sync-router/public_release_receipts.py",
+            ".cache/integration/<w2b>/qualified-release.json (NEW)",
+            "deploy/router/live.json (settings flips after the release)"
+          ],
+          "steps": [
+            "Build one carrier with PR8, PR9, PR10 and PR11. PR7's settings class must be in the receipts script before the first flip. Follow the W1 procedure; PAYLOAD = {scripts/public_market_recorder.py, deploy/router/live.json}.",
+            "Flip OKX state=measure and Bybit raw=measure together (7.2-1) through a settings-only deploy.",
+            "Gate 7.3 per venue: (a) storage-report forecast >= 60 days, (b) lag p99 <= 5 s with no growing trend, (c) CPU < 50 % of one core in every hour, (e) OKX one trade per push and archive ids match at T+2. Record each value in HANDOFF with its measure file, then flip to on.",
+            "If (a) fails, stop and ask the user (ALL-TRADES); (b)-(e) failing means a measured repair first."
+          ],
+          "tests": [
+            "Receipts script GREEN for the code release and for each settings-only flip."
+          ],
+          "depends_on": [
+            "W2a",
+            "PR7",
+            "PR8",
+            "PR9",
+            "PR10",
+            "PR11"
+          ],
+          "measurements_needed_first": [
+            "The step-1 measure day per venue (7.1): compressed bytes, rows, msg/s, CPU, RSS, lag, reconnects, gap seconds, OKX push and archive check."
+          ]
+        },
+        {
+          "name": "PR12 Binance live catalogue and multi-connection subscribe",
+          "goal": "Binance states pinned|measure|on, with every crypto USDT/USDC perpetual in catalogue scope (563), within the official connection limits (LIVE-DESIGN 1 Binance row, 3, 4.1 Binance).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py"
+          ],
+          "steps": [
+            "Add binance 'https://fapi.binance.com' to HOSTS (:40-43). This is safe only after W1: L0 removed the liquidation recorder's use of this HOSTS. _get's code check passes a success body (no 'code' key) and refuses Binance {code:int}. Its 16 MiB body cap applies.",
+            "Catalogue from GET /fapi/v1/exchangeInfo: contractType PERPETUAL, marginAsset == quoteAsset, quote USDT|USDC, TRADIFI_PERPETUAL excluded, status TRADING|PENDING_TRADING. Set lookup replaces the list filter at :933.",
+            "streams_per_connection 250 (<= 1024). The first batch goes in ?streams=, the rest by SUBSCRIBE in batches of subscribe_batch 200, paced <= 5/s. A connection is ready when every {\"result\":null,\"id\":n} is acked; an error answer reopens and logs its code.",
+            "States: pinned (inventory, as PR3) | measure (catalogue scope until the end of the first full UTC day, then progress/measure/binance-<day>.json and back to pinned) | on. check-config widens; re-copy into PR7.",
+            "Refresh, assignment, per-connection progress and gap rows reuse PR5/PR9. Raw rows stay in the shared trades/binance area, unchanged."
+          ],
+          "tests": [
+            "Fixture: TRADIFI excluded, PENDING_TRADING kept, marginAsset == quoteAsset enforced.",
+            "563 -> 3 connections each <= 250, never > 1024; SUBSCRIBE batches <= 200 and <= 5/s; ack tracking; an error id reopens; measure end-of-day return.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "W1 (L0 deployed)",
+            "PR5",
+            "PR8",
+            "PR9"
+          ],
+          "measurements_needed_first": [
+            "Design 16: one keyless read-only probe from the laptop on wss://fstream.binance.com/market/stream. Measure the acceptance of SUBSCRIBE with 200 params, the maximum first-batch URL length, and the incoming-message rate limit (design 0.4). Save the result in the design folder before the batch sizes are coded."
+          ]
+        },
+        {
+          "name": "PR13 Binance 24 h rotation without a daily gap",
+          "goal": "Replace each Binance connection before the server's 24 h cut, losing nothing and duplicating nothing (LIVE-DESIGN 4.3).",
+          "files": [
+            "scripts/public_market_recorder.py",
+            "tests/unit/scaffold/test_public_market_recorder.py"
+          ],
+          "steps": [
+            "Rotate each connection at rotate_after_s (82800) + index*1800. The successor opens first; overlap_s 30 (<= 300). Dedupe by (symbol, aggregate id 'a') in a bounded window (pattern TakerBuckets ids/queue :809-811, :833-838, ID_WINDOW 100_000 :53).",
+            "A lossless rotation writes no gap row; a failed successor gives an ordinary gap."
+          ],
+          "tests": [
+            "A fake server cuts at N s: no gap row and no duplicate aggregate id. A failed successor writes an ordinary gap row with conn and symbols fields.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR12"
+          ],
+          "measurements_needed_first": [
+            "Read-only router read of the gaps/binance rows of recent days, to confirm the observed daily server cut (about 24 h) the rotation schedule relies on."
+          ]
+        },
+        {
+          "name": "PR14 prune of verified Binance live day files (reconcile)",
+          "goal": "When the NVMe forecast falls below 60 days, prune the oldest Binance receive-day files whose every symbol-day is verified against the /history archive (LIVE-DESIGN 10 as amended by DATA-TOOLS-DESIGN-ANSWERS (5)).",
+          "files": [
+            "scripts/public_market_reconcile.py",
+            "deploy/router/start-public-market.sh",
+            "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+            "tests/unit/scaffold/test_public_market_reconcile.py",
+            "tests/unit/scaffold/test_public_market_startup.py",
+            "deploy/router/PUBLIC-MARKET.md"
+          ],
+          "steps": [
+            "--live-config PATH (reconcile stays standalone; own closed-key read of prune.binance {enabled, min_age_days} and storage.warn_days). The start script's reconcile argv adds `--live-config $LIVE_CONFIG`. --archive-root from design 12 is superseded by --config (PR229).",
+            "Forecast: AST-identical copy of PR8's days-to-floor function over progress/storage/*.json. Prune only while the forecast is < warn_days, oldest receive day first, and stop once it is back at or above warn_days. 'enabled' stays as a kill switch, set true per answer (5).",
+            "Conditions per file, each enforced: (1) history_guard(cfg, need_receipt=True) (:358) passes and cfg root is inside disk.mount; (2) age > min_age_days and stat == indexed files.stat (fingerprint :547); (3) every members group (:1287-1291), crossover groups included, has a MATCHED/FILLED receipt (jobs.receipt :1631-1642; receipt live_files :1082-1121) listing this file with the same stat, plus a sealed, stat-bound /history .public-history.ok.json. Check it separately: source_sha :661 also accepts reconcile's own mark. No unplanned, WAITING, MISMATCH or REVIEW_REQUIRED group may remain. (4) Nothing else is touched.",
+            "Order: fsync'd ledger reconciliation/pruned/binance/<day>.json (never inside trades/binance/<day>/, because receive_day_files :1188-1197 refuses unknown files), then jobs set to PRUNED, unlink, fsync_dir (:563). A crash between ledger and unlink is finished on the next pass after re-checking 1-3. The empty day folder is left (live_files accepts it).",
+            "PRUNED is final: _refresh (:1425-1430) keeps PRUNED rows; _run_jobs (:1569-1574) skips them even when the archive later rolls off (HISTORY-ROLLING-YEARS); job_counts include PRUNED with no attention or WAITING. Update the docstring at :1236 ('no original file is ever unlinked'). Binance only: Bybit, OKX and Kraken files are never pruned."
+          ],
+          "tests": [
+            "Each condition failing alone deletes nothing: guard absent, marker or fsid wrong, young day, changed stat, a missing/MISMATCH/REVIEW_REQUIRED/unplanned/WAITING group, a crossover group without a receipt, only reconcile's own mark.",
+            "Forecast at or above warn_days prunes nothing; oldest first; stops at warn_days; ledger before unlink; PRUNED never re-runs, including after the archive vanished; crash recovery; startup argv with --live-config.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "PR6",
+            "PR8",
+            "PR3 (live.json keys)"
+          ],
+          "measurements_needed_first": [
+            "The other-tape growth measurement of PR8 (the forecast input)."
+          ]
+        },
+        {
+          "name": "W3 release + deploy (cache-side), then Binance measure/on",
+          "goal": "LIVE-DESIGN 14.4 step 7: Binance widening after R1 runs on the router; prune available.",
+          "files": [
+            ".cache/sync-router/manifest.json",
+            ".cache/sync-router/public_release_receipts.py",
+            ".cache/integration/<w3>/qualified-release.json (NEW)",
+            "deploy/router/live.json",
+            "docs/HANDOFF.md"
+          ],
+          "steps": [
+            "Build one carrier with PR12, PR13 and PR14. Follow the W1 procedure; PAYLOAD = {scripts/public_market_recorder.py, scripts/public_market_reconcile.py, deploy/router/start-public-market.sh, deploy/router/live.json}. Manifest rows unchanged from W2a.",
+            "Flip Binance state=measure (R1 is already running since W2a). Gate 7.3 includes (d) and 9.3: did reconcile finish the measured day's jobs within one 21-03 UTC window, or did its backlog shrink night over night.",
+            "If 9.3 fails, PR15 (R2) lands before 'on'. Then flip on.",
+            "Replace HANDOFF :79 with the dated TO CODEX line: 'the standalone recorder covers every crypto Binance USD-M perpetual since <day>; per PLAN :3180 core no longer tapes hot aggTrade' (design 13; no Phase 10 file edit)."
+          ],
+          "tests": [
+            "Receipts script GREEN. Gate values recorded with the measure file."
+          ],
+          "depends_on": [
+            "W2a",
+            "PR7",
+            "PR12",
+            "PR13",
+            "PR14"
+          ],
+          "measurements_needed_first": [
+            "Binance measure day (7.1) and reconcile at full width (9.3): peak temporary bytes of records.sqlite (_poll :1690-1700) and join.sqlite (:1017-1018) against capacity() (:589-592), wall time per night poll, index growth, and the /history metadata reads per poll from _snapshots/_source before the unchanged-key skip (:1563-1574)."
+          ]
+        },
+        {
+          "name": "PR15 (conditional) R2: reconcile one symbol at a time from per-symbol gzip runs",
+          "goal": "Only if the 9.3 measurement shows that a poll cannot finish inside 21-03 UTC, or that its temporary bytes would cross the floor.",
+          "files": [
+            "scripts/public_market_reconcile.py",
+            "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+            "tests/unit/scaffold/test_public_market_reconcile.py"
+          ],
+          "steps": [
+            "Decode each sealed day once into per-symbol temporary gzip runs, then reconcile one symbol at a time. Keep every receipt, guard, output placement and capacity check. Shape the change by the measured bottleneck; no guessing."
+          ],
+          "tests": [
+            "Identical receipts on the existing fixtures; bounded temporary bytes on a 563-symbol fixture.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "W3 measurement"
+          ],
+          "measurements_needed_first": [
+            "The W3 9.3 measurement; R2 is not written without it."
+          ]
+        },
+        {
+          "name": "PR16 (later) retire market-symbols.json and the pinned path",
+          "goal": "LIVE-DESIGN 14.3/14.4 step 8: remove the 50-symbol file once nothing reads it.",
+          "files": [
+            "deploy/router/history_move.py",
+            "deploy/router/start-public-market.sh",
+            "scripts/public_market_recorder.py",
+            "related tests",
+            ".cache/sync-router/manifest.json"
+          ],
+          "steps": [
+            "history_move.py stop_old (:1503) stops processes only; the file-retirement list the design assumes does not exist yet. Add a tested retirement step for /data/recorder/market-symbols.json and its .sync-prev.",
+            "Remove manifest row market_symbols (idx 8), INVENTORY (:26) and the binance --inventory argv, and the pinned state and inventory()/SYMBOL_COUNT if no longer used."
+          ],
+          "tests": [
+            "Retirement step tests in the history_move tests; startup argv; recorder state tests.",
+            "Linux legs only."
+          ],
+          "depends_on": [
+            "W3 (Binance on for one week)",
+            "PR6"
+          ],
+          "measurements_needed_first": [
+            "Confirm on the router that no process reads the file: read-only check of the open-file and argv census."
+          ]
+        },
+        {
+          "name": "MONITOR-ALERT-EARLY: design first (outside this LIVE map)",
+          "goal": "The user's request also covers the monitoring alerts. No approved design exists, so one is written and measured before any code (HANDOFF board row :118).",
+          "files": [
+            ".cache/claude-85437152/<monitor design folder>/DESIGN.md (NEW)",
+            "docs/HANDOFF.md"
+          ],
+          "steps": [
+            "Measure what to watch from the 2026-10-23..11-23 recorder outage. Consume the PR8 status.json and progress/storage files rather than adding new probes.",
+            "First qualify the existing alert channels (readme MONITOR-ALERT-EARLY: outside the safe box nothing signs, seals or mails). Ask the user about a new channel only if no existing channel can reach him (lesson 66)."
+          ],
+          "tests": [
+            "Defined by the design."
+          ],
+          "depends_on": [
+            "PR8 (status and storage formats)"
+          ],
+          "measurements_needed_first": [
+            "The outage timeline and its signals; which existing channel can deliver an alert."
+          ]
+        }
+      ],
+      "open_questions": []
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Map"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Plan"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "map:recorder",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a3ebf8fb3d58fb42c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939942829,
+      "queuedAt": 1795939942711,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "READ-ONLY task on a Windows host: never edit, commit, checkout, push or run pytest/product tests; never contact the router; never open credential files, bootstrap*.toml or .env. Canonical repo C:/Users/NSDAA/CRYPTO on main (git show origin/main:<path> for exact content; the working tree is main too). The approved design to compare against is C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/data-tools-…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940436197,
+      "tokens": 237874,
+      "toolCalls": 38,
+      "durationMs": 493364,
+      "resultPreview": "{\"items\":[{\"design_ref\":\"S1 Binance row\",\"item\":\"Binance live scope: every crypto USDT/USDC PERPETUAL (contractType PERPETUAL, marginAsset==quoteAsset, TRADIFI_PERPETUAL excluded), status TRADING|PENDING_TRADING (563)\",\"status\":\"MISSING\",\"evidence\":\"Only the pinned 50: inventory() :246-257 (SYMBOL_COUNT=50 :51, regex [A-Z0-9]+USDT) fed by main() :1050 via --inventory :1030-1035; URL built from tha…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "map:reconcile",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a67c96c090bc7cdfe",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939942830,
+      "queuedAt": 1795939942712,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "READ-ONLY task on a Windows host: never edit, commit, checkout, push or run pytest/product tests; never contact the router; never open credential files, bootstrap*.toml or .env. Canonical repo C:/Users/NSDAA/CRYPTO on main (git show origin/main:<path> for exact content; the working tree is main too). The approved design to compare against is C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/data-tools-…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940465451,
+      "tokens": 231546,
+      "toolCalls": 45,
+      "durationMs": 517619,
+      "resultPreview": "{\"items\":[{\"design_ref\":\"LIVE-DESIGN 9.1 (drop SYMBOL_COUNT)\",\"item\":\"Remove SYMBOL_COUNT = 50\",\"status\":\"DONE\",\"evidence\":\"Removed by commit 792359f351 (merged in PR #229, 4774a89854). No SYMBOL_COUNT in scripts/public_market_reconcile.py on origin/main 3a80751394.\",\"remaining\":\"none\"},{\"design_ref\":\"LIVE-DESIGN 9.1 (Scheduler 'SAME pinned fifty' check)\",\"item\":\"Drop the exactly-50 Scheduler chec…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "map:start",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a435eee8a419a9307",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939942831,
+      "queuedAt": 1795939942712,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "READ-ONLY task on a Windows host: never edit, commit, checkout, push or run pytest/product tests; never contact the router; never open credential files, bootstrap*.toml or .env. Canonical repo C:/Users/NSDAA/CRYPTO on main (git show origin/main:<path> for exact content; the working tree is main too). The approved design to compare against is C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/data-tools-…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940460942,
+      "tokens": 228396,
+      "toolCalls": 35,
+      "durationMs": 512971,
+      "resultPreview": "{\"items\":[{\"design_ref\":\"12 Modes\",\"item\":\"live-binance/live-bybit/live-okx replace live in the mode set, the boot start loop, run and launch_worker\",\"status\":\"MISSING\",\"evidence\":\"origin/main 3a80751394 deploy/router/start-public-market.sh: MODES :41 and known_mode :48 still list 'live'. The start loop :406 boots it. launch_worker :494-496 execs `public_market_recorder.py live --root $DATA/tape/p…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "map:kraken",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a773d92a83f81f002",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939942831,
+      "queuedAt": 1795939942712,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "READ-ONLY task on a Windows host: never edit, commit, checkout, push or run pytest/product tests; never contact the router; never open credential files, bootstrap*.toml or .env. Canonical repo C:/Users/NSDAA/CRYPTO on main (git show origin/main:<path> for exact content; the working tree is main too). The approved design to compare against is C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/data-tools-…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940521216,
+      "tokens": 230919,
+      "toolCalls": 40,
+      "durationMs": 573136,
+      "resultPreview": "{\"items\":[{\"design_ref\":\"LIVE-DESIGN 3 (Kraken bullet) / 14.2 test_tape_kraken\",\"item\":\"KRAKEN_INSTRUMENTS_EVERY_S 3600 -> 300\",\"status\":\"MISSING\",\"evidence\":\"origin/main 3a80751394: deploy/router/tape_recorder.py:1048 KRAKEN_INSTRUMENTS_EVERY_S = 3600.0 (design cited :1043); used only in poll_kraken_instruments :1345-1358 (wait_until at :1358, KRAKEN_RETRY_S=60.0 at :1049 when a read fails or yie…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "map:L0",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "abd11e5fd34569ee6",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939942832,
+      "queuedAt": 1795939942712,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "READ-ONLY task on a Windows host: never edit, commit, checkout, push or run pytest/product tests; never contact the router; never open credential files, bootstrap*.toml or .env. Canonical repo C:/Users/NSDAA/CRYPTO on main (git show origin/main:<path> for exact content; the working tree is main too). The approved design to compare against is C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/data-tools-…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940695381,
+      "tokens": 256656,
+      "toolCalls": 69,
+      "durationMs": 746267,
+      "resultPreview": "{\"items\":[{\"design_ref\":\"LIVE-DESIGN s11 bullet 1 / 14.1 (liquidation cross-import)\",\"item\":\"Remove the run-time load of public_market_recorder.py from scripts/public_liquidation_recorder.py\",\"status\":\"MISSING\",\"evidence\":\"origin/main 3a80751394: public_liquidation_recorder.py main() 712-739; lines 718-725 importlib.util.spec_from_file_location('public_liquidation_journal', Path(__file__).with_nam…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "plan",
+      "phaseIndex": 2,
+      "phaseTitle": "Plan",
+      "agentId": "a29fb434ff220e198",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795940695425,
+      "queuedAt": 1795940695392,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "READ-ONLY task on a Windows host: never edit, commit, checkout, push or run pytest/product tests; never contact the router; never open credential files, bootstrap*.toml or .env. Canonical repo C:/Users/NSDAA/CRYPTO on main (git show origin/main:<path> for exact content; the working tree is main too). The approved design to compare against is C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/data-tools-…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941245950,
+      "tokens": 235831,
+      "toolCalls": 10,
+      "durationMs": 550525,
+      "resultPreview": "{\"prs\":[{\"name\":\"D0 docs commit on main: decisions, claims, board rows (no code)\",\"goal\":\"Put on main what every later branch needs before its pre-gate runs: the Q-L3 = L0 choice, the claims and notices, and the corrected stale wording.\",\"files\":[\"docs/spec/readme-answers.md\",\"docs/spec/RULES-PRECEDENCE.md\",\"docs/HANDOFF.md\"],\"steps\":[\"readme-answers: add a section recording that the coordinator c…"
+    }
+  ],
+  "totalTokens": 1421222,
+  "totalToolCalls": 237
+}

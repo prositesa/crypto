@@ -1,0 +1,35 @@
+{
+ "classification": "SYNTHETIC_WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE_ACCEPTANCE",
+ "source": {
+  "utc": "2026-11-29T09:12:14Z",
+  "head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+  "tree": "6b2d08d311dcb13bb5ef738da6fd3dd3aa0e6522",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "4f8256bca00ccaed06b705189dc5ca026280cd759fb3a41916cb6f56ee027b77"
+ },
+ "manifest_sha256": "6333d117316fcfde102c56e6d27f3389c6fc43d4139283695043c14b193c1c2f",
+ "original_gate_sha256": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+ "packet_files": {
+  "AST-COMPATIBILITY.json": "49c0be757da4a0bb2dcbc9b9c96ca26c761303d0cd3c52f6606e628e6d17cb36",
+  "baseline/linux_gate.py": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+  "candidate/linux_gate.py": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+  "conformance-only.patch": "cdeb96779f39a48e86fa051d2e75f208e261c63d7eea4fb52f2c35e3d54da4f9",
+  "format-apply.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "format-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "format-check.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pipe_controls.py": "7fe0554a1c49ddf81e5a97d176b2937a9d0f6a1a2d249140d4cbbef453092416",
+  "README.md": "89436dd5716aab91bdbb71210eed8312272890a71d54ebe69102d2c8feb6c7d5",
+  "router-transport.patch": "173dc51aa4e9da8f72e5be1f90b786e228e8d5fbcb5c60cbabd5fc99d861ca0f",
+  "ruff-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "ruff-check.stdout.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "static-results.json": "6c9fbed3676f17243452c4de50d93ef11d034d95b7211c331cc79fe72187954d",
+  "transport_controls.py": "c7882161c41aca92a1ffc48547db5b57e700628a8c3f05a469a32dde3ac0d14a"
+ },
+ "image": "trader-linux-test:c4c2f8cdce5c",
+ "network": "none",
+ "user": "1000:1000",
+ "readonly_packet": true,
+ "budget_s_per_control_script": 180
+}

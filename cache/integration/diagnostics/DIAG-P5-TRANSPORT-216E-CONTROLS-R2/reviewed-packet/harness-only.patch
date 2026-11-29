@@ -1,0 +1,21 @@
+--- router-transport-r1/transport_controls.py
++++ router-transport-r2/transport_controls.py
+@@ -187,8 +187,16 @@
+         return self.status, "SYNTHETIC original SSH output, no fabricated result marker"
+ 
+     def run(self):
+-        with contextlib.redirect_stdout(io.StringIO()):
+-            return self.g._router_run(self.link, LABEL, self.job, self.output)
++        raw = io.BytesIO()
++        observer = io.TextIOWrapper(raw, encoding="utf-8", write_through=True)
++        try:
++            with contextlib.redirect_stdout(observer):
++                return self.g._router_run(self.link, LABEL, self.job, self.output)
++        finally:
++            observer.flush()
++            self.observed_stdout = raw.getvalue()
++            observer.detach()  # Keep the byte buffer open until capture is complete.
++            raw.close()
+ 
+     def kinds(self):
+         return [name for name, timeout in self.trace]

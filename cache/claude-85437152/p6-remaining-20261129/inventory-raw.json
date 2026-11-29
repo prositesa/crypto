@@ -1,0 +1,1355 @@
+{
+  "summary": "Read-only Phase 6 remaining-work inventory: reconcile every exit row with source, saved evidence and later user decisions",
+  "agentCount": 13,
+  "logs": [],
+  "result": {
+    "reconciled": [
+      {
+        "group": "g1",
+        "rows": [
+          {
+            "row": "P6-01",
+            "requirement": "phase5_default_path_pass: the accepted whole Phase 5 default-start path (start, one PAPER order, durable result, restart, correct recovery), with its retained complete-path evidence reconciled to the final Phase 6 source. A component pass is not enough.",
+            "status": "WAITS_FOR_P5",
+            "evidence": [
+              "gh PR216 (claude/p5-path-merge) is OPEN and draft, head 216e5c7f49 (2026-11-29). The path code is not on main 3a80751394.",
+              "origin/claude/p5-path-merge:docs/evidence/phase-5/exit-evidence.json: formal_phase_closed=false and none of the 18 rows has formal_phase_pass. already_done_e2e calls the 6c383c NOT_SENT flat restart 'retained bounded evidence, not current filled default acceptance'.",
+              "P5 final train on 53ab907849: .cache/integration/qualifications/P5-FINAL-53AB907-20261129-X86/result.json is GREEN (whole x86). .cache/integration/qualifications/P5-FINAL-53AB907-20261129-NATIVE/result.json is ERROR_PRESERVED (target test3, leg B). Carrier HANDOFF reports B1 RED3, B2 interrupted and B3 never launched.",
+              "P5 carrier changed 4 non-doc files after 53ab907849 (paper_settings.py, settings_writes.py, paper_order_records.py, test_settings_parent_deadline.py; repair branch codex/p5-53ab-native-repair). So the 53ab x86 GREEN does not cover the current P5 head.",
+              "Audit row P6-01 in .cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/phase6-effective-exit-audit-20261117-v1/RESULT.json (sha256 36aefa1a...) is OPEN. Report row on origin/codex/p6-phase-join-01a20b61 (c7cf03613e) is OPEN.",
+              "The P6 head carries older path/startup files than P5: app.py c92c0863 vs P5 7d7b81c7; execution_bootstrap.py e28142f6 vs P5 d61b1376."
+            ],
+            "source_state": "The path exists only on the P5 carrier 216e5c7f49 (PR216, not merged). Main 3a80751394 does not have it. The P6 branch c7cf03613e (PR217 draft, user-stopped) has an older copy of the startup files, and about 426 files are changed on both branches. No P6-side GREEN for this row exists or can exist before PR216 merges.",
+            "remaining_steps": [
+              "1. (P5 owner Root Codex 01a20925) Get the PR216 native leg B GREEN on test3 at its final head, close its integrated review, and merge it with --match-head-commit. Check: gh pr view 216 shows MERGED and the merge commit is an ancestor of main.",
+              "2. Read the merged docs/evidence/phase-5/exit-evidence.json. Check that all 18 rows have formal_phase_pass and formal_phase_closed=true, then copy the final x86 and native receipt labels and the merge head into report row P6-01. Depends on 1.",
+              "3. User resumes Phase 6 (USER-STOP-P6-20261126; P6-PREP-AND-DATA-PARALLEL-20261129 says it starts when PR216 merges) and the claim goes on the HANDOFF board. Depends on 1.",
+              "4. Merge the post-PR216 main into the PR217 branch with an ordinary merge. For path files (app.py, execution_bootstrap.py, paper_*.py) take P5's version and re-apply only P6-only hunks, such as server.before_disposal(brain_owned.aclose) in app.py. Depends on 3.",
+              "5. Run git diff --name-only <PR216 merge> <P6 final head> on the P5 path files. If the list is empty, reuse the P5 final receipts. Otherwise those tests are requalified only by the P6 final train. Depends on 4.",
+              "6. In the P6 final train (P6-10: one x86 whole gate plus router leg B and the leg-A subset on test 172.31.0.3), confirm the P5 default-path tests pass on the exact P6 final head. Then record phase5_default_path_pass=True with that source commit. Depends on 5 and on the held P6 test-target namespaces being cleaned first."
+            ],
+            "blockers": [
+              "PR216 is not merged: its native B on test3 at 53ab907849 is ERROR_PRESERVED and a repair branch is open.",
+              "USER-STOP-P6-20261126: Phase 6 resumes only when PR216 merges, per P6-PREP-AND-DATA-PARALLEL-20261129."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "USER-STOP-P6-20261126",
+              "CLOSE-IN-ORDER-5-THEN-6-20261119",
+              "PHASE6-PARALLEL-INDEPENDENT-20261119: Phase 6 acceptance needs the full P5 path (row P6-01).",
+              "P6-PREP-AND-DATA-PARALLEL-20261129",
+              "P5 approved option B in the P5 exit evidence: Core installs once with the P6 image. That deployment is P6-08/P6-11, not part of this row.",
+              "LEGENDARY-HOME-ROUTER-20261120: a router run means the full leg B plus the leg-A subset.",
+              "Outside this row but still owed by P6: the P5->P6 transfer P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127 (.cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json, a GO LIVE blocker), plus the installed C3/C4/G06/SI9, Gate-egress and wire-only items the P5 exit rows hand to P6/SI9."
+            ]
+          },
+          {
+            "row": "P6-02",
+            "requirement": "shared_203_206_prerequisites_pass: the requirement-203 public bootstrap template (PR203) and the test-container enablement 206 (PR206, closed selector over three router test containers) are in place, reconciled to the final source. Reuse the retained prerequisite acceptance.",
+            "status": "DONE_WITH_EVIDENCE",
+            "evidence": [
+              ".cache/integration/p6-critical-executor-01a20b61/v1/integrated-d134-prerequisite-native-reconciliation-final.json (sha256 e5c31e74d76d6f271da3bd8f4e35275bf5b2b7f8adbc5d962ce996a650e1b29e, 2026-11-26). It covers carrier d13450912708bf717db7c271deeaf466a20f0134 with P6_02_prerequisite_reconciliation.status=PREREQUISITE_MERGE_CONTAINMENT_CLOSED and findings=[].",
+              "gh: PR203 MERGED 2026-11-17, merge commit ca17c2cd193b, head 4f7cf8766f. PR206 MERGED 2026-11-17, merge commit 4714d494a5c7, head c599c4a183.",
+              "Rechecked read-only on 2026-11-29: both merge commits (and both PR heads) are ancestors of main 3a80751394, P5 216e5c7f49 and P6 c7cf03613e.",
+              "scripts/linux_gate.py ROUTER_TEST_TARGETS still has test, test2 (root@172.31.0.4) and test3 (root@172.31.0.5) on all three branches, and the selector is in active use: P5-FINAL-53AB907-20261129-NATIVE ran on target test3.",
+              "Report row P6-02 on the P6 branch reads 'SOURCE RECONCILIATION CLOSED'."
+            ],
+            "source_state": "The proof was made on d134, which is no longer the current P6 head (now c7cf03613e). Merge containment carries forward through ordinary merges. But 'inherited unchanged' is not literally true for the files. After the PR206 merge, scripts/linux_gate.py, tests/unit/scaffold/test_linux_gate.py and test_linux_gate_router.py changed on main (c440ec4f4c leg-B-only, 7d70d373e9, 8e71858993), on P5 (15/9/9 commits) and on P6 (60/18/30). tests/unit/deploy/test_wrappers_static.py changed on P6 only (762de1afff via the PR166 merge 6c4115437c). deploy/router/bootstrap.example.toml is unchanged on all three (compared by object ID only, never opened). The old PR203/206 gate GREENs do not cover the current file versions; the final-train whole gate does.",
+            "remaining_steps": [
+              "1. At the final P6 head, run git merge-base --is-ancestor for ca17c2cd19 and 4714d494a5. This is a git check only; no new 203/206 job.",
+              "2. Confirm that the P6 final-train whole gate on that head passed tests/unit/scaffold/test_linux_gate.py, tests/unit/scaffold/test_linux_gate_router.py and tests/unit/deploy/test_wrappers_static.py, and that ROUTER_TEST_TARGETS still lists the three targets. Depends on P6-10.",
+              "3. Record shared_203_206_prerequisites_pass=True with the final head and the reconciliation hash e5c31e74. Change the report wording from 'inherited unchanged' to 'merges contained; later file changes requalified by the final train'."
+            ],
+            "blockers": [],
+            "confidence": "high",
+            "decisions_applied": [
+              "P5-REMAINING-BEFORE-ANY-PHASE-20261126: reuse valid evidence and do not replay the historical 203/206 jobs.",
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126",
+              "LEGENDARY-HOME-ROUTER-20261120: full leg B plus the leg-A subset in the final train.",
+              "AMENDMENT SIMPLIFY-P6-P7-P8-20261126: one final train."
+            ]
+          },
+          {
+            "row": "P6-03",
+            "requirement": "schema_startup_binding_pass: the original Core/Market SchemaFact producer and its retained startup binding, with current integrated-source evidence, keeping actual ownership and startup lifetime. The audit's open items are genuine Core UID1001 to Root UID0 facts, and Market startup before SchemaReads.",
+            "status": "PARTIAL",
+            "evidence": [
+              "The source is ADOPTED, so the report's 'proposal not adopted' is stale. P6 commit bab0712762 (2026-11-24) is 'Adopt reviewed schema export through current retained Core ownership'. P5 commit 30b9211b9b (P5-BOUNDED-P6-PREREQUISITES-19, 19 paths) is contained in P5 216e5c7f49 and P6 c7cf03613e, but NOT in main.",
+              "Code present on P5 and P6: src/trader/store/market_schema.py (MarketSchemaOwner), migrations/0005_market.sql, the market.db registration in migrate.py (blob 72bb7755), runtime.py schema_read_context/read_core_schema/open_market_schema, admin_reads.py SchemaReads, admin_composition.py 'release.schemas', and admin_wire.py RELEASE_SCHEMAS. The startup binding is open_market_schema in app.py:699 and execution_bootstrap.py:641 (P5 lines).",
+              ".cache/integration/p6-schema-export-01a20b61/adoption/result.json: RELEASED_SOURCE_ADOPTED_RUNTIME_UNRUN. registered-static-v1/result.json: ACTUAL_JOIN_STATIC_ONLY_RUNTIME_UNRUN. registered-static-v1/independent-review.json: SOURCE_CLOSED_0.",
+              "DIAG-P6-SCHEMA-EB84-B was RED with 67 passed and 2 failed. release-schema-boundary-review-eb84.json classifies it as a test-contract mismatch with no product repair needed. The follow-up DIAG-P6-SCHEMA-CBC-B (.cache/integration/diagnostics/DIAG-P6-SCHEMA-CBC-B/diagnostic.json) is GREEN on cbc015c4f7 with 4 selectors in test_admin_reads.py, but it is DIAGNOSTIC_NOT_QUALIFYING.",
+              "Blobs match across cbc015c4f7, 30b9211b9b, 53ab907849, the P5 head and the P6 head: market_schema.py 2df9e7fd, 0005_market.sql 8297d111, runtime.py 84690e03, admin_reads.py 87ca809d, admin_composition.py 08a5a4a4, admin_wire.py 34f1c480, test_admin_reads.py 00d36172, test_market_schema.py ee928b8c.",
+              ".cache/integration/qualifications/P5-FINAL-53AB907-20261129-X86/result.json is GREEN (whole x86 on 53ab907849, including these producer tests and P5's startup files app.py 7d7b81c7 and execution_bootstrap.py d61b1376). That is P5 source, not the P6 final source. Native B on test3 is ERROR_PRESERVED.",
+              "Native: native942c (942cbbdfbf, which contains 30b9) started the default Core as UID1001. The d134 reconciliation file marks field-level SchemaFact and the retained/default-startup binding as 'OPEN beyond stated mechanism evidence'.",
+              "Root consumer, P6 branch only: deploy/router/supervisor_image.py _release_metadata reads release.schemas (from f5fd4f497d). The native controls scripts/linux_si9_root_control.py:3239-3333 and scripts/linux_gate.py:10250 still expect SCHEMA_EXPORTS_UNAVAILABLE/HOLD; no native NATIVE_FACTS_OBSERVED case exists. PRE-P6V-F5FD-A/B GREEN on f5fd4f497d is stale because supervisor_image.py, trader_release.py, admin_reads.py and admin_wire.py have changed since."
+            ],
+            "source_state": "The producer and the startup binding are implemented on the P5 carrier and on P6, and reach main only with PR216. The producer files are byte-identical between P5 and P6, so the CBC diagnostic and the P5 x86 results stay reusable while those blobs are unchanged. The startup-binding files differ: P5 is newer (app.py 7d7b81c7, execution_bootstrap.py d61b1376) and P6 is older (c92c0863, e28142f6). They must be requalified on the merged source.",
+            "remaining_steps": [
+              "1. After PR216 merges, check that 30b9211b9b is an ancestor of main and the 19 paths are byte-equal. Then take the P5 final-train x86 whole and native-B receipts as producer evidence on the P5 merge head (test_market_schema, test_admin_reads, test_admin_composition, test_admin_wire, test_app, test_server_admin, test_production_execution_inputs). Depends on PR216.",
+              "2. Merge main into the P6 carrier. Resolve app.py and execution_bootstrap.py as the P5 version plus P6-only hunks, then run the pre-gate and the focused legs on its import-graph affected set. Depends on 1 and the user resuming Phase 6.",
+              "3. Correct report row P6-03: the source was adopted in 30b9 and bab0. What remains is native Core-to-Root facts plus the final source.",
+              "4. Add a native positive control, shared with P6-07, on test 172.31.0.3 after the held c621/6648 namespaces are dispositioned. The default-started Core (UID1001) opens core.db and market.db before SchemaReads, and Root (UID0) release.schemas returns both six-field rows, giving NATIVE_FACTS_OBSERVED. Move the native fixtures that now expect SCHEMA_EXPORTS_UNAVAILABLE to the positive case wherever Core runs, and keep the unavailable case for Core absent. Depends on 2 and on the P6-08 installed IMAGE, because the consumer runs from /usr/local/lib/trader-vps/supervisor_image.py.",
+              "5. Run the P6 final train (P6-10) and record schema_startup_binding_pass=True with the final head. Depends on 4."
+            ],
+            "blockers": [
+              "PR216 is not merged, so the producer and startup binding are not on main.",
+              "The native Root-consumer case depends on the P6-08 installed IMAGE, and the P6 test target still holds namespaces (c621 HELD dev19/ino23074849 with cleanup UNCONFIRMED; 6648 ROOT_ROLE_CLEANUP_UNCONFIRMED).",
+              "USER-STOP-P6-20261126 until PR216 merges."
+            ],
+            "confidence": "medium",
+            "decisions_applied": [
+              "SIMPLIFY-SELF-TAMPER-FENCES-20261119: the old proposal's _SCHEMA_OPERATIONS and constructor/MRO/descriptor/Code/globals/closure source-auth tables are VOID, not remaining work. The README confirms they were not adopted.",
+              "P5-REMAINING-BEFORE-ANY-PHASE-20261126: reuse unchanged GREEN results while the blobs match.",
+              "LEGENDARY-HOME-ROUTER-20261120",
+              "USER-STOP-P6-20261126",
+              "P6-PREP-AND-DATA-PARALLEL-20261129",
+              "Medium confidence: whether the native Root-consumer case belongs to P6-03 or only to P6-07 is my reading of the audit's 'Core1001->Root0 facts'."
+            ]
+          }
+        ],
+        "corrections": [
+          {
+            "row": "P6-01",
+            "claim": "Step 5: 'If the git diff list of P5 path files is empty, reuse the P5 final receipts; otherwise requalify only in the P6 final train.' decisions_applied leaves out SIMPLIFY-P6-CLOSURE-20261127.",
+            "problem": "The user approved SIMPLIFY-P6-CLOSURE-20261127 'as written' (readme-answers on main; AMENDMENT in .cache/brain-design/PLAN.md:2065-2067). Its item P6S-34 in .cache/claude-85437152/p6-simplify-20261127/SIMPLIFY-PROPOSAL-P6.md (sha256 8d9ae9a7...) credits P6-01 from two things. (a) P5's closure record: PR216 merged and verified, the P5 native GREEN on test3 with the P5S-39 E2E node ids, and evaluate_phase_exit(5). (b) The same E2E node ids PASSED natively in P6's final run on the P6 head. Part (b) is required in every case, because PR217 changes sbox_channel.py, exec_wiring and the portal, so the P5 head alone does not carry the row. No separate P6 PAPER/restart packet is needed. The shortcut 'reuse P5 receipts if the diff is empty' therefore contradicts the decision. Also, the P6 head currently fails default-path tests of its own: QUAL-AUDIT-P6-98042e-B is RED with 79 failed, and DIAG-AUDIT-P6BASE-C62158-B fails tests/unit/service/test_default_paper_full_path.py and test_default_paper_execution.py. So the native pass on the P6 head will not come for free.",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Replace steps 5-6 with: after the merge, the P5S-39 E2E node ids must pass natively in the P6 final run on the exact P6 head (test, plus test3 as a second shard once P5 is closed, per decision 6/P6S-51). Then record True citing the P5 closure record and that P6 receipt.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md:247-251 (P6S-34); .cache/brain-design/PLAN.md:2067; readme-answers on main, '2026-11-27 — SIMPLIFY-P6-CLOSURE-20261127'; .cache/integration/qualifications/QUAL-AUDIT-P6-98042e-B/result.json status RED (head 98042e82e2); .cache/integration/diagnostics/DIAG-AUDIT-P6BASE-C62158-B/diagnostic.stdout.txt FAILED lines for test_default_paper_full_path.py and test_default_paper_execution.py."
+          },
+          {
+            "row": "P6-01",
+            "claim": "Step 3: 'User resumes Phase 6, and the claim goes on the HANDOFF board.' Step 4: 'Merge the post-PR216 main into the PR217 branch with an ordinary merge' (no owner named). Step 6 depends on 'the held P6 test-target namespaces being cleaned first'.",
+            "problem": "Decision (1) of SIMPLIFY-P6-CLOSURE-20261127 (P6S-09) says Phase 6 resumes the moment PR216 merges, with Codex 01a20b61 as owner of PR217. No further act by the user is needed. Under P6S-11, Claude 85437152 makes the ONE ordinary merge of main into PR217, with Codex's ACK in HANDOFF. That merge happens after PR216 AND the SIMPLIFY-P5-CLOSURE decision-8 risk-limits commit are on main. The linux_gate.py/linux_si9_root_control.py resolution is announced in HANDOFF first. The audit fixes are qualified once on the merged head (P6S-10); they are already on PR217 at c7cf03613e. P6S-05 measured that the held c621/6648 folders do NOT block runs: _PRECONDITION_ENFORCED is empty and the census is RECORD_ONLY. Decision (7) makes their removal one root-by-hand housekeeping clean-up on test, not a precondition.",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Fix the steps: no separate user resume. The merge is done by Claude with Codex's ACK, after PR216 plus the risk-limits commit. Drop the namespace clean-up as a dependency.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md:47-53 (P6S-05), 76-80 (P6S-09), 82-88 (P6S-10), 89-96 (P6S-11); .cache/brain-design/PLAN.md:2067 decisions (1), (2), (6), (7); P5-branch docs/HANDOFF.md line 55 (PR217 c6215877fa -> c7cf03613e audit fast-forward)."
+          },
+          {
+            "row": "P6-02",
+            "claim": "Step 2: P6-02 'depends on P6-10' (confirm the P6 final-train whole gate passed test_linux_gate.py, test_linux_gate_router.py and test_wrappers_static.py), and the report wording becomes 'later file changes requalified by the final train'. decisions_applied leaves out SIMPLIFY-P6-CLOSURE-20261127.",
+            "problem": "P6S-35 of the approved SIMPLIFY-P6-CLOSURE-20261127 sets this row to DROP: 'No further work; record True in one line from the two verified merges and their ancestry on main.' The later gate-file changes are covered by regression_green/P6-10 as ordinary regression. They are not a P6-02 obligation, so step 2 adds a dependency the decision removed. Rechecked: both merge commits (and both heads) are ancestors of main 3a80751394, P5 216e5c7f49 and P6 c7cf03613e. ROUTER_TEST_TARGETS still has test/test2/test3 on all three branches. The d134 file's own 'not_claimed' (no entire P6-02 Boolean) is overtaken by this decision.",
+            "corrected_status": "DONE_WITH_EVIDENCE (unchanged). Remaining work is only: at the final main, recheck git merge-base --is-ancestor for ca17c2cd19 and 4714d494a5, then record True in one line (merges + ancestry, reconciliation e5c31e74). No dependency on P6-10.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md:253-257 (P6S-35 DROP); .cache/brain-design/PLAN.md:2067; gh pr view 203/206 (MERGED, ca17c2cd19 / 4714d494a5); .cache/integration/p6-critical-executor-01a20b61/v1/integrated-d134-prerequisite-native-reconciliation-final.json (sha256 e5c31e74..., P6_02 PREREQUISITE_MERGE_CONTAINMENT_CLOSED)."
+          },
+          {
+            "row": "P6-03",
+            "claim": "Step 1: 'check that 30b9211b9b is an ancestor of main and the 19 paths are byte-equal'. source_state: 'the CBC diagnostic and the P5 x86 results stay reusable while those blobs are unchanged'.",
+            "problem": "This check fails by construction: 2 of the 19 non-doc paths of 30b9211b9b already changed on the P5 carrier. src/trader/sys/service/app.py is c92c0863 at 30b9 and 7d7b81c7 at P5 216e5c7f49. src/trader/sys/service/execution_bootstrap.py is 0dc8c7df at 30b9, d61b1376 at P5 and e28142f6 at P6. So P6 is not simply 30b9's copy either. Byte-equality holds only for the producer subset across 30b9, the P5 head and the P6 head: market_schema.py 2df9e7fd, migrations/0005_market.sql 8297d111, migrate.py 72bb7755, store/runtime.py 84690e03, admin_reads.py 87ca809d, admin_composition.py 08a5a4a4, trader_domain/admin_wire.py 34f1c480, test_admin_reads.py 00d36172, test_market_schema.py ee928b8c. DIAG-P6-SCHEMA-CBC-B (x86, 4 selectors, 7 passed, cbc015c4f7) is DIAGNOSTIC_NOT_QUALIFYING, and under the ONE-TOOLCHAIN rule a diagnostic receipt never qualifies a piece; it is not reusable acceptance. The 53ab x86 GREEN covers 53ab907849, not the current P5 head. The P5 head changed paper_settings.py, settings_writes.py (imported by execution_bootstrap.py:105), paper_order_records.py and a test, so it can be reused only once a final P5 receipt exists on the merge head.",
+            "corrected_status": "PARTIAL (unchanged). Step 1 becomes: byte-check only the producer subset listed above. Treat app.py/execution_bootstrap.py as changed, to be requalified on the merged head. Cite CBC only as a diagnostic.",
+            "evidence": "git rev-parse <ref>:<path> for 30b9211b9b, 216e5c7f49 and c7cf03613e (blob ids above); git show --stat 30b9211b9b (21 files: 19 non-doc + 2 docs); .cache/integration/diagnostics/DIAG-P6-SCHEMA-CBC-B/diagnostic.json (status DIAGNOSTIC_NOT_QUALIFYING, target x86) and diagnostic.stdout.txt (7 passed); git diff --name-only 53ab907849 216e5c7f49 (4 non-doc files)."
+          },
+          {
+            "row": "P6-03",
+            "claim": "Step 4/5: add a native positive control 'shared with P6-07' after the namespaces are dispositioned, then record schema_startup_binding_pass from the P6 final train. Blocker: 'the P6 test target still holds namespaces'. Confidence medium on whether the native Root-consumer case belongs to P6-03.",
+            "problem": "SIMPLIFY-P6-CLOSURE-20261127 P6S-36 settles this. P6-03 and P6-07 are ONE chain: SchemaFact producer -> VERSION/cohort -> native release observation. Both rows are credited from ONE native release install observed in the P6S-27 pre-freeze native packet on test, which runs after P6S-11/16/19-24. 'No default schema0, unknown stays HOLD' is kept. The row is credited from that packet, not from the P6-10 final train; the final train supplies regression_green/P6-10. Its 'Today' text ('re-apply READY.json, not adopted') is stale, as the reader found. The source is adopted in 30b9/bab0, so only a check after the merge remains. The held namespaces are not a blocker: P6S-05 measured that the census is RECORD_ONLY and decision (7) makes their removal a housekeeping clean-up.",
+            "corrected_status": "PARTIAL (unchanged). Native Root-consumer case confirmed as part of P6-03, jointly with P6-07, credited from the P6S-27 packet. Remove the namespace blocker. Raise confidence to high.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md:198-204 (P6S-27), 259-262 (P6S-36), 47-53 (P6S-05); .cache/brain-design/PLAN.md:2067 decision (7); origin/codex/p6-phase-join-01a20b61:scripts/linux_si9_root_control.py:3239-3333 and scripts/linux_gate.py:10250 (still SCHEMA_EXPORTS_UNAVAILABLE only)."
+          }
+        ]
+      },
+      {
+        "group": "g2",
+        "rows": [
+          {
+            "row": "P6-04",
+            "requirement": "early_portal_security_reads_pass: early portal over HTTP/HTTPS, pairing, CSRF/revoke, health and private reads (linux PLAN L12, .cache/linux-design/PLAN.md:586-623)",
+            "status": "PARTIAL",
+            "evidence": [
+              "Native942c: .cache/integration/receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.json plus archive .cache/integration/run-logs/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.zip (sha256 65f9d46d3bfc...). Head 942cbbdfbf, an ancestor of PR217 head c7cf03613e. Target test (aarch64), TERMINAL, PROVEN_CLEAN_AND_UNCHANGED, scope DIAGNOSTIC_NOT_QUALIFYING. Exit 1 came from a host-only os.WIFSIGNALED call after native complete=true; that call is no longer in scripts/linux_default_ca_control.py at c7cf03613e. Proven: roles core 1001, portal 1002 and deploy 1003 with caps 0 and nnp 1; portal restarts 2, hub restarts 1; real_pair_peer, verified_test_tls, revocation_survived_restart; DefaultCA retained_ca_restart with production 5 s/1 s budgets. Not proven (false in result.json): installed_image_accepted, native_inflight_cancel_accepted, native_renewal_calendar_accepted, default_boot_accepted, production_release_accepted.",
+              "Native942c is NOT current source. Changed since 942c: src/trader_dash/app.py, pairing.py, security.py, assets.py and static/* (715ee73976 fence strip P6C-1; 96259d82fc), deploy/router/portal_tls.py (ad0279d1e2), src/trader_safebox/gate/portal.py and vault/tls_ca.py (62e5dbb916 P6SB-6, the portal HTTPS leaf), scripts/linux_default_ca_control.py (e8d03bb89b). Unchanged since 942c, so the mechanism evidence still applies: src/trader_dash/core.py, server.py, http_market_stream.py and the devices modules.",
+              "Correction to report.md and P6S-37: the 'x86 A/B on 98632 GREEN' run (.cache/integration/qualifications/PRE-P6-SIMPLIFY2-A and -B, head 98632d9da4) does not cover the HTTP portal. src/trader_dash/app.py, core.py, server.py and http_market_stream.py do not exist at 98632; that scope held only the dash devices/pairing/security tests, and pairing.py/security.py changed afterwards. Stale for P6-04.",
+              "QUAL-AUDIT-P6-98042e-B (.cache/integration/qualifications/QUAL-AUDIT-P6-98042e-B/result.json, run-logs zip): RED, 79 failed and 13968 passed on 98042e82e2. Its scope held 11 of the 17 tests/unit/dash files, with 0 dash failures. The dash inputs are unchanged between 98042e and c7cf03613e (c7cf03613e touched only 3 CLI-install files), so this observation carries to the current head. It does not qualify, because the run is RED.",
+              "Portal-in-image tests RED on the current source, P6-owned, cause not measured (P6S-10 group e): tests/unit/deploy/test_supervisor.py x3 (starts ['sshd','core'], expected ['sshd','core','portal']); test_entrypoint_static.py x2 (portal_tls.py dockerignore vs COPY); test_image_supervisor.py (P-256 paramgen); test_container_checks.py x4 (portal_tls.py in source identity); test_image_context.py. All of them were also RED on the owner base c6215877fa (.cache/integration/diagnostics/DIAG-AUDIT-P6BASE-C62158-B, 78 findings).",
+              "Revoke path exists: src/trader_dash/pairing.py:419-421 (UnpairRequest -> custody.revoke) and the deploy/router/trader_release.py 'pair' verb.",
+              "Recorded mutant kills: MUT-P6-LISTENER-27E2-X86-20261126 and MUT-P6V-PORTALSESSFEE-B. No recorded kill for the B11 mutants (M80, 'write route without CSRF', 'portal route reaches a runner') or for E17-CSRF-REMOVED."
+            ],
+            "source_state": "Portal code exists only on PR217 origin/codex/p6-phase-join-01a20b61 at c7cf03613e (Draft). main 3a80751394 and the PR216 carrier 216e5c7f49 hold only src/trader_dash/__init__.py and py.typed. Shared files with a real P6 delta against PR216: src/trader/sys/service/server.py (130 lines differ) and src/trader_domain/health_wire.py (8 lines differ). Leftover dead code is still present: security.py _events/drain_events/dropped_events (P6C-8), revoke_device at security.py:483 (P6C-9), server.py _tls_context/tls_directory (P6C-10), app.py compose_http_app at :1035, and the empty hooks PortalSecurity._check (:144) and _HTTP._check (app.py:254).",
+            "remaining_steps": [
+              "1. After PR216 and the decision-8 limits commit are on main: ONE ordinary merge of origin/main into PR217 carrying the audit fixes (Claude makes it, Codex ACKs in HANDOFF). Resolve sys/service/server.py, health_wire.py and tests/architecture/test_tripwires.py by file class (P6S-11). Depends on: PR216 merged.",
+              "2. In the same commit series, delete P6C-8 (the security event deque), P6C-9 (revoke_device plus its tests at tests/unit/dash/test_security.py:332-345 and :578), P6C-10 (_tls_context/tls_directory), compose_http_app (move it to tests/support only if a test needs it) and the empty hooks PortalSecurity._check and _HTTP._check, each with its tripwire pins and MANIFEST rows (P6S-20). Revocation stays covered by the pairing-server unpair. Depends on: 1.",
+              "3. Measure the cause of the portal-in-image RED on the merged head before any change (test_supervisor x3, entrypoint_static x2, image_supervisor P-256, container_checks x4, image_context). A candidate cause to check, not yet measured: the ImageError 'IMAGE Portal TLS requires its native Root owner' at deploy/router/supervisor_image.py:586. Fix each at its file, pins in the same commit. Depends on: 1.",
+              "4. Pre-gate on that head. Then the focused x86 leg B over the import-graph set, which must include all 17 tests/unit/dash files (6 of them are not in the 98042e scope: test_core_market, test_device_sources, test_http_healthz, test_inherited_tls_process_lifetime, test_server, test_server_inherited_tls), the portal and image tests in tests/unit/deploy, tests/unit/safebox/test_default_portal_ca.py and test_tls_initialization.py, and tests/unit/domain/test_portal_*. Plus the leg-A subset. Depends on: 2 and 3.",
+              "5. Map B11 M80, 'write route without CSRF', 'portal route reaches a runner' and E17-CSRF-REMOVED to recorded kills; run each unmapped mutant once on x86 leg B (P6S-26). Before the freeze, write HB1 secret-canary assertions for the portal JSON, SSE and DEBUG-log sinks (P6S-33). Depends on: 4.",
+              "6. Run the core-trade-portal case inside the ONE pre-freeze native packet on test (P6S-27), with no separate P6-04 rerun (P6S-37). That case closes the requalification of the native942c mechanisms on the changed portal/TLS bytes. Depends on: 4.",
+              "7. Final train: ONE serial x86 whole gate plus ONE router run on the frozen head, and ONE integrated review that reads portal pairing, CSRF and revoke in full (P6S-41/42). Depends on: 5 and 6.",
+              "8. After deploy through the official tools, the assistant: opens https://172.31.0.2:8443/healthz, matches the certificate fingerprint to the start log, pairs a test device through 'ssh deploy@172.31.0.2 pair', and confirms health and prices appear. The user pairs his own device later, in his portal session (P6S-37). Then record early_portal_security_reads_pass=True citing the receipts. Depends on: 7 and the P6-11 deploy."
+            ],
+            "blockers": [
+              "PR216 (Phase 5 carrier) not merged. Phase 6 stays stopped until then (USER-STOP-P6-20261126; SIMPLIFY-P6-CLOSURE-20261127 decision 1).",
+              "tests/architecture/test_tripwires.py is also changed by PR216, which holds back the step-2 deletions until the merge.",
+              "Portal-in-image deploy tests RED on the current PR217 source, cause unmeasured (P6-owned, not P5)."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 P6S-37: no new P6-04 packet; the final train requalifies; the emulated GATE (b)/(c) runs are dropped; the L12 user check becomes a post-deploy assistant health and pairing step",
+              "SIMPLIFY-P6-CLOSURE-20261127 P6S-20: P6C-8, P6C-9, P6C-10, compose_http_app and the empty hooks are deleted after the merge. This supersedes report.md's 'wait for P17 FN2' for P6C-8/9",
+              "SIMPLIFY-P6-CLOSURE-20261127 P6S-10/11/13/26/27/33/41/42 and decisions 1-2: qualify once on the merged head",
+              "SIMPLIFY-SELF-TAMPER-FENCES-20261119: the portal self-tamper fences and their donor tests are void (already stripped in 715ee73976)",
+              "BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113: the user pairs his own device and signs in only in his portal session",
+              "LEGENDARY-HOME-ROUTER-20261120: full leg B plus the leg-A subset",
+              "P6-PREP-AND-DATA-PARALLEL-20261129: read-only preparation now"
+            ]
+          },
+          {
+            "row": "P6-05",
+            "requirement": "trade_market_streams_pass: market SSE plus a read-only Trade page plus 24h data, with real source data, resource retirement and current integrated acceptance (linux PLAN L12 + Amendments 2/4, .cache/linux-design/PLAN.md:586-623, 770-776)",
+            "status": "PARTIAL",
+            "evidence": [
+              "Native942c (.cache/integration/receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.json; archive run-logs/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.zip, sha256 65f9d46d3bfc...), head 942cbbdfbf, DIAGNOSTIC_NOT_QUALIFYING. Proven: deploy role actual_all_table_and_selected=true (full Trade table pagination plus the selected symbol over real TLS); core real_hub=true with hub_restarts=1; portal restarts 2; fd cleanup and retirement. It ran after the non-ASCII symbol-cursor fix 02c0f397e9 (docs/spec/lessons.md:691 on PR217) and the 1d414df5f0 fix; both are ancestors of 942c.",
+              "Changed since 942c on the Trade path: only 96259d82fc (P6C-2: QUARTERLY/COIN_M groups dropped from app.js, plus the index.html, assets.py and PROVENANCE.json hashes, the app.py static routes and test_http_static.py) and 715ee73976 (fences in app.py). Unchanged since 942c: src/trader_dash/core.py, http_market_stream.py, server.py and src/trader/marketdata/trade_display.py / trade_display_owner.py. So 942c's stream/24h mechanism evidence is reusable for that unchanged path; the changed page and app bytes need requalification.",
+              "QUAL-AUDIT-P6-98042e-B (RED, 79 failed and 13968 passed, 98042e82e2): test_http_trade.py, test_http_market_stream.py, test_http_static.py, test_assets.py, test_app.py and test_core.py ran with 0 failures. Not qualifying, because the run is RED. The inputs are unchanged at c7cf03613e. tests/unit/dash/test_core_market.py (the core market SSE tests) was not in that scope; its last x86 result is DIAG-P6-MARKET-SSE-ADMISSION134-A, GREEN on leg A at 6efe7b84e7 (2026-11-14, diagnostic).",
+              "Recorded mutant kills under .cache/integration/diagnostics: MUT-P6-TRADE-TICKER-B (46e32558bd), MUT-P6-TRADE-VEN-B (09487d085e), MUT-P6-PAGECUR-C46-B (c797f09d75). Also receipts/MUT-P6-LISTENER-27E2-X86-20261126, which killed via test_http_trade::test_native_httpx_paired_trade_sequence_over_real_tls_h11.",
+              "Page at c7cf03613e (src/trader_dash/static/index.html:78-100): symbol bar, 24h high/low/volume, futures list with search, filter and pagination, chart, order book, recent aggregated trades, the order form fieldset disabled ('قراءة فقط'), and GO LIVE / STOP LIVE disabled. The app.js FAMILIES map now holds only CRYPTO_PERPETUAL, TRADIFI_PERPETUAL and UNKNOWN; any other family is labelled 'غير مصنف'.",
+              "src/trader/marketdata/trade_display.py and trade_display_owner.py are byte-identical on PR216 and PR217. After the merge they come from main and are qualified with Phase 5. Note: trade_display.py calls require_binance_segment, so the Trade page is Binance-only."
+            ],
+            "source_state": "The Trade/SSE portal exists only on PR217 c7cf03613e (Draft); main and PR216 have no src/trader_dash app. src/trader/marketdata/universe.py and src/trader_domain/contract_family.py (shared with PR216) still model USD-M CURRENT/NEXT_QUARTER and COIN_M. Whether those rows reach the Trade table, shown there as 'غير مصنف', has not been measured.",
+            "remaining_steps": [
+              "1. Same main merge into PR217 as P6-04 step 1, resolving the server.py and health_wire.py deltas. Depends on: PR216 merged.",
+              "2. A read-only check on the merged head (no new run): does the core Trade universe or the 24h ticker seed emit non-perpetual (quarterly) or COIN_M rows to the portal? If yes, narrow the projection to USDT/USDC perpetuals, with a test (P6S-38; FUTURES-ONLY-BUILD-20261127). Otherwise those rows go with the post-merge dead-code clean-up. Depends on: 1.",
+              "3. Read check: the real-account cards ('الرصيد الحقيقي') show the plain no-key state with no number until the user's portal session (Am4, P6S-38); confirm an existing test asserts it, and add one only if none does. Depends on: 1.",
+              "4. HB1 secret-canary assertions for the market SSE and Trade JSON sinks (P6S-33). Depends on: 1.",
+              "5. Pre-gate on the merged head, then the focused leg B, including test_core_market.py, test_http_market_stream.py, test_http_trade.py, test_http_static.py, test_assets.py and tests/unit/binance_market/test_trade_display_*.py. Depends on: 2-4.",
+              "6. The core-trade-portal case inside the ONE pre-freeze native packet on test; credit P6-05 from 942c plus this run, with no separate P6-05 run (P6S-27/38). Depends on: 5.",
+              "7. Final train (ONE x86 whole gate plus ONE router run) and ONE integrated review. Depends on: 6.",
+              "8. Post-deploy: the assistant, on the paired test device, sees the live Trade table with 24h figures and the SSE prices on 8443. Then record trade_market_streams_pass=True. Depends on: 7 and the P6-11 deploy."
+            ],
+            "blockers": [
+              "PR216 not merged. Phase 6 stays stopped until then (USER-STOP-P6-20261126; SIMPLIFY-P6-CLOSURE-20261127 decision 1)."
+            ],
+            "confidence": "medium",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 P6S-38: narrow to the built USDT/USDC perpetuals; real-account cards show no-key until the portal session; credit from native942c plus the final train, with no separate run",
+              "FUTURES-ONLY-BUILD-20261127 and COIN-M-REMOVED-20261127: the Am4 'four families incl. quarterly/COIN-M' requirement is void",
+              "BUILD-ALL-THEN-PORTAL-SIGNIN-20261126: real account numbers only after the user enters keys",
+              "SIMPLIFY-SELF-TAMPER-FENCES-20261119: fences are void",
+              "PORTAL-LIVE-DESK-20261127: the live desk views belong to P17, not P6",
+              "RISK-LIMITS-AFTER-P5-MERGE-20261128: the dead-code clean-up comes after the merge",
+              "SIMPLIFY-P6-CLOSURE-20261127 P6S-27/33/41/42"
+            ]
+          }
+        ],
+        "corrections": [
+          {
+            "row": "P6-04",
+            "claim": "The portal-in-image tests that are RED on the current source are test_supervisor x3, test_entrypoint_static x2, test_image_supervisor, test_container_checks x4 and test_image_context (11 tests). Their cause is not measured; one candidate is supervisor_image.py:586.",
+            "problem": "The list leaves out 4 portal failures in the same run. tests/unit/deploy/test_brain_clock_observer_lifecycle.py has 4 tests RED in QUAL-AUDIT-P6-98042e-B: test_held_leader_is_last_and_unrelated_ready_exit_still_progresses, test_denied_census_holds_admission_but_does_not_starve_known_exit, test_close_refuses_retained_group_debt_after_service_row_disappears and test_retained_group_debt_does_not_release_kernel_resources. All 4 fail with the same message: AttributeError 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'? They were also RED on base c6215877fa. The cause of these 4 is already visible in the logs: the tests use a private attribute name that the supervisor no longer has. The second test_entrypoint_static failure (test_safebox_web_image_library_and_1012_identity_have_no_home_or_password) is a stale COPY-row expectation. The real row also holds portal_tls.py, safebox_tls.py, sbox_release.py and sbox_tls_control.py, so this one is not a dockerignore problem. P6S-10 put brain_clock_observer_lifecycle in group (b), which hid its portal cause.",
+            "corrected_status": "PARTIAL (unchanged). Step 3 covers 15 tests, not 11: add test_brain_clock_observer_lifecycle x4, whose cause is already measured as the _portal_tls vs bind_portal_tls rename.",
+            "evidence": "Archive .cache/integration/run-logs/QUAL-AUDIT-P6-98042e-B.zip, file pytest-B.log: FAILED lines 5548-5551, the AttributeError at lines 612-635, test_entrypoint_static.py:326 at log lines 801-806. Base run .cache/integration/diagnostics/DIAG-AUDIT-P6BASE-C62158-B/diagnostic.stdout.txt: lines 152-158 and 5310-5313."
+          },
+          {
+            "row": "P6-04",
+            "claim": "Since 942c, scripts/linux_default_ca_control.py was changed by e8d03bb89b. The host-only os.WIFSIGNALED call is gone. The 942c mechanism evidence still applies.",
+            "problem": "Two commits changed that file, not one. The WIFSIGNALED fix is 5134bbbd20 ('Decode Linux cancellation receipt wait status on every host'), which has its own run: DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126, GREEN, DIAGNOSTIC_NOT_QUALIFYING. The x86 qualification QUAL-P6-HOST-DECODE-D134-A is NOT_REQUIRED: no leg was launched. e8d03bb89b, together with ad0279d1e2 in portal_tls.py, removed the portal-TLS 'observations' format. 942c's default_ca_control report still carries that format, so the current control writes a different report. The native case's own harness also changed since 942c: scripts/linux_si9_root_control.py (+360/-? lines) and scripts/linux_gate.py (a9475046ad, b346b4e457). The product mechanism evidence stays reusable for the unchanged files (core.py, server.py, http_market_stream.py and the devices modules). The core-trade-portal control itself, however, is not the one that ran at 942c.",
+            "corrected_status": "PARTIAL (unchanged). Step 6's native case must run on the current harness. 942c credit applies only to the unchanged product modules.",
+            "evidence": "git log 942cbbdfbf..c7cf03613e -- scripts/linux_default_ca_control.py lists 5134bbbd20 and e8d03bb89b. Receipt .cache/integration/receipts/DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126.json (head 5134bbbd20, GREEN). .cache/integration/qualifications/QUAL-P6-HOST-DECODE-D134-A-20261126/result.json (NOT_REQUIRED). In the 942c archive, workflow/native-raw/run-0001/result.json has default_ca_control.owner.observations.format = trader.portal-tls-observations.v1."
+          },
+          {
+            "row": "P6-04",
+            "claim": "Dead code to delete: server.py _tls_context/tls_directory (P6C-10). Step 5: map E17-CSRF-REMOVED to a recorded kill or run it once.",
+            "problem": "P6C-10 sits in src/trader_dash/server.py (tls_directory at :152, _tls_context at :214). The service server src/trader/sys/service/server.py has neither name. _tls_context still has one caller: build_server at :312 falls back to it when tls_context is None. Production main() always passes the inherited context, so the deletion must also make tls_context a required argument. E17-CSRF-REMOVED is not just unmapped. It is an existing row in tests/hardening/h5/rows/protect.json:607 with kind UNKNOWN, marked 'Never run until the portal lands' and with no anchor. After the merge it must become a RUN row: anchor in trader_dash (the CSRF check in PortalSecurity.paired_write, used by the disable route in app.py), killing nodes listed, pins committed with the file.",
+            "corrected_status": "PARTIAL (unchanged). Step 2 also removes the build_server fallback. Step 5 converts the h5 row E17-CSRF-REMOVED from UNKNOWN to RUN.",
+            "evidence": "git grep on origin/codex/p6-phase-join-01a20b61: src/trader_dash/server.py:152, :214, :312, :358. origin/main tests/hardening/h5/rows/protect.json:606-612. app.py :484-485 and :604-605 (paired_write WriteMethod.POST on the disable route)."
+          },
+          {
+            "row": "P6-05",
+            "claim": "tests/unit/dash/test_core_market.py is not in the 98042e scope. Its last x86 result is DIAG-P6-MARKET-SSE-ADMISSION134-A, GREEN on leg A at 6efe7b84e7 (2026-11-14, diagnostic).",
+            "problem": "There is a later run. DIAG-P6-TRADE-WIREC46A-B ran on head c46a6450e6 on 2026-11-24, leg B: the whole test_core_market.py file plus test_http_market_stream.py, service test_health_wire.py and test_trade_wire.py, 96 passed, DIAGNOSTIC_NOT_QUALIFYING. ADMISSION134 ran only about 25 selected nodes, not the whole file. Both results are stale now: core.py and test_core_market.py changed after c46a6450e6 in 6da4359b2a (2026-11-24 08:35) and 93a6682820 (2026-11-24 20:21), and five commits touched them since 6efe7b84e7. No x86 result exists for test_core_market.py on the current source.",
+            "corrected_status": "PARTIAL (unchanged). test_core_market.py has no current x86 evidence. It must be in the step 5 focused leg B.",
+            "evidence": ".cache/integration/p6-portal-default-01a20b61/DIAG-P6-TRADE-WIREC46A-B-terminal.json (head c46a6450e6, passed 96, archive sha256 7896988d...). .cache/integration/receipts/DIAG-P6-MARKET-SSE-ADMISSION134-A.json (selected nodes only, head 6efe7b84e7). git log 6efe7b84e7..c7cf03613e -- src/trader_dash/core.py tests/unit/dash/test_core_market.py shows 93a6682820, 6da4359b2a, c46a6450e6, 5932002731 and 7564e3e08e."
+          },
+          {
+            "row": "P6-05",
+            "claim": "Whether COIN_M (and quarterly) rows reach the Trade table has not been measured. Step 2 is a read-only check: 'if yes, narrow the projection'.",
+            "problem": "For COIN_M, the source and an existing test already answer it: yes. src/trader/marketdata/session.py:198 has VENUES = (USD_M, COIN_M). Readiness requires listing:COIN_M (:267). _on_listing calls trade_owner.listing_changed(update.venue) (:1213). trade_display.py renders inverse rows with venue_tag 2 and the CONTRACT_BASE unit (:146, :251). tests/unit/marketdata/test_trade_display_owner.py:315-355 asserts seed_venues == {USD_M, COIN_M} and that BTCUSD_PERP is displayed. app.js FAMILIES has no entry for COIN_M, so those rows show as 'غير مصنف'. The narrowing is therefore needed. Only the quarterly question (USD-M CURRENT/NEXT_QUARTER) is still open. session.py, trade_display.py and trade_display_owner.py are shared with PR216 and byte-identical there, and listing:COIN_M is a P5 market-readiness input. The removal therefore belongs to the post-merge COIN-M dead-code clean-up, done by one writer (COIN-M-REMOVED-20261127, RISK-LIMITS-AFTER-P5-MERGE-20261128), not a P6-only change.",
+            "corrected_status": "PARTIAL (unchanged). Step 2 becomes: after the merge, remove COIN_M from the market session venues and from the Trade seed, update the readiness 'missing' set and the test_trade_display_owner parametrization, then do a read check for quarterlies only.",
+            "evidence": "origin/claude/p5-path-merge: src/trader/marketdata/session.py:198, :267, :1213; src/trader/marketdata/trade_display.py:146, :251; tests/unit/marketdata/test_trade_display_owner.py:315, :328, :353. PR217 src/trader_dash/static/app.js:405-407 and :551. readme-answers.md:2436 (COIN-M-REMOVED-20261127)."
+          },
+          {
+            "row": "P6-05",
+            "claim": "Step 5 focused leg B: ... tests/unit/binance_market/test_trade_display_*.py.",
+            "problem": "That glob matches only test_trade_display_gap.py and test_trade_display_rest.py. The main Trade-display tests, which also hold the recorded kills (MUT-P6-TRADE-TICKER-B, MUT-P6-TRADE-VEN-B, MUT-P6-PAGECUR-C46-B), are elsewhere: tests/unit/marketdata/test_trade_display.py, tests/unit/marketdata/test_trade_display_owner.py, tests/unit/service/test_trade_wire.py and tests/unit/service/test_trade_wire_page_capacity.py. tests/unit/service/test_health_wire.py also matters, because sys/service/server.py and health_wire.py keep P6 deltas against PR216. The pre-gate import graph sets the scope anyway (golden rule 2), but the list as written is incomplete.",
+            "corrected_status": "PARTIAL (unchanged). Add those files to the step 5 list.",
+            "evidence": "git ls-tree on PR217 and PR216 lists the trade_display and trade_wire tests. Mutant diagnostics name the killing nodes: .cache/integration/diagnostics/MUT-P6-TRADE-TICKER-B and MUT-P6-TRADE-VEN-B, diagnostic.stdout.txt (test_trade_display_owner, test_trade_display); MUT-P6-PAGECUR-C46-B (test_trade_wire_page_capacity)."
+          }
+        ]
+      },
+      {
+        "group": "g3",
+        "rows": [
+          {
+            "row": "P6-06",
+            "requirement": "provider_mechanisms_pass: account-free HUMAN TEST, automatic canary/debt, current STATUS/private projection (real sign-ins/captures/real-account canaries are deferred duties, not P6 evidence)",
+            "status": "PARTIAL",
+            "evidence": [
+              "Code is on PR217 head c7cf03613e only (not on main 3a80751394 or PR216 216e5c7f49): HUMAN TEST src/trader/sys/service/brain_canary.py (HumanCanaryOwner), automatic canary src/trader/sys/service/brain_canary_schedule.py (AutomaticCanaryOwner) + src/trader/agent/brain/canary_schedule_history.py, current STATUS src/trader/sys/service/brain_current_status.py + brain_status_current.py + src/trader_safebox/attestd/status_*.py; tests incl. tests/unit/service/test_brain_human_canary.py, tests/unit/brain/test_canary_*.py.",
+              "Last qualifying x86 GREEN: .cache/integration/qualifications/PRE-P6-SIMPLIFY2-B/result.json (GREEN, head 98632d9da4, archive a266ac7f; scope includes tests/unit/brain, tests/safebox/attestd/*, tests/unit/service) and PRE-P6-SIMPLIFY2-A (GREEN, archive 82790c24). 98632 is an ancestor of c7cf036, but brain/service/harness/attestd sources changed since (28 files, +2020/-337: budget.py, health.py, brain.py, brain_records.py, account_control.py, status_protocol.py, reply.py ...). NOT reusable as-is.",
+              "Diagnostic only: .cache/integration/diagnostics/DIAG-P6-STATUSFIX-B (139 passed on b5f7f9c1de, DIAGNOSTIC_NOT_QUALIFYING).",
+              "Mutant kills (reusable while subject/killing test unchanged): diagnostics/MUT-P6-TIMER0940-B (483bb003, RED 3 findings), MUT-P6-JOURNAL-DEADLINE-B (25a62765, RED 4), MUT-P6-OMB9863-B (ff96806d, RED 3).",
+              "Latest run on current source family: qualifications/QUAL-AUDIT-P6-98042e-B (head 98042e82e2, PROVEN_CLEAN_AND_UNCHANGED, RED 79 failed/13968 passed). Provider scope in it (tests/unit/brain budget/canary/current-status files, tests/unit/service, tests/safebox/attestd) has ONE provider failure: tests/safebox/attestd/test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list (PreSpawnCode gained SPAWN_FAILED in 5f0516f2bd 2026-11-25; the test was not updated; it passed at 98632). So the P6C-12/13 changes (shared budget admission, one V1/V2 STATUS path) passed at test level, but only inside a RED leg, which does not qualify.",
+              "c7cf036 differs from 98042e only in scripts/linux_cli_install_control.py and 2 installer tests, so those test-level results still describe the current provider source. DIAG-AUDIT-P6REP-c7cf03-A/B GREEN covers only the installer fix (148 passed).",
+              "Canary projection cost: only a native read-cost observation at 97 records / 32 canary rows on test2 (P6-NATIVE-READ-COST-20261124; .cache/integration/p6-journal-read-01a20b61/journal-metrics-reconciliation.json). The 90-day and 365-day projection required by P6-BRAIN/B6/CANARY has not been measured.",
+              "The B6 static rules SCOPE-PROVCRED, SCOPE-ENV and AR-B-11-SPAWN exist on none of main, PR216 or PR217 (the only hit is a comment at src/trader_harness/providers/chatgpt/prep.py:18). The stale PRV-02 row is still at tests/architecture/rules/contracts.py:704-710 on all three.",
+              "Empty hooks still on PR217: NativeHistory.check_binding (brain_installation_history.py:196, called from brain.py:318) and AutomaticCanaryOwner.check_binding (brain_canary_schedule.py:147, called from brain.py:507).",
+              "Owner #70 (codex/p6-status-intent, a7f2833a) and #129 (6f3fedcc): their code is inside PR217; the only commits not contained are docs/HANDOFF.md edits."
+            ],
+            "source_state": "PR217 codex/p6-phase-join-01a20b61 head c7cf03613e (Draft, stopped by USER-STOP-P6-20261126); merge-base with main f577ed1167. Every evidence head (98632, b5f7f9c1, 98042e) is an ancestor of the head, but the provider sources changed after 98632. Files changed on both sides against PR216: src/trader_domain/brain_records.py (RECORD_READER_REVISION is 7 on PR216, 8 on PR217), tests/unit/brain/test_record_v2.py, src/trader/sys/service/brain.py, src/trader/agent/brain/runtime.py.",
+            "remaining_steps": [
+              "1. [needs PR216 merged + Codex ACK, decision 1 of SIMPLIFY-P6-CLOSURE] Make ONE ordinary merge of main into PR217 (P6S-11). Resolve brain_records.py RECORD_READER_REVISION (7 vs 8), test_record_v2.py, brain.py and runtime.py. Check: no conflict markers, and git diff main...head lists only P6 files.",
+              "2. [after 1, same commit series] Delete NativeHistory.check_binding and AutomaticCanaryOwner.check_binding with their brain.py callers and their tests/architecture/test_tripwires.py pins (P6S-20). Separately review HumanCanaryOwner.check_binding (brain_canary.py:115, a collaborator-identity check): if it is an in-process fence, remove it with its donor tests (VOID under SIMPLIFY-SELF-TAMPER-FENCES-20261119). Keep CurrentStatusOwner.check_binding (it checks the settings file on disk).",
+              "3. [after 1] Fix the measured RED: make tests/safebox/attestd/test_reply.py and PreSpawnCode agree on SPAWN_FAILED (cause: commit 5f0516f2bd). Check: that test is RED before and GREEN after.",
+              "4. [after 1] Land the B6 static rules in the skeptic-corrected form: SCOPE-PROVCRED limited to open/read of credential names (or one exact lstat-only row per AUTH_FILE_NAME in chatgpt/grok/claude prep.py), SCOPE-ENV also covering src/trader_safebox/attestd, and AR-B-11-SPAWN. Remove the PRV-02 NOT_YET_ENFORCED row. Check: each rule goes RED on one violating fixture (P6S-39(3)).",
+              "5. [after 1] Add HB1 secret-canary cases for the account/STATUS journal and the brain read routes inside the existing test files (P6S-33).",
+              "6. [after 2-5] Run the pre-gate on the merged head, then the focused x86 legs A and B (the import-graph set covering tests/unit/brain, tests/unit/service brain/canary tests and tests/safebox/attestd) with receipts. This requalifies P6C-12/13 (P6S-39(1)).",
+              "7. [after 6] Map the plan's B6 mutants to the recorded kills (TIMER0940, JOURNAL-DEADLINE, OMB9863 and others). Rerun a mutant once on x86 only if its subject or killing test changed (P6S-26).",
+              "8. [needs the integrated head, the held namespaces on test cleaned (P6S-05) and the venv built by an ordinary leg (P6S-03)] Measure the canary/schedule projection cost once on test at projected 90-day and 365-day journals. Switch to a writer-maintained canary-due state only if the cost is material (P6-BRAIN/B6/CANARY, P6S-39(2)).",
+              "9. [after 6-8] Run the final train (one x86 whole gate + one router A/B on the same frozen commit + one integrated review), then record provider_mechanisms_pass=True with that source commit.",
+              "10. At the P6 merge, close #70 and #129 with containment notes after the owner's ACK (decision 5).",
+              "Not P6 work: real sign-ins, captures, first canaries and L0/L1 on real accounts happen in the user's single portal session at the P7/P8 acceptance."
+            ],
+            "blockers": [
+              "WAITS_FOR_P5: steps 1-9 need PR216 merged into main (approved resume trigger, SIMPLIFY-P6-CLOSURE-20261127 decision 1), and Phase 6 stays stopped until then (USER-STOP-P6-20261126).",
+              "The native step 8 also needs the root-by-hand cleanup of the held c621/6648 namespaces on test (decision 7)."
+            ],
+            "confidence": "medium",
+            "decisions_applied": [
+              "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 and BUILD-ALL-THEN-PORTAL-SIGNIN-20261126: real-account sign-ins, captures and canaries are VOID as Phase 6 evidence",
+              "SIMPLIFY-SELF-TAMPER-FENCES-20261119: in-process fences and donor tests are void (P6C-1 already removed most of them)",
+              "PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126 (P6-BRAIN/B6/CANARY, B6/SCOPE-RULES, B6/MUTATIONS)",
+              "SIMPLIFY-P6-CLOSURE-20261127 (P6S-11, P6S-20, P6S-26, P6S-33, P6S-39; decisions 1, 5, 7)",
+              "P6S-48: Claude sign-in/account/status tiles move to Phase 7; P6-06 covers the mechanism only",
+              "USER-STOP-P6-20261126, P6-PREP-AND-DATA-PARALLEL-20261129"
+            ]
+          },
+          {
+            "row": "P6-07",
+            "requirement": "version_cohort_schema_release_pass: VERSION/cohort/schema compatibility plus native release observation on the current exact source",
+            "status": "PARTIAL",
+            "evidence": [
+              "Core producer side is already in PR216: the release.schemas verb (src/trader_domain/admin_wire.py), SchemaReads (src/trader/sys/service/admin_reads.py), market.db migration 0005 (src/trader/store/migrate.py:36) and the startup open_market_schema call (execution_bootstrap.py). PR216 brought them in with commit 30b9211b9b. git diff PR216..PR217 is empty for admin_reads.py, admin_wire.py, store/runtime.py and admin_composition.py. Main 3a80751394 has none of them yet, so the 'missing schema exports' gap closes when PR216 merges.",
+              "Router-side observer, P6-only: deploy/router/trader_release.py (PlatformFacts, SCHEMA_EXPORTS_UNAVAILABLE -> HOLD) and deploy/router/supervisor_image.py (release.schemas decoder). PR217 differs from PR216 in both; supervisor_image.py changed on both sides since merge-base f577ed1167. The source PRs #196 (6b080609), #201 (c1bea7fe) and #202 (538c6d62) are CLOSED unmerged and their heads are inside PR217.",
+              "x86 component GREENs, all on older ancestors: qualifications/PRE-P6V-F5FD-A and -B GREEN on f5fd4f497d (A ran test_image_release_coupling.py and test_release_schema_observation.py; archive 9652404a); PRE-P6V-E45-A/B GREEN on e45dc55e; PRE-P6V-A47DELTA-B GREEN on a47b74d2 (release_tool_cli, cli_release_transport, si9b_no_healthcheck). Since f5fd, trader_release.py changed +613 and supervisor_image.py +370, so these GREENs are NOT reusable. PRE-P6V-4C2-B is TERMINALITY_OR_IDENTITY_UNPROVEN (gate_exit 3); PRE-P6V-FEE86-A/B are RED (repaired by a47).",
+              "Mutant kills: diagnostics/MUT-P6V-CONSUME4C-B, MUT-P6V-BUDGETF5-B, MUT-P6V-CLIUIDFEE-B and MUT-P6V-PORTALSESSFEE-B, each RED with 3 findings.",
+              "qualifications/QUAL-AUDIT-P6-98042e-B (98042e82e2, RED overall) had all of tests/unit/deploy in scope. No test_release*, test_image_release_coupling, test_release_schema_observation or test_brain_version_* failure appears. Its deploy failures are IMAGE/role files (test_image_context, test_image_supervisor, test_container_checks, test_entrypoint_static, test_supervisor), which belong to P6-08. This is non-qualifying. deploy/router is unchanged from 98042e to c7cf036.",
+              "Native: the case release-native-observe-hold is defined (scripts/linux_gate.py:501) but no receipt or diagnostic in .cache/integration ever ran it. The Native201 58-case runtime is UNRUN. P7's DIAG-P7-NATIVE55-81DD-TEST2-20261124 is TERMINAL exit 3 (installer note regex), and 81dd is still held with ROOT_ROLE_CLEANUP_UNCONFIRMED.",
+              "Schema export packet prepared but not adopted: .cache/integration/p6-schema-export-01a20b61/r3/READY.json (static GREEN; runtime and causal proof UNRUN; patches canary-target 3cdcf20c, p5-target 6123553f). Part of its P5 side is already covered by 30b9211b9b."
+            ],
+            "source_state": "PR217 head c7cf03613e (Draft, stopped). Every VERSION/release evidence head (f5fd, e45, a47, 4c2, fee86) is an ancestor, but the release files changed after them. The Core schema producer sits in PR216 216e5c7f49 (not on main yet). Native release observation has never run on any head.",
+            "remaining_steps": [
+              "1. [needs PR216 merged] The Core release.schemas/SchemaReads/market.db producer reaches main. Check: git grep release.schemas on origin/main.",
+              "2. [after 1] Inside the one main->PR217 merge (P6S-11), resolve deploy/router/supervisor_image.py (changed on both sides) and tests/architecture/test_tripwires.py.",
+              "3. [after 2] Diff r3/READY.json against the merged head, apply only the hunks not already brought by 30b9211b9b, and run its causal tests (r1/r2 RED, r3 GREEN). This step is shared with P6-03 (P6S-36).",
+              "4. [after 3] Pre-gate on the merged head, then focused x86 legs A/B with receipts covering tests/unit/deploy/test_release_*.py, test_image_release_coupling.py, test_release_schema_observation.py, test_brain_version_*.py and test_cli_release_transport.py. Check: SCHEMA_EXPORTS_UNAVAILABLE no longer appears when Core exports schemas, and an unknown SchemaFact still stays HOLD (no default schema0).",
+              "5. [after 4] Map the VERSION mutants (CONSUME4C, BUDGETF5, CLIUIDFEE, PORTALSESSFEE) to their current killing tests. Rerun a mutant once only where its subject or test changed (P6S-26).",
+              "6. [after 4 + held-namespace cleanup (P6S-05) + ordinary venv leg on test (P6S-03) + the image changes P6S-16/22/23 so it runs on the deployable image] In the ONE pre-freeze native packet on test (P6S-27), run release-native-observe-hold and one real release install: cohort compatibility, previous release kept for rollback, installed helper binding. Credit P6-03 and P6-07 from this one observation (P6S-36). Fix only measured failures and rerun only those.",
+              "7. [after 6] Final train (one x86 whole gate + one router A/B, test3 as second shard if needed per decision 6) and integrated review, then record version_cohort_schema_release_pass=True with the frozen commit."
+            ],
+            "blockers": [
+              "WAITS_FOR_P5: the Core schema producer lives only in PR216, and Phase 6 resumes only when PR216 merges (SIMPLIFY-P6-CLOSURE-20261127 decision 1; USER-STOP-P6-20261126).",
+              "The native packet also depends on the held test namespaces being cleaned (c621, 6648; 81dd on test2) and on the P6-08 image changes, so it runs once on the image that will be deployed."
+            ],
+            "confidence": "medium",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 (P6S-36: one SchemaFact -> VERSION/cohort -> native release chain shared with P6-03; P6S-27: one native packet on test; P6S-26; decisions 1, 6, 7)",
+              "PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126 standing changes (no emulated legs; recorded kills reused; one final train)",
+              "SIMPLIFY-SELF-TAMPER-FENCES-20261119 (no fence/donor obligations in the release path)",
+              "FUTURES-ONLY-BUILD-20261127 (no effect on this row)",
+              "USER-STOP-P6-20261126, P6-PREP-AND-DATA-PARALLEL-20261129"
+            ]
+          }
+        ],
+        "corrections": [
+          {
+            "row": "P6-07",
+            "claim": "Schema export packet .cache/integration/p6-schema-export-01a20b61/r3/READY.json is 'prepared but not adopted'; 'part of its P5 side is already covered by 30b9211b9b'. Step 3: 'diff r3 against the merged head, apply only the hunks not already brought by 30b9211b9b, run its causal tests'.",
+            "problem": "The r3 packet was in fact adopted, mostly byte-for-byte, and that includes its P6 (canary-target) side, not just part of the P5 side. P5-BOUNDED-P6-PREREQUISITES-19 (released from P6 59016bd750 into P5 at 30b9211b9b / 45eaf1ad) recorded sha256 values that match r3_sha256 in r3/source-inputs.json for 8 of the 12 r3 targets: admin_reads.py 18ced7b3 (this hash carries the r3-only P2 fix), admin_wire.py b8020b4b, test_admin_wire.py fac1501d, test_server_admin.py 715baf10, store/runtime.py 9f40c1fb, admin_composition.py 4d416c76, test_admin_composition.py 753062fb and test_production_execution_inputs.py 2dc77ae9. Four files do not match: app.py (r3 620ef683, adopted 8f442b02), execution_bootstrap.py (fab87b5a vs 35954dd1), test_app.py (42662a2f vs 2625bf3a) and test_admin_reads.py (r3 fdd2b24b vs f3cb45c6; this is the file that holds r3's causal tamper test). The 'not adopted' text in docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md:260 is stale. The step that is really left is the runtime/causal proof, not applying hunks again.",
+            "corrected_status": "PARTIAL (row status unchanged). Corrected step 3: (a) on the merged head, check that the 8 adopted files still carry the r3 hashes. admin_reads/admin_wire/admin_composition/store runtime and the three admin tests are byte-identical on PR216 and PR217 today; whether they still equal the 30b9211b9b bytes has not been checked. (b) Diff only test_admin_reads.py, app.py, execution_bootstrap.py and test_app.py against r3 (causal-tests-for-r1.patch, causal-tests-for-r2.patch) and add any missing causal test. (c) Run the causal proof once (r1/r2 RED, r3 GREEN). It is still UNRUN.",
+            "evidence": ".cache/integration/p5-continuity-20261124/p6-prerequisite-19/adopted-source-proof.json (status 18_EXACT_590_PLUS_APPROVED_PUBLIC_R3_PRIVATE_950_HELD, runtime UNRUN, head 45eaf1ad, incoming 59016bd750); .cache/integration/p6-schema-export-01a20b61/r3/source-inputs.json (r3_sha256 per file); .cache/integration/p6-schema-export-01a20b61/p5-joined-static-r3/result.json (same r3 hashes); .cache/integration/p5-continuity-20261124/p6-prerequisite-19/public-scope-correction/scope-correction-proof.json ('no runtime/combined/source acceptance'); git: 30b9211b9b is an ancestor of PR216 216e5c7f49 and of PR217 c7cf03613e, not of main; admin_reads.py/admin_wire.py/admin_composition.py/store/runtime.py and tests test_admin_wire/test_server_admin/test_admin_composition do not appear in git diff 216e5c7f49 c7cf03613e."
+          },
+          {
+            "row": "P6-06",
+            "claim": "Code is on PR217 head c7cf03613e only (not on main 3a80751394 or PR216 216e5c7f49), including current STATUS src/trader/sys/service/brain_status_current.py and src/trader_safebox/attestd/status_*.py.",
+            "problem": "brain_status_current.py and all 8 attestd/status_*.py files (status_core_custody, status_core_rpc, status_current_release, status_current_wire, status_execution, status_identity_match, status_identity_rpc, status_protocol) already exist on main and on PR216 in an earlier version. PR217 only extends them: git diff origin/main..c7cf03613e shows brain_status_current.py +392, status_protocol.py +225, status_execution.py +221, about +2112/-38 across 17 attestd/status files. The files that exist only on PR217 are brain_canary.py, brain_canary_schedule.py, agent/brain/canary_schedule_history.py, brain_current_status.py, brain_installation_history.py and tests/unit/service/test_brain_human_canary.py.",
+            "corrected_status": "PARTIAL (unchanged). The V1/V2 STATUS path is an extension of files already on main, not a new P6-only module set.",
+            "evidence": "git cat-file -e for each path on origin/main, origin/claude/p5-path-merge and c7cf03613e; git ls-tree src/trader_safebox/attestd on all three refs; git diff --stat origin/main c7cf03613e -- src/trader/sys/service/brain_status_current.py src/trader_safebox/attestd/"
+          },
+          {
+            "row": "P6-06",
+            "claim": "Files changed on both sides against PR216: brain_records.py, test_record_v2.py, brain.py, runtime.py. Step 1 resolves those four.",
+            "problem": "The list is incomplete. PR216 and PR217 have two merge bases (git merge-base --all: f577ed1167 and 89db91dcca), so the merge is recursive. Against 89db91dcca, more provider-relevant files changed on both sides and now differ: src/trader_domain/brain_wire.py, tests/unit/brain/test_admin_accounts.py, tests/unit/brain/test_adminwire.py, src/trader/config/keys.py, src/trader_safebox/data/MANIFEST.toml, tests/architecture/test_tripwires.py and scripts/linux_gate.py, plus server.py, test_app.py, test_health_wire.py and the others. RECORD_READER_REVISION is 6 on main, 7 on PR216 and 8 on PR217 (confirmed).",
+            "corrected_status": "PARTIAL / WAITS_FOR_P5 (unchanged). Step 1's checklist must also cover brain_wire.py, test_admin_accounts.py, test_adminwire.py, keys.py, MANIFEST.toml (rows moved together with their files), test_tripwires.py and linux_gate.py.",
+            "evidence": "git merge-base --all origin/claude/p5-path-merge c7cf03613e; comm of git diff --name-only 89db91dcca..{216e5c7f49,c7cf03613e}, intersected with git diff --name-only 216e5c7f49 c7cf03613e"
+          },
+          {
+            "row": "P6-06",
+            "claim": "Step 2: delete NativeHistory.check_binding and AutomaticCanaryOwner.check_binding with their brain.py callers and their tests/architecture/test_tripwires.py pins; review HumanCanaryOwner.check_binding and remove it 'with its donor tests'.",
+            "problem": "At c7cf03613e no test file references check_binding at all (git grep check_binding -- tests returns nothing), and test_tripwires.py has no pin on NativeHistory, AutomaticCanaryOwner, brain_installation_history or brain_canary_schedule. The call-count pins at test_tripwires.py:5569-6715 (self._check()) belong to PortalSecurity._check, the third empty hook of P6S-20, which is a portal item, not P6-06. HumanCanaryOwner.check_binding (brain_canary.py:115) is a pure collaborator-identity check (runtime/files/contexts 'is not'). That is a binding-census fence of the kind cancelled by item (1) of SIMPLIFY-SELF-TAMPER-FENCES-20261119, and it has no donor tests.",
+            "corrected_status": "PARTIAL (unchanged). Corrected step 2: delete the two empty hooks and their brain.py call sites (brain.py:318 and :507). HumanCanaryOwner.check_binding and its call at brain.py:494 can also go under SIMPLIFY-SELF-TAMPER-FENCES item (1). No tripwire pin or test edit is needed for P6-06; the PortalSecurity._check pins move with the portal part of P6S-20. Keep CurrentStatusOwner.check_binding: it re-reads the settings file on disk.",
+            "evidence": "git grep -n check_binding c7cf03613e -- tests (empty); git grep NativeHistory|AutomaticCanaryOwner c7cf03613e -- tests/architecture tests/hardening (empty); test_tripwires.py:5569,5589,5809,6682-6715 (_portal_core_calls self._check()); brain_canary.py:115-122; brain_current_status.py:83-88"
+          },
+          {
+            "row": "P6-06",
+            "claim": "Step 3: make tests/safebox/attestd/test_reply.py and PreSpawnCode agree on SPAWN_FAILED (cause 5f0516f2bd).",
+            "problem": "The cause is confirmed: reply.py:86 gained SPAWN_FAILED in 5f0516f2bd, and test_reply.py:69-78 still lists 7 codes. But test_reply.py is itself a safe-box MANIFEST row (MANIFEST.toml:1463, with reply.py at :1433). Editing it without moving its row in the same commit turns tests/safebox/frozen RED (lesson 33).",
+            "corrected_status": "PARTIAL (unchanged). Step 3 must update the test_reply.py MANIFEST.toml row in the same commit and include tests/safebox/frozen in the RED-before/GREEN-after check.",
+            "evidence": "git grep SPAWN_FAILED c7cf03613e (reply.py:86, execution.py:262, helper_client.py:109); test_reply.py:69-84; src/trader_safebox/data/MANIFEST.toml:1433,1463; 5f0516f2bd touched MANIFEST.toml for reply.py but not the test; QUAL-AUDIT-P6-98042e-B pytest-B.log FAILED test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list"
+          },
+          {
+            "row": "P6-07",
+            "claim": "QUAL-AUDIT-P6-98042e-B deploy failures are IMAGE/role files (test_image_context, test_image_supervisor, test_container_checks, test_entrypoint_static, test_supervisor), which belong to P6-08. Step 2: resolve supervisor_image.py and test_tripwires.py in the main->PR217 merge.",
+            "problem": "The failure list is incomplete. The run (79 failed / 13968 passed) also failed tests/unit/deploy/test_brain_clock_observer_lifecycle.py (4 failures; brain clock observer, not IMAGE/role, and not assigned to any row here), test_safebox_role.py (2) and test_brain_cli_install.py (1, repaired at c7cf; DIAG-AUDIT-P6REP-c7cf03-A/B GREEN, diagnostic only). The row's conclusion still holds: no test_release*, image_release_coupling, release_schema_observation or brain_version failure. Separately, scripts/linux_gate.py, which holds the release-native-observe-hold case that step 6 needs, also changed on both sides with differing content and must be resolved in the merge.",
+            "corrected_status": "PARTIAL (unchanged). Add linux_gate.py to the step 2 merge-resolution list (keep the release-native-observe-hold case). The 4 test_brain_clock_observer_lifecycle failures need an owning row.",
+            "evidence": ".cache/integration/run-logs/QUAL-AUDIT-P6-98042e-B.zip linux-gate/run-0001/pytest-B.log (FAILED lines; summary '79 failed, 13968 passed, 1 skipped'); git diff --name-only from both merge bases: scripts/linux_gate.py and deploy/router/supervisor_image.py are in the both-sides, different-content set"
+          }
+        ]
+      },
+      {
+        "group": "g4",
+        "rows": [
+          {
+            "row": "P6-08",
+            "requirement": "lockdown_violations: the whole Root/Core/SafeBox native-role, image, installation and release check is accepted on the final source, with violations measured at zero. It is stored as Boolean True only for the complete check (PR217 docs/evidence/phase-6/exit-checks-proposed.md row P6-08). It covers SI9 Part A (trader-sbox container and switch-over), PR166, and the HELD test namespaces.",
+            "status": "PARTIAL",
+            "evidence": [
+              "Installed-role native B346: .cache/integration/receipts/DIAG-P6-SBOX-ROLE-B346-TEST-20261126.json. It is TERMINAL, PROVEN_CLEAN_AND_UNCHANGED, exit 0, scope DIAGNOSTIC_NOT_QUALIFYING, 18 passed, archive run-logs/DIAG-P6-SBOX-ROLE-B346-TEST-20261126.zip, target test. The stdout says ROOT_SBOX_BOOTSTRAP_ONLY_PASS with slot_or_initialization_accepted=false. Source b346b4e457 is an ancestor of PR217 head c7cf03613e, but it is NOT the current source: 20 safe-box/deploy/si9 files changed since (sbx.py, init_owner.py, state_binding.py, tls_owner.py, tls_ca.py, peerauth.py, MANIFEST.toml and others). It cannot be reused and is rerun in the packet (P6S-27). The x86 leg QUAL-P6-ROLE-B346-A-20261126 is GREEN on the same head (qualifications/.../result.json) and has the same limit.",
+              "metadata15: receipts/DIAG-P6-SBOX-META-C621-TEST-20261126.json is GREEN, exit 0, DIAGNOSTIC_NOT_QUALIFYING, on c6215877fa. It is not the current source: 18 safe-box/deploy files changed between c6215877fa and c7cf03613e through the audit fixes. It is rerun, not reused.",
+              "Blocker run c621: receipts/DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126.json is TERMINAL, exit 3, 'RED infrastructure: Gate requires the existing complete official cached App venv', with ROOT_ROLE_CLEANUP_UNCONFIRMED. The inspection file .cache/integration/p6-current-installed-role-context-01a20b61/v1/cohort-c621/USER-STOPPED-GATE-READ-TERMINAL-INSPECTION.json records: failing predicate scripts/linux_gate.py:9408 (cached App marker), cause UNKNOWN_NOT_YET_READ, subject UID1001->UID1010 KEY_MISSING never ran. The namespace ...--role-feb733e06ade28ec4b5165ba3649c5f0, dev19/ino23074849, is HELD. The frozen worktree .cache/integration/frozen/DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126 is still registered. No receipt targets test after it, so it is still held. Between c621 and c7cf, scripts/linux_gate.py, linux_si9_root_control.py and the requirements locks are unchanged.",
+              "The same harness case passed natively for P5: receipts/DIAG-P5-H3-GATE-1003B9-NATIVE.json is GREEN, exit 0, sbox-installed-gate-read, target test3, source 1003b97e36. P6S-08 credits the harness from this run. The P6 gate-path delta still needs its own native run.",
+              "Held namespace 6648: receipts/DIAG-P6-CORE-PORTAL-6648-TEST-20261125.json, exit 3, PORTAL_TLS_DEADLINE, ROOT_ROLE_CLEANUP_UNCONFIRMED, run e694, dev19/ino23074372. Held namespace 81dd is a P7 run on test2: receipts/DIAG-P7-NATIVE55-81DD-TEST2-20261124.json, exit 3, CLI_NATIVE_CONTROL_REFUSED, ROOT_ROLE_CLEANUP_UNCONFIRMED, archive e4bf5954.",
+              "Six activation mutant kills: .cache/integration/p6-activation-pipeline-01a20b61/MILESTONE-TERMINAL-RECEIPT.json, status SOURCE_REVIEW_CLOSED_SCOPED_DIAGNOSTICS_AND_SIX_MUTANTS_COMPLETE_QUALIFICATION_OPEN, tested_source_head 3a1850653a, native_default_SF1_timing_phase_release_deploy OPEN. Since 3a1850653a, sbox_release.py and sbox_tls_control.py are unchanged. Only test_sbox_release.py changed, in a4ab09c106 (two limit literals in the prior_owner_data fixture). They can be reused after the import-graph check in P6S-26.",
+              "Image: the SafeBox bootstrap was built once (170 files, 174 pins, wheel b7daa040, BUILD 2d850; c6215877fa report.md line 120). QUAL-P6-KEYS-TLS-2D850-A-20261125 is GREEN on x86 at 2d850c3e4b. The inputs have changed since (audit fixes, the coming main merge, P6S-16), so it is not reusable. P6S-44 builds the image once on the frozen carrier.",
+              "Facts in the current code (git grep on c7cf03613e): deploy/router/sbox_release.py:58-61 sets START_CHECK_MS, BUILD_JOB_MS, EXPORT_JOB_MS and RETIRE_JOB_MS to None, and sbox_tls_control.py:26 sets TLS_INIT_MS to None. So activation, approval-key init and sbweb TLS are built but not runnable. Part B is still present: peerauth.py:64-72 (ADV12_PEERS, INIT_PIN_IDS=('sbgk','bench')) and entrypoint.sh:7-19 (ROLE=workshop). The interim core vault src/trader/admin/vault is present on main and on P6 (16 files each). No check-nokey, retire-vault or .rsc kit file exists on any branch. No lost-primary auto-recovery code was found.",
+              "PR166 (claude/p6-si9-init, head a1cadf7ad8, Draft) is wholly contained in PR217: merge-base --is-ancestor says yes for origin/codex/p6-phase-join-01a20b61 and no for main and PR216. It has no work of its own left; it is closed at the P6 merge.",
+              "The voided native evidence: ROOT-SI9-ADV12-8E96-ARM-A.RESULT.json (GREEN, route A, 8e96edfe40) counts for nothing in Phase 6 under P6S-17. QUAL-P6-H3-A947-A is RED and was repaired by QUAL-P6-H3-E9F4-B (GREEN; e9f4821e4a is an ancestor of c7cf). QUAL-AUDIT-P6-98042e-B is RED with 79 failed. That includes the masked key-wipe assertions at test_safebox_role.py:142 (P6S-31) and the tls_owner stubs (P6S-10 group a)."
+            ],
+            "source_state": "PR217 head c7cf03613e (Draft, user-stopped since USER-STOP-P6-20261126). It contains audit carrier 98042e82e2 and PR166 a1cadf7ad8. It is 3163 commits ahead of main 3a80751394 and 555 behind. Its merge-base with PR216 (216e5c7f49, not merged) is f577ed1167. No P6-08 evidence sits on the current source. Every native result (B346, c621 metadata, adv12, the 2d850 build) is on an older source whose safe-box inputs have changed. Only the six activation kills and P5's gate-read harness credit can be reused, after the checks listed in the steps.",
+            "remaining_steps": [
+              "1. After PR216 is merged and verified on main, which is the resume trigger: run one read-only SSH session on test only, root@172.31.0.3 with Windows OpenSSH (P6S-01). List /data/test-venv, stat it, cat the .trader-test-venv.json of key 996f67ac or record ABSENT, and record the Python version and df /data. This measures the c621 cause and lands as one HANDOFF line. Depends on: PR216 merged.",
+              "2. In the same session, do the root-by-hand clean-up on test under ROOT-IN-TEST-CONTAINERS-20261123 and decision 7 (P6S-05). First prove each folder is useless: read uncertainty.json, check ps, confirm it is not a mount or root-dir. Then remove /scratch/linux-gate-installed-role/ c621 (dev19/ino23074849), 6648/e694 (dev19/ino23074372) and the older nonce folders. Afterwards remove the retained frozen worktree .cache/integration/frozen/DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126 and record one HANDOFF line. No disposition program (P6S-06). 81dd lives on test2 and is part of P7's planned test2 clean-up, not a test-target act. Depends on: step 1.",
+              "3. In parallel, the user's own V0 read (P6S-24): the trader-vps env names (never values) and whether /data/vault exists and its size. This decides whether the V2/V3/V4/V8 import stages and the prepare-sbox-import producer stay or are deleted. It is a user act; no assistant SSH into trader-vps.",
+              "4. One ordinary merge of main (with PR216 and the decision-8 limits commit) into PR217, by Claude with Codex 01a20b61's ACK (P6S-11). Announce the linux_gate.py and linux_si9_root_control.py resolution in HANDOFF first. Port only P6's deltas onto PR216's gate-read code (P6S-08). Delete the lease, WIP4 and PPS lines (P6S-12). Depends on: PR216 merged and the ACK.",
+              "5. On the merged head, one commit series of deletions, each with its MANIFEST and pin rows. Part B (P6S-16): ADV12_PEERS, INIT_PIN_IDS, _ADV12_PINS and require_init_pins; sbgk in supervisor_image.py; ROLE=workshop in entrypoint.sh. The pins.json producer changes in the same commit (pins_sha256 is checked at every start). Also delete the adv12 case and the d856 and CLI-incident retire tools (P6S-17, P6S-19). Depends on: step 4.",
+              "6. Pre-gate (qualify.py) and the focused x86 legs on that head. Fix the tls_owner stubs (P6S-10 group a). For test_safebox_role.py:142, measure the intended exit code (0 vs 78), set the expected value from that measurement, and keep both key-wipe assertions (P6S-31). Depends on: step 5.",
+              "7. One small ordinary leg on test: router-pytest --target test --leg A -- tests/safebox/gate. It builds the venv for the merged lock key and runs P6's gate delta natively (P6S-03). Depends on: steps 2 and 6.",
+              "8. One --diagnostic run on test that never qualifies (P6S-21). Measure START_CHECK, BUILD, EXPORT and RETIRE job ms, TLS_INIT_MS, and the SI10 figures: bench sign plus gate latency with throwaway keys, sbox and sbweb RSS, VmData and threads, the C-SB14 remount, and U26/memory.events. Then make one commit that sets the five constants from the measured maxima plus a margin; they must fit the healthcheck and the 60 s RouterOS window (C-SB23). Depends on: steps 5 and 7.",
+              "9. Build the SI9 Part A pieces on the image that will be deployed: the pre-GO-LIVE update route (P6S-22). The switch-over (P6S-23): check-nokey, a retire-vault command, the relayed user stream reaching Recon, removal of src/trader/admin/vault and the signing path, and the signed ctl exchange status reads moved to gate.read or retired (PHASE-1-4-GAPS item 1). The RouterOS kit with sbox-rollback.rsc, as standalone UTF-8 files checked with /console/inspect. The C3/C4 executor split (P6S-25): static facts read from the arm64 tar on x86, runtime facts asserted in the packet. HB1 canaries for the P6 sinks (P6S-33). The throwaway-key x86 packet (P6S-29). The route B assertion map (P6S-18). The B10 C8-C14 subset. Depends on: steps 3, 5 and 8.",
+              "10. Map every SI9/B6/B10/B11 plan mutant to a recorded kill (P6S-26). Reuse the six activation kills (receipt 2bd3ee76) only if a4ab09c106 and the audit's trader_safebox changes leave each killing test's import-graph subject unchanged; otherwise rerun that one. Run each unmapped mutant once on x86 leg B; router-specific ones go into step 11. Depends on: step 9.",
+              "11. ONE native packet on test (P6S-27), from a frozen detached worktree with a receipt and load samples, in this order: the step-7 leg; installed-role and metadata (rerun); first-slot start and hash check; the Root init chain with STUCK and no re-init; the gate-read (UID1001->UID1010, NOT_READY KEY_MISSING); the C3/C4 runtime rows; U26; one release install (shared with P6-07); router mutants; the /proc cmdline check. Credit CSB4/6/7/8/8b/9 and the six kills without a rerun. Fix measured failures only. Route B is deleted only if this packet carries the real Root init end to end. Depends on: steps 7-10.",
+              "12. Final train (P6S-41/42): one x86 whole gate and one router run (test, with test3 as a second shard under decision 6) on the same frozen commit, plus one integrated review that reads sbox init, bound start, sbox_release first slot and update route, peer auth, vault import and switch-over. Then merge PR217 with --match-head-commit and close the contained PRs (#166 with a containment note). Build the image once and record the tar sha256 (P6S-43/44). Depends on: step 11 and P6-10.",
+              "13. Deploy (P6S-45) and visit (A) (P6S-30, decision 3), all user acts: his kit run V0-V7 (the V6 re-create gives check-nokey OK = C-SB2). The cross-container rows run on the real trader-vps/trader-sbox pair before any key (P6S-28, decision 4): C-SB6/C-SB13 (PA-1, with PA-2 built only if PA-1 fails) and H3-G06. Then C-SB11/12/14/20/21/23/27, U26, the gate-egress spy at zero signed or non-GET requests, and C3/C4. The result must be sbox READY with KEY_MISSING, and the trial CLI logins signed out. Depends on: step 12 and the user's RouterOS acts.",
+              "14. Record lockdown_violations=True (Boolean) through evaluate_phase_exit(6) only when steps 11-13 are GREEN and violations are measured at zero (P6S-47).",
+              "Not a P6-08 condition, but it sits in SI9: the LIVE lost-PRIMARY auto-recovery GO-LIVE blocker (ADDENDUM P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127; witness .cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json) has no code yet. Keep the GO LIVE refusal; it lands with the risk-limit change after PR216 (HUMAN-WAITS-ONLY-20261127)."
+            ],
+            "blockers": [
+              "WAITS_FOR_P5: every step waits for PR216 (216e5c7f49) to merge. SIMPLIFY-P6-CLOSURE-20261127 decision 1 and P6-PREP-AND-DATA-PARALLEL-20261129 keep Phase 6 stopped until then.",
+              "The c621 gate-read blocker is a missing test-container environment, not a product defect (AMENDMENT SIMPLIFY-P6-CLOSURE-20261127). The venv for the lock key was never built, because the root-control step returns before ensure_venv. Step 7 clears it; the cause is measured first in step 1.",
+              "The HELD namespaces c621 and 6648 on test do not block runs (P6S-05), but their clean-up is owed. 81dd sits on test2 under P7.",
+              "Activation, approval-key init and sbweb TLS cannot start until the measured constants of step 8 exist (timing values are None).",
+              "User-only acts: the V0 read (P6S-24), the RouterOS kit, the V0-V7 visit, the cross-container rows on the real pair, and the CLI sign-out."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127, approved with all 7 recommended answers. Phase 6 closes on the keyless part (3). The cross-container rows run on the real pair after the kit (4). PR166 and the other superseded PRs are closed at the merge (5). The test namespaces get a root-by-hand clean-up (7). Part B leaves SI9.",
+              "VOID_BY_DECISION sub-items: adv12 and its native result ROOT-SI9-ADV12-8E96 (P6S-17); sbgk/bench/workshop pins (P6S-16, SIMPLIFY-SI SB-A/SI9/PR217-PART-B); the slot protocol, sbgk, sbtest and C-SB15-19/22/24, which move to Part B (SIMPLIFY-SI SB-A/SI9/SB-INSTALL); c621 reruns and disposition programs (P6S-06); a separate H3 run (P6S-04); a second image build (P6S-44); the d856 and CLI-incident retire tools (P6S-19).",
+              "SIMPLIFY-SELF-TAMPER-FENCES-20261119: in-process fence and donor obligations in the SafeBox/SI9 code are void and are not remaining work.",
+              "SIMPLIFY-P6-CLOSURE decision 3 and BUILD-ALL-THEN-PORTAL-SIGNIN-20261126: key entry, the V4 key-id listing, recon MATCH and the vault retire run in the user's portal session, not as P6-08 evidence. The exception is a legacy vault found by P6S-24.",
+              "FUTURES-ONLY-BUILD-20261127 and COIN-M-REMOVED-20261127: the COIN-M flat-check scoping in exchange status is void.",
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126 and AGENTS rule 11: one final train; each mutant runs once; recorded kills are reused unless their inputs changed.",
+              "ROOT-IN-TEST-CONTAINERS-20261123: root by hand is allowed on test after the usefulness proof. ROUTER-PHASE-DEDICATED-TARGETS-20261124: P6 uses test."
+            ]
+          }
+        ],
+        "corrections": [
+          {
+            "row": "P6-08",
+            "claim": "Held namespace 6648 is on test (receipts/DIAG-P6-CORE-PORTAL-6648-TEST-20261125.json, run e694, dev19/ino23074372, ROOT_ROLE_CLEANUP_UNCONFIRMED). Step 2 removes 6648/e694 together with c621.",
+            "problem": "The run itself left ROOT_ROLE_CLEANUP_UNCONFIRMED, but a later root disposition removed that namespace. The 'held' wording comes from PR217 report.md:75-79 and HANDOFF, which were never updated. The 11-26 censuses on test (B346, c621-meta, c621-gate-read precondition-census.json) still show role_runs {nonces 3, marked 1, residue 2}, so other folders remain on test, but they are not named as e694 anywhere.",
+            "corrected_status": "6648/e694 is disposed (DONE_WITH_EVIDENCE), not held. In step 2 it becomes a read-only check that the folder is absent (stat by name and dev/ino). The only named HELD folder on test is c621. The unnamed residue folders that the census counts are still cleaned under P6S-05. The row stays PARTIAL.",
+            "evidence": ".cache/integration/run-logs/RECOVER-P6-REMAINING-NAMESPACE-E694-ONCE-20261125.zip: workflow/operation-record.json has exit 0 and ended_utc 2026-11-25T14:43:10Z. native-disposition.stdout.txt has phase DISPOSITION_COMPLETE, namespace_removed true and namespace_entries_removed 114 for run DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc. Also .cache/linux-gate/DIAG-P6-SBOX-*-20261126/run-0001/precondition-census.json (role_runs)."
+          },
+          {
+            "row": "P6-08",
+            "claim": "Six activation mutant kills: since 3a1850653a, sbox_release.py and sbox_tls_control.py are unchanged and only test_sbox_release.py changed (a4ab09c106), so the kills are reusable after the import-graph check.",
+            "problem": "The 'only' is wrong. The six mutants mutated four files, not two. census and fd mutated deploy/router/sbox_release.py. tls mutated sbox_tls_control.py. retain and web mutated deploy/router/safebox_web.py. foreign (8914aba1ae) mutated src/trader_safebox/gate/server.py (Listener.close). gate/server.py changed after the tested head, in audit fix 14cae88b8c (P6SB-4, the maintenance-root import composition). The mutated close() region is untouched, but the foreign kill's subject file changed. safebox_web.py, sbox_release.py and sbox_tls_control.py are unchanged on the PR217 line.",
+            "corrected_status": "Reusable without rerun for now: census, fd, tls, retain, web, pending the step-10 import-graph check after the merge and the P6S-16 deletions. Not reusable as-is: foreign. Its subject file changed, so it reruns once on x86 leg B on the merged head (step 10).",
+            "evidence": "git show --stat 97d33f4a60 e242ffb0b1 (sbox_release.py), 5cc013d099 (sbox_tls_control.py), f9b022dfc1 and c310506d48 (safebox_web.py), 8914aba1ae (gate/server.py). git diff --stat 3a1850653a c7cf03613e lists src/trader_safebox/gate/server.py (13 lines, commit 14cae88b8c) and tests/unit/deploy/test_sbox_release.py (4 lines). MILESTONE-TERMINAL-RECEIPT.json (sha256 2bd3ee76...): tested_source_head 3a1850653a."
+          },
+          {
+            "row": "P6-08",
+            "claim": "Step 11: credit CSB4/6/7/8/8b/9 and the six kills without a rerun.",
+            "problem": "This CSB credit comes from P5S-20, whose premise is 'the SafeBox gate source is unchanged formal41a..e139'. That holds for the P5 carrier only. PR217 changes the gate source: b346b4e457..c7cf03613e alone changes src/trader_safebox/gate/peerauth.py, portal.py, rootsock.py and server.py. P6S-03 measured 37 gate-path files changed against PR216, including gate/server.py, conn.py, peerauth.py, rootsock.py and sbx.py. Step 5 (P6S-16) deletes ADV12_PEERS, INIT_PIN_IDS and require_init_pins from peerauth.py. So CSB6 (the peer matrix) and probably CSB7/8/9 do not have unchanged inputs on the P6 head.",
+            "corrected_status": "PARTIAL. Credit a CSB row without rerun only if its source and test import graph is unchanged between the credited receipts (FORMAL206-armA-ba89f2ecc, FORMAL206-armB-41a7dcedf, DIAG-P5-H3-KEYED-69A5FD-NATIVE) and the merged P6 head after step 5. CSB6 at least must rerun inside the step-11 packet.",
+            "evidence": ".cache/claude-85437152/p5-simplify-20261127/SIMPLIFY-PROPOSAL-P5.md:158-160 (P5S-20, 'gate source is unchanged formal41a..e139'). git diff --name-only b346b4e457 c7cf03613e -- src/trader_safebox (gate/peerauth.py, portal.py, rootsock.py, server.py). docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md P6S-03 (37 files) and P6S-16 (peerauth deletions)."
+          },
+          {
+            "row": "P6-08",
+            "claim": "B346 installed-role native run: 18 passed.",
+            "problem": "This is a root-control component case, not a pytest leg. The 18 is oracle_assertions in the root_control result, not 18 passed tests. Its summary says qualification INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY, pytest_leg_accepted false, phase_accepted false. The root_control result has product_runtime_creation_accepted, slot_or_initialization_accepted and final_arm_image_accepted all false.",
+            "corrected_status": "GREEN component diagnostic on b346b4e457: 18 oracle assertions, cleanup COMPLETE, package_files 170. It is not reusable, as already stated, because its inputs changed.",
+            "evidence": ".cache/linux-gate/DIAG-P6-SBOX-ROLE-B346-TEST-20261126/run-0001/result.json (root_control.oracle_assertions 18, cleanup COMPLETE, slot_or_initialization_accepted false) and summary.json (verdict GREEN, qualification INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY, pytest_leg_accepted false)."
+          },
+          {
+            "row": "P6-08",
+            "claim": "The LIVE lost-PRIMARY auto-recovery GO LIVE blocker has no code yet; it lands with the risk-limit change after PR216 (HUMAN-WAITS-ONLY-20261127).",
+            "problem": "No decision ties this recovery to the risk-limit commit. P5S06-ORPHAN-POSITION-AUTO-20261127 and ADDENDUM P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127 move it into SI9/Phase 6 as a mandatory blocker wired into the GO LIVE gate. HUMAN-WAITS-ONLY-20261127 and RISK-LIMITS-AFTER-P5-MERGE-20261128 cover only the human-wait stops and the user risk limits, as Claude's first step after the merge. So the case is unscheduled Phase 6 SI9 work with its retained RED (DIAG-P5-LOST-PRIMARY-3328115-XB), and no step in the list builds it.",
+            "corrected_status": "NOT_STARTED, owned by Phase 6 SI9 and not by the risk-limit commit. Keep the GO LIVE refusal. Add a step after the merge (after step 5, before the step-11 packet) to build the automatic recovery: reduce-only protective stop, adopt the position, rebuild the record from exchange fills and orders. It must turn the retained regression GREEN. It is not a P6-08 Boolean condition.",
+            "evidence": "docs/spec/readme-answers.md on main: 2530-2532 (P5S06-ORPHAN-POSITION-AUTO-20261127), 2538 (HUMAN-WAITS-ONLY-20261127, code lands with the risk-limit change), 2583-2585 (RISK-LIMITS-AFTER-P5-MERGE-20261128). .cache/si-design/PLAN.md:3922-3926 (ADDENDUM; witness .cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json)."
+          }
+        ]
+      },
+      {
+        "group": "g5",
+        "rows": [
+          {
+            "row": "P6-09",
+            "requirement": "selected_projects_reconciled: one row per external project allocated to Phase 6, each in one of three states (ADOPTED with its consumed path and test / REFERENCE_ONLY with one recorded comparison / NOT_SELECTED by the user's word). Approved form (P6S-40): one 17-row table, closed at the integrated review.",
+            "status": "PARTIAL",
+            "evidence": [
+              "Allocation: .cache/external-components-20261107/current-phase56/RECON_CURRENT56_EXIT_MATRIX.json (sha256 5f1b121e2f52...). It has 17 projects. P6 direct: OpenMausBot only (6-8 B5-7/B12-14). Consumed prerequisite for P5/P6: Cryptofeed. P5 direct: CCXT, Hummingbot, Nautilus. Later phases: the other 12 (HUMMINGBOT/JESSE/AGENT-ENGINE decisions say they add no Phase 6 scope).",
+              "Binding item P6S-40 in docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md on main (blob sha256 8d9ae9a7..., the same bytes as the .cache copy). It says: OpenMausBot REFERENCE_ONLY with OMB-P6-01; Cryptofeed REFERENCE_ONLY as a consumed prerequisite, closed by P5 (P5S-48); the other 15 are not allocated to Phase 6; OpenMausBot has no native, UID, release or capture obligations.",
+              "OMB-P6-01 comparison: 3 lines added to tests/unit/brain/test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset. They exist only on PR217: main..PR217 diff = these 3 lines, and PR216 lacks them.",
+              "OMB mutant ff96806d4d (src/trader_domain/brain_cli.py, base 98632d9da4) killed by that exact test. Archive: .cache/integration/run-logs/MUT-P6-OMB9863-B.zip, sha256 382adacbe871... verified. Its mutation-proof.json status is DIAGNOSTIC_MUTATION_KILLED_NOT_QUALIFYING.",
+              "Kill is reusable: brain_cli.py and test_cli_parsers.py are byte-unchanged from 98632d9da4 to c7cf03613e. brain_cli.py is also identical on main 3a80751394, PR216 216e5c7f49 and PR217 c7cf03613e.",
+              "OpenMausBot reference qualification: .cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json (sha256 8a7abf0f...). Pin 5e3b9922. Apache-2.0 outside enterprise/; the enterprise and credential runtime are NOT_SELECTED.",
+              "Cryptofeed REFERENCE_ONLY row exists only on PR216: docs/evidence/phase-5/report.md:151 and exit-evidence.json:542. Supporting files: P5S-48 and .cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d.../PHASE56_CONSUMED_IMPACT.json (sha256 af85e9bb...).",
+              "PR217 docs/evidence/phase-6/report.md (blob 7c670a22), section 'External components (P6-09)': records only OpenMausBot and says 'The remaining projects still need their single-row state'.",
+              "PR217 src/trader/config/keys.py:206 registers 'selected_projects_reconciled' in PHASE_6_EXIT_NAMES; main does not."
+            ],
+            "source_state": "PR217 head c7cf03613e (draft, CONFLICTING with main 3a80751394). The OMB row and keys.py names exist only on PR217. The Cryptofeed row exists only on PR216 216e5c7f49 (open). main has no docs/evidence/phase-6/report.md. The OMB kill is current for the P6 head because its subject and killing test are unchanged.",
+            "remaining_steps": [
+              "1. After PR216 merges: check that the Cryptofeed REFERENCE_ONLY row is on merged main (docs/evidence/phase-5/report.md, about line 151) and note the merge commit. Depends on: the P5 final train and PR216 merge.",
+              "2. After the main merge into PR217 (P6S-11): rewrite report.md 'External components (P6-09)' as one 17-row table. OpenMausBot row: REFERENCE_ONLY, pin 5e3b9922, license, OMB-P6-01 test id, mutant ff96806d, archive sha. Cryptofeed row: REFERENCE_ONLY, consumed prerequisite, closed by P5 (P5S-48, main path). The other 15: 'not allocated to Phase 6', each with its owning phase from the matrix. Delete the 'remaining projects' sentence and the old OpenMausBot native/UID/release/capture debt. Text only, no gate. Depends on step 1 and P6S-11.",
+              "3. At the freeze: git diff 98632d9da4..<frozen> -- src/trader_domain/brain_cli.py tests/unit/brain/test_cli_parsers.py. If it is empty, reuse the kill. If not, run mutant ff96806d once on x86 leg B. Depends on: the carrier freeze.",
+              "4. Keep MUT-P6-OMB9863-B.zip and the cited .cache JSONs until Phase 6 closes (rule 7). Delete them after closure.",
+              "5. The integrated review (P6S-42) checks the table against the allocation. Then record selected_projects_reconciled=True (Boolean) with the report hash, inside the final workflow. Depends on: the final train and the review."
+            ],
+            "blockers": [
+              "PR216 not merged: the Cryptofeed row exists only on PR216, and PR217 cannot take main yet.",
+              "PR217 is CONFLICTING with main (P6S-11 counts 11 conflicted files against PR216).",
+              "The integrated review has not run (the row closes there)."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126 (5) and AGENTS.md rule 11 (Phases 5-8 use the Phase 10-13 default, REFERENCE_ONLY)",
+              "SIMPLIFY-P6-CLOSURE-20261127 item P6S-40",
+              "SIMPLIFY-P5-CLOSURE-20261127 item P5S-48 (Cryptofeed closed by P5)",
+              "COMPONENT-PHASE-EXIT-20261108 (future-phase items do not block)",
+              "FUTURES-ONLY-BUILD-20261127 and COIN-M-REMOVED-20261127 (Cryptofeed spot/margin/inverse/dated/options coverage is void)",
+              "EXTERNAL-COMPONENTS-20261107, HUMMINGBOT-20261108, JESSE-20261108, AGENT-ENGINE-REFERENCES-20261108 (no Phase 6 scope for the others)"
+            ]
+          },
+          {
+            "row": "regression_green",
+            "requirement": "Common exit: the ONE final train is GREEN. That means one serial x86 whole gate and one router run (full leg B plus the leg-A subset) on the same frozen PR217 carrier, built from P6 work + current main + the audit fixes, with receipts and the integrated review closed (P6S-41).",
+            "status": "WAITS_FOR_P5",
+            "evidence": [
+              "No P6 whole gate or router whole run exists on any current head. The last full runtime B, on 4c23 (P6-DEFAULT-H3-4C23-B-20261124), was RED (P6S-41: RED90/PASS5455).",
+              "Newest qualifying receipt: .cache/integration/receipts/QUAL-AUDIT-P6-98042e-B.json, head 98042e82e2, base c6215877fa, TERMINAL, PROVEN_CLEAN_AND_UNCHANGED, affected scope. Result RED: 79 failed, 13968 passed, 1 skipped. Archive run-logs/QUAL-AUDIT-P6-98042e-B.zip.",
+              "QUAL-AUDIT-P6-98042e-A, same head: RED, 48 failed, 2459 passed.",
+              "Owner base DIAG-AUDIT-P6BASE-C62158-B (c6215877fa, diagnostic only): RED, 77 failed, 13991 passed.",
+              "Repair c7cf03613e (the current PR217 head): DIAG-AUDIT-P6REP-c7cf03-A and -B GREEN, 148 passed each. These runs are diagnostic and focused only.",
+              "main HANDOFF:54: 76 of the failures belong to the owner head itself. The two native_paper_system tests are load-dependent.",
+              "The 77 owner-base failures by file: 47 are in the P5-owned PAPER service area, which PR216 replaces (tests/unit/service/test_native_paper_* 37, test_default_paper_execution 5, test_default_paper_full_path 1, test_observe_reserved_not_sent 3, test_paper_runtime 2).",
+              "The other 30 are in P6-owned files: deploy test_container_checks 4, test_brain_clock_observer_lifecycle 4, architecture test_tripwires 4, test_supervisor 3, test_safebox_role 2, test_entrypoint_static 2, safebox test_unrestored_root_runtime 2, test_bound_start 2, hardening h5 test_mutation_round 2, test_venue_static 2, test_image_supervisor 1, test_image_context 1, attestd test_reply 1.",
+              "Older GREENs are not reusable: PRE-P6-SIMPLIFY2-A/B on 98632d9da4 (affected scope only, A 3428 and B 13100). The audit changed 69 files after that run, more commits followed, and it was never a whole gate.",
+              "gh: PR217 is OPEN, draft, head c7cf03613e, mergeable CONFLICTING. PR216 is OPEN at 216e5c7f49."
+            ],
+            "source_state": "Current PR217 head c7cf03613e has no qualifying run. Its nearest qualifying ancestor, 98042e82e2, is RED with 79 failures in leg B. The carrier for the final train does not exist yet: it needs main after PR216.",
+            "remaining_steps": [
+              "1. PR216 merges and the decision-8 risk-limits commit lands on main. Depends on: the P5 final train.",
+              "2. At the user's resume word: root-by-hand clean-up of the held namespaces on test (c621, 6648; 81dd on test2) so the P6 target is clean (P6S-05, decision 7).",
+              "3. ONE ordinary merge of main into PR217 with the audit fixes (P6S-11). In the same series: the P6S-15/16/17/19/20 deletions, the P6C-10/11 tripwire fixes, and removal of the empty hooks and their callers.",
+              "4. Run the pre-gate once on that head and record the affected set (P6S-13). Then run the focused x86 legs. Check that the 47 P5-area failures disappear with main's P5 files; measure any that remain. Measure each of the 30 P6-owned failures and fix it in its own file (NO GUESSING).",
+              "5. Run the pre-freeze native packet on test (P6S-27), GREEN, fixing only measured failures.",
+              "6. Freeze the carrier with the qualify.py pre-gate GREEN. On that same frozen commit, start ONE serial x86 whole gate and ONE router run (on test, with test3 as a second shard per decision 6), each with its receipt.",
+              "7. On RED: use the delta run only if all six operations.md conditions hold. Otherwise rerun the whole gate.",
+              "8. After the integrated review (P6S-42) closes, record regression_green=True citing both receipts."
+            ],
+            "blockers": [
+              "PR216 not merged (Phase 6 resumes when it merges, decision 1).",
+              "PR217 is CONFLICTING with main.",
+              "76 failing tests are known on the owner head.",
+              "Namespaces are held on the test container, with cleanup UNCONFIRMED.",
+              "USER-STOP-P6-20261126: resume only at the user's word."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 (P6S-41; decisions 1, 6, 7)",
+              "ONE-FINAL-TRAIN / AGENTS.md rule 11 and the operations.md delta rule",
+              "LEGENDARY-HOME-ROUTER-20261120 (full leg B plus the leg-A subset)",
+              "ROUTER-PHASE-DEDICATED-TARGETS-20261124 (P6 = test)",
+              "USER-STOP-P6-20261126",
+              "P6-PREP-AND-DATA-PARALLEL-20261129"
+            ]
+          },
+          {
+            "row": "docs_updated",
+            "requirement": "Common exit: Phase 6 docs, HANDOFF and shared memory match the closed state (P6S-46). This covers: the 91-line report plus exit-checks-proposed.md as evidence; README row 6 and AR-P-06 aligned; HANDOFF P6 lines replaced; the moved SI9 rows written into the plan; branch HANDOFF replaced by main's; the archive file deleted.",
+            "status": "WAITS_FOR_P5",
+            "evidence": [
+              "Done on PR217: docs/evidence/phase-6/report.md (blob 7c670a22) is 91 lines of current position only, rewritten in the audit (56558ae48a, P6C-4/5). docs/evidence/phase-6/exit-checks-proposed.md (blob 71419225) holds the 11 names plus the common three.",
+              "main has only docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md.",
+              "Still stale on both main and PR217: docs/README.md:221 row 6 ('ChatGPT provider (shared harness)', PRB probes, 'lockdown_violations = 0, auth_soak_days = 10').",
+              "Still stale on both: docs/ARCHITECTURE.md AR-P-06 (main:356, PR217:375): 'Job Object supervisor' and the void PRB/soak keys.",
+              "main docs/HANDOFF.md:19-21 still name adv12, the Root6 PPS pause, WIP4 and exits17. Lines 82-88 hold lease, RETURN, HYG3 and PPS lines that P6S-12 drops with the PR216 merge.",
+              "report.md lacks the P6S-46 note 'activation, approval-key init and sbweb TLS built, not runnable until P6S-21' (grep finds none).",
+              ".cache/si-design/PLAN.md:3928-3930 has only the amendment paragraph. The P5-moved SI9 rows (P6S-29, P6S-30 (B)) are not written there.",
+              "PR217 docs/HANDOFF.md is 1272 lines in the old format; it must take main's version at the merge (main HANDOFF:74).",
+              "docs/handoff-archive/HANDOFF-history-20261118.md must be deleted after PR216 and PR217 merge (NO-ARCHIVES-20261126, main HANDOFF:136)."
+            ],
+            "source_state": "Partly done on PR217 c7cf03613e (report and exit names). The README and ARCHITECTURE rows and the main HANDOFF P6 entry are stale on main 3a80751394. Per P6S-46 these wait for the first state change, which is the resume after PR216.",
+            "remaining_steps": [
+              "1. After PR216 merges and the user gives the resume word: one docs commit on main. It replaces HANDOFF P6 lines 19-21 with the P6S-46 sequence and the lease/RETURN lines 82-88 with one line pointing to P6S-11, with a TO CODEX 01a20b61 notice (P6S-12, P6S-46).",
+              "2. In the main merge into PR217: take main's AGENTS, HANDOFF and rules files, and re-add only P6 lines that are still current.",
+              "3. In report.md: add the 'built, not runnable until P6S-21' notes and the P6-09 17-row table. Add the final receipt lines only inside the final workflow.",
+              "4. At the PR217 merge: align README row 6 and AR-P-06 to 'shared AI harness' with the P6-01..11 names, and remove the Job Object, PRB and soak keys. One writer per file: coordinate with Claude's dead-code/docs row, which also waits on PR216/PR217.",
+              "5. Write the P6S-29 and P6S-30 (B) rows into .cache/si-design/PLAN.md under AMENDMENT SIMPLIFY-P6-CLOSURE-20261127.",
+              "6. In the merge commit: delete docs/handoff-archive/HANDOFF-history-20261118.md (move any still-open row first) and remove the finished P6 board rows. Update the canonical memory notes. Record docs_updated=True."
+            ],
+            "blockers": [
+              "PR216 not merged and USER-STOP-P6-20261126: the first docs commit is due at the resume.",
+              "README, ARCHITECTURE and the archive file can only change after PR217 merges (one writer per file)."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 (P6S-12, P6S-46)",
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126 (7: HANDOFF keeps only open work)",
+              "NO-ARCHIVES-20261126",
+              "P5-FOCUS-TWO-FAILURES-LESS-DOCS-20261126",
+              "DECISIONS-ON-MAIN-20261127"
+            ]
+          },
+          {
+            "row": "user_approval",
+            "requirement": "Common exit: the user's phase-closure approval. The assistants record it under the 2026-11-05 delegation, through evaluate_phase_exit(6), only when every acceptance item is verified with evidence. A RED or UNRUN item blocks it (P6S-47 KEEP).",
+            "status": "BLOCKED",
+            "evidence": [
+              "Delegation: docs/spec/readme-answers.md:1656-1672 (2026-11-05). The assistants may record approval only when every item is verified (full scope, x86 and router gates, mutations, integrated review, verified merges, release/deploy, current HANDOFF). A RED or UNRUN item blocks it.",
+              "P6S-47 (main docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md): keep the 11 names unchanged; show them at closure; record through evaluate_phase_exit(6) only when every row has evidence; P6-08 lockdown_violations is Boolean True only for the complete check.",
+              "PHASE_6_EXIT_NAMES are registered only on PR217 (src/trader/config/keys.py:197-215, with mapping 6: names + COMMON_EXIT_NAMES). main keys.py:145 has only COMMON_EXIT_NAMES.",
+              "exit-checks-proposed.md: no result, approval or Store row has been recorded.",
+              "AGENTS.md rule 12: record the approval once every acceptance item is verified."
+            ],
+            "source_state": "Nothing recorded. The exit names exist only on PR217 c7cf03613e; main 3a80751394 cannot yet evaluate phase 6.",
+            "remaining_steps": [
+              "1. Keep the P6 exit names in the main merge into PR217: main's financial/default regions in keys.py and test_posture_and_phase_gate.py, plus the re-added P6 names (P6S-11). Then merge PR217 (P6S-43).",
+              "2. Get all 13 other rows True with evidence: P6-01..P6-11 (including the P6-11 deploy and the post-deploy health read), regression_green and docs_updated. P6-01 depends on the accepted Phase 5 path.",
+              "3. Show the user the 14 names and their results in Arabic at closure (P6S-47).",
+              "4. Record user_approval=True through evaluate_phase_exit(6) as append-only phase_gate rows (source_commit, evidence_hash). Then make one HANDOFF state line and the memory update. LIVE stays a separate user act."
+            ],
+            "blockers": [
+              "Every other P6 row is still open; a RED or UNRUN item blocks approval.",
+              "P6-01 and the final train wait for the PR216 merge (WAITS_FOR_P5).",
+              "PHASE_6_EXIT_NAMES are not on main until PR217 merges."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "Router deployment and phase-closure approval delegated to the assistants (2026-11-05)",
+              "SIMPLIFY-P6-CLOSURE-20261127 (P6S-47)",
+              "EXIT-NAMES-P7-P8-20261113 (names shown at closure)",
+              "AGENTS.md rules 11 and 12",
+              "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 and BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 (keys and sign-ins are not Phase 6 approval inputs; P6 closes keyless under decision 3)"
+            ]
+          }
+        ],
+        "corrections": [
+          {
+            "row": "regression_green",
+            "claim": "The 77 owner-base failures: 47 are in the P5-owned PAPER service area (test_native_paper_* 37, ...); the other 30 are in P6-owned files, including test_tripwires 4 and test_venue_static 2. Step 4: measure each of the 30 P6-owned failures and fix it in its own file.",
+            "problem": "The count and the split are both wrong. The base run has 35 test_native_paper_* failures plus 1 test_native_store_operating, so 36, not 37 (36 + 5 + 1 + 3 + 2 = 47). More important: 5 of the '30 P6-owned' failures are caused by P5-owned files that PR217 carries as old copies and PR216 replaces. Tripwire CLK-1 points at tests/unit/service/test_native_paper_fill_protection.py. HYG-1/2/3 point at src/trader/risk/native_paper.py, risk/paper_protection.py, sys/service/paper_clock.py and admin/ctl/paper_clock_binding.py. SCOPE-EMPTY points at trader/admin/native_configuration.py, which PR216 also has. Both venue_static failures are VEN-1 in src/trader/sys/service/paper_financial_source.py. P6S-10 itself puts HYG, CLK-1 and venue_static in P5-owned group (d): 'Never repair P5-owned group (d) inside PR217'. Of the 4 tripwire failures, only ENC-1 (tests/unit/scaffold/test_default_ca_library_copy.py, which exists only on PR217) is P6's.",
+            "corrected_status": "WAITS_FOR_P5 (status unchanged). Split: 52 failures with P5-owned subjects and 25 P6-owned. The 25 are ENC-1, h5 M5-60, and the deploy, safebox and attestd failures: container_checks 4, brain_clock_observer_lifecycle 4, supervisor 3, safebox_role 2, entrypoint_static 2, unrestored_root_runtime 2, bound_start 2, image_supervisor 1, image_context 1, attestd test_reply 1. In step 4, the 3 tripwire and 2 venue_static failures go with the P5 group: check that they disappear once main's P5 files arrive, and never fix them in PR217.",
+            "evidence": ".cache/integration/diagnostics/DIAG-AUDIT-P6BASE-C62158-B/diagnostic.json (DIAGNOSTIC_NOT_QUALIFYING, head c6215877fa, exit 1); its diagnostic.stdout.txt '77 failed, 13991 passed, 1 skipped'; failure texts at stdout lines 374-510 (CLK-1, ENC-1, SCOPE-EMPTY, HYG-1/2/3, VEN-1); git cat-file shows native_configuration.py, paper_financial_source.py and native_paper.py exist on origin/claude/p5-path-merge; docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md P6S-10 groups (c) and (d)."
+          },
+          {
+            "row": "regression_green",
+            "claim": "Step 2: at the user's resume word, root-by-hand clean-up of the held namespaces (c621, 6648; 81dd on test2) so the P6 target is clean. Blockers: 'Namespaces are held on the test container, with cleanup UNCONFIRMED' and 'USER-STOP-P6-20261126: resume only at the user's word'.",
+            "problem": "Three errors. (1) The resume trigger is now the PR216 merge, not a word from the user. SIMPLIFY-P6-CLOSURE-20261127 decision 1 (approved 2026-11-27, later than USER-STOP-P6) says 'Phase 6 resumes the moment PR216 merges', and P6-PREP-AND-DATA-PARALLEL-20261129 says 'Phase 6 starts the moment PR216 merges'. Decision 7 replaces USER-STOP's custody/disposition resume wording. (2) The held folders do not block any run. P6S-05 measured this: _PRECONDITION_ENFORCED is empty and the census is RECORD_ONLY, so the clean-up is housekeeping, not a precondition and not a blocker. (3) 81dd is P7's test2 run DIAG-P7-NATIVE55-81DD-TEST2. P6S-05 says it leaves P6's open work because P7's approved clean-up covers it.",
+            "corrected_status": "WAITS_FOR_P5 (the PR216 merge only). Step 2: on test only, clean c621, 6648 and the older nonce folders by hand as root after the P6S-05 usefulness proof. Drop 81dd/test2. Remove the held-namespace and USER-STOP lines from the blockers.",
+            "evidence": "docs/spec/readme-answers.md on main: SIMPLIFY-P6-CLOSURE-20261127 (line 2536, decisions 1 and 7) and P6-PREP-AND-DATA-PARALLEL-20261129 (line 2597); SIMPLIFY-PROPOSAL-P6.md P6S-05 (lines 47-53) and the user decision page (lines 362-372)."
+          },
+          {
+            "row": "regression_green",
+            "claim": "The older GREENs are not reusable because the audit changed 69 files after the PRE-P6-SIMPLIFY2 run and more commits followed. Step 3: ONE ordinary merge of main into PR217 with the audit fixes.",
+            "problem": "The 69-file figure understates the change. From the GREEN head 98632d9da4 to the owner head c6215877fa there are 3410 commits and 696 changed files. The audit's 69 files (c6215877fa..98042e82e2) come on top. The verdict 'not reusable' still holds. Also, the audit fixes are already on PR217: c6215877fa -> 98042e82e2 -> c7cf03613e were fast-forward pushes (98042e82e2 is an ancestor of the PR217 head). Nothing is left to adopt; the merge is main into c7cf03613e.",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). The PRE-P6-SIMPLIFY2-A/B GREENs (3428 and 13100 passed on 98632d9da4) are stale because of 696 + 69 changed files. Step 3 is the ordinary merge of main into the current PR217 head, which already contains the audit fixes.",
+            "evidence": "git rev-list --count 98632d9da4..c6215877fa = 3410; git diff --stat 98632d9da4 c6215877fa = 696 files; git diff --stat c6215877fa 98042e82e2 = 69 files; git merge-base --is-ancestor 98042e82e2 origin/codex/p6-phase-join-01a20b61 succeeds; main docs/HANDOFF.md:54."
+          },
+          {
+            "row": "docs_updated",
+            "claim": "Step 1: replace main HANDOFF lines 82-88 (lease/RETURN/HYG3/PPS) with one line pointing to P6S-11, after PR216 merges and the user gives the resume word. Blocker: USER-STOP-P6, the first docs commit is due at the resume.",
+            "problem": "Line 88 is not a lease line. It is the masked key-wipe check ('P6 measured stale oracle ... test_safebox_role304 expects ... exit 78'). P6S-31 (KEEP) and P6S-46 say to rewrite it to the exact current location and keep it until the fix lands. Lesson 34: deleting a line that names a live RED hides an open key-wipe check. The live location on c7cf03613e is tests/unit/deploy/test_safebox_role.py:142 (`assert module.run_sbox_bootstrap(keys) == 78`), which fails '0 == 78' in QUAL-AUDIT-P6-98042e-B. Also, the trigger is the PR216 merge, not a word from the user (decision 1). The 'User-only acts pending: Resume instruction for Phase 6' line on main is stale for the same reason.",
+            "corrected_status": "WAITS_FOR_P5. Step 1: collapse only lines 82-87 into the one P6S-11 pointer. Rewrite line 88 to test_safebox_role.py:142 (0 vs 78; the key-wipe assertions at :143 never run). Drop the 'Resume instruction for Phase 6' user-only line. The trigger is the PR216 merge.",
+            "evidence": "git show origin/main:docs/HANDOFF.md lines 82-88 and 130; SIMPLIFY-PROPOSAL-P6.md P6S-31 (lines 226-230) and P6S-46; git show origin/codex/p6-phase-join-01a20b61:tests/unit/deploy/test_safebox_role.py:124,142-143; .cache/integration/receipts/QUAL-AUDIT-P6-98042e-B.stdout.txt:208."
+          },
+          {
+            "row": "docs_updated",
+            "claim": "Blocker: README, ARCHITECTURE and the archive file can only change after PR217 merges (one writer per file).",
+            "problem": "docs/README.md is not touched by any open branch: git diff origin/main against PR216 and against PR217 is empty for it. Only docs/ARCHITECTURE.md (PR216 +17; PR217 +20/-1) and docs/handoff-archive/HANDOFF-history-20261118.md (PR216 +228, plus PR217's own edits) have open writers. Aligning README row 6 at the merge is a choice made in P6S-46, not a one-writer block.",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Only AR-P-06 and the archive deletion are blocked by open writers. README row 6 (main:221) waits only because P6S-46 puts it at the merge.",
+            "evidence": "git diff --stat origin/main origin/claude/p5-path-merge -- docs/README.md docs/ARCHITECTURE.md (ARCHITECTURE only); the same against origin/codex/p6-phase-join-01a20b61 (ARCHITECTURE only); git diff --stat on docs/handoff-archive/."
+          },
+          {
+            "row": "P6-09",
+            "claim": "The Cryptofeed REFERENCE_ONLY row exists only on PR216: docs/evidence/phase-5/report.md:151 and exit-evidence.json:542.",
+            "problem": "Half right. main already has docs/evidence/phase-5/exit-evidence.json:213 with \"consumed_market_prerequisite\": \"Cryptofeed\" and the same reference-only disposition text (last changed by bedd0151df). Only the report.md:151 REFERENCE_ONLY table row is missing from main.",
+            "corrected_status": "PARTIAL (unchanged). In step 1, check only the report.md REFERENCE_ONLY row after the merge; the exit-evidence entry is already on main.",
+            "evidence": "git show origin/main:docs/evidence/phase-5/exit-evidence.json lines 206-216; git show origin/main:docs/evidence/phase-5/report.md has no Cryptofeed match; git show origin/claude/p5-path-merge:docs/evidence/phase-5/report.md:151."
+          },
+          {
+            "row": "user_approval",
+            "claim": "Blockers: every other row open; P6-01 and the final train wait for PR216; the exit names are not on main.",
+            "problem": "The blockers leave out the user-only acts that keyless closure needs (decisions 3 and 4, P6S-30 (A), P6S-45). At the P6 deploy visit the user runs V0, V1, V3/V5, V6 (re-create trader-vps, check-nokey), V7 and the RouterOS kit, and signs out the trial CLIs. The cross-container rows PA-1 and H3-G06 run only after his kit, on the real trader-vps/trader-sbox pair. Approval cannot be recorded before these.",
+            "corrected_status": "BLOCKED (unchanged). Add this blocker: the user-only RouterOS kit run and V0-V7 at the P6 deploy visit, then the cross-container rows, sbox READY with KEY_MISSING, pairing, mail, U26 and the health read. These come before evaluate_phase_exit(6).",
+            "evidence": "docs/spec/readme-answers.md:2536 (decisions 3 and 4); SIMPLIFY-PROPOSAL-P6.md P6S-30 (A), P6S-28, P6S-45, shortest path step 10, and the 'his user-only acts stay his' line on the decision page."
+          }
+        ]
+      },
+      {
+        "group": "g6",
+        "rows": [
+          {
+            "row": "P6-10",
+            "requirement": "final_train_integrated_acceptance_pass: the one final carrier on its exact joined source, with ONE serial x86 whole gate (full leg B plus the leg-A subset), ONE router run on the same frozen commit and ONE integrated independent review. regression_green is credited from the same receipts.",
+            "status": "WAITS_FOR_P5",
+            "evidence": [
+              "docs/evidence/phase-6/report.md @ origin/codex/p6-phase-join-01a20b61 (c7cf03613e) says row P6-10 'OPEN. The final train has not run.'",
+              "No P6 whole gate or router-gate receipt exists on any PR217 head. The newest qualifying legs on the PR217 line are RED: C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-AUDIT-P6-98042e-B/result.json (head 98042e82e2, PROVEN_CLEAN_AND_UNCHANGED, 80 findings; HANDOFF counts 79 failed) and QUAL-AUDIT-P6-98042e-A/result.json (49 findings). The base run C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-AUDIT-P6BASE-C62158-B is RED with 78 findings. Main HANDOFF says 76 of these failures belong to the owner head itself.",
+              "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-AUDIT-P6REP-c7cf03-A and -B are GREEN on c7cf03613e, but only as DIAGNOSTIC_NOT_QUALIFYING runs of the repair scope.",
+              "The last focused GREEN is PRE-P6-SIMPLIFY2-A/-B on 98632d9da4 (2026-11-24). It cannot be reused: 708 files changed between 98632d9 and c7cf03, and the main merge will change more.",
+              "PRE-P6V-4C2-B/result.json (head 4c2edb193d) is TERMINALITY_OR_IDENTITY_UNPROVEN: leg B exited 143 with no result line. The 'RED90/PASS5455' count cited in P6S-41 comes from an older report, not from this receipt.",
+              "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/GATE-P6-PUBLIC-BOOTSTRAP203-0A063.json is a GREEN whole gate (A and B each 56708 passed, 1 skipped) on 0a063a6629, which is on main. It is P6-02 prerequisite evidence, not the P6 train, and main has moved since. Not reusable for P6-10.",
+              "Integrated review: the 98632 source review CLOSED0 (report.md) can be reused only by blob identity for files that did not change. The 2026-11-27 audit changed 69 files after it (P6S-42).",
+              "The path is fixed by docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md @ origin/main: P6S-41, P6S-42, P6S-43 and P6S-51, plus 'Shortest closure path' steps 8-9."
+            ],
+            "source_state": "PR217 head c7cf03613e (2026-11-27) is draft, 3163 commits ahead of main and 555 behind (main 3a80751394). It already carries the audit fixes 98042e82e2 and c7cf03613e, fast-forwarded on 2026-11-27 and not qualified. PR216 (216e5c7f49) is still receiving repairs on 2026-11-29 and is not merged. The exit names are registered only on PR217 (src/trader/config/keys.py:197-215), not on main. No frozen P6 carrier exists.",
+            "remaining_steps": [
+              "1. PR216 merges to main; check gh pr view 216 shows MERGED and its head is an ancestor of origin/main. Depends on Root P5.",
+              "2. The RISK-LIMITS-USER commit (SIMPLIFY-P5-CLOSURE decision 8) lands on main, as required before the P6S-11 merge. Depends on step 1.",
+              "3. Codex 01a20b61 writes in HANDOFF the ACK for Claude to make the one main merge (SIMPLIFY-P6-CLOSURE decision 1). No ACK is recorded yet.",
+              "4. Claude makes ONE ordinary merge of origin/main into PR217, resolved by file class (P6S-11). The same commit series deletes Part B, adv12, the retire tools, the dead code, the empty hooks and the AnyIO drafts (P6S-15/16/17/19/20) and recomputes the MANIFEST rows and pins. Depends on steps 1-3.",
+              "5. Run qualify.py once on that head and record the changed files and affected set (P6S-13). Run the focused x86 legs to GREEN; this one run also qualifies the audit fixes (decision 2). Depends on step 4.",
+              "6. Other rows reach GREEN before the freeze: P6-03..P6-09 work and the ONE native packet on target test (P6S-27), after the root-by-hand clean-up of c621, 6648 and 81dd (decision 7). Depends on step 5.",
+              "7. Merge main again ordinarily if it moved. Freeze the carrier in a detached clean worktree; the pre-gate must be GREEN on that exact tree. Depends on step 6.",
+              "8. Announce the laptop full-gate turn in HANDOFF. Run ONE `linux_gate.py gate --label <P6-FINAL>` (full leg B plus the leg-A subset) with a receipt. Depends on step 7.",
+              "9. Run ONE router-gate on target test on the same frozen commit. If Phase 5 has closed, test3 may run a second shard (decision 6). Each shard gets its own receipt. Depends on step 7.",
+              "10. ONE integrated review of the recomputed P6 delta, including the HB1-HB5 mapping and earlier CLOSED0 reviews reused by blob identity (P6S-42). Depends on step 7.",
+              "11. On RED: use the delta rule (docs/spec/operations.md:55-63, six conditions), otherwise rerun the whole gate.",
+              "12. Credit final_train_integrated_acceptance_pass and regression_green with the receipt and review paths. Then merge PR217 with --match-head-commit and verify the merged tree (P6S-43)."
+            ],
+            "blockers": [
+              "PR216 is not merged (Phase 5 final train still running): this blocks steps 1-12.",
+              "No Codex 01a20b61 ACK for the main merge (decision 1).",
+              "The native packet and the P6-03..P6-09 rows must be GREEN before the freeze.",
+              "The test namespaces c621, 6648 and 81dd are still held and need root-by-hand clean-up before native runs on test."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 (decisions 1, 2, 6, 7; P6S-41/42/43/51)",
+              "P6-PREP-AND-DATA-PARALLEL-20261129 (Phase 6 starts when PR216 merges)",
+              "USER-STOP-P6-20261126 (superseded for the resume trigger by the two decisions above)",
+              "ONE-FINAL-TRAIN-20261109 and FINAL-TRAIN-DELTA-20261109 (operations.md)",
+              "LEGENDARY-HOME-ROUTER-20261120 (full leg B plus the leg-A subset)",
+              "ROUTER-PHASE-DEDICATED-TARGETS-20261124 (P6 runs on target test)",
+              "PHASES-IN-ORDER-20261127 (LAB-EARLY withdrawn, so no parallel train to coordinate with, unlike P6S-41)",
+              "AGENTS rule 11 on main"
+            ]
+          },
+          {
+            "row": "P6-11",
+            "requirement": "deployment_run_sync_pass: deploy and run the approved source, document it and sync it. Under SIMPLIFY-P5-CLOSURE decision 6, this is also Phase 5's first core install, together with the Phase 6 image.",
+            "status": "NOT_STARTED",
+            "evidence": [
+              "report.md @ c7cf03613e says row P6-11 'OPEN. No approved-source release or deployment.'",
+              "C:/Users/NSDAA/CRYPTO/.cache/sync-router/manifest.json has 24 entries, all router data tools. None is for core, portal or sbox.",
+              "deploy/router/trader_release.py:2 on both PR216 (216e5c7f49) and PR217 (c7cf03613e) says 'activation and native broker composition remain HELD'. PR217 adds deploy/router/sbox_release.py, sbox_health.py and sbox_tls_control.py, none of which has run on the router.",
+              "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/GATE-P6-DEPLOY6E9E.json (head 6e9e65ac96, exit 3, both legs exit 143) and DIAG-P6-DEPLOY6E9E-ARM-A.json (GREEN 30, DIAGNOSTIC_NOT_QUALIFYING) cover the sync_state selective-deploy tool, not a deployment.",
+              "SIMPLIFY-PROPOSAL-P6.md P6S-45 is MEASURE_FIRST: no deploy line has been written yet. P6S-44 says the image is built once on the frozen carrier, with its tar sha256 recorded.",
+              "docs/spec/operations.md:39 on main: trader-vps runs the AUTOSTART image 0.1.2-autostart.1, and four stopped trader-si9b-* containers 'stay until that phase decides'."
+            ],
+            "source_state": "No approved P6 source exists and PR217 is not merged. No trader-sbox container exists, and creating one is the user's RouterOS act. The core is not installed on the router.",
+            "remaining_steps": [
+              "1. (Read-only, can start now) Write the one deploy line (P6S-45): the artifact, the tools (sync_state.py deploy plus the trader_release intake), the containers (new trader-vps image, trader-sbox), the user's RouterOS kit commands (P6S-23), the AUTOSTART script change, and a measured list of machinery that does not exist yet. Depends on nothing.",
+              "2. Build the missing deploy machinery measured in step 1 inside the P6 carrier before the freeze. Depends on P6-10 steps 4-5.",
+              "3. After P6-10 is GREEN and PR217 is merged, build the image once from the merged source and record the tar sha256 (P6S-44). Depends on P6-10 step 12.",
+              "4. Deploy through `C:/Python314/python.exe -I scripts/sync_state.py deploy` with new manifest rows (2026-11-05 delegation, AGENTS rule 12). Depends on step 3.",
+              "5. User's acts, given to him as a UTF-8 command file: create trader-sbox, swap the trader-vps image, change AUTOSTART, sign out the trial CLI logins before any key, and decide what happens to the four stopped trader-si9b-* containers.",
+              "6. Post-deploy visit (A): V0-V7; PA-1/H3-G06 on the real pair (decision 4); C3/C4 (moved from P5); gate-egress spy; pairing; mail; U26; health read (core PAPER, /healthz 200, sbox READY KEY_MISSING); HUMAN5000 read (P5S-11). If keys are found in trader-vps, key entry, recon MATCH and vault retire happen now (decision 3). Depends on steps 4-5.",
+              "7. Docs and sync: README row 6, AR-P-06, report, HANDOFF and readme-answers (P6S-46); `sync_state.py sync`; shared memory. Delete docs/handoff-archive/HANDOFF-history-20261118.md (present on main, PR216 and PR217; NO-ARCHIVES-20261126) and the phase's .cache receipts after closure (operations.md:73). Depends on step 6.",
+              "8. Run evaluate_phase_exit(6) over the 11+3 names and record the delegated user_approval (P6S-47). Depends on steps 6-7 and P6-01..P6-10."
+            ],
+            "blockers": [
+              "P6-10 (and so PR216's merge) for steps 2-8.",
+              "User-only RouterOS acts (trader-sbox, image swap, AUTOSTART) for step 6.",
+              "The keyed part (key entry, recon MATCH) stays in his portal session under BUILD-ALL-THEN-PORTAL-SIGNIN-20261126. It does not block P6 closure (decision 3)."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 (decisions 3, 4; P6S-44/45/46/47)",
+              "SIMPLIFY-P5-CLOSURE-20261127 decision 6 (P5's core installs with the P6 image; C3/C4 and U13 moved here)",
+              "BUILD-ALL-THEN-PORTAL-SIGNIN-20261126",
+              "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113",
+              "PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126 (sign out trial CLIs before any key)",
+              "NO-ARCHIVES-20261126",
+              "AGENTS rule 12 and operations.md:46 (deploy only through sync_state.py deploy; RouterOS is the user's act)"
+            ]
+          },
+          {
+            "row": "PR217",
+            "requirement": "codex/p6-phase-join-01a20b61 (draft, WIP 'complete Phase 6 default startup and native portal acceptance'): the single Phase 6 carrier.",
+            "status": "PARTIAL",
+            "evidence": [
+              "gh pr view 217: OPEN, draft, mergeable UNKNOWN, head c7cf03613e, 734 files (+267028/-14611).",
+              "It contains, by ancestry (merge-base --is-ancestor = true), the heads of #166 a1cadf7ad8 (via merge 6c4115437c), #171 2e7f96937b, #173 ea90c97173, #177 1f80a9c59e, #179 b486a15874 and #188 8119dbe877. None of them is in main or PR216.",
+              "The audit fixes are on it: c6215877fa -> 98042e82e2 -> c7cf03613e (main HANDOFF, AUDIT-FIX-ON-OWNER-BRANCHES). origin/sync-backup/win-naji/claude/p6-audit-fixes-20261127 at 891a87b2a4 is a superseded sibling of c7cf03: same parent, without the updated test_brain_cli_install pin. It must not be adopted.",
+              "Qualification state is the same as in row P6-10: QUAL-AUDIT-P6-98042e-A/B RED, DIAG-AUDIT-P6REP-c7cf03-A/B diagnostic GREEN.",
+              "Open items in report.md: P6C-10 and the compose_http_app part of P6C-11, plus the empty hooks (PortalSecurity._check, NativeHistory.check_binding, AutomaticCanaryOwner.check_binding). All wait for PR216 because tests/architecture/test_tripwires.py is shared."
+            ],
+            "source_state": "Head c7cf03613e. 3163 commits ahead of and 555 behind origin/main (3a80751394). The main HANDOFF P6 'Next on resume' line (adv12, Root6 PPS, WIP4) is stale under P6S-12/P6S-17 and must be rewritten at the first state change (P6S-46).",
+            "remaining_steps": [
+              "1. Wait for PR216 to merge, then Codex 01a20b61's ACK.",
+              "2. One ordinary main merge plus the deletions (P6-10 steps 4-5); fix P6C-10, P6C-11 and the empty hooks together with test_tripwires.py on the merged head.",
+              "3. Pre-freeze rows and native packet, then the final train (P6-10 steps 6-11).",
+              "4. Merge with --match-head-commit and verify the merged tree. Then close #166, #171, #173, #177, #179 and #188 with containment notes after rechecking each head is an ancestor of the merged main; #70 and #129 close with their owner's ACK (decision 5)."
+            ],
+            "blockers": [
+              "PR216 not merged.",
+              "No owner ACK for the main merge yet.",
+              "Owner leg failures are inherited and must be resolved on the merged head; P5-owned failures are never repaired inside PR217 (P6S-10)."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 (decisions 1, 2, 5; P6S-10/11/12/14/43)",
+              "AUDIT-FIX-ON-OWNER-BRANCHES-20261127",
+              "P6-PREP-AND-DATA-PARALLEL-20261129"
+            ]
+          },
+          {
+            "row": "PR166",
+            "requirement": "claude/p6-si9-init: 'Wire native Root-to-SafeBox initialization and key owners' (SI9 init: state_binding, init_owner, peerauth, adv12_keyowner and adv12_pins, entrypoint.sh, sbox_health, linux_si9_root_control and others; 94 commits, 64 files).",
+            "status": "VOID_BY_DECISION",
+            "evidence": [
+              "Head a1cadf7ad8 is an ancestor of PR217 (via merge 6c4115437c, 2026-11-19). It is NOT in main and NOT in PR216.",
+              "gh: OPEN, draft, CONFLICTING, base main, last update 2026-11-10.",
+              "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/branch-audit-p6-p11-20261127/REPORT.md P6-SI9-01: wholly contained in PR217, which changed 42 of its 64 files further; the other 22 are byte-identical. P6-SI9-07: its AGENTS.md, mistakes-ledger and dev-error-protection hunks are not to be merged."
+            ],
+            "source_state": "Its code reaches main only through PR217. Its adv12 sbgk/bench parts are to be deleted in PR217 (P6-SI9-02, P6S-17). The branch belongs to Claude, so Claude can close it.",
+            "remaining_steps": [
+              "1. Do not merge or integrate it separately.",
+              "2. After PR217 merges: confirm a1cadf7ad8 is an ancestor of the merged main, then close #166 with the containment note (merge 6c4115437c via PR217) and leave its docs hunks out."
+            ],
+            "blockers": [
+              "Closure waits for the PR217 merge (decision 5)."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 decision 5 (supersedes HANDOFF 'The user keeps every PR open')",
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126",
+              "NO-ARCHIVES-20261126"
+            ]
+          },
+          {
+            "row": "PR129",
+            "requirement": "codex/p6-claimed-unknown-interop: 'Keep claimed unknown account results held before cleanup starts'.",
+            "status": "VOID_BY_DECISION",
+            "evidence": [
+              "gh: OPEN, draft, CONFLICTING, base claude/p6-attestd-runkinds (not main), 9 commits.",
+              "git log origin/main..head lists only two commits, 6f3fedcc5c and bef706cbd8, both docs-only (docs/HANDOFF.md, +5/-5). The code commits b2d5bfc453, f047131663 and d528836f7a are ancestors of origin/main (verified) and of PR217.",
+              "Branch audit REPORT.md P6-SI9-08: no code left; the HANDOFF hunk edits a summary block that no longer exists on main."
+            ],
+            "source_state": "Its code is fully on main. Only stale HANDOFF text remains, which must not be merged. Owner Codex 01a187fc has been idle since 2026-10-29 (main HANDOFF data-tools takeover line).",
+            "remaining_steps": [
+              "1. Do not merge the HANDOFF hunk.",
+              "2. Ask Codex 01a187fc in HANDOFF for the closure ACK.",
+              "3. At the P6 merge, close it with the containment note (b2d5bfc453, f047131663, d528836f7a on main). Never push to its branch."
+            ],
+            "blockers": [
+              "The ACK from Codex 01a187fc (idle) is required by decision 5. If no ACK comes, the user must settle it."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 decision 5",
+              "NO-ARCHIVES-20261126",
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126 (7)"
+            ]
+          },
+          {
+            "row": "PR70",
+            "requirement": "codex/p6-status-intent: 'Core: protect post-sign-in STATUS intent lifecycle'.",
+            "status": "VOID_BY_DECISION",
+            "evidence": [
+              "gh: OPEN, draft, mergeable UNKNOWN, base main, 213 files listed against an old base.",
+              "git log origin/main..head lists only a7f2833a8f, docs-only (docs/HANDOFF.md, +3/-3). The source e4f7216ea7 and its integration merge 305cf9be0 are ancestors of origin/main (verified) and of PR217.",
+              "Branch audit REPORT.md P6-SI9-09: no code left; the rows the hunk edits do not exist in main's HANDOFF."
+            ],
+            "source_state": "Its code is fully on main. Only stale HANDOFF text remains. Owner is Codex 01a187fc (idle).",
+            "remaining_steps": [
+              "1. Do not merge the HANDOFF hunk.",
+              "2. Ask Codex 01a187fc in HANDOFF for the closure ACK.",
+              "3. At the P6 merge, close it with the containment note (e4f7216ea7 plus merge 305cf9be0 on main)."
+            ],
+            "blockers": [
+              "The ACK from Codex 01a187fc (idle) is required by decision 5. If no ACK comes, the user must settle it."
+            ],
+            "confidence": "high",
+            "decisions_applied": [
+              "SIMPLIFY-P6-CLOSURE-20261127 decision 5",
+              "NO-ARCHIVES-20261126",
+              "RULES-SIMPLIFY-ALL-APPROVED-20261126 (7)"
+            ]
+          }
+        ],
+        "corrections": [
+          {
+            "row": "P6-10",
+            "claim": "Blocker: 'The test namespaces c621, 6648 and 81dd are still held and need root-by-hand clean-up before native runs on test'. Step 6 also says 'after the root-by-hand clean-up of c621, 6648 and 81dd (decision 7)', and step 6 depends on step 5.",
+            "problem": "(a) 81dd is not a test namespace and is not P6's. It is P7's test2 run DIAG-P7-NATIVE55-81DD-TEST2 (dev27/ino36966953), already covered by the user's approved one-time test2 clean-up. P6S-05 says it 'leaves P6's open work'. (b) The held folders do not block runs. P6S-05 measured that _PRECONDITION_ENFORCED is empty (linux_gate.py@c6215877fa:7895), that the census is RECORD_ONLY (c621 summary ADMITTED) and that root_role_findings never reads it, and concluded 'housekeeping, not a precondition'. The c621/6648 clean-up is step 1 of the 'Shortest closure path', run right at resume in the same SSH session as P6S-01. It does not come after the main merge or the focused legs (step 5).",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Remove this blocker. Move the root-by-hand clean-up of c621 and 6648 only (not 81dd) to the first step at resume (after PR216 merges). It depends only on the resume.",
+            "evidence": "docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md@origin/main P6S-05 (lines 47-52) and 'Shortest closure path' step 1 (line 382); docs/evidence/phase-6/report.md@c7cf03613e 'Open work' ('native 81dd (ROOT_ROLE_CLEANUP_UNCONFIRMED, archive e4bf5954; test2 held)'); readme-answers.md@origin/main:2420 (PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126: 'one root-by-hand clean-up of the held test2 run folder')."
+          },
+          {
+            "row": "P6-10",
+            "claim": "The remaining steps list omits P6S-01 and P6S-03. Step 6 folds all native work into 'P6-03..P6-09 work and the ONE native packet'.",
+            "problem": "The approved path has two native steps with an ordering hazard, and both are missing. P6S-01 is the first act at resume: a read-only root read on trader-test of /data/test-venv/996f67ac3d6cd4eb51d0ca53c5d9b9bc92113e1467204a82bf7576820f074468/.trader-test-venv.json (plus ls/stat/interpreter/df). It must come BEFORE any ordinary router leg on test, because ensure_venv deletes a mismatched venv without a trace (linux_gate.py@c6215877fa:2794-2796) and would erase the c621 cause that USER-STOP-P6 names as the resume point. P6S-03 then runs, on the merged head, one small ordinary leg `router-pytest --target test --leg A -- tests/safebox/gate` to build the venv for the new lock key. Only after that may gate-read run in the native packet (P6S-27).",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Add step 1b at resume: the P6S-01 read-only venv marker read on test, in the same SSH session as the clean-up and before any router leg on test. Add a step between steps 5 and 6: the P6S-03 small ordinary leg on test, on the merged head.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md@origin/main P6S-01 (line 21ff), P6S-03 (line 34ff), Shortest closure path steps 1 and 5 (lines 382, 386); main HANDOFF line 57 ('the c621 blocker is a missing test-container environment (one prepare run, then gate-read once in the native packet)')."
+          },
+          {
+            "row": "P6-10",
+            "claim": "Step 9: 'If Phase 5 has closed, test3 may run a second shard (decision 6)', with no other dependency stated.",
+            "problem": "The latest decision, TEST2-FOR-DATA-TOOLS-20261129, keeps the router limit at two native jobs at once. It is dated later than operations.md's 'up to three'. Two P6 shards on test and test3 fill that limit, so Claude's standing test2 data-tool loan, which runs in parallel under P6-PREP-AND-DATA-PARALLEL-20261129, must be held for the duration. P6S-51 itself says 'within the two-job limit'.",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Step 9 also depends on no other native job being active (data-tool test2 runs paused), with the run announced in HANDOFF.",
+            "evidence": "readme-answers.md@origin/main:2591-2593 (TEST2-FOR-DATA-TOOLS-20261129: 'at most two native jobs at once on the router'); SIMPLIFY-PROPOSAL-P6.md P6S-51 (line 351ff); docs/spec/operations.md@origin/main:43 ('Up to three jobs at once')."
+          },
+          {
+            "row": "P6-10",
+            "claim": "Evidence cites PRE-P6V-4C2-B/result.json as TERMINALITY_OR_IDENTITY_UNPROVEN. No owned clean-up of it is listed in the remaining steps.",
+            "problem": "That result records worktree_removed:false, and the frozen worktree still exists at C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/PRE-P6V-4C2-B (2602 files, with a .git link) since 2026-11-24. This is owned clean-up debt under CLEAN-AFTER-EVERY-RUN (operations.md:73, AGENTS rule 12), and no step tracks it.",
+            "corrected_status": "WAITS_FOR_P5 (unchanged). Add a housekeeping step for the P6 owner: a non-force `git worktree remove` of the PRE-P6V-4C2-B frozen worktree after confirming its archive (sha 06bdf45b...) is kept.",
+            "evidence": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/PRE-P6V-4C2-B/result.json (worktree_removed false, exit 3); C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/PRE-P6V-4C2-B.json:110 ('no result line (exit 143)'); the directory listing of .cache/integration/frozen/PRE-P6V-4C2-B."
+          },
+          {
+            "row": "P6-11",
+            "claim": "Step 1: write the deploy line (P6S-45) with 'a measured list of machinery that does not exist yet ... Depends on nothing'. V0 appears only in the post-deploy visit (step 6).",
+            "problem": "The machinery list depends on P6S-24 (MEASURE_FIRST). That is the user's own read-only V0 inside trader-vps: env names only, and whether /data/vault exists and its size. If neither exists, V2/V3/V4/V8 and the interim prepare-sbox-import stage are void, and that merged producer is deleted as dead code before the freeze. If keys exist, the keyed V4 -> MATCH -> V8 runs at the P6 deploy. The 'Shortest closure path' step 1 schedules this V0 read at resume, in parallel, not only at the post-deploy visit. The deploy line also depends on the P6S-23 RouterOS kit content.",
+            "corrected_status": "NOT_STARTED (unchanged). Add step 0: at resume, give the user the P6S-24 read-only V0 commands as a UTF-8 file (his act; no assistant SSH into trader-vps). Step 1 depends on that answer and on the P6S-23 kit.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md@origin/main P6S-24 (line 179ff), P6S-30 (line 218ff), P6S-45 (line 314ff), Shortest closure path step 1 (line 382: 'The user's V0 read of trader-vps env names and /data/vault, in parallel (P6S-24)')."
+          },
+          {
+            "row": "P6-11",
+            "claim": "Step 3: 'After P6-10 is GREEN and PR217 is merged, build the image once from the merged source.'",
+            "problem": "P6S-44 says build the image once on the frozen carrier. AGENTS rule 12 lets assistants deploy only source whose gates are GREEN on that exact source. Claude's data-tool PRs are queued to merge to main right after PR216 (P6-PREP-AND-DATA-PARALLEL-20261129, HANDOFF line 39), so main can move between the freeze and the PR217 merge. The merge-commit tree would then differ from the gated carrier tree.",
+            "corrected_status": "NOT_STARTED (unchanged). Build the image from the gated frozen carrier commit (the PR217 head merged with --match-head-commit). If the merged main tree differs from the carrier tree, deploy the gated carrier image, or qualify the extra main delta before deploying the merged tree.",
+            "evidence": "SIMPLIFY-PROPOSAL-P6.md@origin/main P6S-44 (line 308-312: 'Build the image once on the frozen carrier'); AGENTS.md@origin/main rule 12; readme-answers.md@origin/main:2597 (data tools merge after PR216); main HANDOFF line 39."
+          },
+          {
+            "row": "PR217 / PR70",
+            "claim": "PR217: 'gh pr view 217: OPEN, draft, mergeable UNKNOWN'. PR70: 'mergeable UNKNOWN'.",
+            "problem": "gh now (2026-11-29) reports mergeable CONFLICTING for both PR217 (head c7cf03613e) and PR70 (head a7f2833a8f). The other gh fields match: draft, 734 files, +267028/-14611, 3163 ahead / 555 behind origin/main 3a80751394.",
+            "corrected_status": "PR217 PARTIAL (unchanged, CONFLICTING with main). PR70 VOID_BY_DECISION (unchanged, CONFLICTING).",
+            "evidence": "`gh pr view 217/70 --repo prositesa/crypto --json mergeable,...` run 2026-11-29: m=CONFLICTING for both; `git rev-list --left-right --count origin/main...origin/codex/p6-phase-join-01a20b61` = 555 3163."
+          },
+          {
+            "row": "PR129 / PR70",
+            "claim": "Blocker: 'The ACK from Codex 01a187fc (idle) is required by decision 5. If no ACK comes, the user must settle it.'",
+            "problem": "Escalating to the user is not needed. Main AGENTS.md rule 3 says: 'A claim with no recorded progress for 6 hours may be taken over with a note in Now'. Codex 01a187fc has been idle since 2026-10-29 (main HANDOFF line 33), and ROUTER-DATA-TOOLS-TAKEOVER already used this rule. Rule 1 forbids asking the user a question whose answer is already delegated. The fallback is a takeover note in Now, for example by P6 owner Codex 01a20b61, whose decision-1 ACK is needed anyway. Then close under rule 10: one containment line plus a successor link (here, main).",
+            "corrected_status": "VOID_BY_DECISION (unchanged). Blocker: owner ACK, or failing that a takeover note under AGENTS rule 3. Not a user decision.",
+            "evidence": "AGENTS.md@origin/main rule 1, rule 3 (line 15), rule 10; main HANDOFF line 33 ('Codex 01a187fc recorded no progress and its thread is idle since 2026-10-29'); SIMPLIFY-PROPOSAL-P6.md P6S-14 (line 110ff); containment verified: b2d5bfc453, f047131663, d528836f7a, e4f7216ea7 and 305cf9be0 are all ancestors of origin/main."
+          }
+        ]
+      }
+    ],
+    "missing": [
+      {
+        "obligation": "P6S-32 (MEASURE_FIRST, listed under 'What stays' as a STOP path). The verified-journal ControlFallback stop note over 500 ms: tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation. It was RED on P6 Source7 leg B at 3d04e349 (CONTROL_FALLBACK_HELD, 731 ms note window plus 179 ms mutex wait). It passed in run ab10 on the same bytes.",
+        "source": "docs/evidence/phase-6/SIMPLIFY-PROPOSAL-P6.md@origin/main P6S-32 and Shortest path step 4. PR217 report.md 'Open work' ('control-fallback note budget failure'). .cache/integration/p6-journal-read-01a20b61/control-io-debt.json",
+        "why_missing": "No row names it: P6-06, regression_green and P6-10 all leave it out. Measured today: control_fallback.py (06ed9f40) is identical on main, PR216 and PR217, and the test (a8667af6) is identical on PR216, PR217 and 53ab907849. The P5-FINAL-53AB907 x86 GREEN is therefore one more pass on the same bytes. It is not the load-sampled diagnostic that P6S-32 asks for, and it does not explain the earlier fail.",
+        "suggested_step": "After the main merge, in the focused legs, run this one test once with load samples and with the wrapper's inner exception observed (a bounded diagnostic). Repair only a measured cause. Change the 500 ms value only from a router measurement under TIME-CALIBRATION, never by guessing. Record the result in report.md and in the integrated review."
+      },
+      {
+        "obligation": "TIME-CALIBRATION-ALL-PHASES-20261127 applied to every Phase 6 time-valued control, not only the five sbox constants of P6S-21. On PR217 c7cf03613e that means: deploy/router/portal_tls.py OPERATION_TIMEOUT_NS 5 s and RETIREMENT_TIMEOUT_NS 1 s; src/trader_dash/app.py _BODY_TIMEOUT_S 5; core.py _TIMEOUT_S 5.0; pairing.py IO_TIMEOUT_S 1; http_market_stream.py _RECHECK_S 1.0; brain_canary.py _CEILING_S 300; and the stop-note window. Native run 6648 failed with PORTAL_TLS_DEADLINE.",
+        "source": "readme-answers@origin/main 2555-2559 (binds every phase). receipts/DIAG-P6-CORE-PORTAL-6648-TEST-20261125.json",
+        "why_missing": "P6-08 step 8 measures only START_CHECK, BUILD, EXPORT and RETIRE job ms and TLS_INIT_MS. No row lists or measures the portal, core-socket, pairing or canary time values, and none records their margin.",
+        "suggested_step": "Add the portal/core/pairing timings to the one P6S-21 --diagnostic run on test: per operation elapsed time under recorded load, cold and warm. Then set each value in one commit with the measured maximum plus a documented margin. Keep every guard. Treat a failed deadline only as a lower bound."
+      },
+      {
+        "obligation": "Rebuild the installed-role artifact packets for each exact head that runs root-control cases. These are the canonical producer packets that the native installed-role, metadata and gate-read cases consume.",
+        "source": "scripts/linux_gate.py@c7cf03613e:4267-4269 (_ROLE_REUSE_HEAD 9d6c2484cb, _ROLE_PACKET_SHA fda22f01..., _ROLE_REUSE_INPUT_COUNT 156) and :4872-4960 (packet-arm-namespace/metadata-current-v1 require record.source_head == head and an exact input census). P6S-03 ('with role packets rebuilt'), P6S-07 ('check whether their input set changed before reusing any'). main HANDOFF:87 (P6 holds the lease on both packet dirs)",
+        "why_missing": "P6-08 step 7 builds only the venv. No row rebuilds the packets. Without a rebuild, the main merge, the audit fixes and the P6S-16 deletions make the cases refuse with InfraError ('producer input changed' or 'source binding refused'). This happens before the subject runs, as in c621.",
+        "suggested_step": "After the deletions, run the existing ARM role-artifact producer on the native-packet head. Rerun it on the frozen final carrier head if that head differs. Move the reuse pins in scripts/linux_gate.py in the same commit, after a HANDOFF shared-infrastructure notice. That commit also blocks the delta rule (condition 2), so do it before the freeze."
+      },
+      {
+        "obligation": "The P6 trader-vps image must keep the production AUTOSTART services. Today trader-vps runs 0.1.2-autostart.1, a derivative built by scripts/router_autostart_image.py. Its autostart-services.sh starts the recorder, history and venue tools and checks the /usb1/history marker. Claude's ALL-TRADES and monitor tools join it after PR216.",
+        "source": "docs/spec/operations.md@origin/main:38 (AUTOSTART image, /history mount). deploy/router/AUTOSTART-PRODUCTION.md. P6S-30 Risk ('V6 re-creates trader-vps, which hosts the recorder and the archive mirror'). P6-PREP-AND-DATA-PARALLEL-20261129",
+        "why_missing": "autostart-services.sh is referenced only by router_autostart_image.py and AUTOSTART.md, on main and PR217 alike. PR217's Dockerfile and entrypoint.sh do not start it. P6-11 step 1 names only 'the AUTOSTART script change', which is the RouterOS start-trader-vps script. No row makes sure the V6 re-create keeps the data recording running.",
+        "suggested_step": "Add this to the P6S-45 deploy line: state how the P6 image carries the autostart services. Either derive it through router_autostart_image.py from the P6 tar, or add the services to the supervisor table. Test it in the kit trial. At visit (A), after V6, check that the recorder, history (marker matched) and data tools are running again."
+      },
+      {
+        "obligation": "SI9 container checks that are kept but have no executor in any row: C-SB1 (/data/sb EACCES), C-SB3 (NoNewPrivs/CapEff/CapBnd/dumpable), C-SB5 (slot not writable by service uids; kept by P6S-16/22), C-SB10 (no non-root bind of 844), C-SB24 (kill -9 at each slot step; kept while the P6S-22 lead update route flips the slot), C-SB25 (sbox.sock opens only after protect, SBOX_UNSTABLE), C-SB26 (no rehearsal_origins.json and no REHEARSAL env in the production image). Also the P5-moved CSB1/2/3/10.",
+        "source": ".cache/si-design/PLAN.md:2125-2153 and SIMPLIFY-PROPOSAL-20261126 SB-A/SI9/CONTAINER-CHECKS (keep 1-4, 5, 6-8b, 10-14, 20, 21, 23, 24, 25-29). P5S-19. origin/claude/p5-path-merge:docs/evidence/phase-5/exit-evidence.json:77,1770",
+        "why_missing": "P6-08 step 11 lists installed-role, first slot, Root init, gate-read, C3/C4, U26, release and mutants. Step 13 lists C-SB11/12/14/20/21/23/27 and C-SB2 (through V6). None of the rows above is mapped to an executor. P6S-25 requires a row-to-executor table before writing code.",
+        "suggested_step": "Write the P6S-25 table with one executor per row: static checks from the arm64 tar on x86 (C-SB26, parts of C-SB3/5), runtime assertions in the native packet (C-SB1, 3, 5, 10, 25), and the C-SB24 kill-point drill for the update route. Any row that cannot be observed is reported before any key session."
+      },
+      {
+        "obligation": "The CSB10 source offer that P5 handed to P6 is not at its canonical path.",
+        "source": "origin/claude/p5-path-merge:docs/evidence/phase-5/exit-evidence.json:796 ('CSB10_source_offer': .cache/p5-os-layout-proof-20261127/offered-to-P6-current/MANIFEST.json). AGENTS lesson 15",
+        "why_missing": "Measured 2026-11-29: the path is absent from C:/Users/NSDAA/CRYPTO/.cache and from sync-state. It exists only in a Codex worktree cache, C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-os-layout-proof-20261127. No row mentions it.",
+        "suggested_step": "Ask Root P5 or Codex in HANDOFF to copy the folder to the canonical .cache and announce its path and sha256, so it syncs. Then judge whether it is adopted (CSB10) or superseded, in the P6S-25 table."
+      },
+      {
+        "obligation": "Two portal mechanisms that native942c did not prove and that no row covers: native_renewal_calendar_accepted=false and native_inflight_cancel_accepted=false (default_boot_accepted=false goes with P6-11). The renewal calendar is C-SB29: the supervisor renews the portal leaf through tls.portal_leaf with a clock-shifted fake, the URGENT e-mail fires at notAfter minus 21 days, and a missing CA in trader-vps never makes the supervisor create one.",
+        "source": ".cache/linux-gate/DIAG-P6-CORE-PORTAL-942C-TEST-20261126/run-0001/result.json (flags false). .cache/si-design/PLAN.md:2153 (C-SB29). P6S-26 SI9 mutant 'supervisor re-creates a CA in trader-vps'",
+        "why_missing": "P6-04 lists these flags as 'not proven', but its steps only requalify what 942c did prove. Neither P6-04 nor P6-08 schedules C-SB29 or the in-flight cancel.",
+        "suggested_step": "Add the clock-shifted renewal and the in-flight cancel to the x86 focused set. Add a native assertion to the core-trade-portal case of the P6S-27 packet. Map the CA mutant to a kill."
+      },
+      {
+        "obligation": "Keyless SI9 acceptance items missing from the visit (A) and kit lists. (1) The phone reaches https://172.31.2.2:844 with WireGuard on and Wi-Fi off, logged from 10.77.0.2, and fails with WireGuard off. (2) sbweb pairing and the anti-phishing phrase at the terminal. (3) `trader-safebox mail set` and the test mail. (4) In the kit: the phone peer client-allowed-address 172.31.0.2/32,172.31.2.2/32 and the WireGuard forward line to 172.31.2.2 tcp/844, placed before the WG drop rule.",
+        "source": ".cache/si-design/SIMPLIFY-PROPOSAL-20261126.md SB-A/SI9/ACCEPT and SI9/PHONE-PEER (KEEP). .cache/linux-design/PLAN.md LX AMENDMENT 6 kit bullet. P6S-30 (A) ('phone/pairing/phrase/mail'). SIMPLIFY-P6-CLOSURE decision 3",
+        "why_missing": "P6-08 step 13 has none of these. P6-11 step 6 and the user_approval correction say only 'pairing; mail'. The kit list in P6-08 step 9 leaves out the phone-peer and forward lines.",
+        "suggested_step": "Add the four items to the P6S-23 kit content (checked with /console/inspect) and to the visit (A) checklist. Keep them before any key."
+      },
+      {
+        "obligation": "Remaining P6S-20 deletions and the B10 one-bundle-tool simplification. Still on PR217: the rest of P6R-03 (scripts/deploy/build_claude_bundle.py and verify_claude_bundle.py), P6SB-7 (the dead PortalLeaf ca route), P6SB-11 (test-only encode_intent, src/trader_safebox/vault/state_binding.py:280) and BoundState.table (vault/init_owner.py:335/395). Also P6-BRAIN/B10/CLI-BUNDLES: one bundle builder and one verifier for every provider, and P7-S1/S2 on deploy/router/brain_cli_install.py (no post-rename re-measure).",
+        "source": "SIMPLIFY-PROPOSAL-P6.md P6S-20. .cache/brain-design/SIMPLIFY-PROPOSAL-P6-P8-20261126.md B10/CLI-BUNDLES and the open question 'who simplifies ... the CLI installer'",
+        "why_missing": "P6-04 and P6-06 delete only P6C-8/9/10, compose_http_app and the empty hooks. No row covers the bundle scripts, encode_intent, BoundState.table or the PortalLeaf route. state_binding.py and init_owner.py are safe-box MANIFEST rows, so their rows must move with them.",
+        "suggested_step": "Put these into the P6S-15..20 deletion commit series, each with its MANIFEST rows and tripwire pins (lesson 33), before P6S-13 measures the affected set."
+      },
+      {
+        "obligation": "Disposition of Phase 6 branches and worktrees that PR217 does not contain, before any is retired. That includes remote branches with unique non-doc code: origin/codex/p6-default-portal-causal-01a20b61 (portal_tls.py, test_portal_tls.py +203), origin/codex/p6-si9-failed2-observation (tests plus a MANIFEST row), origin/codex/p6-worker-parent-death (+348), and origin/claude/p6-base, origin/claude/p6-router-targets, origin/kimi/p6-si5-*. None of them is on main either. Also: about 60 registered P6 worktrees; the retained frozen worktrees PREP-P6-CORE-PORTAL-1C6C-V8-20261125, PREP-P6-CORE-PORTAL-33136-V7-20261125 and TOOL-P6-TARGET-WITNESS-53273BD3-20261125; and the scratchpad claude/p6-audit-{core,router,fixes}-20261127 worktrees.",
+        "source": "AGENTS section 3 (consolidation: preserve unique code, check containment before retiring; 'nothing is ever lost'). operations.md CLEAN-AFTER-EVERY-RUN. Output of git branch -r --no-merged origin/codex/p6-phase-join-01a20b61. git worktree list",
+        "why_missing": "P6S-14 and the PR rows cover only the PRs (#166, #171, #173, #177, #179, #188, #70, #129). The P6-10 correction adds only PRE-P6V-4C2-B, and P6-08 only the c621 frozen worktree.",
+        "suggested_step": "At the P6 merge: list every *p6* local and remote branch not merged into the final main. For each, prove containment, or record one line saying it is superseded or a diagnostic (never-merge mutant branches included), with its successor. Only then remove the worktrees non-force, and the frozen trees once their archives are confirmed. Never delete another machine's refs."
+      },
+      {
+        "obligation": "LX AMENDMENT 5: 'L12: the early portal shows the three venue cards read-only' (Binance, Bybit, OKX; Kraken was added later).",
+        "source": ".cache/linux-design/PLAN.md:787",
+        "why_missing": "PR217 src/trader_dash (static, app.py, core.py) has no Bybit, OKX or Kraken reference. The Trade page is Binance-only (require_binance_segment). I found no later decision that voids or moves this line. P6-05 step 3 checks only the no-key state of the real-account cards. Confidence medium.",
+        "suggested_step": "Read check after the merge: either build the read-only per-venue cards in their plain no-key state (P6S-38 form), or record a disposition (for example, moved to P17 FN3) in the linux plan with one readme or plan line before P6-04/P6-05 are credited."
+      },
+      {
+        "obligation": "HB1 secret canaries for the B6 harness sinks (CLI argv, env and stdin; the PTY sign-in relay ring; sign-in and account journal records). Also the HB1-HB5 to existing-test map that one reviewer writes before the phase closes.",
+        "source": ".cache/brain-design/SIMPLIFY-PROPOSAL-P6-P8-20261126.md P6-BRAIN/HB1-HB5/HEADER",
+        "why_missing": "P6S-33 and the rows (P6-04 step 5, P6-05 step 4, P6-06 step 5) cover the portal JSON/SSE, sbox page, brain read routes, STATUS journal, DEBUG logs and /proc cmdline. They do not cover the CLI and sign-in sinks of the Phase 6 shared harness. P6-10 step 10 mentions the HB mapping only in general terms. Confidence medium: the T-S1..T-S7 tests may already cover them.",
+        "suggested_step": "Before the freeze, map each HB1 sink to an existing test (T-S1..T-S7, test_secret_canary). Add a canary case only where none exists."
+      },
+      {
+        "obligation": "Router resources for the P6 deploy. (1) nvme1 disk headroom for the image tar, the new trader-vps root-dir and the trader-sbox root-dir and data mounts. (2) trader-sbox memory-high/max taken from the SI10 MX-2 measurement. (3) The total memory against 16 GiB: trader-vps 14 GiB max, test 6 GiB, test2 and test3 4 GiB each.",
+        "source": "main HANDOFF:131 ('disk use near the free-space floor (ALL-TRADES-ALL-VENUES)'). operations.md:38-41. SB-A/SI10 (MX-2 caps). P6-BRAIN/B12/MEMORY principle",
+        "why_missing": "P6S-45 and the P6-11 rows list the artifact, tools, containers and kit commands, but not disk or memory headroom. The kit needs the memory numbers.",
+        "suggested_step": "Put both into the P6S-45 deploy line, using a read-only free-space figure and the step-8 RSS maxima. Hand the user the memory values in the kit file. If headroom is short, plan the clean-up before the image upload."
+      },
+      {
+        "obligation": "State of the test container and of the laptop for the native packet and the final train. trader-test must be running (started by the user after a reboot). Superseded /data/test-venv keys and leftover /data/test-runs on test are removed once the merged-head venv exists. The laptop Docker runs the whole gate alone (Claude's data-tool x86 legs paused). The HANDOFF inbox watcher runs during the merge and ACK exchange.",
+        "source": "operations.md:42 and CLEAN-AFTER-EVERY-RUN. AGENTS parallel-work law 5 and golden rule 7. Memory note feedback_live-sync (watcher while Claude and Codex share a merge)",
+        "why_missing": "The rows cover the held folders and the two-native-job limit only. The P6-08 step 1 read includes df but not the running state or stale venvs. Laptop Docker exclusivity against the parallel data-tool track is not stated.",
+        "suggested_step": "At resume, check that trader-test is up (if not, the user runs /container/start). After the P6S-03 leg, remove stale venv keys that no current head uses. Announce the whole-gate turn and pause the data-tool Docker legs. Run the watcher from the ACK request until the merge lands."
+      },
+      {
+        "obligation": "After PA-1 passes on the real pair, drop PA-2 and its tests: the peer-key pins and the PEER_PINS export.",
+        "source": ".cache/si-design/SIMPLIFY-PROPOSAL-20261126.md SB-A/SI9/PEER-PINS ('Otherwise drop it and its tests'). PR217 references: src/trader_safebox/gate/peerauth.py, admission.py, verbs.py, server.py, attestd/sbox_client.py, tests/architecture/rules/scope_sb.py",
+        "why_missing": "The rows cover only 'build PA-2 if PA-1 fails'. PA-1 is measured only at visit (A), after the deploy, so the drop happens after closure, and no plan row records it.",
+        "suggested_step": "Write a post-visit-(A) dead-code item into the si-design SI9 rows: remove the PA-2 code, tests and MANIFEST rows in one commit if PA-1 is GREEN. List it in report.md open work."
+      },
+      {
+        "obligation": "SB-A/FENCES (REMOVE, approved plan change). Delete the remaining safe-box donor tests and the in-memory genesis re-derivation. On PR217: tests/safebox/vault/test_file_vault_read.py, test_authenticated_payload.py, test_entry_payload.py and test_composition.py donor cases, and the state_binding.py re-derivation. The skeptic's attestd list belongs here too. Keep the authenticated on-disk readback and the OS fault-injection tests. This is the deletion work itself, not a fence obligation, and it is not a closure condition.",
+        "source": ".cache/si-design/SIMPLIFY-PROPOSAL-20261126.md:28-34. AMENDMENT SIMPLIFY-SI-20261126 Part A ('donor tests and same-job read-back re-checks in the vault code are removed')",
+        "why_missing": "P6C-1 removed only the portal and brain-service fences. git grep on c7cf03613e still finds 23 donor or counterfeit hits in tests/safebox and tests/unit/deploy. No row covers them.",
+        "suggested_step": "Optional, in the deletion commit series: delete them with their MANIFEST rows after a measured git-grep inventory, before P6S-13 sets the affected set. Otherwise record them as deferred cleanup."
+      },
+      {
+        "obligation": "Brain-plan ADDENDUM PHASE-1-4-GAPS item 1: change the quorum-one wording in GLOSSARY and in ARCHITECTURE AR-P-08 and AR-D-05, together with tests/unit/brain/test_provider_doc_alignment.py (MG6), 'in one commit after PR216 and PR217 merge'.",
+        "source": ".cache/brain-design/PLAN.md ADDENDUM PHASE-1-4-GAPS-20261126 item 1",
+        "why_missing": "No row or owner covers it. It touches docs/ARCHITECTURE.md, which docs_updated (AR-P-06) also edits at the PR217 merge, so the one-writer rule applies.",
+        "suggested_step": "Assign it in HANDOFF to whoever writes the AR-P-06 alignment. Land it in the same post-merge docs commit, or right after it, with the MG6 test."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Reconcile"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Critic"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "reconcile:g1",
+      "phaseIndex": 1,
+      "phaseTitle": "Reconcile",
+      "agentId": "a24418ea7e6835d5a",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939875690,
+      "queuedAt": 1795939875324,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940856519,
+      "tokens": 267577,
+      "toolCalls": 63,
+      "durationMs": 980827,
+      "resultPreview": "{\"rows\":[{\"row\":\"P6-01\",\"requirement\":\"phase5_default_path_pass: the accepted whole Phase 5 default-start path (start, one PAPER order, durable result, restart, correct recovery), with its retained complete-path evidence reconciled to the final Phase 6 source. A component pass is not enough.\",\"status\":\"WAITS_FOR_P5\",\"evidence\":[\"gh PR216 (claude/p5-path-merge) is OPEN and draft, head 216e5c7f49 (2…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "reconcile:g2",
+      "phaseIndex": 1,
+      "phaseTitle": "Reconcile",
+      "agentId": "a824774d831c6c267",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939875690,
+      "queuedAt": 1795939875324,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940893646,
+      "tokens": 348452,
+      "toolCalls": 76,
+      "durationMs": 1012955,
+      "resultPreview": "{\"rows\":[{\"row\":\"P6-04\",\"requirement\":\"early_portal_security_reads_pass: early portal over HTTP/HTTPS, pairing, CSRF/revoke, health and private reads (linux PLAN L12, .cache/linux-design/PLAN.md:586-623)\",\"status\":\"PARTIAL\",\"evidence\":[\"Native942c: .cache/integration/receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.json plus archive .cache/integration/run-logs/DIAG-P6-CORE-PORTAL-942C-TEST-20261126…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "reconcile:g3",
+      "phaseIndex": 1,
+      "phaseTitle": "Reconcile",
+      "agentId": "aab58bc592bcae4c1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939875691,
+      "queuedAt": 1795939875324,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941113784,
+      "tokens": 313285,
+      "toolCalls": 86,
+      "durationMs": 1232216,
+      "resultPreview": "{\"rows\":[{\"row\":\"P6-06\",\"requirement\":\"provider_mechanisms_pass: account-free HUMAN TEST, automatic canary/debt, current STATUS/private projection (real sign-ins/captures/real-account canaries are deferred duties, not P6 evidence)\",\"status\":\"PARTIAL\",\"evidence\":[\"Code is on PR217 head c7cf03613e only (not on main 3a80751394 or PR216 216e5c7f49): HUMAN TEST src/trader/sys/service/brain_canary.py (H…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "reconcile:g4",
+      "phaseIndex": 1,
+      "phaseTitle": "Reconcile",
+      "agentId": "a4a1100f35c452475",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939875691,
+      "queuedAt": 1795939875325,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940416951,
+      "tokens": 267717,
+      "toolCalls": 45,
+      "durationMs": 535266,
+      "resultPreview": "{\"rows\":[{\"row\":\"P6-08\",\"requirement\":\"lockdown_violations: the whole Root/Core/SafeBox native-role, image, installation and release check is accepted on the final source, with violations measured at zero. It is stored as Boolean True only for the complete check (PR217 docs/evidence/phase-6/exit-checks-proposed.md row P6-08). It covers SI9 Part A (trader-sbox container and switch-over), PR166, and…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "reconcile:g5",
+      "phaseIndex": 1,
+      "phaseTitle": "Reconcile",
+      "agentId": "a65f1aa08c0ba9f7f",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939875692,
+      "queuedAt": 1795939875325,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940581866,
+      "tokens": 286901,
+      "toolCalls": 58,
+      "durationMs": 700070,
+      "resultPreview": "{\"rows\":[{\"row\":\"P6-09\",\"requirement\":\"selected_projects_reconciled: one row per external project allocated to Phase 6, each in one of three states (ADOPTED with its consumed path and test / REFERENCE_ONLY with one recorded comparison / NOT_SELECTED by the user's word). Approved form (P6S-40): one 17-row table, closed at the integrated review.\",\"status\":\"PARTIAL\",\"evidence\":[\"Allocation: .cache/ex…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "reconcile:g6",
+      "phaseIndex": 1,
+      "phaseTitle": "Reconcile",
+      "agentId": "a83565ae120eef8ae",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795939875692,
+      "queuedAt": 1795939875325,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795940935390,
+      "tokens": 270512,
+      "toolCalls": 53,
+      "durationMs": 1052606,
+      "resultPreview": "{\"rows\":[{\"row\":\"P6-10\",\"requirement\":\"final_train_integrated_acceptance_pass: the one final carrier on its exact joined source, with ONE serial x86 whole gate (full leg B plus the leg-A subset), ONE router run on the same frozen commit and ONE integrated independent review. regression_green is credited from the same receipts.\",\"status\":\"WAITS_FOR_P5\",\"evidence\":[\"docs/evidence/phase-6/report.md @…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "verify:g4",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a6ea88303518685cc",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795940417008,
+      "queuedAt": 1795940416959,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941737174,
+      "tokens": 294524,
+      "toolCalls": 78,
+      "durationMs": 1320165,
+      "resultPreview": "{\"corrections\":[{\"row\":\"P6-08\",\"claim\":\"Held namespace 6648 is on test (receipts/DIAG-P6-CORE-PORTAL-6648-TEST-20261125.json, run e694, dev19/ino23074372, ROOT_ROLE_CLEANUP_UNCONFIRMED). Step 2 removes 6648/e694 together with c621.\",\"problem\":\"The run itself left ROOT_ROLE_CLEANUP_UNCONFIRMED, but a later root disposition removed that namespace. The 'held' wording comes from PR217 report.md:75-79 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "verify:g5",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a5a097fbdc27c5d27",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795940581893,
+      "queuedAt": 1795940581886,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941452264,
+      "tokens": 282240,
+      "toolCalls": 70,
+      "durationMs": 870370,
+      "resultPreview": "{\"corrections\":[{\"row\":\"regression_green\",\"claim\":\"The 77 owner-base failures: 47 are in the P5-owned PAPER service area (test_native_paper_* 37, ...); the other 30 are in P6-owned files, including test_tripwires 4 and test_venue_static 2. Step 4: measure each of the 30 P6-owned failures and fix it in its own file.\",\"problem\":\"The count and the split are both wrong. The base run has 35 test_native…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 9,
+      "label": "verify:g1",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "aeb653b0c9ea98fc2",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795940856548,
+      "queuedAt": 1795940856530,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941501052,
+      "tokens": 250142,
+      "toolCalls": 59,
+      "durationMs": 644502,
+      "resultPreview": "{\"corrections\":[{\"row\":\"P6-01\",\"claim\":\"Step 5: 'If the git diff list of P5 path files is empty, reuse the P5 final receipts; otherwise requalify only in the P6 final train.' decisions_applied leaves out SIMPLIFY-P6-CLOSURE-20261127.\",\"problem\":\"The user approved SIMPLIFY-P6-CLOSURE-20261127 'as written' (readme-answers on main; AMENDMENT in .cache/brain-design/PLAN.md:2065-2067). Its item P6S-34 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 10,
+      "label": "verify:g2",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a8d8b8ecca15bb455",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795940893663,
+      "queuedAt": 1795940893653,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941817679,
+      "tokens": 297232,
+      "toolCalls": 99,
+      "durationMs": 924015,
+      "resultPreview": "{\"corrections\":[{\"row\":\"P6-04\",\"claim\":\"The portal-in-image tests that are RED on the current source are test_supervisor x3, test_entrypoint_static x2, test_image_supervisor, test_container_checks x4 and test_image_context (11 tests). Their cause is not measured; one candidate is supervisor_image.py:586.\",\"problem\":\"The list leaves out 4 portal failures in the same run. tests/unit/deploy/test_brai…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 11,
+      "label": "verify:g6",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a44259b4e9ac12e2c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795940935407,
+      "queuedAt": 1795940935396,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795941585848,
+      "tokens": 283043,
+      "toolCalls": 58,
+      "durationMs": 650441,
+      "resultPreview": "{\"corrections\":[{\"row\":\"P6-10\",\"claim\":\"Blocker: 'The test namespaces c621, 6648 and 81dd are still held and need root-by-hand clean-up before native runs on test'. Step 6 also says 'after the root-by-hand clean-up of c621, 6648 and 81dd (decision 7)', and step 6 depends on step 5.\",\"problem\":\"(a) 81dd is not a test namespace and is not P6's. It is P7's test2 run DIAG-P7-NATIVE55-81DD-TEST2 (dev27…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 12,
+      "label": "verify:g3",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a4166b28683c8b344",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795941113811,
+      "queuedAt": 1795941113793,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795942016538,
+      "tokens": 289703,
+      "toolCalls": 110,
+      "durationMs": 902726,
+      "resultPreview": "{\"corrections\":[{\"row\":\"P6-07\",\"claim\":\"Schema export packet .cache/integration/p6-schema-export-01a20b61/r3/READY.json is 'prepared but not adopted'; 'part of its P5 side is already covered by 30b9211b9b'. Step 3: 'diff r3 against the merged head, apply only the hunks not already brought by 30b9211b9b, run its causal tests'.\",\"problem\":\"The r3 packet was in fact adopted, mostly byte-for-byte, and…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 13,
+      "label": "critic",
+      "phaseIndex": 3,
+      "phaseTitle": "Critic",
+      "agentId": "afabd08c977c5d3a1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795942016592,
+      "queuedAt": 1795942016544,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You are preparing Phase 6 of an AI crypto trading bot project so it can resume the moment Phase 5 merges. STRICTLY READ-ONLY: never edit, commit, checkout, push, run pytest or any product test, never contact the router, never open credential files, bootstrap*.toml, .env files or the protected blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f. Read files and use git show / git grep / git log / git diff…",
+      "promptFramed": true,
+      "lastProgressAt": 1795943017957,
+      "tokens": 399689,
+      "toolCalls": 76,
+      "durationMs": 1001364,
+      "resultPreview": "{\"missing\":[{\"obligation\":\"P6S-32 (MEASURE_FIRST, listed under 'What stays' as a STOP path). The verified-journal ControlFallback stop note over 500 ms: tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation. It was RED on P6 Source7 leg B at 3d04e349 (CONTROL_FALLBACK_HELD, 731 ms note window plus 179 ms mutex wait). It passed in run ab10 on t…"
+    }
+  ],
+  "totalTokens": 3851017,
+  "totalToolCalls": 931
+}

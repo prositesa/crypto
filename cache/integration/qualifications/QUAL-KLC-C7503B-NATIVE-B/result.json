@@ -1,0 +1,74 @@
+{
+ "label": "QUAL-KLC-C7503B-NATIVE-B",
+ "head": "c7503bc032710d950c41545c6134983861cd8c0d",
+ "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+ "leg": "B",
+ "target": "test2",
+ "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-klc\\B",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KLC-C7503B-NATIVE-B",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 407848,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-KLC-C7503B-NATIVE-B.json",
+ "before": {
+  "utc": "2026-11-29T08:55:27Z",
+  "head": "c7503bc032710d950c41545c6134983861cd8c0d",
+  "tree": "72ff272dbf688797baa9dad5fc2f323dfdc41264",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "a9187f420b05ab96c7266a4fdb4d22e2a5e0ee53701346cbb5bbbfab13e58431"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_tape_day_files_funding.py",
+   "tests/unit/scaffold/test_tape_kraken.py",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_tape_day_files_funding.py",
+   "tests/unit/scaffold/test_tape_kraken.py",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "pregate_stdout_sha256": "70f552f33d05c2085b228e02e5c9ca41ce4e4f6e9877f1b46e950803b1f8b18f",
+  "source_head": "c7503bc032710d950c41545c6134983861cd8c0d",
+  "source_tree": "72ff272dbf688797baa9dad5fc2f323dfdc41264",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "required": [
+  "tests/architecture",
+  "tests/unit/scaffold/test_tape_day_files_funding.py",
+  "tests/unit/scaffold/test_tape_kraken.py",
+  "tests/unit/scaffold/test_tape_statistics_focus.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-29T09:24:11Z",
+  "head": "c7503bc032710d950c41545c6134983861cd8c0d",
+  "tree": "72ff272dbf688797baa9dad5fc2f323dfdc41264",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "a9187f420b05ab96c7266a4fdb4d22e2a5e0ee53701346cbb5bbbfab13e58431"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-KLC-C7503B-NATIVE-B.zip",
+ "archive_sha256": "42188fc7bc234820c4d48074d4da298d327a517aff3966126f67af63f359d678",
+ "worktree_removed": true,
+ "exit": 0
+}

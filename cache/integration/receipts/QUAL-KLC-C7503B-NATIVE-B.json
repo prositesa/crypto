@@ -1,0 +1,87 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KLC-C7503B-NATIVE-B",
+ "label": "QUAL-KLC-C7503B-NATIVE-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-KLC-C7503B-NATIVE-B",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_tape_day_files_funding.py",
+  "tests/unit/scaffold/test_tape_kraken.py",
+  "tests/unit/scaffold/test_tape_statistics_focus.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T08:57:21Z",
+  "head": "c7503bc032710d950c41545c6134983861cd8c0d",
+  "tree": "72ff272dbf688797baa9dad5fc2f323dfdc41264",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "a9187f420b05ab96c7266a4fdb4d22e2a5e0ee53701346cbb5bbbfab13e58431"
+ },
+ "after": {
+  "utc": "2026-11-29T09:24:09Z",
+  "head": "c7503bc032710d950c41545c6134983861cd8c0d",
+  "tree": "72ff272dbf688797baa9dad5fc2f323dfdc41264",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "a9187f420b05ab96c7266a4fdb4d22e2a5e0ee53701346cbb5bbbfab13e58431"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_tape_day_files_funding.py",
+   "tests/unit/scaffold/test_tape_kraken.py",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+   ],
+   "pregate_stdout_sha256": "70f552f33d05c2085b228e02e5c9ca41ce4e4f6e9877f1b46e950803b1f8b18f",
+   "source_head": "c7503bc032710d950c41545c6134983861cd8c0d",
+   "source_tree": "72ff272dbf688797baa9dad5fc2f323dfdc41264",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-KLC-C7503B-NATIVE-B: router pytest-B: strict checks passed; pytest-B {'passed': 1465}; .cache/linux-gate/QUAL-KLC-C7503B-NATIVE-B/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 443236
+}

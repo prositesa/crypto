@@ -1,0 +1,128 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-B2-216E5C-XB-R1",
+ "expected_head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+ "root_before": {
+  "utc": "2026-11-29T08:18:52Z",
+  "head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+  "tree": "6b2d08d311dcb13bb5ef738da6fd3dd3aa0e6522",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "4f8256bca00ccaed06b705189dc5ca026280cd759fb3a41916cb6f56ee027b77"
+ },
+ "detached_before": {
+  "utc": "2026-11-29T08:19:08Z",
+  "head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+  "tree": "6b2d08d311dcb13bb5ef738da6fd3dd3aa0e6522",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "4f8256bca00ccaed06b705189dc5ca026280cd759fb3a41916cb6f56ee027b77"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "file": "staging/tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "change": "BYTE_EXACT_EXISTING_LIFECYCLE_REUSE"
+  },
+  {
+   "path": "tests/support/p5_b2_original.py",
+   "file": "staging/tests/support/p5_b2_original.py",
+   "sha256": "94033bd088c4d2562716271dc197300b817141ebdc7313df296014dc63418a66",
+   "change": "Finite test-only original B2 observer input; no tracked changes"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "8eed4a3f244bfb9075983817068f63a2721d312f62014bcd77d58cb2c306b0c3",
+   "change": "Finite test-only original B2 observer input; no tracked changes"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "tests/unit/service/test_default_paper_execution.py",
+   "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_service.py",
+   "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_inputs.py",
+   "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+  },
+  {
+   "path": "tests/unit/marketdata/support.py",
+   "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+  },
+  {
+   "path": "src/trader/sys/service/paper_funding.py",
+   "sha256": "eee66b267b2169549cf940e3c08410240ca7d7d7611888310e0207d027696e91"
+  },
+  {
+   "path": "src/trader/sys/service/paper_financial_source.py",
+   "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  {
+   "path": "src/trader/sys/service/paper_service.py",
+   "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+  },
+  {
+   "path": "src/trader/admin/ctl/market_real_wiring.py",
+   "sha256": "0fe57e79c4c46d953bcbf26b80264041d5e9890866627caff7403b9474ca3b3b"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_default_paper_execution.py"
+ ],
+ "native_subjects": [
+  "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+  "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_b2_original.py",
+   "sha256": "94033bd088c4d2562716271dc197300b817141ebdc7313df296014dc63418a66",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "8eed4a3f244bfb9075983817068f63a2721d312f62014bcd77d58cb2c306b0c3",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": null,
+ "native_sampler": null,
+ "router_reason": null,
+ "repair_manifest_sha256": "01141df7323ad8952f3838d2e8f790555b77ea155886f1752bb6444b5878d1df",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "x86 unchanged owning file; native only two original B2 failures on N216e5c. Zero tracked overlays, finite passive facts. No product/time/GC/retry/tracemalloc/oracle changes."
+}

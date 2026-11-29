@@ -1,0 +1,28 @@
+{
+ "classification": "SYNTHETIC_WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE_ACCEPTANCE",
+ "source": {
+  "utc": "2026-11-29T09:01:06Z",
+  "head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+  "tree": "6b2d08d311dcb13bb5ef738da6fd3dd3aa0e6522",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "4f8256bca00ccaed06b705189dc5ca026280cd759fb3a41916cb6f56ee027b77"
+ },
+ "manifest_sha256": "8d8b5464947ea05ea78113255f7b68250f3791f2d0fa5c2aa1fa16e5a153a054",
+ "original_gate_sha256": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+ "packet_files": {
+  "baseline/linux_gate.py": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+  "candidate/linux_gate.py": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+  "harness-only.patch": "430ddc2ed10b60456dcef08528f3b3ef27add34455fde5d95e727ca8a038f632",
+  "pipe_controls.py": "3180c3b712cda823aa4d0a15aa4a7512cd084c4317d8f81fb17b3aec7fbc5eb8",
+  "README.md": "cf8dab6dca1772ab970de0343a9403c40e3deeef2dbd8b72b92532d764dbff9a",
+  "router-transport.patch": "eb1e186fe0656dba0d03581684837283c9074e037f4b3c60d772a13159cab7c7",
+  "transport_controls.py": "1d55505bce6c169283c3047189adff1894f15d8e82ef3a030ec7ba3f72cc3cf6"
+ },
+ "image": "trader-linux-test:c4c2f8cdce5c",
+ "network": "none",
+ "user": "1000:1000",
+ "readonly_packet": true,
+ "budget_s_per_control_script": 180
+}

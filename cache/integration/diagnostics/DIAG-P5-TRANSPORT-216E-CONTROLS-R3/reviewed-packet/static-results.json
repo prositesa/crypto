@@ -1,0 +1,40 @@
+{
+  "kind": "Windows_Ruff_STATIC_ONLY_NOT_RUNTIME",
+  "results": [
+    {
+      "name": "ruff-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\pyproject.toml",
+        "--output-format",
+        "concise",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "scripts/linux_gate.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

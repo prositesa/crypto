@@ -27016,7 +27016,7 @@
     }
   },
   "p5_d9_posttrain_repair_current": {
-    "updated_utc": "2026-11-29T06:12:05.427886+00:00",
+    "updated_utc": "2026-11-29T09:29:46.858945+00:00",
     "head": "53ab907849d933b824f270166f217185e4db8ded",
     "main_included": "fe7fabf63bb9cdfe69da720cf14770691747e3b1",
     "main_merge": "c039f5906c",
@@ -27085,8 +27085,8 @@
       "router_production": "172.31.0.2 timed out in sync; no production act",
       "test3_read_only_recheck": "SSH uname aarch64 succeeded; user action not needed"
     },
-    "qualification": "NOT_CLOSED; actual native member RED on current H; original source/receipt intact; x86 whole GREEN retained unchanged",
-    "next": "WHOLE X86 GREEN preserved/no rerun. Current3 diagnostic90789 also TERMINAL0: original3PASS, six finite snapshots allOBSERVED_ONLY/errors[]/overflowfalse, archive31b999fc; DO NOT RERUN XB. Actual nativeB1 RED3 predicate age stillUNKNOWN; wait original27649 B2/B3 complete+cleanup, then same3 finite nativeobserver once on test3/currentH using actual -3-XB proof path. Do not touch frozenH or guess freshness/timer/sourcefix. Retain complete RED and assess all6delta conditions after measured causes; no phase closure/merge/API yet.",
+    "qualification": "NOT_CLOSED; original batch incomplete ERROR_PRESERVED after transient transport loss; actual A GREEN/B1 RED3, B2 originalstillrunning, B3unlaunched; wholex86GREEN retained",
+    "next": "CurrentR clean/pushed d178 afterordinarymerge main3a807 (P6prep/nonCode+data-sourcebranchesallowed, codeholduntil216). BOTH B2focusedcases currentSourceGREEN/native160.2s, all412resourcesactuallyclosed; no morecaseprobe. Tool5e exact16PASS/C0 adopted. FinalinitDONE, ONEfullPG1956RUNNING; waitoriginalterminal thencontrollercollect/build/x86/native inproperorder. Sourcehelpers finalintegratedassociation/publicpublisher CACHEonly active. NewfullD178 QArequired; oldHnativeincomplete andToolpathdeltaexcluded. OriginalH archives2ce/46b retained/ownedremotecleanupdone/frozenHkeep. Stopanynot-yet-authorizedSourcework whilefrozen; no production/RouterOS/otherPRclose.",
     "pushed_PR216_head": "53ab907849d933b824f270166f217185e4db8ded",
     "source_src_tree_unchanged": true,
     "source_status": "Original d9 whole RED; fixture repairs only, no product Source modifications; no phase acceptance.",
@@ -27130,43 +27130,16 @@
     },
     "new_active_jobs": [
       {
-        "session": 27649,
-        "kind": "OFFICIAL_NATIVE_A_B1_B2_B3_SERIAL",
-        "label": "P5-FINAL-53AB907-20261129-NATIVE",
-        "head": "53ab907849d933b824f270166f217185e4db8ded",
-        "target": "test3",
-        "status": "BATCH_RUNNING_ONLY; NOT ACCEPTANCE",
-        "started_after_utc": "2026-11-29T03:00:00+00:00",
-        "completed_parts": [
-          {
-            "label": "P5-FINAL-53AB907-20261129-NATIVE-A",
-            "leg": "A",
-            "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-A.json",
-            "selected": 2030,
-            "passed": 2030,
-            "expected_selected": 2030,
-            "deselected": 0,
-            "expected_deselected": 0,
-            "seconds": 1827.8,
-            "verdict": "GREEN",
-            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-            "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
-          },
-          {
-            "label": "P5-FINAL-53AB907-20261129-NATIVE-B1",
-            "leg": "B",
-            "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-B1.json",
-            "selected": 21999,
-            "passed": 21996,
-            "expected_selected": 21999,
-            "deselected": 0,
-            "expected_deselected": 0,
-            "seconds": 8347.9,
-            "verdict": "RED",
-            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-            "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
-          }
-        ]
+        "kind": "FINAL_D178_PREGATE",
+        "session": 1956,
+        "head": "d178293f433356aee5f808d8dff58b030bbaaa57",
+        "native_label": "P5-FINAL-D17829-20261129-NATIVE"
+      },
+      {
+        "kind": "OWNED_CLAIM_SYNC",
+        "session": 25542,
+        "pid": 320800,
+        "policy": "no break/kill/allowdeletions; foregroundsyncslowGitcommands, read-onlyinspectiononly"
       }
     ],
     "full_pregate_22cf": {
@@ -27421,7 +27394,254 @@
       },
       "observer_records": 6,
       "observer_errors": [],
-      "observer_overflow": false
+      "observer_overflow": false,
+      "test2_terminal": {
+        "proof": {
+          "qualification": "NONE_DIAGNOSTIC_ONLY",
+          "original_gate_exit": 1,
+          "official_child_terminal": true,
+          "frozen_removed": true,
+          "archive": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-53AB-INITIAL-P4-3-T2-NB-R1.zip",
+            "sha256": "8ee1eefbea50833284fb4d458834e16fb6f935732b68c5ca1ee9e7e928477bb9"
+          },
+          "primary_error_type": null,
+          "secondary_errors": []
+        },
+        "outcomes": {
+          "passed": 1,
+          "failed": 2
+        },
+        "all_initial_P4": "APPROVED/held+answer+approvalTrue/replayedFalse/reasons[]",
+        "quality_ages_ns": {
+          "own_rollback": [
+            948713838,
+            948742184
+          ],
+          "same_files": "~0.613s",
+          "RC20": "~0.206s"
+        },
+        "maximum_ns": 3000000000,
+        "observer": "all6OBSERVED_ONLY/errors[]/overflowfalse",
+        "actual_later_failure": "SYSTEM TX2 Runtime.observe/RetainedJob.collect at min rawGateRead6/rawGateWrite6/report90; complete currentcost unknown",
+        "historical_B1_initial": "NOT_REPRODUCED; remainsUNKNOWN, never retagged"
+      }
+    },
+    "test2_loan_user_decision": {
+      "decision": "APPROVED_ONE_TIME_TEST2_DIAG_LOAN",
+      "recorded_utc": "2026-11-29T07:03:48.466161+00:00",
+      "user_answer": "اعتماد إعارة test2 للتشخيص (موصى به)",
+      "scope": "Only three original P4 initial-refusal diagnostic cases; H53ab unchanged; final qualification stays test3; at most2 native jobs; preserve P7 namespaces and Claude data-tool work",
+      "request_id": "call_e4a2441ccf8d49dfa12b1f7140aad3e4",
+      "source_manifest_sha256": "f1a0cc60f3ea13c9255962a8b8fd4988b7861d6e5e988bfe7112305021ffd67d",
+      "routing_manifest_sha256": "3bd3aa1a69d8ce0424fba0e593cd6c698f0844075fa37c5b5910953e8c2be7c3",
+      "tracked_decision_publication": "readme-answers/HANDOFF in next actual repair/publication commit, not frozen H",
+      "decision_id": "P5-TEST2-INITIAL-P4-DIAG-LOAN-20261129",
+      "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\initial-p4-test2-option-r1\\user-approval.json",
+      "approval_sha256": "edf61b26d5ee05651453a4870b0670e34aefc7e6ff8104facd2f5e05085f3ebd",
+      "tracked_record_pending": "Preserve frozenH; append readme-answers/HANDOFF/memory in next actual repair commit; do not ask again."
+    },
+    "native_transport_disposition": {
+      "parent_session": 27649,
+      "parent_terminal_exit": 1,
+      "actual_parent_status": "ERROR_PRESERVED",
+      "warning": "exit0 in stored result is stale pregate, NOT native acceptance; no result came back from B2, cleanup unproven",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-53AB907-20261129-NATIVE\\result.json",
+      "original_parts": [
+        {
+          "label": "P5-FINAL-53AB907-20261129-NATIVE-A",
+          "leg": "A",
+          "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-A.json",
+          "selected": 2030,
+          "passed": 2030,
+          "expected_selected": 2030,
+          "deselected": 0,
+          "expected_deselected": 0,
+          "seconds": 1827.8,
+          "verdict": "GREEN",
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+        },
+        {
+          "label": "P5-FINAL-53AB907-20261129-NATIVE-B1",
+          "leg": "B",
+          "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-B1.json",
+          "selected": 21999,
+          "passed": 21996,
+          "expected_selected": 21999,
+          "deselected": 0,
+          "expected_deselected": 0,
+          "seconds": 8347.9,
+          "verdict": "RED",
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+        }
+      ],
+      "original_B2_run": "/data/test-runs/P5-FINAL-53AB907-20261129-NATIVE-B2-20261129T055325Z",
+      "readonly_verified_utc": "2026-11-29T07:38:39.091408+00:00",
+      "original_B2_owner": {
+        "pgid": 27283,
+        "leader_start": 66560484
+      },
+      "original_B2_live_pids": [],
+      "original_B2_result_json": "NOT_CREATED; original processes absent; result recovery cannot prove completion",
+      "runner_lock_record": "Original B2 group absent and its owned run officially removed; test3 retained by Root P5 for remaining work",
+      "frozen_preserved": "Exact original H worktree retained; original ERROR/INFRA receipts byte-held",
+      "B3": "UNLAUNCHED",
+      "recovery_owner": "p5_native_shard_receipts read-only official API/receipt plan; Root handles SSH",
+      "constraints": "No recovery proposal adopted. Original H incomplete; no oldB3 launch or deltaeligibility/GREEN retag. Use actual current-head qualification only.",
+      "original_B2_terminal_report": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\b2-original-pytest-report-r1.json",
+        "sha256": "a3b136af04fec8eef9afbaab852923fd532daf60b31519cb3a4a6c7c06186238",
+        "exit_status": 3,
+        "outcomes": {
+          "failed": 2,
+          "passed": 9668
+        },
+        "selected_completed": 9670,
+        "expected_selected": 20149,
+        "deselected": 0,
+        "failure_ids": [
+          "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+          "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]"
+        ],
+        "qualification": "NONE_PARTIAL_INTERRUPTED_DATA"
+      },
+      "inventory_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\b2-terminal-inventory-r1.json",
+      "recovery_proposal": "UNADOPTED; missing original complete result prevents recovery route. Partial source review has OPEN finding; no executable controls or official changes.",
+      "original_B2_remote_cleanup": "VERIFIED_OWNED_REMOVED_AFTER_ARCHIVE",
+      "interrupted_original_archive_sha256": "2ce0965dbff9def669738c5a639ca167bd9c8dd37fb66dff68326ef02abc52e2",
+      "cleanup_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-53AB907-20261129-NATIVE\\interrupted-b2-data-r1\\cleanup-completion.json"
+    },
+    "paper_system_purpose_repair": {
+      "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\source-repair",
+      "branch": "codex/p5-53ab-native-repair",
+      "claim_commit": "962cdf77215bb416ed2449ce2dc0ff067f268369",
+      "sync_claim": "session10225 TERMINAL1 LOCK_HELD; preserved no break/allowdeletions",
+      "status": "COMMITTED_AND_PUSHED_TO_PR216; SOURCE_C0/STATIC_PASS; XB18PASS; ORIGINAL_NATIVE2PASS_COMPLETION_DATA_ARCHIVED_AND_OWNED_CLEANUP_DONE; FORMAL_CURRENT_HEAD_GATE_PENDING",
+      "source_files": [
+        {
+          "path": "src/trader/sys/service/paper_settings.py",
+          "before_file": "before/src/trader/sys/service/paper_settings.py",
+          "before_sha256": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b",
+          "candidate_file": "candidate/src/trader/sys/service/paper_settings.py",
+          "candidate_sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+        },
+        {
+          "path": "src/trader/execution/settings_writes.py",
+          "before_file": "before/src/trader/execution/settings_writes.py",
+          "before_sha256": "d37f6f3158486fb81f8a2bff74c7489a6058af1b2b117d68b9dec45cb6971db9",
+          "candidate_file": "candidate/src/trader/execution/settings_writes.py",
+          "candidate_sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+        },
+        {
+          "path": "src/trader/sys/service/paper_order_records.py",
+          "before_file": "before/src/trader/sys/service/paper_order_records.py",
+          "before_sha256": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b",
+          "candidate_file": "candidate/src/trader/sys/service/paper_order_records.py",
+          "candidate_sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+        }
+      ],
+      "manifest_sha256": "79fec97cd2ae94b076bf5c389fd9a361672da3a674616005c504205a876d4d46",
+      "integrated_source_delta_review": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "review_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\paper-system-purpose-calibration-source-review-79fec97c.json",
+      "review_sha256": "9f9e17c23fab93c3351221e59d6d77d8cffac70fcdf74e1353bfa77d7ad1daba",
+      "purpose": "Existing PAPERprocessingfloor70/default8 and originalconfiguredreport90 preserved; immutable originalinputs.deadline cap added, raw6/LIVE/freshness/TTL/FULL unchanged",
+      "pending": "Original H B1initial3 reasons not fully reproduced/measured; B2two original short failures diagnosticpacket now being prepared; formalcurrentN qualification/review finalassociation/merge/publication OPEN",
+      "original_carrier": "R remainscleanH53ab; originaltest3B2frozenH unchanged",
+      "repair_commit": "dd1f35e5c2",
+      "main_merge_commit": "c7108cdb67",
+      "current_PR216_head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+      "entire_src_tree": "1ab01ed698be3fb436008f54252f9f309dab8065",
+      "current_main_joined": "c7f449b1f7c8c4eb9aad15941366413635be3eda",
+      "local_worktree_clean": true,
+      "negative3": "New tracked tests/unit/execution/test_settings_parent_deadline.py, then type-only imports moved under TYPE_CHECKING (Ruff+formatPASS; unchanged assertions/logic); next exact-head qualification covers final bytes",
+      "x86_calibration": {
+        "label": "DIAG-P5-53AB-SYSTEM-CAL-XB-R1",
+        "passed": 18,
+        "seconds": 78.1,
+        "archive_sha256": "63fc11dfbfe2ee4d80e32dd01d813b1fda1d56541cfe241bc9ff2779c73f4035",
+        "identity_and_owned_cleanup": true
+      },
+      "native_calibration": {
+        "label": "DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1",
+        "actual_remote_complete": true,
+        "passed": 2,
+        "seconds": 332.6,
+        "original_client_exit": 3,
+        "original_caller_errors": "SSH sample028/transport preserved; no retag",
+        "archive_sha256": "46b90200d734947eff2b2150308e9e5010e2a9e7a35a1556dcd3881771ac0f14",
+        "cleanup_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-53AB-SYSTEM-CAL-T2-NB-R1\\recovery-r2\\cleanup-completion.json",
+        "same_files_complete_TX2_collect_s": 7.901411096,
+        "same_files_complete_Writer_FULL_s": 6.916006768,
+        "original_parent_cap_and_rawGateWrite6000_held": true,
+        "load": "28 valid/16CPU/load1m3.2..5.0; sample028SSH255 gap retained/no backfill",
+        "RC20_final_spans": "UNKNOWN_TRANSPORT_LOSS",
+        "qualification": "NONE_DIAGNOSTIC_COMPLETION_DATA_ONLY"
+      },
+      "local_native_measurement_manifest": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\system-calibration-native-local-r1\\MANIFEST.json",
+      "test2_loan": "RELEASED_AFTER_VERIFIED_OWNED_CLEANUP; no permission to expand P5 acceptance onto test2"
+    },
+    "b2_two_case_diagnostic_current": {
+      "status": "COMPLETED_CURRENT_PRODUCT_NATIVE2PASS_NOT_FULL_PHASE_ACCEPTANCE",
+      "source_head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+      "source_src_tree": "1ab01ed698be3fb436008f54252f9f309dab8065",
+      "final_packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b2-finite-diagnostic-N216e5c-r4-20261129\\MANIFEST.json",
+      "manifest_sha256": "251943785ba60e146a1c3c803c93d4e9db8fde725f4604450487355d1cd01b6f",
+      "x86": "2PASS37.9s/archive069974d8e473e6e4ef84cb6d7603eccbbe282cdf1fa246c4b46a0ba00e35125f",
+      "native": "2PASS160.2s/archive dcf5ce8236c6f08a226384ff75acb6d2d0e473483c29c31f47ae5bf41a72aace",
+      "observation": "4OBSERVED_ONLY/errors[]/overflowfalse; exactoriginalcollection/executionorder;412actualallocations/412originalconnectionlostreturnssockNone;0active/unclosed, fundingrefusalNOT_REPRODUCED",
+      "cleanup": "Originalofficial remote/localownedcleanupPROVEN; no new nativejobrunning",
+      "history": "HistoricalB2causesnotinferred; originalpartialH data/ERROR/INFRA preserved. Stopdiagnosticreplay; finalwholecoverscurrentH.",
+      "reuse": "Originalowningfile24PASS retained; changedobservercompat2only. R3earlypreflightpyprojectpathrefusedbeforefreeze/runtime; R4explicitfilename+staticallpinsguardfixed, noSource/body/budgetchange."
+    },
+    "router_transport_cache_proposal": {
+      "status": "ADOPTED_EXACT_REVIEWED_5e_SOURCE_IN_FINAL_D178",
+      "packet_r1": ".cache/p5-native-shard-receipts-20261127/router-transport-r1/MANIFEST.json",
+      "manifest_sha256": "6333d117316fcfde102c56e6d27f3389c6fc43d4139283695043c14b193c1c2f",
+      "candidate_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+      "scope": "Proposed observerconsoleEPIPE drain; actual logger/read/exit/cancel/ownership/deadlines remain; no polling/clock/newbudget/secondlaunch/qualifyroute",
+      "controls": "7pipe+9transport executableUNRUN; integratedreview found StringIOmissingbuffer testharness flaw before runtime; p5_native_shard_receipts preparing R2CONTROL-onlyfix, candidatebytesheld",
+      "review": "p5_integrated_review active on exact toolcandidate, folds existingSource3C0 without repeating18Source review; no officialSource edits/ownership claim yet",
+      "limits": "No laterauto-wait/poll/relaunch/qualifierrecovery. Exceptionaldescendantconcernunchangedexplicit; no historicalB2causeclaim. Originalrealdeadlines,target,owner,cancel/log/read/childexitkept.",
+      "final_manifest": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-shard-receipts-20261127\\router-transport-r3\\MANIFEST.json",
+      "runtime_final": "Exact5e Linux7+9PASS archive0c61db1ef8180f13599a62d688fa437610b89977ef777828109ec2c1ba6a6d00; controlsonly",
+      "review_final": "3629ad9c7246a88b140f9c7c7b52a2c8901676a651ba7bf1c4a7c809a317d336 CLOSED0_SOURCE_ONLY",
+      "source_claim": "55f255d2be; sync25542 ongoing ownedPID320800, no lockbreak",
+      "repair_commit": "b05d8b529a98e03c92a26ec3982e377a15dee5a4",
+      "final_head": "d178293f433356aee5f808d8dff58b030bbaaa57"
+    },
+    "finish_sync": "session31215 TERMINAL1 LOCK_HELD. Code216e pushed; checkpointcache savedcanonical. No lock break/allowdeletions/watch started.",
+    "final_train_d178": {
+      "head": "d178293f433356aee5f808d8dff58b030bbaaa57",
+      "tree": "521eb41deff7c75586fea66622cbedfee400a136",
+      "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+      "native_label": "P5-FINAL-D17829-20261129-NATIVE",
+      "x86_label": "P5-FINAL-D17829-20261129-X86",
+      "collect_label": "P5-FINAL-D17829-20261129-COLLECT",
+      "input_label": "P5-FINAL-D17829-20261129-INPUTS",
+      "entire_src_tree": "1ab01ed698be3fb436008f54252f9f309dab8065",
+      "runner_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+      "formal_phase_closed": false,
+      "state": "NEW_REPAIRED_CARRIER_FULL_REQUIRED_NOT_LAUNCHED",
+      "fallback_reason": "New Source3/B2 plus tracked Tool5e carrier requires a new whole final train; scripts/linux_gate.py is excluded by delta condition2. No older-head receipt supplies qualification.",
+      "tool_source_review": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\router-transport-r3-final-source-association-6333d117.json",
+        "sha256": "3629ad9c7246a88b140f9c7c7b52a2c8901676a651ba7bf1c4a7c809a317d336",
+        "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+      },
+      "final_head_review_status": "PENDING_ROOT_EXACT_HEAD_ASSOCIATION_NOT_GREEN",
+      "evidence_association": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-tool5e-carrier-20261129\\state\\evidence-association.json",
+      "controller": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-tool5e-carrier-20261129\\final_train.py",
+      "controller_sha256": "9c833b18e935c6ba655520dc8e1a5c0f1917a72f05d7aeb92d091c4a54bb9454",
+      "packet_manifest_sha256": "eca47e16c07e466aa58daeec9825db0b4ea8d8d827acb3ff38390283b0cae7cf",
+      "phase": "ONE_FULL_PREGATE_RUNNING",
+      "prepare_session": 1956,
+      "review": "p5_integrated_review finalHsourceassociationactive; reuseSource18+Src3+ToolsourceC0, runtimegatesseparate",
+      "public_closure": "p5_public_closure adaptingexistingpublisherexactD178 CACHE-only, all18nulluntilactualfacts; noexecute",
+      "ETA_baseline": "OldD9pyteststepssum34201.9s=9h30; setup/PG/collections outside. Usergivenconditional10–12hfromabout11:56KSA onlyifnofailure. NewdurationUNKNOWN.",
+      "sequence": "Observe1956 actualterminal/status. OnlyafterGREEN prepare->collect4actualAD/AA/BD/BA once->buildonce->x86whole--serial, observeRUNNING_ONE_WHOLE_SERIAL_GATE beforeparallel nativeA+3Bserialtest3 under6h/member. No newSource/PG/collect/prepare/secondverify onunchangedsource.",
+      "refusal": "Preserveanynonzero/UNKNOWN/locks; no oldH qualification, no falseGREEN/deltaexception."
     }
   }
 }

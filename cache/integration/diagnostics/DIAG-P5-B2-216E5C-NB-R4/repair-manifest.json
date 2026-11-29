@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "status": "FROZEN_R4_EXPLICIT_CONFIG_CUSTODY_DIAGNOSTIC_UNRUN",
+  "source_expected_head": "216e5c7f4992c05150ea3d290bd4439760457c13",
+  "source_expected_src_tree": "1ab01ed698be3fb436008f54252f9f309dab8065",
+  "source_files": [],
+  "selectors": [
+    "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]"
+  ],
+  "x86_selectors": [
+    "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]"
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_d9_rc20_base.py",
+      "file": "staging/tests/support/p5_d9_rc20_base.py",
+      "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+      "change": "Exact existing base reuse"
+    },
+    {
+      "path": "tests/support/p5_b2_original_r2.py",
+      "file": "staging/tests/support/p5_b2_original_r2.py",
+      "sha256": "416e5871e2a736a0f3e6741e6597f2f819d05bfa8301f9209948035718788320",
+      "change": "R2 finite observer input only"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "bad31ccd1f53694eec77c36e444e6996abd389a474eadc1f156ee06e1ae12b17",
+      "change": "R2 finite observer input only"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/marketdata/support.py",
+      "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+    },
+    {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "sha256": "eee66b267b2169549cf940e3c08410240ca7d7d7611888310e0207d027696e91"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "sha256": "0fe57e79c4c46d953bcbf26b80264041d5e9890866627caff7403b9474ca3b3b"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "8e879a0a33a7ed99ae25878f3c2ea443ed98f4ff582299897e4ad2f9264f113a",
+  "static": {
+    "compile": "PASS4",
+    "monitoring_guard": "PASS4",
+    "F821": "R2 exit0 reused, new branch uses same existing names and fixed pyproject.toml literal",
+    "reused_receipt_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b2-finite-diagnostic-N216e5c-r2-20261129\\static.json",
+    "reused_receipt_sha256": "e8baf30ac1a42ca47675664b28970831fe6ba956756c46fbf47eb00fbfe36b6f",
+    "runtime": "UNRUN-PENDING-LINUX"
+  },
+  "structural_proof_sha256": "4735b38ef05d95ec1a7f343a99b687181897f310409a7ef9299c39a05cd1f0a3",
+  "R1_immutable": {
+    "manifest_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b2-finite-diagnostic-N216e5c-20261129\\MANIFEST.json",
+    "manifest_sha256": "01141df7323ad8952f3838d2e8f790555b77ea155886f1752bb6444b5878d1df",
+    "XB_label": "DIAG-P5-B2-216E5C-XB-R1",
+    "XB24_green_archive": "95e658d01020f3b547a4a2600cd6aad3af3ab20e49f8b00cebfb24cb90adf92d",
+    "observer_outputs_sha256": "913f0b78c24c52a8da32e1f15d264d920d399096c7e7d8aaa6de87db58b6fd3d"
+  },
+  "scope": "Only exact2 compatibility and native diagnostics, zero tracked overlays; original tests/time/Source/GC unchanged. Root dispatch only.",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "R2_immutable": {
+    "manifest_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b2-finite-diagnostic-N216e5c-r2-20261129\\MANIFEST.json",
+    "manifest_sha256": "00a6a43e3462b94c0743c11174d9125612ff3b674b0aee305215c27095de098f",
+    "reason": "Held for one stale emitted scope label; observer and tested inputs unchanged."
+  },
+  "metadata_preflight": {
+    "path": "metadata-preflight.json",
+    "sha256": "30e2983011609162909531cc1315d384d272abd54186dfad6310edd1963ff28e",
+    "source_rows": 11,
+    "staging_rows": 3,
+    "status": "PASS"
+  },
+  "R3_immutable": {
+    "manifest_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b2-finite-diagnostic-N216e5c-r3-20261129\\MANIFEST.json",
+    "manifest_sha256": "ecf9fd4b3c1295a2a7f5b30a904649187072aa8e23a5cc91844b8023b6777961",
+    "preflight_refusal": "Declared pyproject.toml hash matched but old allowed-path grammar refused before runtime/freeze. No bypass performed."
+  }
+}

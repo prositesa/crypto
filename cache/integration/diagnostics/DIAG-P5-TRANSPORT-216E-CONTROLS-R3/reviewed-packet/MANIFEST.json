@@ -1,0 +1,73 @@
+{
+  "schema": "router-original-transport-repair-packet-v3",
+  "state": "RUFF_FORMAT_PASS_RUNTIME_NOT_RERUN_PENDING_ROOT_REVIEW_ADOPTION",
+  "official_or_product_source_edited": false,
+  "r1_r2_immutable": true,
+  "candidate_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+  "baseline_sha256": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+  "predecessor": {
+    "r2_manifest_sha256": "8d8b5464947ea05ea78113255f7b68250f3791f2d0fa5c2aa1fa16e5a153a054",
+    "r2_source_sha256": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676"
+  },
+  "files": {
+    "AST-COMPATIBILITY.json": "49c0be757da4a0bb2dcbc9b9c96ca26c761303d0cd3c52f6606e628e6d17cb36",
+    "baseline/linux_gate.py": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e",
+    "candidate/linux_gate.py": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+    "conformance-only.patch": "cdeb96779f39a48e86fa051d2e75f208e261c63d7eea4fb52f2c35e3d54da4f9",
+    "format-apply.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format-check.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pipe_controls.py": "7fe0554a1c49ddf81e5a97d176b2937a9d0f6a1a2d249140d4cbbef453092416",
+    "README.md": "89436dd5716aab91bdbb71210eed8312272890a71d54ebe69102d2c8feb6c7d5",
+    "router-transport.patch": "173dc51aa4e9da8f72e5be1f90b786e228e8d5fbcb5c60cbabd5fc99d861ca0f",
+    "ruff-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ruff-check.stdout.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "static-results.json": "6c9fbed3676f17243452c4de50d93ef11d034d95b7211c331cc79fe72187954d",
+    "transport_controls.py": "c7882161c41aca92a1ffc48547db5b57e700628a8c3f05a469a32dde3ac0d14a"
+  },
+  "static_checks": {
+    "ruff": "ACTUAL_PASS_EXIT0",
+    "format_check": "ACTUAL_PASS_EXIT0",
+    "no_cache": true,
+    "config": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\pyproject.toml",
+    "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "stdin_filename": "scripts/linux_gate.py",
+    "results": "static-results.json",
+    "scope": "Windows static tools only; no candidate/product import or execution"
+  },
+  "semantic_compatibility": {
+    "complete_inverse_ast_equal": true,
+    "proof": "AST-COMPATIBILITY.json",
+    "only_safe_runtime_syntax_deltas": [
+      "named Final255 constant at original2uses",
+      "quoted ignored typing.cast type argument",
+      "equivalent BrokenPipeError suppression only after result save"
+    ],
+    "other_deltas": "Comments/noqa/layout only; original budgets/owner/cancel/transport behavior held"
+  },
+  "controls": {
+    "pipe_controls.py": {
+      "test_count": 7,
+      "only_candidate_input_pin_changed": true,
+      "r2_sha256": "3180c3b712cda823aa4d0a15aa4a7512cd084c4317d8f81fb17b3aec7fbc5eb8",
+      "r3_sha256": "7fe0554a1c49ddf81e5a97d176b2937a9d0f6a1a2d249140d4cbbef453092416",
+      "command": "python -I /controls/pipe_controls.py --candidate /controls/candidate/linux_gate.py --baseline /controls/baseline/linux_gate.py"
+    },
+    "transport_controls.py": {
+      "test_count": 9,
+      "only_candidate_input_pin_changed": true,
+      "r2_sha256": "1d55505bce6c169283c3047189adff1894f15d8e82ef3a030ec7ba3f72cc3cf6",
+      "r3_sha256": "c7882161c41aca92a1ffc48547db5b57e700628a8c3f05a469a32dde3ac0d14a",
+      "command": "python -I /controls/transport_controls.py --candidate /controls/candidate/linux_gate.py --baseline /controls/baseline/linux_gate.py"
+    }
+  },
+  "runtime_evidence": {
+    "reported_by": "Root",
+    "linux_result": "7+9 PASS no issues",
+    "candidate_sha256": "61570a2c1da6875d2456789f5443afd4e46750f737e8daac79874e1ecf5c3676",
+    "archive_sha256": "20f95f637bfdaea366e01ad9a7c4b293fb1c4425a8fd47e45269e37c29b93a73",
+    "r3_runtime": "NOT_RERUN; Root decides focused verification/adoption; no new runtime GREEN claim"
+  },
+  "runtime_here": "NOT_RERUN; no gate, test, Docker, SSH, Git, launch, stop, cleanup or lock action",
+  "adoption": "No adoption; Root decides exact review and focused verification. No new deadline API, polling or qualifier route."
+}

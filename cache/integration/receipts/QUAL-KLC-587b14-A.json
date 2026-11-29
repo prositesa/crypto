@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KLC-587b14-A",
+ "label": "QUAL-KLC-587b14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-KLC-587b14-A",
+  "--",
+  "tests/unit/scaffold/test_tape_kraken.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T09:11:40Z",
+  "head": "587b14add92243306ebc50156bfcf5a7a0cbcc2a",
+  "tree": "3ac2a2b94327a5848a0a7beb659ace9c059d8844",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "03ff46b62b79b6b6e3cab909b2c38968c1bd176b53085bd70b5a8625748537b5"
+ },
+ "after": {
+  "utc": "2026-11-29T09:12:41Z",
+  "head": "587b14add92243306ebc50156bfcf5a7a0cbcc2a",
+  "tree": "3ac2a2b94327a5848a0a7beb659ace9c059d8844",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "03ff46b62b79b6b6e3cab909b2c38968c1bd176b53085bd70b5a8625748537b5"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_tape_kraken.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_tape_kraken.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_tape_kraken.py"
+   ],
+   "pregate_stdout_sha256": "f9c0b141cd89dab7c7073ab3656dc499867814cd766e02c39a8eb4590f3e994d",
+   "source_head": "587b14add92243306ebc50156bfcf5a7a0cbcc2a",
+   "source_tree": "3ac2a2b94327a5848a0a7beb659ace9c059d8844",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-KLC-587b14-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 200996
+}

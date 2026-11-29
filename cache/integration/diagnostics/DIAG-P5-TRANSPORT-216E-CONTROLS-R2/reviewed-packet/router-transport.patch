@@ -1,0 +1,333 @@
+--- scripts/linux_gate.py (b9906d preimage)
++++ scripts/linux_gate.py (CACHE candidate)
+@@ -1668,6 +1668,16 @@
+     _docker(["docker", "kill", name])
+ 
+ 
++def _echo_output(chunk: bytes) -> bool:
++    """A disconnected observer must not interrupt the original job or its saved log."""
++    try:
++        sys.stdout.buffer.write(chunk)
++        sys.stdout.buffer.flush()
++    except BrokenPipeError:
++        return False
++    return True
++
++
+ def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> None:
+     """Copy a child's output line by line into ``handle`` (and to the terminal if ``echo``)."""
+     if stream is None:
+@@ -1675,8 +1685,7 @@
+     for chunk in iter(stream.readline, b""):
+         handle.write(chunk)
+         if echo:
+-            sys.stdout.buffer.write(chunk)
+-            sys.stdout.buffer.flush()
++            echo = _echo_output(chunk)
+ 
+ 
+ def run_container(
+@@ -2944,15 +2953,31 @@
+     last = b""
+     tail: list[bytes] = []
+     marker = RESULT_MARKER.encode("ascii")
+-    if process.stdout is not None:
+-        for line in iter(process.stdout.readline, b""):
+-            if line.startswith(marker):
+-                last = line
+-                continue
+-            tail = [*tail[1 - TAIL_LINES :], line]
+-            sys.stdout.buffer.write(line)
+-            sys.stdout.buffer.flush()
+-    code = process.wait()
++    echo = True
++    failure: BaseException | None = None
++    try:
++        if process.stdout is not None:
++            for line in iter(process.stdout.readline, b""):
++                if line.startswith(marker):
++                    last = line
++                    continue
++                tail = [*tail[1 - TAIL_LINES :], line]
++                if echo:
++                    echo = _echo_output(line)
++    except BaseException as error:
++        failure = error
++    finally:
++        try:
++            if process.stdout is not None:
++                process.stdout.close()
++        except BaseException as error:
++            if failure is None:
++                failure = error
++            else:
++                failure.add_note(f"secondary child pipe close: {type(error).__name__}: {error}")
++    if failure is not None:
++        raise failure
++    code = process.wait()  # Explicit cancellation still reaches the original owner cleanup.
+     text = b"".join(tail).decode("utf-8", errors="replace")
+     try:
+         return code, find_result(last.decode("utf-8", errors="replace")), text
+@@ -3128,7 +3153,10 @@
+         finally:
+             lock.release()
+     _write_json(base / ROUTER_RESULT, result)
+-    print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
++    try:
++        print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
++    except BrokenPipeError:
++        pass  # The original result.json is already saved; its observer has disconnected.
+     return EXIT_GREEN if result["complete"] else EXIT_INFRA
+ 
+ 
+@@ -3140,6 +3168,8 @@
+     private: Path | None = None,
+     grace_s: int = ROUTER_STOP_GRACE_S,
+     e18: bool = False,
++    expected_owner: Mapping[str, int] | None = None,
++    expected_job_sha256: str = "",
+ ) -> int:
+     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
+     remove its directory and, while no run holds the lock, what runs left in /data/s and /scratch
+@@ -3149,6 +3179,20 @@
+     scratch = scratch or Path(ROUTER_SCRATCH)
+     private = private or Path(ROUTER_PRIVATE)
+     base = runs / validate_run(run)
++    if expected_owner is not None:
++        current = _read_json_object(base / ROUTER_OWNER)
++        if (
++            set(expected_owner) != {"pgid", "leader_start"}
++            or any(type(v) is not int or v <= 0 for v in expected_owner.values())
++            or expected_owner["pgid"] <= 1
++            or current != dict(expected_owner)
++            or group_alive(current)
++            or re.fullmatch(r"[0-9a-f]{64}", expected_job_sha256) is None
++            or hashlib.sha256((base / ROUTER_JOB).read_bytes()).hexdigest()
++            != expected_job_sha256
++        ):
++            print("original transport completion owner/job is foreign, changing or active")
++            return EXIT_INFRA
+     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
+         print(f"stopped the processes of run {run}", flush=True)
+     shutil.rmtree(base, ignore_errors=True)
+@@ -4878,11 +4922,26 @@
+     )
+ 
+ 
+-def clean_command(run: str) -> str:
++def clean_command(
++    run: str, *, expected_owner: Mapping[str, int] | None = None, expected_job_sha256: str = ""
++) -> str:
+     """Stop what still runs of the run and remove its directory (``router-clean``; on success, on
+     failure and after Ctrl-C); a run that never unpacked its tree has no process to stop."""
+     base = f"{ROUTER_RUNS}/{validate_run(run)}"
+     script = f"{base}/work/scripts/linux_gate.py"
++    if expected_owner is not None:
++        if (
++            set(expected_owner) != {"pgid", "leader_start"}
++            or any(type(v) is not int or v <= 0 for v in expected_owner.values())
++            or expected_owner["pgid"] <= 1
++            or re.fullmatch(r"[0-9a-f]{64}", expected_job_sha256) is None
++        ):
++            raise UsageError("invalid original completion owner/job")
++        return (
++            f"exec {ROUTER_PYTHON} -I {script} router-clean --run {run} "
++            f"--owner-pgid {expected_owner['pgid']} --owner-start {expected_owner['leader_start']} "
++            f"--job-sha256 {expected_job_sha256}"
++        )
+     return (
+         f"if [ -f {script} ]; then exec {ROUTER_PYTHON} -I {script} router-clean --run {run}; "
+         f"else rm -rf -- {base}; fi"
+@@ -5130,7 +5189,8 @@
+ 
+ 
+ def _clean(
+-    link: RouterLink, run: str, cwd: Path, *, e18_sha: str = "", e18_unstarted: bool = False
++    link: RouterLink, run: str, cwd: Path, *, e18_sha: str = "", e18_unstarted: bool = False,
++    expected_owner: Mapping[str, int] | None = None, expected_job_sha256: str = ""
+ ) -> bool:
+     try:
+         code, output = link.remote(
+@@ -5139,7 +5199,7 @@
+                 if e18_unstarted
+                 else _e18_command(run, e18_sha, "clean")
+                 if e18_sha
+-                else clean_command(run)
++                else clean_command(run, expected_owner=expected_owner, expected_job_sha256=expected_job_sha256)
+             ),
+             cwd=cwd,
+         )
+@@ -5150,12 +5210,47 @@
+     return code == 0
+ 
+ 
++def _transport_completion_owner(
++    link: RouterLink, run: str, run_dir: Path, result: Mapping[str, Any] | None,
++    document: Mapping[str, Any], files: int,
++) -> tuple[dict[str, int], str] | None:
++    """One original-run capture, never polling or restarting the original native deadline."""
++    if (
++        not result or result.get("complete") is not True
++        or result.get("machine") != ROUTER_MACHINE
++        or result.get("router", {}).get("run") != run
++    ):
++        return None
++    for name in (ROUTER_JOB, ROUTER_OWNER):
++        code, _ = link.copy(
++            f"{link.target.host}:{ROUTER_RUNS}/{run}/{name}", f"./transport-{name}", cwd=run_dir
++        )
++        if code:
++            return None
++    job_path = run_dir / ("transport-" + ROUTER_JOB)
++    captured = _read_json_object(job_path)
++    owner = _read_json_object(run_dir / ("transport-" + ROUTER_OWNER))
++    if captured != {**document, "files": files}:
++        return None
++    try:
++        _loaded_job(captured, job_path)
++    except UsageError:
++        return None
++    if (
++        set(owner) != {"pgid", "leader_start"}
++        or any(type(v) is not int or v <= 0 for v in owner.values())
++        or owner["pgid"] <= 1
++    ):
++        return None
++    return cast(dict[str, int], owner), hashlib.sha256(job_path.read_bytes()).hexdigest()
++
++
+ def _router_run(
+     link: RouterLink, label: str, job: RouterJob, run_dir: Path
+ ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
+-    """Check the target (``check_target``), pack, create the run directory, upload, run, fetch
+-    the result and ALWAYS stop the run and remove its directory (also after Ctrl-C); the run's
+-    name, its result, whether it was removed and the pack's counts. A run directory whose name
++    """Check, pack, launch once and fetch the original result. Ordinary completion and explicit
++    cancellation use owned cleanup; unresolved network/deadline loss preserves the original run.
++    Return its name, judged result, removal proof and pack counts. A run directory whose name
+     never came back is removed by a later run (``sweep_runs``)."""
+     check_link(link, job)
+     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
+@@ -5172,6 +5267,9 @@
+         run = ""
+         removed = False
+         courier_uploaded = False
++        preserve = False
++        completion_owner: dict[str, int] | None = None
++        completion_job_sha256 = ""
+         try:
+             run = _make_run(link, label, staging)
+             print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} "
+@@ -5194,25 +5292,56 @@
+                 )
+             log = run_dir / f"router-{job.step}.log"
+             timeout_s = ROUTER_BUDGETS[job.mode] + ROUTER_MARGIN_S
+-            code, output = link.remote(
+-                (
+-                    start_command(run, job.mode, e18_sha=str(inputs["sha256"]))
+-                    if inputs
+-                    else start_command(run, job.mode)
+-                ),
+-                cwd=staging,
+-                timeout_s=timeout_s,
+-                log=log,
+-            )
++            try:
++                code, output = link.remote(
++                    (
++                        start_command(run, job.mode, e18_sha=str(inputs["sha256"]))
++                        if inputs
++                        else start_command(run, job.mode)
++                    ),
++                    cwd=staging,
++                    timeout_s=timeout_s,
++                    log=log,
++                )
++            except InfraError as error:
++                preserve = True
++                # Preserve any actual bytes that can be fetched, without assigning success
++                # to an exception whose original timeout/exit is not available here.
++                try:
++                    _fetch_result(link, run, run_dir, "")
++                except (KeyboardInterrupt, SystemExit):
++                    preserve = False  # Explicit cancellation still retires our original run.
++                    raise
++                except BaseException as fetch_error:
++                    error.add_note(f"original-run result fetch: {type(fetch_error).__name__}: {fetch_error}")
++                raise
+             if code == ROUTER_BUSY_EXIT:
+                 raise InfraError(
+                     f"the router is busy: run {_busy_holder(output)} holds "
+                     f"{router_lock(link.target)}; one test run at a time on each test "
+                     "container, start again when it has ended or choose another --target"
+                 )
++            preserve = code in (255, 124, 137)
+             result = _fetch_result(link, run, run_dir, output)
++            if preserve:
++                observed = (
++                    _transport_completion_owner(link, run, run_dir, result, document, counts["files"])
++                    if code == 255 and not inputs else None
++                )
++                _write_json(run_dir / "transport.json", {"ssh_exit": code, "original_run": run,
++                    "target": target_record(link.target), "result_captured": result is not None,
++                    "matched_original_completion": observed is not None,
++                    "automatic_wait_or_relaunch": False})
++                if observed is not None:
++                    completion_owner, completion_job_sha256 = observed
++                    preserve = False  # guarded cleanup still requires this owner inactive.
++                else:
++                    result = None  # Any captured bytes remain DATA, not a judged completion.
++        except (KeyboardInterrupt, SystemExit):
++            preserve = False  # User cancellation is not a network-disconnect disposition.
++            raise
+         finally:
+-            if run:
++            if run and not preserve:
+                 removed = (
+                     _clean(
+                         link,
+@@ -5222,11 +5351,16 @@
+                         e18_unstarted=not courier_uploaded,
+                     )
+                     if inputs
+-                    else _clean(link, run, staging)
++                    else _clean(link, run, staging, expected_owner=completion_owner,
++                                expected_job_sha256=completion_job_sha256)
+                 )
++            elif run:
++                _echo_output(f"warning: original run {ROUTER_RUNS}/{run} preserved; completion is unproven\n".encode())
+             else:
+                 print(f"warning: no run name came back; a later run removes what is left under "
+                       f"{ROUTER_RUNS}", flush=True)  # fmt: skip
++    if completion_owner is not None and not removed:
++        result = None  # Failed terminal/ownership retirement never becomes a judged completion.
+     return run, result, removed, {**counts, **({"e18_inputs": inputs} if inputs else {})}
+ 
+ 
+@@ -6295,13 +6429,25 @@
+     for name in ("router-inner", "router-clean", "router-role-inner"):
+         router_side = commands.add_parser(name, help=argparse.SUPPRESS)
+         router_side.add_argument("--run", required=True)
++        if name == "router-clean":
++            router_side.add_argument("--owner-pgid", type=int)
++            router_side.add_argument("--owner-start", type=int)
++            router_side.add_argument("--job-sha256", default="")
+     return parser
+ 
+ 
+ # The subcommands that run on the router itself (started by the laptop's remote commands only).
+ ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
+     "router-inner": lambda args: router_inner_main(args.run),
+-    "router-clean": lambda args: router_clean_main(args.run),
++    "router-clean": lambda args: router_clean_main(
++        args.run,
++        expected_owner=(
++            {"pgid": args.owner_pgid, "leader_start": args.owner_start}
++            if args.owner_pgid is not None or args.owner_start is not None or args.job_sha256
++            else None
++        ),
++        expected_job_sha256=args.job_sha256,
++    ),
+     "router-role-inner": lambda args: router_role_inner_main(args.run),
+ }
+ 

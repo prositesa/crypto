@@ -1,0 +1,47 @@
+{
+ "classification": "WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE_ACCEPTANCE",
+ "all_control_scripts_passed": true,
+ "results": [
+  {
+   "script": "pipe_controls.py",
+   "exit": 0,
+   "timed_out": false,
+   "container": "trader-linux-slot-3",
+   "actual": {
+    "schema": "native-router-pipe-controls-v1",
+    "status": "GREEN",
+    "classification": "SYNTHETIC_WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE_ACCEPTANCE",
+    "tests_run": 7,
+    "complete_control_suite": true,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "issues": []
+   },
+   "control_passed": true
+  },
+  {
+   "script": "transport_controls.py",
+   "exit": 0,
+   "timed_out": false,
+   "container": "trader-linux-slot-3",
+   "actual": {
+    "schema": "router-original-transport-controls-v1",
+    "status": "GREEN",
+    "classification": "SYNTHETIC_WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE_ACCEPTANCE",
+    "complete_control_suite": true,
+    "tests_run": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "issues": []
+   },
+   "control_passed": true
+  }
+ ],
+ "source_unchanged": true,
+ "packet_unchanged": true,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-TRANSPORT-216E-CONTROLS-R3.zip",
+ "archive_sha256": "0c61db1ef8180f13599a62d688fa437610b89977ef777828109ec2c1ba6a6d00",
+ "candidate_adopted": false
+}

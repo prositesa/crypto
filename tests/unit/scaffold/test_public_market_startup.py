@@ -2171,29 +2171,29 @@ def test_reload_whose_takeover_lock_cannot_be_created_still_starts_the_other_mod
     # The start-loop failure path: venues' takeover lock passes the pre-signal check (a regular
     # file) but mode 000 refuses its create to this uid1000 shell once venues outlasts the stop
     # wait. Venues reports incomplete; mirror, listed after it, still gets its waiting
-    # replacement ("still-stopping") or its started supervisor ("stopped").
+    # replacement ("still-stopping": its old supervisor stops behind the gate as well) or its
+    # started supervisor ("stopped": no old mirror supervisor, so its stop returns at once and
+    # no wall clock decides the branch).
     workers.install()
     gate = workers.root / "stop.gate"
     gate.write_bytes(b"")
+    running = ("venues", "mirror") if other == "still-stopping" else ("venues",)
+    workers.env["FAKE_STOP_GATE"] = str(gate)
     with gate.open("a", encoding="utf-8") as closed_gate:
         fcntl.flock(closed_gate, fcntl.LOCK_EX)
-        workers.env["FAKE_STOP_GATE"] = str(gate)
-        old = {"venues": workers.foreground("venues")}
-        if other == "stopped":
-            del workers.env["FAKE_STOP_GATE"]
-        old["mirror"] = workers.foreground("mirror")
-        workers.env.pop("FAKE_STOP_GATE", None)
+        old = {mode: workers.foreground(mode) for mode in running}
+        del workers.env["FAKE_STOP_GATE"]  # Only the old workers stop behind the gate.
         original: dict[str, dict[str, Any]] = {}
         for mode in old:
             (original[mode],) = ready_rows(workers.ready(frozenset({mode})), mode)
         takeover = workers.run / "venues.takeover.lock"
         takeover.write_bytes(b"")
         takeover.chmod(0)
-        # The stop wait is the subject: the gate holds venues (and mirror when still stopping).
-        workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = "3"
+        # The stop wait is the subject: every old supervisor stops behind the closed gate.
+        workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = "1"
         result = workers.reload("venues", "mirror")
         assert result.returncode == 1, result.stdout + result.stderr
-        assert "venues supervisor did not stop within 3 seconds" in result.stderr
+        assert "venues supervisor did not stop within 1 seconds" in result.stderr
         assert "venues reload incomplete: cannot prepare its takeover lock" in result.stderr
         assert "requested: venues" not in result.stdout
         assert stat.S_IMODE(takeover.stat().st_mode) == 0
@@ -2203,19 +2203,68 @@ def test_reload_whose_takeover_lock_cannot_be_created_still_starts_the_other_mod
             assert "mirror reload incomplete" in result.stderr
             assert_held(workers.run / "mirror.takeover.lock")
         else:
+            assert "public-market mirror supervisor not running; starting one" in result.stdout
             started = requested_pid(result, "mirror")
             assert f"public-market mirror supervisor running: pid={started}\n" in result.stdout
     for process in old.values():
         stdout, stderr = process.communicate(timeout=WAIT_S)
         assert process.returncode == 0, stdout + stderr
-    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 2)
+    attempts = 2 if other == "still-stopping" else 1
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= attempts)
     replacement = ready_rows(rows, "mirror")[-1]
-    assert replacement["attempt"] == 2
-    assert replacement["parent"] != original["mirror"]["parent"]
+    assert replacement["attempt"] == attempts
+    if other == "still-stopping":
+        assert replacement["parent"] != original["mirror"]["parent"]
+    else:
+        assert replacement["parent"] == requested_pid(result, "mirror")
     assert replacement["args"] == expected_args(workers, "mirror")
     # Venues alone keeps no supervisor once its old one has exited; a rerun starts one.
     assert ready_rows(rows, "venues") == [original["venues"]]
     assert_free(workers.run / "venues.launcher.lock")
+
+
+@pytest.mark.parametrize("damage", ["symlink", "directory", "unwritable"])
+def test_reload_refuses_an_unusable_mode_log_before_any_signal(
+    workers: Workers, damage: str
+) -> None:
+    # The supervisor a reload starts opens its mode's log only after the signals; a log
+    # private_file would refuse there refuses the whole reload first, so no listed mode is left
+    # without a supervisor. The bad log belongs to mirror, listed after ratios.
+    workers.install()
+    running = ("ratios", "mirror")
+    original = []
+    for mode in running:
+        workers.foreground(mode)
+        (row,) = ready_rows(workers.ready(frozenset({mode})), mode)
+        original.append(row)
+    log = workers.run / "mirror.log"
+    if damage == "unwritable":
+        log.chmod(0o400)  # The old supervisor keeps writing through the descriptor it holds.
+    else:
+        log.unlink()
+        if damage == "directory":
+            log.mkdir()
+        else:
+            log.symlink_to(workers.root / "elsewhere")
+    supervisors = [os.pidfd_open(row["parent"]) for row in original]
+    try:
+        result = workers.reload(*running)
+        assert result.returncode == 1
+        assert "public-market startup:" in result.stderr
+        assert "mirror.log" in result.stderr
+        assert "supervisor stopped" not in result.stdout
+        assert "requested" not in result.stdout
+        # Nothing was signalled: both old supervisors and their workers keep running.
+        assert not any(select.select([fd], [], [], 0)[0] for fd in supervisors)
+        assert workers.events == original
+        for mode in running:
+            assert_held(workers.run / f"{mode}.launcher.lock")
+            assert_held(worker_lock(workers, mode))
+            assert_free(workers.run / f"{mode}.reload.lock")
+        assert not (workers.root / "elsewhere").exists()
+    finally:
+        for fd in supervisors:
+            os.close(fd)
 
 
 def test_reload_holds_every_listed_reload_lock_until_it_ends(workers: Workers) -> None:

@@ -113,6 +113,13 @@ private_candidate() {
     [ ! -e "$1" ] || [ -f "$1" ]
 }
 
+# private_candidate, and an existing file is also appendable by this shell, as private_file
+# needs; it creates nothing either.
+private_appendable() {
+    private_candidate "$1" || return 1
+    [ ! -e "$1" ] || [ -w "$1" ]
+}
+
 # private_file with a status instead of an exit, for the start loop of a reload: one mode's
 # failure must not end the shell before the later, already signalled modes are started. The
 # subshell keeps a redirection error of the special builtin from ending this shell.
@@ -516,6 +523,11 @@ reload_modes() {
         # private_file would refuse refuses the whole reload now, before any signal.
         private_candidate "$RUN/$listed.takeover.lock" ||
             fail "private file is a symlink or not regular: $RUN/$listed.takeover.lock"
+        # The supervisor a reload starts, or its waiting replacement, opens the mode's log only
+        # after the signals (private_file, then exec >>); a log it would refuse would leave the
+        # signalled mode unsupervised, so it refuses the whole reload now, before any signal.
+        retired_mode "$listed" || private_appendable "$RUN/$listed.log" ||
+            fail "private file is a symlink, not regular or not appendable: $RUN/$listed.log"
     done
     # One reload of a mode at a time: another reload of any listed mode refuses this one whole.
     "$PY" -I -c "$RELOAD_LOCKS" "$RUN" "$$" "$@" || return 1

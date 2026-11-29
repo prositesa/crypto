@@ -143,6 +143,11 @@ stopped, and if `live` is still stopping after the stop wait their supervisors s
 anyway, their workers are refused by the lock and retried (at most 30 seconds apart)
 until `live` exits, and the reload exits 1 to say so. List `live` with the venue
 modes in the first reload after the switch.
-A takeover lock path that is a symlink or not a regular file, a retired mode's
-included, refuses the whole reload before any signal; a failure to create one later leaves that mode's old
+Before any lock or signal it also checks, for every listed mode, the files the
+signalled modes need later: its launcher and reload locks, its takeover lock (a
+retired mode's included) and, for a mode that is not retired, its log
+`public-market-run/MODE.log`, which the started supervisor or waiting replacement
+opens after the signals. A path that is a symlink or not a regular file, or an
+existing log this user cannot append to, refuses the whole reload with nothing
+signalled. A failure to create a takeover lock later leaves that mode's old
 supervisor stopping and the other listed modes started, and the reload exits 1.

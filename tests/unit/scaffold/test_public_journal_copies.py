@@ -14,12 +14,19 @@ import urllib.parse
 from pathlib import Path
 
 import pytest
+from scripts import public_deribit_recorder, public_liquidation_recorder, public_market_recorder
 
-SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
 RECORDER = "public_market_recorder.py"
 RECORDER_MODULE = "public_market_recorder"
 LIQUIDATION = "public_liquidation_recorder.py"
 DERIBIT = "public_deribit_recorder.py"
+# Real imports, not paths: the pre-gate selects affected tests by import statements, so a
+# change to the recorder or to either copy always runs this pin in its focused legs.
+MODULES = {
+    RECORDER: public_market_recorder,
+    LIQUIDATION: public_liquidation_recorder,
+    DERIBIT: public_deribit_recorder,
+}
 JOURNAL = (
     "NAME",
     "FLOOR_EXTRA_BYTES",
@@ -58,7 +65,11 @@ spec.loader.exec_module(module)
 
 @functools.cache
 def _tree(name: str) -> ast.Module:
-    return ast.parse((SCRIPTS / name).read_text(encoding="utf-8"), name)
+    module_file = MODULES[name].__file__
+    assert module_file is not None
+    path = Path(module_file)
+    assert path.name == name
+    return ast.parse(path.read_text(encoding="utf-8"), name)
 
 
 def _bound(node: ast.stmt) -> str | None:

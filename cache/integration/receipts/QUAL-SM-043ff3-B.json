@@ -1,0 +1,89 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-SM-043ff3-B",
+ "label": "QUAL-SM-043ff3-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-SM-043ff3-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T12:40:00Z",
+  "head": "043ff3e0e0b0520fb7590491603d20ada93fe6b3",
+  "tree": "7eaf7729a17f69eea09426241cfc0374fc7b52f5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "32494786d880320e80fbd1e4c212ba2e99091a95f7d4048ef843de472d023f39"
+ },
+ "after": {
+  "utc": "2026-11-29T12:49:29Z",
+  "head": "043ff3e0e0b0520fb7590491603d20ada93fe6b3",
+  "tree": "7eaf7729a17f69eea09426241cfc0374fc7b52f5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "32494786d880320e80fbd1e4c212ba2e99091a95f7d4048ef843de472d023f39"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+   "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+   ],
+   "pregate_stdout_sha256": "b2d290ef865abcfa7c6d8bd38fa3d9440d11293fab54e343ccc9caa75c06cfe0",
+   "source_head": "043ff3e0e0b0520fb7590491603d20ada93fe6b3",
+   "source_tree": "7eaf7729a17f69eea09426241cfc0374fc7b52f5",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-SM-043ff3-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 418332
+}

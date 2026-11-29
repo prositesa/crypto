@@ -12,7 +12,7 @@
   "p5_current_block": "CurrentH b670 whole QA still RUNNING: X86 A2030PASS/B active; test3 A2030PASS/B1 active, B2/B3 follow serially. Final actual batch+wholeGREEN, exact-head merge216 and publication remain. No earlier failed case or old-source test rerun is pending.",
   "user_last_status_answer": "Several hours at least, may extend to tomorrow; no guaranteed ETA. Continue Phase5 complete scope.",
   "phase_acceptance": false,
-  "next": "Follow original sessions38414/9661 via cell3735; no duplicate gate. Join once only if actual nativeBATCH_PENDING_X86 and x86GREEN. Then bind actual18 facts, review current runtime, ordinary exact-head216 merge and approved OptionB closure. All other PRs OPEN; no production/RouterOS/LIVE.",
+  "next": "Follow original sessions38414/9661 via cell3735; no duplicate gate. Join once only if actual nativeBATCH_PENDING_X86 and x86GREEN. Then bind actual18 facts, review current runtime, ordinary exact-head216 merge and approved OptionB closure. All other PRs OPEN; no production/RouterOS/LIVE. REMAIN ROOT HEAD b670 THROUGH ORIGINAL JOIN. Later main223 is verifiedHF-only; no unchanged Source test rerun. Use actual HF-only M continuation/new successor publisher, not old Mtree==H assumption; preserve currentmain HF. Do not run empty qB or retag existingH.",
   "data_pr215": "MERGED eeb128686af553cd57e9e501e917c648a0c6364d verified",
   "data_input_retired": "archive73b4cf74/readback2519/sharedcleanupverified",
   "data_deploy": "SUCCESS official R4 attempt17/exit0; all8 selfchecks; exact8remoteSHA/sixactualOSFLOCK workerpairs/newstoredstream+ratio progress verified through14:23UTC",
@@ -29,7 +29,7 @@
   "data_deploy_queue_started": "2026-11-24T13:14:22.241835+00:00",
   "data_deploy_session": "76691 TERMINAL EXIT0; no active Root data queue",
   "p5_next_source": "H5/path checks once; focusedtest3 with router load; freeze/ONE final train, exact-head merge and closure.",
-  "updated_utc": "2026-11-29T11:34:19.659430+00:00",
+  "updated_utc": "2026-11-29T13:13:18.535405+00:00",
   "p5_guard_collection": "f5fe exact shared affected x86B71GREEN/2.30s/A[]/archive6694fc1f/clean+ownedfreezeremoved; exact test974422ef releasedP6; no source/product waiver",
   "last_normal_sync": "49262terminalLOCK_HELD; lastcomplete95349wip6/stateup6/conflicts0/refused13548deletionspreserved.",
   "core_baseline_capture": {
@@ -27016,7 +27016,7 @@
     }
   },
   "p5_d9_posttrain_repair_current": {
-    "updated_utc": "2026-11-29T11:34:19.659430+00:00",
+    "updated_utc": "2026-11-29T13:13:18.535405+00:00",
     "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
     "main_included": "41331f14300d6431e41463e8f8d348721255cf19",
     "main_merge": "c039f5906c",
@@ -27086,7 +27086,7 @@
       "test3_read_only_recheck": "SSH uname aarch64 succeeded; user action not needed"
     },
     "qualification": "OPEN; exact-head full train RUNNING; no acceptance or merge inferred",
-    "next": "Follow original sessions38414/9661 via cell3735; no duplicate gate. Join once only if actual nativeBATCH_PENDING_X86 and x86GREEN. Then bind actual18 facts, review current runtime, ordinary exact-head216 merge and approved OptionB closure. All other PRs OPEN; no production/RouterOS/LIVE.",
+    "next": "Follow original sessions38414/9661 via cell3735; no duplicate gate. Join once only if actual nativeBATCH_PENDING_X86 and x86GREEN. Then bind actual18 facts, review current runtime, ordinary exact-head216 merge and approved OptionB closure. All other PRs OPEN; no production/RouterOS/LIVE. REMAIN ROOT HEAD b670 THROUGH ORIGINAL JOIN. Later main223 is verifiedHF-only; no unchanged Source test rerun. Use actual HF-only M continuation/new successor publisher, not old Mtree==H assumption; preserve currentmain HF. Do not run empty qB or retag existingH.",
     "pushed_PR216_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
     "source_src_tree_unchanged": false,
     "source_status": "CURRENT Src1ab/Tool5e reviewed SourceCLOSED0, actual H b670 clean/pushed and full trainRUNNING. Earlier D9/53ab source statements are historical, not current qualification.",
@@ -27651,7 +27651,7 @@
         "label": "P5-FINAL-B670043-20261129-X86",
         "session_id": 38414,
         "A": "2030 PASS in493.63s",
-        "B": "RUNNING actual original Docker slot3 at7% last observed; A2030PASS held"
+        "B": "RUNNING actual original Docker slot3,66% last observed; no whole terminal result"
       },
       "native": {
         "label": "P5-FINAL-B670043-20261129-NATIVE",
@@ -27667,8 +27667,14 @@
           "identity": "PROVEN_CLEAN_AND_UNCHANGED",
           "log_note": "Faulthandler Timeout120s stack dumps occur even on this terminalGREEN A; they are not an assertion failure or a reason to renew deadline/restart."
         },
-        "B1": "RUNNING_ORIGINAL_OFFICIAL_BATCH_MEMBER",
-        "B2_B3": "UNLAUNCHED_PENDING_ORIGINAL_SERIAL_RUN"
+        "B1": "RUNNING original official member; receipt RUNNING/exitnull at12:44UTC",
+        "B2_B3": "UNLAUNCHED_PENDING_ORIGINAL_SERIAL_RUN",
+        "last_actual_ps": {
+          "owner_pgid": 23468,
+          "primary_pid": 23484,
+          "owner_group_verified": true,
+          "data_scope": "Read-only metadata of own test3 group, not acceptance. Original group active; source collection beforeB1 at11:28:01Z."
+        }
       },
       "source_review": {
         "status": "CLOSED0_SOURCE_ONLY",
@@ -27688,7 +27694,23 @@
         "basis": "Previous native four steps34201.9s; current native A1864.35s complete/B1 since11:28:01Z.",
         "not_a_guarantee": true
       },
-      "cleanup_readiness": "R/.cache/p5-final-b670043-20261129/CLEANUP-READINESS.json; read-only helper complete, no cleanup executed, after current terminal/archive only."
+      "cleanup_readiness": "R/.cache/p5-final-b670043-20261129/CLEANUP-READINESS.json; read-only helper complete, no cleanup executed, after current terminal/archive only.",
+      "last_verified_utc": "2026-11-29T12:44:03Z",
+      "later_main_metadata_continuation": {
+        "observed_main": "223a7c3159f94f5cd136a9f5148206dcadf5ae73",
+        "qualified_base_stays": "41331f14300d6431e41463e8f8d348721255cf19",
+        "actual_compare": "ONE commit/ONLY docs/HANDOFF.md9lines; status, requests and PG8c notice, no newP5 acceptance/code/config/requirements/test change",
+        "qualified_H_and_base_HF_blob": "19e1833b71bd6fa0512287e5faa5341e33e7f883",
+        "main223_HF_blob": "a5ef2b490f1d213940a0ead9c284d71296d25682",
+        "actual_q_r_readonly_audit": "q53c3/rA64d identity binds frozenH head/tree/detached/status/index, not originMain. Current receipts remainH; originaljoin also requiresROOT cleanH. No metadata-requalification q/r CLI exists, emptyB may launchfullsuite, DO NOT TRY it.",
+        "root_must_stay_H_through_join": true,
+        "original_publisher": "078cf/e03f remains sealed; it requiresMtree==TREE_H and wrongly fixesAPI M toTREE_H for laterHF-only composition; DO NOT fake observedMtree or retagH.",
+        "metadata_owner_work": "NEW successor closure-publisher-hf-main is READY CACHE ONLY, Root metadata review CLOSED0, original078cf/e03f byte-held. Manifest58a9697764d76c5dd159d7d67e62fa28f103e6257bb8a0f7f11008a17234d0e5; publisher7c16d827f75ee2fa671afb3d100618328aafa2f652005ae8e81d8e1dbd525449. All18null, noM/proof/API/candidate invented.",
+        "recipe_fact": "git diff --raw --full-index still abbreviates raw here; use --no-abbrev for full blob hashes.",
+        "shared_tool_notice": "MainHF mentions newpregate8c host-clock-added-tests guard. It is not a product source change; current retainedPG/evidence stays attributed to actual tool versions. No sharedWF edits or newPG launched by Root.",
+        "exact_recipe": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-b670043-20261129/closure-publisher-hf-main/HANDOFF-MERGE-INPUTS.txt; actual7Gitcommandresults afterM, no-abbrev andHFonlyinH→M/base→actualmainparent; empty nonHFdiff0; actualMparents/tree+preservedparentHF; API Mtreeonly. Keep ROOT H throughjoin.",
+        "root_review": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-b670043-20261129/PUBLISHER-HF-MAIN-ROOT-REVIEW.json, CLOSED0 serializer-only; allmanifesthashes+unchangedhelperAST verified, guarddiff read, no publisher execution."
+      }
     },
     "pre_b670_stale_root_status_preserved": {
       "next": "Originalfinalwholefullyterminal/archived/ownedfrozenremoved; RootmayedittrackedagainbuthasNOTyet. ChecknormalSync52239 result/currentHANDOFF+precedence/currentoriginmain+PR216. ThreeB3helpers preparingminimumfirstcausewitness; noSourceorbudgetchangesguessed. Adopt6staticREADYtestrepairs withHF/lessons same measuredrepaircommit, preserveP6hunks/otherowners. Then exactrepair-source appropriateofficialqualification and missingcausecapture; strictdeltaALLconditions only, no unapprovedacceptancewaiver or blindwhole rerun. test3ROOTowned/jobsidle, doNOTreleaseuntilphasehandoffexplicit.",

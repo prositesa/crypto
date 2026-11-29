@@ -1,0 +1,83 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-BP-D438B8-NATIVE-A",
+ "label": "QUAL-BP-D438B8-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-BP-D438B8-NATIVE-A",
+  "--target",
+  "test2",
+  "--",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T12:56:23Z",
+  "head": "d438b8ae7d8067b107aa2d441fd35a47b64fdbdd",
+  "tree": "3d0f096ed205cb20e375cb37d353fb2b1a102953",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "54323d006d24200a6eb3088e7baba6d3b201393e9a2b8cf9d086928974d6e8b7"
+ },
+ "after": {
+  "utc": "2026-11-29T12:57:16Z",
+  "head": "d438b8ae7d8067b107aa2d441fd35a47b64fdbdd",
+  "tree": "3d0f096ed205cb20e375cb37d353fb2b1a102953",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "54323d006d24200a6eb3088e7baba6d3b201393e9a2b8cf9d086928974d6e8b7"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "pregate_stdout_sha256": "5ab6c4334cb152cc476766ba808d20a7c6e11d9f1532efeabbdac0282fd65038",
+   "source_head": "d438b8ae7d8067b107aa2d441fd35a47b64fdbdd",
+   "source_tree": "3d0f096ed205cb20e375cb37d353fb2b1a102953",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-BP-D438B8-NATIVE-A: router pytest-A: strict checks passed; pytest-A {'passed': 312}; .cache/linux-gate/QUAL-BP-D438B8-NATIVE-A/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 613384
+}

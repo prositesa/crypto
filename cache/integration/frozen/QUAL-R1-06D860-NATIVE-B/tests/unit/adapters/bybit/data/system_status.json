@@ -1,0 +1,31 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/system/status",
+  "params": {},
+  "captured_utc": "2026-10-15T23:06:50.458Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "83",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:06:49 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "3f9c51441a0fdb0056fee7b7b6d62146",
+   "Timenow": "1792105609474",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "GET /v5/system/status keyless: retCode 0, result.list EMPTY (no maintenance announced at capture time); retMsg is the empty string here, not 'OK'.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105610458,
+  "local_recv_ms": 1792105610750,
+  "rtt_ms": 291.1,
+  "original_body_bytes": 83,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"retCode":0,"retMsg":"","result":{"list":[]},"retExtInfo":{},"time":1792105609474}
+}

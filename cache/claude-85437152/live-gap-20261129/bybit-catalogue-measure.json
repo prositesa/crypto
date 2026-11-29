@@ -578,5 +578,482 @@
    },
    "url": "wss://stream.bybit.com/v5/public/linear"
   }
+ },
+ "ws_refusal_probe": {
+  "findings": [
+   "Unknown topic: one answer {success false, ret_msg 'error:handler not found,topic:<topic>', req_id echoed, op 'subscribe'}; it names only the FIRST unknown topic of the request (two-unknown, two-unknown-mixed), and NOTHING of the request is subscribed: no frame of BTCUSDT/ETHUSDT before or after it (unknown-mixed-middle, unknown-first).",
+   "The handler check covers the whole request first: already-and-unknown named the unknown topic, not the already subscribed one before it.",
+   "Already subscribed topic: {success false, ret_msg 'error:already subscribed,topic:<topic>'}; topics before it in the request are subscribed, topics after it are not (already-mixed: no ETHUSDT/SOLUSDT frame; duplicate-in-request: BTCUSDT subscribed, ETHUSDT not; the 13:49 run: BTCUSDT before the already subscribed BPUSDT was subscribed).",
+   "After either refusal the socket stays open and a later subscribe succeeds (resubscribe-after-refusal).",
+   "Unsubscribe of a topic never subscribed: success true.",
+   "The earlier ws_probe req_id 'stepN' was echoed in each answer's req_id."
+  ],
+  "measured_utc": "2026-11-29T15:0xZ",
+  "method": "One fresh keyless connection per scenario to the public linear stream; requests sent without req_id (as the recorder before this change); every control answer kept verbatim (conn_id dropped); trade frames counted per topic in a 4 s window after each step.",
+  "run": {
+   "scenarios": {
+    "already-alone": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "",
+        "success": true
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      },
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:already subscribed,topic:publicTrade.BTCUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 1
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT"
+       ]
+      ],
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {
+      "step0:publicTrade.BTCUSDT": 28,
+      "step1:publicTrade.BTCUSDT": 13
+     }
+    },
+    "already-and-unknown": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "",
+        "success": true
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      },
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT",
+         "publicTrade.NOSUCHUSDT",
+         "publicTrade.ETHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 1
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT"
+       ]
+      ],
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT",
+        "publicTrade.NOSUCHUSDT",
+        "publicTrade.ETHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {
+      "step0:publicTrade.BTCUSDT": 8,
+      "step1:publicTrade.BTCUSDT": 32
+     }
+    },
+    "already-mixed": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "",
+        "success": true
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      },
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:already subscribed,topic:publicTrade.BTCUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT",
+         "publicTrade.ETHUSDT",
+         "publicTrade.SOLUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 1
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT"
+       ]
+      ],
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT",
+        "publicTrade.ETHUSDT",
+        "publicTrade.SOLUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {
+      "step0:publicTrade.BTCUSDT": 42,
+      "step1:publicTrade.BTCUSDT": 48
+     }
+    },
+    "duplicate-in-request": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:already subscribed,topic:publicTrade.BTCUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT",
+         "publicTrade.BTCUSDT",
+         "publicTrade.ETHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT",
+        "publicTrade.BTCUSDT",
+        "publicTrade.ETHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {
+      "step0:publicTrade.BTCUSDT": 30
+     }
+    },
+    "resubscribe-after-refusal": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.NOSUCHUSDT",
+         "publicTrade.BTCUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      },
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "",
+        "success": true
+       },
+       "sent": {
+        "args": [
+         "publicTrade.ETHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 1
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.NOSUCHUSDT",
+        "publicTrade.BTCUSDT"
+       ]
+      ],
+      [
+       "subscribe",
+       [
+        "publicTrade.ETHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {
+      "step1:publicTrade.ETHUSDT": 31
+     }
+    },
+    "two-unknown": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.NOSUCHUSDT",
+         "publicTrade.NOSUCH2USDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.NOSUCHUSDT",
+        "publicTrade.NOSUCH2USDT"
+       ]
+      ]
+     ],
+     "trade_frames": {}
+    },
+    "two-unknown-mixed": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.NOSUCHUSDT",
+         "publicTrade.BTCUSDT",
+         "publicTrade.NOSUCH2USDT",
+         "publicTrade.ETHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.NOSUCHUSDT",
+        "publicTrade.BTCUSDT",
+        "publicTrade.NOSUCH2USDT",
+        "publicTrade.ETHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {}
+    },
+    "unknown-alone": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.NOSUCHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.NOSUCHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {}
+    },
+    "unknown-first": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.NOSUCHUSDT",
+         "publicTrade.BTCUSDT",
+         "publicTrade.ETHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.NOSUCHUSDT",
+        "publicTrade.BTCUSDT",
+        "publicTrade.ETHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {}
+    },
+    "unknown-mixed-middle": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHUSDT",
+        "success": false
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT",
+         "publicTrade.NOSUCHUSDT",
+         "publicTrade.ETHUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT",
+        "publicTrade.NOSUCHUSDT",
+        "publicTrade.ETHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {}
+    },
+    "unsubscribe-unknown": {
+     "control": [
+      {
+       "answer": {
+        "op": "subscribe",
+        "req_id": "",
+        "ret_msg": "",
+        "success": true
+       },
+       "sent": {
+        "args": [
+         "publicTrade.BTCUSDT"
+        ],
+        "op": "subscribe"
+       },
+       "step": 0
+      },
+      {
+       "answer": {
+        "op": "unsubscribe",
+        "req_id": "",
+        "ret_msg": "",
+        "success": true
+       },
+       "sent": {
+        "args": [
+         "publicTrade.NOSUCHUSDT"
+        ],
+        "op": "unsubscribe"
+       },
+       "step": 1
+      }
+     ],
+     "steps": [
+      [
+       "subscribe",
+       [
+        "publicTrade.BTCUSDT"
+       ]
+      ],
+      [
+       "unsubscribe",
+       [
+        "publicTrade.NOSUCHUSDT"
+       ]
+      ]
+     ],
+     "trade_frames": {
+      "step0:publicTrade.BTCUSDT": 32,
+      "step1:publicTrade.BTCUSDT": 77
+     }
+    }
+   },
+   "step_window_s": 4.0,
+   "url": "wss://stream.bybit.com/v5/public/linear"
+  }
  }
 }

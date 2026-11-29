@@ -1,0 +1,155 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+..................................................F..................... [ 98%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_ test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_connections _
+
+    async def poll() -> None:
+        while not condition():
+            if task.done():
+                await task
+                pytest.fail("the Bybit recording ended before the awaited state")
+>           await asyncio.sleep(0.01)
+
+tests/unit/scaffold/test_public_market_recorder.py:1587: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+delay = 0.01, result = None
+
+    async def sleep(delay, result=None):
+        """Coroutine that completes after a given time (in seconds)."""
+        if delay <= 0:
+            await __sleep0()
+            return result
+    
+        if math.isnan(delay):
+            raise ValueError("Invalid delay: NaN (not a number)")
+    
+        loop = events.get_running_loop()
+        future = loop.create_future()
+        h = loop.call_later(delay,
+                            futures._set_result_unless_cancelled,
+                            future, result)
+        try:
+>           return await future
+                   ^^^^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:712: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_refresh_subscribes_a_list0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ee6dcddb9a0>
+
+    def test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_connections(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _room(monkeypatch)
+        _functional_pacing(monkeypatch)
+        root = tmp_path / "recording"
+        peer = RefreshPeer()
+        listed = [*FIVE, "FFFUSDT"]
+        delisted = [symbol for symbol in listed if symbol != "CCCUSDT"]
+        open_at_end: list[str] = []
+        pools: list[recorder.BybitPool] = []
+    
+        async def run() -> None:
+            feed = CatalogueFeed()
+            # Cap 100: c00 = AAA..DDD (92 characters, full), c01 = EEE.
+            pool = recorder.BybitPool(root, FIVE, lambda: 100, _rules(max_drop=0.5), source=feed.read)
+            pools.append(pool)
+            async with _bybit_endpoint(monkeypatch, peer):
+                task = asyncio.create_task(pool.run())
+                try:
+                    await _until(lambda: len(_gap_rows(root)) == 2, task)
+                    feed.queue.put_nowait(_live_catalogue(listed, "listing"))
+                    await _until(lambda: len(_taker_rows(root, "FFFUSDT")) == 1, task)
+                    feed.queue.put_nowait(_live_catalogue(delisted, "delisting"))
+                    await _until(lambda: len(_taker_rows(root, "AAAUSDT")) == 2, task)
+                    open_at_end.extend(peer.open_topics())
+                finally:
+                    await _stop(task)
+    
+>       asyncio.run(run())
+
+tests/unit/scaffold/test_public_market_recorder.py:3094: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_public_market_recorder.py:3089: in run
+    await _until(lambda: len(_taker_rows(root, "AAAUSDT")) == 2, task)
+tests/unit/scaffold/test_public_market_recorder.py:1589: in _until
+    await asyncio.wait_for(poll(), WAIT_S)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7ee6d9952100>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_recorder.py::test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_connections
+1 failed, 1761 passed in 457.92s (0:07:37)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T14:17:55.600546+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 320556, "steps": {"snapshot": {"exit": 0, "seconds": 26.7, "tail": "{\"files\": 2536, \"directories\": 205, \"skipped\": 0}", "files": 2536, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 459.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1761}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_recorder.py::test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_connections", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_recorder.py::test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_connections
+RED QUAL-BC-4c8610-B: pytest-B: 2 finding(s)

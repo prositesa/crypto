@@ -1,0 +1,181 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-B670-INITIAL-P4-2-XB-R2",
+ "expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+ "root_before": {
+  "utc": "2026-11-29T14:26:50Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "detached_before": {
+  "utc": "2026-11-29T14:26:54Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "file": "staging/tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "change": "BYTE_EXACT_REUSE"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "change": "BYTE_EXACT_REUSE"
+  },
+  {
+   "path": "tests/support/native_causes_guard_capture.py",
+   "file": "staging/tests/support/native_causes_guard_capture.py",
+   "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+   "change": "BYTE_EXACT_REUSE"
+  },
+  {
+   "path": "tests/support/p5_b670_initial_p4_r2.py",
+   "file": "staging/tests/support/p5_b670_initial_p4_r2.py",
+   "sha256": "7d7e1aafdf3e6d132a950efd0f319f8a6a5951e30c1d0bc05c7a1b4c7baf656e",
+   "change": "R2_REMOVE_OPTIONAL_CLOCK_TARGET_ONLY"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "8ea9d48f6ff635f46ac1c71dab3cf676c70943519e30760bcf6ff9bb1d6af6e4",
+   "change": "R2_REMOVE_OPTIONAL_CLOCK_TARGET_ONLY"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "pyproject.toml",
+   "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  {
+   "path": "src/trader/execution/intake.py",
+   "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+  },
+  {
+   "path": "src/trader/risk/engine.py",
+   "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+  },
+  {
+   "path": "src/trader/risk/inputs.py",
+   "sha256": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d"
+  },
+  {
+   "path": "src/trader/risk/virtual_account.py",
+   "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+  },
+  {
+   "path": "src/trader_domain/clock.py",
+   "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  {
+   "path": "src/trader_domain/market_quality.py",
+   "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  {
+   "path": "src/trader_domain/risk_inputs.py",
+   "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+  },
+  {
+   "path": "src/trader_domain/risk_evaluate.py",
+   "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+  },
+  {
+   "path": "tests/unit/store/test_primary_observed_source_after_own_full.py",
+   "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449"
+  },
+  {
+   "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+   "sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_observed.py",
+   "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_system_journal.py",
+   "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_execution.py",
+   "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_full_path.py",
+   "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+  }
+ ],
+ "selectors": [
+  "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+  "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]"
+ ],
+ "native_subjects": [
+  "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+  "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/native_causes_guard_capture.py",
+   "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_b670_initial_p4_r2.py",
+   "sha256": "7d7e1aafdf3e6d132a950efd0f319f8a6a5951e30c1d0bc05c7a1b4c7baf656e",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "8ea9d48f6ff635f46ac1c71dab3cf676c70943519e30760bcf6ff9bb1d6af6e4",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": null,
+ "native_sampler": null,
+ "router_reason": null,
+ "repair_manifest_sha256": "642df9f8d0aaa474161a0ff1e69250f397be1d81f1e327da6b6c82ab0944ee18",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Only the two original b670 own-rollback cases, initial intake refusal facts. Zero tracked overlays. Original values/results/exceptions/timers/oracles unchanged; no extra product/clock/source/currentness reads. Native requires separate explicit dispatch and router reason after actual x86 proof."
+}

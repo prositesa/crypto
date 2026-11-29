@@ -44,7 +44,15 @@
   "tracked_files": 2763,
   "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-29T20:56:53Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
  "scope": {
   "base": "41331f14300d6431e41463e8f8d348721255cf19",
   "delta": true,
@@ -789,10 +797,12 @@
   ],
   "batch_manifest_sha256": "2ad1c8a5427a1c3581064ba0d7189ecc59c3186acc123d1330545d8dde87c399"
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-FINAL-B670043-20261129-NATIVE-B3: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 16846}; .cache/linux-gate/P5-FINAL-B670043-20261129-NATIVE-B3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 88488
 }

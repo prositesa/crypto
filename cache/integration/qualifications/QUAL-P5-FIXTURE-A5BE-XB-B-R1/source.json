@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-repair-worktree",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-FIXTURE-A5BE-XB-B-R1",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 487344,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P5-FIXTURE-A5BE-XB-B-R1\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-FIXTURE-A5BE-XB-B-R1.json",
  "before": {
   "utc": "2026-11-29T19:50:55Z",
   "head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
@@ -66,5 +66,16 @@
   "tests/unit/store/test_system_incremental_after_own_full.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-29T21:01:18Z",
+  "head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
+  "tree": "8dd2f6bcd26a8ea23b927b961039bd0ce07824d5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "a480f66255123e1509e0617cad76689ae6d75f93ae0e5efce94a94e37d44c837"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

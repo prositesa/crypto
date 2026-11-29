@@ -7,8 +7,8 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B670043-20261129-NATIVE",
- "status": "BATCH_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "BATCH_RED",
+ "leg_launched": true,
  "owner_pid": 193272,
  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B670043-20261129-NATIVE\\result.json",
  "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-B670043-20261129-NATIVE",
@@ -45,8 +45,8 @@
   "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "pregate.process.json": "67f291c76c1726516ad5c7f709b5f08d9e04ca481d01e5c795483b2e4283201f"
  },
- "worktree_removed": false,
- "exit": 0,
+ "worktree_removed": true,
+ "exit": 1,
  "collect_state": "TERMINAL_COMPLETE",
  "collection_command": [
   "C:\\Python314\\python.exe",
@@ -1287,7 +1287,41 @@
    "verdict": "RED",
    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
    "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-B670043-20261129-NATIVE-B3",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B670043-20261129-NATIVE-B3.json",
+   "selected": 16847,
+   "passed": 16846,
+   "expected_selected": 16847,
+   "deselected": 252,
+   "expected_deselected": 252,
+   "seconds": 13088.2,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
   }
  ],
- "native_status": "RUNNING"
+ "native_status": "RED",
+ "native_router_load": {
+  "terminal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B670043-20261129-NATIVE\\native-load\\terminal.json",
+  "sha256": "2944309b3a75519d4f65d97a3c6c2e2478b98b181037700f2564d8671e09894a",
+  "samples": 3413,
+  "utc": "2026-11-29T20:56:54.847784+00:00",
+  "errors": [],
+  "coverage": "See actual timestamp range; missing intervals UNKNOWN",
+  "original_test_not_cancelled": true
+ },
+ "after": {
+  "utc": "2026-11-29T20:56:54Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-B670043-20261129-NATIVE.zip",
+ "archive_sha256": "e79d1eb16bea0a70133cd55b03a46e14a02bced2b88469c5ae3fbe941ce12d76"
 }

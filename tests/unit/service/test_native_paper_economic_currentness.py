@@ -18,16 +18,27 @@ import asyncio
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
+from functools import partial
 from hashlib import sha256
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
+from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.store.test_native_configuration import _seed_data
+from trader.admin.ctl.market_real_wiring import production_market_config
+from trader.config.keys import DATA_CLEAR_HOLD_S
+from trader.config.rows import ConfigRow as OriginalConfigRow
+from trader.config.settings import build_settings
+from trader.marketdata.events import MarketEventKind
+from trader.marketdata.feeds import FeedPolicy
 from trader.risk.memory_store import InvalidCommit
+from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
 from trader_domain.risk_intent import IntentOrigin
@@ -39,6 +50,8 @@ if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.memory_store import DecisionReceipt
     from trader.risk.native_paper import NativePaperMachineSnapshot, NativePaperRiskRepository
+    from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
     from trader_domain.clock import SystemClock
 
 initial_inputs = system_cases.initial_inputs
@@ -281,6 +294,25 @@ _QUALITY_REASONS = frozenset(
 )
 
 
+def _functional_clock_recovery_inputs(initial: InitialInputs) -> InitialInputs:
+    """One audited nonzero quality hold, before the actual Hub or approval exists."""
+    rig, streams, settings, store = initial
+    captured = NativeConfigurationRepository(store.core_writer).capture()
+    assert captured is not None
+    originals = tuple(
+        OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
+    )
+    document = row(DATA_CLEAR_HOLD_S, "1", version=settings.version_of(DATA_CLEAR_HOLD_S) + 1)
+    functional = build_settings(settings.bootstrap, (*originals, document))
+
+    def seed(_owner: WriterThread, writer: WriterConnection) -> None:
+        _seed_data(writer, document, rig.clock)
+
+    store.startup_call(seed)
+    assert functional.get(DATA_CLEAR_HOLD_S) == 1
+    return rig, streams, functional, store
+
+
 def test_actual_primary_dispatch_restriction_judges_the_current_root_by_content(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -288,6 +320,13 @@ def test_actual_primary_dispatch_restriction_judges_the_current_root_by_content(
     the current Root; the bound clock service's invalidate (CLOCK_UNUSABLE) and the hub store's
     own invalidation (the current quality verdicts) each restrict it, judged by content on the
     Root the Writer would see. Returning None unconditionally turns this RED."""
+
+    initial_inputs = _functional_clock_recovery_inputs(initial_inputs)
+    monkeypatch.setattr(
+        initial_cases,
+        "production_market_config",
+        partial(production_market_config, initial_inputs[2]),
+    )
 
     async def scenario() -> None:
         async with (
@@ -300,6 +339,7 @@ def test_actual_primary_dispatch_restriction_judges_the_current_root_by_content(
             case = active.case
             owners = actual.original.plans._owned()
             assert owners.repository is case.owner
+            assert owners.hub._policy.clear_hold_s == 1
             receipts = tuple(
                 receipt
                 for receipt in case.owner._capture_root().receipts.values()
@@ -319,6 +359,19 @@ def test_actual_primary_dispatch_restriction_judges_the_current_root_by_content(
                 assert restriction() == "CLOCK_UNUSABLE"
             finally:
                 assert (await case.clock.service.calibrate_adapter()).usable_for_signing
+            quality_events = owners.hub.subscribe_events(
+                (MarketEventKind.GLOBAL, MarketEventKind.VERDICT),
+                (actual.original.intent.instrument_key.symbol,),
+                4,
+                FeedPolicy.DROP_OLDEST_COUNTED,
+            )
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    while (pending := restriction()) is not None:
+                        assert pending in _QUALITY_REASONS, pending
+                        await quality_events.get()
+            finally:
+                quality_events.close()
             assert restriction() is None
             owners.hub._store.invalidate_all("W2-S07 TX2 restriction control")
             assert restriction() in _QUALITY_REASONS

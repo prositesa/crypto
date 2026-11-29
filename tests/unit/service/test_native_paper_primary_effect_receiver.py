@@ -1161,10 +1161,8 @@ async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None
     assert current.clock.source is before.clock.source
     assert current.clock.snapshot.invalidated is (mode == "invalidate")
     assert current.head == before.head
-    assert all(
-        getattr(current, name) is getattr(before, name)
-        for name in ("books", "receipts", "contexts", "records", "market")
-    )
+    for name in ("books", "receipts", "contexts", "records", "market"):
+        assert getattr(current, name) is getattr(before, name), name
 
 
 def _actual_no_effect_stale_return(

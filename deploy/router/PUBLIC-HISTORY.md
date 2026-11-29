@@ -132,8 +132,17 @@ for its own lock and log and for `mirror.pass.json` and `venues.pass.json`.
 | `mirror` | `/data/recorder/mirror.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
 | `venues` | `/data/recorder/venues.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
 | `archive` | `/data/recorder/public_market_history.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run` |
-| `reconcile` | `/data/recorder/public_market_reconcile.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run --live-root /data/tape/public-market --output-root /data/tape/public-market --inventory /data/recorder/market-symbols.json` |
+| `reconcile` | `/data/recorder/public_market_reconcile.py loop --config /data/recorder/history.json --run-dir /data/recorder/public-market-run --live-root /data/tape/public-market --output-root /data/tape/public-market` |
 | `roll` | `/data/recorder/history_move.py --config /data/recorder/history.json roll`: one step at once whenever its supervisor starts (every container start, a `start` that finds roll down, `reload roll`), then the next step 24 hours after the previous one ended, whatever its exit (status 1 is a real failure, already in the history ledger; BUSY, another history_move command holding its lock, ends with 0). The pause is relative, so the step time drifts |
+
+`reconcile` reads no symbol list (LIVE-DESIGN 9.1): it takes the symbols of the live
+Binance files, any number of them, and its coverage from the aggTrades plan v2. A settled
+live symbol-day becomes a job only when the plan has its daily or monthly row and does not
+block the symbol; the others are counted per business day as `unplanned` or `blocked` in
+`progress/reconciliation.json`, never refused, never `WAITING_ARCHIVE` or attention, and
+become jobs once the plan lists them. `--max-jobs` (default 1000) bounds the jobs of one
+poll whatever the number of symbols. The old `--inventory` argument is refused (exit 2), so
+the start script and reconcile ship in one release and reload together.
 
 ```sh
 sh /data/recorder/start-public-market.sh                  # start every supervisor (idempotent)

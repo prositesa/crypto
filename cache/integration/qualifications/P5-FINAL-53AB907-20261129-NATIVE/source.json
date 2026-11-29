@@ -7,7 +7,7 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-53AB907-20261129-NATIVE",
- "status": "PREPARING_FULL_PREGATE_ONLY",
+ "status": "PREGATE_GREEN_RETAINED_FOR_COLLECTIONS",
  "leg_launched": false,
  "owner_pid": 659256,
  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-53AB907-20261129-NATIVE\\source.json",
@@ -28,5 +28,35 @@
   "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-53AB907-20261129-NATIVE",
   "--base",
   "fe7fabf63bb9cdfe69da720cf14770691747e3b1"
- ]
+ ],
+ "pregate_exit": 0,
+ "after_pregate": {
+  "utc": "2026-11-29T00:20:56Z",
+  "head": "53ab907849d933b824f270166f217185e4db8ded",
+  "tree": "d1b9e7a6472a0bb2ef36250947d2b92a9fb9c1dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "61862e997db76520abc7664051600473d9a2965e517c20f6ce98f48c0b6118f3"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "pregate_artifact_sha256": {
+  "pregate.stdout.txt": "9a08858f5a9b2815ca40df2b3a2781592c853f25ba1b5057cbea7adb77d3bca1",
+  "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pregate.process.json": "9b21e8c413214a50f1a0b480842361226f8564d3f0ab191b63a6f71c1cb320b8"
+ },
+ "worktree_removed": false,
+ "exit": 0,
+ "collect_state": "TERMINAL_COMPLETE",
+ "collection_command": [
+  "C:\\Python314\\python.exe",
+  "-I",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-shard-receipts-20261127\\collection-builder-r4\\collect_and_build.py",
+  "collect",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "P5-FINAL-53AB907-20261129-COLLECT"
+ ],
+ "collection_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-data\\P5-FINAL-53AB907-20261129-COLLECT\\result.json",
+ "collection_exit": 0,
+ "collection_result_sha256": "84d5ff3e4f1419763a9171ce7def67df4fcb5f20b6392a6d514f6f953b7db8ad"
 }

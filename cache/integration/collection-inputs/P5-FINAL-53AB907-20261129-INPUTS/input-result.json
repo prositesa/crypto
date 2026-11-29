@@ -1,0 +1,58 @@
+{
+  "schema": "p5-native-input-data-result-v1",
+  "state": "INPUT_DATA_READY",
+  "formal_qualification": "PENDING_FORMAL_PREGATE_AND_VALIDATOR",
+  "head": "53ab907849d933b824f270166f217185e4db8ded",
+  "tree": "d1b9e7a6472a0bb2ef36250947d2b92a9fb9c1dc",
+  "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-inputs\\P5-FINAL-53AB907-20261129-INPUTS\\native-batch-manifest.json",
+  "manifest_sha256": "128d042ffde9ca167c3f415411ec46e9c71d5fd5111a4d760863881c16423de6",
+  "collection_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-data\\P5-FINAL-53AB907-20261129-COLLECT\\result.json",
+  "collection_result_sha256": "84d5ff3e4f1419763a9171ce7def67df4fcb5f20b6392a6d514f6f953b7db8ad",
+  "counts_from_actual_linux_collection_only": {
+    "selected": {
+      "A": 2030,
+      "B": 59323
+    },
+    "default_marker_deselected": {
+      "A": 0,
+      "B": 2
+    },
+    "generic_mutation_items": 253,
+    "retained_mutation_items": 37,
+    "existing_file_policy_items": 78
+  },
+  "dispositions": {
+    "same_semantics_deltas": [
+      {
+        "id": "M5-39",
+        "old_payload_sha256": "566edbd76688d159629ced052ccf6616bd1d4cdbae9643e563811777c77c3238",
+        "new_payload_sha256": "60fa621771527c5902dfdcc66fdd79c6b1cb96198adb9b2d8db3e6aaab26144d",
+        "reason": "Same emergency close safety_exit True->False only; existing close-specific envelope/SYSTEM/trade context makes its exact anchor unique after stop and cleanup legitimately became safety exits. No product change or kill/runtime credit.",
+        "evidence": [
+          {
+            "repair_commit": "a3a997cbb9a1c9865949e3f9f52bc3799eba73bb",
+            "actual_runtime_archive_sha256": "7bbb396a7fbe83b7353fc04177126c0f2e2c9bc429681c423dd65122d64341c1",
+            "actual_runtime_evidence": ".cache/p5-native-final-adoption-20261127/h5-m539-a3a997c-20261127-r1",
+            "same_product_bytes": true,
+            "same_boolean_fault_and_killing_selector": true
+          }
+        ]
+      }
+    ],
+    "changed_or_untrusted_rows_retained": [],
+    "additional_generic_items_retained_for_keyword_safety": [],
+    "F02_F03_retention": [
+      "F-02",
+      "F-03"
+    ]
+  },
+  "discovery": {
+    "config": "pyproject.toml",
+    "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "python_files": [
+      "test_*.py",
+      "*_test.py"
+    ]
+  },
+  "acceptance": "NONE; qualify.py must run its actual full pre-gate and native_batch_plan before any native member; Root starts whole x86 only after actual PG GREEN"
+}

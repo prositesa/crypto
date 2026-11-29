@@ -27016,9 +27016,9 @@
     }
   },
   "p5_d9_posttrain_repair_current": {
-    "updated_utc": "2026-11-28T23:43:30.138635+00:00",
-    "head": "f102ac0dba498bb2e186abf1e43025720e56bd39",
-    "main_included": "1177aaed6a1c0cc9dbbcbded58f406c54f26b3bb",
+    "updated_utc": "2026-11-29T00:33:01.617192+00:00",
+    "head": "53ab907849d933b824f270166f217185e4db8ded",
+    "main_included": "fe7fabf63bb9cdfe69da720cf14770691747e3b1",
     "main_merge": "c039f5906c",
     "test_repair_commit": "22cf9d3341",
     "six_test_files_adopted": true,
@@ -27028,7 +27028,18 @@
       "ruff_format": "PASS",
       "diff_check": "PASS"
     },
-    "full_pregate_session": 29871,
+    "full_pregate_session": {
+      "session": 42515,
+      "terminal": true,
+      "exit": 0,
+      "artifact_sha256": {
+        "pregate.stdout.txt": "9a08858f5a9b2815ca40df2b3a2781592c853f25ba1b5057cbea7adb77d3bca1",
+        "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pregate.process.json": "9b21e8c413214a50f1a0b480842361226f8564d3f0ab191b63a6f71c1cb320b8"
+      },
+      "qualified_head": "53ab907849d933b824f270166f217185e4db8ded",
+      "reuse": "Same fullPG retained; no redispatch"
+    },
     "full_pregate_area": ".cache/p5-native-final-adoption-20261127/p5-d9-repairs-22cf-fullpg-20261129-r1",
     "original_checkpoint": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-d9-repair-20261128/original-d9-source",
     "checkpoint_must_preserve_while_jobs_active": true,
@@ -27063,13 +27074,20 @@
       "unknown": "Original connection canary cadence and original SYSTEM settlement/timeout ordering; no product candidate yet"
     },
     "sync_last": {
-      "session": 28294,
-      "exit": 1,
-      "status": "LOCK_HELD_PRESERVED_NO_BYPASS"
+      "session": 84558,
+      "terminal": true,
+      "exit": 0,
+      "code": "integrated nothing/pushed nothing",
+      "state_up": 2758,
+      "state_down": 0,
+      "conflicts": 0,
+      "refused_local_deletions": 55662,
+      "router_production": "172.31.0.2 timed out in sync; no production act",
+      "test3_read_only_recheck": "SSH uname aarch64 succeeded; user action not needed"
     },
-    "qualification": "OPEN_NOT_PHASE_ACCEPTED",
-    "next": "Wait65491 actualcurrent4 native. IfGREEN andcleaned: beforeanywhole final fetchcurrentmain, resolveanyconflicts, measurefullPG finalcarrier andscope, then one qualifying train requiredbyfull/delta rules; no repeatoldcomponentGreen. IfRED: useexistingboundedcensus/receiptfields tofixactualfirstcause, not budgetguess, retainthreeotherPass. UpdateintegratedSourceReview834 onlyifrealSrcdelta added. No further oldD9receiptrun; no extraoutageverification: completednative241.813s andfinal510verifiedintrain. OriginalfullD9RED preserved. SourceRootf102/Src285e current, onlyStageRepoScope1 delta; reviewCLOSED0 Source-only. GoalNOTCLOSED.",
-    "pushed_PR216_head": "b7b65efaa39b1cba91dac89914bca2981ff1f3aa",
+    "qualification": "NOT_CLOSED; one repaired-carrier FULL train, original d9 RED retained; no strict delta assumption",
+    "next": "Monitor whole x8654962; launch original native A+3B at>=03UTC only on same clean H if no measured RED. No secondPG/collections; exact ordinary merge after aggregate GREEN, then metadata C/OptionB closure.",
+    "pushed_PR216_head": "53ab907849d933b824f270166f217185e4db8ded",
     "source_src_tree_unchanged": true,
     "source_status": "Original d9 whole RED; fixture repairs only, no product Source modifications; no phase acceptance.",
     "report7": {
@@ -27112,17 +27130,11 @@
     },
     "new_active_jobs": [
       {
-        "session": 65491,
-        "label": "DIAG-P5-7B341-CENSUS-RC20-NB-R1",
-        "target": "test3",
-        "head": "7b34106b581a640509d6e79f4694e9f8624b7b04",
-        "source_checkpoint": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-d9-repair-20261128/current-7b341-source",
-        "manifest_sha256": "134ae25717c33e03b903b68f20f3c74d5a66ada184723de42d19d850ae0246a4",
-        "caller_sha256": "8b3fc0e833ef38fa4fe3169592baaed50683b16d893cba8a3aeb1ffab8e57fff",
-        "actual_cases": 4,
-        "observed_subjects": "Storecommit/RC20; rollback/budgetcut originalnegativecontrols noobserver",
-        "source_overlays": 0,
-        "status": "RUNNING_ONLY_ACTIVE_PRODUCT_JOB"
+        "session": 54962,
+        "kind": "WHOLE_X86_TOOLS_A_B_SERIAL",
+        "label": "P5-FINAL-53AB907-20261129-X86",
+        "head": "53ab907849d933b824f270166f217185e4db8ded",
+        "status": "RUNNING"
       }
     ],
     "full_pregate_22cf": {
@@ -27216,17 +27228,63 @@
       "candidate_branches": "_run_economic4045 skipsretainifphysicalNone duplicate/precommit; _retain4634 refusesuntrusted/None snapshot e.gcommitted_reply_lost; SystemReportRECORDED+readbackREADY cancoexistmissingproof. Newreusedreceiptobserver capturesactualbranch; NOguessedproductiontimerfix."
     },
     "current7b_focused_x86": {
-      "session": 48017,
-      "label": "DIAG-P5-7B341-CENSUS-RC20-XB-R1",
+      "proof": {
+        "qualification": "NONE_DIAGNOSTIC_ONLY",
+        "original_gate_exit": 0,
+        "official_child_terminal": true,
+        "frozen_removed": true,
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-7B341-CENSUS-RC20-XB-R1.zip",
+          "sha256": "7706b4c4249e85f7c09018fe302372b72427fcfa00a43abe8e0b45c8be22ff04"
+        },
+        "primary_error_type": null,
+        "secondary_errors": []
+      },
       "head": "7b34106b581a640509d6e79f4694e9f8624b7b04",
+      "target": "x86",
+      "qualification": "NONE_DIAGNOSTIC_ONLY",
+      "terminal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-7B341-CENSUS-RC20-XB-R1\\caller-terminal.json",
+      "actual_cases_passed": 4
+    },
+    "current7b_focused_native": {
+      "proof": {
+        "qualification": "NONE_DIAGNOSTIC_ONLY",
+        "original_gate_exit": 0,
+        "official_child_terminal": true,
+        "frozen_removed": true,
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-7B341-CENSUS-RC20-NB-R1.zip",
+          "sha256": "b0c01b193afa5564ad6e4664c8d9ca4b90fc329937f024d1a44a8c2125bcaa52"
+        },
+        "primary_error_type": null,
+        "secondary_errors": []
+      },
+      "head": "7b34106b581a640509d6e79f4694e9f8624b7b04",
+      "target": "test3",
+      "qualification": "NONE_DIAGNOSTIC_ONLY",
+      "terminal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-7B341-CENSUS-RC20-NB-R1\\caller-terminal.json",
+      "actual_cases_passed": 4
+    },
+    "final_collection": {
+      "session": 16772,
+      "terminal": true,
       "exit": 0,
-      "passed": 4,
-      "seconds": 117.65,
-      "archive_sha256": "7706b4c4249e85f7c09018fe302372b72427fcfa00a43abe8e0b45c8be22ff04",
-      "owned_frozen_removed": true,
-      "observer_records": 4,
-      "all_observed_only_errors_empty_overflow_false": true,
-      "qualification": "NONE_DIAGNOSTIC_ONLY"
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-data\\P5-FINAL-53AB907-20261129-COLLECT\\result.json",
+      "sha256": "84d5ff3e4f1419763a9171ce7def67df4fcb5f20b6392a6d514f6f953b7db8ad"
+    },
+    "final_ready": {
+      "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-inputs\\P5-FINAL-53AB907-20261129-INPUTS\\native-batch-manifest.json",
+      "sha256": "128d042ffde9ca167c3f415411ec46e9c71d5fd5111a4d760863881c16423de6",
+      "head": "53ab907849d933b824f270166f217185e4db8ded",
+      "tree": "d1b9e7a6472a0bb2ef36250947d2b92a9fb9c1dc",
+      "formal_phase_closed": false
+    },
+    "final_native_plan": {
+      "target": "test3",
+      "status": "READY_NOT_LAUNCHED",
+      "start_not_before_utc": "2026-11-29T03:00:00+00:00",
+      "reason": "Approved history reconcile21-03UTC shared NVMe window",
+      "latest_concurrency": "TEST2-FOR-DATA-TOOLS-20261129 permits Root test3 and Claude data test2, max2 under separate locks; no extra wait on Claude"
     }
   }
 }

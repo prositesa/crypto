@@ -1215,15 +1215,32 @@ def _stored_assignment(path: Path) -> StoredLayout | None:
 
 
 def _saved_progress(path: Path) -> dict[str, Any] | None:
-    """A stream progress file, or None when absent; latest_ms is None before a durable trade."""
+    """A stream progress file, or None when absent; latest_ms is None before a durable trade.
+    refused (absent in older files) maps each refused member to the time its coverage stopped."""
     try:
         value = mapping(json.loads(path.read_bytes()))
     except FileNotFoundError:
         return None
-    latest = value.get("latest_ms")
-    if latest is not None and (type(latest) is not int or latest < 0):
+    latest, refused = value.get("latest_ms"), value.get("refused", {})
+    if (
+        (latest is not None and (type(latest) is not int or latest < 0))
+        or not isinstance(refused, dict)
+        or any(NAME.fullmatch(symbol) is None for symbol in refused)
+        or any(type(since) is not int or since < 0 for since in refused.values())
+    ):
         raise ValueError(f"invalid stream progress: {path}")
     return value
+
+
+def _stored_refusals(stored: StoredLayout, folder: Path) -> list[tuple[str, str, int]]:
+    """(connection, symbol, since) of each refusal the stored generation's progress files keep,
+    for a symbol that is still a stored member of that connection."""
+    refusals: list[tuple[str, str, int]] = []
+    for key, members in stored.connections.items():
+        saved = _saved_progress(progress_path(folder, key, stored.generation)) or {}
+        refused: dict[str, int] = saved.get("refused", {})
+        refusals.extend((key, s, since) for s, since in sorted(refused.items()) if s in members)
+    return refusals
 
 
 def _prior_latest(
@@ -1318,12 +1335,15 @@ class BybitConnection:
     sent: int = 0
 
     def progress(self) -> bytes:
+        """The progress file: the connection's coverage and, per member, an open refusal."""
+        refused = {s: since for s, since in self.refused_since.items() if s in self.symbols}
         return canonical(
             {
                 "latest_ms": self.latest,
                 "symbols": self.symbols,
                 "symbols_sha256": symbols_digest(self.symbols),
                 "opened_ms": self.opened_ms,
+                "refused": refused,
             }
         )
 
@@ -1427,19 +1447,25 @@ class BybitPool:
         self._publish_layout(connections, self.cap, change)
 
     def _stop_removed(self, stored: StoredLayout, prior: dict[str, int | None]) -> None:
-        """Stopped gap rows, from their prior coverage, for the stored members a start drops
-        (written before the new assignment, so a kill can repeat a row but never lose one). A
-        member never recorded (no prior coverage) has no coverage to stop."""
+        """Stopped gap rows, written before the new assignment (a kill can repeat a row but never
+        lose one): for the stored members a start drops, from their prior coverage (a member
+        never recorded has none to stop), and for each stored refusal, its symbol's own row from
+        the refusal. The connection's restart gap starts at its saved coverage, so with that row
+        a refused symbol's loss counts from its refusal, its co-members' from their coverage."""
         kept = set(self.symbols)
         for key, members in stored.connections.items():
             gone = [symbol for symbol in members if symbol not in kept]
             since = _carried(gone, prior)
             if since is not None:
                 self.gaps.append(BybitConnection(key, gone, since, since).gap(None))
+        for key, symbol, refused in _stored_refusals(stored, self.folder):
+            self.gaps.append(BybitConnection(key, [symbol], refused, refused).gap(None))
         self.gaps.flush()
 
     def _save(self, connection: BybitConnection) -> None:
-        # One writer per file: this worker's pool, in the generation the assignment names.
+        # One writer per file: this worker's pool, in the generation the assignment names. A gap
+        # row still queued (a refused write) is made durable before the state the file keeps.
+        self.gaps.flush()
         path = progress_path(self.folder, connection.key, self.generation)
         publish_bytes(path, connection.progress(), replace=True)
 
@@ -1453,7 +1479,9 @@ class BybitPool:
         naming that generation and the change of the recorded set it applies (one atomic replace:
         the commit), then that change's journal row, then the older generations' files are
         removed. A file the durable assignment names is never overwritten for other members, so
-        a kill at any write leaves an intact generation; leftovers are harmless orphans."""
+        a kill at any write leaves an intact generation; leftovers are harmless orphans. A gap
+        row still queued is made durable before any progress file."""
+        self.gaps.flush()
         generation = self.generation + 1
         for key, connection in connections.items():
             path = progress_path(self.folder, key, generation)
@@ -1716,10 +1744,8 @@ class BybitPool:
                 # other members (the TakerBuckets are shared, e.g. filled before a re-split) must
                 # not move its saved coverage past that point.
                 stamp = min(stamp, connection.down_since)
-            if stamp is not None and connection.refused_since:
-                # A refused member is uncovered since its refusal: its connection's saved coverage
-                # must not pass it, so a restart's gap for it starts there at the latest.
-                stamp = min(stamp, *connection.refused_since.values())
+            # A refused member is tracked by its own refusal (saved in the same file), never by
+            # this shared coverage: its co-members' coverage is not held back by it.
             if stamp is not None and (connection.latest is None or stamp > connection.latest):
                 connection.latest = stamp
                 self._save(connection)
@@ -1863,7 +1889,9 @@ class BybitPool:
             self._refused(connection, value)
             return
         if value.get("success") is True and value.get("op") == "subscribe":
-            connection.pending.pop(str(value.get("req_id")), None)
+            acked = connection.pending.pop(str(value.get("req_id")), [])
+            # An acknowledged topic is covered from now (no trade yet only means no trading).
+            self._resumed(connection, [s for s in acked if s in connection.refused_since])
         # The taker writer keeps its own scope only: an unsubscribed topic's frames still arrive
         # for a while (measured 2026-11-29) and are not bucketed.
         symbol = topic.removeprefix("publicTrade.")
@@ -1873,43 +1901,64 @@ class BybitPool:
             or not self.takers.observe(value)
         ):
             return
-        stamp, since = now_ms(), connection.refused_since.get(symbol)
         if connection.down_since is not None:
-            self.gaps.append(connection.gap(stamp))
-        if since is not None:
-            # A refused topic recorded again: its own gap from the refusal ends here.
-            self.gaps.append(connection.gap(stamp, [symbol], since=since))
-        if connection.down_since is not None or since is not None:
+            self.gaps.append(connection.gap(now_ms()))
             self.gaps.flush()
             connection.down_since = None
-            connection.refused_since.pop(symbol, None)
+        if symbol in connection.refused_since:
+            self._resumed(connection, [symbol])
+
+    def _resumed(self, connection: BybitConnection, symbols: list[str]) -> None:
+        """End the refusals of symbols now covered again: each one's own gap row from its refusal
+        to now, then the progress file without them (a kill in between only makes the restart
+        write a stopped row for it as well)."""
+        if not symbols:
+            return
+        stamp = now_ms()
+        for symbol in symbols:
+            since = connection.refused_since[symbol]
+            self.gaps.append(connection.gap(stamp, [symbol], since=since))
+        self.gaps.flush()
+        for symbol in symbols:
+            del connection.refused_since[symbol]
+        self._save(connection)
 
     def _refused(self, connection: BybitConnection, value: dict[str, Any]) -> None:
         """A refusal that names a topic of a subscribe this socket sent is handled per topic, and
         the connection's other members stay recorded (measured 2026-11-29): 'handler not found'
-        subscribed nothing of the request, so its topic is blocked until the next refresh, with a
-        stopped gap row from now, and the rest is sent again; 'already subscribed' subscribed the
-        topics before it, so those after it are sent again. Any other refusal cannot be
-        attributed to topics and reconnects the connection (BybitRefusalError, LIVE-DESIGN 4.4).
+        subscribed nothing of the request, so its topic is blocked until the next refresh, with
+        its own stopped gap row from now, and the rest is sent again; 'already subscribed'
+        subscribed the topics before it, so those after it are sent again. A refusal of a symbol
+        that is no longer a member (a refresh removed it while the request was out) leaves no
+        state. Any other refusal cannot be attributed to topics and reconnects the connection
+        (BybitRefusalError, LIVE-DESIGN 4.4).
 
-        The refusal's state is set before its row is written: refused_since caps the saved
-        coverage at once (flush), and a failed write leaves the row in the batch for the next
-        flush, written once (refused_since guards it)."""
+        The refusal is tracked per symbol: in memory at once (a repeated refusal never queues a
+        second row), in the progress file only after its row is durable (_save writes a queued
+        gap row first, so a refused write is retried there, once)."""
         message, req_id = str(value.get("ret_msg", "")), str(value.get("req_id", ""))
         match = BYBIT_REFUSED_TOPIC.fullmatch(message)
         request = connection.pending.get(req_id) if value.get("op") == "subscribe" else None
         if match is None or request is None or match.group(2) not in request:
             raise BybitRefusalError(value)
-        symbol = match.group(2)
+        symbol, recorded = match.group(2), False
         if match.group(1) == "already subscribed":
             again = request[request.index(symbol) + 1 :]
         else:
             again = request
-            if symbol not in connection.refused_since:
-                stamp = now_ms()
-                connection.refused_since[symbol] = stamp
-                self.gaps.append(connection.gap(None, [symbol], since=stamp))
-            connection.blocked.add(symbol)
+            if symbol not in connection.symbols:
+                LOG.warning(
+                    "bybit %s refused %s, no longer one of its members: ignored",
+                    connection.key,
+                    symbol,
+                )
+            else:
+                connection.blocked.add(symbol)
+                if symbol not in connection.refused_since:
+                    stamp = now_ms()
+                    connection.refused_since[symbol] = stamp
+                    self.gaps.append(connection.gap(None, [symbol], since=stamp))
+                    recorded = True
         del connection.pending[req_id]
         connection.subscribed = connection.subscribed.difference(again)
         connection.resubscribe = True
@@ -1919,7 +1968,8 @@ class BybitPool:
             message,
             sorted(connection.blocked),
         )
-        self.gaps.flush()
+        if recorded:
+            self._save(connection)
 
 
 def _default_bybit_cap() -> int:

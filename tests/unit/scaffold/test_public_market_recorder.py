@@ -1273,6 +1273,7 @@ def _assert_taker_buckets_only(root: Path) -> None:
         "symbols": symbols,
         "symbols_sha256": _digest(symbols),
         "opened_ms": progress["opened_ms"],
+        "refused": {},
     }
     assert not (root / "progress/streams/bybit.json").exists()
     assignment = json.loads((root / "progress/catalogue/bybit.json").read_bytes())
@@ -1802,6 +1803,7 @@ def test_cap_change_at_start_resplits_from_each_symbols_saved_coverage(
         "symbols": FIVE[4:],
         "symbols_sha256": _digest(FIVE[4:]),
         "opened_ms": None,
+        "refused": {},
     }
 
 
@@ -2038,6 +2040,7 @@ def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
             "symbols": members,
             "symbols_sha256": _digest(members),
             "opened_ms": progress["opened_ms"],
+            "refused": {},
         }
     # Connected at the stop, so no stopped rows: one first-start gap row per connection.
     rows = sorted(_gap_rows(root), key=lambda row: row["conn"])
@@ -4046,8 +4049,8 @@ def test_a_cut_catalogue_body_at_start_is_retried_like_any_catalogue_outage(
 
 
 # --- Review round 2 (record review-round2-a4099b.json): items 1-3 ------------------------------
-# Item 1: a refused topic's coverage. The pool starts before the refusal and both precede the
-# fixture's trades (TRADE_MS), so only the refusal cap keeps the saved coverage from them.
+# Item 1 (rounds 2 and 3): a refused topic is tracked per symbol, never on its connection's shared
+# coverage. The pool starts and the refusals happen before the fixture's trades (TRADE_MS).
 START_MS = TRADE_MS - 100_000
 REFUSAL_MS = TRADE_MS - 50_000
 
@@ -4058,102 +4061,174 @@ def _refusal_of(symbol: str, req_id: str) -> dict[str, Any]:
     return {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": req_id}
 
 
-def _refused_pool(
-    root: Path, members: list[str], cap: Callable[[], int], clock: list[int]
-) -> recorder.BybitPool:
-    """A started pool whose c00 holds members on an open socket, then Bybit refuses NEWUSDT."""
+def _open_pool(root: Path, members: list[str], cap: Callable[[], int]) -> recorder.BybitPool:
+    """A started pool whose c00 holds its members on an open socket, one subscribe pending."""
     pool = recorder.BybitPool(root, members, cap)
     pool.plan()
     c00 = pool.connections["c00"]
     c00.down_since = None
     c00.pending = {"c00-1": list(c00.symbols)}
     c00.subscribed = frozenset(c00.symbols)
-    clock[0] = REFUSAL_MS
-    pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
     return pool
 
 
-def test_a_blocked_topic_caps_its_connections_saved_coverage_at_the_refusal(
+def _floor_on_gaps(real: Callable[..., int]) -> Callable[..., int]:
+    """Journal.publish refusing the gaps area (the disk floor) and writing every other area."""
+
+    def publish(journal: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+        if area == "gaps/bybit":
+            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+        return real(journal, area, rows)
+
+    return publish
+
+
+def test_each_refusal_is_its_own_symbols_and_co_members_keep_their_real_coverage(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """While NEW is refused, AAA's later trades must not move c00's saved coverage past the
-    refusal: a restart then gives NEW a gap from the refusal, never from AAA's coverage."""
+    """Refusals at R1 < R2 on one connection, then AAA trades: c00's saved coverage follows AAA
+    (no shared cap), the refusals are saved per symbol, and a restart gives each refused symbol
+    its own stopped row from its own refusal while c00's gap starts at its real coverage."""
     _room(monkeypatch)
     clock = [START_MS]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
-    pool = _refused_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000, clock)
-    assert pool.connections["c00"].refused_since == {"NEWUSDT": REFUSAL_MS}
+    members = ["AAAUSDT", "NEWAUSDT", "NEWBUSDT"]
+    pool = _open_pool(tmp_path, members, lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("NEWAUSDT", "c00-1"))
+    c00.pending = {"c00-2": ["AAAUSDT", "NEWBUSDT"]}
+    clock[0] = REFUSAL_MS + 1_000
+    pool._frame(c00, _refusal_of("NEWBUSDT", "c00-2"))
     pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
     pool.flush(final=True)
-    assert _progress(tmp_path, "c00")["latest_ms"] == REFUSAL_MS
-    restart = recorder.BybitPool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1
+    assert _progress(tmp_path, "c00")["refused"] == {
+        "NEWAUSDT": REFUSAL_MS,
+        "NEWBUSDT": REFUSAL_MS + 1_000,
+    }
+    restart_ms = TRADE_MS + 60_000
+    clock[0] = restart_ms
+    restart = recorder.BybitPool(tmp_path, members, lambda: 15_000)
     restart.plan()
-    assert restart.connections["c00"].down_since == REFUSAL_MS
+    assert restart.connections["c00"].down_since == TRADE_MS + 1
+    rows = [row for row in _gap_rows(tmp_path) if row.get("stopped_ms") == restart_ms]
+    assert sorted((row["symbols"], row["from_ms"], row["conn"]) for row in rows) == [
+        (["NEWAUSDT"], REFUSAL_MS, "c00"),
+        (["NEWBUSDT"], REFUSAL_MS + 1_000, "c00"),
+    ]
+    assert all(row["to_ms"] is None for row in rows)
+    # The restart's generation starts with no refusal: a later restart repeats no such row.
+    assert _progress(tmp_path, "c00")["refused"] == {}
 
 
-def test_a_resplit_carries_a_refusal_into_the_new_connection(
+def test_an_acknowledged_subscribe_ends_the_refusal_of_its_topic(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A re-split gives NEW a new connection object: its refusal (and its cap) goes with it, so
-    AAA's later trades on that connection cannot move its saved coverage past the refusal."""
+    """After a refusal, the next subscribe of NEW is acknowledged (no trade yet): NEW is covered
+    from the ack, so its own gap row ends there and the progress file drops the refusal."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = _open_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+    assert _progress(tmp_path, "c00")["refused"] == {"NEWUSDT": REFUSAL_MS}
+    c00.pending = {"c00-2": ["NEWUSDT"]}
+    clock[0] = REFUSAL_MS + 5_000
+    pool._frame(c00, {**BYBIT_ACK, "req_id": "c00-2"})
+    assert (c00.refused_since, c00.pending) == ({}, {})
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    rows = [row for row in _gap_rows(tmp_path) if row["symbols"] == ["NEWUSDT"]]
+    assert len(rows) == 2
+    assert {(row["from_ms"], row["to_ms"]) for row in rows} == {
+        (REFUSAL_MS, None),
+        (REFUSAL_MS, REFUSAL_MS + 5_000),
+    }
+
+
+def test_a_late_refusal_of_a_symbol_the_refresh_removed_leaves_no_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A refresh removed NEW while the subscribe holding it was out: its refusal is logged and
+    ignored (no block, no refusal, no row), and the rest of the request is sent again."""
+    _room(monkeypatch)
+    pool = _open_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    c00.symbols = ["AAAUSDT"]
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+    assert "bybit c00 refused NEWUSDT, no longer one of its members: ignored" in caplog.text
+    assert (c00.refused_since, c00.blocked, c00.pending) == ({}, set(), {})
+    assert (c00.subscribed, c00.resubscribe) == (frozenset(), True)
+    assert not (tmp_path / "gaps").exists()
+    assert _progress(tmp_path, "c00")["refused"] == {}
+
+
+def test_a_resplit_carries_a_refusal_with_its_symbol_to_its_new_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ZZZ is refused on c00; a re-split moves ZZZ to c01: its refusal moves with it (in memory and
+    in c01's progress file), c00 keeps none, and a restart writes ZZZ's row under c01."""
     _room(monkeypatch)
     clock = [START_MS]
     caps = [15_000]
     started: list[list[str]] = []
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
     monkeypatch.setattr(recorder.BybitPool, "_start", _no_sockets(started))
-    pool = _refused_pool(tmp_path, ["AAAUSDT", "NEWUSDT", "ZZZUSDT"], lambda: caps[0], clock)
-    # Cap 50 holds two topics: c00 = AAA, NEW (changed: it loses ZZZ), c01 = ZZZ.
+    members = ["AAAUSDT", "BBBUSDT", "ZZZUSDT"]
+    pool = _open_pool(tmp_path, members, lambda: caps[0])
+    clock[0] = REFUSAL_MS
+    pool._frame(pool.connections["c00"], _refusal_of("ZZZUSDT", "c00-1"))
+    # Cap 50 holds two topics: c00 = AAA, BBB and ZZZ moves to c01.
     clock[0] = REFUSAL_MS + 10_000
     caps[0] = 50
     asyncio.run(pool._resplit(50))
-    c00 = pool.connections["c00"]
-    assert c00.symbols == ["AAAUSDT", "NEWUSDT"]
-    assert (c00.refused_since, c00.blocked) == ({"NEWUSDT": REFUSAL_MS}, {"NEWUSDT"})
-    assert pool.connections["c01"].refused_since == {}
-    c00.down_since = None
-    pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
-    pool.flush(final=True)
-    assert _progress(tmp_path, "c00")["latest_ms"] == REFUSAL_MS
-    restart = recorder.BybitPool(tmp_path, ["AAAUSDT", "NEWUSDT", "ZZZUSDT"], lambda: 50)
-    restart.plan()
-    assert restart.connections["c00"].down_since == REFUSAL_MS
+    c00, c01 = pool.connections["c00"], pool.connections["c01"]
+    assert (c00.symbols, c01.symbols) == (["AAAUSDT", "BBBUSDT"], ["ZZZUSDT"])
+    assert (c01.refused_since, c01.blocked) == ({"ZZZUSDT": REFUSAL_MS}, {"ZZZUSDT"})
+    assert (c00.refused_since, c00.blocked) == ({}, set())
+    assert _progress(tmp_path, "c01")["refused"] == {"ZZZUSDT": REFUSAL_MS}
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    clock[0] = TRADE_MS
+    recorder.BybitPool(tmp_path, members, lambda: 50).plan()
+    [row] = [row for row in _gap_rows(tmp_path) if row.get("stopped_ms") == TRADE_MS]
+    assert (row["conn"], row["symbols"], row["from_ms"], row["to_ms"]) == (
+        "c01",
+        ["ZZZUSDT"],
+        REFUSAL_MS,
+        None,
+    )
 
 
-def test_a_refusal_row_refused_by_the_disk_floor_keeps_the_cap_and_waits_in_the_batch(
+def test_a_refusal_row_refused_by_the_disk_floor_is_written_once_before_the_refusal_is_saved(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The disk floor refuses the refusal's row: the refusal stays in memory (a repeated refusal
+    queues no second row) but not in the progress file; the next save writes the row first, then
+    the refusal, and AAA's coverage is not held back by it."""
     _room(monkeypatch)
     clock = [START_MS]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
-    pool = recorder.BybitPool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
-    pool.plan()
+    pool = _open_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
     c00 = pool.connections["c00"]
-    c00.down_since = None
-    c00.pending = {"c00-1": ["AAAUSDT", "NEWUSDT"]}
-    c00.subscribed = frozenset(c00.symbols)
-    real_publish = recorder.Journal.publish
-
-    def floor(journal: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
-        if area == "gaps/bybit":
-            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
-        return real_publish(journal, area, rows)
-
     clock[0] = REFUSAL_MS
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(recorder.Journal, "publish", floor)
+        patch.setattr(recorder.Journal, "publish", _floor_on_gaps(recorder.Journal.publish))
         with pytest.raises(OSError, match="free-space floor"):
             pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
-    assert c00.refused_since == {"NEWUSDT": REFUSAL_MS}
-    assert c00.blocked == {"NEWUSDT"}
+        c00.pending = {"c00-2": ["NEWUSDT"]}
+        pool._frame(c00, _refusal_of("NEWUSDT", "c00-2"))
+    assert (c00.refused_since, c00.blocked) == ({"NEWUSDT": REFUSAL_MS}, {"NEWUSDT"})
     assert [row["data"]["symbols"] for row in pool.gaps.rows] == [["NEWUSDT"]]
-    # The coverage stays capped, and the next flush writes the row (once).
+    assert _progress(tmp_path, "c00")["refused"] == {}
     pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
     pool.flush(final=True)
-    assert _progress(tmp_path, "c00")["latest_ms"] == REFUSAL_MS
-    pool.gaps.flush()
     [row] = _gap_rows(tmp_path)
     assert (row["symbols"], row["from_ms"], row["to_ms"]) == (["NEWUSDT"], REFUSAL_MS, None)
+    assert _progress(tmp_path, "c00")["refused"] == {"NEWUSDT": REFUSAL_MS}
+    assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1
 
 
 @pytest.mark.parametrize("plain", ["same", "other"])

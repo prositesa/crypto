@@ -574,7 +574,10 @@ async def _assert_primary_reopen(
         assert debts
         assert not case.owner._works
         assert not case.paper._native_commits
-        before_mark = original_bootstrap._actual_native_mark(case.public_source)[1]
+        before_market = case.public_source._controller._repository._capture_root().market
+        assert before_market is not None
+        before_snapshot = before_market.observations.instruments[original_bootstrap.BTC].snapshot
+        before_mark = before_snapshot.mark_received_mono_ns
         prior_quiet, prior_emitting = case.peer_quiet[0], case.peer_emitting[0]
         case.peer_quiet[0], case.peer_emitting[0] = False, True
         try:
@@ -586,7 +589,11 @@ async def _assert_primary_reopen(
                     assert market is not None
                     snapshot = market.observations.instruments[original_bootstrap.BTC].snapshot
                     received = snapshot.mark_received_mono_ns
-                    if received is not None and received > before_mark:
+                    if received is not None and (before_mark is None or received > before_mark):
+                        _mark, joined_received = original_bootstrap._actual_native_mark(
+                            case.public_source
+                        )
+                        assert joined_received >= received
                         break
                     await asyncio.sleep(0.02)
                 with pytest.raises(

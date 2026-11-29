@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from functools import partial
 from itertools import pairwise
-from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
+from types import CodeType, FrameType, FunctionType, GetSetDescriptorType, MemberDescriptorType
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
@@ -3224,32 +3224,147 @@ def _published_receptions(
 
 
 async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
-    """Resume the quiet declared peer and wait for its next published mark AND book top.
+    """Resume the peer; wait for actual new mark, top and BOTH serving canaries.
 
-    Measured DIAG-NATIVE-RECOVERY-6617792e-B (trader-test): waiting for a mark alone let the
-    observation start while the quiet peer's book connection was still silent (no top frame
-    1.9 s after the resume, 3099 ms of connection silence against MD-01's 3000 ms, no loop block
-    over 500 ms), so the verdict refused CONNECTION_SILENT. A real venue keeps pushing both.
+    Native PRIMARY canary capture measured a 3601 ms aggregate reception gap, already
+    3249 ms before its first resumed aggregate wire was prepared. A new per-symbol
+    book top did not prove the distinct public aggregate canary had resumed. Keep
+    MD-01's real silence limit; wait for the original canary receptions instead.
+    This helper does not require entry gates: negative cases retain their restrictions.
     """
     case = chain.active.case
-    # The plans' owner check encodes the policy; read the actual market source once.
     source = chain.plans._owned().market
     mark_before, top_before = _published_receptions(chain, source)
+    links = source._hub_required()._publisher._links
+    initial_links = links.link_facts()
+    before_canaries = {
+        name: initial_links[name].last_frame_mono_ns
+        for name in ("fstream/public", "fstream/market")
+    }
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
     clock = case.paper.owner.clock
     cutoff = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     while True:
         mark, top = _published_receptions(chain, source)
+        current_links = links.link_facts()
+        canaries_arrived = all(
+            (received := current_links[name].last_frame_mono_ns) is not None
+            and (previous is None or received > previous)
+            for name, previous in before_canaries.items()
+        )
         if (
             mark is not None
             and top is not None
             and (mark_before is None or mark > mark_before)
             and (top_before is None or top > top_before)
+            and canaries_arrived
         ):
             return
-        assert clock.monotonic_ns() < cutoff, "the resumed peer published no new mark and top"
+        assert clock.monotonic_ns() < cutoff, "the resumed peer published no new mark, top and canaries"
         await asyncio.sleep(0.01)
+
+def test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The real symbol/mark sockets cannot stand for a held aggregate canary socket."""
+
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _controlled_manual_chain(active, initial_inputs) as chain,
+        ):
+            source = chain.plans._owned().market
+            before_mark, before_top = _published_receptions(chain, source)
+            assert before_mark is not None
+            assert before_top is not None
+            link_reads = source._hub_required()._publisher._links
+            before_links = link_reads.link_facts()
+            canary_before = before_links["fstream/public"].last_frame_mono_ns
+            assert canary_before is not None
+            held_aggregate = [True]
+            original_aggregate = _DeclaredNativePeer.aggregate_tops
+
+            def aggregate(
+                peer: _DeclaredNativePeer,
+                wire: str,
+                now_ms: int,
+                now_mono_ns: int,
+                due: dict[str, int],
+            ) -> list[str]:
+                # Hold only this declared exchange DATA topic. Real per-symbol
+                # top/mark frames and their original socket/decoder path continue.
+                if held_aggregate[0]:
+                    return []
+                return original_aggregate(peer, wire, now_ms, now_mono_ns, due)
+
+            original_pair_read = asyncio.Event()
+            read_code = _published_receptions.__code__
+            resume_code = _resume_declared_peer.__code__
+            inventory = tuple(sys.monitoring.get_tool(i) for i in range(6))
+            free = [i for i, owner in enumerate(inventory) if owner is None]
+            assert free
+            tool = free[-1]
+            subject: asyncio.Task[None] | None = None
+
+            def pair_returned(code: CodeType, _offset: int, value: object) -> None:
+                if code is not read_code:
+                    return
+                frame: FrameType | None = sys._getframe(1)
+                for _ in range(12):
+                    if frame is None or frame.f_code is read_code:
+                        break
+                    frame = frame.f_back
+                if frame is None or frame.f_code is not read_code:
+                    return
+                caller = frame.f_back
+                if caller is None or caller.f_code is not resume_code:
+                    return
+                assert type(value) is tuple and len(value) == 2
+                mark, top = cast("tuple[int | None, int | None]", value)
+                if mark is not None and top is not None and mark > before_mark and top > before_top:
+                    # No await lies between this ORIGINAL return and the helper's
+                    # return-or-wait decision. This waiter runs after that decision.
+                    original_pair_read.set()
+
+            sys.monitoring.use_tool_id(tool, "paper-resume-genuine-canary-control")
+            try:
+                sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, pair_returned)
+                sys.monitoring.set_local_events(tool, read_code, sys.monitoring.events.PY_RETURN)
+                with patch.object(_DeclaredNativePeer, "aggregate_tops", aggregate):
+                    try:
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            subject = asyncio.create_task(_resume_declared_peer(chain))
+                            await original_pair_read.wait()
+                            assert link_reads.link_facts()["fstream/public"].last_frame_mono_ns == canary_before
+                            assert not subject.done(), (
+                                "resume returned before the original aggregate canary advanced"
+                            )
+                            held_aggregate[0] = False
+                            await subject
+                            after_links = link_reads.link_facts()
+                            assert after_links["fstream/public"].last_frame_mono_ns is not None
+                            assert after_links["fstream/public"].last_frame_mono_ns > canary_before
+                            before_market = before_links["fstream/market"].last_frame_mono_ns
+                            after_market = after_links["fstream/market"].last_frame_mono_ns
+                            assert after_market is not None
+                            assert before_market is None or after_market > before_market
+                    finally:
+                        held_aggregate[0] = False
+                        if subject is not None:
+                            if not subject.done():
+                                subject.cancel()
+                                with pytest.raises(asyncio.CancelledError):
+                                    await subject
+                            else:
+                                subject.result()
+            finally:
+                sys.monitoring.set_local_events(tool, read_code, 0)
+                sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+                sys.monitoring.free_tool_id(tool)
+                assert tuple(sys.monitoring.get_tool(i) for i in range(6)) == inventory
+
+    asyncio.run(scenario())
 
 
 async def _submit_or_preserve_refusal(

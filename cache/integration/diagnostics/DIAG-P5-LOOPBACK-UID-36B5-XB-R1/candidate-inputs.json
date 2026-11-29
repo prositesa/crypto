@@ -1,0 +1,155 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-LOOPBACK-UID-36B5-XB-R1",
+ "expected_head": "36b5fb7e679232c39da4df37b29398aab8f806f5",
+ "root_before": {
+  "utc": "2026-11-29T21:12:09Z",
+  "head": "36b5fb7e679232c39da4df37b29398aab8f806f5",
+  "tree": "e0ac1f4eb2b295bd4a47052793dc8b03995937c5",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "0b687c5194eab6a8b6bb70f9b33edd6ff1bc5f16bc24e2a019b9a6d17fa54472"
+ },
+ "detached_before": {
+  "utc": "2026-11-29T21:12:17Z",
+  "head": "36b5fb7e679232c39da4df37b29398aab8f806f5",
+  "tree": "e0ac1f4eb2b295bd4a47052793dc8b03995937c5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "0b687c5194eab6a8b6bb70f9b33edd6ff1bc5f16bc24e2a019b9a6d17fa54472"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_loopback_uid_capture.py",
+   "file": "staging/tests/support/p5_loopback_uid_capture.py",
+   "sha256": "31a40fe059093ef8b26e09fefcc3a2bbb97a709a852b47216d36922926dfb8a5",
+   "change": "PASSIVE_SINGLE_CASE_OBSERVER_ONLY"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "f324447be8fdd3ed43e8fe92431e0e6e5de6eb0084c05fc61dc052373dfa5dbf",
+   "change": "PASSIVE_SINGLE_CASE_OBSERVER_ONLY"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "tests/integration/service/test_market_loopback.py",
+   "sha256": "fdc28ae59ac7ccf7ba84b5b3cd53135d1f751a1654bbd981f98172b744dd7742"
+  },
+  {
+   "path": "tests/contract/stream/scripted_server.py",
+   "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+  },
+  {
+   "path": "tests/integration/marketdata/recording.py",
+   "sha256": "23756ce90d64928105841dee63b80b3506ca9cf285c10dcafdb580d02335ed80"
+  },
+  {
+   "path": "tests/unit/ctl/test_market_loopback_hub.py",
+   "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+  },
+  {
+   "path": "src/trader/admin/ctl/market_real_wiring.py",
+   "sha256": "0fe57e79c4c46d953bcbf26b80264041d5e9890866627caff7403b9474ca3b3b"
+  },
+  {
+   "path": "src/trader/marketdata/state.py",
+   "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+  },
+  {
+   "path": "src/trader/marketdata/ingest.py",
+   "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+  },
+  {
+   "path": "src/trader/marketdata/session.py",
+   "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303"
+  },
+  {
+   "path": "src/trader/marketdata/supervisor.py",
+   "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+  },
+  {
+   "path": "src/trader/marketdata/link.py",
+   "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77"
+  },
+  {
+   "path": "src/trader/marketdata/loopmon.py",
+   "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20"
+  },
+  {
+   "path": "src/trader/marketdata/events.py",
+   "sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973"
+  },
+  {
+   "path": "src/trader/marketdata/feeds.py",
+   "sha256": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21"
+  },
+  {
+   "path": "src/trader_domain/clock.py",
+   "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  {
+   "path": "src/trader_domain/market_quality.py",
+   "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  {
+   "path": "src/trader_domain/market_models.py",
+   "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+  },
+  {
+   "path": "src/trader_domain/stream_seam.py",
+   "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+  },
+  {
+   "path": "src/trader/adapters/base/transport/ws_transport.py",
+   "sha256": "d2a738741d9f1fb8c10315e286885a2f6bff06fb255562442960ff707b7bfe88"
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  }
+ ],
+ "selectors": [
+  "tests/integration/service/test_market_loopback.py::test_recorded_loopback_obeys_the_actual_kernel_uid"
+ ],
+ "native_subjects": [
+  "tests/integration/service/test_market_loopback.py::test_recorded_loopback_obeys_the_actual_kernel_uid"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_loopback_uid_capture.py",
+   "sha256": "31a40fe059093ef8b26e09fefcc3a2bbb97a709a852b47216d36922926dfb8a5",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "f324447be8fdd3ed43e8fe92431e0e6e5de6eb0084c05fc61dc052373dfa5dbf",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": null,
+ "native_sampler": null,
+ "router_reason": null,
+ "repair_manifest_sha256": "49d74ae2dcfca63dcf31e13127c0ef830101a38a5b08b46359a29911c57ee177",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "One original recorded-loopback UID case, first-TOP path only. Zero tracked overlays; unchanged test body/assertions/UID/refusal/network bound/cleanup. Original send/ingest/age/apply/view/filter/publish returns plus stored calibration facts; no product clock/getter/codec call, synthetic data, retry or native dispatch."
+}

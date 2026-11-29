@@ -1,0 +1,71 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-LOOPBACK-318A-NATIVE-B-R1",
+ "label": "QUAL-P5-LOOPBACK-318A-NATIVE-B-R1",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-LOOPBACK-318A-NATIVE-B-R1",
+  "--target",
+  "test3",
+  "--",
+  "tests/integration/service/test_market_loopback.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T21:43:48Z",
+  "head": "318a6ba5f109ff22019c7f67e522470450499e8f",
+  "tree": "bd11dc12741cb1fd5ab69421fcefbfa4555cd567",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "487d0409f60f2cb2a9dd1d5165f04f0761cfb3151c536e4f621d54728ef5a2ef"
+ },
+ "after": {
+  "utc": "2026-11-29T21:44:22Z",
+  "head": "318a6ba5f109ff22019c7f67e522470450499e8f",
+  "tree": "bd11dc12741cb1fd5ab69421fcefbfa4555cd567",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "487d0409f60f2cb2a9dd1d5165f04f0761cfb3151c536e4f621d54728ef5a2ef"
+ },
+ "scope": {
+  "base": "36b5fb7e679232c39da4df37b29398aab8f806f5",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/integration/service/test_market_loopback.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/integration/service/test_market_loopback.py"
+   ],
+   "required": [
+    "tests/integration/service/test_market_loopback.py"
+   ],
+   "pregate_stdout_sha256": "7e511596478b29fd2ee340197c0cd850d101e61649deb9ba7a2d17909abdc461",
+   "source_head": "318a6ba5f109ff22019c7f67e522470450499e8f",
+   "source_tree": "bd11dc12741cb1fd5ab69421fcefbfa4555cd567",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P5-LOOPBACK-318A-NATIVE-B-R1: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/QUAL-P5-LOOPBACK-318A-NATIVE-B-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 699016
+}

@@ -1214,7 +1214,11 @@ def _assert_taker_buckets_only(root: Path) -> None:
         }
     ]
     assert sorted(path.name for path in root.iterdir()) == ["gaps", "progress", "ratios"]
-    progress = json.loads((root / "progress/streams/bybit/c00.json").read_bytes())
+    # The first layout is generation 1: progress/streams/bybit/c00-1.json.
+    assert sorted(path.name for path in (root / "progress/streams/bybit").iterdir()) == [
+        "c00-1.json"
+    ]
+    progress = json.loads((root / "progress/streams/bybit/c00-1.json").read_bytes())
     assert type(progress["opened_ms"]) is int
     assert progress == {
         "latest_ms": 1_700_000_100_001,
@@ -1226,6 +1230,7 @@ def _assert_taker_buckets_only(root: Path) -> None:
     assert json.loads((root / "progress/catalogue/bybit.json").read_bytes()) == {
         "schema": 1,
         "args_chars_per_connection": 15_000,
+        "generation": 1,
         "connections": {"c00": symbols},
     }
     [gap] = _rows(root / "gaps/bybit")
@@ -1539,9 +1544,19 @@ def _gap_rows(root: Path) -> list[dict[str, Any]]:
 
 
 def _progress(root: Path, key: str) -> dict[str, Any]:
-    path = root / "progress/streams/bybit" / f"{key}.json"
+    """A connection's progress file in the generation the durable assignment names ({} while
+    either is missing): progress/streams/bybit/<conn>-<generation>.json."""
+    try:
+        generation = _assignment(root)["generation"]
+    except FileNotFoundError:
+        return {}
+    path = root / "progress/streams/bybit" / f"{key}-{generation}.json"
     value: dict[str, Any] = json.loads(path.read_bytes()) if path.exists() else {}
     return value
+
+
+def _progress_files(root: Path) -> list[str]:
+    return sorted(path.name for path in (root / "progress/streams/bybit").iterdir())
 
 
 def _assignment(root: Path) -> dict[str, Any]:
@@ -1605,6 +1620,7 @@ def test_catalogue_above_bybits_limit_is_split_instead_of_refused(
     assert _assignment(root) == {
         "schema": 1,
         "args_chars_per_connection": 15_000,
+        "generation": 1,
         "connections": {"c00": SYNTHETIC[:599], "c01": SYNTHETIC[599:]},
     }
     # Neither connection delivered a trade: each stopped with its own open gap row.
@@ -1637,6 +1653,7 @@ def test_assignment_survives_a_restart_and_a_symbol_add_or_remove(tmp_path: Path
     assert _assignment(tmp_path) == {
         "schema": 1,
         "args_chars_per_connection": 100,
+        "generation": 1,
         "connections": layout,
     }
     again = recorder.BybitPool(tmp_path, list(reversed(FIVE)), lambda: 100)
@@ -1648,6 +1665,9 @@ def test_assignment_survives_a_restart_and_a_symbol_add_or_remove(tmp_path: Path
     expected = {"c00": FIVE[1:4], "c01": ["EEEUSDT", "FFFUSDT", "GGGUSDT"]}
     assert _layout(changed) == expected
     assert _assignment(tmp_path)["connections"] == expected
+    # Every start publishes a new generation and removes the older generations' files.
+    assert _assignment(tmp_path)["generation"] == 3
+    assert _progress_files(tmp_path) == ["c00-3.json", "c01-3.json"]
     for key, members in expected.items():
         assert _progress(tmp_path, key)["symbols"] == members
         assert _progress(tmp_path, key)["symbols_sha256"] == _digest(members)
@@ -1672,6 +1692,7 @@ def test_cap_change_at_start_resplits_from_each_symbols_saved_coverage(
         "c02": (FIVE[4:], 2_000, 2_000),
     }
     assert _assignment(tmp_path)["args_chars_per_connection"] == 50
+    assert _progress_files(tmp_path) == ["c00-2.json", "c01-2.json", "c02-2.json"]
     assert _progress(tmp_path, "c02") == {
         "latest_ms": 2_000,
         "symbols": FIVE[4:],
@@ -1748,8 +1769,11 @@ def test_cap_change_while_running_reopens_every_changed_connection_with_gap_rows
     assert _assignment(root) == {
         "schema": 1,
         "args_chars_per_connection": 50,
+        "generation": 2,
         "connections": new_layout,
     }
+    # The re-split is generation 2; generation 1's files are gone.
+    assert _progress_files(root) == ["c00-2.json", "c01-2.json", "c02-2.json"]
     assert peer.connections == 5
     assert sorted(request["args"] for request in peer.subscriptions[:2]) == _topic_lists(old_layout)
     assert sorted(request["args"] for request in peer.subscriptions[2:]) == _topic_lists(new_layout)
@@ -1802,7 +1826,10 @@ def test_cap_change_with_an_identical_layout_reconnects_nothing(
     )
     assert peer.connections == 2
     assert len(_gap_rows(root)) == 2
+    # The new cap is still recorded, as generation 2 of the unchanged layout.
     assert _assignment(root)["connections"] == {"c00": FIVE[:4], "c01": FIVE[4:]}
+    assert _assignment(root)["generation"] == 2
+    assert _progress_files(root) == ["c00-2.json", "c01-2.json"]
 
 
 def test_cap_change_reopens_only_the_connections_whose_members_change(
@@ -1857,6 +1884,7 @@ def test_cap_change_reopens_only_the_connections_whose_members_change(
     assert _assignment(root) == {
         "schema": 1,
         "args_chars_per_connection": 80,
+        "generation": 2,
         "connections": new_layout,
     }
     # c00 kept its socket and subscription; only c01 reopened and c02 opened.
@@ -2383,8 +2411,10 @@ def test_cap_increase_merges_connections_and_drops_the_vanished_key(
     assert _assignment(root) == {
         "schema": 1,
         "args_chars_per_connection": 100,
+        "generation": 2,
         "connections": new_layout,
     }
+    assert _progress_files(root) == ["c00-2.json", "c01-2.json"]
     # c00 kept its socket; the old c01 and the vanished c02 were closed before the merged c01
     # subscribed, so their symbols moved without loss or a second subscription.
     assert peer.connections == 4
@@ -2405,66 +2435,111 @@ class _KilledError(Exception):
     """A hard kill (power cut, OOM) simulated at one write."""
 
 
-def test_a_kill_between_resplit_progress_and_assignment_never_moves_a_gap_start_later(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def _kill_at_durable_write(
+    patch: pytest.MonkeyPatch, root: Path, index: int, writes: list[str]
 ) -> None:
-    first = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
-    first.plan()
-    # c00 [AAA, BBB] and c02 [EEE] are live (5,000 and 6,000); c01 [CCC, DDD] is down since its
-    # coverage ended at 2,000.
-    for key, latest in (("c00", 5_000), ("c01", 2_000), ("c02", 6_000)):
-        first.connections[key].latest = latest
-        first._save(first.connections[key])
-    real_publish = recorder.publish_bytes
+    """Raise _KilledError (a hard kill) instead of the index-th durable write of the Bybit
+    layout: a progress or assignment publication, or a progress file deletion. Each one seen
+    before it is recorded in writes; publication temporaries are not durable writes."""
+    real_publish, real_unlink = recorder.publish_bytes, Path.unlink
+    watched = (root / "progress/streams/bybit", root / "progress/catalogue")
 
-    def killed_before_the_assignment(path: Path, body: bytes, *, replace: bool = False) -> None:
-        if path == tmp_path / "progress/catalogue/bybit.json":
-            raise _KilledError
+    def durable(path: Path) -> None:
+        if path.parent in watched and not path.name.startswith(".publish-"):
+            if len(writes) == index:
+                raise _KilledError
+            writes.append(f"{path.parent.name}/{path.name}")
+
+    def publish(path: Path, body: bytes, *, replace: bool = False) -> None:
+        durable(path)
         real_publish(path, body, replace=replace)
 
-    monkeypatch.setattr(recorder, "publish_bytes", killed_before_the_assignment)
-    with pytest.raises(_KilledError):
-        recorder.BybitPool(tmp_path, FIVE, lambda: 100).plan()
-    monkeypatch.setattr(recorder, "publish_bytes", real_publish)
-    # The crash window: the old assignment (cap 50) names c00/c01 files already rewritten for
-    # the cap 100 layout (c00 = AAA..DDD from 2,000, c01 = EEE from 6,000).
-    assert _assignment(tmp_path)["args_chars_per_connection"] == 50
-    rewritten = _progress(tmp_path, "c01")
-    assert (rewritten["symbols"], rewritten["latest_ms"]) == (FIVE[4:], 6_000)
-    restart = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
+    def unlink(path: Path, missing_ok: bool = False) -> None:
+        durable(path)
+        real_unlink(path, missing_ok=missing_ok)
+
+    patch.setattr(recorder, "publish_bytes", publish)
+    patch.setattr(Path, "unlink", unlink)
+
+
+# Two layout changes of FIVE, each with a connection down: the caps before and after, every
+# connection's durable coverage before the change, and each symbol's true loss point (where its
+# recording stopped: a live connection's latest, a down one's down_since).
+LAYOUT_CHANGES = {
+    # cap 100 -> 50: c00 = AAA..DDD live to 5,000; c01 = EEE down since 2,000.
+    "split": (100, 50, {"c00": 5_000, "c01": 2_000}, [5_000] * 4 + [2_000]),
+    # cap 50 -> 100: c00 = AAA,BBB live to 5,000; c01 = CCC,DDD down since 2,000; c02 = EEE
+    # live to 6,000.
+    "merge": (
+        50,
+        100,
+        {"c00": 5_000, "c01": 2_000, "c02": 6_000},
+        [5_000] * 2 + [2_000] * 2 + [6_000],
+    ),
+}
+
+
+@pytest.mark.parametrize("direction", sorted(LAYOUT_CHANGES))
+# Six durable writes each: split = 3 progress files, the assignment, 2 old-generation deletes;
+# merge = 2 progress files, the assignment, 3 old-generation deletes.
+@pytest.mark.parametrize("kill_at", range(6))
+def test_a_kill_at_any_durable_write_of_a_layout_change_never_hides_a_gap(
+    tmp_path: Path, direction: str, kill_at: int
+) -> None:
+    before, after, coverage, loss_points = LAYOUT_CHANGES[direction]
+    loss = dict(zip(FIVE, loss_points, strict=True))
+    first = recorder.BybitPool(tmp_path, FIVE, lambda: before)
+    first.plan()
+    for key, latest in coverage.items():
+        first.connections[key].latest = latest
+        first._save(first.connections[key])
+    writes: list[str] = []
+    changing = recorder.BybitPool(tmp_path, FIVE, lambda: after)
+    with pytest.MonkeyPatch.context() as patch:
+        _kill_at_durable_write(patch, tmp_path, kill_at, writes)
+        with pytest.raises(_KilledError):
+            changing.plan()
+    assert len(writes) == kill_at
+    restart = recorder.BybitPool(tmp_path, FIVE, lambda: after)
     restart.plan()
-    # c00 and c01 no longer describe their stored members, so both start at the oldest point
-    # known (2,000, c01's real coverage), never at the later 6,000 in c01.json; c02 is intact.
-    assert {key: c.down_since for key, c in restart.connections.items()} == {
-        "c00": 2_000,
-        "c01": 2_000,
-        "c02": 6_000,
-    }
+    starts = {s: c.down_since for c in restart.connections.values() for s in c.symbols}
+    # Every symbol is on exactly one connection (none lost) and its gap starts at or before the
+    # point where its recording really stopped.
+    assert sorted(s for c in restart.connections.values() for s in c.symbols) == FIVE
+    late = {s: start for s, start in starts.items() if start is None or start > loss[s]}
+    assert late == {}
 
 
-def test_saved_coverage_stays_at_down_since_until_the_connections_first_frame(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("down_since", "saved"),
+    [(1_000, 1_000), (TRADE_MS + 10, TRADE_MS + 1)],
+    ids=["bucket-after-down-since", "bucket-before-down-since"],
+)
+def test_saved_coverage_never_passes_down_since_until_the_first_frame(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, down_since: int, saved: int
 ) -> None:
     _room(monkeypatch)
     symbols = ["AAAUSDT", "BBBUSDT"]
     pool = recorder.BybitPool(tmp_path, symbols, lambda: 15_000)
     pool.plan()
     connection = pool.connections["c00"]
-    # As after a re-split: AAA was on a live connection whose bucket is still in the shared
-    # TakerBuckets, while BBB's old connection was down since 1,000 (covered up to 500).
-    connection.latest, connection.down_since = 500, 1_000
+    # As after a re-split: AAA was on a live connection whose bucket (last trade TRADE_MS + 1) is
+    # still in the shared TakerBuckets, while BBB's old connection is down since down_since. The
+    # saved coverage is the bucket's own stamp, but never beyond down_since.
+    connection.latest, connection.down_since = 500, down_since
     pool.takers.observe(_trade_frame("AAAUSDT", "old-"))
     pool.flush()
-    assert connection.latest == 1_000
-    assert _progress(tmp_path, "c00")["latest_ms"] == 1_000
-    # A hard kill before the connection's first frame: the restart's gap starts at 1,000, not at
-    # AAA's later trade, so BBB's uncovered interval keeps its gap.
+    assert connection.latest == saved
+    assert _progress(tmp_path, "c00")["latest_ms"] == saved
+    # A hard kill before the connection's first frame: the restart's gap starts there, so BBB's
+    # uncovered interval keeps its gap.
     restart = recorder.BybitPool(tmp_path, symbols, lambda: 15_000)
     restart.plan()
-    assert restart.connections["c00"].down_since == 1_000
-    # After the first frame the saved coverage follows the trades again.
-    connection.down_since = None
-    pool.takers.observe(_trade_frame("BBBUSDT", "new-"))
-    pool.flush()
-    assert connection.latest == TRADE_MS + 1
+    reopened = restart.connections["c00"]
+    assert reopened.down_since == saved
+    # After its first frame the saved coverage follows the trades again.
+    reopened.down_since = None
+    restart.takers.observe(_trade_frame("BBBUSDT", "new-"))
+    restart.flush()
+    assert reopened.latest == TRADE_MS + 1
     assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1

@@ -67,6 +67,8 @@ WS_ARGS_LIMIT = 21_000
 BYBIT_ARGS_CHARS = 15_000
 BYBIT_URL = "wss://stream.bybit.com/v5/public/linear"
 CONNECTION_KEY = re.compile(r"c[0-9]{2,}\Z")
+# progress/streams/bybit/<conn>-<generation>.json (LIVE-DESIGN 5.3, one generation per layout).
+PROGRESS_FILE = re.compile(r"(c[0-9]{2,})-([0-9]+)\.json\Z")
 BACKOFF_MAX_S = 60
 # At most one connection attempt per second per worker (LIVE-DESIGN 4.4), well inside Bybit's
 # 500 connections per 5 minutes per domain (docs/v5/ws/connect).
@@ -1058,23 +1060,41 @@ def assign_connections(
     return dict(sorted(connections.items()))
 
 
-def _stored_assignment(path: Path) -> tuple[int, dict[str, list[str]]] | None:
-    """The cap and connections of progress/catalogue/bybit.json, or None before its first start."""
+@dataclass(frozen=True)
+class StoredLayout:
+    """progress/catalogue/bybit.json: the cap, the connections and the generation whose progress
+    files (progress/streams/bybit/<conn>-<generation>.json) hold their coverage."""
+
+    cap: int
+    generation: int
+    connections: dict[str, list[str]]
+
+
+def progress_path(folder: Path, key: str, generation: int) -> Path:
+    return folder / f"{key}-{generation}.json"
+
+
+def _stored_assignment(path: Path) -> StoredLayout | None:
+    """The layout of progress/catalogue/bybit.json, or None before its first start."""
     try:
         value = mapping(json.loads(path.read_bytes()))
     except FileNotFoundError:
         return None
-    cap, connections = value["args_chars_per_connection"], mapping(value["connections"])
+    cap, generation = value["args_chars_per_connection"], value["generation"]
+    connections = mapping(value["connections"])
     members = [symbol for symbols in connections.values() for symbol in sequence(symbols)]
     if (
         value.get("schema") != 1
         or type(cap) is not int
+        or type(generation) is not int
+        or generation < 1
         or any(CONNECTION_KEY.fullmatch(key) is None for key in connections)
         or any(not isinstance(symbol, str) or NAME.fullmatch(symbol) is None for symbol in members)
         or len(set(members)) != len(members)
     ):
         raise ValueError(f"invalid Bybit connection assignment: {path}")
-    return cap, {key: list(symbols) for key, symbols in connections.items()}
+    layout = {key: list(symbols) for key, symbols in connections.items()}
+    return StoredLayout(cap, generation, layout)
 
 
 def _saved_progress(path: Path) -> dict[str, Any] | None:
@@ -1090,29 +1110,33 @@ def _saved_progress(path: Path) -> dict[str, Any] | None:
 
 
 def _prior_latest(
-    symbols: list[str], stored: dict[str, list[str]] | None, folder: Path, legacy: Path
+    symbols: list[str], stored: StoredLayout | None, folder: Path, legacy: Path
 ) -> dict[str, int | None]:
     """Each symbol's durable coverage point before this start (LIVE-DESIGN 5.3): its stored
-    connection's latest_ms, None for a symbol new since the stored assignment.
+    connection's latest_ms in the stored generation's file, None for a symbol new since the
+    stored assignment.
 
-    A connection without a file of its own, or whose file names other members (a stop between
-    a re-split's progress files and its assignment rewrote it for the new layout), gets the
-    oldest point known (every connection file and the legacy one-connection file, which is read
-    here and never written), never a later one."""
+    Those files are never overwritten while the assignment names them (_publish_layout), so they
+    hold the stored members. One that is absent or names other members (a manual change) gets
+    the oldest point known (the stored generation's files and the legacy one-connection file,
+    which is read here and never written), never a later one."""
     if stored is None:
         return dict.fromkeys(symbols, (_saved_progress(legacy) or {}).get("latest_ms"))
-    saved = {key: _saved_progress(folder / f"{key}.json") for key in stored}
+    saved = {
+        key: _saved_progress(progress_path(folder, key, stored.generation))
+        for key in stored.connections
+    }
     trusted = {
         key: value.get("latest_ms")
         for key, value in saved.items()
-        if value is not None and value.get("symbols") == stored[key]
+        if value is not None and value.get("symbols") == stored.connections[key]
     }
     oldest = None
-    if len(trusted) < len(stored):
+    if len(trusted) < len(saved):
         known = [value.get("latest_ms") for value in saved.values() if value is not None]
         known.append((_saved_progress(legacy) or {}).get("latest_ms"))
         oldest = min((stamp for stamp in known if stamp is not None), default=None)
-    owner = {symbol: key for key, members in stored.items() for symbol in members}
+    owner = {symbol: key for key, members in stored.connections.items() for symbol in members}
     prior: dict[str, int | None] = dict.fromkeys(symbols)
     for symbol in symbols:
         if symbol in owner:
@@ -1166,7 +1190,9 @@ class BybitPool:
 
     One shared TakerBuckets is fed by every connection and each publicTrade topic is subscribed
     on exactly one connection. A symbol keeps its connection key for the process life and across
-    restarts (progress/catalogue/bybit.json); only a changed cap re-splits, with gap rows.
+    restarts (progress/catalogue/bybit.json); only a changed cap re-splits, with gap rows. Each
+    layout is a new generation of progress files, so a kill at any write leaves the durable
+    assignment with intact files of its own generation.
     """
 
     def __init__(self, root: Path, symbols: list[str], cap: Callable[[], int]) -> None:
@@ -1177,6 +1203,7 @@ class BybitPool:
         self.takers = TakerBuckets()
         self.folder = root / "progress" / "streams" / "bybit"
         self.assignment = root / "progress" / "catalogue" / "bybit.json"
+        self.generation = 0
         self.connections: dict[str, BybitConnection] = {}
         self.tasks: dict[str, asyncio.Task[None]] = {}
         self.attempt_lock = asyncio.Lock()
@@ -1185,35 +1212,59 @@ class BybitPool:
     def plan(self) -> None:
         """Assign the symbols at start: stable unless the stored cap differs (a logged re-split)."""
         stored = _stored_assignment(self.assignment)
-        connections = None if stored is None else stored[1]
         legacy = self.root / "progress" / "streams" / "bybit.json"
-        prior = _prior_latest(self.symbols, connections, self.folder, legacy)
-        if stored is not None and stored[0] == self.cap:
-            layout = assign_connections(stored[1], self.symbols, self.cap)
+        prior = _prior_latest(self.symbols, stored, self.folder, legacy)
+        if stored is not None and stored.cap == self.cap:
+            layout = assign_connections(stored.connections, self.symbols, self.cap)
         else:
             if stored is not None:
-                LOG.warning("bybit args cap %s -> %s: full re-split", stored[0], self.cap)
+                LOG.warning("bybit args cap %s -> %s: full re-split", stored.cap, self.cap)
             layout = split_connections(self.symbols, self.cap)
+        self.generation = 0 if stored is None else stored.generation
         stamp = now_ms()
-        self.connections = {}
+        connections = {}
         for key, members in layout.items():
             latest = _carried(members, prior)
             down = stamp if latest is None else latest
-            self.connections[key] = BybitConnection(key, members, latest, down)
-        self._publish_layout()
+            connections[key] = BybitConnection(key, members, latest, down)
+        self._publish_layout(connections, self.cap)
 
     def _save(self, connection: BybitConnection) -> None:
-        # One writer per file: this worker's pool, for its connection's key.
-        path = self.folder / f"{connection.key}.json"
+        # One writer per file: this worker's pool, in the generation the assignment names.
+        path = progress_path(self.folder, connection.key, self.generation)
         publish_bytes(path, connection.progress(), replace=True)
 
-    def _publish_layout(self) -> None:
-        """Every connection's progress first, then the assignment that names them."""
-        for connection in self.connections.values():
-            self._save(connection)
-        layout = {key: connection.symbols for key, connection in self.connections.items()}
-        record = {"schema": 1, "args_chars_per_connection": self.cap, "connections": layout}
+    def _publish_layout(self, connections: dict[str, BybitConnection], cap: int) -> None:
+        """Install a layout as the next generation: its progress files first, then the assignment
+        naming that generation (one atomic replace), then the older generations' files are
+        removed. A file the durable assignment names is never overwritten for other members, so
+        a kill at any write leaves an intact generation; leftovers are harmless orphans."""
+        generation = self.generation + 1
+        for key, connection in connections.items():
+            path = progress_path(self.folder, key, generation)
+            publish_bytes(path, connection.progress(), replace=True)
+        layout = {key: connection.symbols for key, connection in connections.items()}
+        record = {
+            "schema": 1,
+            "args_chars_per_connection": cap,
+            "generation": generation,
+            "connections": layout,
+        }
         publish_bytes(self.assignment, canonical(record), replace=True)
+        self.connections, self.cap, self.generation = connections, cap, generation
+        self._remove_other_generations()
+
+    def _remove_other_generations(self) -> None:
+        """Delete progress files no durable assignment names any more (older generations, or a
+        newer one a killed publish left behind). A failed delete only leaves an orphan, which the
+        next publish removes, so it is logged, not raised."""
+        for path in sorted(self.folder.iterdir()):
+            match = PROGRESS_FILE.fullmatch(path.name)
+            if match is not None and int(match.group(2)) != self.generation:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as exc:
+                    LOG.warning("bybit stale progress file %s kept: %s", path.name, exc)
 
     async def run(self) -> None:
         self.plan()
@@ -1317,16 +1368,15 @@ class BybitPool:
             for symbol in old.symbols:
                 starts[symbol] = stamp if old.down_since is None else old.down_since
                 prior[symbol] = old.latest
-        self.cap = cap
+        # The new layout is installed only by its publication: if a write fails, the pool keeps
+        # the durable old layout and never saves its files for other members.
+        connections = {key: c for key, c in self.connections.items() if key not in changed}
         opened = [key for key in changed if key in layout]
-        for key in changed:
-            self.connections.pop(key, None)
         for key in opened:
             members = layout[key]
             down = min(starts[symbol] for symbol in members)
-            self.connections[key] = BybitConnection(key, members, _carried(members, prior), down)
-        self.connections = dict(sorted(self.connections.items()))
-        self._publish_layout()
+            connections[key] = BybitConnection(key, members, _carried(members, prior), down)
+        self._publish_layout(dict(sorted(connections.items())), cap)
         self._start(opened)
 
     async def _attempt_slot(self) -> None:

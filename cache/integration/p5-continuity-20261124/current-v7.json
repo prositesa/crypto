@@ -27016,7 +27016,7 @@
     }
   },
   "p5_d9_posttrain_repair_current": {
-    "updated_utc": "2026-11-29T00:33:01.617192+00:00",
+    "updated_utc": "2026-11-29T03:37:01.485608+00:00",
     "head": "53ab907849d933b824f270166f217185e4db8ded",
     "main_included": "fe7fabf63bb9cdfe69da720cf14770691747e3b1",
     "main_merge": "c039f5906c",
@@ -27086,7 +27086,7 @@
       "test3_read_only_recheck": "SSH uname aarch64 succeeded; user action not needed"
     },
     "qualification": "NOT_CLOSED; one repaired-carrier FULL train, original d9 RED retained; no strict delta assumption",
-    "next": "Monitor whole x8654962; launch original native A+3B at>=03UTC only on same clean H if no measured RED. No secondPG/collections; exact ordinary merge after aggregate GREEN, then metadata C/OptionB closure.",
+    "next": "Monitor actual whole54962 and native27649; source.json progress alone or prior PG exit0 is not native acceptance. Actual official batch aggregate GREEN/byte archives/cleanup plus x86 wholeGREEN required before exact ordinary merge216. No new PG/collection/component reruns.",
     "pushed_PR216_head": "53ab907849d933b824f270166f217185e4db8ded",
     "source_src_tree_unchanged": true,
     "source_status": "Original d9 whole RED; fixture repairs only, no product Source modifications; no phase acceptance.",
@@ -27134,7 +27134,32 @@
         "kind": "WHOLE_X86_TOOLS_A_B_SERIAL",
         "label": "P5-FINAL-53AB907-20261129-X86",
         "head": "53ab907849d933b824f270166f217185e4db8ded",
-        "status": "RUNNING"
+        "status": "RUNNING; tools GREEN/A2030PASS; B not terminal"
+      },
+      {
+        "session": 27649,
+        "kind": "OFFICIAL_NATIVE_A_B1_B2_B3_SERIAL",
+        "label": "P5-FINAL-53AB907-20261129-NATIVE",
+        "head": "53ab907849d933b824f270166f217185e4db8ded",
+        "target": "test3",
+        "status": "BATCH_RUNNING_ONLY; NOT ACCEPTANCE",
+        "started_after_utc": "2026-11-29T03:00:00+00:00",
+        "completed_parts": [
+          {
+            "label": "P5-FINAL-53AB907-20261129-NATIVE-A",
+            "leg": "A",
+            "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-A.json",
+            "selected": 2030,
+            "passed": 2030,
+            "expected_selected": 2030,
+            "deselected": 0,
+            "expected_deselected": 0,
+            "seconds": 1827.8,
+            "verdict": "GREEN",
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+          }
+        ]
       }
     ],
     "full_pregate_22cf": {
@@ -27281,10 +27306,26 @@
     },
     "final_native_plan": {
       "target": "test3",
-      "status": "READY_NOT_LAUNCHED",
+      "status": "LAUNCHED_OFFICIAL_BATCH_SESSION27649_AFTER03UTC",
       "start_not_before_utc": "2026-11-29T03:00:00+00:00",
       "reason": "Approved history reconcile21-03UTC shared NVMe window",
       "latest_concurrency": "TEST2-FOR-DATA-TOOLS-20261129 permits Root test3 and Claude data test2, max2 under separate locks; no extra wait on Claude"
-    }
+    },
+    "final_native_completed_parts": [
+      {
+        "label": "P5-FINAL-53AB907-20261129-NATIVE-A",
+        "leg": "A",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-A.json",
+        "selected": 2030,
+        "passed": 2030,
+        "expected_selected": 2030,
+        "deselected": 0,
+        "expected_deselected": 0,
+        "seconds": 1827.8,
+        "verdict": "GREEN",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+      }
+    ]
   }
 }

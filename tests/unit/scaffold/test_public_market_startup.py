@@ -2126,6 +2126,98 @@ def test_reload_refuses_an_unusable_takeover_lock_path_before_any_signal(
             os.close(fd)
 
 
+@pytest.mark.parametrize("replacement", ["directory", "symlink"])
+def test_reload_refuses_an_unusable_retired_takeover_lock_path_before_any_signal(
+    workers: Workers, replacement: str
+) -> None:
+    # Retiring live reads live.takeover.lock (a waiting replacement holds it). A path that
+    # private_file would refuse there refuses the whole reload before any signal: otherwise the
+    # venue modes would be started while live, never signalled, keeps their lock.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    deploy_current_script(workers, installed)
+    takeover = workers.run / "live.takeover.lock"
+    if replacement == "directory":
+        takeover.mkdir()
+    else:
+        takeover.symlink_to(workers.root / "elsewhere")
+    supervisor = os.pidfd_open(original["parent"])
+    try:
+        result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+        assert result.returncode == 1
+        assert "public-market startup:" in result.stderr
+        assert "live.takeover.lock" in result.stderr
+        assert "requested" not in result.stdout
+        assert "supervisor stopped" not in result.stdout
+        # Nothing was signalled: the combined live keeps running and no venue mode started.
+        assert not select.select([supervisor], [], [], 0)[0]
+        assert old.poll() is None
+        assert workers.events == [original]
+        assert_held(workers.run / "live.launcher.lock")
+        assert_held(workers.data / "tape/public-market/.live.lock")
+        assert not (workers.root / "elsewhere").exists()
+        for mode in VENUE_MODES:
+            assert not (workers.counters / mode).exists()
+    finally:
+        os.close(supervisor)
+
+
+@pytest.mark.parametrize("other", ["still-stopping", "stopped"])
+def test_reload_whose_takeover_lock_cannot_be_created_still_starts_the_other_mode(
+    workers: Workers, other: str
+) -> None:
+    # The start-loop failure path: venues' takeover lock passes the pre-signal check (a regular
+    # file) but mode 000 refuses its create to this uid1000 shell once venues outlasts the stop
+    # wait. Venues reports incomplete; mirror, listed after it, still gets its waiting
+    # replacement ("still-stopping") or its started supervisor ("stopped").
+    workers.install()
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        workers.env["FAKE_STOP_GATE"] = str(gate)
+        old = {"venues": workers.foreground("venues")}
+        if other == "stopped":
+            del workers.env["FAKE_STOP_GATE"]
+        old["mirror"] = workers.foreground("mirror")
+        workers.env.pop("FAKE_STOP_GATE", None)
+        original: dict[str, dict[str, Any]] = {}
+        for mode in old:
+            (original[mode],) = ready_rows(workers.ready(frozenset({mode})), mode)
+        takeover = workers.run / "venues.takeover.lock"
+        takeover.write_bytes(b"")
+        takeover.chmod(0)
+        # The stop wait is the subject: the gate holds venues (and mirror when still stopping).
+        workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = "3"
+        result = workers.reload("venues", "mirror")
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert "venues supervisor did not stop within 3 seconds" in result.stderr
+        assert "venues reload incomplete: cannot prepare its takeover lock" in result.stderr
+        assert "requested: venues" not in result.stdout
+        assert stat.S_IMODE(takeover.stat().st_mode) == 0
+        assert old["venues"].poll() is None
+        if other == "still-stopping":
+            assert "reload replacement requested: mirror pid=" in result.stdout
+            assert "mirror reload incomplete" in result.stderr
+            assert_held(workers.run / "mirror.takeover.lock")
+        else:
+            started = requested_pid(result, "mirror")
+            assert f"public-market mirror supervisor running: pid={started}\n" in result.stdout
+    for process in old.values():
+        stdout, stderr = process.communicate(timeout=WAIT_S)
+        assert process.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 2)
+    replacement = ready_rows(rows, "mirror")[-1]
+    assert replacement["attempt"] == 2
+    assert replacement["parent"] != original["mirror"]["parent"]
+    assert replacement["args"] == expected_args(workers, "mirror")
+    # Venues alone keeps no supervisor once its old one has exited; a rerun starts one.
+    assert ready_rows(rows, "venues") == [original["venues"]]
+    assert_free(workers.run / "venues.launcher.lock")
+
+
 def test_reload_holds_every_listed_reload_lock_until_it_ends(workers: Workers) -> None:
     # Review finding 4: the forked holder keeps every listed reload lock for the whole reload,
     # not only until its own parent exits.

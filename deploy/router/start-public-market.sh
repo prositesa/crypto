@@ -511,11 +511,11 @@ reload_modes() {
     for listed in "$@"; do
         private_file "$RUN/$listed.launcher.lock"
         private_file "$RUN/$listed.reload.lock"
-        # A takeover lock is created only when its replacement starts, after the signals; a path
-        # private_file would refuse then refuses the whole reload now, before any signal.
-        if ! retired_mode "$listed" && ! private_candidate "$RUN/$listed.takeover.lock"; then
+        # A takeover lock is created only when its replacement starts, after the signals, and
+        # retiring a mode reads its takeover lock (a waiting replacement holds it); a path
+        # private_file would refuse refuses the whole reload now, before any signal.
+        private_candidate "$RUN/$listed.takeover.lock" ||
             fail "private file is a symlink or not regular: $RUN/$listed.takeover.lock"
-        fi
     done
     # One reload of a mode at a time: another reload of any listed mode refuses this one whole.
     "$PY" -I -c "$RELOAD_LOCKS" "$RUN" "$$" "$@" || return 1

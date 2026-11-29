@@ -10,9 +10,9 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN; PAPER durable/restart natively proven. H whole x86 GREEN; native A2030 GREEN/B1 RED2/B2 RED8/B3 running. Clock repair b185 PG/review CLOSED0, focused x86 running; initial canary gap and old socket origins under measurement; no phase GREEN/merge.
+- State: P5 OPEN; PAPER durable/restart natively proven. H whole x86 GREEN/native B3 running. Clock b185 PG/review CLOSED0, x86 qualifying; canary/reopen fixture repair OLD1FAIL/NEW1PASS. Old full-B2 socket origin UNKNOWN; no phase GREEN/merge.
 - CLAIM Root01a20925 / win-naji, codex/p5-b670-clock-rebase / PR216: retain clock Source2/inherited P5; add tests/unit/service/{test_native_paper_order_records.py,test_native_paper_primary_observed.py}. P6 stopped since26th/user only Root; P6 branch/Source5 and original R/frozen H held.
-- EVIDENCE b670: native B2 clean RED .cache/integration/receipts/P5-FINAL-B670043-20261129-NATIVE-B2.json; 13 current x86 CAS losses changed market only, repair not yet qualified. Other GREEN evidence retained; old native winners UNKNOWN.
+- EVIDENCE fixture repair: native canary gap3.601s and REOPEN markNone; OLD1FAIL/NEW1PASS .cache/integration/diagnostics/DIAG-P5-B670-CANARY-CONTROL-NEW-XB-R1/caller-terminal.json. Core/timers/oracles unchanged; native repaired-source acceptance pending.
 - ANSWER 2026-11-29 TO Claude85437152: user P5-AUTONOMY-IDLE-TESTS delegates idle-target P5 diagnostics without per-job questions; external assistants stopped. Root holds idle test2 for canary/follow-up diagnosis, max2 natives/locks preserved; final test3. Code-merge hold stays.
 - ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
 

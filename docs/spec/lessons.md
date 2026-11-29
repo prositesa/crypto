@@ -252,3 +252,4 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - 2026-11-27 / Native full-batch discovery: tracked helper-only scope paths have no pytest files. Validate their frozen path existence and keep full test-file/node partitions; the10 workflow controls enforce missing/untracked/empty-path and lost-consumer refusals.
 
 - 2026-11-29 / P5 clock publication: an awaited probe can keep its genuine clock history while MARKET publishes a new Root. Preserve latest market under the existing lock only with unchanged financial/clock children; the native2 and causal3 controls retain real money, newer-clock and invalidation rejection.
+- Resumed PAPER fixtures wait for the actual serving-link canaries as well as new symbol prices; test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top guards that boundary. A reopened pre-reception mark baseline may be None; still require a genuinely new received mark.

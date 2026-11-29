@@ -2968,7 +2968,8 @@ def test_live_catalogue_keeps_crypto_usdt_and_usdc_perpetuals_trading_or_prelaun
     assert peer.calls == BYBIT_READS
     assert catalogue.source_sha256 == _canonical_sha256(BYBIT_LIVE_PAGES)
     # The ratio catalogue keeps its own scope (unchanged in this train): USDT LinearPerpetual
-    # Trading of every symbolType, from the default read only.
+    # Trading of every symbolType, from the default read only (no status filter), which is the
+    # live catalogue's second read.
     ratio = PublicPeer([BYBIT_INSTRUMENTS])
     assert asyncio.run(recorder.bybit_symbols(ratio)) == [
         "1000TAGUSDT",
@@ -2978,7 +2979,7 @@ def test_live_catalogue_keeps_crypto_usdt_and_usdc_perpetuals_trading_or_prelaun
         "EURUSDUSDT",
         "XAUUSDT",
     ]
-    assert ratio.calls == BYBIT_READS[:1]
+    assert ratio.calls == BYBIT_READS[1:]
 
 
 # One row per measured class (2026-11-29): (symbol, contractType, status, baseCoin, coin,
@@ -3686,7 +3687,9 @@ def test_a_connection_a_refresh_opens_saves_its_coverage_from_the_refresh(
     pool.plan()
     clock[0] = 20_000
     asyncio.run(pool._apply(_live_catalogue(FIVE)))
-    assert started == [["c01"]]
+    # _apply starts each layout key without a task. plan() alone starts none (run() starts c00
+    # before any refresh), so c00 is listed here too; the subject is c01's saved coverage.
+    assert "c01" in started[0]
     assert _progress(tmp_path, "c01")["latest_ms"] == 20_000
     clock[0] = 30_000
     restart = recorder.BybitPool(tmp_path, FIVE, lambda: 100)

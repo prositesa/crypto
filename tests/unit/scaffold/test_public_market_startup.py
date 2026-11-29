@@ -2267,6 +2267,43 @@ def test_reload_refuses_an_unusable_mode_log_before_any_signal(
             os.close(fd)
 
 
+@pytest.mark.parametrize("damage", ["symlink", "directory", "unwritable"])
+def test_reload_skips_the_log_of_a_retired_mode_it_only_stops(
+    workers: Workers, damage: str
+) -> None:
+    # A reload only stops a retired mode and starts nothing that would open its log, so an
+    # unusable live.log must not refuse the reload that retires live and starts the venue modes.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    deploy_current_script(workers, installed)
+    log = workers.run / "live.log"
+    if damage == "unwritable":
+        log.chmod(0o400)  # The old supervisor keeps writing through the descriptor it holds.
+    else:
+        log.unlink()
+        if damage == "directory":
+            log.mkdir()
+        else:
+            log.symlink_to(workers.root / "elsewhere")
+    result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "live.log" not in result.stderr
+    assert "live supervisor stopped; live is retired and not started again" in result.stdout
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    for mode in VENUE_MODES:
+        (ready,) = ready_rows(rows, mode)
+        assert ready["parent"] == requested_pid(result, mode)
+        assert ready["args"] == expected_args(workers, mode)
+    assert ready_rows(rows, "live") == [original]
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_free(workers.run / "live.launcher.lock")
+    assert not (workers.root / "elsewhere").exists()
+
+
 def test_reload_holds_every_listed_reload_lock_until_it_ends(workers: Workers) -> None:
     # Review finding 4: the forked holder keeps every listed reload lock for the whole reload,
     # not only until its own parent exits.

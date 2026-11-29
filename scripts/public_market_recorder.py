@@ -1400,8 +1400,12 @@ class VenueStatus(StreamMeter):
             LOG.warning("%s status not written, kept for the next write: %s", self.venue, exc)
 
     def _write_storage(self, stamp: int) -> None:
+        """The storage file, with the free bytes of the filesystem its own folder is on; that
+        folder is made first, so the write never depends on another file having made it."""
+        folder = self.storage_path.parent
         try:
-            free, _total = disk_space(self.root)
+            durable_directory(folder)
+            free, _total = disk_space(folder)
             self.free = trimmed_samples([*self.free, [stamp, free]])
             storage = {"schema": 1, "venue": self.venue, "days": self.days, "free": self.free}
             publish_bytes(self.storage_path, canonical(storage), replace=True)

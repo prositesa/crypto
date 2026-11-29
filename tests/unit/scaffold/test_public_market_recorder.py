@@ -4364,10 +4364,10 @@ def _fake_proc(folder: Path, utime: int, stime: int) -> tuple[Path, Path]:
     folder.mkdir(parents=True, exist_ok=True)
     fields = ["S", *map(str, range(4, 14)), str(utime), str(stime), *map(str, range(16, 53))]
     stat_path, status_path = folder / "stat", folder / "status"
-    stat_path.write_text(f"4242 (live (x) worker) {' '.join(fields)}\n", encoding="ascii")
+    stat_path.write_text(f"4242 (live (x) worker) {' '.join(fields)}\n", encoding="utf-8")
     status_path.write_text(
         "Name:\tpython3\nVmPeak:\t  999999 kB\nVmHWM:\t   54321 kB\nVmRSS:\t   12345 kB\n",
-        encoding="ascii",
+        encoding="utf-8",
     )
     return stat_path, status_path
 
@@ -4993,7 +4993,8 @@ def test_a_status_or_storage_write_that_fails_is_logged_and_written_at_the_next_
     ):
         patch.setattr(recorder, "publish_bytes", refused)
         status.tick()
-    assert not (root / "progress").exists()
+    assert not (root / "progress/streams/okx/status.json").exists()
+    assert not (root / "progress/storage/okx.json").exists()
     assert "okx status not written, kept for the next write: controlled write" in caplog.text
     assert "okx storage not written, kept for the next write: controlled write" in caplog.text
     clock[0] = STATUS_HOUR_MS + 2 * HOUR
@@ -5001,6 +5002,22 @@ def test_a_status_or_storage_write_that_fails_is_logged_and_written_at_the_next_
     closes = [STATUS_HOUR_MS + HOUR, STATUS_HOUR_MS + 2 * HOUR]
     assert [hour["to_ms"] for hour in _status(root, "okx")["hours"]] == closes
     assert [sample[0] for sample in _storage(root, "okx")["free"]] == closes
+
+
+def test_a_first_close_on_a_root_nothing_has_made_yet_writes_both_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """QUAL-SS-07f5a0: the storage write took statvfs of a root no file had made yet ([Errno 2])
+    and was only logged. It makes its own folder first, whichever file is written first."""
+    clock = [STATUS_HOUR_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    status = _venue_status(root, "bybit", tmp_path / "proc")
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        status.stop()
+    assert "not written" not in caplog.text
+    assert _storage(root, "bybit")["free"][0][0] == STATUS_HOUR_MS
+    assert len(_status(root, "bybit")["hours"]) == 1
 
 
 def test_unreadable_previous_files_or_proc_start_afresh_and_never_stop_the_status(

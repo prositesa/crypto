@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-BP-a66a3a-A",
+ "label": "QUAL-BP-a66a3a-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-BP-a66a3a-A",
+  "--",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T10:58:47Z",
+  "head": "a66a3ad24daa6d0da4cc63aaf2a20d5dec26c086",
+  "tree": "9cf6871da6597cc5e29e24396c346eac3064c511",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "de777e63af2a181c3fd05d8a64ca6815683fb33eda50a06175725cf7a5d580e8"
+ },
+ "after": {
+  "utc": "2026-11-29T11:00:23Z",
+  "head": "a66a3ad24daa6d0da4cc63aaf2a20d5dec26c086",
+  "tree": "9cf6871da6597cc5e29e24396c346eac3064c511",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "de777e63af2a181c3fd05d8a64ca6815683fb33eda50a06175725cf7a5d580e8"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "pregate_stdout_sha256": "51664ceba7124338307716e9a12fff64d938543e2d070da655c1a78fe0834394",
+   "source_head": "a66a3ad24daa6d0da4cc63aaf2a20d5dec26c086",
+   "source_tree": "9cf6871da6597cc5e29e24396c346eac3064c511",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-BP-a66a3a-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 131748
+}

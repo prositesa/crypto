@@ -1,0 +1,71 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KLC-587B14-NATIVE-A",
+ "label": "QUAL-KLC-587B14-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-KLC-587B14-NATIVE-A",
+  "--target",
+  "test2",
+  "--",
+  "tests/unit/scaffold/test_tape_kraken.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T09:58:11Z",
+  "head": "587b14add92243306ebc50156bfcf5a7a0cbcc2a",
+  "tree": "3ac2a2b94327a5848a0a7beb659ace9c059d8844",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "03ff46b62b79b6b6e3cab909b2c38968c1bd176b53085bd70b5a8625748537b5"
+ },
+ "after": {
+  "utc": "2026-11-29T09:58:54Z",
+  "head": "587b14add92243306ebc50156bfcf5a7a0cbcc2a",
+  "tree": "3ac2a2b94327a5848a0a7beb659ace9c059d8844",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "03ff46b62b79b6b6e3cab909b2c38968c1bd176b53085bd70b5a8625748537b5"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_tape_kraken.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_tape_kraken.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_tape_kraken.py"
+   ],
+   "pregate_stdout_sha256": "11e35e155fce128049c772a8a3187c5d1ee823372f374e41ffee821b4db4ffb1",
+   "source_head": "587b14add92243306ebc50156bfcf5a7a0cbcc2a",
+   "source_tree": "3ac2a2b94327a5848a0a7beb659ace9c059d8844",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-KLC-587B14-NATIVE-A: router pytest-A: strict checks passed; pytest-A {'passed': 21}; .cache/linux-gate/QUAL-KLC-587B14-NATIVE-A/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 730872
+}

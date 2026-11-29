@@ -1,0 +1,224 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py tests/unit/scaffold/test_public_market_startup.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+......F.F...............                                                 [100%]
+=================================== FAILURES ===================================
+__ test_reload_of_several_modes_holds_every_listed_worker_in_its_stop_at_once __
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x769a69012a50>
+
+    def test_reload_of_several_modes_holds_every_listed_worker_in_its_stop_at_once(
+        workers: Workers,
+    ) -> None:
+        # LIVE-DESIGN 12: one SIGTERM to every listed supervisor together and one stop wait for all.
+        # The closed gate holds each old worker in its stop until every listed worker is there. A
+        # reload that signalled one supervisor after another would wait for the first behind the
+        # closed gate and never signal the second, so no clock is read to tell the two apart.
+        workers.install()
+        listed = ("live-binance", "live-bybit", "live-okx", "ratios", "history", "mirror")
+        gate = workers.root / "stop.gate"
+        gate.write_bytes(b"")
+        workers.env["FAKE_STOP_GATE"] = str(gate)
+        with gate.open("a", encoding="utf-8") as closed_gate:
+            fcntl.flock(closed_gate, fcntl.LOCK_EX)
+            workers.start()
+            original = {row["mode"]: row for row in workers.ready()}
+            del workers.env["FAKE_STOP_GATE"]  # Only the old workers stop behind the gate.
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                request = executor.submit(workers.reload, *listed)
+                rows = workers.observe(lambda events: stop_gated(events) >= set(listed))
+                # Every listed worker is in its stop at once; none has stopped, no other mode stops.
+                assert stop_gated(rows) == set(listed)
+                assert not any(row["event"] == "stopped" for row in rows)
+                fcntl.flock(closed_gate, fcntl.LOCK_UN)
+                result = request.result(timeout=WAIT_S)
+        assert result.returncode == 0, result.stdout + result.stderr
+        for mode in listed:
+            assert f"public-market {mode} supervisor stopped\n" in result.stdout
+            started = requested_pid(result, mode)
+            assert f"public-market {mode} supervisor running: pid={started}\n" in result.stdout
+        rows = workers.observe(
+            lambda events: all(len(ready_rows(events, mode)) >= 2 for mode in listed)
+        )
+        for mode in listed:
+            assert ready_rows(rows, mode)[-1]["attempt"] == 2
+>           assert_replaced(workers, result, rows, original[mode])
+
+tests/unit/scaffold/test_public_market_startup.py:1800: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x769a69012a50>
+result = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'reload', 'live-binance', 'live-bybit'...\npublic-market mirror supervisor running: pid=7815\npublic-market live-okx supervisor running: pid=7812\n', stderr='')
+rows = [{'event': 'ready', 'mode': 'ratios', 'pid': 7749, 'parent': 7634, ...}, {'event': 'ready', 'mode': 'live-okx', 'pid':..., 'pid': 7751, 'parent': 7635, ...}, {'event': 'ready', 'mode': 'live-binance', 'pid': 7737, 'parent': 7631, ...}, ...]
+old = {'event': 'ready', 'mode': 'live-binance', 'pid': 7737, 'parent': 7631, ...}
+
+    def assert_replaced(
+        workers: Workers,
+        result: subprocess.CompletedProcess[str],
+        rows: list[dict[str, Any]],
+        old: dict[str, Any],
+    ) -> None:
+        """The last ready row of old's mode comes from the supervisor this reload started."""
+        mode = old["mode"]
+        replacement = ready_rows(rows, mode)[-1]
+        assert replacement["parent"] == requested_pid(result, mode)
+        assert replacement["parent"] != old["parent"]
+        assert replacement["parent"] == replacement["session"] == replacement["group"]
+        assert replacement["args"] == expected_args(workers, mode)
+        assert replacement["launcher_fd"] is False
+        assert replacement["reload_fd"] is False
+>       assert replacement["takeover_fd"] is False
+E       assert True is False
+
+tests/unit/scaffold/test_public_market_startup.py:1759: AssertionError
+___ test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal ____
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x769a69010250>
+
+    def test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        running = ("mirror", "ratios")
+        original = []
+        for mode in running:
+            workers.foreground(mode)
+            original.append(workers.ready(frozenset({mode}))[0])
+        supervisors = [os.pidfd_open(row["parent"]) for row in original]
+        try:
+            # Another reload of one listed mode holds its reload lock: the whole request is refused.
+            with foreign_history_holder(workers.run / "ratios.reload.lock") as (holder, holder_fd):
+                assert holder.stdout is not None
+                assert select.select([holder.stdout], [], [], WAIT_S)[0]
+                assert holder.stdout.readline() == "held\n"
+                result = workers.reload("mirror", "ratios")
+                assert result.returncode == 1
+                assert "ratios reload refused: another reload of this mode is running" in (
+                    result.stderr
+                )
+                assert not select.select([holder_fd], [], [], 0)[0]
+            # A foreign launcher-lock holder of one listed mode refuses the whole reload as well.
+            lock = workers.run / "venues.launcher.lock"
+            with foreign_history_holder(lock) as (foreign, foreign_fd):
+                assert foreign.stdout is not None
+                assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+                assert foreign.stdout.readline() == "held\n"
+                result = workers.reload("mirror", "ratios", "venues")
+                assert result.returncode == 1
+                assert "venues reload refused" in result.stderr
+                assert "outside an owned supervisor" in result.stderr
+                assert "supervisor stopped" not in result.stdout
+                assert "requested" not in result.stdout
+                assert foreign.poll() is None
+                assert not select.select([foreign_fd], [], [], 0)[0]
+                assert_held(lock)
+            # Neither listed supervisor nor its worker received a signal.
+            assert not any(select.select([fd], [], [], 0)[0] for fd in supervisors)
+>           assert workers.events == original
+E           AssertionError: assert [{'event': 'ready', 'mode': 'mirror', 'pid': 7980, 'parent': 7970, 'uid': 1000, 'group': 7970, 'session': 7970, 'args': ['loop', '--config', '/scratch/basetemp/test_reload_of_several_modes_r0/recorder/history.json', '--run-dir', '/scratch/basetemp/test_reload_of_several_modes_r0/run'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1}, {'event': 'ready', 'mode': 'ratios', 'pid': 7991, 'parent': 7981, 'uid': 1000, 'group': 7981, 'session': 7981, 'args': ['ratios', '--root', '/scratch/basetemp/test_reload_of_several_modes_r0/data/tape/public-market'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1}] == [{'event': 'ready', 'mode': 'mirror', 'pid': 7980, 'parent': 7970, 'uid': 1000, 'group': 7970, 'session': 7970, 'args': ['loop', '--config', '/scratch/basetemp/test_reload_of_several_modes_r0/recorder/history.json', '--run-dir', '/scratch/basetemp/test_reload_of_several_modes_r0/run'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1}, {'event': 'ready', 'mode': 'mirror', 'pid': 7980, 'parent': 7970, 'uid': 1000, 'group': 7970, 'session': 7970, 'args': ['loop', '--config', '/scratch/basetemp/test_reload_of_several_modes_r0/recorder/history.json', '--run-dir', '/scratch/basetemp/test_reload_of_several_modes_r0/run'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1}]
+E             
+E             At index 1 diff: {'event': 'ready', 'mode': 'ratios', 'pid': 7991, 'parent': 7981, 'uid': 1000, 'group': 7981, 'session': 7981, 'args': ['ratios', '--root', '/scratch/basetemp/test_reload_of_several_modes_r0/data/tape/public-market'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1} != {'event': 'ready', 'mode': 'mirror', 'pid': 7980, 'parent': 7970, 'uid': 1000, 'group': 7970, 'session': 7970, 'args': ['loop', '--config', '/scratch/basetemp/test_reload_of_several_modes_r0/recorder/history.json', '--run-dir', '/scratch/basetemp/test_reload_of_several_modes_r0/run'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1}
+E             
+E             Full diff:
+E               [
+E                   {
+E                       'event': 'ready',
+E                       'mode': 'mirror',
+E                       'pid': 7980,
+E                       'parent': 7970,
+E                       'uid': 1000,
+E                       'group': 7970,
+E                       'session': 7970,
+E                       'args': [
+E                           'loop',
+E                           '--config',
+E                           '/scratch/basetemp/test_reload_of_several_modes_r0/recorder/history.json',
+E                           '--run-dir',
+E                           '/scratch/basetemp/test_reload_of_several_modes_r0/run',
+E                       ],
+E                       'launcher_fd': False,
+E                       'reload_fd': False,
+E                       'takeover_fd': False,
+E                       'attempt': 1,
+E                   },
+E                   {
+E                       'event': 'ready',
+E             -         'mode': 'mirror',
+E             ?                  ^ -- ^
+E             +         'mode': 'ratios',
+E             ?                  ^^^  ^
+E             -         'pid': 7980,
+E             ?                  ^^
+E             +         'pid': 7991,
+E             ?                  ^^
+E             -         'parent': 7970,
+E             ?                     ^^
+E             +         'parent': 7981,
+E             ?                     ^^
+E                       'uid': 1000,
+E             -         'group': 7970,
+E             ?                    ^^
+E             +         'group': 7981,
+E             ?                    ^^
+E             -         'session': 7970,
+E             ?                      ^^
+E             +         'session': 7981,
+E             ?                      ^^
+E                       'args': [
+E             -             'loop',
+E             ?              ^ ^^
+E             +             'ratios',
+E             ?              ^^^^ ^
+E             -             '--config',
+E             ?                ^ ^^^^
+E             +             '--root',
+E             ?                ^ ^^
+E             -             '/scratch/basetemp/test_reload_of_several_modes_r0/recorder/history.json',
+E             -             '--run-dir',
+E             -             '/scratch/basetemp/test_reload_of_several_modes_r0/run',
+E             ?                                                                 ^^
+E             +             '/scratch/basetemp/test_reload_of_several_modes_r0/data/tape/public-market',
+E             ?                                                                +++++++++++++++++++ ^^^
+E                       ],
+E                       'launcher_fd': False,
+E                       'reload_fd': False,
+E                       'takeover_fd': False,
+E                       'attempt': 1,
+E                   },
+E               ]
+
+tests/unit/scaffold/test_public_market_startup.py:1892: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_reload_of_several_modes_holds_every_listed_worker_in_its_stop_at_once
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal
+2 failed, 1750 passed in 464.52s (0:07:44)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T10:23:23.584541+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 315712, "steps": {"snapshot": {"exit": 0, "seconds": 32.0, "tail": "{\"files\": 2536, \"directories\": 205, \"skipped\": 0}", "files": 2536, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 466.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1750}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_reload_of_several_modes_holds_every_listed_worker_in_its_stop_at_once", "kind": "failed", "fingerprint": "565c38c37320a74bd3f091b66a0bba6bf709a25fdc354552c3cc4faaa57fdf35", "lines": ["E       assert True is False"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal", "kind": "failed", "fingerprint": "edb5d135b3559514e7bb831ba79bbd79672be38c384d8d3855434630a4c55684", "lines": ["E           AssertionError: assert [{'event': 'ready', 'mode': 'mirror', 'pid': 7980, 'parent': 7970, 'uid': 1000, 'group': 7970, 'session': 7970, 'args': ['loop', '--config', '<tmp>', '--run-dir', '<tmp>'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1}, {'event': 'ready', 'mode': 'ratios', 'pid': 7991, 'parent': 7981, 'uid': 1000, 'group': 7981, 'session': 7981, 'a", "E", "E             At index 1 diff: {'event': 'ready', 'mode': 'ratios', 'pid': 7991, 'parent': 7981, 'uid': 1000, 'group': 7981, 'session': 7981, 'args': ['ratios', '--root', '<tmp>'], 'launcher_fd': False, 'reload_fd': False, 'takeover_fd': False, 'attempt': 1} != {'event': 'ready', 'mode': 'mirror', 'pid': 7980, 'parent': 7970, 'uid': 1000, 'group': 7970, 'session': 7970, 'args': ['loop', '--config'", "E", "E             Full diff:", "E               [", "E                   {", "E                       'event': 'ready',", "E                       'mode': 'mirror',", "E                       'pid': 7980,", "E                       'parent': 7970,", "E                       'uid': 1000,", "E                       'group': 7970,", "E                       'session': 7970,", "E                       'args': [", "E                           'loop',", "E                           '--config',", "E                           '<tmp>',", "E                           '--run-dir',", "E                           '<tmp>',", "E                       ],", "E                       'launcher_fd': False,", "E                       'reload_fd': False,", "E                       'takeover_fd': False,", "E                       'attempt': 1,", "E                   },", "E                   {", "E                       'event': 'ready',", "E             -         'mode': 'mirror',", "E             ?                  ^ -- ^", "E             +         'mode': 'ratios',", "E             ?                  ^^^  ^", "E             -         'pid': 7980,", "E             ?                  ^^", "E             +         'pid': 7991,", "E             ?                  ^^", "E             -         'parent': 7970,", "E             ?                     ^^", "E             +         'parent': 7981,", "E             ?                     ^^", "E                       'uid': 1000,", "E             -         'group': 7970,", "E             ?                    ^^", "E             +         'group': 7981,", "E             ?                    ^^", "E             -         'session': 7970,", "E             ?                      ^^", "E             +         'session': 7981,", "E             ?                      ^^", "E                       'args': [", "E             -             'loop',", "E             ?              ^ ^^", "E             +             'ratios',", "E             ?              ^^^^ ^", "E             -             '--config',", "E             ?                ^ ^^^^", "E             +             '--root',", "E             ?                ^ ^^", "E             -             '<tmp>',", "E             -             '--run-dir',", "E             -             '<tmp>',", "E             ?                                                                 ^^", "E             +             '<tmp>',", "E             ?                                                                +++++++++++++++++++ ^^^", "E                       ],", "E                       'launcher_fd': False,", "E                       'reload_fd': False,", "E                       'takeover_fd': False,", "E                       'attempt': 1,", "E                   },", "E               ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_reload_of_several_modes_holds_every_listed_worker_in_its_stop_at_once
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal
+RED QUAL-SM-3caf91-B: pytest-B: 3 finding(s)

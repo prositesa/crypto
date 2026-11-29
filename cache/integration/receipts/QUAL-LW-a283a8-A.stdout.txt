@@ -1,0 +1,574 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+.....................................................................FFF [ 81%]
+..............F...................................                       [100%]  + Exception Group Traceback (most recent call last):
+  |   File "<frozen runpy>", line 203, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+  |     raise SystemExit(_console_main())
+  |                      ~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+  |     code = _main(prog=_get_prog_name(sys.argv))
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+  |     ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+  |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+  |     return wrap_session(config, _main)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in wrap_session
+  |     config._ensure_unconfigure()
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1212, in _ensure_unconfigure
+  |     self.hook.pytest_unconfigure(config=self)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 173, in pytest_unconfigure
+  |     collect_unraisable(config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/_py_warnings.py", line 856, in _warn_unawaited_coroutine
+    |     _wm.warn(
+    |     ~~~~~~~~^
+    |         msg, category=RuntimeWarning, stacklevel=2, source=coro
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | RuntimeWarning: coroutine 'test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker' was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker at 0x72175eb4c820>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/_py_warnings.py", line 856, in _warn_unawaited_coroutine
+    |     _wm.warn(
+    |     ~~~~~~~~^
+    |         msg, category=RuntimeWarning, stacklevel=2, source=coro
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | RuntimeWarning: coroutine 'BaseEventLoop.shutdown_default_executor' was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+
+=================================== FAILURES ===================================
+_ test_combined_live_and_venue_workers_refuse_each_other_before_any_work[binance-bybit] _
+
+    def main() -> int:
+        parser = _parser()
+        args = parser.parse_args()
+        if os.name != "posix":
+            parser.error("Linux only")
+        if args.selftest:
+            selftest()
+            return 0
+        if args.mode is None:
+            parser.error("a recording mode is required")
+        problem = _cli_problem(args)
+        if problem:
+            parser.error(problem)
+        if args.mode == "check-config":
+            return check_config(args.path)
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        settings: LiveSettings | None = None
+        if args.venue is not None:
+            try:
+                settings = LiveSettings(args.config)
+            except LiveConfigError as exc:
+                print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
+                return 1
+        with mode_locks(args.root, args.mode, args.venue):
+            loop = asyncio.SelectorEventLoop()
+            task: asyncio.Task[None] | None = None
+            try:
+>               task = loop.create_task(_job(args, settings))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/public_market_recorder.py:1337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/base_events.py:467: in create_task
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+/usr/local/lib/python3.14/asyncio/base_events.py:551: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_combined_live_and_venue_w0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72175eea2f90>
+venue = 'binance', other = 'bybit'
+
+    @pytest.mark.parametrize(
+        ("venue", "other"), [("binance", "bybit"), ("bybit", "okx"), ("okx", "binance")]
+    )
+    def test_combined_live_and_venue_workers_refuse_each_other_before_any_work(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, venue: str, other: str
+    ) -> None:
+        """Both would write trades/gaps/progress of the same venue and compact the same closed day,
+        which only the process lock makes theirs (review of 1f6d08d566)."""
+        root = tmp_path / "recording"
+        symbols, _pinned = _inventory(tmp_path)
+        config = _write_live(tmp_path / "settings", LIVE_DEFAULT)
+        combined = ["live", "--root", str(root), "--inventory", str(symbols)]
+        started: list[str | None] = []
+    
+        def refused(*_args: object) -> object:
+            raise AssertionError("a refused recorder must not start recording")
+    
+        async def worker(_root: Path, venue: str, *_args: object) -> None:
+            started.append(venue)
+    
+        def run_worker(name: str) -> int:
+            return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+    
+        monkeypatch.setattr(recorder, "live", refused)
+        monkeypatch.setattr(recorder, "live_worker", refused)
+        with recorder.take_lock(root, "live"), pytest.raises(BlockingIOError):
+            run_worker(venue)
+        # Refused at its shared hold, before its own venue lock file existed.
+        assert [path.name for path in root.iterdir()] == [".live.lock"]
+        with recorder.share_lock(root, "live"), recorder.take_lock(root, f"live-{venue}"):
+            with pytest.raises(BlockingIOError):
+                _main(monkeypatch, combined)
+            with pytest.raises(BlockingIOError):
+                run_worker(venue)
+            monkeypatch.setattr(recorder, "live_worker", worker)
+>           assert run_worker(other) == 0
+                   ^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_recorder.py:1023: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_recorder.py:1009: in run_worker
+    return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_public_market_recorder.py:683: in _main
+    return recorder.main()
+           ^^^^^^^^^^^^^^^
+scripts/public_market_recorder.py:1350: in main
+    loop.run_until_complete(loop.shutdown_default_executor())
+/usr/local/lib/python3.14/asyncio/base_events.py:695: in run_until_complete
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+/usr/local/lib/python3.14/asyncio/base_events.py:551: RuntimeError
+_ test_combined_live_and_venue_workers_refuse_each_other_before_any_work[bybit-okx] _
+
+    def main() -> int:
+        parser = _parser()
+        args = parser.parse_args()
+        if os.name != "posix":
+            parser.error("Linux only")
+        if args.selftest:
+            selftest()
+            return 0
+        if args.mode is None:
+            parser.error("a recording mode is required")
+        problem = _cli_problem(args)
+        if problem:
+            parser.error(problem)
+        if args.mode == "check-config":
+            return check_config(args.path)
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        settings: LiveSettings | None = None
+        if args.venue is not None:
+            try:
+                settings = LiveSettings(args.config)
+            except LiveConfigError as exc:
+                print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
+                return 1
+        with mode_locks(args.root, args.mode, args.venue):
+            loop = asyncio.SelectorEventLoop()
+            task: asyncio.Task[None] | None = None
+            try:
+>               task = loop.create_task(_job(args, settings))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/public_market_recorder.py:1337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/base_events.py:467: in create_task
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+/usr/local/lib/python3.14/asyncio/base_events.py:551: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_combined_live_and_venue_w1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72175f23c4b0>
+venue = 'bybit', other = 'okx'
+
+    @pytest.mark.parametrize(
+        ("venue", "other"), [("binance", "bybit"), ("bybit", "okx"), ("okx", "binance")]
+    )
+    def test_combined_live_and_venue_workers_refuse_each_other_before_any_work(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, venue: str, other: str
+    ) -> None:
+        """Both would write trades/gaps/progress of the same venue and compact the same closed day,
+        which only the process lock makes theirs (review of 1f6d08d566)."""
+        root = tmp_path / "recording"
+        symbols, _pinned = _inventory(tmp_path)
+        config = _write_live(tmp_path / "settings", LIVE_DEFAULT)
+        combined = ["live", "--root", str(root), "--inventory", str(symbols)]
+        started: list[str | None] = []
+    
+        def refused(*_args: object) -> object:
+            raise AssertionError("a refused recorder must not start recording")
+    
+        async def worker(_root: Path, venue: str, *_args: object) -> None:
+            started.append(venue)
+    
+        def run_worker(name: str) -> int:
+            return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+    
+        monkeypatch.setattr(recorder, "live", refused)
+        monkeypatch.setattr(recorder, "live_worker", refused)
+        with recorder.take_lock(root, "live"), pytest.raises(BlockingIOError):
+            run_worker(venue)
+        # Refused at its shared hold, before its own venue lock file existed.
+        assert [path.name for path in root.iterdir()] == [".live.lock"]
+        with recorder.share_lock(root, "live"), recorder.take_lock(root, f"live-{venue}"):
+            with pytest.raises(BlockingIOError):
+                _main(monkeypatch, combined)
+            with pytest.raises(BlockingIOError):
+                run_worker(venue)
+            monkeypatch.setattr(recorder, "live_worker", worker)
+>           assert run_worker(other) == 0
+                   ^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_recorder.py:1023: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_recorder.py:1009: in run_worker
+    return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_public_market_recorder.py:683: in _main
+    return recorder.main()
+           ^^^^^^^^^^^^^^^
+scripts/public_market_recorder.py:1350: in main
+    loop.run_until_complete(loop.shutdown_default_executor())
+/usr/local/lib/python3.14/asyncio/base_events.py:695: in run_until_complete
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+/usr/local/lib/python3.14/asyncio/base_events.py:551: RuntimeError
+_ test_combined_live_and_venue_workers_refuse_each_other_before_any_work[okx-binance] _
+
+    def main() -> int:
+        parser = _parser()
+        args = parser.parse_args()
+        if os.name != "posix":
+            parser.error("Linux only")
+        if args.selftest:
+            selftest()
+            return 0
+        if args.mode is None:
+            parser.error("a recording mode is required")
+        problem = _cli_problem(args)
+        if problem:
+            parser.error(problem)
+        if args.mode == "check-config":
+            return check_config(args.path)
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        settings: LiveSettings | None = None
+        if args.venue is not None:
+            try:
+                settings = LiveSettings(args.config)
+            except LiveConfigError as exc:
+                print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
+                return 1
+        with mode_locks(args.root, args.mode, args.venue):
+            loop = asyncio.SelectorEventLoop()
+            task: asyncio.Task[None] | None = None
+            try:
+>               task = loop.create_task(_job(args, settings))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/public_market_recorder.py:1337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/base_events.py:467: in create_task
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+/usr/local/lib/python3.14/asyncio/base_events.py:551: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_combined_live_and_venue_w2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72175d151860>
+venue = 'okx', other = 'binance'
+
+    @pytest.mark.parametrize(
+        ("venue", "other"), [("binance", "bybit"), ("bybit", "okx"), ("okx", "binance")]
+    )
+    def test_combined_live_and_venue_workers_refuse_each_other_before_any_work(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, venue: str, other: str
+    ) -> None:
+        """Both would write trades/gaps/progress of the same venue and compact the same closed day,
+        which only the process lock makes theirs (review of 1f6d08d566)."""
+        root = tmp_path / "recording"
+        symbols, _pinned = _inventory(tmp_path)
+        config = _write_live(tmp_path / "settings", LIVE_DEFAULT)
+        combined = ["live", "--root", str(root), "--inventory", str(symbols)]
+        started: list[str | None] = []
+    
+        def refused(*_args: object) -> object:
+            raise AssertionError("a refused recorder must not start recording")
+    
+        async def worker(_root: Path, venue: str, *_args: object) -> None:
+            started.append(venue)
+    
+        def run_worker(name: str) -> int:
+            return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+    
+        monkeypatch.setattr(recorder, "live", refused)
+        monkeypatch.setattr(recorder, "live_worker", refused)
+        with recorder.take_lock(root, "live"), pytest.raises(BlockingIOError):
+            run_worker(venue)
+        # Refused at its shared hold, before its own venue lock file existed.
+        assert [path.name for path in root.iterdir()] == [".live.lock"]
+        with recorder.share_lock(root, "live"), recorder.take_lock(root, f"live-{venue}"):
+            with pytest.raises(BlockingIOError):
+                _main(monkeypatch, combined)
+            with pytest.raises(BlockingIOError):
+                run_worker(venue)
+            monkeypatch.setattr(recorder, "live_worker", worker)
+>           assert run_worker(other) == 0
+                   ^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_public_market_recorder.py:1023: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_public_market_recorder.py:1009: in run_worker
+    return _main(monkeypatch, [*combined, "--venue", name, "--config", str(config)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_public_market_recorder.py:683: in _main
+    return recorder.main()
+           ^^^^^^^^^^^^^^^
+scripts/public_market_recorder.py:1350: in main
+    loop.run_until_complete(loop.shutdown_default_executor())
+/usr/local/lib/python3.14/asyncio/base_events.py:695: in run_until_complete
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+/usr/local/lib/python3.14/asyncio/base_events.py:551: RuntimeError
+_ test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page[before_cursor-history] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (4 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/_py_warnings.py", line 856, in _warn_unawaited_coroutine
+    |     _wm.warn(
+    |     ~~~~~~~~^
+    |         msg, category=RuntimeWarning, stacklevel=2, source=coro
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | RuntimeWarning: coroutine 'test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker' was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker at 0x72175eb4f060>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/_py_warnings.py", line 856, in _warn_unawaited_coroutine
+    |     _wm.warn(
+    |     ~~~~~~~~^
+    |         msg, category=RuntimeWarning, stacklevel=2, source=coro
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | RuntimeWarning: coroutine 'BaseEventLoop.shutdown_default_executor' was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object BaseEventLoop.shutdown_default_executor at 0x72175eca3ef0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/_py_warnings.py", line 856, in _warn_unawaited_coroutine
+    |     _wm.warn(
+    |     ~~~~~~~~^
+    |         msg, category=RuntimeWarning, stacklevel=2, source=coro
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | RuntimeWarning: coroutine 'test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker' was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker at 0x72175f272340>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/_py_warnings.py", line 856, in _warn_unawaited_coroutine
+    |     _wm.warn(
+    |     ~~~~~~~~^
+    |         msg, category=RuntimeWarning, stacklevel=2, source=coro
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | RuntimeWarning: coroutine 'BaseEventLoop.shutdown_default_executor' was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object BaseEventLoop.shutdown_default_executor at 0x72175eca2f00>: None
+    | 
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[binance-bybit]
+FAILED tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[bybit-okx]
+FAILED tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[okx-binance]
+FAILED tests/unit/scaffold/test_public_market_recorder_recovery.py::test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page[before_cursor-history]
+4 failed, 262 passed in 49.78s
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object BaseEventLoop.shutdown_default_executor at 0x72175eca1cf0>: None
+    | 
+    +------------------------------------
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T09:33:32.268224+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94308, "steps": {"snapshot": {"exit": 0, "seconds": 23.7, "tail": "{\"files\": 2536, \"directories\": 205, \"skipped\": 0}", "files": 2536, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 51.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 262}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[binance-bybit]", "kind": "failed", "fingerprint": "bdf2a9a20d0cfc75d8ed51b9aefbbc78241bbf36f5049f2516c2cfc526affedc", "lines": ["E           RuntimeError: Event loop is closed", "E           RuntimeError: Event loop is closed"]}, {"id": "tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[bybit-okx]", "kind": "failed", "fingerprint": "bdf2a9a20d0cfc75d8ed51b9aefbbc78241bbf36f5049f2516c2cfc526affedc", "lines": ["E           RuntimeError: Event loop is closed", "E           RuntimeError: Event loop is closed"]}, {"id": "tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[okx-binance]", "kind": "failed", "fingerprint": "bdf2a9a20d0cfc75d8ed51b9aefbbc78241bbf36f5049f2516c2cfc526affedc", "lines": ["E           RuntimeError: Event loop is closed", "E           RuntimeError: Event loop is closed"]}, {"id": "tests/unit/scaffold/test_public_market_recorder_recovery.py::test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page[before_cursor-history]", "kind": "failed", "fingerprint": "1fa2338accae882d6c23d31cac831130f431decb580938bdc1f4f4ed19830a2b", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (4 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/_py_warnings.py\", line N, in _warn_unawaited_coroutine", "    |     _wm.warn(", "    |     ~~~~~~~~^", "    |         msg, category=RuntimeWarning, stacklevel=2, source=coro", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    | RuntimeWarning: coroutine 'test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker' was never awaited", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing coroutine <coroutine object test_combined_live_and_venue_workers_refuse_each_other_before_any_work.<locals>.worker at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/_py_warnings.py\", line N, in _warn_unawaited_coroutine", "    |     _wm.warn(", "    |     ~~~~~~~~^", "    |         msg, category=RuntimeWarning, stacklevel=2, source=coro", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    | RuntimeWarning: coroutine 'BaseEventLoop.shutdown_default_executor' was never awaited"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[binance-bybit]
+  - failed: tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[bybit-okx]
+  - failed: tests/unit/scaffold/test_public_market_recorder.py::test_combined_live_and_venue_workers_refuse_each_other_before_any_work[okx-binance]
+  - failed: tests/unit/scaffold/test_public_market_recorder_recovery.py::test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page[before_cursor-history]
+RED QUAL-LW-a283a8-A: pytest-A: 5 finding(s)

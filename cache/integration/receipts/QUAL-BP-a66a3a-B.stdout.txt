@@ -1,0 +1,100 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+............................................F........................... [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+_______________ test_no_host_clock_read_outside_the_clock_module _______________
+
+    def test_no_host_clock_read_outside_the_clock_module() -> None:
+        findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
+        # PUBLIC-RECORDER-RAW-CLOCK-20261124: archival receive time and pacing only.
+        # Each named helper must still contain exactly its one approved native read;
+        # a read elsewhere in either file remains a finding, like every trading read.
+        public_clocks = {
+            "scripts/public_market_recorder.py": {
+                "now_ms": "time.time_ns reads the host clock",
+                "monotonic_s": "time.monotonic reads the host clock",
+            },
+            "scripts/public_market_history.py": {
+                "utc_ms": "time.time_ns reads the host clock",
+                "monotonic_s": "time.monotonic reads the host clock",
+            },
+            "scripts/public_market_reconcile.py": {
+                "utc_ms": "time.time_ns reads the host clock",
+            },
+        }
+        for label, helpers in public_clocks.items():
+            path = PROJECT_ROOT / label
+            if path not in ALL_CODE:
+                continue
+            tree = parse_source(path.read_bytes(), label)
+            for name, detail in helpers.items():
+                functions = [
+                    node
+                    for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == name
+                ]
+                assert len(functions) == 1
+                function = functions[0]
+                reads = [
+                    finding
+                    for finding in findings
+                    if finding.path == label
+                    and function.lineno <= finding.line <= (function.end_lineno or function.lineno)
+                ]
+                assert [(read.rule, read.detail) for read in reads] == [("CLK-1", detail)]
+                findings = [finding for finding in findings if finding not in reads]
+        # SI3 owns an independent clock inside its isolated package; only these two
+        # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+        safe_box_clock = "src/trader_safebox/vault/clock.py"
+        native_reads = [finding for finding in findings if finding.path == safe_box_clock]
+        assert [(finding.rule, finding.detail) for finding in native_reads] == [
+            ("CLK-1", "time.time_ns reads the host clock"),
+            ("CLK-1", "time.monotonic_ns reads the host clock"),
+        ]
+>       assert _render([finding for finding in findings if finding.path != safe_box_clock]) == []
+E       AssertionError: assert ['tests/unit/scaffold/test_public_market_recorder.py:2056 [CLK-1] time.monotonic reads the host clock', 'tests/unit/scaffold/test_public_market_recorder.py:2059 [CLK-3] time.sleep is a sleep'] == []
+E         
+E         Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_public_market_recorder.py:2056 [CLK-1] time.monotonic reads the host clock'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/scaffold/test_public_market_recorder.py:2056 [CLK-1] '
+E         +     'time.monotonic reads the host clock',
+E         +     'tests/unit/scaffold/test_public_market_recorder.py:2059 [CLK-3] '
+E         +     'time.sleep is a sleep',
+E         + ]
+
+tests/architecture/test_tripwires.py:337: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+1 failed, 1696 passed in 468.88s (0:07:48)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T10:58:54.472753+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 314576, "steps": {"snapshot": {"exit": 0, "seconds": 31.6, "tail": "{\"files\": 2536, \"directories\": 205, \"skipped\": 0}", "files": 2536, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 470.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1696}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module", "kind": "failed", "fingerprint": "91c11bc7e920e403708e8bcf7a0a74beab78a8d9b85d5e2d93f07ce31c4d378c", "lines": ["E       AssertionError: assert ['tests/unit/scaffold/test_public_market_recorder.py:N [CLK-1] time.monotonic reads the host clock', 'tests/unit/scaffold/test_public_market_recorder.py:N [CLK-3] time.sleep is a sleep'] == []", "E", "E         Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_public_market_recorder.py:N [CLK-1] time.monotonic reads the host clock'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/scaffold/test_public_market_recorder.py:N [CLK-1] '", "E         +     'time.monotonic reads the host clock',", "E         +     'tests/unit/scaffold/test_public_market_recorder.py:N [CLK-3] '", "E         +     'time.sleep is a sleep',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+RED QUAL-BP-a66a3a-B: pytest-B: 2 finding(s)

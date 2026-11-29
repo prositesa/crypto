@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KLC-adfd5e-B",
+ "label": "QUAL-KLC-adfd5e-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-KLC-adfd5e-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_tape_day_files_funding.py",
+  "tests/unit/scaffold/test_tape_kraken.py",
+  "tests/unit/scaffold/test_tape_statistics_focus.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T10:09:22Z",
+  "head": "adfd5e3289e14caaf4259dc9b19bbd2b0c73c8b5",
+  "tree": "a5fef9e9ace5637334672a524bbbf04c93106b20",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "6a0da089846638a08aac3b1296924f5115b3e84dadbec5507e593e3b0bd66462"
+ },
+ "after": {
+  "utc": "2026-11-29T10:16:28Z",
+  "head": "adfd5e3289e14caaf4259dc9b19bbd2b0c73c8b5",
+  "tree": "a5fef9e9ace5637334672a524bbbf04c93106b20",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "6a0da089846638a08aac3b1296924f5115b3e84dadbec5507e593e3b0bd66462"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_tape_day_files_funding.py",
+   "tests/unit/scaffold/test_tape_kraken.py",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+   ],
+   "pregate_stdout_sha256": "553061b0ddd60de9d56cfdd44492beee4bb45cb33e87ec8558138a110f0c8840",
+   "source_head": "adfd5e3289e14caaf4259dc9b19bbd2b0c73c8b5",
+   "source_tree": "a5fef9e9ace5637334672a524bbbf04c93106b20",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-KLC-adfd5e-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 420248
+}

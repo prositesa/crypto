@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-L0-6982ed-B",
+ "label": "QUAL-L0-6982ed-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-L0-6982ed-B",
+  "--",
+  "tests/architecture",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_journal_copies.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T09:25:08Z",
+  "head": "6982ed9b2e1396b654c11e6625b9b25c4bbea559",
+  "tree": "2da6ebb7c22557e99caa870d700dcec5c86d6f34",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "c5b08fe637a9b4245f94722ceef46d376a7e1783964583ab97c8d7124ffaa16a"
+ },
+ "after": {
+  "utc": "2026-11-29T09:36:06Z",
+  "head": "6982ed9b2e1396b654c11e6625b9b25c4bbea559",
+  "tree": "2da6ebb7c22557e99caa870d700dcec5c86d6f34",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "c5b08fe637a9b4245f94722ceef46d376a7e1783964583ab97c8d7124ffaa16a"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py"
+   ],
+   "pregate_stdout_sha256": "da9c89a244d77de10b440614b487939cf7b987f8022e8e39edfa3d5c201632a9",
+   "source_head": "6982ed9b2e1396b654c11e6625b9b25c4bbea559",
+   "source_tree": "2da6ebb7c22557e99caa870d700dcec5c86d6f34",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-L0-6982ed-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 495592
+}

@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-lw2\\B",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-LW-a283a8-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 663284,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-LW-a283a8-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-LW-a283a8-B.json",
  "before": {
   "utc": "2026-11-29T09:31:49Z",
   "head": "a283a87079e11f0d3a1e2c116ed2fd16334ffad2",
@@ -51,5 +51,16 @@
   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-29T09:41:34Z",
+  "head": "a283a87079e11f0d3a1e2c116ed2fd16334ffad2",
+  "tree": "0918c3bc84b826cc63b403f5db5a82c63227b3ad",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "80337bbdbd7311a41dc939146defbb0b4725a4d1fe6355787ac4d2122871d155"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

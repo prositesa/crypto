@@ -18,7 +18,9 @@ LEGENDARY-HOME-ROUTER-20261120 its 'unpinned subject constant' finding covers on
 limits); 9 no new self-tamper fence (P0-NO-NEW-FENCE-GUARD, SIMPLIFY-SELF-TAMPER-FENCES-20261119): fence_guard.py
 (sha256-pinned, git objects only) is RED on a net-new fence token; its SHIM-UNTIL-S17 count is printed.
 8a known strict Python projection hazards in ADDED src/tests spans are checked by the pinned
-strict_projection_guard.py over the same source/diff inventory.
+strict_projection_guard.py over the same source/diff inventory. 8c host-clock reads and sleeps (leg B's CLK
+tripwire scanner, loaded from the committed tests/architecture/rules with tests.conftest stubbed, AST only)
+in ADDED lines of changed tests/ files, with no opt-out (leg B scans tests/ with no exemption).
 A bootstrap*.toml is never read, hashed or opened: the name is compared before any path is built, and the
 clean-tree status excludes it by pathspec. Git runs with GIT_OPTIONAL_LOCKS=0 (lesson 79: no index refresh).
 Exit 0 only when 1-5 and 7-9 pass; it then prints the focused legs (LEGENDARY-HOME-ROUTER-20261120): leg B on
@@ -313,6 +315,41 @@ def load_projection_guard():
     sys.modules[module.__name__] = module
     exec(compile(raw, str(helper), "exec"), module.__dict__)
     return module
+
+
+CLOCK_RULE_FILES = ("tests/architecture/rules/sources.py", "tests/architecture/rules/clock.py")
+
+
+def load_clock_scanner(wt, tracked, text):
+    """The CLK tripwire scanner (leg B's test_no_host_clock_read_outside_the_clock_module) from the
+    committed tree, AST only: tests.conftest is replaced by a stub holding PROJECT_ROOT, so no test or
+    product module is imported. None when the rule files are absent (an old base)."""
+    if not all(p in tracked for p in CLOCK_RULE_FILES):
+        return None
+    names = ("tests", "tests.conftest", "tests.architecture", "tests.architecture.rules",
+             "tests.architecture.rules.sources", "tests.architecture.rules.clock")
+    saved = {name: sys.modules.get(name) for name in names}
+    try:
+        for package in ("tests", "tests.architecture", "tests.architecture.rules"):
+            stub = types.ModuleType(package)
+            stub.__path__ = []
+            sys.modules[package] = stub
+        conftest = types.ModuleType("tests.conftest")
+        conftest.PROJECT_ROOT = Path(wt)
+        sys.modules["tests.conftest"] = conftest
+        for path in CLOCK_RULE_FILES:
+            name = path[:-3].replace("/", ".")
+            module = types.ModuleType(name)
+            module.__file__ = str(Path(wt) / path)
+            sys.modules[name] = module
+            exec(compile(text(path), path, "exec"), module.__dict__)
+        return sys.modules["tests.architecture.rules.clock"].scan_host_clock
+    finally:
+        for name, module in saved.items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
 
 
 def changed_python_lines(diff):
@@ -631,6 +668,11 @@ def _main_with_oracle(oracle_guard, projection_guard):
 
     # 8 golden rule 3 (AUTO-GUARDS-20261109): production clocks, spins and reserved names in ADDED
     # test lines only (old lines stay theirs). A line may opt out with a '# guard-ok: <reason>' comment.
+    # 8c host clock (CLK tripwire) in ADDED test lines: leg B scans every tests/ file with no exemption,
+    # so no opt-out here (QUAL-BP-a66a3a-B 2026-11-29: a fake clock named 'time' counted as the module).
+    clock_scan = load_clock_scanner(wt, tracked, text)
+    if clock_scan is None:
+        notes.append("host clock (8c): tests/architecture/rules clock scanner not in this tree; not checked")
     for f in sorted(p for p in changed if p.startswith("tests/") and p.endswith(".py") and p in tracked):
         added = added_lines.get(f, set())
         if not added:
@@ -657,6 +699,10 @@ def _main_with_oracle(oracle_guard, projection_guard):
 
         failures.extend(literal_pass_findings(tree, lines, f, added))
         failures.extend(oracle_guard["findings"](source, f, added, read_guard_module))
+        if clock_scan is not None:
+            for found in clock_scan(tree, f):
+                if found.line in added:
+                    failures.append(f"guard (host clock, 8c): {f}:{found.line} {found.rule} {found.detail}; leg B's CLK tripwire refuses it (a local name like 'time' counts as the module): use an injected or virtual clock")
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or getattr(node, "lineno", 0) not in added:
                 continue

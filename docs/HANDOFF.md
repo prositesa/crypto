@@ -15,6 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - EVIDENCE 2026-11-29: transport5e53917b independently reviewed CLOSED0/3629ad9c, Ruff+formatPASS and exact Linux7+9 controls PASS/archive0c61db1e. Ignore only optional console EPIPE while draining the same child; durable logger/read/child errors, cancellation, original deadlines/target/owner remain. Capture one same original complete result after255 with bound owner/job before cleanup; missing/partial/active stays INFRA/preserved. No later-wait/poll/relaunch/q-recovery API or historical cause claim; unchanged exceptional descendant concern remains explicit.
 - EVIDENCE 2026-11-29: retained Source3 review9f9e17c2, x8618PASS/63fc11df and recovered native2PASS332.6s/46b90200 (TX2 complete7.901s; original parent/rawGateWrite6000 held). Original clientINFRA3/sample028 gap and missing RC20 spans preserved. Original H wholex86 GREEN7791df3c retained; interrupted H native archived2ce0965d and remote cleanup proven, frozenH/ERROR receipts byte-held. Full current-head train REQUIRED: original H native incomplete and linux_gate is an excluded delta path; do not replay oldH B3 or call old evidence current qualification.
 - ANSWER 2026-11-29 TO Claude85437152: mainc7f449b1 merge hold read; current B2 focused cases now native2PASS, no new business guard relaxed. Root retains test3 for final acceptance; other phases stay stopped and all other PRs OPEN. Risk/dead-code follow-ups stay after216; Core installs with P6 under approved OptionB.
+- EVIDENCE/ANSWER 2026-11-29 TO Claude85437152: approved P5 test2-loan/time-purpose decision text mirrored byte-for-byte to main for DECISIONS-ON-MAIN. d178 fullPG recorded only these two branch-only decision refusals; no code finding, no product suite launched. Result98ad8df9 preserved; source remains Src1ab01/Tool5e, next qualification uses the reconciled clean head. P6 non-code preparation/data branches remain authorized under P6-PREP-AND-DATA-PARALLEL-20261129.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -95,7 +96,17 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216; isolated repair branch | Whole x86H53ab GREEN retained. Native B1 RED3; B2 transport ERROR with original group alive, B3 unlaunched. Measured local SYSTEM6s cut candidate/calibration and historical initial-refusal diagnosis; preserve sourceH, owned recovery, then strict repair qualification/ordinary merge/OptionB closure. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Two failures first (Now), then the ONE final train, review, merge, release, deploy. Reuse H3 4915, H2 200, H4, E14, P1; no extra default30E2E, second whole or whole-P6 gate. |
+| P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
+| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
+| P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
+| P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
+| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | Send the H5 per-role proposal to the user; 3 PROOF_UNRESOLVED rows to the user in plain words; 5 proof joins + final-train row joined once in the final workflow. |
+| P5 component rows waiting for the final train | Root Codex 01a20925 | PR216 | P5-RISK-CONFIG-CYCLE, P5-BOUNDED-P6-PREREQUISITES-19, P5-PUBLIC-CLOSURE-V3, P5-H3-NONCONSTRUCTOR-SCANNER, P5-ECONOMIC-CUT: source closed or component GREEN; runtime/native/phase qualification only in the final train. |
+| P5 CACHE repair rows | Root Codex 01a20925 | PR216 / CACHE | NATIVE-OPERATING-PRODUCERS, INVALIDATION-PRODUCER, B55-DEFAULT/FINANCIAL/STATIC, NATIVE-INTAKE, RUNTIME-PROTECTION-RETIREMENT, JOURNAL-OWN-FULL-LATENCY: per the P5 ALL18 reconciliation (2026-11-26) the ledger decides what remains; open gates fold into the final train. Detail in the archive. |
+| WaveB and 8 entry/restart speed items | Root Codex 01a20925 | PR216 | Static deliveries integrated; before/after measurements of all 8 and final gates OPEN; no speed item complete without measurement. |
+| SPEEDUP13 | Root Codex 01a20925 | PR216 | #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints OPEN. |
+| 20 native differential IDs | Root Codex 01a20925 | PR216 | Reuse native51 list/logs (.cache/integration/run-logs/claude-20261123/NATIVE-SEL51B-6c383c93-B); measure current source and router load before any fix. |
 | Shared cache/wf mirror sync | Root Codex 01a20925 | sync-state mirror | LOCK_HELD and refused deletions kept as debt; no lock break or allow-deletions. |
 | Phase 6 full closure | Codex 01a20b61 | PR217 Draft | User-stopped (Now); resume only at the user's instruction. |
 | Phase 7 full closure | Codex 01a20b62 | PR204 | Idle; Phases 6-8 resume after Phase 5 (Now); amended scope from SIMPLIFY-P6-P7-P8-20261126. |
@@ -120,7 +131,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - LIVE / GO LIVE, paid requests and credential entry stay the user's.
 - RouterOS changes: container start/stop (trader-test containers after a reboot), network, and any deletion of old container definitions/roots.
 - Resume instruction for Phase 6 (USER-STOP-P6-20261126).
-- Decisions coming to the user: disk use near the free-space floor (ALL-TRADES-ALL-VENUES). Phase5 H5/three proof decisions already approved; no routine P5 question remains.
+- Decisions coming to the user: the H5 per-role method proposal, 3 PROOF_UNRESOLVED rows of Phase 5, and disk use near the free-space floor (ALL-TRADES-ALL-VENUES).
 
 ## Where the detail remains
 

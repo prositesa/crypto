@@ -1,0 +1,51 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top] tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close] tests/unit/risk/test_market_source.py::test_clock_probe_refuses_a_genuine_financial_and_market_winner
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_clock_probe_keeps_a_genuine_market_only_winner[book-top] _________
+tests/unit/risk/test_market_source.py:134: in test_clock_probe_keeps_a_genuine_market_only_winner
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_market_source.py:110: in scenario
+    assert await asyncio.wait_for(pending, wait_s) is ClockRefreshResult.INSTALLED
+E   AssertionError: assert <ClockRefreshResult.STALE: 'STALE'> is <ClockRefreshResult.INSTALLED: 'INSTALLED'>
+E    +  where <ClockRefreshResult.INSTALLED: 'INSTALLED'> = ClockRefreshResult.INSTALLED
+____ test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close] ____
+tests/unit/risk/test_market_source.py:134: in test_clock_probe_keeps_a_genuine_market_only_winner
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/risk/test_market_source.py:110: in scenario
+    assert await asyncio.wait_for(pending, wait_s) is ClockRefreshResult.INSTALLED
+E   AssertionError: assert <ClockRefreshResult.STALE: 'STALE'> is <ClockRefreshResult.INSTALLED: 'INSTALLED'>
+E    +  where <ClockRefreshResult.INSTALLED: 'INSTALLED'> = ClockRefreshResult.INSTALLED
+==================================== PASSES ====================================
+2 failed, 1 passed in 3.83s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T18:24:50.222271+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 155148, "steps": {"snapshot": {"exit": 0, "seconds": 77.7, "tail": "{\"files\": 2764, \"directories\": 206, \"skipped\": 0}", "files": 2764, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top]", "kind": "failed", "fingerprint": "45d4b0482aaccec7fc1f2738bcacf2f64e7b040c74e88cbe2724151aa1bcd9b0", "lines": ["E   AssertionError: assert <ClockRefreshResult.STALE: 'STALE'> is <ClockRefreshResult.INSTALLED: 'INSTALLED'>", "E    +  where <ClockRefreshResult.INSTALLED: 'INSTALLED'> = ClockRefreshResult.INSTALLED"]}, {"id": "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close]", "kind": "failed", "fingerprint": "45d4b0482aaccec7fc1f2738bcacf2f64e7b040c74e88cbe2724151aa1bcd9b0", "lines": ["E   AssertionError: assert <ClockRefreshResult.STALE: 'STALE'> is <ClockRefreshResult.INSTALLED: 'INSTALLED'>", "E    +  where <ClockRefreshResult.INSTALLED: 'INSTALLED'> = ClockRefreshResult.INSTALLED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top]
+  - failed: tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close]
+RED DIAG-P5-B670-CLOCK-CAS-OLD-XB-R1: pytest-B: 3 finding(s)

@@ -1,0 +1,179 @@
+{
+  "schema": "p5-b670-clock-matcher-diagnostic-input-v2",
+  "runtime": "UNRUN_PENDING_FRESH_SPECIFIC_USER_EXCEPTION_IDLE_AND_ROOT_DISPATCH",
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "source_expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "source_expected_tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "source_subtree": "1ab01ed698be3fb436008f54252f9f309dab8065",
+  "source_tool_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+  "selectors": [
+    "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ],
+  "source_files": [],
+  "staging": [
+    {
+      "path": "tests/support/p5_b670_clock_matcher.py",
+      "file": "staging/tests/support/p5_b670_clock_matcher.py",
+      "sha256": "bd278319eec039a1bd4f3348aeddb5c2e4e958b032fadbcbe1bcffdc5af1cf14"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "fc64a37e36d134d2403a56a8e01037de7d4d2ded79d1b9fd6545d8c52bfd92dd"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "sha256": "597d5c5ef24a9757a02e9bddb0b4c5b19c2a66419e0af37464b4e61236a335ad"
+    },
+    {
+      "path": "src/trader/risk/clock_source.py",
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "sha256": "e3af21d3cd4c2325bd86ec7ed7fb967c7fb31755b8b9c09fee2a1c089e5ce16e"
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/clock_service.py",
+      "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+    },
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+    },
+    {
+      "path": "src/trader/adapters/paper/state.py",
+      "sha256": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "812297ca0ba05ec207999a13fc55a6f3f64e7127e279c14f838b012d1757ee00"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_economic_currentness.py",
+      "sha256": "64b056db584e8f9268c1f3715d304687d87cb3f1a1e1919272f622a21b474cc4"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    }
+  ],
+  "workflow_pins": {
+    "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+    "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+  },
+  "pregate_observation_only": {
+    "sha256": "6a3fc72138512d68235e9f562bc3299cc5dacf3470f2fbddbe79e57fbf13b349",
+    "not_invoked_or_pinned_by_DIAG": true
+  },
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "26d6e66b237effe34642007a314a9d4fcb36ceb44334df27e5572046f5dff0e4",
+  "caller_reuse": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b1-repair-20261129\\observer-test2\\caller_test2.py",
+    "sha256": "9315cc9436458437b300095cb73b176e74d770ee9325abbf626356912b4c17f9",
+    "function_structure_held_except_scope_text_and_plugin_literal": true
+  },
+  "actual_terminal_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B670043-20261129-NATIVE-B2.stdout.txt",
+    "sha256": "2be7ea54d1a25bbe3f7f5a55a39c9410748dc8e131ed1f00d804603817e8b9ce",
+    "seconds": 12146.6,
+    "outcomes": {
+      "error": 1,
+      "failed": 8,
+      "passed": 20141
+    }
+  },
+  "source_analysis": {
+    "file": "SOURCE-AND-PROOF.json",
+    "sha256": "f09ac054019bf27503f7c62eb509120ad4c806c3947539a7375b53974d5fb68e"
+  },
+  "static": {
+    "stdlib_compile": "PASS3",
+    "imports_product_workflow_tests": "NONE",
+    "template_functions": "HELD_AFTER_NORMALIZING_SCOPE_TEXT_AND_EXACT_PLUGIN_NAME_ONLY",
+    "staging": "BYTE_IDENTICAL_TO_ACTUAL_R2_SYSTEM1_X86",
+    "proof_guard": "Original own-X86 manifest/staging/sourcepins/empty-overlays/selectedX86 proof checks held",
+    "monitoring_guard_and_F821": "UNRUN_ROOT_CALLER_STATIC_PREDISPATCH"
+  },
+  "scope": "Only corrected original status scalar emission and same-publication stored global CLOCK/LATENCY DATA. R2 x86 exactly SYSTEM once; r1 other three functional passes and all88 CAS observations reused. Native exact original four remains a separate Root dispatch. No product clock/getter/predicate/Source change.",
+  "acceptance": "NONE; original H final remains RED. All six delta conditions remain Root's separate final-train decision.",
+  "native_selectors": [
+    "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ],
+  "x86_selectors": [
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work"
+  ],
+  "r1_evidence_association": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-matcher\\r2\\R1-EVIDENCE-ASSOCIATION.json",
+    "sha256": "267336aedc4ea0acb3c3e888aecda1823e2cd428790a8ce2243d9586a64491b9"
+  },
+  "status": "FROZEN_FUTURE_TEST2_ONLY_PROPOSAL_NOT_AUTHORIZED",
+  "native_target": "test2",
+  "native_host": "root@172.31.0.4",
+  "x86_proof_manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-matcher\\r2\\MANIFEST.json",
+    "sha256": "5657756776ebda8d3db5112c659db27ae58a00ebb9eca61c1bdda4c651f9c9d0"
+  },
+  "x86_actual_terminal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-B670-CLOCKMATCH-XB-R2\\caller-terminal.json",
+    "sha256": "cef81efa8e3db532c18274f69ef95342b223e675ff359c3f9a73156c242340d3"
+  },
+  "native_observers": {
+    "driver": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\initial-p4-test2-option-r1\\load_driver_test2.py",
+      "sha256": "d2da6c8a0401c2d8a30002b3a220ca717b7eaacafdb0853b1dceb5058e416495"
+    },
+    "sampler": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\initial-p4-test2-option-r1\\sample_test2.py",
+      "sha256": "c84cdc7b8dff545f449b83b3119a4e62d50145c96849c18f2406e729095c8689"
+    }
+  },
+  "fresh_user_approval": "REQUIRED_NOT_GRANTED_PREVIOUS_LOAN_RELEASED"
+}

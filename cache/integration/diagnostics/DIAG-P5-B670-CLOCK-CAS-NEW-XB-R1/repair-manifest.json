@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "state": "SEALED_CAUSAL_X86_ONLY_UNRUN",
+  "source_expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "mode": "new",
+  "source_files": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "before_sha256": "597d5c5ef24a9757a02e9bddb0b4c5b19c2a66419e0af37464b4e61236a335ad",
+      "candidate_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23"
+    },
+    {
+      "path": "tests/unit/risk/test_market_source.py",
+      "before_sha256": "9987607f16501a649574123911d3f2c8b5702c078278f13099cf5aac5beef08d",
+      "candidate_sha256": "b9fd8b27ba84060d31e80402fccad08ffcc73918dab88bc726c3211b5aae0d47"
+    }
+  ],
+  "selectors": [
+    "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top]",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close]",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_refuses_a_genuine_financial_and_market_winner"
+  ],
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "expected": "All3 original causal tests PASS preserving latest market and money",
+  "owner_claim": "6f8457c169; mainadc123e6e05124cff675e8182b76f803995374d7",
+  "native": "NONE"
+}

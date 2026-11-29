@@ -1,0 +1,51 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-B670-CLOCK-CAS-NEW-XB-R1",
+ "expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+ "root_before": {
+  "utc": "2026-11-29T18:27:17Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "detached_before": {
+  "utc": "2026-11-29T18:27:22Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "candidate_files": [
+  {
+   "path": "src/trader/risk/memory_store.py",
+   "before_sha256": "597d5c5ef24a9757a02e9bddb0b4c5b19c2a66419e0af37464b4e61236a335ad",
+   "candidate_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23"
+  },
+  {
+   "path": "tests/unit/risk/test_market_source.py",
+   "before_sha256": "9987607f16501a649574123911d3f2c8b5702c078278f13099cf5aac5beef08d",
+   "candidate_sha256": "b9fd8b27ba84060d31e80402fccad08ffcc73918dab88bc726c3211b5aae0d47"
+  }
+ ],
+ "selectors": [
+  "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top]",
+  "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close]",
+  "tests/unit/risk/test_market_source.py::test_clock_probe_refuses_a_genuine_financial_and_market_winner"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "d78d5bb046d48d88a6db235c1b0bb189b0fa5ee5eb6ffca450a000692fb6631f",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Exact3 genuine clock-CAS causal tests; old/new source bytes pinned. No observer, retry, new clock or native job."
+}

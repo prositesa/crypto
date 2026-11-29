@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "state": "SEALED_CAUSAL_X86_ONLY_UNRUN",
+  "source_expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "mode": "old",
+  "source_files": [
+    {
+      "path": "tests/unit/risk/test_market_source.py",
+      "before_sha256": "9987607f16501a649574123911d3f2c8b5702c078278f13099cf5aac5beef08d",
+      "candidate_sha256": "b9fd8b27ba84060d31e80402fccad08ffcc73918dab88bc726c3211b5aae0d47"
+    }
+  ],
+  "selectors": [
+    "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top]",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close]",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_refuses_a_genuine_financial_and_market_winner"
+  ],
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "expected": "Old positive2 fail at exact ClockInstallStale, genuine mixed financial1 PASS",
+  "owner_claim": "6f8457c169; mainadc123e6e05124cff675e8182b76f803995374d7",
+  "native": "NONE"
+}

@@ -1,0 +1,28 @@
+{
+ "label": "P5-FINAL-B670043-20261129-NATIVE-B1",
+ "run": "run-0001",
+ "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+ "failures": [
+  {
+   "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8b9f089550d4c746cbad6f5d365b7fa46ad8ce9ebe7988bfebcc1df3e6b8d400",
+   "lines": [
+    "E   AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, ",
+    "E   assert None is not None"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4468f41b2e52d8d7a349c5ad582fd520e099677cacb585ce0ccbffba4995ac0b",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+   ]
+  }
+ ]
+}

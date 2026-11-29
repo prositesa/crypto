@@ -1,0 +1,72 @@
+{
+ "label": "QUAL-R1-0283f1-A",
+ "head": "0283f15fc43bb1b96dd5d20a40a82dafa2c0e576",
+ "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-r1\\A",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-R1-0283f1-A",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 233672,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-R1-0283f1-A.json",
+ "before": {
+  "utc": "2026-11-29T14:01:32Z",
+  "head": "0283f15fc43bb1b96dd5d20a40a82dafa2c0e576",
+  "tree": "0ce4a62b4c78732dee76bd23234384eae6d80cb0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "05d2b11cf728b8e08f7c8655da7a49a1f7e9c7ea304c83f4f8b233062441df39"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+   "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "required": [
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+   "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "pregate_stdout_sha256": "486eef90b43ddada2594eb41a1c77a8ebf65701edafe0593304ca6386eb1f175",
+  "source_head": "0283f15fc43bb1b96dd5d20a40a82dafa2c0e576",
+  "source_tree": "0ce4a62b4c78732dee76bd23234384eae6d80cb0",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-29T14:06:20Z",
+  "head": "0283f15fc43bb1b96dd5d20a40a82dafa2c0e576",
+  "tree": "0ce4a62b4c78732dee76bd23234384eae6d80cb0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "05d2b11cf728b8e08f7c8655da7a49a1f7e9c7ea304c83f4f8b233062441df39"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

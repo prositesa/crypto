@@ -1,0 +1,582 @@
+{
+ "combos_contractType_quote_settle_status_symbolType": {
+  "LinearFutures|USDT|USDT|Trading|": 40,
+  "LinearPerpetual|USDC|USDC|Trading|": 68,
+  "LinearPerpetual|USDT|USDT|Trading|": 404,
+  "LinearPerpetual|USDT|USDT|Trading|ETF": 66,
+  "LinearPerpetual|USDT|USDT|Trading|commodity": 4,
+  "LinearPerpetual|USDT|USDT|Trading|forex": 4,
+  "LinearPerpetual|USDT|USDT|Trading|innovation": 110,
+  "LinearPerpetual|USDT|USDT|Trading|stock": 251
+ },
+ "count_contractType": {
+  "LinearFutures": 40,
+  "LinearPerpetual": 907
+ },
+ "count_status_all": {
+  "Trading": 947
+ },
+ "count_symbolType_all": {
+  "": 512,
+  "ETF": 66,
+  "commodity": 4,
+  "forex": 4,
+  "innovation": 110,
+  "stock": 251
+ },
+ "crypto_scope": {
+  "count": 582,
+  "count_quoteCoin": {
+   "USDC": 68,
+   "USDT": 514
+  },
+  "count_status": {
+   "Trading": 582
+  },
+  "count_symbolType": {
+   "": 472,
+   "innovation": 110
+  },
+  "prelaunch_names": [],
+  "publicTrade_args_json_chars": 13992,
+  "rule": "LinearPerpetual, quote USDT|USDC, settle == quote, status Trading|PreLaunch, symbolType ''|innovation"
+ },
+ "crypto_scope_with_prelaunch": {
+  "count": 584,
+  "prelaunch_crypto": [
+   "BPUSDT:",
+   "PREDICTUSDT:"
+  ]
+ },
+ "examples_by_contract_quote_status_symbolType": {
+  "LinearFutures|USDT|Trading|": {
+   "baseCoin": "BTC",
+   "contractType": "LinearFutures",
+   "deliveryTime": "1796371200000",
+   "isPreListing": false,
+   "launchTime": "1794556800000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "BTCUSDT-04DEC26",
+   "symbolType": ""
+  },
+  "LinearPerpetual|USDC|Trading|": {
+   "baseCoin": "1000BONK",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1732783376000",
+   "quoteCoin": "USDC",
+   "settleCoin": "USDC",
+   "status": "Trading",
+   "symbol": "1000BONKPERP",
+   "symbolType": ""
+  },
+  "LinearPerpetual|USDT|Trading|": {
+   "baseCoin": "0G",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1758175736000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "0GUSDT",
+   "symbolType": ""
+  },
+  "LinearPerpetual|USDT|Trading|ETF": {
+   "baseCoin": "AMDL",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1795169222000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "AMDLUSDT",
+   "symbolType": "ETF"
+  },
+  "LinearPerpetual|USDT|Trading|commodity": {
+   "baseCoin": "BZ",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1778659712000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "BZUSDT",
+   "symbolType": "commodity"
+  },
+  "LinearPerpetual|USDT|Trading|forex": {
+   "baseCoin": "EURUSD",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1788858596000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "EURUSDUSDT",
+   "symbolType": "forex"
+  },
+  "LinearPerpetual|USDT|Trading|innovation": {
+   "baseCoin": "1000TAG",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1753691858000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "1000TAGUSDT",
+   "symbolType": "innovation"
+  },
+  "LinearPerpetual|USDT|Trading|stock": {
+   "baseCoin": "AAL",
+   "contractType": "LinearPerpetual",
+   "deliveryTime": "0",
+   "isPreListing": false,
+   "launchTime": "1784799594000",
+   "quoteCoin": "USDT",
+   "settleCoin": "USDT",
+   "status": "Trading",
+   "symbol": "AALUSDT",
+   "symbolType": "stock"
+  }
+ },
+ "linear_perpetual": {
+  "count": 907,
+  "count_quoteCoin": {
+   "USDC": 68,
+   "USDT": 839
+  },
+  "count_settleCoin": {
+   "USDC": 68,
+   "USDT": 839
+  },
+  "count_status": {
+   "Trading": 907
+  },
+  "count_symbolType": {
+   "": 472,
+   "ETF": 66,
+   "commodity": 4,
+   "forex": 4,
+   "innovation": 110,
+   "stock": 251
+  },
+  "settle_ne_quote": [],
+  "usdc": {
+   "count": 68,
+   "count_status": {
+    "Trading": 68
+   },
+   "count_symbolType": {
+    "": 68
+   },
+   "names": [
+    "1000BONKPERP",
+    "1000NEIROCTOPERP",
+    "1000PEPEPERP",
+    "AAVEPERP",
+    "AEVOPERP",
+    "ARBPERP",
+    "ASTERPERP",
+    "AVNTPERP",
+    "BCHPERP",
+    "BNBPERP",
+    "BTCPERP",
+    "CRVPERP",
+    "DOGEPERP",
+    "DOTPERP",
+    "EIGENPERP",
+    "ENAPERP",
+    "ETCPERP",
+    "ETHFIPERP",
+    "ETHPERP",
+    "FARTCOINPERP",
+    "FILPERP",
+    "HBARPERP",
+    "HPERP",
+    "HYPEPERP",
+    "ICNTPERP",
+    "ICPPERP",
+    "INJPERP",
+    "KASPERP",
+    "LINKPERP",
+    "LTCPERP",
+    "MERLPERP",
+    "MNTPERP",
+    "MOODENGPERP",
+    "NIGHTPERP",
+    "NOTPERP",
+    "ONDOPERP",
+    "OPPERP",
+    "ORDIPERP",
+    "PAXGPERP",
+    "PENDLEPERP",
+    "PENGUPERP",
+    "PNUTPERP",
+    "POLPERP",
+    "POPCATPERP",
+    "PUMPFUNPERP",
+    "RESOLVPERP",
+    "SAHARAPERP",
+    "SEIPERP",
+    "SHIB1000PERP",
+    "SOLPERP",
+    "SPXPERP",
+    "STRKPERP",
+    "SUIPERP",
+    "TAOPERP",
+    "TIAPERP",
+    "TRUMPPERP",
+    "TRXPERP",
+    "TWTPERP",
+    "UNIPERP",
+    "VIRTUALPERP",
+    "WIFPERP",
+    "WLDPERP",
+    "WLFIPERP",
+    "XAUTPERP",
+    "XLMPERP",
+    "XMRPERP",
+    "XPLPERP",
+    "XRPPERP"
+   ],
+   "names_not_ending_PERP": []
+  },
+  "usdt": {
+   "count": 839,
+   "count_status": {
+    "Trading": 839
+   },
+   "count_symbolType": {
+    "": 404,
+    "ETF": 66,
+    "commodity": 4,
+    "forex": 4,
+    "innovation": 110,
+    "stock": 251
+   },
+   "names_not_ending_USDT": []
+  }
+ },
+ "measured_utc": {
+  "finished": "2026-11-29T13:38:04+00:00",
+  "started": "2026-11-29T13:38:03+00:00"
+ },
+ "pages": [
+  {
+   "nextPageCursor_present": false,
+   "page": 0,
+   "result_keys": [
+    "category",
+    "list",
+    "nextPageCursor"
+   ],
+   "retCode": 0,
+   "rows": 947
+  }
+ ],
+ "raw_sha256": "bf487dfc7a7c5490c580ea63451d7aeee96d042e532560434f790eceb31df9a6",
+ "row_keys": [
+  "baseCoin",
+  "contractType",
+  "copyTrading",
+  "deliveryFeeRate",
+  "deliveryTime",
+  "displayName",
+  "forbidUplWithdrawal",
+  "fullName",
+  "fundingInterval",
+  "isPreListing",
+  "launchTime",
+  "leverageFilter",
+  "lotSizeFilter",
+  "lowerFundingRate",
+  "marketRegion",
+  "preListingInfo",
+  "priceFilter",
+  "priceScale",
+  "quoteCoin",
+  "riskParameters",
+  "settleCoin",
+  "status",
+  "symbol",
+  "symbolId",
+  "symbolType",
+  "tags",
+  "underlyingTicker",
+  "unifiedMarginTrade",
+  "upperFundingRate"
+ ],
+ "rows_total": 947,
+ "source": "https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000 (cursor pages, keyless)",
+ "status_filter_probe": {
+  "by_status": {
+   "Closed": {
+    "combos_contractType_quote_settle_status_symbolType": {
+     "LinearFutures|USDC|USDC|Closed|": 257,
+     "LinearFutures|USDC|USDC|PendingOpen|": 2,
+     "LinearFutures|USDT|USDT|Closed|": 488,
+     "LinearPerpetual|USDC|USDC|Closed|": 17,
+     "LinearPerpetual|USDT|USDT|Closed|": 224,
+     "LinearPerpetual|USDT|USDT|Closed|innovation": 96,
+     "LinearPerpetual|USDT|USDT|PendingOpen|": 3
+    },
+    "isPreListing_values": {
+     "False": 1086,
+     "True": 1
+    },
+    "last_retCode_retMsg": [
+     0,
+     "OK"
+    ],
+    "linear_perpetual_names": null,
+    "pages": 2,
+    "raw_sha256": "3f3020bf5d900a651c18392dd7336afd269a0e9e36689031225d2d5bcb213163",
+    "rows": 1087
+   },
+   "Delivering": {
+    "combos_contractType_quote_settle_status_symbolType": {},
+    "isPreListing_values": {},
+    "last_retCode_retMsg": [
+     0,
+     "OK"
+    ],
+    "linear_perpetual_names": null,
+    "pages": 1,
+    "raw_sha256": "ee3fb00c6c8e2b37785c32f7fab55039bd8089fab3815e2f9dab55bbde1dbbb6",
+    "rows": 0
+   },
+   "PreLaunch": {
+    "combos_contractType_quote_settle_status_symbolType": {
+     "LinearPerpetual|USDT|USDT|PreLaunch|": 2,
+     "LinearPerpetual|USDT|USDT|PreLaunch|stock": 5
+    },
+    "isPreListing_values": {
+     "True": 7
+    },
+    "last_retCode_retMsg": [
+     0,
+     "OK"
+    ],
+    "linear_perpetual_names": [
+     "BPUSDT:",
+     "DANGOTEUSDT:stock",
+     "MOONSHOTUSDT:stock",
+     "OPENAIUSDT:stock",
+     "OURAUSDT:stock",
+     "POLYMARKETUSDT:stock",
+     "PREDICTUSDT:"
+    ],
+    "pages": 1,
+    "raw_sha256": "b01a9c694ccb228d7f6c4fa593248e75cc1264715a72a1b4dea4ecce79d324f0",
+    "rows": 7
+   },
+   "Settling": {
+    "combos_contractType_quote_settle_status_symbolType": {},
+    "isPreListing_values": {},
+    "last_retCode_retMsg": [
+     10001,
+     "params error: status invalid"
+    ],
+    "linear_perpetual_names": null,
+    "pages": 1,
+    "raw_sha256": "262801b021ee3fa94426c4bec48106ff952e717c572f4c5a4b1504349950d1d8",
+    "rows": 0
+   },
+   "Trading": {
+    "combos_contractType_quote_settle_status_symbolType": {
+     "LinearFutures|USDT|USDT|Trading|": 40,
+     "LinearPerpetual|USDC|USDC|Trading|": 68,
+     "LinearPerpetual|USDT|USDT|Trading|": 404,
+     "LinearPerpetual|USDT|USDT|Trading|ETF": 66,
+     "LinearPerpetual|USDT|USDT|Trading|commodity": 4,
+     "LinearPerpetual|USDT|USDT|Trading|forex": 4,
+     "LinearPerpetual|USDT|USDT|Trading|innovation": 110,
+     "LinearPerpetual|USDT|USDT|Trading|stock": 251
+    },
+    "isPreListing_values": {
+     "False": 947
+    },
+    "last_retCode_retMsg": [
+     0,
+     "OK"
+    ],
+    "linear_perpetual_names": null,
+    "pages": 1,
+    "raw_sha256": "2156ee4a4731fad0f943fad25ba06bd0ffdd7717aec3564394c52f1bf5759b95",
+    "rows": 947
+   }
+  },
+  "measured_utc": "2026-11-29T13:39Z",
+  "note": "Same endpoint with &status=<value>. The default request (no status) returned Trading rows only; PreLaunch rows appear only with status=PreLaunch; 'Settling' is refused (retCode 10001 'params error: status invalid'); status=Closed also returned PendingOpen rows."
+ },
+ "ws_probe": {
+  "measured_utc": "2026-11-29T13:49Z and 13:52Z (two runs, same answers)",
+  "note": "One keyless connection to the public linear stream; control answers kept, trade frames only counted (one sample per topic). Incremental subscribe on an open connection is acked; unsubscribe is acked with op 'unsubscribe' (also for a topic never subscribed); frames of an unsubscribed topic still arrived after the unsubscribe was sent; a bogus topic is refused with 'error:handler not found,topic:<topic>'; a subscribe holding an already subscribed topic is refused ('error:already subscribed,topic:<topic>') yet its other topic was subscribed (its frames resumed); PreLaunch BPUSDT/PREDICTUSDT and USDC BTCPERP topics are accepted.",
+  "run": {
+   "control": [
+    {
+     "after": "step0 subscribe ['publicTrade.BTCUSDT']",
+     "frame": {
+      "conn_id": "dbqqljtnot67nils74bg-6y28n",
+      "op": "subscribe",
+      "req_id": "step0",
+      "ret_msg": "",
+      "success": true
+     }
+    },
+    {
+     "frame": {
+      "data": [
+       {
+        "BT": false,
+        "L": "PlusTick",
+        "RPI": false,
+        "S": "Buy",
+        "T": 1795960222362,
+        "i": "06f34009-6f72-5225-a690-f97f2676b08c",
+        "p": "59456.40",
+        "s": "BTCUSDT",
+        "seq": 857710343365,
+        "v": "0.009"
+       }
+      ],
+      "topic": "publicTrade.BTCUSDT",
+      "ts": 1795960222364,
+      "type": "snapshot"
+     },
+     "sample_of": "publicTrade.BTCUSDT"
+    },
+    {
+     "after": "step1 subscribe ['publicTrade.BPUSDT', 'publicTrade.PREDICTUSDT', 'publicTrade.BTCPERP']",
+     "frame": {
+      "conn_id": "dbqqljtnot67nils74bg-6y28n",
+      "op": "subscribe",
+      "req_id": "step1",
+      "ret_msg": "",
+      "success": true
+     }
+    },
+    {
+     "after": "step2 unsubscribe ['publicTrade.BTCUSDT']",
+     "frame": {
+      "conn_id": "dbqqljtnot67nils74bg-6y28n",
+      "op": "unsubscribe",
+      "req_id": "step2",
+      "ret_msg": "",
+      "success": true
+     }
+    },
+    {
+     "frame": {
+      "data": [
+       {
+        "BT": false,
+        "L": "PlusTick",
+        "RPI": false,
+        "S": "Buy",
+        "T": 1795960229043,
+        "i": "51a665f4-4baf-5d10-a2d3-e25d711f9edc",
+        "p": "59430.30",
+        "s": "BTCPERP",
+        "seq": 45598265432,
+        "v": "0.004"
+       }
+      ],
+      "topic": "publicTrade.BTCPERP",
+      "ts": 1795960229045,
+      "type": "snapshot"
+     },
+     "sample_of": "publicTrade.BTCPERP"
+    },
+    {
+     "after": "step3 unsubscribe ['publicTrade.ETHUSDT']",
+     "frame": {
+      "conn_id": "dbqqljtnot67nils74bg-6y28n",
+      "op": "unsubscribe",
+      "req_id": "step3",
+      "ret_msg": "",
+      "success": true
+     }
+    },
+    {
+     "after": "step4 subscribe ['publicTrade.NOSUCHSYMBOLUSDT']",
+     "frame": {
+      "conn_id": "dbqqljtnot67nils74bg-6y28n",
+      "op": "subscribe",
+      "req_id": "step4",
+      "ret_msg": "error:handler not found,topic:publicTrade.NOSUCHSYMBOLUSDT",
+      "success": false
+     }
+    },
+    {
+     "after": "step5 subscribe ['publicTrade.BTCUSDT', 'publicTrade.BPUSDT']",
+     "frame": {
+      "conn_id": "dbqqljtnot67nils74bg-6y28n",
+      "op": "subscribe",
+      "req_id": "step5",
+      "ret_msg": "error:already subscribed,topic:publicTrade.BPUSDT",
+      "success": false
+     }
+    }
+   ],
+   "steps": [
+    [
+     "subscribe",
+     [
+      "publicTrade.BTCUSDT"
+     ]
+    ],
+    [
+     "subscribe",
+     [
+      "publicTrade.BPUSDT",
+      "publicTrade.PREDICTUSDT",
+      "publicTrade.BTCPERP"
+     ]
+    ],
+    [
+     "unsubscribe",
+     [
+      "publicTrade.BTCUSDT"
+     ]
+    ],
+    [
+     "unsubscribe",
+     [
+      "publicTrade.ETHUSDT"
+     ]
+    ],
+    [
+     "subscribe",
+     [
+      "publicTrade.NOSUCHSYMBOLUSDT"
+     ]
+    ],
+    [
+     "subscribe",
+     [
+      "publicTrade.BTCUSDT",
+      "publicTrade.BPUSDT"
+     ]
+    ]
+   ],
+   "trade_frames": {
+    "after step0: publicTrade.BTCUSDT": 13,
+    "after step1: publicTrade.BTCUSDT": 20,
+    "after step2: publicTrade.BTCPERP": 3,
+    "after step2: publicTrade.BTCUSDT": 5,
+    "after step4: publicTrade.BTCPERP": 6,
+    "after step5: publicTrade.BTCPERP": 34,
+    "after step5: publicTrade.BTCUSDT": 18
+   },
+   "url": "wss://stream.bybit.com/v5/public/linear"
+  }
+ }
+}

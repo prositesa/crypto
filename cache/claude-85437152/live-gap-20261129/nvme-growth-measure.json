@@ -1,0 +1,34 @@
+{
+ "measured_utc": "2026-11-29T13:36-13:41",
+ "host": "trader-vps (read-only)",
+ "df_data": {
+  "size": 983351140352,
+  "used": 496586629120,
+  "avail": 436737490944,
+  "at": "2026-11-29T13:36:29Z"
+ },
+ "tape_total_bytes": {
+  "public-market": 8637724182,
+  "xv": 6886239992,
+  "futures_data": 5347995699,
+  "kraken": 904125488,
+  "xv-1s": 784230511,
+  "funding": 735779520,
+  "depth": 115620891,
+  "books": 91953223,
+  "liquidations": 18503779
+ },
+ "bytes_in_files_modified_last_24h": {
+  "public-market": 3488903215,
+  "xv": 2533176106,
+  "futures_data": 3428258676,
+  "kraken": 223454595,
+  "xv-1s": 74524743,
+  "funding": 322011005,
+  "depth": 22106654,
+  "books": 26998392,
+  "liquidations": 5645302
+ },
+ "caveat": "The 24 h figure sums WHOLE files touched in 24 h (appended day files, rewritten progress or compacted files count in full), so it is an upper bound, not growth: futures_data shows 3.4 GB touched against a 5.3 GB total. Real daily growth needs the same df/du snapshot again at 2026-11-30 ~13:36 UTC (filesystem free-bytes trend), which PR8 design 16 allows; the bulk of /data used (~470 GB) is the old NVMe history copy that prune-nvme removes.",
+ "next": "repeat df -B1 /data and du -sb /data/tape/* at 2026-11-30 13:36 UTC; the forecast uses the free-bytes trend"
+}

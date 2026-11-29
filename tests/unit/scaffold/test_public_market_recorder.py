@@ -2027,12 +2027,13 @@ class VirtualTime:
 def test_one_connection_attempt_per_second_for_the_whole_worker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    time = VirtualTime(1_000.0)
+    # Not named 'time': the clock tripwire reads time.monotonic / time.sleep as the host clock.
+    virtual = VirtualTime(1_000.0)
     attempts: list[float] = []
 
     def refused(url: str, **_kwargs: Any) -> Any:
         assert url == "wss://stream.bybit.com/v5/public/linear"
-        attempts.append(time.now)
+        attempts.append(virtual.now)
         raise OSError("connection refused")
 
     pool = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
@@ -2044,7 +2045,7 @@ def test_one_connection_attempt_per_second_for_the_whole_worker(
             while len(attempts) < 9:
                 await REAL_SLEEP(0.01)
 
-        driver = asyncio.create_task(time.drive())
+        driver = asyncio.create_task(virtual.drive())
         pool._start()
         try:
             await asyncio.wait_for(attempted(), WAIT_S)
@@ -2053,10 +2054,10 @@ def test_one_connection_attempt_per_second_for_the_whole_worker(
             driver.cancel()
             await asyncio.gather(driver, return_exceptions=True)
 
-    monkeypatch.setattr(recorder, "monotonic_s", time.monotonic)
+    monkeypatch.setattr(recorder, "monotonic_s", virtual.monotonic)
     monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
     monkeypatch.setattr(websockets, "connect", refused)
-    monkeypatch.setattr(asyncio, "sleep", time.sleep)
+    monkeypatch.setattr(asyncio, "sleep", virtual.sleep)
     asyncio.run(run())
     # The three connections start at the same instant and, with no jitter, are ready to retry
     # at the same instants after one-second backoffs: only the shared slot spaces the attempts

@@ -10,12 +10,13 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN; current318a PAPER/nonflat durable/restart natively proven. Native15 PASS13/FAIL2: initial approval before volatile FULL, and quality still GLOBAL_NO_TRADE after clock calibration. Replay-clock fixture XB/native GREEN1 each. Measured-cause repair next; final train OPEN.
-- CLAIM Root01a20925 / win-naji, claude/p5-path-merge / PR216: retain clock Source2/inherited P5 and the two repaired service fixtures; add tests/integration/service/test_market_loopback.py (49-open-PR path audit: no overlap). P6 branches/Source5 held; old H terminal/owned-cleaned.
+- State: P5 OPEN; PAPER/nonflat durable/restart natively proven. Current fe94 ordered native2 PASS; historical preapproval/late identity causes remain UNKNOWN. Economic refusal reproduced: published CLOCK_INVALIDATED, 30s recovery versus 24s approval. Test-only repair next; final train OPEN.
+- CLAIM Root01a20925 / win-naji, claude/p5-path-merge / PR216: retain inherited P5; tests/unit/service/test_native_paper_{economic_currentness,primary_effect_receiver}.py: functional-quality repair and named original identity failure. All49 PRs checked; stopped P6 branch/Source5 held.
 - EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.
 - EVIDENCE H: native A2030/B1 22000/B2 20141/B3 16846 PASS, 11 unique FAIL; clean identity/archive/owned cleanup .cache/integration/receipts/P5-FINAL-B670043-20261129-NATIVE-B3.json. B3 clock refusal precedes the reservation guard; internal cause UNKNOWN.
 - EVIDENCE 318a: replay-epoch fixture XB1/native1 GREEN, exact clean source/archive/owned cleanup .cache/integration/qualifications/QUAL-P5-LOOPBACK-318A-NATIVE-B-R1/result.json. Original36 assertions/capture bytes/guards held; unaffected prior2278 passes retained.
 - EVIDENCE 318a Native15: PASS13/FAIL2, 872.6s; complete/archive/owned cleanup .cache/integration/diagnostics/DIAG-P5-318A-REPAIRED15-T2-NB-R1/caller-terminal.json. Nonflat recovery, prior B1/SENT/CLOSED, three clock controls and aggregate-canary case PASS; two precise causes pending.
+- EVIDENCE fe94: economic native1 FAIL measured MD-04.CLOCK_INVALIDATED after usable calibration; actual30s hold exceeds remaining24.165s receipt. Ordered-late native2 PASS, original5 identity yields TRUE; .cache/integration/diagnostics/DIAG-P5-FE94-ORDERED-LATE-T2-NB-R1/caller-terminal.json.
 - ANSWER 2026-11-29 TO Claude85437152: user P5-AUTONOMY-IDLE-TESTS delegates idle-target P5 diagnostics without per-job questions; external assistants stopped. Root holds idle test2 for canary/follow-up diagnosis, max2 natives/locks preserved; final test3. Code-merge hold stays.
 - ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
 

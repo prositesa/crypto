@@ -6,10 +6,14 @@ import asyncio
 import contextlib
 import copy
 import gzip
+import hashlib
+import itertools
 import json
 import logging
 import os
+import secrets
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Self, TextIO
 
@@ -20,7 +24,7 @@ from scripts import public_market_recorder as recorder
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine, Iterator
+    from collections.abc import AsyncIterator, Callable, Coroutine, Iterator
 
     from websockets.asyncio.server import ServerConnection
 
@@ -1180,9 +1184,16 @@ def _bybit_takers(folder: Path, root: Path, *, worker: bool) -> Coroutine[Any, A
     return recorder.live_worker(root, "bybit", settings, None)
 
 
+def _digest(symbols: list[str]) -> str:
+    """sha256 of the canonical JSON symbol list, written out (not the recorder's helper)."""
+    body = json.dumps(symbols, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(body).hexdigest()
+
+
 def _assert_taker_buckets_only(root: Path) -> None:
-    """Today's Bybit output: one observed taker bucket, its progress, a first-start gap and
-    no trades/bybit rows (raw 'off')."""
+    """Today's Bybit output: one observed taker bucket, its connection's progress, a first-start
+    gap and no trades/bybit rows (raw 'off'); two symbols fit one connection (c00)."""
+    symbols = ["AAPLUSDT", "BTCUSDT"]
     assert _rows(root / "ratios/bybit/taker_observed/BTCUSDT/5min") == [
         {
             "ts": 1_700_000_100_000,
@@ -1199,11 +1210,25 @@ def _assert_taker_buckets_only(root: Path) -> None:
         }
     ]
     assert sorted(path.name for path in root.iterdir()) == ["gaps", "progress", "ratios"]
-    assert json.loads((root / "progress/streams/bybit.json").read_bytes()) == {
-        "latest_ms": 1_700_000_100_001
+    progress = json.loads((root / "progress/streams/bybit/c00.json").read_bytes())
+    assert type(progress["opened_ms"]) is int
+    assert progress == {
+        "latest_ms": 1_700_000_100_001,
+        "symbols": symbols,
+        "symbols_sha256": _digest(symbols),
+        "opened_ms": progress["opened_ms"],
+    }
+    assert not (root / "progress/streams/bybit.json").exists()
+    assert json.loads((root / "progress/catalogue/bybit.json").read_bytes()) == {
+        "schema": 1,
+        "args_chars_per_connection": 15_000,
+        "connections": {"c00": symbols},
     }
     [gap] = _rows(root / "gaps/bybit")
     assert gap["data"]["to_ms"] >= gap["data"]["from_ms"]
+    assert gap["data"]["conn"] == "c00"
+    assert gap["data"]["symbols"] == symbols
+    assert gap["data"]["symbols_sha256"] == _digest(symbols)
 
 
 # Today's Bybit recording under the combined live's bybit_stream and under the venue worker:
@@ -1278,15 +1303,8 @@ def test_bybit_taker_buckets_from_one_subscription_without_raw_rows(
     _assert_taker_buckets_only(root)
 
 
-def test_oversized_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    root = tmp_path / "recording"
-    settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
-    names = [f"C{i:04d}USDT" for i in range(1000)]
-    # Bybit's documented 21,000-character args limit, written out.
-    assert len(json.dumps([f"publicTrade.{name}" for name in names])) > 21_000
-    rows = [
+def _catalogue_rows(names: list[str]) -> list[dict[str, str]]:
+    return [
         {
             "symbol": name,
             "status": "Trading",
@@ -1295,11 +1313,18 @@ def test_oversized_bybit_catalogue_never_connects_and_is_retried_by_the_venue_wo
         }
         for name in names
     ]
+
+
+def test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    root = tmp_path / "recording"
+    settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
     requests = 0
     sleep = asyncio.sleep
 
     def refused(*_args: object, **_kwargs: object) -> object:
-        raise AssertionError("an oversized Bybit subscription must never connect")
+        raise AssertionError("an empty Bybit catalogue must never connect")
 
     async def run() -> None:
         retried = asyncio.Event()
@@ -1313,7 +1338,7 @@ def test_oversized_bybit_catalogue_never_connects_and_is_retried_by_the_venue_wo
                 requests += 1
                 if requests == 2:
                     retried.set()
-                return {"result": {"list": rows, "nextPageCursor": ""}}
+                return {"result": {"list": [], "nextPageCursor": ""}}
 
         async def functional_sleep(_seconds: float) -> None:
             await sleep(0.001)
@@ -1332,7 +1357,7 @@ def test_oversized_bybit_catalogue_never_connects_and_is_retried_by_the_venue_wo
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
     assert requests >= 2
-    assert "Bybit subscription requires a bounded nonempty instrument catalogue" in caplog.text
+    assert "Bybit subscription requires a nonempty instrument catalogue" in caplog.text
     assert not root.exists()
 
 
@@ -1341,6 +1366,7 @@ def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process
 ) -> None:
     pinned = [f"C{i}USDT" for i in range(59, 9, -1)]
     started: dict[str, tuple[Path, list[str]]] = {}
+    caps: list[int] = []
     catalogue = PublicPeer([BYBIT_INSTRUMENTS])
 
     async def run() -> None:
@@ -1352,7 +1378,12 @@ def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process
                 both.set()
             await asyncio.Event().wait()
 
+        async def fake_pool(pool: recorder.BybitPool) -> None:
+            caps.append(pool.cap)
+            await fake_stream(pool.root, pool.symbols, "bybit")
+
         monkeypatch.setattr(recorder, "stream", fake_stream)
+        monkeypatch.setattr(recorder.BybitPool, "run", fake_pool)
         monkeypatch.setattr(recorder, "PublicHTTP", lambda: catalogue)
         task = asyncio.create_task(recorder.live(tmp_path, pinned))
         try:
@@ -1366,3 +1397,552 @@ def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process
         "binance": (tmp_path, pinned),
         "bybit": (tmp_path, ["AAPLUSDT", "BTCUSDT"]),
     }
+    # The combined live reads no settings file: its Bybit pool keeps the shipped default cap.
+    assert caps == [15_000]
+
+
+def test_stream_records_binance_only_and_leaves_bybit_to_its_pool(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="Bybit runs on BybitPool"):
+        asyncio.run(recorder.stream(tmp_path / "recording", ["BTCUSDT"], "bybit"))
+    assert not (tmp_path / "recording").exists()
+
+
+# --- Bybit connection pool (LIVE-DESIGN 4.1 Bybit, 4.2, 4.4, 5.3) ------------------------------
+# Every topic '"publicTrade.C0000USDT"' is 23 characters and json.dumps separates two by ", ", so
+# a list of n such topics is exactly 25 n characters: the arithmetic below is written out.
+SYNTHETIC = [f"C{i:04d}USDT" for i in range(1000)]
+# A topic '"publicTrade.AAAUSDT"' is 21 characters, a list of n of them 23 n characters: a cap of
+# 100 holds four symbols per connection and a cap of 50 holds two.
+FIVE = ["AAAUSDT", "BBBUSDT", "CCCUSDT", "DDDUSDT", "EEEUSDT"]
+TRADE_MS = 1_700_000_100_000
+# The documented linear subscribe acknowledgement (docs/v5/ws/connect).
+BYBIT_ACK = {"success": True, "ret_msg": "", "conn_id": "test", "req_id": "", "op": "subscribe"}
+
+
+class _StopDriveError(Exception):
+    """Ends a driven reconnect loop from inside its sleep."""
+
+
+def _trade_frame(symbol: str, identity: str) -> dict[str, Any]:
+    """One publicTrade frame of a closed five-minute bucket: a buy, a sell and a repeated id."""
+    buy = {"T": TRADE_MS, "s": symbol, "S": "Buy", "v": "0.003", "p": "100.01", "i": identity + "a"}
+    sell = {
+        "T": TRADE_MS + 1,
+        "s": symbol,
+        "S": "Sell",
+        "v": "0.001",
+        "p": "100.02",
+        "i": identity + "b",
+    }
+    return {"topic": f"publicTrade.{symbol}", "type": "snapshot", "data": [buy, sell, buy]}
+
+
+class BybitPeer:
+    """A fake Bybit public linear endpoint. Per connection it records the subscribe request, sends
+    the next scripted answer (default the documented ack) and, after an ack, one trade frame per
+    subscribed topic whose ids carry the connection number, so no trade repeats across them."""
+
+    def __init__(self, answers: list[dict[str, Any]] | None = None, *, trades: bool = True) -> None:
+        self.answers = list(answers or [])
+        self.trades = trades
+        self.connections = 0
+        self.subscriptions: list[dict[str, Any]] = []
+        self.sent: list[dict[str, Any]] = []
+
+    async def serve(self, ws: ServerConnection) -> None:
+        self.connections += 1
+        number = self.connections
+        request = json.loads(await ws.recv())
+        answer = self.answers.pop(0) if self.answers else BYBIT_ACK
+        await ws.send(json.dumps(answer))
+        if answer["success"]:
+            self.subscriptions.append(request)
+            if self.trades:
+                for topic in request["args"]:
+                    frame = _trade_frame(topic.removeprefix("publicTrade."), f"{number}-")
+                    self.sent.append(frame)
+                    await ws.send(json.dumps(frame))
+        await ws.wait_closed()
+
+    def topics(self) -> list[str]:
+        return [topic for request in self.subscriptions for topic in request["args"]]
+
+
+@contextlib.asynccontextmanager
+async def _bybit_endpoint(monkeypatch: pytest.MonkeyPatch, peer: BybitPeer) -> AsyncIterator[None]:
+    """Serve peer on 127.0.0.1 and route the recorder's Bybit stream URL to it."""
+    real_connect = websockets.connect
+    async with websockets.serve(peer.serve, "127.0.0.1", 0) as server:
+        local_url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+
+        def connect(url: str, **kwargs: Any) -> Any:
+            assert url == "wss://stream.bybit.com/v5/public/linear"
+            return real_connect(local_url, **kwargs)
+
+        monkeypatch.setattr(websockets, "connect", connect)
+        yield
+
+
+def _functional_pacing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Functional flush tick and attempt spacing instead of the production second (golden rule 3).
+    monkeypatch.setattr(recorder, "POOL_TICK_S", 0.01)
+    monkeypatch.setattr(recorder, "CONNECT_SPACING_S", 0.01)
+
+
+async def _until(condition: Callable[[], bool], task: asyncio.Task[None]) -> None:
+    """Wait with a real tick (lesson 5) until condition holds; a recording task that ends first
+    fails the test with its own error."""
+
+    async def poll() -> None:
+        while not condition():
+            if task.done():
+                await task
+                pytest.fail("the Bybit recording ended before the awaited state")
+            await asyncio.sleep(0.01)
+
+    await asyncio.wait_for(poll(), WAIT_S)
+
+
+async def _stop(task: asyncio.Task[None]) -> None:
+    task.cancel()
+    [outcome] = await asyncio.gather(task, return_exceptions=True)
+    if not isinstance(outcome, asyncio.CancelledError):
+        pytest.fail(f"the Bybit recording ended with {outcome!r}")
+
+
+def _gap_rows(root: Path) -> list[dict[str, Any]]:
+    return [row["data"] for row in _rows(root / "gaps/bybit")]
+
+
+def _progress(root: Path, key: str) -> dict[str, Any]:
+    path = root / "progress/streams/bybit" / f"{key}.json"
+    value: dict[str, Any] = json.loads(path.read_bytes()) if path.exists() else {}
+    return value
+
+
+def _assignment(root: Path) -> dict[str, Any]:
+    value: dict[str, Any] = json.loads((root / "progress/catalogue/bybit.json").read_bytes())
+    return value
+
+
+def _taker_files(root: Path) -> int:
+    return len(list((root / "ratios/bybit/taker_observed").rglob("*.jsonl.gz")))
+
+
+def _layout(pool: recorder.BybitPool) -> dict[str, list[str]]:
+    return {key: connection.symbols for key, connection in pool.connections.items()}
+
+
+@pytest.mark.parametrize("cap", [1_000, 5_000, 15_000, 21_000])
+def test_bybit_split_keeps_each_connection_under_the_cap_and_every_topic_once(cap: int) -> None:
+    layout = recorder.split_connections(list(reversed(SYNTHETIC)), cap)
+    per_connection = (cap - 1) // 25
+    assert list(layout) == [f"c{index:02d}" for index in range(len(layout))]
+    assert len(layout) == -(-len(SYNTHETIC) // per_connection)
+    for members in layout.values():
+        chars = len(json.dumps([f"publicTrade.{symbol}" for symbol in members]))
+        assert chars < cap
+        assert chars < 21_000
+    # Filled in sorted order, every connection but the last full; each symbol exactly once.
+    sizes = [len(members) for members in layout.values()]
+    assert sizes[:-1] == [per_connection] * (len(layout) - 1)
+    assert [symbol for members in layout.values() for symbol in members] == SYNTHETIC
+
+
+def test_catalogue_above_bybits_limit_is_split_instead_of_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Today's catalogue is 20,182 of Bybit's 21,000 characters (2026-11-29); a larger one used to
+    stop Bybit recording. The worker now splits it at the setting (15,000): 599 + 401 topics."""
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
+    assert len(json.dumps([f"publicTrade.{name}" for name in SYNTHETIC])) == 25_000
+    page = {"result": {"list": _catalogue_rows(SYNTHETIC), "nextPageCursor": ""}}
+    catalogue = PublicPeer([page])
+    peer = BybitPeer(trades=False)
+
+    async def run() -> None:
+        monkeypatch.setattr(recorder, "PublicHTTP", lambda: catalogue)
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(recorder.live_worker(root, "bybit", settings, None))
+            try:
+                await _until(lambda: len(peer.subscriptions) == 2, task)
+            finally:
+                await _stop(task)
+
+    asyncio.run(run())
+    assert peer.connections == 2
+    assert all(request["op"] == "subscribe" for request in peer.subscriptions)
+    assert sorted(len(request["args"]) for request in peer.subscriptions) == [401, 599]
+    assert all(len(json.dumps(request["args"])) < 15_000 for request in peer.subscriptions)
+    assert Counter(peer.topics()) == Counter(f"publicTrade.{name}" for name in SYNTHETIC)
+    assert _assignment(root) == {
+        "schema": 1,
+        "args_chars_per_connection": 15_000,
+        "connections": {"c00": SYNTHETIC[:599], "c01": SYNTHETIC[599:]},
+    }
+    # Neither connection delivered a trade: each stopped with its own open gap row.
+    stopped = sorted((row["conn"], row["to_ms"], len(row["symbols"])) for row in _gap_rows(root))
+    assert stopped == [("c00", None, 599), ("c01", None, 401)]
+
+
+def test_stable_assignment_keeps_symbols_moves_none_on_removal_and_fills_the_roomiest() -> None:
+    previous = {"c00": ["AAAUSDT", "BBBUSDT", "CCCUSDT"], "c01": ["DDDUSDT"]}
+    added = ["EEEUSDT", "FFFUSDT", "GGGUSDT", "HHHUSDT", "IIIUSDT", "JJJUSDT"]
+    symbols = ["AAAUSDT", "CCCUSDT", "DDDUSDT", *added]
+    # BBB removed; each new symbol joins the connection with the most room (the lower key on a
+    # tie) while it stays under 100 characters (four symbols); JJJ fits neither, so c02 opens.
+    assert recorder.assign_connections(previous, symbols, 100) == {
+        "c00": ["AAAUSDT", "CCCUSDT", "FFFUSDT", "HHHUSDT"],
+        "c01": ["DDDUSDT", "EEEUSDT", "GGGUSDT", "IIIUSDT"],
+        "c02": ["JJJUSDT"],
+    }
+    # Removing every symbol of a connection drops only that connection.
+    assert recorder.assign_connections(previous, ["AAAUSDT", "BBBUSDT", "CCCUSDT"], 100) == {
+        "c00": ["AAAUSDT", "BBBUSDT", "CCCUSDT"]
+    }
+
+
+def test_assignment_survives_a_restart_and_a_symbol_add_or_remove(tmp_path: Path) -> None:
+    first = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
+    first.plan()
+    layout = {"c00": FIVE[:4], "c01": FIVE[4:]}
+    assert _layout(first) == layout
+    assert _assignment(tmp_path) == {
+        "schema": 1,
+        "args_chars_per_connection": 100,
+        "connections": layout,
+    }
+    again = recorder.BybitPool(tmp_path, list(reversed(FIVE)), lambda: 100)
+    again.plan()
+    assert _layout(again) == layout
+    # AAA removed, FFF and GGG new: kept symbols keep their keys, the new ones go to c01 (room).
+    changed = recorder.BybitPool(tmp_path, [*FIVE[1:], "FFFUSDT", "GGGUSDT"], lambda: 100)
+    changed.plan()
+    expected = {"c00": FIVE[1:4], "c01": ["EEEUSDT", "FFFUSDT", "GGGUSDT"]}
+    assert _layout(changed) == expected
+    assert _assignment(tmp_path)["connections"] == expected
+    for key, members in expected.items():
+        assert _progress(tmp_path, key)["symbols"] == members
+        assert _progress(tmp_path, key)["symbols_sha256"] == _digest(members)
+
+
+def test_cap_change_at_start_resplits_from_each_symbols_saved_coverage(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    first = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
+    first.plan()
+    for key, latest in (("c00", 1_000), ("c01", 2_000)):
+        first.connections[key].latest = latest
+        first._save(first.connections[key])
+    resplit = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        resplit.plan()
+    assert "bybit args cap 100 -> 50: full re-split" in caplog.text
+    # Each new connection's gap starts at the oldest saved coverage of its symbols.
+    assert {key: (c.symbols, c.latest, c.down_since) for key, c in resplit.connections.items()} == {
+        "c00": (FIVE[:2], 1_000, 1_000),
+        "c01": (FIVE[2:4], 1_000, 1_000),
+        "c02": (FIVE[4:], 2_000, 2_000),
+    }
+    assert _assignment(tmp_path)["args_chars_per_connection"] == 50
+    assert _progress(tmp_path, "c02") == {
+        "latest_ms": 2_000,
+        "symbols": FIVE[4:],
+        "symbols_sha256": _digest(FIVE[4:]),
+        "opened_ms": None,
+    }
+
+
+def test_cap_change_while_running_resplits_with_gap_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    caps = [100]
+    peer = BybitPeer()
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(recorder.BybitPool(root, FIVE, lambda: caps[0]).run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
+                caps[0] = 50
+                await _until(lambda: len(_gap_rows(root)) == 5, task)
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert "bybit args cap 100 -> 50: full re-split" in caplog.text
+    old_layout = {"c00": FIVE[:4], "c01": FIVE[4:]}
+    new_layout = {"c00": FIVE[:2], "c01": FIVE[2:4], "c02": FIVE[4:]}
+    assert _assignment(root) == {
+        "schema": 1,
+        "args_chars_per_connection": 50,
+        "connections": new_layout,
+    }
+
+    def topics(layout: dict[str, list[str]]) -> list[list[str]]:
+        return sorted([f"publicTrade.{s}" for s in members] for members in layout.values())
+
+    assert peer.connections == 5
+    assert sorted(request["args"] for request in peer.subscriptions[:2]) == topics(old_layout)
+    assert sorted(request["args"] for request in peer.subscriptions[2:]) == topics(new_layout)
+    rows = _gap_rows(root)
+    assert all(
+        set(row) == {"from_ms", "to_ms", "conn", "symbols_sha256", "symbols"} for row in rows
+    )
+    assert all(row["symbols_sha256"] == _digest(row["symbols"]) for row in rows)
+    assert all(row["to_ms"] >= row["from_ms"] for row in rows)
+    old = [row for row in rows if old_layout.get(row["conn"]) == row["symbols"]]
+    new = [row for row in rows if row not in old]
+    assert sorted(row["conn"] for row in old) == ["c00", "c01"]
+    assert sorted((row["conn"], row["symbols"]) for row in new) == sorted(new_layout.items())
+    # The re-split closes every old connection after its first frame; the new rows start there.
+    assert min(row["from_ms"] for row in new) >= max(row["to_ms"] for row in old)
+
+
+def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    layout = {"c00": FIVE[:2], "c01": FIVE[2:4]}
+    peer = BybitPeer()
+
+    def recorded() -> bool:
+        latest = [_progress(root, key).get("latest_ms") for key in layout]
+        return latest == [TRADE_MS + 1] * 2 and len(_gap_rows(root)) == 2
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(recorder.BybitPool(root, FIVE[:4], lambda: 50).run())
+            try:
+                await _until(recorded, task)
+            finally:
+                await _stop(task)
+
+    asyncio.run(run())
+    for key, members in layout.items():
+        progress = _progress(root, key)
+        assert type(progress["opened_ms"]) is int
+        assert progress == {
+            "latest_ms": TRADE_MS + 1,
+            "symbols": members,
+            "symbols_sha256": _digest(members),
+            "opened_ms": progress["opened_ms"],
+        }
+    # Connected at the stop, so no stopped rows: one first-start gap row per connection.
+    rows = sorted(_gap_rows(root), key=lambda row: row["conn"])
+    assert [(row["conn"], row["symbols"], row["symbols_sha256"]) for row in rows] == [
+        (key, members, _digest(members)) for key, members in layout.items()
+    ]
+    assert all(row["to_ms"] >= row["from_ms"] for row in rows)
+    assert not (root / "progress/streams/bybit.json").exists()
+    assert _assignment(root)["connections"] == layout
+
+
+def test_legacy_progress_is_every_connections_first_gap_start_then_never_read_or_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    legacy = root / "progress/streams/bybit.json"
+    old_stamp = 1_600_000_000_000
+    recorder.publish_bytes(legacy, b'{"latest_ms":1600000000000}')
+    peer = BybitPeer()
+
+    def recorded() -> bool:
+        latest = [_progress(root, key).get("latest_ms") for key in ("c00", "c01")]
+        return latest == [TRADE_MS + 1] * 2 and len(_gap_rows(root)) == 2
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(recorder.BybitPool(root, FIVE[:4], lambda: 50).run())
+            try:
+                await _until(recorded, task)
+            finally:
+                await _stop(task)
+
+    asyncio.run(run())
+    rows = _gap_rows(root)
+    assert sorted((row["conn"], row["from_ms"]) for row in rows) == [
+        ("c00", old_stamp),
+        ("c01", old_stamp),
+    ]
+    assert legacy.read_bytes() == b'{"latest_ms":1600000000000}'
+    # Every connection now has its own file: a later start ignores the legacy file entirely.
+    recorder.publish_bytes(legacy, b'{"latest_ms":1500000000000}', replace=True)
+    restart = recorder.BybitPool(root, FIVE[:4], lambda: 50)
+    restart.plan()
+    assert {key: c.down_since for key, c in restart.connections.items()} == {
+        "c00": TRADE_MS + 1,
+        "c01": TRADE_MS + 1,
+    }
+    assert legacy.read_bytes() == b'{"latest_ms":1500000000000}'
+
+
+def test_reconnect_jitter_stays_within_zero_and_one_second(monkeypatch: pytest.MonkeyPatch) -> None:
+    draws = [recorder.reconnect_jitter() for _ in range(2_000)]
+    assert all(0.0 <= draw <= 1.0 for draw in draws)
+    assert len(set(draws)) > 1
+    monkeypatch.setattr(secrets, "randbelow", lambda bound: bound - 1)
+    assert recorder.reconnect_jitter() == 1.0
+    monkeypatch.setattr(secrets, "randbelow", lambda _bound: 0)
+    assert recorder.reconnect_jitter() == 0.0
+
+
+def test_reconnect_backoff_doubles_from_one_to_sixty_seconds_plus_jitter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    clock = [1_000.0]
+    backoffs: list[float] = []
+    attempts: list[float] = []
+
+    async def driven_sleep(seconds: float) -> None:
+        clock[0] += seconds
+        if seconds > 0:
+            backoffs.append(seconds)
+        if len(backoffs) == 8:
+            raise _StopDriveError
+
+    def refused(url: str, **_kwargs: Any) -> Any:
+        assert url == "wss://stream.bybit.com/v5/public/linear"
+        attempts.append(clock[0])
+        raise OSError("connection refused")
+
+    pool = recorder.BybitPool(tmp_path, ["BTCUSDT"], lambda: 15_000)
+    connection = recorder.BybitConnection("c00", ["BTCUSDT"], None, None)
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: clock[0])
+    monkeypatch.setattr(secrets, "randbelow", lambda _bound: 250)
+    monkeypatch.setattr(websockets, "connect", refused)
+    monkeypatch.setattr(asyncio, "sleep", driven_sleep)
+    with (
+        caplog.at_level(logging.WARNING, logger="public-market"),
+        pytest.raises(_StopDriveError),
+    ):
+        asyncio.run(pool._connection(connection))
+    # The attempt-slot waits are zero here (each backoff already exceeds one second).
+    assert backoffs == [1.25, 2.25, 4.25, 8.25, 16.25, 32.25, 60.25, 60.25]
+    assert len(attempts) == 8
+    assert connection.down_since is not None
+    assert caplog.text.count("bybit c00 stream disconnected: connection refused") == 8
+
+
+def test_one_connection_attempt_per_second_for_the_whole_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1_000.0]
+    attempts: list[float] = []
+    real_sleep = asyncio.sleep
+
+    async def driven_sleep(seconds: float) -> None:
+        clock[0] += seconds
+        await real_sleep(0.001)
+
+    def refused(url: str, **_kwargs: Any) -> Any:
+        assert url == "wss://stream.bybit.com/v5/public/linear"
+        attempts.append(clock[0])
+        raise OSError("connection refused")
+
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
+    pool.plan()
+    assert len(pool.connections) == 3
+
+    async def run() -> None:
+        async def attempted() -> None:
+            while len(attempts) < 9:
+                await real_sleep(0.01)
+
+        pool._start()
+        try:
+            await asyncio.wait_for(attempted(), WAIT_S)
+        finally:
+            await pool._stop()
+
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: clock[0])
+    monkeypatch.setattr(websockets, "connect", refused)
+    monkeypatch.setattr(asyncio, "sleep", driven_sleep)
+    asyncio.run(run())
+    # Three connections start together, yet their attempts are at least a second apart.
+    assert len(attempts) >= 9
+    assert all(later - earlier > 0.999 for earlier, later in itertools.pairwise(attempts))
+
+
+def test_bybit_refusal_answer_reconnects_with_backoff_and_logs_its_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
+    root = tmp_path / "recording"
+    # The documented answer shape (docs/v5/ws/connect) with success false; the page shows no
+    # failure text, so this ret_msg is a sample of Bybit's refusal message.
+    message = "error:already subscribed,topic:publicTrade.BTCUSDT"
+    refusal = {
+        "success": False,
+        "ret_msg": message,
+        "conn_id": "test",
+        "req_id": "",
+        "op": "subscribe",
+    }
+    peer = BybitPeer([refusal])
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            pool = recorder.BybitPool(root, ["BTCUSDT"], lambda: 15_000)
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: _taker_files(root) == 1 and len(_gap_rows(root)) == 1, task)
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert peer.connections == 2
+    assert len(peer.subscriptions) == 1
+    assert f"bybit c00 stream disconnected: Bybit refused subscribe: {message}" in caplog.text
+    [gap] = _gap_rows(root)
+    assert gap["conn"] == "c00"
+    assert gap["to_ms"] >= gap["from_ms"]
+
+
+def test_pool_taker_buckets_equal_one_connections_for_the_same_frames(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    symbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+    peer = BybitPeer()
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(recorder.BybitPool(root, symbols, lambda: 50).run())
+            try:
+                await _until(lambda: _taker_files(root) == 3, task)
+            finally:
+                await _stop(task)
+
+    asyncio.run(run())
+    # Two connections (two topics fit under 50 characters), each topic subscribed exactly once.
+    assert peer.connections == 2
+    assert Counter(peer.topics()) == Counter(f"publicTrade.{symbol}" for symbol in symbols)
+    single = recorder.TakerBuckets()
+    for frame in peer.sent:
+        single.observe(frame)
+    reference = tmp_path / "single"
+    single.flush(recorder.Journal(reference), all_rows=True)
+
+    def buckets(folder: Path) -> list[dict[str, Any]]:
+        rows = _rows(folder / "ratios/bybit/taker_observed")
+        return sorted(rows, key=lambda row: row["symbol"])
+
+    assert buckets(root) == buckets(reference)
+    assert [row["observed_trades"] for row in buckets(root)] == [2, 2, 2]

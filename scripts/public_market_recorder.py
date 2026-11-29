@@ -22,6 +22,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import signal
 import stat
 import sys
@@ -41,7 +42,7 @@ from typing import TYPE_CHECKING, Any, Protocol, TextIO
 import websockets
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine, Iterator
+    from collections.abc import Callable, Coroutine, Iterator
 
 LOG = logging.getLogger("public-market")
 HOSTS = {
@@ -58,8 +59,20 @@ FLOOR_EXTRA_BYTES = 20 * 10**9
 SYMBOL_COUNT = 50
 REST_PAGE_SIZE = 500
 ID_WINDOW = 100_000
-# Bybit's documented total public-connection args limit (docs/v5/ws/connect).
+# Bybit's documented public args limit per connection (docs/v5/ws/connect).
 WS_ARGS_LIMIT = 21_000
+# The Bybit pool (LIVE-DESIGN 4.1): each connection's args JSON stays under live.json
+# bybit.args_chars_per_connection; the combined 'live' mode reads no settings file and keeps
+# this, the shipped default.
+BYBIT_ARGS_CHARS = 15_000
+BYBIT_URL = "wss://stream.bybit.com/v5/public/linear"
+CONNECTION_KEY = re.compile(r"c[0-9]{2,}\Z")
+BACKOFF_MAX_S = 60
+# At most one connection attempt per second per worker (LIVE-DESIGN 4.4), well inside Bybit's
+# 500 connections per 5 minutes per domain (docs/v5/ws/connect).
+CONNECT_SPACING_S = 1.0
+# The pool's flush and settings-cap check interval (today's one-second stream flush).
+POOL_TICK_S = 1.0
 HEARTBEAT_S = 20
 STABLE_STREAM_S = 60
 CATALOGUE_ATTEMPTS = 3
@@ -873,7 +886,11 @@ class TakerBuckets:
         return bool(parsed)
 
     def flush(self, journal: Journal, *, all_rows: bool = False) -> int:
-        latest = 0
+        return max(self.flush_symbols(journal, all_rows=all_rows).values(), default=0)
+
+    def flush_symbols(self, journal: Journal, *, all_rows: bool = False) -> dict[str, int]:
+        """Publish the closed buckets; return each published symbol's latest trade time."""
+        latest: dict[str, int] = {}
         for key, row in tuple(self.buckets.items()):
             if all_rows or row["ts"] + 300_000 <= now_ms():
                 sample = {
@@ -884,17 +901,18 @@ class TakerBuckets:
                     None if row["sell_base"] == 0 else str(row["buy_base"] / row["sell_base"])
                 )
                 journal.publish("ratios/bybit/taker_observed/" + key[0] + "/5min", [sample])
-                latest = max(latest, row["last_trade_ms"])
+                latest[key[0]] = max(latest.get(key[0], 0), row["last_trade_ms"])
                 del self.buckets[key]
         return latest
 
 
 async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One connection and its actual flush/gap/reconnect lifetime.
+    if venue != "binance":
+        raise ValueError("stream() records Binance; Bybit runs on BybitPool")
     journal = Journal(root)
     batch = StreamBatch(journal, f"trades/{venue}")
     gaps = StreamBatch(journal, f"gaps/{venue}")
-    takers = TakerBuckets() if venue == "bybit" else None
-    compactor = StreamCompactor(root) if venue == "binance" else None
+    compactor = StreamCompactor(root)
     progress = root / "progress" / "streams" / f"{venue}.json"
     previous = mapping(json.loads(progress.read_bytes())) if progress.exists() else {}
     down_since: int | None = previous.get("latest_ms", now_ms())
@@ -903,19 +921,14 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
         latest = max((row["ts"] for row in batch.rows), default=0)
         days = {utc_day(row["ts"]) for row in batch.rows}
         batch.flush()
-        if takers is not None:
-            latest = max(latest, takers.flush(journal, all_rows=final))
         if latest:
             publish_bytes(progress, canonical({"latest_ms": latest}), replace=True)
-        if compactor is not None and not final:
+        if not final:
             compactor.schedule(days)
 
-    if venue == "binance":
-        url = "wss://fstream.binance.com/market/stream?streams=" + "/".join(
-            f"{s.lower()}@aggTrade" for s in symbols
-        )
-    else:
-        url = "wss://stream.bybit.com/v5/public/linear"
+    url = "wss://fstream.binance.com/market/stream?streams=" + "/".join(
+        f"{s.lower()}@aggTrade" for s in symbols
+    )
     backoff = 1
     try:
         while True:
@@ -923,42 +936,21 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                 async with websockets.connect(
                     url, open_timeout=20, close_timeout=5, max_size=2**22
                 ) as ws:
-                    if venue == "bybit":
-                        await ws.send(
-                            json.dumps(
-                                {"op": "subscribe", "args": [f"publicTrade.{s}" for s in symbols]}
-                            )
-                        )
-                    opened, flushed, pinged = monotonic_s(), monotonic_s(), monotonic_s()
+                    opened, flushed = monotonic_s(), monotonic_s()
                     while True:
-                        if venue == "bybit" and monotonic_s() - pinged >= HEARTBEAT_S:
-                            await ws.send('{"op":"ping"}')
-                            pinged = monotonic_s()
                         try:
                             message = await asyncio.wait_for(ws.recv(), timeout=1)
                         except TimeoutError:
                             flush()
                             continue
                         value = mapping(json.loads(message))
-                        if venue == "binance":
-                            data = mapping(value.get("data", value))
-                            ready = data.get("e") == "aggTrade" and data.get("s") in symbols
-                        else:
-                            topic = value.get("topic", "")
-                            if not isinstance(topic, str):
-                                raise TypeError("public stream topic must be text")  # noqa: TRY301 -- Reconnect a malformed external frame.
-                            ready = topic.startswith("publicTrade.")
-                            if value.get("success") is False:
-                                raise ValueError("Bybit subscription refused")  # noqa: TRY301 -- Reconnect the refused external subscription with backoff.
-                            if ready and takers is not None:
-                                ready = takers.observe(value)
-                        if ready:
+                        data = mapping(value.get("data", value))
+                        if data.get("e") == "aggTrade" and data.get("s") in symbols:
                             if down_since is not None:
                                 gaps.append({"from_ms": down_since, "to_ms": now_ms()})
                                 gaps.flush()
                                 down_since = None
-                            if takers is None:
-                                batch.append(value)
+                            batch.append(value)
                         if len(batch.rows) >= REST_PAGE_SIZE or monotonic_s() - flushed >= 1:
                             flush()
                             flushed = monotonic_s()
@@ -985,23 +977,381 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                 gaps.append({"from_ms": down_since, "to_ms": None, "stopped_ms": now_ms()})
                 gaps.flush()
         finally:
-            if compactor is not None:
-                await compactor.close()
+            await compactor.close()
 
 
-async def bybit_stream(root: Path) -> None:
-    """Bybit taker buckets on one subscription; a catalogue outage is retried every minute."""
+class BybitRefusalError(ValueError):
+    """Bybit answered a stream request with success false. Its public linear answers carry no
+    numeric code, only ret_msg (docs/v5/ws/connect), so ret_msg is the refusal code logged."""
+
+    def __init__(self, answer: dict[str, Any]) -> None:
+        self.code = str(answer.get("ret_msg", ""))
+        self.op = str(answer.get("op", ""))
+        super().__init__(f"Bybit refused {self.op}: {self.code}")
+
+
+def bybit_topics(symbols: list[str]) -> list[str]:
+    return [f"publicTrade.{symbol}" for symbol in symbols]
+
+
+def args_chars(symbols: list[str]) -> int:
+    """One connection's subscription args length, as Bybit counts its 21,000-character limit."""
+    return len(json.dumps(bybit_topics(symbols)))
+
+
+def connection_key(index: int) -> str:
+    return f"c{index:02d}"
+
+
+def symbols_digest(symbols: list[str]) -> str:
+    return hashlib.sha256(canonical(symbols)).hexdigest()
+
+
+def reconnect_jitter() -> float:
+    """A random 0-1 s added to every reconnect backoff (LIVE-DESIGN 4.4)."""
+    return secrets.randbelow(1001) / 1000
+
+
+def _fits(symbols: list[str], cap: int) -> bool:
+    chars = args_chars(symbols)
+    return chars < cap and chars < WS_ARGS_LIMIT
+
+
+def split_connections(symbols: list[str], cap: int) -> dict[str, list[str]]:
+    """Full split (first start or a changed cap): the sorted symbols fill c00, c01, ... in order,
+    each connection's args JSON under the cap."""
+    connections: list[list[str]] = []
+    for symbol in sorted(symbols):
+        if connections and _fits([*connections[-1], symbol], cap):
+            connections[-1].append(symbol)
+        elif _fits([symbol], cap):
+            connections.append([symbol])
+        else:
+            raise ValueError(f"Bybit symbol {symbol} alone exceeds the args cap {cap}")
+    return {connection_key(index): members for index, members in enumerate(connections)}
+
+
+def assign_connections(
+    previous: dict[str, list[str]], symbols: list[str], cap: int
+) -> dict[str, list[str]]:
+    """Stable assignment (LIVE-DESIGN 4.2): a kept symbol stays on its connection, a removed one
+    moves nobody, a new one joins the connection with the most room, else a new connection."""
+    wanted = set(symbols)
+    kept = {key: [s for s in members if s in wanted] for key, members in sorted(previous.items())}
+    connections = {key: members for key, members in kept.items() if members}
+    placed = {symbol for members in connections.values() for symbol in members}
+    for symbol in sorted(wanted - placed):
+        roomiest = min(connections, key=lambda key: args_chars(connections[key]), default=None)
+        if roomiest is not None and _fits(sorted([*connections[roomiest], symbol]), cap):
+            connections[roomiest] = sorted([*connections[roomiest], symbol])
+        else:
+            free = next(
+                i for i in range(len(connections) + 1) if connection_key(i) not in connections
+            )
+            connections[connection_key(free)] = [symbol]
+    return dict(sorted(connections.items()))
+
+
+def _stored_assignment(path: Path) -> tuple[int, dict[str, list[str]]] | None:
+    """The cap and connections of progress/catalogue/bybit.json, or None before its first start."""
+    try:
+        value = mapping(json.loads(path.read_bytes()))
+    except FileNotFoundError:
+        return None
+    cap, connections = value["args_chars_per_connection"], mapping(value["connections"])
+    members = [symbol for symbols in connections.values() for symbol in sequence(symbols)]
+    if (
+        value.get("schema") != 1
+        or type(cap) is not int
+        or any(CONNECTION_KEY.fullmatch(key) is None for key in connections)
+        or any(not isinstance(symbol, str) or NAME.fullmatch(symbol) is None for symbol in members)
+        or len(set(members)) != len(members)
+    ):
+        raise ValueError(f"invalid Bybit connection assignment: {path}")
+    return cap, {key: list(symbols) for key, symbols in connections.items()}
+
+
+def _saved_latest(path: Path) -> tuple[bool, int | None]:
+    """(present, latest_ms) of a stream progress file; latest_ms is None before a durable trade."""
+    try:
+        value = mapping(json.loads(path.read_bytes()))
+    except FileNotFoundError:
+        return False, None
+    latest = value.get("latest_ms")
+    if latest is not None and (type(latest) is not int or latest < 0):
+        raise ValueError(f"invalid stream progress: {path}")
+    return True, latest
+
+
+def _prior_latest(
+    symbols: list[str], stored: dict[str, list[str]] | None, folder: Path, legacy: Path
+) -> dict[str, int | None]:
+    """Each symbol's durable coverage point before this start (LIVE-DESIGN 5.3): its stored
+    connection's latest_ms, the legacy one-connection file's for a connection without a file of
+    its own (read here, never written), None for a symbol new since the stored assignment."""
+    saved = {key: _saved_latest(folder / f"{key}.json") for key in stored or {}}
+    old = None
+    if stored is None or not all(present for present, _latest in saved.values()):
+        old = _saved_latest(legacy)[1]
+    if stored is None:
+        return dict.fromkeys(symbols, old)
+    owner = {symbol: key for key, members in stored.items() for symbol in members}
+    prior: dict[str, int | None] = dict.fromkeys(symbols)
+    for symbol in symbols:
+        if symbol in owner:
+            present, latest = saved[owner[symbol]]
+            prior[symbol] = latest if present else old
+    return prior
+
+
+def _carried(members: list[str], prior: dict[str, int | None]) -> int | None:
+    """A connection keeps the oldest coverage point of its symbols, so no gap is understated."""
+    return min((stamp for symbol in members if (stamp := prior[symbol]) is not None), default=None)
+
+
+@dataclass
+class BybitConnection:
+    """One connection of the Bybit pool, with its own progress file and gap state."""
+
+    key: str
+    symbols: list[str]
+    latest: int | None
+    down_since: int | None
+    opened_ms: int | None = None
+    backoff: int = 1
+
+    def progress(self) -> bytes:
+        return canonical(
+            {
+                "latest_ms": self.latest,
+                "symbols": self.symbols,
+                "symbols_sha256": symbols_digest(self.symbols),
+                "opened_ms": self.opened_ms,
+            }
+        )
+
+    def gap(self, to_ms: int | None) -> dict[str, Any]:
+        """A gap row of today's shape plus the connection and the symbols it covers."""
+        row = {
+            "from_ms": self.down_since,
+            "to_ms": to_ms,
+            "conn": self.key,
+            "symbols_sha256": symbols_digest(self.symbols),
+            "symbols": list(self.symbols),
+        }
+        if to_ms is None:
+            row["stopped_ms"] = now_ms()
+        return row
+
+
+class BybitPool:
+    """Bybit taker buckets over connections of bounded args (LIVE-DESIGN 4.1, 4.2, 4.4, 5.3).
+
+    One shared TakerBuckets is fed by every connection and each publicTrade topic is subscribed
+    on exactly one connection. A symbol keeps its connection key for the process life and across
+    restarts (progress/catalogue/bybit.json); only a changed cap re-splits, with gap rows.
+    """
+
+    def __init__(self, root: Path, symbols: list[str], cap: Callable[[], int]) -> None:
+        self.root, self.cap_source, self.cap = root, cap, cap()
+        self.symbols = sorted(set(symbols))
+        self.journal = Journal(root)
+        self.gaps = StreamBatch(self.journal, "gaps/bybit")
+        self.takers = TakerBuckets()
+        self.folder = root / "progress" / "streams" / "bybit"
+        self.assignment = root / "progress" / "catalogue" / "bybit.json"
+        self.connections: dict[str, BybitConnection] = {}
+        self.tasks: dict[str, asyncio.Task[None]] = {}
+        self.attempt_lock = asyncio.Lock()
+        self.next_attempt = 0.0
+
+    def plan(self) -> None:
+        """Assign the symbols at start: stable unless the stored cap differs (a logged re-split)."""
+        stored = _stored_assignment(self.assignment)
+        connections = None if stored is None else stored[1]
+        legacy = self.root / "progress" / "streams" / "bybit.json"
+        prior = _prior_latest(self.symbols, connections, self.folder, legacy)
+        if stored is not None and stored[0] == self.cap:
+            layout = assign_connections(stored[1], self.symbols, self.cap)
+        else:
+            if stored is not None:
+                LOG.warning("bybit args cap %s -> %s: full re-split", stored[0], self.cap)
+            layout = split_connections(self.symbols, self.cap)
+        stamp = now_ms()
+        self.connections = {}
+        for key, members in layout.items():
+            latest = _carried(members, prior)
+            down = stamp if latest is None else latest
+            self.connections[key] = BybitConnection(key, members, latest, down)
+        self._publish_layout()
+
+    def _save(self, connection: BybitConnection) -> None:
+        # One writer per file: this worker's pool, for its connection's key.
+        path = self.folder / f"{connection.key}.json"
+        publish_bytes(path, connection.progress(), replace=True)
+
+    def _publish_layout(self) -> None:
+        """Every connection's progress first, then the assignment that names them."""
+        for connection in self.connections.values():
+            self._save(connection)
+        layout = {key: connection.symbols for key, connection in self.connections.items()}
+        record = {"schema": 1, "args_chars_per_connection": self.cap, "connections": layout}
+        publish_bytes(self.assignment, canonical(record), replace=True)
+
+    async def run(self) -> None:
+        self.plan()
+        try:
+            self._start()
+            while True:
+                await asyncio.sleep(POOL_TICK_S)
+                self._raise_failed()
+                self.flush()
+                cap = self.cap_source()
+                if cap != self.cap:
+                    await self._resplit(cap)
+        finally:
+            try:
+                await self._stop()
+            finally:
+                self._final()
+
+    def _start(self) -> None:
+        self.tasks = {
+            key: asyncio.create_task(self._connection(connection))
+            for key, connection in self.connections.items()
+        }
+
+    def _raise_failed(self) -> None:
+        """A connection loop ends only on an unexpected error; it stops the whole pool."""
+        for task in self.tasks.values():
+            error = None if not task.done() or task.cancelled() else task.exception()
+            if error is not None:
+                raise error
+
+    async def _stop(self) -> None:
+        tasks = list(self.tasks.values())
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        self.tasks = {}
+
+    def _final(self) -> None:
+        self.flush(final=True)
+        for connection in self.connections.values():
+            if connection.down_since is not None:
+                self.gaps.append(connection.gap(None))
+        self.gaps.flush()
+
+    def flush(self, *, final: bool = False) -> None:
+        latest = self.takers.flush_symbols(self.journal, all_rows=final)
+        if not latest:
+            return
+        for connection in self.connections.values():
+            stamp = max((latest[s] for s in connection.symbols if s in latest), default=None)
+            if stamp is not None and (connection.latest is None or stamp > connection.latest):
+                connection.latest = stamp
+                self._save(connection)
+
+    async def _resplit(self, cap: int) -> None:
+        """A changed cap re-splits every symbol; each new connection's gap row starts where its
+        symbols' old connections stopped covering them (LIVE-DESIGN 4.2)."""
+        LOG.warning("bybit args cap %s -> %s: full re-split", self.cap, cap)
+        layout = split_connections(self.symbols, cap)
+        await self._stop()
+        stamp = now_ms()
+        starts: dict[str, int] = {}
+        prior: dict[str, int | None] = {}
+        for old in self.connections.values():
+            for symbol in old.symbols:
+                starts[symbol] = stamp if old.down_since is None else old.down_since
+                prior[symbol] = old.latest
+        self.cap = cap
+        self.connections = {
+            key: BybitConnection(
+                key, members, _carried(members, prior), min(starts[s] for s in members)
+            )
+            for key, members in layout.items()
+        }
+        self._publish_layout()
+        self._start()
+
+    async def _attempt_slot(self) -> None:
+        """At most one connection attempt per second for the whole worker (LIVE-DESIGN 4.4)."""
+        async with self.attempt_lock:
+            await asyncio.sleep(max(0.0, self.next_attempt - monotonic_s()))
+            self.next_attempt = monotonic_s() + CONNECT_SPACING_S
+
+    async def _connection(self, connection: BybitConnection) -> None:
+        """One connection's reconnect loop: backoff 1 -> 60 s plus a 0-1 s jitter."""
+        while True:
+            await self._attempt_slot()
+            try:
+                await self._session(connection)
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                ArithmeticError,
+                websockets.WebSocketException,
+            ) as exc:
+                LOG.warning("bybit %s stream disconnected: %s", connection.key, exc)
+                if connection.down_since is None:
+                    connection.down_since = now_ms()
+                await asyncio.sleep(connection.backoff + reconnect_jitter())
+                connection.backoff = min(connection.backoff * 2, BACKOFF_MAX_S)
+
+    async def _session(self, connection: BybitConnection) -> None:
+        async with websockets.connect(
+            BYBIT_URL, open_timeout=20, close_timeout=5, max_size=2**22
+        ) as ws:
+            subscribe = {"op": "subscribe", "args": bybit_topics(connection.symbols)}
+            await ws.send(json.dumps(subscribe))
+            connection.opened_ms = now_ms()
+            self._save(connection)
+            opened = pinged = monotonic_s()
+            while True:
+                if monotonic_s() - pinged >= HEARTBEAT_S:
+                    await ws.send('{"op":"ping"}')
+                    pinged = monotonic_s()
+                try:
+                    message = await asyncio.wait_for(ws.recv(), timeout=1)
+                except TimeoutError:
+                    continue
+                self._frame(connection, mapping(json.loads(message)))
+                if monotonic_s() - opened >= STABLE_STREAM_S:
+                    connection.backoff = 1
+
+    def _frame(self, connection: BybitConnection, value: dict[str, Any]) -> None:
+        topic = value.get("topic", "")
+        if not isinstance(topic, str):
+            raise TypeError("public stream topic must be text")
+        if value.get("success") is False:
+            raise BybitRefusalError(value)
+        if (
+            topic.startswith("publicTrade.")
+            and self.takers.observe(value)
+            and connection.down_since is not None
+        ):
+            self.gaps.append(connection.gap(now_ms()))
+            self.gaps.flush()
+            connection.down_since = None
+
+
+def _default_bybit_cap() -> int:
+    return BYBIT_ARGS_CHARS
+
+
+async def bybit_stream(root: Path, cap: Callable[[], int] = _default_bybit_cap) -> None:
+    """Bybit taker buckets over a connection pool; a catalogue outage is retried every minute."""
     while True:
         try:
             by_symbols = await bybit_symbols(PublicHTTP())
-            if (
-                not by_symbols
-                or len(json.dumps([f"publicTrade.{s}" for s in by_symbols])) > WS_ARGS_LIMIT
-            ):
+            if not by_symbols:
                 raise ValueError(  # noqa: TRY301 -- Keep Binance independent of catalogue outages.
-                    "Bybit subscription requires a bounded nonempty instrument catalogue"
+                    "Bybit subscription requires a nonempty instrument catalogue"
                 )
-            await stream(root, by_symbols, "bybit")
+            await BybitPool(root, by_symbols, cap).run()
         except (OSError, ValueError, KeyError, TypeError) as exc:
             LOG.warning("Bybit catalogue unavailable: %s", exc)
             await asyncio.sleep(60)
@@ -1167,6 +1517,11 @@ class LiveSettings:
         self.current = fresh
         return changed
 
+    def bybit_cap(self) -> int:
+        """The Bybit pool's args cap from the last valid settings (re-read every minute)."""
+        cap: int = self.current["bybit"]["args_chars_per_connection"]
+        return cap
+
 
 async def watch_live_settings(settings: LiveSettings) -> None:
     while True:
@@ -1175,15 +1530,23 @@ async def watch_live_settings(settings: LiveSettings) -> None:
 
 
 def _venue_job(
-    root: Path, venue: str, config: dict[str, Any], symbols: list[str] | None
+    root: Path,
+    venue: str,
+    config: dict[str, Any],
+    symbols: list[str] | None,
+    bybit_cap: Callable[[], int] | None = None,
 ) -> Coroutine[Any, Any, None] | None:
-    """Today's scope of the venue: its recording job, or None for an idle venue."""
+    """Today's scope of the venue: its recording job, or None for an idle venue.
+
+    bybit_cap re-reads the Bybit args cap of the current settings (default: this config's).
+    """
     scope = config[venue]["raw" if venue == "bybit" else "state"]
     if venue == "binance" and scope == "pinned" and symbols is not None:
         return stream(root, symbols, "binance")
     if venue == "bybit" and scope == "off":
         # The taker buckets always run; 'raw' off writes no trades/bybit rows (as today).
-        return bybit_stream(root)
+        cap = config["bybit"]["args_chars_per_connection"]
+        return bybit_stream(root, bybit_cap or (lambda: cap))
     if venue == "okx" and scope == "off":
         return None
     raise ValueError(f"live {venue} scope {scope!r} is not implemented by this release")
@@ -1196,7 +1559,7 @@ async def live_worker(
 
     An idle venue (OKX 'off') keeps the process alive and only re-reads the settings.
     """
-    job = _venue_job(root, venue, settings.current, symbols)
+    job = _venue_job(root, venue, settings.current, symbols, settings.bybit_cap)
     async with asyncio.TaskGroup() as group:
         group.create_task(watch_live_settings(settings))
         if job is not None:

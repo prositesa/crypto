@@ -2231,7 +2231,7 @@ class OwnedClockController:
         return owned.snapshot.project(host_utc_ns=utc_now, monotonic_ns=mono_now).estimate
 
     async def probe_once(self) -> ClockProbeInstalled | ClockInstallStale:
-        """Measure off-lock and install only against the actual whole predecessor."""
+        """Measure off-lock; preserve later market-only publications when installing."""
         repository = self._repository
         base = repository._capture_root()
         sample = _copy_clock_sample(await self._prober.probe_once_async(self._time_source))
@@ -2245,16 +2245,36 @@ class OwnedClockController:
         )
         installed = ClockProbeInstalled(sample, ClockSourceView(owned.source, owned.snapshot))
         stale = ClockInstallStale(sample)
-        # Lost-update CAS on a copy-on-write install: the candidate carries every
-        # other root field from ``base``, so a changed root is never overwritten.
+        # The measured history depends on the clock predecessor, not the market.
+        # Rebase only a market-only successor; keep its complete market child,
+        # including restrictions. Changed financial/clock children remain stale.
         with repository._publication:
-            if repository._root is base:
-                repository._root = candidate
-                self._published = owned
-                published = True
-            else:
-                published = False
-        return installed if published else stale
+            latest = repository._root
+            if latest is not base:
+                if (
+                    latest.market is base.market
+                    or latest.head is not base.head
+                    or latest.books is not base.books
+                    or latest.receipts is not base.receipts
+                    or latest.contexts is not base.contexts
+                    or latest.records is not base.records
+                    or latest.clock is not base.clock
+                ):
+                    return stale
+                # Only a fixed-field shell is built under the publication lock.
+                # The sample, history and both return values were built off-lock.
+                candidate = _Root(
+                    latest.head,
+                    latest.books,
+                    latest.receipts,
+                    latest.contexts,
+                    latest.records,
+                    owned,
+                    latest.market,
+                )
+            repository._root = candidate
+            self._published = owned
+        return installed
 
     def invalidate(self) -> ClockSourceView:
         """Publish invalidation over latest financial references; never drop control."""

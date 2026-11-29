@@ -1,0 +1,51 @@
+{
+ "label": "P5-FINAL-53AB907-20261129-NATIVE-B1",
+ "run": "run-0001",
+ "head": "53ab907849d933b824f270166f217185e4db8ded",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+   "lines": [
+    "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+   ]
+  },
+  {
+   "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+   "lines": [
+    "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "4c120e96f258b29e001d6938c7aae2861a797dbc0bfde373c5ebd0add3dd0dcb",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

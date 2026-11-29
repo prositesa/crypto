@@ -13,8 +13,9 @@ time and pacing, and supply no execution clock or trading authority.
 - The pinned inventory `/data/recorder/market-symbols.json` holds exactly fifty
   Binance USDT perpetuals, ranked once by 24-hour quote volume (2026-11-24) and
   deployed from `.cache/integration/public-market-20261124/pinned-market-symbols.json`;
-  no command rewrites it. Only `live` and `reconcile` read it (`--inventory PATH`);
-  `ratios` and `history` take no inventory. The history downloaders no longer use it:
+  no command rewrites it. Only the Binance venue worker in its `pinned` state
+  (`live --venue binance`), the retired combined `live` and `reconcile` read it
+  (`--inventory PATH`); `ratios` and `history` take no inventory. The history downloaders no longer use it:
   trade history is the whole history of every listed and delisted crypto USDT- and
   USDC-margined perpetual on all four venues, kept on the USB history disk under
   `/history/archive` by the supervised modes `mirror`, `venues` and `archive`,
@@ -46,8 +47,14 @@ time and pacing, and supply no execution clock or trading authority.
   with an end time, ends a walk like an empty response. A bridging catchup that can
   no longer reach its old frontier hands the series to `ratios` with the missing
   range kept as `gaps` (it stays incomplete).
-- `live` starts the pinned Binance routed `/market/stream` aggTrade subscription
-  and Bybit's public linear trades. Bybit taker base/quote amounts are computed
+- `live --venue binance|bybit|okx --config /data/recorder/live.json` records one
+  venue per process (LIVE-DESIGN 2, 6); the supervisor runs them as the modes
+  `live-binance`, `live-bybit` and `live-okx` (below). Binance in its `pinned`
+  state starts the pinned routed `/market/stream` aggTrade subscription, Bybit its
+  public linear trades. The combined `live` (both venues in one process) is retired
+  from the supervisor: a venue worker holds a shared `.live.lock` and its own
+  exclusive `.live-<venue>.lock`, the combined `live` an exclusive `.live.lock`, so
+  the two refuse each other. Bybit taker base/quote amounts are computed
   from the documented taker side, with bounded trade-ID duplicate suppression.
   They are labelled **observed_live_stream**, accompanied by explicit gap rows;
   they are not advertised as complete exchange archives. Today Bybit keeps only
@@ -75,7 +82,7 @@ existing bytes are retained. Progress follows durable data. A restart gap begins
 at the last saved stream timestamp. The reserve is the existing10% filesystem
 floor plus20GB; refusal deletes no history. Still open for the wider live
 recording: the one-day-per-venue measurement (compressed size, batch count and
-router load), AUTOSTART and the official deploy manifest and restart (below).
+router load) and the official deploy manifest rows (LIVE-DESIGN 14.3).
 
 Linux only. `--selftest` is an offline temporary-directory publication check.
 Meaningful unit checks include real compression/fsync/publication failure,
@@ -89,3 +96,48 @@ Contracts checked2026-11-24:
 [Bybit heartbeat](https://bybit-exchange.github.io/docs/v5/ws/connect),
 [OKX trading statistics](https://www.okx.com/docs-v5/en/#trading-statistics-rest-api),
 [Binance routed streams](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Important-WebSocket-Change-Notice).
+
+## Supervisor modes and reload (LIVE-DESIGN 12)
+
+`/data/recorder/start-public-market.sh` (started by `start-recorder.sh` at every
+container start, which starts every mode below) supervises each mode in its own
+session with its own launcher lock in `public-market-run/`. The history modes are
+described in PUBLIC-HISTORY.md. The live modes:
+
+| Mode | Worker (`/data/recorder/venv/bin/python -I /data/recorder/public_market_recorder.py` ...) | Lock it holds |
+|---|---|---|
+| `live-binance` | `live --venue binance --root /data/tape/public-market --config /data/recorder/live.json --inventory /data/recorder/market-symbols.json` | `.live-binance.lock` (and `.live.lock` shared) |
+| `live-bybit` | `live --venue bybit --root /data/tape/public-market --config /data/recorder/live.json` | `.live-bybit.lock` (and `.live.lock` shared) |
+| `live-okx` | `live --venue okx --root /data/tape/public-market --config /data/recorder/live.json` | `.live-okx.lock` (and `.live.lock` shared) |
+
+The other modes are `ratios`, `history`, `deribit`, `liquidations`, `archive`,
+`reconcile`, `mirror`, `venues` and `roll`. `live` is a retired mode: `run live`
+and `start` never start it; `reload` accepts it only to stop it.
+
+```sh
+sh /data/recorder/start-public-market.sh                       # start every mode (idempotent)
+sh /data/recorder/start-public-market.sh reload MODE...        # replace these supervisors at once
+sh /data/recorder/start-public-market.sh reload live live-binance live-bybit live-okx ratios history
+```
+
+`reload MODE...` takes one or more modes, each listed once, and handles them in
+parallel so that the deploy's single router call (120 s limit in `sync_state.py`)
+is enough. An unknown or repeated mode is refused before any lock, file or signal.
+Then, in order: it takes the reload lock of every listed mode (another reload of any
+of them refuses the whole request); it checks every listed mode's launcher-lock
+holder exactly as the stop does (a lock held outside an owned supervisor refuses the
+whole request, and nothing is signalled); it sends SIGTERM to every running listed
+supervisor at once and waits at most 60 seconds for all of them together; it starts
+`run MODE` in a new session for every mode whose supervisor stopped or was not
+running, and one waiting replacement for every mode whose supervisor is still
+stopping (as for a single mode in PUBLIC-HISTORY.md); and it waits at most 10
+seconds for all of those at once. The whole reload takes about the stop wait plus
+10 seconds, not that per mode. It exits 0 only when every listed mode that is not
+retired runs the supervisor this reload started. A retired mode is stopped and never started
+again; when it is not running it is a no-op. Because the retired `live` and the
+venue workers refuse each other's recorder locks, a reload that lists `live` starts
+no venue mode until `live` has stopped: if `live` is still stopping after the stop
+wait, the listed venue modes are not started, the reload exits 1, and running it
+again after `live` exits starts them. List `live` with the venue modes in the first
+reload after the switch; a venue mode reloaded alone while the old combined `live`
+still runs would be refused by its lock and retried by its supervisor.

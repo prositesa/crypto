@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING, Any, Protocol, TextIO
 import websockets
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Coroutine, Iterator
+    from collections.abc import Callable, Collection, Coroutine, Iterator
 
 LOG = logging.getLogger("public-market")
 HOSTS = {
@@ -1012,6 +1012,12 @@ def reconnect_jitter() -> float:
     return secrets.randbelow(1001) / 1000
 
 
+def _cancelling() -> bool:
+    """True while the current task has a pending cancellation request."""
+    task = asyncio.current_task()
+    return task is not None and task.cancelling() > 0
+
+
 def _fits(symbols: list[str], cap: int) -> bool:
     chars = args_chars(symbols)
     return chars < cap and chars < WS_ARGS_LIMIT
@@ -1210,16 +1216,25 @@ class BybitPool:
                 if cap != self.cap:
                     await self._resplit(cap)
         finally:
-            try:
-                await self._stop()
-            finally:
-                self._final()
+            await self._shutdown()
 
-    def _start(self) -> None:
-        self.tasks = {
-            key: asyncio.create_task(self._connection(connection))
-            for key, connection in self.connections.items()
-        }
+    async def _shutdown(self) -> None:
+        """Stop every connection, then flush and close the open gaps. A failure of the final
+        flush (e.g. the disk floor) is raised, but never in place of a cancellation: SIGTERM must
+        end the worker, which otherwise keeps its locks until SIGKILL."""
+        try:
+            await self._stop()
+        finally:
+            try:
+                self._final()
+            except (OSError, ValueError, KeyError, TypeError, ArithmeticError):
+                if not _cancelling():
+                    raise
+                LOG.exception("bybit final flush failed while cancelled; its gaps stay open")
+
+    def _start(self, keys: Collection[str] | None = None) -> None:
+        for key in self.connections if keys is None else keys:
+            self.tasks[key] = asyncio.create_task(self._connection(self.connections[key]))
 
     def _raise_failed(self) -> None:
         """A connection loop ends only on an unexpected error; it stops the whole pool."""
@@ -1228,12 +1243,16 @@ class BybitPool:
             if error is not None:
                 raise error
 
-    async def _stop(self) -> None:
-        tasks = list(self.tasks.values())
+    async def _stop(self, keys: Collection[str] | None = None) -> None:
+        """Cancel and await the connection tasks of keys (default all); each closes its socket.
+        A task stays listed until it has ended, so an interrupted stop is finished by the next."""
+        chosen = list(self.tasks) if keys is None else [key for key in keys if key in self.tasks]
+        tasks = [self.tasks[key] for key in chosen]
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
-        self.tasks = {}
+        for key in chosen:
+            del self.tasks[key]
 
     def _final(self) -> None:
         self.flush(final=True)
@@ -1253,27 +1272,45 @@ class BybitPool:
                 self._save(connection)
 
     async def _resplit(self, cap: int) -> None:
-        """A changed cap re-splits every symbol; each new connection's gap row starts where its
-        symbols' old connections stopped covering them (LIVE-DESIGN 4.2)."""
-        LOG.warning("bybit args cap %s -> %s: full re-split", self.cap, cap)
+        """A changed cap re-splits the symbols, but only connections whose members change are
+        closed and reopened (LIVE-DESIGN 4.2: one reconnect per affected connection). Their new
+        gap rows start where their symbols' old connections stopped covering them."""
         layout = split_connections(self.symbols, cap)
-        await self._stop()
+        current = {key: connection.symbols for key, connection in self.connections.items()}
+        changed = sorted(
+            key for key in current.keys() | layout.keys() if current.get(key) != layout.get(key)
+        )
+        LOG.warning(
+            "bybit args cap %s -> %s: re-split, %s of %s connections change",
+            self.cap,
+            cap,
+            len(changed),
+            len(layout),
+        )
+        # Taken before the close handshakes (up to close_timeout each): the affected connections
+        # stop recording now, so their gap must start no later than this.
         stamp = now_ms()
+        affected = [self.connections[key] for key in changed if key in self.connections]
+        await self._stop(changed)
+        # An unchanged connection keeps all its symbols, so every symbol of a changed connection
+        # comes from an affected one.
         starts: dict[str, int] = {}
         prior: dict[str, int | None] = {}
-        for old in self.connections.values():
+        for old in affected:
             for symbol in old.symbols:
                 starts[symbol] = stamp if old.down_since is None else old.down_since
                 prior[symbol] = old.latest
         self.cap = cap
-        self.connections = {
-            key: BybitConnection(
-                key, members, _carried(members, prior), min(starts[s] for s in members)
-            )
-            for key, members in layout.items()
-        }
+        opened = [key for key in changed if key in layout]
+        for key in changed:
+            self.connections.pop(key, None)
+        for key in opened:
+            members = layout[key]
+            down = min(starts[symbol] for symbol in members)
+            self.connections[key] = BybitConnection(key, members, _carried(members, prior), down)
+        self.connections = dict(sorted(self.connections.items()))
         self._publish_layout()
-        self._start()
+        self._start(opened)
 
     async def _attempt_slot(self) -> None:
         """At most one connection attempt per second for the whole worker (LIVE-DESIGN 4.4)."""
@@ -1353,6 +1390,10 @@ async def bybit_stream(root: Path, cap: Callable[[], int] = _default_bybit_cap) 
                 )
             await BybitPool(root, by_symbols, cap).run()
         except (OSError, ValueError, KeyError, TypeError) as exc:
+            if _cancelling():
+                # An error raised while the worker is being stopped must not turn the stop into a
+                # retry: the TaskGroup cancels a child once, so SIGTERM would never finish.
+                raise asyncio.CancelledError from exc
             LOG.warning("Bybit catalogue unavailable: %s", exc)
             await asyncio.sleep(60)
 

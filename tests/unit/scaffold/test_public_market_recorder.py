@@ -7,6 +7,7 @@ import contextlib
 import copy
 import gzip
 import hashlib
+import heapq
 import itertools
 import json
 import logging
@@ -20,11 +21,12 @@ from typing import TYPE_CHECKING, Any, Self, TextIO
 import pytest
 import websockets
 from scripts import public_market_recorder as recorder
+from websockets.protocol import State
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Coroutine, Iterator
+    from collections.abc import AsyncIterator, Callable, Collection, Coroutine, Iterator
 
     from websockets.asyncio.server import ServerConnection
 
@@ -32,6 +34,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 LIVE_JSON = PROJECT_ROOT / "deploy" / "router" / "live.json"
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 REAL_SELECTOR_LOOP = asyncio.SelectorEventLoop
+# The real sleep, kept before any test patches asyncio.sleep with a fake clock.
+REAL_SLEEP = asyncio.sleep
 # The shipped settings (LIVE-DESIGN 6), written out: today's scope, Binance pinned, Bybit
 # taker buckets without raw rows, OKX idle; every other key at its design default.
 LIVE_DEFAULT: dict[str, Any] = {
@@ -1440,7 +1444,11 @@ def _trade_frame(symbol: str, identity: str) -> dict[str, Any]:
 class BybitPeer:
     """A fake Bybit public linear endpoint. Per connection it records the subscribe request, sends
     the next scripted answer (default the documented ack) and, after an ack, one trade frame per
-    subscribed topic whose ids carry the connection number, so no trade repeats across them."""
+    subscribed topic whose ids carry the connection number, so no trade repeats across them.
+
+    At each acknowledged subscription it also records which of its topics are already subscribed
+    on a connection that is still OPEN on the server side (a closing client has sent its close
+    frame, so the server sees CLOSING or CLOSED before the client may open a successor)."""
 
     def __init__(self, answers: list[dict[str, Any]] | None = None, *, trades: bool = True) -> None:
         self.answers = list(answers or [])
@@ -1448,6 +1456,8 @@ class BybitPeer:
         self.connections = 0
         self.subscriptions: list[dict[str, Any]] = []
         self.sent: list[dict[str, Any]] = []
+        self.sockets: dict[int, tuple[ServerConnection, list[str]]] = {}
+        self.overlaps: list[list[str]] = []
 
     async def serve(self, ws: ServerConnection) -> None:
         self.connections += 1
@@ -1456,9 +1466,12 @@ class BybitPeer:
         answer = self.answers.pop(0) if self.answers else BYBIT_ACK
         await ws.send(json.dumps(answer))
         if answer["success"]:
+            topics = list(request["args"])
+            self.overlaps.append(sorted(set(self.open_topics()) & set(topics)))
+            self.sockets[number] = (ws, topics)
             self.subscriptions.append(request)
             if self.trades:
-                for topic in request["args"]:
+                for topic in topics:
                     frame = _trade_frame(topic.removeprefix("publicTrade."), f"{number}-")
                     self.sent.append(frame)
                     await ws.send(json.dumps(frame))
@@ -1466,6 +1479,15 @@ class BybitPeer:
 
     def topics(self) -> list[str]:
         return [topic for request in self.subscriptions for topic in request["args"]]
+
+    def open_topics(self) -> list[str]:
+        """The topics of every subscribed connection still OPEN on the server side."""
+        return [
+            topic
+            for ws, topics in self.sockets.values()
+            if ws.state is State.OPEN
+            for topic in topics
+        ]
 
 
 @contextlib.asynccontextmanager
@@ -1504,8 +1526,10 @@ async def _until(condition: Callable[[], bool], task: asyncio.Task[None]) -> Non
 
 
 async def _stop(task: asyncio.Task[None]) -> None:
+    """Cancel the recording and require that it ends cancelled, within the functional wait (a
+    recording that turns the cancellation into a retry times out here)."""
     task.cancel()
-    [outcome] = await asyncio.gather(task, return_exceptions=True)
+    [outcome] = await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), WAIT_S)
     if not isinstance(outcome, asyncio.CancelledError):
         pytest.fail(f"the Bybit recording ended with {outcome!r}")
 
@@ -1656,14 +1680,51 @@ def test_cap_change_at_start_resplits_from_each_symbols_saved_coverage(
     }
 
 
-def test_cap_change_while_running_resplits_with_gap_rows(
+def _slow_resplit_stops(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """Make a re-split's stop of its affected connections take 50 ms more (a slow close
+    handshake) and record the time each such stop began."""
+    real_stop = recorder.BybitPool._stop
+    begun: list[int] = []
+
+    async def slow_stop(pool: recorder.BybitPool, keys: Collection[str] | None = None) -> None:
+        if keys is not None:
+            begun.append(recorder.now_ms())
+            await asyncio.sleep(0.05)
+        await real_stop(pool, keys)
+
+    monkeypatch.setattr(recorder.BybitPool, "_stop", slow_stop)
+    return begun
+
+
+def _topic_lists(layout: dict[str, list[str]]) -> list[list[str]]:
+    return sorted([f"publicTrade.{symbol}" for symbol in members] for members in layout.values())
+
+
+def _split_gap_rows(
+    root: Path, old_layout: dict[str, list[str]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The gap rows of today's shape plus conn/symbols, split into those of the old layout's
+    connections and those written after the re-split."""
+    rows = _gap_rows(root)
+    assert all(
+        set(row) == {"from_ms", "to_ms", "conn", "symbols_sha256", "symbols"} for row in rows
+    )
+    assert all(row["symbols_sha256"] == _digest(row["symbols"]) for row in rows)
+    assert all(row["to_ms"] >= row["from_ms"] for row in rows)
+    old = [row for row in rows if old_layout.get(row["conn"]) == row["symbols"]]
+    return old, [row for row in rows if row not in old]
+
+
+def test_cap_change_while_running_reopens_every_changed_connection_with_gap_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     _room(monkeypatch)
     _functional_pacing(monkeypatch)
+    stops = _slow_resplit_stops(monkeypatch)
     root = tmp_path / "recording"
     caps = [100]
     peer = BybitPeer()
+    open_at_end: list[str] = []
 
     async def run() -> None:
         async with _bybit_endpoint(monkeypatch, peer):
@@ -1672,12 +1733,13 @@ def test_cap_change_while_running_resplits_with_gap_rows(
                 await _until(lambda: len(_gap_rows(root)) == 2, task)
                 caps[0] = 50
                 await _until(lambda: len(_gap_rows(root)) == 5, task)
+                open_at_end.extend(peer.open_topics())
             finally:
                 await _stop(task)
 
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert "bybit args cap 100 -> 50: full re-split" in caplog.text
+    assert "bybit args cap 100 -> 50: re-split, 3 of 3 connections change" in caplog.text
     old_layout = {"c00": FIVE[:4], "c01": FIVE[4:]}
     new_layout = {"c00": FIVE[:2], "c01": FIVE[2:4], "c02": FIVE[4:]}
     assert _assignment(root) == {
@@ -1685,25 +1747,122 @@ def test_cap_change_while_running_resplits_with_gap_rows(
         "args_chars_per_connection": 50,
         "connections": new_layout,
     }
-
-    def topics(layout: dict[str, list[str]]) -> list[list[str]]:
-        return sorted([f"publicTrade.{s}" for s in members] for members in layout.values())
-
     assert peer.connections == 5
-    assert sorted(request["args"] for request in peer.subscriptions[:2]) == topics(old_layout)
-    assert sorted(request["args"] for request in peer.subscriptions[2:]) == topics(new_layout)
-    rows = _gap_rows(root)
-    assert all(
-        set(row) == {"from_ms", "to_ms", "conn", "symbols_sha256", "symbols"} for row in rows
-    )
-    assert all(row["symbols_sha256"] == _digest(row["symbols"]) for row in rows)
-    assert all(row["to_ms"] >= row["from_ms"] for row in rows)
-    old = [row for row in rows if old_layout.get(row["conn"]) == row["symbols"]]
-    new = [row for row in rows if row not in old]
+    assert sorted(request["args"] for request in peer.subscriptions[:2]) == _topic_lists(old_layout)
+    assert sorted(request["args"] for request in peer.subscriptions[2:]) == _topic_lists(new_layout)
+    # Every old socket was closed before a successor subscribed: no topic was ever subscribed on
+    # two open connections, and at the end each is on exactly one open connection.
+    assert peer.overlaps == [[]] * 5
+    assert Counter(open_at_end) == Counter(f"publicTrade.{symbol}" for symbol in FIVE)
+    old, new = _split_gap_rows(root, old_layout)
     assert sorted(row["conn"] for row in old) == ["c00", "c01"]
     assert sorted((row["conn"], row["symbols"]) for row in new) == sorted(new_layout.items())
-    # The re-split closes every old connection after its first frame; the new rows start there.
+    # The re-split follows every old connection's first frame, and the new gaps start before the
+    # old connections' close handshakes began (they stopped recording there).
+    assert len(stops) == 1
     assert min(row["from_ms"] for row in new) >= max(row["to_ms"] for row in old)
+    assert max(row["from_ms"] for row in new) <= stops[0]
+
+
+def test_cap_change_with_an_identical_layout_reconnects_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    caps = [100]
+    peer = BybitPeer()
+    # 99 still holds c00's four symbols (92 characters): the same layout as at 100.
+    assert len(json.dumps([f"publicTrade.{symbol}" for symbol in FIVE[:4]])) == 92
+    pool = recorder.BybitPool(root, FIVE, lambda: caps[0])
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
+                before = dict(pool.tasks)
+                caps[0] = 99
+                await _until(lambda: _assignment(root)["args_chars_per_connection"] == 99, task)
+                assert pool.tasks.keys() == before.keys()
+                assert all(pool.tasks[key] is before[key] for key in before)
+                assert not any(job.done() for job in pool.tasks.values())
+                assert Counter(peer.open_topics()) == Counter(f"publicTrade.{s}" for s in FIVE)
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert "bybit args cap 100 -> 99: re-split, 0 of 2 connections change" in caplog.text
+    assert peer.connections == 2
+    assert len(_gap_rows(root)) == 2
+    assert _assignment(root)["connections"] == {"c00": FIVE[:4], "c01": FIVE[4:]}
+
+
+def test_cap_change_reopens_only_the_connections_whose_members_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    stops = _slow_resplit_stops(monkeypatch)
+    root = tmp_path / "recording"
+    caps = [100]
+    peer = BybitPeer()
+    long = ["A" * 19 + "USDT", "A" + "B" * 18 + "USDT"]
+    short = ["CCCUSDT", "DDDUSDT", "EEEUSDT", "FFFUSDT"]
+
+    def chars(symbols: list[str]) -> int:
+        return len(json.dumps([f"publicTrade.{symbol}" for symbol in symbols]))
+
+    # At 100: c00 = the two long symbols (78; one short more makes 101), c01 = the four short ones
+    # (92). At 80: c00 is unchanged (78 < 80), c01 keeps three short ones (69), c02 opens for FFF.
+    assert (chars(long), chars([*long, short[0]]), chars(short), chars(short[:3])) == (
+        78,
+        101,
+        92,
+        69,
+    )
+    old_layout = {"c00": long, "c01": short}
+    new_layout = {"c00": long, "c01": short[:3], "c02": short[3:]}
+    pool = recorder.BybitPool(root, long + short, lambda: caps[0])
+    kept: list[asyncio.Task[None]] = []
+    open_at_end: list[str] = []
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
+                kept.append(pool.tasks["c00"])
+                caps[0] = 80
+                await _until(lambda: len(_gap_rows(root)) == 4, task)
+                assert pool.tasks["c00"] is kept[0]
+                assert not kept[0].done()
+                open_at_end.extend(peer.open_topics())
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert "bybit args cap 100 -> 80: re-split, 2 of 3 connections change" in caplog.text
+    assert _assignment(root) == {
+        "schema": 1,
+        "args_chars_per_connection": 80,
+        "connections": new_layout,
+    }
+    # c00 kept its socket and subscription; only c01 reopened and c02 opened.
+    assert peer.connections == 4
+    assert sorted(request["args"] for request in peer.subscriptions[:2]) == _topic_lists(old_layout)
+    changed = {"c01": new_layout["c01"], "c02": new_layout["c02"]}
+    assert sorted(request["args"] for request in peer.subscriptions[2:]) == _topic_lists(changed)
+    assert peer.overlaps == [[]] * 4
+    assert Counter(open_at_end) == Counter(f"publicTrade.{symbol}" for symbol in long + short)
+    old, new = _split_gap_rows(root, old_layout)
+    assert sorted(row["conn"] for row in old) == ["c00", "c01"]
+    assert sorted((row["conn"], row["symbols"]) for row in new) == sorted(changed.items())
+    assert len(stops) == 1
+    assert min(row["from_ms"] for row in new) >= max(row["to_ms"] for row in old)
+    assert max(row["from_ms"] for row in new) <= stops[0]
 
 
 def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
@@ -1835,20 +1994,45 @@ def test_reconnect_backoff_doubles_from_one_to_sixty_seconds_plus_jitter(
     assert caplog.text.count("bybit c00 stream disconnected: connection refused") == 8
 
 
+class VirtualTime:
+    """A fake monotonic clock whose sleeps overlap, as real time does: it moves to the earliest
+    wake-up only after every task has reached its next sleep, so connections that are ready at
+    the same instant try at the same instant unless the worker-wide attempt slot spaces them."""
+
+    def __init__(self, start: float) -> None:
+        self.now = start
+        self.sleepers: list[tuple[float, int, asyncio.Future[None]]] = []
+        self.order = itertools.count()
+
+    def monotonic(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        future: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        wake = self.now + max(0.0, seconds)
+        heapq.heappush(self.sleepers, (wake, next(self.order), future))
+        await future
+
+    async def drive(self) -> None:
+        while True:
+            await REAL_SLEEP(0.005)
+            if self.sleepers:
+                self.now = max(self.now, self.sleepers[0][0])
+                while self.sleepers and self.sleepers[0][0] <= self.now:
+                    future = heapq.heappop(self.sleepers)[2]
+                    if not future.done():
+                        future.set_result(None)
+
+
 def test_one_connection_attempt_per_second_for_the_whole_worker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    clock = [1_000.0]
+    time = VirtualTime(1_000.0)
     attempts: list[float] = []
-    real_sleep = asyncio.sleep
-
-    async def driven_sleep(seconds: float) -> None:
-        clock[0] += seconds
-        await real_sleep(0.001)
 
     def refused(url: str, **_kwargs: Any) -> Any:
         assert url == "wss://stream.bybit.com/v5/public/linear"
-        attempts.append(clock[0])
+        attempts.append(time.now)
         raise OSError("connection refused")
 
     pool = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
@@ -1858,21 +2042,220 @@ def test_one_connection_attempt_per_second_for_the_whole_worker(
     async def run() -> None:
         async def attempted() -> None:
             while len(attempts) < 9:
-                await real_sleep(0.01)
+                await REAL_SLEEP(0.01)
 
+        driver = asyncio.create_task(time.drive())
         pool._start()
         try:
             await asyncio.wait_for(attempted(), WAIT_S)
         finally:
             await pool._stop()
+            driver.cancel()
+            await asyncio.gather(driver, return_exceptions=True)
+
+    monkeypatch.setattr(recorder, "monotonic_s", time.monotonic)
+    monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
+    monkeypatch.setattr(websockets, "connect", refused)
+    monkeypatch.setattr(asyncio, "sleep", time.sleep)
+    asyncio.run(run())
+    # The three connections start at the same instant and, with no jitter, are ready to retry
+    # at the same instants after one-second backoffs: only the shared slot spaces the attempts
+    # (without it the first three would all be at 1000.0).
+    assert attempts[:3] == [1_000.0, 1_001.0, 1_002.0]
+    assert len(attempts) >= 9
+    assert all(later - earlier >= 0.999 for earlier, later in itertools.pairwise(attempts))
+
+
+class _ScriptedSocket:
+    """A connected socket for the pool's session: each recv advances the fake clock by its delay
+    and returns the scripted frame or raises the scripted error."""
+
+    def __init__(self, clock: list[float], script: list[tuple[float, object]]) -> None:
+        self.clock, self.script = clock, script
+        self.sent: list[str] = []
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *_exc: object) -> None:
+        return None
+
+    async def send(self, message: str) -> None:
+        self.sent.append(message)
+
+    async def recv(self) -> str:
+        delay, item = self.script.pop(0)
+        self.clock[0] += delay
+        if isinstance(item, BaseException):
+            raise item
+        return json.dumps(item)
+
+
+# The documented linear heartbeat answer (docs/v5/ws/connect): neither a trade nor a refusal.
+BYBIT_PONG = {"success": True, "ret_msg": "pong", "conn_id": "test", "req_id": "", "op": "ping"}
+
+
+def _driven_backoffs(
+    monkeypatch: pytest.MonkeyPatch, clock: list[float], count: int
+) -> list[float]:
+    """Patch the clock and sleep so a connection loop runs in fake time; every nonzero sleep (a
+    backoff: the attempt-slot waits are zero here) is recorded, and the count-th ends the loop."""
+    backoffs: list[float] = []
+
+    async def driven_sleep(seconds: float) -> None:
+        clock[0] += seconds
+        if seconds > 0:
+            backoffs.append(seconds)
+        if len(backoffs) == count:
+            raise _StopDriveError
 
     monkeypatch.setattr(recorder, "monotonic_s", lambda: clock[0])
-    monkeypatch.setattr(websockets, "connect", refused)
+    monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
     monkeypatch.setattr(asyncio, "sleep", driven_sleep)
-    asyncio.run(run())
-    # Three connections start together, yet their attempts are at least a second apart.
-    assert len(attempts) >= 9
-    assert all(later - earlier > 0.999 for earlier, later in itertools.pairwise(attempts))
+    return backoffs
+
+
+def test_backoff_returns_to_one_second_only_after_a_stable_stream(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert recorder.STABLE_STREAM_S == 60
+    clock = [1_000.0]
+    reset = OSError("connection reset")
+    # Two refusals, a session that drops after 10 s (unstable), one that drops after 61 s
+    # (stable), then a refusal: the backoff doubles through the unstable session and is back to
+    # one second only after the stable one.
+    plans: list[OSError | _ScriptedSocket] = [
+        OSError("connection refused"),
+        OSError("connection refused"),
+        _ScriptedSocket(clock, [(10.0, BYBIT_PONG), (0.0, reset)]),
+        _ScriptedSocket(clock, [(61.0, BYBIT_PONG), (0.0, reset)]),
+        OSError("connection refused"),
+    ]
+    sessions = [plan for plan in plans if isinstance(plan, _ScriptedSocket)]
+    backoffs = _driven_backoffs(monkeypatch, clock, 5)
+
+    def connect(url: str, **_kwargs: Any) -> Any:
+        assert url == "wss://stream.bybit.com/v5/public/linear"
+        plan = plans.pop(0)
+        if isinstance(plan, OSError):
+            raise plan
+        return plan
+
+    monkeypatch.setattr(websockets, "connect", connect)
+    pool = recorder.BybitPool(tmp_path, ["BTCUSDT"], lambda: 15_000)
+    connection = recorder.BybitConnection("c00", ["BTCUSDT"], None, None)
+    with pytest.raises(_StopDriveError):
+        asyncio.run(pool._connection(connection))
+    assert backoffs == [1.0, 2.0, 4.0, 1.0, 2.0]
+    assert not plans
+    assert [json.loads(session.sent[0])["op"] for session in sessions] == ["subscribe"] * 2
+
+
+def test_refusal_answers_back_off_like_any_disconnect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    clock = [1_000.0]
+    # The documented answer shape with success false; the page shows no failure text, so this
+    # ret_msg is a sample.
+    refusal = {
+        "success": False,
+        "ret_msg": "error:handler not found",
+        "conn_id": "test",
+        "req_id": "",
+        "op": "subscribe",
+    }
+    backoffs = _driven_backoffs(monkeypatch, clock, 8)
+
+    def connect(url: str, **_kwargs: Any) -> Any:
+        assert url == "wss://stream.bybit.com/v5/public/linear"
+        return _ScriptedSocket(clock, [(0.5, refusal)])
+
+    monkeypatch.setattr(websockets, "connect", connect)
+    pool = recorder.BybitPool(tmp_path, ["BTCUSDT"], lambda: 15_000)
+    connection = recorder.BybitConnection("c00", ["BTCUSDT"], None, None)
+    with (
+        caplog.at_level(logging.WARNING, logger="public-market"),
+        pytest.raises(_StopDriveError),
+    ):
+        asyncio.run(pool._connection(connection))
+    # A refused subscription is answered at once, yet the loop backs off 1 -> 60 s, never every
+    # second.
+    assert backoffs == [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 60.0, 60.0]
+    refused = "bybit c00 stream disconnected: Bybit refused subscribe: error:handler not found"
+    assert caplog.text.count(refused) == 8
+
+
+def test_cancelled_pool_whose_final_flush_fails_still_ends_cancelled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """At the disk floor the final flush raises OSError; SIGTERM must still end the worker (the
+    TaskGroup cancels a child once) instead of a catalogue retry and a new pool."""
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    requests: list[str] = []
+    attempts: list[str] = []
+
+    class Catalogue:
+        async def get(self, venue: str, path: str, _params: dict[str, str] | None = None) -> object:
+            requests.append(f"{venue} {path}")
+            return BYBIT_INSTRUMENTS
+
+    def refused(url: str, **_kwargs: Any) -> Any:
+        attempts.append(url)
+        raise OSError("connection refused")
+
+    def floor(_pool: recorder.BybitPool) -> None:
+        raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+
+    async def run() -> None:
+        task = asyncio.create_task(recorder.bybit_stream(root))
+        try:
+            await _until(lambda: bool(attempts), task)
+        finally:
+            await _stop(task)
+
+    monkeypatch.setattr(recorder, "PublicHTTP", Catalogue)
+    monkeypatch.setattr(recorder.BybitPool, "_final", floor)
+    monkeypatch.setattr(websockets, "connect", refused)
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert requests == ["bybit /v5/market/instruments-info"]
+    assert "bybit final flush failed while cancelled; its gaps stay open" in caplog.text
+    assert "Bybit catalogue unavailable" not in caplog.text
+
+
+def test_bybit_stream_never_turns_a_failing_stop_into_a_retry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Any error raised while the pool is cancelled (here its whole shutdown) ends the worker."""
+    requests: list[str] = []
+    started: list[bool] = []
+
+    class Catalogue:
+        async def get(self, venue: str, path: str, _params: dict[str, str] | None = None) -> object:
+            requests.append(f"{venue} {path}")
+            return BYBIT_INSTRUMENTS
+
+    async def failing_stop(_pool: recorder.BybitPool) -> None:
+        started.append(True)
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            raise OSError("disk free-space floor reached; recording paused") from None
+
+    async def run() -> None:
+        task = asyncio.create_task(recorder.bybit_stream(tmp_path / "recording"))
+        try:
+            await _until(lambda: bool(started), task)
+        finally:
+            await _stop(task)
+
+    monkeypatch.setattr(recorder, "PublicHTTP", Catalogue)
+    monkeypatch.setattr(recorder.BybitPool, "run", failing_stop)
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert requests == ["bybit /v5/market/instruments-info"]
+    assert "Bybit catalogue unavailable" not in caplog.text
 
 
 def test_bybit_refusal_answer_reconnects_with_backoff_and_logs_its_code(

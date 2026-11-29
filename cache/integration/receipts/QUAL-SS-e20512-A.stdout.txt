@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 52%]
+........................................................................ [ 69%]
+........................................................................ [ 86%]
+......................................................                   [100%]
+414 passed in 85.67s (0:01:25)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T18:01:03.195120+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 116128, "steps": {"snapshot": {"exit": 0, "seconds": 27.8, "tail": "{\"files\": 2536, \"directories\": 205, \"skipped\": 0}", "files": 2536, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 87.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 414}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-SS-e20512-A: pytest-A

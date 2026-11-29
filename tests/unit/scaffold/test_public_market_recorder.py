@@ -1426,17 +1426,26 @@ FIVE = ["AAAUSDT", "BBBUSDT", "CCCUSDT", "DDDUSDT", "EEEUSDT"]
 TRADE_MS = 1_700_000_100_000
 # The documented linear subscribe acknowledgement (docs/v5/ws/connect).
 BYBIT_ACK = {"success": True, "ret_msg": "", "conn_id": "test", "req_id": "", "op": "subscribe"}
+# The same answer shape with success false; the page shows no failure text, so ret_msg is a sample.
+BYBIT_REFUSAL = {
+    "success": False,
+    "ret_msg": "error:handler not found",
+    "conn_id": "test",
+    "req_id": "",
+    "op": "subscribe",
+}
 
 
 class _StopDriveError(Exception):
     """Ends a driven reconnect loop from inside its sleep."""
 
 
-def _trade_frame(symbol: str, identity: str) -> dict[str, Any]:
-    """One publicTrade frame of a closed five-minute bucket: a buy, a sell and a repeated id."""
-    buy = {"T": TRADE_MS, "s": symbol, "S": "Buy", "v": "0.003", "p": "100.01", "i": identity + "a"}
+def _trade_frame(symbol: str, identity: str, stamp: int = TRADE_MS) -> dict[str, Any]:
+    """One publicTrade frame (by default of a closed five-minute bucket): a buy, a sell one
+    millisecond later and a repeated id."""
+    buy = {"T": stamp, "s": symbol, "S": "Buy", "v": "0.003", "p": "100.01", "i": identity + "a"}
     sell = {
-        "T": TRADE_MS + 1,
+        "T": stamp + 1,
         "s": symbol,
         "S": "Sell",
         "v": "0.001",
@@ -1453,11 +1462,22 @@ class BybitPeer:
 
     At each acknowledged subscription it also records which of its topics are already subscribed
     on a connection that is still OPEN on the server side (a closing client has sent its close
-    frame, so the server sees CLOSING or CLOSED before the client may open a successor)."""
+    frame, so the server sees CLOSING or CLOSED before the client may open a successor). A
+    subscription holding one of refused_topics is refused every time (counted in refusals)."""
 
-    def __init__(self, answers: list[dict[str, Any]] | None = None, *, trades: bool = True) -> None:
+    def __init__(
+        self,
+        answers: list[dict[str, Any]] | None = None,
+        *,
+        trades: bool = True,
+        trade_ms: int = TRADE_MS,
+        refused_topics: frozenset[str] = frozenset(),
+    ) -> None:
         self.answers = list(answers or [])
         self.trades = trades
+        self.trade_ms = trade_ms
+        self.refused_topics = refused_topics
+        self.refusals = 0
         self.connections = 0
         self.subscriptions: list[dict[str, Any]] = []
         self.sent: list[dict[str, Any]] = []
@@ -1468,7 +1488,11 @@ class BybitPeer:
         self.connections += 1
         number = self.connections
         request = json.loads(await ws.recv())
-        answer = self.answers.pop(0) if self.answers else BYBIT_ACK
+        if self.refused_topics & set(request["args"]):
+            self.refusals += 1
+            answer = BYBIT_REFUSAL
+        else:
+            answer = self.answers.pop(0) if self.answers else BYBIT_ACK
         await ws.send(json.dumps(answer))
         if answer["success"]:
             topics = list(request["args"])
@@ -1477,7 +1501,8 @@ class BybitPeer:
             self.subscriptions.append(request)
             if self.trades:
                 for topic in topics:
-                    frame = _trade_frame(topic.removeprefix("publicTrade."), f"{number}-")
+                    symbol = topic.removeprefix("publicTrade.")
+                    frame = _trade_frame(symbol, f"{number}-", self.trade_ms)
                     self.sent.append(frame)
                     await ws.send(json.dumps(frame))
         await ws.wait_closed()
@@ -2543,3 +2568,159 @@ def test_saved_coverage_never_passes_down_since_until_the_first_frame(
     restart.flush()
     assert reopened.latest == TRADE_MS + 1
     assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1
+
+
+def _fail_publication_at(
+    patch: pytest.MonkeyPatch, root: Path, index: int, writes: list[str]
+) -> None:
+    """Raise OSError (a full disk) instead of the index-th publication of the Bybit layout (a
+    progress file or the assignment); each one seen before it is recorded in writes."""
+    real_publish = recorder.publish_bytes
+    watched = (root / "progress/streams/bybit", root / "progress/catalogue")
+
+    def publish(path: Path, body: bytes, *, replace: bool = False) -> None:
+        if path.parent in watched:
+            if len(writes) == index:
+                raise OSError("No space left on device")
+            writes.append(f"{path.parent.name}/{path.name}")
+        real_publish(path, body, replace=replace)
+
+    patch.setattr(recorder, "publish_bytes", publish)
+
+
+def _publication_failing_at(
+    root: Path, index: int, writes: list[str]
+) -> Callable[[recorder.BybitPool, dict[str, recorder.BybitConnection], int], None]:
+    """BybitPool._publish_layout with its index-th durable publication failing (OSError)."""
+    real_publish_layout = recorder.BybitPool._publish_layout
+
+    def failing(
+        owner: recorder.BybitPool, connections: dict[str, recorder.BybitConnection], cap: int
+    ) -> None:
+        with pytest.MonkeyPatch.context() as patch:
+            _fail_publication_at(patch, root, index, writes)
+            real_publish_layout(owner, connections, cap)
+
+    return failing
+
+
+def _seed_coverage(root: Path, cap: int, coverage: dict[str, int]) -> None:
+    """Start FIVE once at cap and save each named connection's durable coverage (generation 1)."""
+    seed = recorder.BybitPool(root, FIVE, lambda: cap)
+    seed.plan()
+    for key, latest in coverage.items():
+        seed.connections[key].latest = latest
+        seed._save(seed.connections[key])
+
+
+# The running re-split cap 100 -> 50 publishes three progress files, then the assignment.
+@pytest.mark.parametrize("fail_at", range(4))
+def test_a_failed_running_resplit_publication_keeps_the_durable_layout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_at: int
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
+    root = tmp_path / "recording"
+    # Cap 100: c00 = AAA..DDD covered to 5,000 and live again; c01 = EEE covered to 2,000, whose
+    # subscription Bybit keeps refusing, so it stays down since 2,000.
+    _seed_coverage(root, 100, {"c00": 5_000, "c01": 2_000})
+    # Trades ten minutes ahead keep their buckets open until the shutdown's final flush, which
+    # then saves every connection holding them.
+    trade_ms = recorder.now_ms() + 600_000
+    peer = BybitPeer(trade_ms=trade_ms, refused_topics=frozenset({"publicTrade.EEEUSDT"}))
+    caps = [100]
+    pool = recorder.BybitPool(root, FIVE, lambda: caps[0])
+    real_publish_layout = recorder.BybitPool._publish_layout
+    writes: list[str] = []
+    failing_publication = _publication_failing_at(root, fail_at, writes)
+    held: dict[str, recorder.BybitConnection] = {}
+    errors: list[BaseException | None] = []
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 1 and peer.refusals >= 1, task)
+                held.update(pool.connections)
+                monkeypatch.setattr(recorder.BybitPool, "_publish_layout", failing_publication)
+                caps[0] = 50
+                await asyncio.wait({task}, timeout=WAIT_S)
+                assert task.done()
+                assert not task.cancelled()
+                errors.append(task.exception())
+            finally:
+                if not task.done():
+                    await _stop(task)
+
+    asyncio.run(run())
+    monkeypatch.setattr(recorder.BybitPool, "_publish_layout", real_publish_layout)
+    # The publication failed at the intended write; the run ended with that error (the worker's
+    # retry path, as for any failed durable write).
+    assert len(writes) == fail_at
+    [error] = errors
+    assert isinstance(error, OSError)
+    assert str(error) == "No space left on device"
+    # Nothing of the new layout was installed: the same connection objects with the same members,
+    # the old cap and the old generation (the start published generation 2).
+    assert pool.connections.keys() == held.keys()
+    assert all(pool.connections[key] is held[key] for key in held)
+    assert _layout(pool) == {"c00": FIVE[:4], "c01": FIVE[4:]}
+    assert (pool.cap, pool.generation) == (100, 2)
+    # After the shutdown's final flush the stored generation still names exactly its members, at
+    # their true points: c00 up to its last trade, EEE at 2,000 with its open gap row.
+    assert _assignment(root)["generation"] == 2
+    assert _assignment(root)["connections"] == {"c00": FIVE[:4], "c01": FIVE[4:]}
+    saved = {key: _progress(root, key) for key in ("c00", "c01")}
+    assert {key: (value["symbols"], value["latest_ms"]) for key, value in saved.items()} == {
+        "c00": (FIVE[:4], trade_ms + 1),
+        "c01": (FIVE[4:], 2_000),
+    }
+    stopped = [(row["conn"], row["from_ms"]) for row in _gap_rows(root) if row["to_ms"] is None]
+    assert stopped == [("c01", 2_000)]
+    # A restart (at the new cap) gives EEE a gap from 2,000, never later.
+    restart = recorder.BybitPool(root, FIVE, lambda: 50)
+    restart.plan()
+    [eee] = [c for c in restart.connections.values() if "EEEUSDT" in c.symbols]
+    assert eee.down_since == 2_000
+
+
+@pytest.mark.parametrize("legacy", [None, 1_000], ids=["no-legacy", "legacy-1000"])
+@pytest.mark.parametrize("damage", ["deleted", "other-members"])
+def test_a_missing_or_foreign_connection_file_gives_its_members_the_oldest_known_point(
+    tmp_path: Path, damage: str, legacy: int | None
+) -> None:
+    _seed_coverage(tmp_path, 50, {"c00": 5_000, "c01": 2_000, "c02": 6_000})
+    legacy_path = tmp_path / "progress/streams/bybit.json"
+    if legacy is not None:
+        recorder.publish_bytes(legacy_path, recorder.canonical({"latest_ms": legacy}))
+    damaged = tmp_path / "progress/streams/bybit/c00-1.json"
+    if damage == "deleted":
+        damaged.unlink()
+    else:
+        foreign = {
+            "latest_ms": 9_000,
+            "symbols": ["AAAUSDT"],
+            "symbols_sha256": _digest(["AAAUSDT"]),
+            "opened_ms": None,
+        }
+        recorder.publish_bytes(damaged, recorder.canonical(foreign), replace=True)
+    # c00's members get the minimum over the stored generation's files and the legacy file: 2,000
+    # (c01), or the legacy 1,000; never None and never a later 5,000, 6,000 or 9,000.
+    oldest = 2_000 if legacy is None else legacy
+    stored = recorder._stored_assignment(tmp_path / "progress/catalogue/bybit.json")
+    folder = tmp_path / "progress/streams/bybit"
+    assert recorder._prior_latest(FIVE, stored, folder, legacy_path) == {
+        "AAAUSDT": oldest,
+        "BBBUSDT": oldest,
+        "CCCUSDT": 2_000,
+        "DDDUSDT": 2_000,
+        "EEEUSDT": 6_000,
+    }
+    restart = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
+    restart.plan()
+    assert {key: (c.symbols, c.down_since) for key, c in restart.connections.items()} == {
+        "c00": (FIVE[:2], oldest),
+        "c01": (FIVE[2:4], 2_000),
+        "c02": (FIVE[4:], 6_000),
+    }

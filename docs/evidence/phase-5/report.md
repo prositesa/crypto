@@ -180,3 +180,13 @@ Then publish the final source/result association, delegated closure approval,
 OptionB release, HANDOFF answer/lease releases and canonical memory; sync.
 Source remains OPEN until those acts finish. Production history and test3 ownership
 are preserved; only verified owned temporary work is removed.
+
+Carried obligations remain explicit: PR41 persistence growth and section17
+UNVERIFIED facts; the existing CCXT5/Nautilus15 before-LIVE debts with their
+actual later owners; and the approved SI9/P6, PAPER replay/P13 and U13/P20 or
+GO LIVE transfers. These are carried debts, not new Phase5 blocking features
+or claims of completion. P5 keeps durable INCOMPLETE/exclusion, actual money,
+FULL, ownership, protection, isolation and deadline guards. Core installs once
+with the Phase6 image under approved OptionB; no production-data writes.
+All other PRs stay OPEN by the user decision; containment/successor evidence
+is retained without automatic closing. PR216 ordinary merge remains authorized.

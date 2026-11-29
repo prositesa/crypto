@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "status": "OPTIONAL_TEST2_NOT_AUTHORIZED_UNRUN",
+  "source_expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "selectors": [
+    "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+  ],
+  "source_files": [],
+  "staging": [
+    {
+      "path": "tests/support/p5_d9_rc20_base.py",
+      "file": "staging/tests/support/p5_d9_rc20_base.py",
+      "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_d9_rc20_remaining.py",
+      "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+      "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/native_causes_guard_capture.py",
+      "file": "staging/tests/support/native_causes_guard_capture.py",
+      "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_b670_initial_p4_r2.py",
+      "file": "staging/tests/support/p5_b670_initial_p4_r2.py",
+      "sha256": "13ee79b5411e1100c036ab0e62229f05812b6381277dcd491f1a382f61ec446b",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_b670_primary_canary_r1.py",
+      "file": "staging/tests/support/p5_b670_primary_canary_r1.py",
+      "sha256": "8fba952aa9d0d44f9ed22922b766176c8b86bade594a6c37b61e3935898c93b3",
+      "change": "PASSIVE_ORIGINAL_CANARY_WINDOW_AND_NO_DUPLICATE_GUARD_COPY"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "8af14f564e986d7a092957664a85eb36e5d3ca38172fe25ba894ce3426b6afbd",
+      "change": "PRIMARY_CANARY_DECLARATIVE_LOADER"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "path": "src/trader/execution/intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "sha256": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+    },
+    {
+      "path": "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449"
+    },
+    {
+      "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+      "sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+    },
+    {
+      "path": "src/trader/marketdata/link.py",
+      "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77"
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+    },
+    {
+      "path": "src/trader/adapters/binance/stream_names.py",
+      "sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19"
+    },
+    {
+      "path": "src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    {
+      "path": "tests/unit/ctl/test_market_loopback_hub.py",
+      "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+    },
+    {
+      "path": "tests/contract/stream/scripted_server.py",
+      "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "observer_scope": {
+    "prior_exact_measurement": "native-result-analysis/DELIVERY.json SHA335a0b9c526814625e14bdfc8e47946d597d7200463aa11c4ad5f2ca132aea6b",
+    "why_changed": "Original source H native PRIMARY forwarded a genuine CONNECTION_SILENT3197>3000 while all72 risk fresh returns passed. Exact original aggregate canary emission->accepted watermark was not measured.",
+    "window": "First original _resume_declared_peer start through first original IntentIntake.evaluate return; ends regardless original pass/fail. Inflight selected send completions remain observable until original teardown.",
+    "subjects": "PRIMARY only. B1 and other successful native cases are not rerun.",
+    "product_inputs": "Original fixture aggregate now_mono_ns, exact bounded selected !bookTicker strings, actual send start/return, actual ConnectionWatch.canary_seen now/frame/source generation/sequence, original evaluate_connection facts/result. No JSON decode or extra product call.",
+    "stage_timings": "Existing base diagnostic perf_counter_ns at the finite resume/MARKET/intake starts and returns; never used in product clocks or correctness.",
+    "old_copy_problem": "Independent guard rows/schema unchanged. New _freeze stores only initial.guard_snapshot_ref, so it never duplicates89 guard rows through remaining64 sequence cap. It retains normal original first-intake snapshot and canonical guard.",
+    "limits": {
+      "events": 4096,
+      "inflight_sends": 64,
+      "distinct_connection_fact_signatures": 512,
+      "wire_chars": 1024,
+      "faults": 8,
+      "existing_peer_stack_frames": 12
+    },
+    "unknown_policy": "Missing original returns, overflow, faults, inflight sends/stages or frame reuse remain UNKNOWN. Canonical startsWith extraction remains unchanged; raw FINAL prefixed by pytest must be recovered separately with line+prefix+hash.",
+    "causality": "Exactwire identity plus original received_mono_ns can distinguish absent prepared/send frames from accepted-watermark delay; duplicates/ambiguous joins remain UNKNOWN. Preparation->reception is not socket-only latency.",
+    "isolation": "No source overlay, product getter/clock/retry/freshening, policy/deadline/oracle changes or added thread/task/network. Same inherited one monitoring slot and original official lifecycle."
+  },
+  "runtime": "UNRUN-NATIVE-TEST2; actual x86 compatibility reused",
+  "predecessors": {
+    "x86_caller": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\r1\\caller.py",
+      "sha256": "db46ac0c3e70d8ca18af455b85dfb2a141aca8b613e13d44546a882ca8aca874"
+    },
+    "native_test3_caller": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b1-repair-20261129\\observer-test3\\caller_test3.py",
+      "sha256": "d9fcf480fe2172b18475ec858c083b14d7ac4ea1cd507fa3939e87cc05e9de4b"
+    },
+    "new_staging_imports": {
+      "path": "tests/support/p5_b670_primary_canary_r1.py",
+      "inherits": "tests.support.p5_b670_initial_p4_r2.Capture",
+      "only_pytest_plugin": "tests.support.p5_b670_primary_canary_r1"
+    },
+    "native_test2_caller": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\native-test2-proposal\\caller_test2.py",
+      "sha256": "a3734d0258ae5b70a7d3e5e854f01427b774db69cf0769f205fe339ce2f1bf8d"
+    }
+  },
+  "target": "test2",
+  "caller_sha256": "8e92412466cbf0024fd9c799d49f47fe35008285845459c209ec54f2f52a6d17",
+  "fresh_user_approval": "REQUIRED_NEW_BOUNDED_LOAN; previous exact8 loan ended/released mainf625598e64ee170da589dd1144063fc8dc288b40. This proposal grants no authority.",
+  "native_dispatch_guard": [
+    "Root only; no automatic launch",
+    "Fresh user approval for THIS exact one-case one-job canary capture; old loan is RELEASED and not reused",
+    "Publish only this decision and coordination on main before dispatch; no product code or unrelated docs",
+    "Read current test2 ownership and actual idle state before claiming; preserve Claude/P7 namespaces",
+    "One finite native DIAG job with no retry or extra selected case; max2 concurrent native including originaltest3",
+    "Keep the first actual original result, including RED or UNKNOWN; no guard/timer/oracle changes",
+    "Final qualifying acceptance remains dedicatedtest3; this is non-qualifying",
+    "After terminal, bytearchive and verified ownedcleanup immediately release temporarytest2"
+  ],
+  "x86_compatibility": {
+    "label": "DIAG-P5-B670-PRIMARY-CANARY-XB-R1",
+    "actual_passed": 1,
+    "pytest_seconds": 41.0,
+    "overall_observer": "OBSERVED_ONLY",
+    "exact_wires_prepared_sent_accepted": 11,
+    "errors": [],
+    "overflow": false,
+    "retirement": "RAW FINAL line5prefixdot; toolNone, errors[]",
+    "proof_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-B670-PRIMARY-CANARY-XB-R1/caller-terminal.json",
+    "archive_sha256": "72b011365a9555aedc0ac4e7490f0dd765db90260c8444f79eb2a8646222afd5",
+    "analysis": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\risk-intake\\canary-r1\\analysis-x86\\DELIVERY.json",
+      "sha256": "2fa9dfbe80bbab306715f81c9f55e5ad376fac227ae392b0ab4d30d1e931ba40"
+    }
+  }
+}

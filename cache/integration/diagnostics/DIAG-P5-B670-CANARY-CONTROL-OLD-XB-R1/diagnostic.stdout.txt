@@ -1,0 +1,30 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/service/test_native_paper_order_records.py::test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top _
+tests/unit/service/test_native_paper_order_records.py:3351: in test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:3331: in scenario
+    assert not subject.done(), (
+E   AssertionError: resume returned before the original aggregate canary advanced
+E   assert not True
+E    +  where True = <built-in method done of _asyncio.Task object at 0x7da9c9ffd630>()
+E    +    where <built-in method done of _asyncio.Task object at 0x7da9c9ffd630> = <Task finished name='Task-86' coro=<_resume_declared_peer() done, defined at /work/tests/unit/service/test_native_paper_order_records.py:3226> result=None>.done
+1 failed in 12.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T19:42:54.984875+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 254760, "steps": {"snapshot": {"exit": 0, "seconds": 81.9, "tail": "{\"files\": 2764, \"directories\": 206, \"skipped\": 0}", "files": 2764, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top", "kind": "failed", "fingerprint": "4255de747fc61443538b0c87c8a2e2d947b97005c3606ebc7b1818d7c2985521", "lines": ["E   AssertionError: resume returned before the original aggregate canary advanced", "E   assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-86' coro=<_resume_declared_peer() done, defined at /work/tests/unit/service/test_native_paper_order_records.py:N> result=None>.done"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top
+RED DIAG-P5-B670-CANARY-CONTROL-OLD-XB-R1: pytest-B: 3 finding(s)

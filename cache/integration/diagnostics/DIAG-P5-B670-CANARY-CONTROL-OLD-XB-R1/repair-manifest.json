@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "state": "SEALED_CAUSAL_X86_ONLY_UNRUN",
+  "source_expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "mode": "old",
+  "source_files": [
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "before_sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b",
+      "candidate_sha256": "3aecde99fa0dab68d27c90350f1b031a32876a54607d7c0ab34d9b4ee915f629"
+    }
+  ],
+  "selectors": [
+    "tests/unit/service/test_native_paper_order_records.py::test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top"
+  ],
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "expected": "Original early-return assertion FAIL",
+  "owner_claim": "d0438dc85c8d31eb807a6c53cc509ed4d0c1ec3b",
+  "native": "NONE",
+  "purpose": "Original helper vs actual canary-ready fixture; same original mark/top DATA, no product/clock/deadline/sourceModel fabrication"
+}

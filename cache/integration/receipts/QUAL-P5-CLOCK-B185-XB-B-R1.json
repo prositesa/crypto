@@ -57,7 +57,15 @@
   "tracked_files": 2763,
   "tracked_index_sha256": "e1f6ac420d59a89c9a7ebdb0ee6b84106ec75587bd9f436ceda7a6ae7a6494c4"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-29T19:48:47Z",
+  "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+  "tree": "118cccb90c63cb6a9711a9d3b023fe896837ec9a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "e1f6ac420d59a89c9a7ebdb0ee6b84106ec75587bd9f436ceda7a6ae7a6494c4"
+ },
  "scope": {
   "base": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
   "delta": true,
@@ -194,10 +202,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P5-CLOCK-B185-XB-B-R1: pytest-B"
+ ],
  "worktree_lock": "locked",
  "child_pid": 306472
 }

@@ -1,0 +1,91 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-FIXTURE-A5BE-XB-B-R1",
+ "label": "QUAL-P5-FIXTURE-A5BE-XB-B-R1",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-FIXTURE-A5BE-XB-B-R1",
+  "--",
+  "tests/integration/service",
+  "tests/sim",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+  "tests/unit/service",
+  "tests/unit/store/test_paper_primary_effect_completion.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+  "tests/unit/store/test_paper_primary_effect_index.py",
+  "tests/unit/store/test_primary_observed_source_after_own_full.py",
+  "tests/unit/store/test_system_incremental_after_own_full.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T19:52:19Z",
+  "head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
+  "tree": "8dd2f6bcd26a8ea23b927b961039bd0ce07824d5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "a480f66255123e1509e0617cad76689ae6d75f93ae0e5efce94a94e37d44c837"
+ },
+ "after": null,
+ "scope": {
+  "base": "b185bd4d2387f28bc324288921b6eb613b764283",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/integration/service",
+   "tests/sim",
+   "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+   "tests/unit/service",
+   "tests/unit/store/test_paper_primary_effect_completion.py",
+   "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+   "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+   "tests/unit/store/test_paper_primary_effect_index.py",
+   "tests/unit/store/test_primary_observed_source_after_own_full.py",
+   "tests/unit/store/test_system_incremental_after_own_full.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/integration/service",
+    "tests/sim",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+    "tests/unit/service",
+    "tests/unit/store/test_paper_primary_effect_completion.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "tests/unit/store/test_paper_primary_effect_index.py",
+    "tests/unit/store/test_primary_observed_source_after_own_full.py",
+    "tests/unit/store/test_system_incremental_after_own_full.py"
+   ],
+   "required": [
+    "tests/integration/service",
+    "tests/sim",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+    "tests/unit/service",
+    "tests/unit/store/test_paper_primary_effect_completion.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "tests/unit/store/test_paper_primary_effect_index.py",
+    "tests/unit/store/test_primary_observed_source_after_own_full.py",
+    "tests/unit/store/test_system_incremental_after_own_full.py"
+   ],
+   "pregate_stdout_sha256": "33406bdc2c2dc8f46eb8711985a8bc6a46e242c47f2bb9bbad6c2e86edf944e7",
+   "source_head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
+   "source_tree": "8dd2f6bcd26a8ea23b927b961039bd0ce07824d5",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 315540
+}

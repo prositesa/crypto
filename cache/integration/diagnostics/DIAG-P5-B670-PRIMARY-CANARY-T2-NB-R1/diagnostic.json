@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-B670-PRIMARY-CANARY-T2-NB-R1",
+ "leg": "B",
+ "target": "test2",
+ "router_reason": "User approved call_111b6aca6b504901af554833a4b81e46 and standing P5-AUTONOMY-IDLE-TESTS; docs-only main1cf091f8f5727b22d369a8af1c2dacef51e29e1a remoteverified. Currenttest2 onlyPID1/sed/sshd/currentps; otherassistantsstopped byuser. ExactPRIMARY1job measuring original aggregatecanary prepare/send/acceptedwatermark for native3197ms silence versus3000 with fresh riskfacts; changedpassiveobserver actualXB1PASS41s11exactwirejoins validretired. Zero sourceoverlays, clocks/getters/retries/guards/deadlines/oracles unchanged. Originaltest3B3 continues,max2native, finalqualificationtest3; preserveforeignnamespaces and archive/ownedcleanup.",
+ "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_b670_initial_p4_r2.py",
+  "?? tests/support/p5_b670_primary_canary_r1.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-B670-PRIMARY-CANARY-T2-NB-R1: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-B670-PRIMARY-CANARY-T2-NB-R1/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_b670_initial_p4_r2.py",
+  "?? tests/support/p5_b670_primary_canary_r1.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "head_after": "b6700434d0109f350f1ae64f77216fa9ae88c8f1"
+}

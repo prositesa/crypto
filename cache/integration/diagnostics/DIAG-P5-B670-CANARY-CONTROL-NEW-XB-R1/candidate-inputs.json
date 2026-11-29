@@ -1,0 +1,44 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "x86",
+ "label": "DIAG-P5-B670-CANARY-CONTROL-NEW-XB-R1",
+ "expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+ "root_before": {
+  "utc": "2026-11-29T19:46:00Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "detached_before": {
+  "utc": "2026-11-29T19:46:04Z",
+  "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "b313b9c03866aa4c131dab2199ee97e9555072528854e7c3ee867ea6e1494728"
+ },
+ "candidate_files": [
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "before_sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b",
+   "candidate_sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_order_records.py::test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "repair_manifest_sha256": "e3dd7f502eecb5cdda9e31f29826b60b408136586d28f12bebab2b7998c9c022",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Exact1 genuine resumed-canary causal test; identical actual-socket control, old/new helper bytes pinned. No observer, retry, new clock or native job."
+}

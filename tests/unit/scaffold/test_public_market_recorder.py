@@ -5065,10 +5065,10 @@ def test_storage_file_keeps_sixty_days_and_a_bounded_number_of_free_samples(
 def test_a_write_with_the_wall_clock_far_behind_deletes_no_newer_free_sample(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Free-bytes samples are trimmed by age from the newest one only (QUAL-SS review round 3: a
-    router booting with a stale clock before NTP must not wipe the history). A write stamped 30
-    days behind is appended and deletes none of the ten newer samples; one stamped more than
-    sixty days before the newest is itself the only sample aged out."""
+    """Free-bytes samples are trimmed by age from each write's own stamp, with no upper bound
+    (QUAL-SS review rounds 3 and 4: a router booting with a stale clock before NTP must not wipe
+    the history). A write stamped 30 or 400 days behind is appended and deletes none of the ten
+    newer samples."""
     _room(monkeypatch)
     clock = [STATUS_HOUR_MS]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
@@ -5080,7 +5080,46 @@ def test_a_write_with_the_wall_clock_far_behind_deletes_no_newer_free_sample(
         clock[0] = STATUS_HOUR_MS - behind
         _venue_status(root, venue, tmp_path / "proc").stop()
     assert _storage(root, "okx")["free"] == [*history, [STATUS_HOUR_MS - 30 * DAY, 800 * 10**9]]
-    assert _storage(root, "bybit")["free"] == history
+    assert _storage(root, "bybit")["free"] == [*history, [STATUS_HOUR_MS - 400 * DAY, 800 * 10**9]]
+
+
+def test_one_close_a_year_ahead_then_corrected_keeps_samples_and_the_forecast_working(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """QUAL-SS review round 4: one close with the wall clock 365 days ahead (a mistyped year),
+    then the clock is corrected. Every later real sample is kept (each write trims by age from
+    its own stamp), so storage-report has a trend again after a day of hourly closes; the
+    forecast ignores the future sample, which stays until the count bound pushes it out."""
+    assert recorder.STORAGE_SAMPLES == 2_880
+    free = [501 * 10**9]
+    monkeypatch.setattr(os, "statvfs", lambda _root: _MovingSpace(free))
+    clock = [STATUS_HOUR_MS]
+    elapsed = [1_000.0]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
+    root = tmp_path / "recording"
+    status = _venue_status(root, "bybit", tmp_path / "proc")
+    ahead = STATUS_HOUR_MS + 365 * DAY
+    for hour in range(1, 27):
+        # The disk loses 1 GB an hour (24 GB a day); hour 1's close reads the year-ahead clock.
+        clock[0] = ahead if hour == 1 else STATUS_HOUR_MS + hour * HOUR
+        elapsed[0] += 3_600
+        free[0] -= 10**9
+        status.tick()
+    stamps = [sample[0] for sample in _storage(root, "bybit")["free"]]
+    assert stamps == [ahead, *(STATUS_HOUR_MS + hour * HOUR for hour in range(2, 27))]
+    report = recorder.storage_report(root)
+    # 25 real samples spanning a day; 475 GB free now, 355 GB above the 120 GB floor.
+    assert {key: report[key] for key in ("samples", "span_days", "trend")} == {
+        "samples": 25,
+        "span_days": 1.0,
+        "trend": "decreasing",
+    }
+    assert (report["decrease_bytes_per_day"], report["days_to_floor"]) == (24 * 10**9, 14.8)
+    # Each write appends after the future sample: 2,880 later ones push it out.
+    later = [[STATUS_HOUR_MS + n * HOUR, n] for n in range(2_880)]
+    kept = recorder.trimmed_samples([[ahead, 1], *later], STATUS_HOUR_MS + 2_879 * HOUR)
+    assert kept == later
 
 
 def test_pool_session_counts_frames_raw_bytes_lag_and_reconnects_into_its_meter(

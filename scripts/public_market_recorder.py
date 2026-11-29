@@ -1300,12 +1300,13 @@ def _previous[T](path: Path, read: Callable[[Path], T]) -> T | None:
         return None
 
 
-def trimmed_samples(samples: list[list[int]]) -> list[list[int]]:
-    """The free-bytes samples younger than STORAGE_DAYS before the newest one, at most the last
-    STORAGE_SAMPLES; by age only, so a sample stamped by a wall clock running behind deletes no
-    newer one (days_to_floor ignores samples stamped after its own time)."""
-    newest = max(stamp for stamp, _free in samples)
-    recent = [sample for sample in samples if sample[0] > newest - STORAGE_DAYS * DAY_MS]
+def trimmed_samples(samples: list[list[int]], stamp: int) -> list[list[int]]:
+    """The free-bytes samples younger than STORAGE_DAYS before the write's own stamp (no upper
+    bound), at most the last STORAGE_SAMPLES appended. A write with the wall clock behind deletes
+    nothing newer; a sample stamped far ahead (a wrong clock) is never deleted by age, but every
+    later write appends after it, so the count bound pushes it out (after STORAGE_SAMPLES writes);
+    days_to_floor ignores samples stamped after its own time meanwhile."""
+    recent = [sample for sample in samples if sample[0] > stamp - STORAGE_DAYS * DAY_MS]
     return recent[-STORAGE_SAMPLES:]
 
 
@@ -1318,7 +1319,8 @@ class VenueStatus(StreamMeter):
     state: floor is true from a refusal at the free-space floor until a publication succeeds
     again, floor_ms is the last refusal, and both carry across restarts (the worker exits at the
     floor and its supervisor restarts it). progress/storage/<venue>.json keeps the published bytes
-    per UTC day (of the wall clock at the publication) and the filesystem's free bytes at each
+    per UTC day as Journal.publish files them, by the UTC day of each row's own ts (a trade or gap
+    row's receive time, a Bybit taker bucket's start), and the filesystem's free bytes at each
     close. A window closes on the monotonic clock only: after STATUS_WINDOW_S since it opened
     (looked at every STATUS_TICK_S), and at the stop; both files are written then, and the status
     also at once when the FLOOR state changes. Its duration_s (monotonic) is what rates use; its
@@ -1425,7 +1427,7 @@ class VenueStatus(StreamMeter):
         try:
             durable_directory(folder)
             free, _total = disk_space(folder)
-            self.free = trimmed_samples([*self.free, [stamp, free]])
+            self.free = trimmed_samples([*self.free, [stamp, free]], stamp)
             storage = {"schema": 1, "venue": self.venue, "days": self.days, "free": self.free}
             publish_bytes(self.storage_path, canonical(storage), replace=True)
         except OSError as exc:

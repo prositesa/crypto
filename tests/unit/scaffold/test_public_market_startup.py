@@ -619,8 +619,6 @@ def expected_args(workers: Workers, mode: str) -> list[str]:
             tape,
             "--output-root",
             tape,
-            "--inventory",
-            str(workers.inventory),
         ]
     if mode in {"deribit", "liquidations"}:
         return ["--root", tape]
@@ -672,8 +670,8 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         assert row["launcher_fd"] is False
         assert row["reload_fd"] is False
         assert row["takeover_fd"] is False
-        # Exact argv: only live-binance (pinned) and reconcile read the inventory; history tools
-        # read the config.
+        # Exact argv: only live-binance (pinned) reads the inventory; reconcile (LIVE-DESIGN 9.1)
+        # and the other history tools read the config.
         assert row["args"] == expected_args(workers, row["mode"])
         assert_held(workers.run / f"{row['mode']}.launcher.lock")
         assert stat.S_IMODE((workers.run / f"{row['mode']}.log").stat().st_mode) == PRIVATE_FILE

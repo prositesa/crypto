@@ -304,6 +304,15 @@ def test_no_host_clock_read_outside_the_clock_module() -> None:
         "scripts/public_market_reconcile.py": {
             "utc_ms": "time.time_ns reads the host clock",
         },
+        # LIVE-DESIGN 11 (L0): the archival workers' own copies of the recorder's helpers.
+        "scripts/public_liquidation_recorder.py": {
+            "now_ms": "time.time_ns reads the host clock",
+            "monotonic_s": "time.monotonic reads the host clock",
+        },
+        "scripts/public_deribit_recorder.py": {
+            "now_ms": "time.time_ns reads the host clock",
+            "monotonic_s": "time.monotonic reads the host clock",
+        },
     }
     for label, helpers in public_clocks.items():
         path = PROJECT_ROOT / label

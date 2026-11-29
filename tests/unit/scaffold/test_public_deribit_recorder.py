@@ -24,7 +24,6 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 import websockets
 from scripts import public_deribit_recorder as deribit
-from scripts import public_market_recorder as shared
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
@@ -219,7 +218,7 @@ def test_actual_trade_frames_heartbeat_late_publication_and_raw_gzip(
         assert trade["unknown_instruments"] == [NAME]
         assert trade["heartbeat_acknowledged"] is True
         assert trade["continuous_coverage"] is False
-        journal = shared.Journal(tmp_path)
+        journal = deribit.Journal(tmp_path)
         buffer = deribit.Buffer(journal)
         for row in received:
             await buffer.emit(row)
@@ -630,7 +629,7 @@ def test_durable_retry_reuses_identical_batch_after_lost_ack_and_new_arrival(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     room(monkeypatch)
-    journal = shared.Journal(tmp_path)
+    journal = deribit.Journal(tmp_path)
 
     class LostAck:
         def __init__(self) -> None:
@@ -667,7 +666,7 @@ def test_run_stop_drains_new_rows_behind_a_frozen_lost_ack_batch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     room(monkeypatch)
-    journal = shared.Journal(tmp_path)
+    journal = deribit.Journal(tmp_path)
 
     class LostAck:
         def __init__(self) -> None:
@@ -721,7 +720,7 @@ def test_reserve_failure_retains_backlog_without_deleting_prior_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     room(monkeypatch)
-    journal = shared.Journal(tmp_path)
+    journal = deribit.Journal(tmp_path)
     sentinel = tmp_path / "user-history.zip"
     sentinel.write_bytes(b"keep actual user history")
 
@@ -752,7 +751,7 @@ def test_bounded_backlog_backpressures_then_releases_after_actual_publication(
     async def exercise() -> None:
         row = {"ts": STAMP, "data": "bounded"}
         size = len(json.dumps(row, separators=(",", ":")).encode())
-        buffer = deribit.Buffer(shared.Journal(tmp_path), limit=size)
+        buffer = deribit.Buffer(deribit.Journal(tmp_path), limit=size)
         await buffer.emit(row)
         entered = asyncio.Event()
 
@@ -779,7 +778,7 @@ def test_cancellation_joins_real_writer_before_retry_and_never_loses_pending_byt
     room(monkeypatch)
     entered = threading.Event()
     release = threading.Event()
-    journal = shared.Journal(tmp_path)
+    journal = deribit.Journal(tmp_path)
 
     class BlockedWriter:
         def publish(self, area: str, batch: list[dict[str, Any]]) -> int:
@@ -830,7 +829,7 @@ def test_run_stop_joins_real_http_and_flushes_other_currency_stream(
         durable_streams = asyncio.Event()
         stop = asyncio.Event()
         persisted_currencies: set[str] = set()
-        journal = shared.Journal(tmp_path)
+        journal = deribit.Journal(tmp_path)
         loop = asyncio.get_running_loop()
 
         class ObservedWriter:
@@ -898,13 +897,14 @@ def test_actual_flock_prevents_duplicate_recorder_without_touching_shared_locks(
     assert not (tmp_path / ".live.lock").exists()
 
 
-def test_isolated_installed_cli_with_actual_sibling_locks_flushes_and_stops(tmp_path: Path) -> None:
+def test_isolated_installed_cli_without_sibling_locks_flushes_and_stops(tmp_path: Path) -> None:
+    # LIVE-DESIGN 11 (L0): the installed worker runs alone, without public_market_recorder.py.
     installed = tmp_path / "installed"
     installed.mkdir()
-    for module in (deribit, shared):
-        module_file = module.__file__
-        assert module_file is not None
-        shutil.copyfile(module_file, installed / Path(module_file).name)
+    module_file = deribit.__file__
+    assert module_file is not None
+    shutil.copyfile(module_file, installed / Path(module_file).name)
+    assert [path.name for path in installed.iterdir()] == ["public_deribit_recorder.py"]
     root = tmp_path / "new-parent" / "new-child" / "capture"
     program = r"""
 import importlib.util,os,sys

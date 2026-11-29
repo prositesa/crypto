@@ -27016,7 +27016,7 @@
     }
   },
   "p5_d9_posttrain_repair_current": {
-    "updated_utc": "2026-11-29T04:04:50.371146+00:00",
+    "updated_utc": "2026-11-29T06:12:05.427886+00:00",
     "head": "53ab907849d933b824f270166f217185e4db8ded",
     "main_included": "fe7fabf63bb9cdfe69da720cf14770691747e3b1",
     "main_merge": "c039f5906c",
@@ -27085,8 +27085,8 @@
       "router_production": "172.31.0.2 timed out in sync; no production act",
       "test3_read_only_recheck": "SSH uname aarch64 succeeded; user action not needed"
     },
-    "qualification": "NOT_CLOSED; one repaired-carrier FULL train, original d9 RED retained; no strict delta assumption",
-    "next": "WHOLE X86 IS TERMINAL GREEN on H53ab (tools/A2030/B59322+one declared SI5-router skip), archive7791df3c independently verified; DO NOT RERUN. Native27649 only remains: actual A2030 GREEN, wait B1/B2/B3 then official aggregate/source/archives/cleanup. No second PG/collections/review or component tests. Once actual BATCH_GREEN, exact ordinary merge216 and approved OptionB metadata/API/memory/owned cleanup closure.",
+    "qualification": "NOT_CLOSED; actual native member RED on current H; original source/receipt intact; x86 whole GREEN retained unchanged",
+    "next": "WHOLE X86 GREEN preserved/no rerun. Current3 diagnostic90789 also TERMINAL0: original3PASS, six finite snapshots allOBSERVED_ONLY/errors[]/overflowfalse, archive31b999fc; DO NOT RERUN XB. Actual nativeB1 RED3 predicate age stillUNKNOWN; wait original27649 B2/B3 complete+cleanup, then same3 finite nativeobserver once on test3/currentH using actual -3-XB proof path. Do not touch frozenH or guess freshness/timer/sourcefix. Retain complete RED and assess all6delta conditions after measured causes; no phase closure/merge/API yet.",
     "pushed_PR216_head": "53ab907849d933b824f270166f217185e4db8ded",
     "source_src_tree_unchanged": true,
     "source_status": "Original d9 whole RED; fixture repairs only, no product Source modifications; no phase acceptance.",
@@ -27149,6 +27149,20 @@
             "expected_deselected": 0,
             "seconds": 1827.8,
             "verdict": "GREEN",
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+          },
+          {
+            "label": "P5-FINAL-53AB907-20261129-NATIVE-B1",
+            "leg": "B",
+            "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-B1.json",
+            "selected": 21999,
+            "passed": 21996,
+            "expected_selected": 21999,
+            "deselected": 0,
+            "expected_deselected": 0,
+            "seconds": 8347.9,
+            "verdict": "RED",
             "identity": "PROVEN_CLEAN_AND_UNCHANGED",
             "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
           }
@@ -27318,6 +27332,20 @@
         "verdict": "GREEN",
         "identity": "PROVEN_CLEAN_AND_UNCHANGED",
         "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+      },
+      {
+        "label": "P5-FINAL-53AB907-20261129-NATIVE-B1",
+        "leg": "B",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-53AB907-20261129-NATIVE-B1.json",
+        "selected": 21999,
+        "passed": 21996,
+        "expected_selected": 21999,
+        "deselected": 0,
+        "expected_deselected": 0,
+        "seconds": 8347.9,
+        "verdict": "RED",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
       }
     ],
     "final_whole_x86_terminal": {
@@ -27352,6 +27380,48 @@
       "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-53AB907-20261129-X86.zip",
       "archive_sha256": "7791df3c2c8a36c0ec17bd8ad5cfe0425386151d6abed9c1a7362371b946bad2",
       "worktree_removed": true
+    },
+    "measured_current_native_failures": {
+      "B1": {
+        "passed": 21996,
+        "failed": 3,
+        "seconds": 8347.9,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+      },
+      "ids": [
+        "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]",
+        "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+        "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary"
+      ],
+      "known": "own_rollback pre-feature/pre-observer rejected original P4 STALE_MARKET_DATA; campaign2 at paper_plans310 missingheld/answer/approval (not313 mismatch), original outcome unknown",
+      "missing": "actual intake outcome and quality missing/age predicates; no numeric timer cause proven",
+      "log": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/P5-FINAL-53AB907-20261129-NATIVE/.cache/linux-gate/P5-FINAL-53AB907-20261129-NATIVE-B1/run-0001/router-pytest-B.log",
+      "owners": "p5_default_contract_repairs own_rollback causalfields; p5_money_scenarios common finite passiveobserver/caller; cache-only no tracked edits/tests/launch"
+    },
+    "initial_p4_three_probe": {
+      "label": "DIAG-P5-53AB-INITIAL-P4-3-XB-R1",
+      "session": 90789,
+      "target": "x86",
+      "status": "TERMINAL0_DIAGNOSTIC_ONLY_ORIGINAL3PASS_OBSERVER_VALIDATED",
+      "manifest_sha256": "f1a0cc60f3ea13c9255962a8b8fd4988b7861d6e5e988bfe7112305021ffd67d",
+      "caller_sha256": "26a15318aff4738127bab10be4a3bcacfc8d5afd08eb66abc4d5a1960a41ba48",
+      "source_head": "53ab907849d933b824f270166f217185e4db8ded",
+      "source_overlays": 0,
+      "proof": {
+        "qualification": "NONE_DIAGNOSTIC_ONLY",
+        "original_gate_exit": 0,
+        "official_child_terminal": true,
+        "frozen_removed": true,
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-53AB-INITIAL-P4-3-XB-R1.zip",
+          "sha256": "31b999fc6a2cb13802904cc15ae1b0d8889d2cca10c2af0bae5bfdaac615ccf7"
+        },
+        "primary_error_type": null,
+        "secondary_errors": []
+      },
+      "observer_records": 6,
+      "observer_errors": [],
+      "observer_overflow": false
     }
   }
 }

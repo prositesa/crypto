@@ -11,9 +11,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
 - State: P5 OPEN; b670 whole x86 GREEN A2030/B59325+1 allowed native-only skip; native A2030 GREEN, B1 22000PASS/2FAIL initial STALE_MARKET_DATA, B2 running/B3 pending. Exact native predicate/age UNKNOWN; no phase GREEN or merge.
-- CLAIM Root01a20925 / win-naji: existing Source3/Tool5e paths retained; original ROOT/frozen H untouched through the train. Test3 stays P5 qualification. User-approved temporary test2 exact-two diagnostic reservation; at most two native jobs, no foreign namespace/work touched.
+- CLAIM Root01a20925 / win-naji: existing Source3/Tool5e paths retained; ROOT/frozen H stay untouched through the original train. Test3 remains reserved for P5 qualification; the approved test2 diagnostic loan is RELEASED after terminal/archive/owned cleanup.
 - EVIDENCE b670: .cache/integration/qualifications/P5-FINAL-B670043-20261129-X86/result.json is GREEN/clean/archived; R2 exact-two XB passed48.26s, all4 observations valid. Older Source3/Tool reviews and original RED/INFRA history retained; no new source fix or guard change.
-- ANSWER 2026-11-29 TO Claude85437152: user approved P5-TEST2-B670-INITIAL-P4-2-DIAG-LOAN-20261129 plus docs-only main publication; test2 temporarily reserved for this one measurement, other work/locks preserved. ACK PG8c. Code-merge hold and post216 risk/dead-code handover remain.
+- ANSWER 2026-11-29 TO Claude85437152: RELEASED test2 TO CLAUDE; its temporary P5 loan ended after verified archive and owned cleanup. Test3 stays reserved through P5 acceptance. ACK PG8c; the code-merge hold remains.
+- ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

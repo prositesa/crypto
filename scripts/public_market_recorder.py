@@ -1240,16 +1240,17 @@ def proc_cpu_ticks(line: str) -> int:
     return int(fields[PROC_UTIME_FIELD]) + int(fields[PROC_STIME_FIELD])
 
 
-def proc_peak_rss(text: str) -> int:
-    """VmHWM (the peak resident set) of a /proc/<pid>/status text, in bytes."""
+def proc_status_bytes(text: str, field: str) -> int:
+    """A kB field of a /proc/<pid>/status text, in bytes: VmHWM is the peak resident set of the
+    process's life, VmRSS the current one."""
     for line in text.splitlines():
         name, _separator, value = line.partition(":")
-        if name == "VmHWM":
+        if name == field:
             number, unit = value.split()
             if unit != "kB":
-                raise ValueError(f"VmHWM unit {unit!r}")
+                raise ValueError(f"{field} unit {unit!r}")
             return int(number) * 1024
-    raise ValueError("VmHWM missing from the /proc status")
+    raise ValueError(f"{field} missing from the /proc status")
 
 
 def read_status(path: Path) -> tuple[list[dict[str, Any]], bool, int | None]:
@@ -1312,11 +1313,13 @@ class VenueStatus(StreamMeter):
     free-space floor until a publication succeeds again, floor_ms is the last refusal, and both
     carry across restarts (the worker exits at the floor and its supervisor restarts it).
     progress/storage/<venue>.json keeps the published bytes per UTC day and the filesystem's free
-    bytes at each close. A window closes at the first tick of a new UTC hour (the module clock) and
-    at the stop, and both files are written then; the status is also written at once when the
-    FLOOR state changes. A file that cannot be written is logged and written at the next close; a
-    previous file that cannot be read is logged and started afresh: a report never stops the
-    recording."""
+    bytes at each close. A window closes at the first tick of a later UTC hour (the module clock;
+    a wall clock stepped back closes nothing) and at the stop, and both files are written then;
+    the status is also written at once when the FLOOR state changes. A window never ends before it
+    opened. Each window holds the process's peak RSS of its life so far (VmHWM) and its current
+    RSS at the close (VmRSS), so growth below an early peak still shows. A file that cannot be
+    written is logged and written at the next close; a previous file that cannot be read is logged
+    and started afresh: a report never stops the recording."""
 
     def __init__(
         self,
@@ -1345,8 +1348,9 @@ class VenueStatus(StreamMeter):
             self.tick()
 
     def tick(self) -> None:
+        """Close the window once the module clock is in a later UTC hour than its opening."""
         stamp = now_ms()
-        if stamp // HOUR_MS != self.opened_ms // HOUR_MS:
+        if stamp // HOUR_MS > self.opened_ms // HOUR_MS:
             self.close(stamp)
 
     def stop(self) -> None:
@@ -1354,13 +1358,16 @@ class VenueStatus(StreamMeter):
         self.close(now_ms())
 
     def close(self, stamp: int) -> None:
-        """Close the open window at stamp into the status, add its published bytes and a
-        free-bytes sample to the storage, open the next window and write both files."""
-        ticks, peak = self._usage()
+        """Close the open window at stamp (never before its opening: a wall clock stepped back is
+        held at the opening) into the status, add its published bytes and a free-bytes sample to
+        the storage, open the next window and write both files."""
+        stamp = max(stamp, self.opened_ms)
+        ticks, peak, resident = self._usage()
         cpu = None
         if ticks is not None and self.opened_ticks is not None:
             cpu = (ticks - self.opened_ticks) / os.sysconf("SC_CLK_TCK")
-        entry = {"from_ms": self.opened_ms, "to_ms": stamp, "cpu_s": cpu, "max_rss_bytes": peak}
+        entry = {"from_ms": self.opened_ms, "to_ms": stamp, "cpu_s": cpu}
+        entry |= {"max_rss_bytes": peak, "rss_bytes": resident}
         self.hours = [*self.hours, entry | self.window.summary()][-STATUS_HOURS:]
         self.window, self.opened_ms, self.opened_ticks = StatusWindow(), stamp, ticks
         for day, size in self.day_bytes.items():
@@ -1373,16 +1380,18 @@ class VenueStatus(StreamMeter):
     def floor_changed(self) -> None:
         self._write_status()
 
-    def _usage(self) -> tuple[int | None, int | None]:
-        """This process's CPU clock ticks and peak RSS bytes; (None, None), logged, when /proc
-        cannot be read."""
+    def _usage(self) -> tuple[int | None, int | None, int | None]:
+        """This process's CPU clock ticks, peak RSS bytes (VmHWM) and current RSS bytes (VmRSS);
+        all None, logged, when /proc cannot be read."""
         try:
             ticks = proc_cpu_ticks(self.proc_stat.read_text(encoding="utf-8", errors="replace"))
-            peak = proc_peak_rss(self.proc_status.read_text(encoding="utf-8", errors="replace"))
+            text = self.proc_status.read_text(encoding="utf-8", errors="replace")
+            peak = proc_status_bytes(text, "VmHWM")
+            resident = proc_status_bytes(text, "VmRSS")
         except (OSError, ValueError, IndexError) as exc:
             LOG.warning("%s status: process usage unreadable: %s", self.venue, exc)
-            return None, None
-        return ticks, peak
+            return None, None, None
+        return ticks, peak, resident
 
     def _write_status(self) -> None:
         status = {

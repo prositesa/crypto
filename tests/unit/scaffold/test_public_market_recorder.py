@@ -4357,16 +4357,17 @@ HOUR = 3_600_000
 DAY = 86_400_000
 
 
-def _fake_proc(folder: Path, utime: int, stime: int) -> tuple[Path, Path]:
+def _fake_proc(folder: Path, utime: int, stime: int, rss_kb: int = 12_345) -> tuple[Path, Path]:
     """Fake /proc/self/stat and /proc/self/status. The command name holds spaces and parentheses
     and every other stat field holds its own field number, so a neighbour of utime (field 14) or
-    stime (field 15) reads another value; VmPeak and VmRSS differ from VmHWM (54,321 kB)."""
+    stime (field 15) reads another value; VmPeak (999,999 kB) and VmRSS (rss_kb) differ from
+    VmHWM (54,321 kB)."""
     folder.mkdir(parents=True, exist_ok=True)
     fields = ["S", *map(str, range(4, 14)), str(utime), str(stime), *map(str, range(16, 53))]
     stat_path, status_path = folder / "stat", folder / "status"
     stat_path.write_text(f"4242 (live (x) worker) {' '.join(fields)}\n", encoding="utf-8")
     status_path.write_text(
-        "Name:\tpython3\nVmPeak:\t  999999 kB\nVmHWM:\t   54321 kB\nVmRSS:\t   12345 kB\n",
+        f"Name:\tpython3\nVmPeak:\t  999999 kB\nVmHWM:\t   54321 kB\nVmRSS:\t{rss_kb:>8} kB\n",
         encoding="utf-8",
     )
     return stat_path, status_path
@@ -4456,7 +4457,8 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
     journal.publish(
         "gaps/binance", [{"ts": opened, "data": closed}, {"ts": opened, "data": stopped}]
     )
-    _fake_proc(tmp_path / "proc", 1_700, 900)
+    # At the close the process holds 23,456 kB (VmRSS), below its earlier peak (VmHWM).
+    _fake_proc(tmp_path / "proc", 1_700, 900, rss_kb=23_456)
     clock[0] = STATUS_HOUR_MS + HOUR + 2_000
     status.tick()
     published = _gz_bytes(root, "trades", "gaps")
@@ -4479,6 +4481,7 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
                 # (1,700 + 900) - (1,000 + 800) = 800 clock ticks at 250 per second.
                 "cpu_s": 3.2,
                 "max_rss_bytes": 54_321 * 1024,
+                "rss_bytes": 23_456 * 1024,
                 "reconnects": 2,
                 "gaps": 2,
                 "gap_ms": 4_000,
@@ -4622,6 +4625,22 @@ OUTSIDE = [(TREND_AT_MS - 8 * DAY, 1), (TREND_AT_MS + HOUR, 10**15)]
             | {"decrease_bytes_per_day": 10 * 10**9, "days_to_floor": 20.0},
             id="exactly-a-day",
         ),
+        # Days are rounded to one decimal: 4 GB above the floor at 10 GB a day is 0.4 (not 0 or
+        # 1), and 24.6 GB is 2.46 days, shown as 2.5 (not 2.4, 2 or 3).
+        pytest.param(
+            [(TREND_AT_MS - DAY, 114 * 10**9), (TREND_AT_MS, 104 * 10**9)],
+            104 * 10**9,
+            {"samples": 2, "span_days": 1.0, "trend": "decreasing"}
+            | {"decrease_bytes_per_day": 10 * 10**9, "days_to_floor": 0.4},
+            id="under-a-day-to-the-floor",
+        ),
+        pytest.param(
+            [(TREND_AT_MS - DAY, 134_600_000_000), (TREND_AT_MS, 124_600_000_000)],
+            124_600_000_000,
+            {"samples": 2, "span_days": 1.0, "trend": "decreasing"}
+            | {"decrease_bytes_per_day": 10 * 10**9, "days_to_floor": 2.5},
+            id="a-fraction-rounded-to-one-decimal",
+        ),
         pytest.param(
             _line(TREND_AT_MS - 5 * DAY, 21, 500 * 10**9, -10 * 10**9),
             90 * 10**9,
@@ -4652,9 +4671,10 @@ def test_days_to_floor_from_the_filesystems_own_free_bytes_trend(
 
 
 def _agg_frame(aggregate: int, event_ms: int) -> dict[str, Any]:
-    """A Binance aggTrade stream frame with its event time E."""
+    """A Binance aggTrade stream frame with its event time E; its trade time T is 100 s earlier,
+    so a lag taken from T instead of E shows."""
     data = {"e": "aggTrade", "E": event_ms, "s": "BTCUSDT", "a": aggregate, "p": "100.01"}
-    return {"stream": "btcusdt@aggTrade", "data": data | {"q": "0.001", "T": event_ms}}
+    return {"stream": "btcusdt@aggTrade", "data": data | {"q": "0.001", "T": event_ms - 100_000}}
 
 
 async def _record_until_the_floor(
@@ -4759,7 +4779,7 @@ def test_binance_worker_at_the_floor_exits_showing_floor_and_keeps_every_file(
     ]
     [hour] = _status(root, "binance")["hours"]
     assert type(hour.pop("cpu_s")) is float
-    assert hour.pop("max_rss_bytes") > 0
+    assert hour.pop("max_rss_bytes") >= hour.pop("rss_bytes") > 0
     raw = sum(len(json.dumps(frame)) for frame in frames)
     assert hour == {
         "from_ms": fixed,
@@ -4775,7 +4795,7 @@ def test_binance_worker_at_the_floor_exits_showing_floor_and_keeps_every_file(
         "gap_ms": 0,
         "floor_refusals": 3,
         "connections": {
-            # Lags 250 and 6,000 (E against the receive time).
+            # Lags 250 and 6,000: E against the receive time (T would give 100,250 and 106,000).
             "c00": {
                 "messages": 2,
                 "raw_bytes": raw,
@@ -4872,6 +4892,88 @@ def test_status_closes_one_window_per_utc_hour_through_the_module_clock(
     # 4 to 62 after 10:00; with the two above that is 61, and the newest 48 are kept.
     ends = [hour["to_ms"] for hour in _status(root, "bybit")["hours"]]
     assert ends == [STATUS_HOUR_MS + n * HOUR + 5_000 for n in range(15, 63)]
+
+
+def test_a_wall_clock_stepped_back_closes_no_window_and_none_ends_before_it_opened(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A step back across an hour boundary is not a new hour: no window closes. A stop with the
+    clock behind the window's opening holds the end at the opening (never a negative window)."""
+    _room(monkeypatch)
+    opened = STATUS_HOUR_MS + 50 * 60_000
+    clock = [opened]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    status = _venue_status(root, "bybit", tmp_path / "proc")
+    status.received("c00", "a")
+    clock[0] = STATUS_HOUR_MS - 10 * 60_000
+    status.tick()
+    assert not (root / "progress/streams/bybit/status.json").exists()
+    clock[0] = STATUS_HOUR_MS + HOUR + 5_000
+    status.tick()
+    clock[0] = STATUS_HOUR_MS + HOUR - 5 * 60_000
+    status.tick()
+    status.stop()
+    windows = [(h["from_ms"], h["to_ms"], h["messages"]) for h in _status(root, "bybit")["hours"]]
+    assert windows == [
+        (opened, STATUS_HOUR_MS + HOUR + 5_000, 1),
+        (STATUS_HOUR_MS + HOUR + 5_000, STATUS_HOUR_MS + HOUR + 5_000, 0),
+    ]
+
+
+def test_venue_worker_runs_its_hourly_status_writer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """live_worker starts the status writer beside its job: each hour the module clock crosses
+    closes a window and adds a free-bytes sample while the job still records (before its stop).
+    Fake clock and sleeps: each status tick moves the clock one hour; the settings re-read and
+    the status loop after its second tick wait for ever."""
+    _room(monkeypatch)
+    opened = STATUS_HOUR_MS + 600_000
+    clock = [opened]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
+    meters: list[recorder.StreamMeter | None] = []
+    ticks: list[float] = []
+
+    async def recording(
+        _root: Path, _symbols: list[str], _venue: str, meter: recorder.StreamMeter | None = None
+    ) -> None:
+        meters.append(meter)
+        await asyncio.Event().wait()
+
+    async def run() -> tuple[list[int], list[int]]:
+        written = asyncio.Event()
+
+        async def driven_sleep(seconds: float) -> None:
+            if seconds == recorder.STATUS_TICK_S and len(ticks) < 2:
+                ticks.append(seconds)
+                clock[0] += HOUR
+                return
+            if seconds == recorder.STATUS_TICK_S:
+                written.set()
+            await asyncio.Event().wait()
+
+        monkeypatch.setattr(asyncio, "sleep", driven_sleep)
+        worker = asyncio.create_task(recorder.live_worker(root, "binance", settings, ["BTCUSDT"]))
+        try:
+            await asyncio.wait_for(written.wait(), WAIT_S)
+            assert not worker.done()
+            ends = [hour["to_ms"] for hour in _status(root, "binance")["hours"]]
+            samples = [sample[0] for sample in _storage(root, "binance")["free"]]
+        finally:
+            worker.cancel()
+            await asyncio.gather(worker, return_exceptions=True)
+        return ends, samples
+
+    monkeypatch.setattr(recorder, "stream", recording)
+    ends, samples = asyncio.run(run())
+    assert ends == samples == [opened + HOUR, opened + 2 * HOUR]
+    assert len(meters) == 1
+    assert isinstance(meters[0], recorder.VenueStatus)
+    # The stop then closes the last window too.
+    assert len(_status(root, "binance")["hours"]) == 3
 
 
 def test_storage_file_adds_each_days_published_bytes_across_restarts(
@@ -5040,7 +5142,7 @@ def test_unreadable_previous_files_or_proc_start_afresh_and_never_stop_the_statu
     assert caplog.text.count("unreadable, started afresh") == 2
     assert caplog.text.count("okx status: process usage unreadable") == 2
     [hour] = _status(root, "okx")["hours"]
-    assert (hour["cpu_s"], hour["max_rss_bytes"]) == (None, None)
+    assert (hour["cpu_s"], hour["max_rss_bytes"], hour["rss_bytes"]) == (None, None, None)
     assert _storage(root, "okx")["days"] == {}
 
 

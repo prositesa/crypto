@@ -1,13 +1,15 @@
 """The kept Kraken logic of the tape recorder, with no network: the trade stream's ready rule,
-the per-product trade_snapshot gap rows, the hourly subscription refresh, the live PF_ list and
+the per-product trade_snapshot gap rows, the subscription refresh, the live crypto PF_ list and
 the shared REST pause. These were the Kraken checks of the deleted --selftest."""
 
 from __future__ import annotations
 
+import ast
 import asyncio
 import contextlib
 import json
 from dataclasses import dataclass
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Self
 
@@ -19,7 +21,6 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
-    from pathlib import Path
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 T = 1_792_200_000_000
@@ -195,17 +196,17 @@ def test_hourly_instrument_refresh_updates_the_open_subscription(
     rest = ScriptedRest(
         [
             instruments(
-                {"symbol": "PF_XBTUSD"},
-                {"symbol": "PF_OLDUSD"},
-                {"symbol": "PI_XBTUSD"},
-                {"symbol": "PF_GONEUSD", "isExpired": True},
+                {"symbol": "PF_XBTUSD", "category": "Layer 1"},
+                {"symbol": "PF_OLDUSD", "category": "DeFi"},
+                {"symbol": "PI_XBTUSD", "category": "Layer 1"},
+                {"symbol": "PF_GONEUSD", "category": "Meme", "isExpired": True},
             ),
             None,  # a failed or paused read keeps the list and retries in a minute
             instruments(),  # no live PF_ perpetual: the list is kept, never emptied
             instruments(
-                {"symbol": "PF_XBTUSD"},
-                {"symbol": "PF_NEWUSD"},
-                {"symbol": "PF_HALTUSD", "tradeable": False},
+                {"symbol": "PF_XBTUSD", "category": "Layer 1"},
+                {"symbol": "PF_NEWUSD", "category": "AI"},
+                {"symbol": "PF_HALTUSD", "category": "DeFi", "tradeable": False},
             ),
         ]
     )
@@ -246,19 +247,85 @@ def test_hourly_instrument_refresh_updates_the_open_subscription(
     assert rest.paths == ["/instruments"] * 4
 
 
-def test_live_perpetuals_are_tradeable_unexpired_pf_names() -> None:
-    assert tape.live_perpetuals(
-        [
-            {"symbol": "PF_XBTUSD"},
-            {"symbol": "PF_GONEUSD", "isExpired": True},
-            {"symbol": "PI_XBTUSD"},
-            {"symbol": "FF_XBTUSD_261225"},
-            {"symbol": "PF_HALTUSD", "tradeable": False},
-            {"symbol": 7},
-            "PF_TEXTUSD",
-        ]
-    ) == {"PF_XBTUSD"}
+def test_live_perpetuals_are_tradeable_unexpired_crypto_pf_names() -> None:
+    """Crypto only (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127): categories as measured on
+    2026-11-28 (/derivatives/api/v3/instruments); the instrument's own tradfi flag is ignored (it
+    was false for xStocks). An unclassified category or none is not recorded and is reported."""
+    answer = [
+        {"symbol": "PF_XBTUSD", "category": "Layer 1", "tradfi": False},
+        {"symbol": "PF_USDCUSD", "category": "Stablecoin"},
+        {"symbol": "PF_GONEUSD", "category": "Meme", "isExpired": True},
+        {"symbol": "PI_XBTUSD", "category": "Layer 1"},
+        {"symbol": "FF_XBTUSD_261225", "category": "Layer 1"},
+        {"symbol": "PF_HALTUSD", "category": "DeFi", "tradeable": False},
+        {"symbol": "PF_AAPLXUSD", "category": "xStocks", "tradfi": False},
+        {"symbol": "PF_EURUSD", "category": "Forex", "tradfi": True},
+        {"symbol": "PF_PAXGUSD", "category": "Real-world assets"},  # tokenized gold
+        {"symbol": "PF_QBITUSD", "category": "Quantum"},  # a category nobody measured
+        {"symbol": "PF_BARECATUSD"},
+        {"symbol": 7},
+        "PF_TEXTUSD",
+    ]
+    assert tape.live_perpetuals(answer) == {"PF_XBTUSD", "PF_USDCUSD"}
+    assert tape.unclassified_perpetuals(answer) == {"PF_QBITUSD": "Quantum", "PF_BARECATUSD": ""}
     assert tape.live_perpetuals(None) == set()
+    assert tape.unclassified_perpetuals(None) == {}
+
+
+def test_the_crypto_rule_is_venues_py_rule() -> None:
+    """One rule for the history (venues.py) and the live feed (tape_recorder.py): the copied
+    constants are equal and kraken_class is AST-identical."""
+    from deploy.router import venues  # noqa: PLC0415 -- only this test reads the history tool.
+
+    for name in ("KRAKEN_TRADFI", "TOKENIZED_GOLD", "TOKENIZED_GOLD_RULE", "KRAKEN_CRYPTO"):
+        assert getattr(tape, name) == getattr(venues, name), name
+    assert tape.KRAKEN_CRYPTO_SEEN == venues.KRAKEN_CRYPTO_SEEN
+
+    def dump(path: Path) -> str:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        (node,) = [
+            n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "kraken_class"
+        ]
+        return ast.dump(node, include_attributes=False)
+
+    assert dump(Path(tape.__file__)) == dump(Path(venues.__file__))
+
+
+def test_instruments_are_read_every_five_minutes() -> None:
+    assert tape.KRAKEN_INSTRUMENTS_EVERY_S == 300.0  # LIVE-DESIGN 3
+
+
+def test_an_unclassified_category_is_warned_once_per_change(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(tape, "time", SimpleNamespace(monotonic=lambda: MONO))
+    crypto = {"symbol": "PF_XBTUSD", "category": "Layer 1"}
+    odd = {"symbol": "PF_QBITUSD", "category": "Quantum"}
+    rest = ScriptedRest(
+        [instruments(crypto, odd), instruments(crypto, odd), instruments(crypto), None]
+    )
+    rounds = len(rest.answers)
+
+    async def scenario() -> None:
+        stop = asyncio.Event()
+        kraken = tape.KrakenTrades()
+        waits: list[float] = []
+
+        async def wait_until(_stop: asyncio.Event, _deadline: float) -> None:
+            waits.append(_deadline)
+            if len(waits) == rounds:
+                stop.set()
+
+        monkeypatch.setattr(tape, "wait_until", wait_until)
+        await asyncio.wait_for(tape.poll_kraken_instruments(stop, rest, kraken), WAIT_S)
+        assert kraken.symbols == frozenset({"PF_XBTUSD"})
+
+    with caplog.at_level("WARNING", logger=tape.log.name):
+        asyncio.run(scenario())
+    warned = [r.getMessage() for r in caplog.records if "unclassified" in r.getMessage()]
+    assert len(warned) == 1
+    assert "PF_QBITUSD" in warned[0]
+    assert "Quantum" in warned[0]
 
 
 class StreamSocket:

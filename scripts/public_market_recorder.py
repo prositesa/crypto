@@ -124,11 +124,11 @@ BINANCE_CONNECTION_LIFE_S = 86_400
 # The venue worker's status and storage files (LIVE-DESIGN 5.3 status, 8).
 HOUR_MS = 3_600_000
 DAY_MS = 86_400_000
-# How often the status writer looks at the module clock for the end of the UTC hour.
+# How often the status writer looks at the monotonic clock for the end of its window.
 STATUS_TICK_S = 10
-# A window also closes once it has run an hour and a tick by the monotonic clock, whatever the
-# wall clock does (stopped, or stepped back after running ahead).
-STATUS_WINDOW_S = HOUR_MS // 1000 + STATUS_TICK_S
+# A status window closes after this long by the monotonic clock (and at the stop); the wall clock
+# never decides a close.
+STATUS_WINDOW_S = HOUR_MS // 1000
 # Closed windows kept in progress/streams/<venue>/status.json: two measure days of hours.
 STATUS_HOURS = 48
 # progress/storage/<venue>.json keeps the published bytes of the last STORAGE_DAYS UTC days and
@@ -1300,10 +1300,12 @@ def _previous[T](path: Path, read: Callable[[Path], T]) -> T | None:
         return None
 
 
-def trimmed_samples(samples: list[list[int]], now: int) -> list[list[int]]:
-    """The free-bytes samples of the STORAGE_DAYS up to now, at most STORAGE_SAMPLES. A sample
-    stamped after now was taken while the wall clock ran ahead and is dropped."""
-    recent = [sample for sample in samples if now - STORAGE_DAYS * DAY_MS < sample[0] <= now]
+def trimmed_samples(samples: list[list[int]]) -> list[list[int]]:
+    """The free-bytes samples younger than STORAGE_DAYS before the newest one, at most the last
+    STORAGE_SAMPLES; by age only, so a sample stamped by a wall clock running behind deletes no
+    newer one (days_to_floor ignores samples stamped after its own time)."""
+    newest = max(stamp for stamp, _free in samples)
+    recent = [sample for sample in samples if sample[0] > newest - STORAGE_DAYS * DAY_MS]
     return recent[-STORAGE_SAMPLES:]
 
 
@@ -1311,21 +1313,21 @@ class VenueStatus(StreamMeter):
     """A venue worker's status and storage files (LIVE-DESIGN 5.3 status, 8); the worker's own
     .live-<venue>.lock makes it their one writer.
 
-    progress/streams/<venue>/status.json keeps the last STATUS_HOURS closed windows (one per UTC
-    hour; a start or a stop splits one) and the FLOOR state: floor is true from a refusal at the
-    free-space floor until a publication succeeds again, floor_ms is the last refusal, and both
-    carry across restarts (the worker exits at the floor and its supervisor restarts it).
-    progress/storage/<venue>.json keeps the published bytes per UTC day and the filesystem's free
-    bytes at each close, never a sample stamped after the wall time of its write. A window closes
-    at the first tick of a later UTC hour (the module clock), once it has run STATUS_WINDOW_S by
-    the monotonic clock (whatever the wall clock does), and at the stop; both files are written
-    then, and the status also at once when the FLOOR state changes. Each window has its measured
-    duration_s (monotonic), so its rates never depend on the wall clock. A wall clock stepped back
-    behind the window's opening moves the opening there (logged, counters kept), so no window
-    ends before it opens. Each window holds the process's peak RSS of its life so far (VmHWM) and
-    its current RSS at the close (VmRSS), so growth below an early peak still shows. A file that
-    cannot be written is logged and written at the next close; a previous file that cannot be read
-    is logged and started afresh: a report never stops the recording."""
+    The status file is information: no code decides anything from its windows.
+    progress/streams/<venue>/status.json keeps the last STATUS_HOURS closed windows and the FLOOR
+    state: floor is true from a refusal at the free-space floor until a publication succeeds
+    again, floor_ms is the last refusal, and both carry across restarts (the worker exits at the
+    floor and its supervisor restarts it). progress/storage/<venue>.json keeps the published bytes
+    per UTC day (of the wall clock at the publication) and the filesystem's free bytes at each
+    close. A window closes on the monotonic clock only: after STATUS_WINDOW_S since it opened
+    (looked at every STATUS_TICK_S), and at the stop; both files are written then, and the status
+    also at once when the FLOOR state changes. Its duration_s (monotonic) is what rates use; its
+    from_ms and to_ms are the raw wall readings at its opening and its close, for information
+    (after a wall clock step, to_ms may be below from_ms). Each window holds the process's peak
+    RSS of its life so far (VmHWM) and its current RSS at the close (VmRSS), so growth below an
+    early peak still shows. A file that cannot be written is logged and written at the next close;
+    a previous file that cannot be read is logged and started afresh: a report never stops the
+    recording."""
 
     def __init__(
         self,
@@ -1349,42 +1351,24 @@ class VenueStatus(StreamMeter):
         self.days, self.free = ({}, []) if storage is None else storage
 
     async def run(self) -> None:
-        """Close the window at the end of each UTC hour, for the worker's life."""
+        """Look at the window every STATUS_TICK_S, for the worker's life."""
         while True:
             await asyncio.sleep(STATUS_TICK_S)
             self.tick()
 
     def tick(self) -> None:
-        """Close the window once the module clock is in a later UTC hour than its opening, or once
-        it has run STATUS_WINDOW_S by the monotonic clock."""
-        stamp = self._wall(now_ms())
-        later_hour = stamp // HOUR_MS > self.opened_ms // HOUR_MS
-        if later_hour or monotonic_s() - self.opened_mono >= STATUS_WINDOW_S:
-            self.close(stamp)
+        """Close the window once it has run STATUS_WINDOW_S by the monotonic clock."""
+        if monotonic_s() - self.opened_mono >= STATUS_WINDOW_S:
+            self.close(now_ms())
 
     def stop(self) -> None:
         """The worker's recording has ended: its last window is closed and written now."""
         self.close(now_ms())
 
-    def _wall(self, stamp: int) -> int:
-        """The wall time stamp, after one stepped back behind the window's opening has moved the
-        opening there (logged once per step; the counters are kept)."""
-        if stamp < self.opened_ms:
-            LOG.warning(
-                "%s status: wall clock stepped back %s ms behind the window's opening; the window "
-                "now opens at %s",
-                self.venue,
-                self.opened_ms - stamp,
-                stamp,
-            )
-            self.opened_ms = stamp
-        return stamp
-
     def close(self, stamp: int) -> None:
-        """Close the open window at wall time stamp into the status, with its monotonic duration,
-        add its published bytes and a free-bytes sample to the storage, open the next window and
-        write both files."""
-        stamp = self._wall(stamp)
+        """Close the open window at the raw wall reading stamp into the status, with its
+        monotonic duration, add its published bytes and a free-bytes sample to the storage, open
+        the next window and write both files."""
         elapsed = monotonic_s()
         ticks, peak, resident = self._usage()
         cpu = None
@@ -1441,7 +1425,7 @@ class VenueStatus(StreamMeter):
         try:
             durable_directory(folder)
             free, _total = disk_space(folder)
-            self.free = trimmed_samples([*self.free, [stamp, free]], stamp)
+            self.free = trimmed_samples([*self.free, [stamp, free]])
             storage = {"schema": 1, "venue": self.venue, "days": self.days, "free": self.free}
             publish_bytes(self.storage_path, canonical(storage), replace=True)
         except OSError as exc:

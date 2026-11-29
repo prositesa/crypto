@@ -4462,8 +4462,9 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
     # At the close the process holds 23,456 kB (VmRSS), below its earlier peak (VmHWM).
     _fake_proc(tmp_path / "proc", 1_700, 900, rss_kb=23_456)
     clock[0] = STATUS_HOUR_MS + HOUR + 2_000
-    # The monotonic clock measured 3,002.25 s, not the wall clock's 3,002 s.
-    elapsed[0] += 3_002.25
+    # The monotonic clock closes the window (3,600.25 s); the wall readings, information only,
+    # span 3,002 s.
+    elapsed[0] += 3_600.25
     status.tick()
     published = _gz_bytes(root, "trades", "gaps")
     assert _status(root, "binance") == {
@@ -4482,7 +4483,7 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
                 "raw_bytes": 16 + 3 + 10 + 40,
                 "rows": 4,
                 "compressed_bytes": published,
-                "duration_s": 3_002.25,
+                "duration_s": 3_600.25,
                 # (1,700 + 900) - (1,000 + 800) = 800 clock ticks at 250 per second.
                 "cpu_s": 3.2,
                 "max_rss_bytes": 54_321 * 1024,
@@ -4659,6 +4660,14 @@ OUTSIDE = [(TREND_AT_MS - 8 * DAY, 1), (TREND_AT_MS + HOUR, 10**15)]
             {"samples": 1, "span_days": 0.0, "trend": "not enough samples"}
             | {"decrease_bytes_per_day": None, "days_to_floor": 0},
             id="at-the-floor-without-a-trend",
+        ),
+        # Samples stamped after the forecast's own time (a wall clock that ran ahead) count none.
+        pytest.param(
+            [(TREND_AT_MS + HOUR, 310 * 10**9), (TREND_AT_MS + 2 * DAY, 300 * 10**9)],
+            400 * 10**9,
+            {"samples": 0, "span_days": 0.0, "trend": "not enough samples"}
+            | {"decrease_bytes_per_day": None, "days_to_floor": None},
+            id="only-future-samples",
         ),
     ],
 )
@@ -4852,116 +4861,104 @@ def test_floor_state_is_written_when_it_starts_and_ends_and_carries_across_a_res
     assert len(_rows(root / "gaps/bybit")) == 1
 
 
-def test_status_closes_one_window_per_utc_hour_through_the_module_clock(
+def test_status_closes_one_window_per_hour_of_the_monotonic_clock(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A window closes at the first tick of a new UTC hour of the module clock (a late tick closes
-    one window over the whole time); the worker's loop ticks every STATUS_TICK_S; the status keeps
-    the newest 48 windows. No real sleep: the loop's sleep moves the fake clock."""
-    assert (recorder.STATUS_TICK_S, recorder.STATUS_HOURS) == (10, 48)
+    """With both clocks normal a window closes exactly once per STATUS_WINDOW_S of monotonic time
+    and never earlier (ticks at 3,590 and 3,599 s close nothing, a second tick at 3,600 s nothing
+    more); the worker's loop ticks every STATUS_TICK_S; the status keeps the newest 48 windows.
+    No real sleep: the loop's sleep moves both fake clocks."""
+    assert (recorder.STATUS_TICK_S, recorder.STATUS_WINDOW_S, recorder.STATUS_HOURS) == (
+        10,
+        3_600,
+        48,
+    )
     _room(monkeypatch)
     opened = STATUS_HOUR_MS + 600_000
     clock = [opened]
-    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
-    root = tmp_path / "recording"
-    status = _venue_status(root, "bybit", tmp_path / "proc")
-    status.received("c00", "a")
-    clock[0] = STATUS_HOUR_MS + HOUR - 1
-    status.tick()
-    assert not (root / "progress/streams/bybit/status.json").exists()
-    clock[0] = STATUS_HOUR_MS + HOUR
-    status.tick()
-    first = (opened, STATUS_HOUR_MS + HOUR, 1)
-    windows = [(h["from_ms"], h["to_ms"], h["raw_bytes"]) for h in _status(root, "bybit")["hours"]]
-    assert windows == [first]
-    status.received("c00", "bb")
-    clock[0] = STATUS_HOUR_MS + 2 * HOUR - 1
-    status.tick()
-    assert len(_status(root, "bybit")["hours"]) == 1
-    clock[0] = STATUS_HOUR_MS + 3 * HOUR + 5_000
-    status.tick()
-    windows = [(h["from_ms"], h["to_ms"], h["raw_bytes"]) for h in _status(root, "bybit")["hours"]]
-    assert windows == [first, (STATUS_HOUR_MS + HOUR, STATUS_HOUR_MS + 3 * HOUR + 5_000, 2)]
-    sleeps: list[float] = []
-
-    async def driven_sleep(seconds: float) -> None:
-        sleeps.append(seconds)
-        if len(sleeps) == 240:
-            raise _StopDriveError
-        clock[0] += 15 * 60_000
-
-    monkeypatch.setattr(asyncio, "sleep", driven_sleep)
-    with pytest.raises(_StopDriveError):
-        asyncio.run(status.run())
-    assert sleeps == [10] * 240
-    # 239 quarter-hour ticks from 3 h 5 s after 10:00 close one window at 5 s past each of hours
-    # 4 to 62 after 10:00; with the two above that is 61, and the newest 48 are kept.
-    ends = [hour["to_ms"] for hour in _status(root, "bybit")["hours"]]
-    assert ends == [STATUS_HOUR_MS + n * HOUR + 5_000 for n in range(15, 63)]
-
-
-def test_a_wall_clock_ahead_then_stepped_back_keeps_windows_hourly_and_never_negative(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    """QUAL-SS review round 2: the wall clock runs 5 h ahead, then is stepped back (twice), with
-    frames arriving in between. Each step moves the window's opening back (logged once, counters
-    kept), so windows still close at their wall hour; a stopped wall clock closes one after
-    STATUS_WINDOW_S of monotonic time; each window's duration_s is the monotonic time it counted;
-    none ends before it opens; no free-bytes sample stays stamped after the wall time of a write."""
-    assert recorder.STATUS_WINDOW_S == 3_610
-    _room(monkeypatch)
-    ahead = STATUS_HOUR_MS + 5 * HOUR
-    clock = [ahead + 10 * 60_000]
     elapsed = [1_000.0]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
     monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
     root = tmp_path / "recording"
     status = _venue_status(root, "bybit", tmp_path / "proc")
     status.received("c00", "a")
-    # Still 5 h ahead, its wall hour ends 50 minutes later: a window, a sample stamped ahead.
-    clock[0], elapsed[0] = ahead + HOUR, elapsed[0] + 3_000
+    for seconds in (3_590, 3_599):
+        clock[0], elapsed[0] = opened + seconds * 1_000, 1_000.0 + seconds
+        status.tick()
+    assert not (root / "progress/streams/bybit/status.json").exists()
+    clock[0], elapsed[0] = opened + HOUR, 4_600.0
     status.tick()
-    assert [sample[0] for sample in _storage(root, "bybit")["free"]] == [ahead + HOUR]
-    with caplog.at_level(logging.WARNING, logger="public-market"):
-        # Stepped back to the real 11:01, a minute later by the monotonic clock; two frames.
-        clock[0], elapsed[0] = STATUS_HOUR_MS + HOUR + 60_000, elapsed[0] + 60
-        status.tick()
-        status.received("c00", "b")
-        status.received("c00", "c")
-        # 12:01: the window closes at its wall hour, an hour after the step.
-        clock[0], elapsed[0] = STATUS_HOUR_MS + 2 * HOUR + 60_000, elapsed[0] + 3_600
-        status.tick()
-        # The wall clock stops: an hour and a tick of monotonic time closes the next window.
-        elapsed[0] += 3_610
-        status.tick()
-        # Stepped back behind that opening; the worker stops five seconds later.
-        clock[0], elapsed[0] = STATUS_HOUR_MS + 2 * HOUR - 60_000, elapsed[0] + 5
-        status.stop()
-    assert caplog.text.count("wall clock stepped back") == 2
+    status.tick()
     hours = _status(root, "bybit")["hours"]
-    windows = [(h["from_ms"], h["to_ms"], h["duration_s"], h["messages"]) for h in hours]
-    noon = STATUS_HOUR_MS + 2 * HOUR
-    assert windows == [
-        (ahead + 10 * 60_000, ahead + HOUR, 3_000.0, 1),
-        (STATUS_HOUR_MS + HOUR + 60_000, noon + 60_000, 3_660.0, 2),
-        (noon + 60_000, noon + 60_000, 3_610.0, 0),
-        (noon - 60_000, noon - 60_000, 5.0, 0),
+    windows = [(h["from_ms"], h["to_ms"], h["duration_s"], h["raw_bytes"]) for h in hours]
+    assert windows == [(opened, opened + HOUR, 3_600.0, 1)]
+    sleeps: list[float] = []
+    calls = 360 * 49 + 5
+
+    async def driven_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        if len(sleeps) == calls:
+            raise _StopDriveError
+        clock[0] += int(seconds * 1_000)
+        elapsed[0] += seconds
+
+    monkeypatch.setattr(asyncio, "sleep", driven_sleep)
+    with pytest.raises(_StopDriveError):
+        asyncio.run(status.run())
+    assert sleeps == [10] * calls
+    # 17,644 ticks of 10 s close 49 more windows, one per 360 ticks: 50, the newest 48 kept.
+    hours = _status(root, "bybit")["hours"]
+    assert [hour["duration_s"] for hour in hours] == [3_600.0] * 48
+    assert [hour["to_ms"] for hour in hours] == [opened + n * HOUR for n in range(3, 51)]
+
+
+def test_wall_clock_steps_neither_add_nor_miss_a_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The wall clock never decides a close: stepped 5 h ahead or behind, oscillating across an
+    hour boundary every tick, then stopped, a window still closes exactly once per
+    STATUS_WINDOW_S of monotonic time. from_ms and to_ms are its raw wall readings (to_ms below
+    from_ms after a step back); duration_s is the monotonic time it counted."""
+    _room(monkeypatch)
+    start = STATUS_HOUR_MS + 600_000
+    eleven = STATUS_HOUR_MS + HOUR
+    # One reading per 10 s tick, cycling until tick 720; then the wall clock stops.
+    walls = [start, start + 5 * HOUR, start - 5 * HOUR, eleven - 1, eleven, eleven - 1, start - 1]
+    clock = [start]
+    elapsed = [1_000.0]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
+    status = _venue_status(tmp_path / "recording", "bybit", tmp_path / "proc")
+    closes: list[int] = []
+    for tick in range(1, 1_260):
+        clock[0] = walls[tick % len(walls)] if tick <= 720 else start - 1
+        elapsed[0] = 1_000.0 + 10 * tick
+        before = len(status.hours)
+        status.tick()
+        if len(status.hours) > before:
+            closes.append(tick)
+    assert closes == [360, 720, 1_080]
+    # Readings at ticks 360 (360 % 7 = 3) and 720 (% 7 = 6), then the stopped clock.
+    assert [(h["from_ms"], h["to_ms"], h["duration_s"]) for h in status.hours] == [
+        (start, eleven - 1, 3_600.0),
+        (eleven - 1, start - 1, 3_600.0),
+        (start - 1, start - 1, 3_600.0),
     ]
-    # Every sample stamped after the last write's wall time (11:59) is gone.
-    assert [sample[0] for sample in _storage(root, "bybit")["free"]] == [noon - 60_000]
 
 
 def test_venue_worker_runs_its_hourly_status_writer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """live_worker starts the status writer beside its job: each hour the module clock crosses
+    """live_worker starts the status writer beside its job: each STATUS_WINDOW_S of monotonic time
     closes a window and adds a free-bytes sample while the job still records (before its stop).
-    Fake clock and sleeps: each status tick moves the clock one hour; the settings re-read and
+    Fake clocks and sleeps: each status tick moves both clocks one hour; the settings re-read and
     the status loop after its second tick wait for ever."""
     _room(monkeypatch)
     opened = STATUS_HOUR_MS + 600_000
     clock = [opened]
+    elapsed = [1_000.0]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
     root = tmp_path / "recording"
     settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
     meters: list[recorder.StreamMeter | None] = []
@@ -4980,6 +4977,7 @@ def test_venue_worker_runs_its_hourly_status_writer(
             if seconds == recorder.STATUS_TICK_S and len(ticks) < 2:
                 ticks.append(seconds)
                 clock[0] += HOUR
+                elapsed[0] += recorder.STATUS_WINDOW_S
                 return
             if seconds == recorder.STATUS_TICK_S:
                 written.set()
@@ -5064,6 +5062,27 @@ def test_storage_file_keeps_sixty_days_and_a_bounded_number_of_free_samples(
     assert _storage(root, "binance")["free"] == [*dense[-2_879:], sample]
 
 
+def test_a_write_with_the_wall_clock_far_behind_deletes_no_newer_free_sample(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Free-bytes samples are trimmed by age from the newest one only (QUAL-SS review round 3: a
+    router booting with a stale clock before NTP must not wipe the history). A write stamped 30
+    days behind is appended and deletes none of the ten newer samples; one stamped more than
+    sixty days before the newest is itself the only sample aged out."""
+    _room(monkeypatch)
+    clock = [STATUS_HOUR_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    history = [[STATUS_HOUR_MS - n * DAY, n] for n in range(10, 0, -1)]
+    for venue, behind in (("okx", 30 * DAY), ("bybit", 400 * DAY)):
+        body = recorder.canonical({"schema": 1, "venue": venue, "days": {}, "free": history})
+        recorder.publish_bytes(root / "progress/storage" / f"{venue}.json", body)
+        clock[0] = STATUS_HOUR_MS - behind
+        _venue_status(root, venue, tmp_path / "proc").stop()
+    assert _storage(root, "okx")["free"] == [*history, [STATUS_HOUR_MS - 30 * DAY, 800 * 10**9]]
+    assert _storage(root, "bybit")["free"] == history
+
+
 def test_pool_session_counts_frames_raw_bytes_lag_and_reconnects_into_its_meter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -5108,7 +5127,9 @@ def test_a_status_or_storage_write_that_fails_is_logged_and_written_at_the_next_
     the free-bytes sample are written with the next close."""
     _room(monkeypatch)
     clock = [STATUS_HOUR_MS]
+    elapsed = [1_000.0]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
     root = tmp_path / "recording"
     status = _venue_status(root, "okx", tmp_path / "proc")
     real = recorder.publish_bytes
@@ -5118,7 +5139,7 @@ def test_a_status_or_storage_write_that_fails_is_logged_and_written_at_the_next_
             raise OSError("controlled write failure")
         real(path, body, replace=replace)
 
-    clock[0] = STATUS_HOUR_MS + HOUR
+    clock[0], elapsed[0] = STATUS_HOUR_MS + HOUR, elapsed[0] + 3_600
     with (
         pytest.MonkeyPatch.context() as patch,
         caplog.at_level(logging.WARNING, logger="public-market"),
@@ -5129,7 +5150,7 @@ def test_a_status_or_storage_write_that_fails_is_logged_and_written_at_the_next_
     assert not (root / "progress/storage/okx.json").exists()
     assert "okx status not written, kept for the next write: controlled write" in caplog.text
     assert "okx storage not written, kept for the next write: controlled write" in caplog.text
-    clock[0] = STATUS_HOUR_MS + 2 * HOUR
+    clock[0], elapsed[0] = STATUS_HOUR_MS + 2 * HOUR, elapsed[0] + 3_600
     status.tick()
     closes = [STATUS_HOUR_MS + HOUR, STATUS_HOUR_MS + 2 * HOUR]
     assert [hour["to_ms"] for hour in _status(root, "okx")["hours"]] == closes
@@ -5157,7 +5178,9 @@ def test_unreadable_previous_files_or_proc_start_afresh_and_never_stop_the_statu
 ) -> None:
     _room(monkeypatch)
     clock = [STATUS_HOUR_MS]
+    elapsed = [1_000.0]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
     root = tmp_path / "recording"
     recorder.publish_bytes(root / "progress/streams/okx/status.json", b"{")
     invalid = {"schema": 1, "venue": "okx", "days": {"2026-13-01": 1}, "free": []}
@@ -5167,7 +5190,7 @@ def test_unreadable_previous_files_or_proc_start_afresh_and_never_stop_the_statu
             root, "okx", proc_stat=tmp_path / "no-stat", proc_status=tmp_path / "no-status"
         )
         assert (status.hours, status.floor, status.days, status.free) == ([], False, {}, [])
-        clock[0] = STATUS_HOUR_MS + HOUR
+        clock[0], elapsed[0] = STATUS_HOUR_MS + HOUR, elapsed[0] + 3_600
         status.tick()
     assert caplog.text.count("unreadable, started afresh") == 2
     assert caplog.text.count("okx status: process usage unreadable") == 2

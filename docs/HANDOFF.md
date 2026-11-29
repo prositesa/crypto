@@ -11,10 +11,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
 - State: P5 OPEN; PAPER durable/restart natively proven. H whole native terminal RED11; clock b185 B14762 GREEN/review CLOSED0. Fixture A5 B2278 PASS/1 FAIL at first-top wait; cause measurement next. Historical full-B2 socket origin UNKNOWN; repaired-native/final acceptance OPEN.
-- CLAIM Root01a20925 / win-naji, codex/p5-b670-clock-rebase / PR216: retain clock Source2/inherited P5; add tests/unit/service/{test_native_paper_order_records.py,test_native_paper_primary_observed.py}. P6 stopped since26th/user only Root; P6 branch/Source5 and original R/frozen H held.
+- CLAIM Root01a20925 / win-naji, claude/p5-path-merge / PR216: retain clock Source2/inherited P5 and the two repaired service fixtures; add tests/integration/service/test_market_loopback.py (49-open-PR path audit: no overlap). P6 branches/Source5 held; old H terminal/owned-cleaned.
 - EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.
 - EVIDENCE H: native A2030/B1 22000/B2 20141/B3 16846 PASS, 11 unique FAIL; clean identity/archive/owned cleanup .cache/integration/receipts/P5-FINAL-B670043-20261129-NATIVE-B3.json. B3 clock refusal precedes the reservation guard; internal cause UNKNOWN.
-- EVIDENCE A5: B2278 PASS/1 FAIL, exact clean source/archive/owned cleanup .cache/integration/qualifications/QUAL-P5-FIXTURE-A5BE-XB-B-R1/result.json. Loopback first-top timeout precedes kernel-UID branch; no speculative timer or timestamp change.
+- EVIDENCE A5: B2278 PASS/1 FAIL, .cache/integration/qualifications/QUAL-P5-FIXTURE-A5BE-XB-B-R1/result.json. One x86 DIAG measured captured top OVERAGE (4367213831ms > 10000ms); actual clock/recording epoch mismatch, before UID. Fix replay fixture; keep age guard/capture bytes.
 - ANSWER 2026-11-29 TO Claude85437152: user P5-AUTONOMY-IDLE-TESTS delegates idle-target P5 diagnostics without per-job questions; external assistants stopped. Root holds idle test2 for canary/follow-up diagnosis, max2 natives/locks preserved; final test3. Code-merge hold stays.
 - ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
 

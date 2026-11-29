@@ -27636,13 +27636,13 @@
       "refusal": "Preserveanynonzero/UNKNOWN/locks; no oldH qualification, no falseGREEN/deltaexception."
     },
     "final_train_b670": {
-      "updated_utc": "2026-11-29T15:49:20.273638+00:00",
+      "updated_utc": "2026-11-29T17:24:26.468059+00:00",
       "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
       "tree": "79ce7d7014d08c411ad0b18bceb0530d0d8ec493",
       "src_tree": "1ab01ed698be3fb436008f54252f9f309dab8065",
       "tool_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
       "main_included": "41331f14300d6431e41463e8f8d348721255cf19",
-      "public_state": "OPEN; exactH wholex86GREEN/archived/cleaned; nativeA2030GREEN/B1RED2(22000PASS)/B2RUNNING/B3pending. R2DIAGhealthyXB/no nativecause yet, usertest2exceptionpending.",
+      "public_state": "OPEN; whole x86 GREEN, native A GREEN/B1 RED2/B2 RED8 plus1error/B3 RUNNING. Exact native first causes under diagnosis; no phase GREEN/merge.",
       "controller_cell": "3735",
       "prepare": "TERMINAL0, PG GREEN",
       "collection": "TERMINAL0 INPUT DATA, not qualification",
@@ -27734,14 +27734,21 @@
         "sha256": "0bea69eb2d9a65792c2ffb5e482fbdfa4e33659a08331c9227ad85cbc6f8c2df"
       },
       "publisher": "CACHE ONLY; manifest078cf806915762490a2e10f2f26b05490722474426050f9e12088db330703f0e",
-      "next": "Preserve original test3 full B2/B3 train; B2 partial log at48percent has failure indicators, await actual terminal cases/receipts. No second test2 loan/run; no guessed source fix. R stays exact H until original terminal/join.",
+      "next": "Root reads actual B2 failure predicates and three disjoint passive x86 packets; preserve original H/test3 B3 to terminal/archive. No new native loan or source fix before measured cause; no repeated successful old tests.",
       "sync": {
-        "latest_attempt_session": 73953,
+        "latest_attempt_session": 61388,
         "exit_code": 1,
         "status": "LOCK_HELD",
         "lock_preserved": true,
         "no_root_sync_active": true,
-        "older_results_preserved": "67610 TERMINAL1 LOCK_HELD; mandatory attempt recorded; current exact-H gates keep running."
+        "older_results_preserved": {
+          "latest_attempt_session": 73953,
+          "exit_code": 1,
+          "status": "LOCK_HELD",
+          "lock_preserved": true,
+          "no_root_sync_active": true,
+          "older_results_preserved": "67610 TERMINAL1 LOCK_HELD; mandatory attempt recorded; current exact-H gates keep running."
+        }
       },
       "last_user_eta": {
         "reported_utc": "2026-11-29T11:36:28Z",
@@ -27908,13 +27915,37 @@
           "real_original_B1_cause": "UNMEASURED; native focused same-head PASS does not repair or relabel original B1 RED"
         }
       },
-      "last_verified_native": "2026-11-29T15:16:25Z successfulloadsample; Aterminal0/B1terminal1/B2running/B3pending; RootR remainsH.",
+      "last_verified_native": {
+        "utc": "2026-11-29T17:24:26.468034+00:00",
+        "parts": {
+          "A": "GREEN2030",
+          "B1": "RED22000PASS2FAIL",
+          "B2": "RED20141PASS8FAIL1ERROR",
+          "B3": "RUNNING"
+        },
+        "qualification": "PENDING_COMPLETE_RED_NATIVE_TRAIN",
+        "frozen": "LIVE_PRESERVED"
+      },
       "p6_handover_ack": {
         "decision": "P6-ALL-TO-CODEX-20261129",
         "owner": "P6 Codex01a20b61",
         "root_scope": "P5 only until216",
         "handover_read": true,
         "HF_answer_main": "e7fdf5a7d1fb9259058bbda25e5adb47282b56b5"
+      },
+      "b2_current_measurement": {
+        "actual": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\ORIGINAL-B2-RED.json",
+        "passed": 20141,
+        "failed": 8,
+        "teardown_error": 1,
+        "seconds": 12146.6,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "default_lifecycle_owner": "/root/p5_default_contract_repairs",
+        "clock_matcher_owner": "/root/p5_native_shard_receipts",
+        "risk_primary_owner": "Root",
+        "x86_primary_session": 60013,
+        "x86_primary_label": "DIAG-P5-B670-B2-PRIMARY-XB-R1",
+        "native_probe": "NOT_LAUNCHED; test2 loan RELEASED; original B3 continues"
       }
     },
     "pre_b670_stale_root_status_preserved": {

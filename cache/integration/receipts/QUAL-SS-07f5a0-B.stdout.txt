@@ -1,0 +1,128 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+..............................................F......................... [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+..................................................F..................... [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ["tests/unit/scaffold/test_public_market_recorder.py:4367 [ENC-3] .write_text(): encoding 'ascii'", "tests/unit/scaffold/test_public_market_recorder.py:4368 [ENC-3] .write_text(): encoding 'ascii'"] == []
+E         
+E         Left contains 2 more items, first extra item: "tests/unit/scaffold/test_public_market_recorder.py:4367 [ENC-3] .write_text(): encoding 'ascii'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/scaffold/test_public_market_recorder.py:4367 [ENC-3] '
+E         +     ".write_text(): encoding 'ascii'",
+E         +     'tests/unit/scaffold/test_public_market_recorder.py:4368 [ENC-3] '
+E         +     ".write_text(): encoding 'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:353: AssertionError
+_ test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker _
+
+tmp_path = PosixPath('/scratch/basetemp/test_empty_bybit_catalogue_nev0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x784d5e2874d0>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x784d6159ca50>
+
+    def test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        root = tmp_path / "recording"
+        settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
+        requests = 0
+        sleep = asyncio.sleep
+    
+        def refused(*_args: object, **_kwargs: object) -> object:
+            raise AssertionError("an empty Bybit catalogue must never connect")
+    
+        async def run() -> None:
+            retried = asyncio.Event()
+    
+            class Catalogue:
+                async def get(
+                    self, venue: str, path: str, _params: dict[str, str] | None = None
+                ) -> object:
+                    nonlocal requests
+                    assert (venue, path) == ("bybit", "/v5/market/instruments-info")
+                    requests += 1
+                    # Each catalogue read is two requests (default and PreLaunch): the third is the
+                    # retry, after the first read's refusal was logged.
+                    if requests == 3:
+                        retried.set()
+                    return {"result": {"list": [], "nextPageCursor": ""}}
+    
+            async def functional_sleep(_seconds: float) -> None:
+                await sleep(0.001)
+    
+            monkeypatch.setattr(recorder, "PublicHTTP", Catalogue)
+            monkeypatch.setattr(asyncio, "sleep", functional_sleep)
+            worker = asyncio.create_task(recorder.live_worker(root, "bybit", settings, None))
+            try:
+                await asyncio.wait_for(retried.wait(), WAIT_S)
+                assert not worker.done()
+            finally:
+                worker.cancel()
+                await asyncio.gather(worker, return_exceptions=True)
+    
+        monkeypatch.setattr(websockets, "connect", refused)
+        with caplog.at_level(logging.WARNING, logger="public-market"):
+            asyncio.run(run())
+        assert requests >= 3
+        assert "Bybit subscription requires a nonempty instrument catalogue" in caplog.text
+        # Only the worker's status and storage files, written at its stop: no connection, no row.
+        files = sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
+>       assert files == ["progress/storage/bybit.json", "progress/streams/bybit/status.json"]
+E       AssertionError: assert ['progress/streams/bybit/status.json'] == ['progress/storage/bybit.json', 'progress/streams/bybit/status.json']
+E         
+E         At index 0 diff: 'progress/streams/bybit/status.json' != 'progress/storage/bybit.json'
+E         Right contains one more item: 'progress/streams/bybit/status.json'
+E         
+E         Full diff:
+E           [
+E         -     'progress/storage/bybit.json',
+E               'progress/streams/bybit/status.json',
+E           ]
+
+tests/unit/scaffold/test_public_market_recorder.py:1450: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  public-market:public_market_recorder.py:2446 Bybit catalogue unavailable: Bybit subscription requires a nonempty instrument catalogue
+WARNING  public-market:public_market_recorder.py:2446 Bybit catalogue unavailable: Bybit subscription requires a nonempty instrument catalogue
+WARNING  public-market:public_market_recorder.py:1409 bybit storage not written, kept for the next write: [Errno 2] No such file or directory: '/scratch/basetemp/test_empty_bybit_catalogue_nev0/recording'
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/unit/scaffold/test_public_market_recorder.py::test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker
+2 failed, 1813 passed in 406.62s (0:06:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-29T16:56:49.220487+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 330520, "steps": {"snapshot": {"exit": 0, "seconds": 26.4, "tail": "{\"files\": 2536, \"directories\": 205, \"skipped\": 0}", "files": 2536, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 408.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1813}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "254832b5f941e2f09f271977332a61612f965f23581e62dac9fb9496e16113fe", "lines": ["E       assert [\"tests/unit/scaffold/test_public_market_recorder.py:N [ENC-3] .write_text(): encoding 'ascii'\", \"tests/unit/scaffold/test_public_market_recorder.py:N [ENC-3] .write_text(): encoding 'ascii'\"] == []", "E", "E         Left contains 2 more items, first extra item: \"tests/unit/scaffold/test_public_market_recorder.py:N [ENC-3] .write_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/scaffold/test_public_market_recorder.py:N [ENC-3] '", "E         +     \".write_text(): encoding 'ascii'\",", "E         +     'tests/unit/scaffold/test_public_market_recorder.py:N [ENC-3] '", "E         +     \".write_text(): encoding 'ascii'\",", "E         + ]"]}, {"id": "tests/unit/scaffold/test_public_market_recorder.py::test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker", "kind": "failed", "fingerprint": "cc0defeda3a60d5cf5c723c3779efe1e58cac62e85b0ddfeed636a63b170ea2b", "lines": ["E       AssertionError: assert ['progress/streams/bybit/status.json'] == ['progress/storage/bybit.json', 'progress/streams/bybit/status.json']", "E", "E         At index 0 diff: 'progress/streams/bybit/status.json' != 'progress/storage/bybit.json'", "E         Right contains one more item: 'progress/streams/bybit/status.json'", "E", "E         Full diff:", "E           [", "E         -     'progress/storage/bybit.json',", "E               'progress/streams/bybit/status.json',", "E           ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/unit/scaffold/test_public_market_recorder.py::test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker
+RED QUAL-SS-07f5a0-B: pytest-B: 3 finding(s)

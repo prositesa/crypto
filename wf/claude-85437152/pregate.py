@@ -20,7 +20,9 @@ limits); 9 no new self-tamper fence (P0-NO-NEW-FENCE-GUARD, SIMPLIFY-SELF-TAMPER
 8a known strict Python projection hazards in ADDED src/tests spans are checked by the pinned
 strict_projection_guard.py over the same source/diff inventory. 8c host-clock reads and sleeps (leg B's CLK
 tripwire scanner, loaded from the committed tests/architecture/rules with tests.conftest stubbed, AST only)
-in ADDED lines of changed tests/ files, with no opt-out (leg B scans tests/ with no exemption).
+in ADDED lines of changed tests/ files, with no opt-out (leg B scans tests/ with no exemption). 8d text
+encoding (leg B's ENC tripwire scanner, loaded the same way) in ADDED lines of every changed .py file under
+src/, tests/, scripts/ and tools/, with no opt-out (leg B scans all of them with no exemption).
 A bootstrap*.toml is never read, hashed or opened: the name is compared before any path is built, and the
 clean-tree status excludes it by pathspec. Git runs with GIT_OPTIONAL_LOCKS=0 (lesson 79: no index refresh).
 Exit 0 only when 1-5 and 7-9 pass; it then prints the focused legs (LEGENDARY-HOME-ROUTER-20261120): leg B on
@@ -317,17 +319,25 @@ def load_projection_guard():
     return module
 
 
-CLOCK_RULE_FILES = ("tests/architecture/rules/sources.py", "tests/architecture/rules/clock.py")
+RULES_DIR = "tests/architecture/rules/"
+# 8c/8d: the leg-B tripwire scanners the pre-gate runs itself: {rule module: scanner function}.
+RULE_SCANNERS = {"clock": "scan_host_clock", "encoding": "scan_encodings"}
+# The tripwire's ALL_CODE roots (tests/architecture/rules/sources.py CODE_ROOTS and _PRUNED_PARTS).
+CODE_ROOTS = ("src/", "tests/", "scripts/", "tools/")
+PRUNED_PARTS = frozenset({"__pycache__", ".venv", ".cache", "_wf"})
 
 
-def load_clock_scanner(wt, tracked, text):
-    """The CLK tripwire scanner (leg B's test_no_host_clock_read_outside_the_clock_module) from the
-    committed tree, AST only: tests.conftest is replaced by a stub holding PROJECT_ROOT, so no test or
-    product module is imported. None when the rule files are absent (an old base)."""
-    if not all(p in tracked for p in CLOCK_RULE_FILES):
-        return None
+def load_rule_scanners(wt, tracked, text):
+    """The leg-B tripwire scanners named in RULE_SCANNERS (CLK: test_no_host_clock_read_outside_the_
+    clock_module; ENC: test_every_text_open_and_decode_names_utf8) from the committed tree, AST only:
+    tests.conftest is replaced by a stub holding PROJECT_ROOT, so no test or product module is imported.
+    A scanner whose rule file is absent (an old base) maps to None."""
+    found = dict.fromkeys(RULE_SCANNERS)
+    if RULES_DIR + "sources.py" not in tracked:
+        return found
+    rules = [rule for rule in RULE_SCANNERS if RULES_DIR + rule + ".py" in tracked]
     names = ("tests", "tests.conftest", "tests.architecture", "tests.architecture.rules",
-             "tests.architecture.rules.sources", "tests.architecture.rules.clock")
+             "tests.architecture.rules.sources", *("tests.architecture.rules." + rule for rule in rules))
     saved = {name: sys.modules.get(name) for name in names}
     try:
         for package in ("tests", "tests.architecture", "tests.architecture.rules"):
@@ -337,13 +347,15 @@ def load_clock_scanner(wt, tracked, text):
         conftest = types.ModuleType("tests.conftest")
         conftest.PROJECT_ROOT = Path(wt)
         sys.modules["tests.conftest"] = conftest
-        for path in CLOCK_RULE_FILES:
+        for path in (RULES_DIR + "sources.py", *(RULES_DIR + rule + ".py" for rule in rules)):
             name = path[:-3].replace("/", ".")
             module = types.ModuleType(name)
             module.__file__ = str(Path(wt) / path)
             sys.modules[name] = module
             exec(compile(text(path), path, "exec"), module.__dict__)
-        return sys.modules["tests.architecture.rules.clock"].scan_host_clock
+        for rule in rules:
+            found[rule] = getattr(sys.modules["tests.architecture.rules." + rule], RULE_SCANNERS[rule])
+        return found
     finally:
         for name, module in saved.items():
             if module is None:
@@ -670,7 +682,8 @@ def _main_with_oracle(oracle_guard, projection_guard):
     # test lines only (old lines stay theirs). A line may opt out with a '# guard-ok: <reason>' comment.
     # 8c host clock (CLK tripwire) in ADDED test lines: leg B scans every tests/ file with no exemption,
     # so no opt-out here (QUAL-BP-a66a3a-B 2026-11-29: a fake clock named 'time' counted as the module).
-    clock_scan = load_clock_scanner(wt, tracked, text)
+    scanners = load_rule_scanners(wt, tracked, text)
+    clock_scan, encoding_scan = scanners["clock"], scanners["encoding"]
     if clock_scan is None:
         notes.append("host clock (8c): tests/architecture/rules clock scanner not in this tree; not checked")
     for f in sorted(p for p in changed if p.startswith("tests/") and p.endswith(".py") and p in tracked):
@@ -732,6 +745,24 @@ def _main_with_oracle(oracle_guard, projection_guard):
                 names = [n.strip() for n in str(node.args[0].value).split(",")]
                 if "request" in names:
                     failures.append(f"guard: {where} parametrize name 'request' is reserved by pytest")
+    # 8d text encoding (ENC tripwire) in ADDED lines of every changed .py file under the tripwire's
+    # roots: leg B scans all of them with no exemption (QUAL-SS-07f5a0-B 2026-11-29: encoding='ascii').
+    if encoding_scan is None:
+        notes.append("text encoding (8d): tests/architecture/rules encoding scanner not in this tree; not checked")
+    else:
+        for f in sorted(p for p in changed if p.endswith(".py") and p in tracked and p.startswith(CODE_ROOTS)
+                        and PRUNED_PARTS.isdisjoint(p.split("/"))):
+            added = added_lines.get(f, set())
+            if not added:
+                continue
+            try:
+                tree = ast.parse(text(f))
+            except SyntaxError as exc:
+                failures.append(f"guard: {f} does not parse: {exc}")
+                continue
+            for found in encoding_scan(tree, f):
+                if found.line in added:
+                    failures.append(f"guard (text encoding, 8d): {f}:{found.line} {found.rule} {found.detail}; leg B's ENC tripwire refuses it: name encoding='utf-8'")
     # 8b DECISIONS-ON-MAIN-20261127: a user decision section on this branch must already be on main
     decisions = "docs/spec/readme-answers.md"
     try:

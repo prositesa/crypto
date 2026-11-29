@@ -1,0 +1,1054 @@
+===== install: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work
+===== pytest-B: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /data/s/B/report-pytest-B.json --basetemp=/data/s/B/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox tests/unit/deploy tests/unit/service tests/unit/adapters tests/unit/scaffold tests/unit/config tests/unit/paper tests/unit/venues tests/unit/trigger tests/unit/sys tests/unit/stream tests/unit/exchange_core
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+....................................ACCOUNT-SIGNOUT-PHASE-OBSERVATION {"diagnostic_only":true,"events":[{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":1199,"phase":"admin.handle"},{"event":"call","line":1007,"phase":"admin.action"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"call","line":2364,"phase":"runtime.set_state"},{"event":"return","line":2393,"phase":"runtime.set_state"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"return","line":1079,"phase":"admin.action"},{"event":"return","line":1203,"phase":"admin.handle"},{"event":"call","line":1199,"phase":"admin.handle"},{"event":"call","line":1007,"phase":"admin.action"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":2364,"phase":"runtime.set_state"},{"event":"return","line":2393,"phase":"runtime.set_state"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"return","line":1079,"phase":"admin.action"},{"event":"return","line":1203,"phase":"admin.handle"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":1199,"phase":"admin.handle"},{"event":"call","line":1007,"phase":"admin.action"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":565,"phase":"settings.check"},{"event":"return","line":603,"phase":"settings.check"},{"event":"call","line":672,"phase":"operation.preflight"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"return","line":691,"phase":"operation.preflight"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"call","line":1187,"phase":"operation.prepare"},{"event":"call","line":1630,"phase":"runtime.revoke"},{"event":"call","line":1805,"phase":"runtime.finish_signin"},{"event":"call","line":2364,"phase":"runtime.set_state"},{"event":"return","line":2393,"phase":"runtime.set_state"},{"event":"return","line":1816,"phase":"runtime.finish_signin"},{"event":"return","line":1642,"phase":"runtime.revoke"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"return","line":1376,"phase":"operation.prepare"},{"event":"call","line":1469,"phase":"operation.publish"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":222,"phase":"installation.check"},{"event":"return","line":224,"phase":"installation.check"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"return","line":1524,"phase":"operation.publish"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"},{"event":"return","line":1079,"phase":"admin.action"},{"event":"return","line":1203,"phase":"admin.handle"},{"event":"call","line":865,"phase":"context.current"},{"event":"return","line":876,"phase":"context.current"},{"event":"call","line":804,"phase":"runtime.context_retirement"},{"event":"return","line":808,"phase":"runtime.context_retirement"}],"fixed_code_map":{"admin.action":{"bytecode_sha256":"e19a21e917b4b23c981084d69772e17f5eb9dc833dfcdfefbbda511e807a77d2","first_line":1007},"admin.handle":{"bytecode_sha256":"f8726b150e0b402a805ae5d444f844cab224859bd14b1fea795d55485f4a2727","first_line":1199},"context.current":{"bytecode_sha256":"77d6337d5d0f0232769cd2c5deaf45da4644cbc253abdc9e3e3c74b6a87c7574","first_line":865},"installation.check":{"bytecode_sha256":"ee2aba89334edc0edc0c668763bcc13911bced5da86ac88a0ecba9e1f9891682","first_line":222},"operation.need":{"bytecode_sha256":"986d6acebdfdb136cac5e2b53e733cb20b82391c4330dc27964bd8217c7c3d4e","first_line":65},"operation.preflight":{"bytecode_sha256":"b5621e6e4e62b7916f1a2ec599845dfb905c47221c182bb8cea6ebd0a751b561","first_line":672},"operation.prepare":{"bytecode_sha256":"38fc3c7892477b0df424d3914c872c7488ed262a89ca185fabde7fb75bd79d27","first_line":1187},"operation.publish":{"bytecode_sha256":"e05d4d64e48039d7bb1c40fe338916b19c713c74108784c7065a749e5352a654","first_line":1469},"runtime.context_retirement":{"bytecode_sha256":"f574edad9784a33720c743e84af52ae230691464de1d84db8d2f2b203d857890","first_line":804},"runtime.finish_signin":{"bytecode_sha256":"d18e1c2a09501275160ee49d952b2cfb2a25b089a500185763adb16e499800e0","first_line":1805},"runtime.revoke":{"bytecode_sha256":"92e1275414bb8e91bcd8fba91b4a7a871e1b3be882512bdf799e64b5f893197b","first_line":1630},"runtime.set_state":{"bytecode_sha256":"7e90b48fcc5f3a6945a1d12c6a763da890882daee50e1f11e6e4ef75ede84afa","first_line":2364},"settings.check":{"bytecode_sha256":"f64260eb15f20c6f2b48a583d697f9e5734eacca7f74ab472d2fd442009a5c08","first_line":565}},"format":"brain.account-signout.phase-observer.v1","overflow_unknown":false,"phase_accepted":false}
+.................................... [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+...............PREFIX16M-OBSERVATION {"EJ_construction_ns":825633953,"after_prefix":{"capacity":16777216,"device":66304,"end":563348,"format":"control.fallback.prefix.v1","head":"298a8e5ffa4eb42bc0925c7bd5a56342e149479d8d94e13d1727f9f585c2c104","inode":44303592,"seq":2049},"before_prefix":{"capacity":16777216,"device":66304,"end":563031,"format":"control.fallback.prefix.v1","head":"06065ccf3171c460687d0c62aa0ebb136034a41076a9f970e04c53f68df25ade","inode":44303592,"seq":2048},"capacity_bytes":16777216,"captured_product_timeout_ms":500,"clock":"SystemClock","contended_snapshot_ns":989583898,"declared_historical_rows":2048,"fallback_construction_ns":645751078,"fixture_prefix_bytes":563031,"fixture_prefix_sha256":"b2fcdcc816ccc786e4899997f306a59d3b081c2d23640e50a559782e8aec9ef6","format":"p5.control-prefix.read-observation.v1","guard_entry_ns":981460928,"history_loading":"PUBLIC DATA original codec batch, not per-note producer proof","machine":"aarch64","owner_uid":1000,"phase_accepted":false,"prefix_read_deadline_ns":null,"python":"3.14.8","setup_wait_ms":90000,"snapshot_ns":984143137,"software_approval":false,"spare_files":1,"stop_durable_note_returned":true,"stop_mutex_wait_ns":989015929,"stop_original_note_io_ns":346767025,"stop_total_ns":1335782954,"structural_observation_complete":true,"suffix_ns":1306064656,"timeout_purpose":"original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"}
+.....................F..............FE.....Timeout (0:02:00)!
+Thread 0x0000ffffc57af160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc67cf160 [store-writer_0] (most recent call first):
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/connection.py", line ??? in _scalar
+  <invalid frame>
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 373 in wait
+  File "/usr/local/lib/python3.14/threading.py", line 670 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffde3cf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdcb9f160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/marketdata/support.py", line 150 in run_async
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_default_paper_execution.py", line 1553 in test_cancelled_close_observer_retains_original_drain_task
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F.Timeout (0:02:00)!
+Thread 0x0000ffffc6fdf160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffa3fff160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/json/encoder.py", line 263 in iterencode
+  File "/usr/local/lib/python3.14/json/encoder.py", line 202 in encode
+  File "/usr/local/lib/python3.14/json/__init__.py", line 242 in dumps
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/canonical_json.py", line 147 in canonical_bytes
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/native_paper.py", line 230 in _root_bytes
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/native_paper.py", line 278 in paper_root_bytes
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 901 in _check_native_restored_history
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 930 in _read_native_operating_recovery
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_financial_source.py", line 5416 in read
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 242 in job
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdcb9f160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffde3cf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/marketdata/support.py", line 150 in run_async
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_default_paper_full_path.py", line 432 in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x0000ffffc6fdf160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffa3fff160 [store-writer_0] (most recent call first):
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/canonical_json.py", line 199 in nesting_depth
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/canonical_json.py", line 233 in loads_strict
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper_risk.py", line 158 in _canonical_text
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper_risk.py", line 291 in origin_bindings
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper_risk.py", line 450 in _paper_risk_event_from_bytes_full
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper_risk.py", line 436 in parse
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/financial_job_scope.py", line 113 in once_by_bytes_detached
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper_risk.py", line 441 in from_bytes
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper_risk.py", line 3262 in primary_effects_pending
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 1225 in _native_primary_effects
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 938 in _read_native_operating_recovery
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_financial_source.py", line 5721 in read
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 242 in job
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffde3cf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/marketdata/support.py", line 150 in run_async
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_default_paper_full_path.py", line 432 in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_default_paper_full_path.py", line 439 in test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+........... [ 46%]
+........................................................................ [ 47%]
+...................................NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 750, "foreign_ignored": 220, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 1, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.051213868, "recursive": 0, "self_s": 6.110700000000001e-05}, {"calls": 1, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.051046282000000005, "recursive": 0, "self_s": 0.001077398}, {"calls": 23, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/supervisor.py", "function": "_read", "inclusive_s": 0.035952174, "recursive": 0, "self_s": 0.0007272800000000001}, {"calls": 41, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/market_source.py", "function": "_complete", "inclusive_s": 0.028000521, "recursive": 0, "self_s": 0.000213384}, {"calls": 41, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/admin/ctl/market_source.py", "function": "_source_complete", "inclusive_s": 0.027218179000000002, "recursive": 0, "self_s": 0.00042179100000000003}, {"calls": 65, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/publisher.py", "function": "_work_for", "inclusive_s": 0.023758110000000002, "recursive": 0, "self_s": 0.000993125}, {"calls": 22, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/ingest.py", "function": "handle", "inclusive_s": 0.021871021, "recursive": 0, "self_s": 0.00047659700000000004}, {"calls": 130, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/market_quality.py", "function": "aggregate_symbol", "inclusive_s": 0.021660736, "recursive": 0, "self_s": 0.0032453490000000002}, {"calls": 364, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "replace", "inclusive_s": 0.014673837, "recursive": 0, "self_s": 0.001426339}, {"calls": 61, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/publisher.py", "function": "_inputs", "inclusive_s": 0.014073301000000002, "recursive": 0, "self_s": 0.001321204}, {"calls": 41, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/admin/ctl/market_source.py", "function": "_updates", "inclusive_s": 0.013013151, "recursive": 0, "self_s": 0.0006197840000000001}, {"calls": 37, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/admin/ctl/market_source.py", "function": "_consume", "inclusive_s": 0.012703126, "recursive": 0, "self_s": 0.000272296}, {"calls": 364, "filename": "/usr/local/lib/python3.14/dataclasses.py", "function": "_replace", "inclusive_s": 0.012354951000000001, "recursive": 0, "self_s": 0.006538571000000001}, {"calls": 37, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/market_source.py", "function": "_publish", "inclusive_s": 0.012146969, "recursive": 0, "self_s": 0.0018546410000000002}, {"calls": 3, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/session.py", "function": "_begin_streaming", "inclusive_s": 0.011030203, "recursive": 0, "self_s": 3.6240000000000005e-05}, {"calls": 1, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/session.py", "function": "_replan", "inclusive_s": 0.010848084000000001, "recursive": 0, "self_s": 8.4515e-05}, {"calls": 122, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/market_quality.py", "function": "_finish_symbol", "inclusive_s": 0.010710749, "recursive": 0, "self_s": 0.003102272}, {"calls": 1, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/adapters/binance/market_client.py", "function": "_rows", "inclusive_s": 0.010637486, "recursive": 0, "self_s": 8.748e-06}, {"calls": 1, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/adapters/binance/market_client.py", "function": "_whole", "inclusive_s": 0.010628738, "recursive": 0, "self_s": 2.346e-06}, {"calls": 1, "filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/adapters/binance/market_client.py", "function": "<lambda>", "inclusive_s": 0.010626392, "recursive": 0, "self_s": 6.893000000000001e-06}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 48, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 56, "deallocator_events": 52, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+....F....PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283312, "first_depth": {"E": 1795963444544, "T": 1795963444544, "U": 11781065283311, "pu": 11781065283310, "u": 11781065283312}, "limit": "82760", "previous_update_id": 11781065283310}
+..GENESIS-LEAF-DIAGNOSTIC {"aggregate_cap": 256, "aggregates": [{"inclusive_ns": 114235933, "leaf": "DERIVE_FINANCIAL", "maximum_ns": 57664356, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 281474037182816}, {"inclusive_ns": 126064223, "leaf": "FINANCIAL_CODEC", "maximum_ns": 15903582, "phase": "after-cut", "returned": 32, "role": "worker", "started": 32, "thread_id": 281474037182816}, {"inclusive_ns": 8780406, "leaf": "POLICY_HASH", "maximum_ns": 4443209, "phase": "after-cut", "returned": 13, "role": "worker", "started": 13, "thread_id": 281474037182816}, {"inclusive_ns": 57827742, "leaf": "PROPOSE", "maximum_ns": 57827742, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 281474037182816}, {"inclusive_ns": 620955, "leaf": "PUBLISH_ECONOMIC", "maximum_ns": 620955, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 281474037182816}, {"inclusive_ns": 19150319, "leaf": "PUBLISH_FINANCIAL", "maximum_ns": 19150319, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 281474037182816}, {"inclusive_ns": 5003418, "leaf": "TRANSITION_DECODE", "maximum_ns": 5003418, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 281474037182816}, {"inclusive_ns": 6097211, "leaf": "TRANSITION_ENCODE", "maximum_ns": 3258137, "phase": "after-cut", "returned": 8, "role": "worker", "started": 8, "thread_id": 281474037182816}, {"inclusive_ns": 255823, "leaf": "STORE_GENERATION", "maximum_ns": 87372, "phase": "after-cut", "returned": 3, "role": "worker", "started": 3, "thread_id": 281474384916832}, {"inclusive_ns": 84372, "leaf": "STORE_GENERATION", "maximum_ns": 84372, "phase": "before-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 281474384916832}, {"inclusive_ns": 4055798, "leaf": "FINANCIAL_CODEC", "maximum_ns": 4055798, "phase": "pre-bootstrap", "returned": 1, "role": "worker", "started": 1, "thread_id": 281474037182816}, {"inclusive_ns": 271545, "leaf": "STORE_GENERATION", "maximum_ns": 120306, "phase": "pre-bootstrap", "returned": 3, "role": "worker", "started": 3, "thread_id": 281474384916832}], "grade": "BOUNDED_LEAF_DIAGNOSTIC_ONLY", "observer_overhead": "fixed-code callbacks and clock reads; inclusive nested times must not be summed", "open_calls": 0, "original_code_sha256": {"DERIVE_FINANCIAL": "f123eb4e35adabdfbd67ef052107b677467ff7a8a5e8382e9d27ba76a6039a58", "FINANCIAL_CODEC": "9d28c6792304faa8008645d92b7ee0126a571b82eaf17cdc1e9adffc234cf0f8", "POLICY_HASH": "cb6bd9bd4e86ae65040a6cabfdfcc1fb76b54f3cc82b1cb2c5dc1ce20b76e067", "PROPOSE": "590ff057d9747e908e9f431e1039fbb006111243d8bdfdaff17d593c4ad8abca", "PUBLISH_ECONOMIC": "453d05cdcc09e2835f7ea490ec5eae0c96087fae73e8153e64d8a84d023ab261", "PUBLISH_FINANCIAL": "794d0a33e331536569e7b68d98d304afd2e59be0d3620e6ff07099d3a31f6e79", "STORE_GENERATION": "d5998801a4a6213a6d3b5418582e10ac11eacdb49240d87b2c9c459bfa45a431", "TRANSITION_DECODE": "0c1e67d6b0e027bf79e083254b7bb729d2b61e4867a0304cf63575c657d2530e", "TRANSITION_ENCODE": "3f0c917edfa84951d1f237984e31bec8111511628f5e3b7d528adae87f3467fb"}, "stack_cap": 16}
+GENESIS-STAGE-DIAGNOSTIC {"cap": 256, "clock_origin_mono_ns": 697479489383017, "events": [{"elapsed_ns": 923073, "event": "start", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 1349651070, "event": "start", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 1349690923, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1351759069, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1351786495, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1353726122, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1358722660, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1359516454, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1359573707, "event": "start", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 1364229448, "event": "start", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1761748718, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1761788464, "event": "return", "received_mono_ns": 697480834529865, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1963067242, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1963105308, "event": "return", "received_mono_ns": 697480834529865, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1963159135, "event": "return", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 1963288267, "event": "return", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1966662417, "event": "return", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 1966726790, "event": "start", "role": "bootstrap-task", "stage": "CAPTURE"}, {"cut_mono_ns": 697481456339685, "cut_utc_ns": 1795963482950504153, "elapsed_ns": 1967817582, "event": "return", "role": "bootstrap-task", "stage": "CAPTURE"}, {"elapsed_ns": 1967856128, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1968546230, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1970722615, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1973755754, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1974377083, "event": "start", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 1974400509, "event": "start", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 1975609927, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1978115630, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1978583733, "event": "return", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 1981879070, "event": "start", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 1981941176, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1982792024, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1982813997, "event": "return", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 1982830157, "event": "start", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 1984393679, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1987268472, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1987847082, "event": "start", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 1987940001, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1989140539, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1989160326, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1989870934, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1992710181, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1993438736, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1993489509, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1994385583, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1994607154, "event": "return", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 1994621834, "event": "start", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 1994652461, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1995352923, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1997546174, "event": "return", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 2001220268, "event": "start", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 2001422107, "event": "start", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 2002452526, "event": "return", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 2002469233, "event": "return", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 2002534926, "event": "start", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 2002551045, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2005514398, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2095218890, "event": "return", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 2097389475, "event": "start", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 2097467688, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2098597360, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2098612186, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2099529420, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2099544193, "event": "return", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 2099581833, "event": "return", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 2099612139, "event": "start", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 2101188475, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2116399662, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2117357468, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2120554913, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2124581404, "event": "return", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 2124616311, "event": "return", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 2124648097, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2125795036, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2125811462, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2126708056, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2126730283, "event": "return", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 2127614610, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2130405377, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2863849842, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3424227172, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3439934542, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3442857788, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3447040198, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3449893912, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3916292046, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3918867722, "event": "return", "role": "worker", "stage": "SYNC"}], "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY", "observer_end_elapsed_ns": 3998788815, "observer_overhead": "fixed-code callbacks and clock reads; inclusive diagnostic, not unprofiled performance", "original_code_sha256": {"AFTER_FULL": "3c698e77df90a59e0ac370e9eeb6ff8f198dfe1e71f21e935bd0fed172f5ecce", "BEFORE_FULL": "444a4a116fbcda8361f9b1c9d931eff60cfebf3ab210ad9cb74b6246fc5f26f3", "BOOTSTRAP": "d934a210d2bdd14adf57932c323a58177920eed093f57e1246cfc42ba93b8bd4", "CAPTURE": "aa662beeba42c84718063dbc85c6de47e03c983f516e8b1bdde75a3eadf489fd", "COMMIT": "7d7e54ff56e80c07bf6645a4b0236eb52477d86cff153b57b95d3263f9b611b1", "COMMIT_PENDING": "c9a95332f3ea4199d38a8d45c6066b0c96a18e7d1352d0660519e652f8bb2369", "CORE_GENERATION": "0b8daaa11b1ff7dc1afd425d412d24fd8255c091e661d8966059e916e7e5a8c2", "DATA_HTTP_GATE": "76e7732448e581a457b3f2b88dded891c61767e04dad607a34271bdd88bd2a94", "DRAIN": "f3a8d8ea6d89ff5094e05e16698cc9c98a6af699c464352cb550d06c26d5ccad", "ENROLL": "38e6876901023ac8e2db098e2deca59c13cdc50cd27e802ac0c78dc75eab9eab", "FINANCIAL_CAPTURE": "812f10512de055e290d505805bdbbcfb4f90639db8599a35a05a65dc667d072a", "GENESIS": "60edd3be24c79763a7c86f152b7ada53e47c3468118eab56b12e230f000cc42f", "HISTORY": "17e62076e5dd4e28e5647f4ffc8be7723d9bfb2d395177cd6eaf36fd4b1f8eae", "INSTALL": "803be2573f0b986b98fe5837db478786b7ee71922dff27985fdbe151a2c210f0", "LATEST": "fe6d6ca57e65e909726cd4ba55926e5bd37a098ac4e850247264d69e45c26f3d", "MARK_READ": "16b68d882fd953b0054f64ffe4fe82a8c2e0ea9740b5f02f097017376e0180d1", "PREPARE_COMMIT": "6c3393a5eef4a7459ed3ca572495285e59456d1a60fb4df2566b80ceded0f2e1", "REFRESH": "80da4bad5083b56bfae92ffdf0629565fe9464e0580a16458cd1668f790f7495", "SYNC": "1d01bda02bc400aa4dd89ad97f5f27126cf422a947d97335243a1a9aa6fd0ce3", "VALIDATE": "91d3ea412375559e5adb8f04541455630c5d495d03e96ec90d5e413ed7801c5c"}, "probe_changes_schedule": false}
+.....................PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283319, "first_depth": {"E": 1795963690723, "T": 1795963690723, "U": 11781065283318, "pu": 11781065283317, "u": 11781065283319}, "limit": "82760", "previous_update_id": 11781065283317}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283312, "first_depth": {"E": 1795963766439, "T": 1795963766439, "U": 11781065283311, "pu": 11781065283310, "u": 11781065283312}, "limit": "82760", "previous_update_id": 11781065283310}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283322, "first_depth": {"E": 1795963859640, "T": 1795963859640, "U": 11781065283321, "pu": 11781065283320, "u": 11781065283322}, "limit": "82760", "previous_update_id": 11781065283320}
+.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283316, "first_depth": {"E": 1795963931670, "T": 1795963931670, "U": 11781065283315, "pu": 11781065283314, "u": 11781065283316}, "limit": "82760", "previous_update_id": 11781065283314}
+.. [ 47%]
+......................................................................Timeout (0:02:00)!
+Thread 0x0000ffffc6fdf160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_runtime.py", line 312 in restore
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_runtime.py", line 589 in _run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_runtime.py", line 342 in <lambda>
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc57af160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/canonical_json.py", line 199 in nesting_depth
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/canonical_json.py", line 233 in loads_strict
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/events.py", line 39 in parse
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/financial_job_scope.py", line 113 in once_by_bytes_detached
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/events.py", line 44 in _outbox_payload
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/events.py", line 74 in read_events
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 2936 in _consume
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 2771 in _sync
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 812 in read
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 242 in job
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdcb9f160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_native_paper_operating_recovery.py", line 458 in test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x0000ffffc57af160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/runtime.py", line 228 in startup_call
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_profiles.py", line 138 in __init__
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_profiles.py", line 191 in load_native_paper_profile_inputs
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_financial_source.py", line 945 in __init__
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_financial_source.py", line 6131 in load_native_flat_financial_source
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [store-writer_0] (most recent call first):
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line ??? in _annotated_schema
+  <invalid frame>
+
+Thread 0x0000ffffde3cf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdcb9f160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_native_paper_operating_recovery.py", line 614 in test_restored_runtime_final_join_runs_once_in_one_replay_job
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+. [ 47%]
+Timeout (0:02:00)!
+Thread 0x0000ffffc67cf160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_runtime.py", line 312 in restore
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_runtime.py", line 589 in _run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/paper_runtime.py", line 342 in <lambda>
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc5fbf160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "<string>", line ??? in <lambda>
+  <invalid frame>
+
+Thread 0x0000ffffc7fff160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffde3cf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_native_paper_operating_recovery.py", line 675 in test_restored_startup_selector_read_runs_in_one_replay_job
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.......................Timeout (0:02:00)!
+Thread 0x0000ffffc5fbf160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc67cf160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 368 in _from_coprime_ints
+  File "/usr/local/lib/python3.14/fractions.py", line 941 in __neg__
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_stats.py", line 1103 in _fhs_tail
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_stats.py", line 1216 in _used_parts
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_stats.py", line 1329 in fits
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_stats.py", line 1335 in max_add_under_cvar
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_evaluate.py", line 3127 in _caps
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_evaluate.py", line 3719 in _sized_at
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_evaluate.py", line 3704 in search
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_evaluate.py", line 4096 in _entry
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_replay.py", line 1139 in checked_answer
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_replay.py", line 1247 in _replay_checked
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader_domain/risk_replay.py", line 1308 in _decode_replayed_context
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/replay_scope.py", line 159 in _decode_replayed_context
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000ffffc7fff160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdcb9f160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/marketdata/reconcile.py", line ??? in <genexpr>
+  <invalid frame>
+...F..F..F....................................... [ 48%]
+............Timeout (0:02:00)!
+Thread 0x0000ffffc57af160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc5fbf160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 373 in wait
+  File "/usr/local/lib/python3.14/threading.py", line 670 in wait
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_native_paper_query_lifecycle.py", line 419 in _wait_for_original_deadline
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_native_paper_query_lifecycle.py", line 440 in returned
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 778 in _primary_read_check
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 799 in read
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/repos/paper.py", line 242 in job
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffde3cf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdcb9f160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/service/test_native_paper_query_lifecycle.py", line 462 in test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x0000ffffc5fbf160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc57af160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc77ef160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc7fff160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffddbbf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/P5-FINAL-B670043-20261129-NATIVE-B2-20261129T135436Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffde3cf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdd3af160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffdebdf160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever

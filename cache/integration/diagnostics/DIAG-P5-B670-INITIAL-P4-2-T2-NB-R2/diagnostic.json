@@ -1,0 +1,27 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-B670-INITIAL-P4-2-T2-NB-R2",
+ "leg": "B",
+ "target": "test2",
+ "router_reason": "User fresh approval call_bb00152d00814f80b2bb66aabc987a3e, documented on main0710eea5d86303c998d43c1f96bfe010069466db, permits one exact-two current-H initial-P4 diagnostic on idle test2. Native B1 refused STALE_MARKET_DATA before approval; valid R2XB two-pass observations did not reproduce. Capture the first actual native predicate and age under recorded router load, without changing guards, data, clocks or deadlines. Final qualification remains test3; maximum two native jobs, preserve other-owner work.",
+ "head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_b670_initial_p4_r2.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-B670-INITIAL-P4-2-T2-NB-R2: router pytest-B: strict checks passed; pytest-B {'passed': 2}; .cache/linux-gate/DIAG-P5-B670-INITIAL-P4-2-T2-NB-R2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/native_causes_guard_capture.py",
+  "?? tests/support/p5_b670_initial_p4_r2.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "head_after": "b6700434d0109f350f1ae64f77216fa9ae88c8f1"
+}

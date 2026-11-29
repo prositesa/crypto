@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "status": "FROZEN_R2_TEST2_ONLY_PROPOSAL_NOT_AUTHORIZED",
+  "source_expected_head": "b6700434d0109f350f1ae64f77216fa9ae88c8f1",
+  "selectors": [
+    "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+    "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]"
+  ],
+  "source_files": [],
+  "staging": [
+    {
+      "path": "tests/support/p5_d9_rc20_base.py",
+      "file": "staging/tests/support/p5_d9_rc20_base.py",
+      "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_d9_rc20_remaining.py",
+      "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+      "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/native_causes_guard_capture.py",
+      "file": "staging/tests/support/native_causes_guard_capture.py",
+      "sha256": "b99d43471aea7c7b362217ee5ca11af7567e7a3db92b92319c91013681d76137",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_b670_initial_p4_r2.py",
+      "file": "staging/tests/support/p5_b670_initial_p4_r2.py",
+      "sha256": "7d7e1aafdf3e6d132a950efd0f319f8a6a5951e30c1d0bc05c7a1b4c7baf656e",
+      "change": "R2_REMOVE_OPTIONAL_CLOCK_TARGET_ONLY"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "8ea9d48f6ff635f46ac1c71dab3cf676c70943519e30760bcf6ff9bb1d6af6e4",
+      "change": "R2_REMOVE_OPTIONAL_CLOCK_TARGET_ONLY"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "path": "src/trader/execution/intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "sha256": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+    },
+    {
+      "path": "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449"
+    },
+    {
+      "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+      "sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "9315cc9436458437b300095cb73b176e74d770ee9325abbf626356912b4c17f9",
+  "reuse": {
+    "base_guard_remaining": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\initial-p4-three-r1",
+    "caller": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b1-repair-20261129\\observer\\caller.py"
+  },
+  "observer_scope": {
+    "stops_at": "first original IntentIntake.evaluate RETURN, before rollback/assertion",
+    "actual_gate_returns": "fresh/require/quality/liquidity/GuardRead.select/_current, with original caller line, signed age and maximum",
+    "actual_inputs": "RiskCollector._read return and _inputs return; all held quality fields and original RiskInputs UTC",
+    "supplement": "original GlobalQuality.of/SymbolQuality.of returns only, with selected initial intake on bounded call stack; 8 per stage, absent return UNKNOWN; optional raw owned-clock coverage omitted",
+    "limits": "unchanged base256/guard96/fault8/store8-per-stage/markets8; supplement8-per-stage/callstack32",
+    "no_product_calls": "no new clock/source/currentness/codec/hash/getter/recheck/progress/timer or predicate evaluation",
+    "unknown": "observer copy faults, overflow or absent original return never identify a failing guard"
+  },
+  "runtime": "UNRUN-PENDING-ACTUAL-R2-XB-AND-FRESH-USER-EXCEPTION",
+  "predecessor": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b1-repair-20261129\\observer\\MANIFEST.json",
+    "sha256": "1fce97b23e43fea21bd5fd42b7834b7c1f6dd04d03f045314a155634895f7318"
+  },
+  "instrumentation_delta": "Remove only optional owned-clock target/copy that caused measured R1 OverflowError; all core guard/input/quality fields and every functional bound retained.",
+  "omitted_optional_coverage": "raw _owned_reading return bracket/point; held RiskInputs.now_utc_ns retained",
+  "static_preflight_sha256": "446c73100f131cf7700faf30a146ce1ab763fc5b2ed50790081aa3eacb9c959a",
+  "native_target": "test2",
+  "native_host": "root@172.31.0.4",
+  "x86_proof_manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b1-repair-20261129\\observer-r2\\MANIFEST.json",
+    "sha256": "642df9f8d0aaa474161a0ff1e69250f397be1d81f1e327da6b6c82ab0944ee18"
+  },
+  "monitor_driver": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\initial-p4-test2-option-r1\\load_driver_test2.py",
+    "sha256": "d2da6c8a0401c2d8a30002b3a220ca717b7eaacafdb0853b1dceb5058e416495"
+  },
+  "sampler": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-53ab-repair-20261129\\initial-p4-test2-option-r1\\sample_test2.py",
+    "sha256": "c84cdc7b8dff545f449b83b3119a4e62d50145c96849c18f2406e729095c8689"
+  }
+}

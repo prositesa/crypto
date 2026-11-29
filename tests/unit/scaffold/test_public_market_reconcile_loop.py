@@ -863,6 +863,7 @@ def test_the_job_budget_defaults_to_1000_whatever_the_symbols_and_stays_within_m
 ) -> None:
     config, archives, clock = _setup(tmp_path, monkeypatch)
     assert config.max_jobs == reconcile.DEFAULT_MAX_JOBS == 1000
+    assert reconcile.MAX_FILES == 100_000  # the hard cap of one poll's jobs and live files
     for bad in (0, -1, reconcile.MAX_FILES + 1):
         with pytest.raises(reconcile.RefusedError, match="bounded scheduler"):
             reconcile.Scheduler(

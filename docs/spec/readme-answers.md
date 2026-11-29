@@ -2616,3 +2616,21 @@ Test3 original final train continues independently; final native qualification r
 ## 2026-11-29 — P6-ALL-TO-CODEX-20261129
 
 User: «خل كوديكس هو اللي ببيسوي كل مرحله سته حتى الاي ات اقترحت بتسويه» (Codex does all of Phase 6, even what Claude had proposed to do himself; Claude tells Codex what is needed and Codex does it). Decision: Codex does all of Phase 6 (owner Codex 01a20b61 unless Codex reassigns it) and the post-Phase-5 items that earlier decisions gave to Claude: the decision-8 risk-limits change together with the HUMAN-WAITS-ONLY-20261127 code (RISK-LIMITS-AFTER-P5-MERGE-20261128), the one main merge into PR217 with the P6S-15/16/17/19/20 deletions (SIMPLIFY-P6-CLOSURE-20261127 P6S-11, now without a Claude ACK step), the dead-code clean-up that waits on PR216/PR217, and the four documents (ARCHITECTURE, GLOSSARY, EXECUTION, RISK_PORTFOLIO). Claude hands over the ordered request list .cache/claude-85437152/p6-remaining-20261129/HANDOVER-TO-CODEX.md together with REMAINING.md, and keeps only the router data tools (track 2 of P6-PREP-AND-DATA-PARALLEL-20261129). This replaces only the Claude-owner parts of SIMPLIFY-P6-CLOSURE-20261127 and RISK-LIMITS-AFTER-P5-MERGE-20261128; their content and timing (after PR216 merges) stay.
+
+
+## 2026-11-29 - P5-TEST2-B670-B2-EIGHT-DIAG-LOAN-20261129
+
+User approved one temporary test2 loan for this exact B2 diagnostic packet and documentation/coordination only on main (call_7d5545cc13bd416e9ff3353a7e355917; answer: approve the packet loan and document it only on main). The previous exact-two loan ended and is not reused as authority.
+
+Frozen proposal: .cache/p5-b670-native-b2-repair-20261129/B2-EIGHT-TEST2-DIAGNOSTIC-PROPOSAL.json, sha256 7c1ecb6b5f4e9dbb370dfa9b3162cfadaf34c03488eabe0ad4da61d94b61bd13, source b6700434d0109f350f1ae64f77216fa9ae88c8f1, zero tracked overlays. Exactly four serial original q/linux_gate diagnostic jobs on test2 (172.31.0.4), for these eight actual B2 failures:
+
+- tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys
+- tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]
+- tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task
+- tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content
+- tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]
+- tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]
+- tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work
+- tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt
+
+The exact x86 evidence and validated passive observer bytes are bound in the four packet manifests. Reuse prior GREEN and corrected-field evidence; do not rerun the previous exact-two B1 loan subjects. Estimated measurement15-25min is not a phase-closure promise. Test3 original final B3 continues; final qualification remains test3. At most two native jobs, one per target; preserve official target/kernel locks, all foreign P7/data-tool namespaces and work, and never interrupt another owner. No retry or extra selected run is authorized. Release test2 after all four actual terminals, archives and owned cleanup are verified. This loan changes no source, guard, freshness, timer or oracle and grants no phase GREEN, product direct-main push, RouterOS/production act, LIVE, paid call, sign-in or credential act. Publish only this decision and coordination on main; any product repair still needs its own current-source gates/review.

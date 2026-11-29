@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+LIVE_JSON = Path(__file__).resolve().parents[3] / "deploy" / "router" / "live.json"
 NIGHT = int(dt.datetime(2026, 1, 3, 22, tzinfo=dt.UTC).timestamp() * 1000)
 DAY = "2026-01-01"
 STAMP = int(dt.datetime(2026, 1, 1, 12, tzinfo=dt.UTC).timestamp() * 1000)
@@ -485,9 +486,12 @@ def test_compactor_has_one_physical_job_and_joins_it_despite_observer_cancellati
     asyncio.run(scenario())
 
 
+# The combined live (.live.lock) and a 'live --venue' worker (.live-<venue>.lock) alike.
+@pytest.mark.parametrize("venue", [None, "binance"])
 def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # noqa: PLR0915 -- One actual executor failure and lock lifetime control.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    venue: str | None,
 ) -> None:
     _room(monkeypatch)
     loop = asyncio.SelectorEventLoop()
@@ -496,10 +500,14 @@ def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # 
     real_lock = recorder.take_lock
     real_shutdown = loop.shutdown_default_executor
     root = tmp_path / "recording"
+    lock = "live" if venue is None else f"live-{venue}"
     inventory = tmp_path / "inventory.json"
     inventory.write_bytes(
         recorder.canonical({"schema": 1, "symbols": [f"C{i}USDT" for i in range(50)]})
     )
+    argv = ["public-market", "live", "--root", str(root), "--inventory", str(inventory)]
+    if venue is not None:
+        argv += ["--venue", venue, "--config", str(LIVE_JSON)]
 
     def writer() -> None:
         loop.call_soon_threadsafe(ready.set)
@@ -509,7 +517,7 @@ def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # 
         finally:
             exited.set()
 
-    async def failed(_root: Path, _symbols: list[str]) -> None:
+    async def failed(*_args: object) -> None:
         work = asyncio.create_task(asyncio.to_thread(writer))
         await ready.wait()
         work.cancel()
@@ -529,20 +537,18 @@ def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # 
 
     async def shutdown() -> None:
         with pytest.raises(BlockingIOError):
-            real_lock(root, "live")
+            real_lock(root, lock)
         assert not exited.is_set()
         release.set()
         await real_shutdown()
         assert exited.is_set()
 
-    monkeypatch.setattr(recorder, "live", failed)
+    monkeypatch.setattr(recorder, "live" if venue is None else "live_worker", failed)
     monkeypatch.setattr(recorder, "take_lock", tracked_lock)
     monkeypatch.setattr(asyncio, "SelectorEventLoop", lambda: loop)
     monkeypatch.setattr(loop, "add_signal_handler", lambda *_args: None)
     monkeypatch.setattr(loop, "shutdown_default_executor", shutdown)
-    monkeypatch.setattr(
-        "sys.argv", ["public-market", "live", "--root", str(root), "--inventory", str(inventory)]
-    )
+    monkeypatch.setattr("sys.argv", argv)
     try:
         with pytest.raises(OSError, match="controlled live mode failure"):
             recorder.main()
@@ -551,7 +557,8 @@ def test_main_failure_drains_actual_default_writer_before_mode_lock_release(  # 
         if not loop.is_closed():
             loop.close()
     assert exited.is_set()
-    with real_lock(root, "live") as unlocked:
+    assert sorted(path.name for path in root.iterdir()) == [f".{lock}.lock"]
+    with real_lock(root, lock) as unlocked:
         assert not unlocked.closed
 
 

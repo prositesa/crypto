@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import gzip
 import json
+import logging
 import os
 import urllib.request
-from typing import TYPE_CHECKING, Any, Self
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Self, TextIO
 
 import pytest
 import websockets
@@ -16,9 +19,93 @@ from scripts import public_market_recorder as recorder
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from collections.abc import Coroutine
 
     from websockets.asyncio.server import ServerConnection
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+LIVE_JSON = PROJECT_ROOT / "deploy" / "router" / "live.json"
+WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+# The shipped settings (LIVE-DESIGN 6), written out: today's scope, Binance pinned, Bybit
+# taker buckets without raw rows, OKX idle; every other key at its design default.
+LIVE_DEFAULT: dict[str, Any] = {
+    "schema": 1,
+    "catalogue_refresh_s": 300,
+    "max_drop_fraction": 0.1,
+    "binance": {
+        "state": "pinned",
+        "classes": ["crypto"],
+        "streams_per_connection": 250,
+        "subscribe_batch": 200,
+        "rotate_after_s": 82_800,
+        "overlap_s": 30,
+    },
+    "bybit": {"raw": "off", "classes": ["crypto"], "args_chars_per_connection": 15_000},
+    "okx": {"state": "off", "classes": ["crypto"], "requests_per_hour": 400},
+    "storage": {"warn_days": 60},
+    "prune": {"binance": {"enabled": False, "min_age_days": 7}},
+}
+DROP = object()
+# Response-shaped Bybit linear catalogue: today's taker scope is USDT LinearPerpetual Trading of
+# every symbolType (the stock row stays in); PreLaunch, USDC and dated contracts stay out.
+BYBIT_INSTRUMENTS = {
+    "result": {
+        "list": [
+            {
+                "symbol": "BTCUSDT",
+                "status": "Trading",
+                "contractType": "LinearPerpetual",
+                "quoteCoin": "USDT",
+                "symbolType": "",
+            },
+            {
+                "symbol": "AAPLUSDT",
+                "status": "Trading",
+                "contractType": "LinearPerpetual",
+                "quoteCoin": "USDT",
+                "symbolType": "stock",
+            },
+            {
+                "symbol": "NEWUSDT",
+                "status": "PreLaunch",
+                "contractType": "LinearPerpetual",
+                "quoteCoin": "USDT",
+                "symbolType": "",
+            },
+            {
+                "symbol": "BTCPERP",
+                "status": "Trading",
+                "contractType": "LinearPerpetual",
+                "quoteCoin": "USDC",
+                "symbolType": "",
+            },
+            {
+                "symbol": "BTCUSDT-26DEC26",
+                "status": "Trading",
+                "contractType": "LinearFutures",
+                "quoteCoin": "USDT",
+                "symbolType": "",
+            },
+        ],
+        "nextPageCursor": "",
+    }
+}
+# One public trade frame (two fills of one closed five-minute bucket) after the subscribe ack.
+BYBIT_TRADE_FRAME = {
+    "topic": "publicTrade.BTCUSDT",
+    "type": "snapshot",
+    "data": [
+        {"T": 1_700_000_100_000, "s": "BTCUSDT", "S": "Buy", "v": "0.003", "p": "100.01", "i": "a"},
+        {
+            "T": 1_700_000_100_001,
+            "s": "BTCUSDT",
+            "S": "Sell",
+            "v": "0.001",
+            "p": "100.02",
+            "i": "b",
+        },
+    ],
+}
 
 
 def _room(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -387,8 +474,18 @@ def test_gzip_serialization_failure_keeps_buffer_for_retry(
     assert _rows(tmp_path)[0]["data"]["a"] == 123
 
 
+def _pinned_binance(root: Path, *, worker: bool) -> Coroutine[Any, Any, None]:
+    """Today's stream() or the 'live --venue binance' worker in its 'pinned' state."""
+    if not worker:
+        return recorder.stream(root, ["BTCUSDT"], "binance")
+    settings = recorder.LiveSettings(_write_live(root / "settings", LIVE_DEFAULT))
+    return recorder.live_worker(root, "binance", settings, ["BTCUSDT"])
+
+
+# The same connection, frames and durable gap under today's stream() and the venue worker.
+@pytest.mark.parametrize("worker", [False, True], ids=["stream", "live-venue-binance"])
 def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, worker: bool
 ) -> None:
     _room(monkeypatch)
     old_stamp = 1_600_000_000_000
@@ -449,7 +546,7 @@ def test_real_websocket_reconnects_malformed_frame_and_recovers_durable_gap(
                 return real_connect(local_url, **kwargs)
 
             monkeypatch.setattr(websockets, "connect", connect)
-            stream = asyncio.create_task(recorder.stream(tmp_path, ["BTCUSDT"], "binance"))
+            stream = asyncio.create_task(_pinned_binance(tmp_path, worker=worker))
             observer = asyncio.create_task(saved.wait())
             try:
                 done, _pending = await asyncio.wait(
@@ -551,3 +648,626 @@ def test_public_refusal_keeps_the_venue_code_and_message(
         recorder.PublicHTTP._get(url)
     assert (caught.value.code, caught.value.message) == (code, message)
     assert isinstance(caught.value, ValueError)
+
+
+def _set(config: dict[str, Any], dotted: str, value: object) -> None:
+    *parents, key = dotted.split(".")
+    section = config
+    for part in parents:
+        section = section[part]
+    if value is DROP:
+        del section[key]
+    else:
+        section[key] = value
+
+
+def _mutated(dotted: str, value: object) -> dict[str, Any]:
+    config = copy.deepcopy(LIVE_DEFAULT)
+    _set(config, dotted, value)
+    return config
+
+
+def _write_live(folder: Path, config: object) -> Path:
+    path = folder / "live.json"
+    recorder.publish_bytes(path, json.dumps(config).encode(), replace=True)
+    return path
+
+
+def _main(monkeypatch: pytest.MonkeyPatch, argv: list[str]) -> int:
+    loop = asyncio.SelectorEventLoop()
+    monkeypatch.setattr(asyncio, "SelectorEventLoop", lambda: loop)
+    monkeypatch.setattr(loop, "add_signal_handler", lambda *_args: None)
+    monkeypatch.setattr("sys.argv", ["public-market", *argv])
+    try:
+        return recorder.main()
+    finally:
+        if not loop.is_closed():
+            loop.close()
+
+
+def _refuse_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refused(*_args: object) -> TextIO:
+        raise AssertionError("this command line must not take a recording lock")
+
+    monkeypatch.setattr(recorder, "take_lock", refused)
+
+
+def test_shipped_live_settings_keep_todays_scope_and_pass_check_config(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert json.loads(LIVE_JSON.read_bytes()) == LIVE_DEFAULT
+    assert recorder.load_live_config(LIVE_JSON) == LIVE_DEFAULT
+    _refuse_lock(monkeypatch)
+    assert _main(monkeypatch, ["check-config", str(LIVE_JSON)]) == 0
+    assert capsys.readouterr().out == f"LIVE CONFIG OK: {LIVE_JSON}\n"
+
+
+@pytest.mark.parametrize(
+    ("dotted", "value", "section"),
+    [
+        ("extra", 1, "the settings"),
+        ("storage", DROP, "the settings"),
+        ("binance.extra", True, "binance"),
+        ("okx.requests_per_hour", DROP, "okx"),
+        ("bybit", "off", "bybit"),
+        ("storage.warn_days", DROP, "storage"),
+        ("prune.binance", DROP, "prune"),
+        ("prune.binance", [], "prune.binance"),
+        ("prune.binance.extra", 1, "prune.binance"),
+    ],
+)
+def test_live_settings_refuse_an_unknown_or_missing_key(
+    dotted: str, value: object, section: str
+) -> None:
+    problem = recorder.live_config_problem(_mutated(dotted, value))
+    assert problem.startswith(f"{section} must be an object with exactly the keys [")
+
+
+@pytest.mark.parametrize("value", [[], None, "settings", 1])
+def test_live_settings_refuse_a_non_object_file(value: object) -> None:
+    assert recorder.live_config_problem(value).startswith(
+        "the settings must be an object with exactly the keys ["
+    )
+
+
+@pytest.mark.parametrize(
+    ("dotted", "value", "message"),
+    [
+        ("schema", 2, "schema must be 1"),
+        ("schema", True, "schema must be 1"),
+        ("schema", 1.0, "schema must be 1"),
+        ("binance.state", "measure", 'binance.state must be "pinned"'),
+        ("binance.state", "on", 'binance.state must be "pinned"'),
+        ("bybit.raw", "measure", 'bybit.raw must be "off"'),
+        ("bybit.raw", "on", 'bybit.raw must be "off"'),
+        ("okx.state", "measure", 'okx.state must be "off"'),
+        ("okx.state", "on", 'okx.state must be "off"'),
+        ("binance.classes", "crypto", 'binance.classes must be ["crypto"]'),
+        ("bybit.classes", [], 'bybit.classes must be ["crypto"]'),
+        ("okx.classes", ["crypto", "tradfi"], 'okx.classes must be ["crypto"]'),
+        ("prune.binance.enabled", True, "prune.binance.enabled must be false"),
+        ("prune.binance.enabled", 0, "prune.binance.enabled must be false"),
+        ("catalogue_refresh_s", 59, "catalogue_refresh_s must be an integer in 60..86400"),
+        ("catalogue_refresh_s", 86_401, "catalogue_refresh_s must be an integer in 60..86400"),
+        ("catalogue_refresh_s", 300.0, "catalogue_refresh_s must be an integer in 60..86400"),
+        (
+            "binance.streams_per_connection",
+            0,
+            "binance.streams_per_connection must be an integer in 1..1024",
+        ),
+        (
+            "binance.streams_per_connection",
+            1_025,
+            "binance.streams_per_connection must be an integer in 1..1024",
+        ),
+        (
+            "binance.streams_per_connection",
+            True,
+            "binance.streams_per_connection must be an integer in 1..1024",
+        ),
+        ("binance.subscribe_batch", 0, "binance.subscribe_batch must be an integer in 1..1024"),
+        (
+            "binance.subscribe_batch",
+            251,
+            "binance.subscribe_batch must not exceed binance.streams_per_connection",
+        ),
+        (
+            "binance.rotate_after_s",
+            3_599,
+            "binance.rotate_after_s must be an integer in 3600..86399",
+        ),
+        (
+            "binance.rotate_after_s",
+            86_400,
+            "binance.rotate_after_s must be an integer in 3600..86399",
+        ),
+        (
+            "binance.rotate_after_s",
+            86_370,
+            "binance.rotate_after_s + binance.overlap_s must stay below the 24 h connection life",
+        ),
+        ("binance.overlap_s", 0, "binance.overlap_s must be an integer in 1..300"),
+        ("binance.overlap_s", 301, "binance.overlap_s must be an integer in 1..300"),
+        (
+            "bybit.args_chars_per_connection",
+            999,
+            "bybit.args_chars_per_connection must be an integer in 1000..21000",
+        ),
+        (
+            "bybit.args_chars_per_connection",
+            21_001,
+            "bybit.args_chars_per_connection must be an integer in 1000..21000",
+        ),
+        ("okx.requests_per_hour", 0, "okx.requests_per_hour must be an integer in 1..480"),
+        ("okx.requests_per_hour", 481, "okx.requests_per_hour must be an integer in 1..480"),
+        ("storage.warn_days", 0, "storage.warn_days must be an integer in 1..3650"),
+        ("storage.warn_days", "60", "storage.warn_days must be an integer in 1..3650"),
+        (
+            "prune.binance.min_age_days",
+            0,
+            "prune.binance.min_age_days must be an integer in 1..3650",
+        ),
+        ("max_drop_fraction", 0.0, "max_drop_fraction must be a number strictly between 0 and 1"),
+        ("max_drop_fraction", 1.0, "max_drop_fraction must be a number strictly between 0 and 1"),
+        ("max_drop_fraction", 1, "max_drop_fraction must be a number strictly between 0 and 1"),
+        ("max_drop_fraction", "0.1", "max_drop_fraction must be a number strictly between 0 and 1"),
+        ("max_drop_fraction", True, "max_drop_fraction must be a number strictly between 0 and 1"),
+        ("max_drop_fraction", None, "max_drop_fraction must be a number strictly between 0 and 1"),
+    ],
+)
+def test_live_settings_refuse_each_value_out_of_its_range(
+    tmp_path: Path, dotted: str, value: object, message: str
+) -> None:
+    config = _mutated(dotted, value)
+    assert recorder.live_config_problem(config) == message
+    path = _write_live(tmp_path, config)
+    with pytest.raises(recorder.LiveConfigError) as caught:
+        recorder.load_live_config(path)
+    assert str(caught.value) == f"{path}: {message}"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"catalogue_refresh_s": 60, "max_drop_fraction": 0.999},
+        {"catalogue_refresh_s": 86_400, "max_drop_fraction": 1e-9},
+        {"binance.streams_per_connection": 1_024, "binance.subscribe_batch": 1_024},
+        {"binance.streams_per_connection": 1, "binance.subscribe_batch": 1},
+        {"binance.rotate_after_s": 86_369, "binance.overlap_s": 30},
+        {"binance.rotate_after_s": 86_398, "binance.overlap_s": 1},
+        {"binance.rotate_after_s": 3_600, "binance.overlap_s": 300},
+        {"bybit.args_chars_per_connection": 1_000, "okx.requests_per_hour": 1},
+        {"bybit.args_chars_per_connection": 21_000, "okx.requests_per_hour": 480},
+        {"storage.warn_days": 3_650, "prune.binance.min_age_days": 1},
+        {"storage.warn_days": 1, "prune.binance.min_age_days": 3_650},
+    ],
+)
+def test_live_settings_accept_every_range_boundary(changes: dict[str, object]) -> None:
+    config = copy.deepcopy(LIVE_DEFAULT)
+    for dotted, value in changes.items():
+        _set(config, dotted, value)
+    assert recorder.live_config_problem(config) == ""
+
+
+def test_live_settings_file_refuses_unreadable_text_and_duplicate_keys(tmp_path: Path) -> None:
+    text = json.dumps(LIVE_DEFAULT)
+    duplicate = text.replace('"schema": 1,', '"schema": 1, "schema": 1,', 1)
+    assert duplicate != text
+    cases: dict[str, tuple[bytes | None, str]] = {
+        "malformed.json": (b"{", ""),
+        "empty.json": (b"", ""),
+        "duplicate.json": (duplicate.encode(), "duplicate key in the live settings file"),
+        "list.json": (b"[]", "the settings must be an object with exactly the keys ["),
+        "missing.json": (None, ""),
+    }
+    for name, (body, fragment) in cases.items():
+        path = tmp_path / name
+        if body is not None:
+            path.write_bytes(body)
+        with pytest.raises(recorder.LiveConfigError) as caught:
+            recorder.load_live_config(path)
+        assert str(caught.value).startswith(f"{path}: ")
+        assert fragment in str(caught.value)
+    assert not (tmp_path / "missing.json").exists()
+
+
+def test_check_config_exit_codes_and_takes_no_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _refuse_lock(monkeypatch)
+    valid = _write_live(tmp_path / "valid", LIVE_DEFAULT)
+    invalid = _write_live(tmp_path / "invalid", _mutated("binance.state", "on"))
+    absent = tmp_path / "absent.json"
+    assert _main(monkeypatch, ["check-config", str(valid)]) == 0
+    assert capsys.readouterr().out == f"LIVE CONFIG OK: {valid}\n"
+    assert _main(monkeypatch, ["check-config", str(invalid)]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == f'LIVE CONFIG INVALID: {invalid}: binance.state must be "pinned"\n'
+    assert _main(monkeypatch, ["check-config", str(absent)]) == 1
+    assert capsys.readouterr().err.startswith(f"LIVE CONFIG INVALID: {absent}: ")
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["invalid", "valid"]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["live", "--venue", "okx"],
+        ["live", "--config", "live.json"],
+        ["ratios", "--venue", "bybit", "--config", "live.json"],
+        ["history", "--config", "live.json"],
+        ["live", "--venue", "kraken", "--config", "live.json"],
+        ["check-config"],
+        ["check-config", "live.json", "--venue", "okx", "--config", "live.json"],
+        ["history", "live.json"],
+    ],
+)
+def test_live_venue_cli_refuses_foreign_or_incomplete_arguments(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: list[str]
+) -> None:
+    _refuse_lock(monkeypatch)
+    monkeypatch.setattr("sys.argv", ["public-market", *argv])
+    with pytest.raises(SystemExit) as exited:
+        recorder.main()
+    assert exited.value.code == 2
+    assert "error:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("venue", [None, "binance", "bybit", "okx"])
+def test_main_runs_each_venue_worker_under_its_own_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, venue: str | None
+) -> None:
+    root = tmp_path / "recording"
+    pinned = [f"C{i}USDT" for i in range(59, 9, -1)]
+    symbols = tmp_path / "symbols.json"
+    recorder.publish_bytes(symbols, recorder.canonical({"schema": 1, "symbols": pinned}))
+    config = _write_live(tmp_path / "settings", LIVE_DEFAULT)
+    names: list[str] = []
+    calls: list[tuple[Path, str | None, object, list[str] | None]] = []
+    real_lock = recorder.take_lock
+
+    def tracked(path: Path, name: str) -> TextIO:
+        names.append(name)
+        return real_lock(path, name)
+
+    async def worker(
+        root: Path, venue: str, settings: recorder.LiveSettings, symbols: list[str] | None
+    ) -> None:
+        calls.append((root, venue, settings.current, symbols))
+
+    async def combined(root: Path, symbols: list[str]) -> None:
+        calls.append((root, None, None, symbols))
+
+    monkeypatch.setattr(recorder, "take_lock", tracked)
+    monkeypatch.setattr(recorder, "live_worker", worker)
+    monkeypatch.setattr(recorder, "live", combined)
+    argv = ["live", "--root", str(root), "--inventory", str(symbols)]
+    if venue is not None:
+        argv += ["--venue", venue, "--config", str(config)]
+    assert _main(monkeypatch, argv) == 0
+    lock = "live" if venue is None else f"live-{venue}"
+    assert names == [lock]
+    assert sorted(path.name for path in root.iterdir()) == [f".{lock}.lock"]
+    expected_symbols = pinned if venue in (None, "binance") else None
+    expected_settings = None if venue is None else LIVE_DEFAULT
+    assert calls == [(root, venue, expected_settings, expected_symbols)]
+
+
+def test_venue_worker_with_invalid_settings_refuses_before_its_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _refuse_lock(monkeypatch)
+    config = _write_live(tmp_path, _mutated("bybit.raw", "on"))
+    root = tmp_path / "recording"
+    argv = ["live", "--venue", "bybit", "--config", str(config), "--root", str(root)]
+    assert _main(monkeypatch, argv) == 1
+    assert capsys.readouterr().err == f'LIVE CONFIG INVALID: {config}: bybit.raw must be "off"\n'
+    assert not root.exists()
+
+
+def test_each_venue_worker_holds_its_own_process_lock(tmp_path: Path) -> None:
+    with recorder.take_lock(tmp_path, "live-binance"):
+        with (
+            recorder.take_lock(tmp_path, "live-bybit"),
+            recorder.take_lock(tmp_path, "live-okx"),
+            recorder.take_lock(tmp_path, "live"),
+        ):
+            pass
+        with pytest.raises(BlockingIOError):
+            recorder.take_lock(tmp_path, "live-binance")
+    with recorder.take_lock(tmp_path, "live-binance") as acquired:
+        assert not acquired.closed
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        ".live-binance.lock",
+        ".live-bybit.lock",
+        ".live-okx.lock",
+        ".live.lock",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("venue", "dotted", "value", "symbols"),
+    [
+        ("binance", None, None, None),
+        ("binance", "binance.state", "on", ["BTCUSDT"]),
+        ("bybit", "bybit.raw", "on", None),
+        ("okx", "okx.state", "measure", None),
+    ],
+)
+def test_venue_scope_this_release_does_not_implement_is_refused_before_any_job(
+    tmp_path: Path, venue: str, dotted: str | None, value: object, symbols: list[str] | None
+) -> None:
+    config = copy.deepcopy(LIVE_DEFAULT) if dotted is None else _mutated(dotted, value)
+    with pytest.raises(ValueError, match=r"is not implemented by this release"):
+        recorder._venue_job(tmp_path, venue, config, symbols)
+    assert not list(tmp_path.iterdir())
+
+
+def test_invalid_settings_reread_keeps_the_last_valid_settings(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = _write_live(tmp_path, LIVE_DEFAULT)
+    settings = recorder.LiveSettings(path)
+    bodies = [
+        b"{",
+        b"",
+        json.dumps(_mutated("okx.state", "on")).encode(),
+        json.dumps(_mutated("binance.extra", 1)).encode(),
+    ]
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        for body in bodies:
+            recorder.publish_bytes(path, body, replace=True)
+            assert settings.reload() is False
+            assert settings.current == LIVE_DEFAULT
+        path.unlink()
+        assert settings.reload() is False
+        assert settings.current == LIVE_DEFAULT
+    assert caplog.text.count("keeping the last valid settings") == len(bodies) + 1
+    changed = _mutated("storage.warn_days", 30)
+    _write_live(tmp_path, changed)
+    assert settings.reload() is True
+    assert settings.current == changed
+    assert settings.reload() is False
+
+
+def test_okx_off_worker_stays_idle_and_rereads_its_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert recorder.SETTINGS_REREAD_S == 60
+    path = _write_live(tmp_path / "settings", LIVE_DEFAULT)
+    settings = recorder.LiveSettings(path)
+    changed = _mutated("okx.requests_per_hour", 300)
+    real_reload = recorder.LiveSettings.reload
+    reloads: list[bool] = []
+    root = tmp_path / "recording"
+
+    def refused(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("an idle OKX worker must not connect or request")
+
+    async def run() -> None:
+        loop = asyncio.get_running_loop()
+        seen = asyncio.Event()
+
+        def observed(owner: recorder.LiveSettings) -> bool:
+            result = real_reload(owner)
+            reloads.append(result)
+            if result:
+                loop.call_soon_threadsafe(seen.set)
+            return result
+
+        monkeypatch.setattr(recorder.LiveSettings, "reload", observed)
+        # Functional re-read interval instead of the production minute (golden rule 3).
+        monkeypatch.setattr(recorder, "SETTINGS_REREAD_S", 0.001)
+        worker = asyncio.create_task(recorder.live_worker(root, "okx", settings, None))
+        try:
+            await asyncio.to_thread(
+                recorder.publish_bytes, path, json.dumps(changed).encode(), replace=True
+            )
+            await asyncio.wait_for(seen.wait(), WAIT_S)
+            assert not worker.done()
+        finally:
+            worker.cancel()
+            await asyncio.gather(worker, return_exceptions=True)
+
+    monkeypatch.setattr(websockets, "connect", refused)
+    monkeypatch.setattr(recorder, "PublicHTTP", refused)
+    asyncio.run(run())
+    assert settings.current == changed
+    assert True in reloads
+    assert not root.exists()
+
+
+def _bybit_takers(folder: Path, root: Path, *, worker: bool) -> Coroutine[Any, Any, None]:
+    """The combined live's bybit_stream or the 'live --venue bybit' worker with raw 'off'."""
+    if not worker:
+        return recorder.bybit_stream(root)
+    settings = recorder.LiveSettings(_write_live(folder / "settings", LIVE_DEFAULT))
+    return recorder.live_worker(root, "bybit", settings, None)
+
+
+def _assert_taker_buckets_only(root: Path) -> None:
+    """Today's Bybit output: one observed taker bucket, its progress, a first-start gap and
+    no trades/bybit rows (raw 'off')."""
+    assert _rows(root / "ratios/bybit/taker_observed/BTCUSDT/5min") == [
+        {
+            "ts": 1_700_000_100_000,
+            "symbol": "BTCUSDT",
+            "buy_base": "0.003",
+            "sell_base": "0.001",
+            "buy_quote": "0.30003",
+            "sell_quote": "0.10002",
+            "observed_trades": 2,
+            "first_trade_ms": 1_700_000_100_000,
+            "last_trade_ms": 1_700_000_100_001,
+            "coverage": "observed_live_stream",
+            "buy_sell_base_ratio": "3",
+        }
+    ]
+    assert sorted(path.name for path in root.iterdir()) == ["gaps", "progress", "ratios"]
+    assert json.loads((root / "progress/streams/bybit.json").read_bytes()) == {
+        "latest_ms": 1_700_000_100_001
+    }
+    [gap] = _rows(root / "gaps/bybit")
+    assert gap["data"]["to_ms"] >= gap["data"]["from_ms"]
+
+
+# Today's Bybit recording under the combined live's bybit_stream and under the venue worker:
+# one publicTrade subscription of today's scope feeding the taker buckets.
+@pytest.mark.parametrize("worker", [False, True], ids=["bybit_stream", "live-venue-bybit"])
+def test_bybit_taker_buckets_from_one_subscription_without_raw_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, worker: bool
+) -> None:
+    _room(monkeypatch)
+    root = tmp_path / "recording"
+    catalogue = PublicPeer([BYBIT_INSTRUMENTS])
+    subscriptions: list[object] = []
+    connections = 0
+
+    async def run() -> None:
+        saved = asyncio.Event()
+        original_publish = recorder.Journal.publish
+
+        def observed_publish(owner: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+            count = original_publish(owner, area, rows)
+            if area.startswith("ratios/bybit/taker_observed/"):
+                saved.set()
+            return count
+
+        monkeypatch.setattr(recorder.Journal, "publish", observed_publish)
+
+        async def peer(ws: ServerConnection) -> None:
+            nonlocal connections
+            connections += 1
+            subscriptions.append(json.loads(await ws.recv()))
+            await ws.send(json.dumps({"success": True, "ret_msg": "", "op": "subscribe"}))
+            await ws.send(json.dumps(BYBIT_TRADE_FRAME))
+            await ws.wait_closed()
+
+        real_connect = websockets.connect
+        async with websockets.serve(peer, "127.0.0.1", 0) as server:
+            local_url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+
+            def connect(url: str, **kwargs: Any) -> Any:
+                assert url == "wss://stream.bybit.com/v5/public/linear"
+                return real_connect(local_url, **kwargs)
+
+            monkeypatch.setattr(websockets, "connect", connect)
+            monkeypatch.setattr(recorder, "PublicHTTP", lambda: catalogue)
+            task = asyncio.create_task(_bybit_takers(tmp_path, root, worker=worker))
+            observer = asyncio.create_task(saved.wait())
+            try:
+                done, _pending = await asyncio.wait(
+                    {task, observer}, timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
+                )
+                if task in done:
+                    await task
+                    pytest.fail("Bybit recording ended before a durable taker bucket")
+                assert observer in done
+            finally:
+                task.cancel()
+                observer.cancel()
+                await asyncio.gather(task, observer, return_exceptions=True)
+
+    asyncio.run(run())
+    assert connections == 1
+    assert subscriptions == [
+        {"op": "subscribe", "args": ["publicTrade.AAPLUSDT", "publicTrade.BTCUSDT"]}
+    ]
+    assert catalogue.calls == [
+        (
+            "bybit",
+            "/v5/market/instruments-info",
+            {"category": "linear", "limit": "1000", "cursor": ""},
+        )
+    ]
+    _assert_taker_buckets_only(root)
+
+
+def test_oversized_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    root = tmp_path / "recording"
+    settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
+    names = [f"C{i:04d}USDT" for i in range(1000)]
+    # Bybit's documented 21,000-character args limit, written out.
+    assert len(json.dumps([f"publicTrade.{name}" for name in names])) > 21_000
+    rows = [
+        {
+            "symbol": name,
+            "status": "Trading",
+            "contractType": "LinearPerpetual",
+            "quoteCoin": "USDT",
+        }
+        for name in names
+    ]
+    requests = 0
+    sleep = asyncio.sleep
+
+    def refused(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("an oversized Bybit subscription must never connect")
+
+    async def run() -> None:
+        retried = asyncio.Event()
+
+        class Catalogue:
+            async def get(
+                self, venue: str, path: str, _params: dict[str, str] | None = None
+            ) -> object:
+                nonlocal requests
+                assert (venue, path) == ("bybit", "/v5/market/instruments-info")
+                requests += 1
+                if requests == 2:
+                    retried.set()
+                return {"result": {"list": rows, "nextPageCursor": ""}}
+
+        async def functional_sleep(_seconds: float) -> None:
+            await sleep(0.001)
+
+        monkeypatch.setattr(recorder, "PublicHTTP", Catalogue)
+        monkeypatch.setattr(asyncio, "sleep", functional_sleep)
+        worker = asyncio.create_task(recorder.live_worker(root, "bybit", settings, None))
+        try:
+            await asyncio.wait_for(retried.wait(), WAIT_S)
+            assert not worker.done()
+        finally:
+            worker.cancel()
+            await asyncio.gather(worker, return_exceptions=True)
+
+    monkeypatch.setattr(websockets, "connect", refused)
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert requests >= 2
+    assert "Bybit subscription requires a bounded nonempty instrument catalogue" in caplog.text
+    assert not root.exists()
+
+
+def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pinned = [f"C{i}USDT" for i in range(59, 9, -1)]
+    started: dict[str, tuple[Path, list[str]]] = {}
+    catalogue = PublicPeer([BYBIT_INSTRUMENTS])
+
+    async def run() -> None:
+        both = asyncio.Event()
+
+        async def fake_stream(root: Path, symbols: list[str], venue: str) -> None:
+            started[venue] = (root, list(symbols))
+            if len(started) == 2:
+                both.set()
+            await asyncio.Event().wait()
+
+        monkeypatch.setattr(recorder, "stream", fake_stream)
+        monkeypatch.setattr(recorder, "PublicHTTP", lambda: catalogue)
+        task = asyncio.create_task(recorder.live(tmp_path, pinned))
+        try:
+            await asyncio.wait_for(both.wait(), WAIT_S)
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(run())
+    assert started == {
+        "binance": (tmp_path, pinned),
+        "bybit": (tmp_path, ["AAPLUSDT", "BTCUSDT"]),
+    }

@@ -6,13 +6,16 @@ payloads; overlapping REST pages are intentionally deduplicated by their source
 timestamp by downstream readers, never silently discarded here.
 
 'live --venue binance|bybit|okx --config FILE' records one venue per process and
-re-reads the live settings file every minute; 'check-config FILE' validates it.
+re-reads the live settings file every minute; 'check-config FILE' validates it. Each venue
+worker writes its hourly status and its storage file; 'storage-report' (read-only) prints the
+days left to the disk free-space floor.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import bisect
 import contextlib
 import datetime as dt
 import fcntl
@@ -118,6 +121,53 @@ LIVE_VENUES = ("binance", "bybit", "okx")
 SETTINGS_REREAD_S = 60
 # Binance closes every market-stream connection after 24 h (LIVE-DESIGN 0.4).
 BINANCE_CONNECTION_LIFE_S = 86_400
+# The venue worker's status and storage files (LIVE-DESIGN 5.3 status, 8).
+HOUR_MS = 3_600_000
+DAY_MS = 86_400_000
+# How often the status writer looks at the module clock for the end of the UTC hour.
+STATUS_TICK_S = 10
+# Closed windows kept in progress/streams/<venue>/status.json: two measure days of hours.
+STATUS_HOURS = 48
+# progress/storage/<venue>.json keeps the published bytes of the last STORAGE_DAYS UTC days and
+# their free-bytes samples, at most two per hour on average (a worker that restarts often, e.g. at
+# the floor, samples at each stop).
+STORAGE_DAYS = 60
+STORAGE_SAMPLES = 2 * 24 * STORAGE_DAYS
+# storage-report's free-bytes trend: the samples of the last week, spanning at least a day.
+STORAGE_TREND_DAYS = 7
+STORAGE_MIN_SPAN_MS = DAY_MS
+# Upper bounds (ms) of the receive-lag histogram buckets; one more bucket counts the lags above
+# the last bound. Gate 7.3 (b)'s p99 limit, 5 s, is a bound: a p99 shown above it is a real one.
+LAG_BOUNDS_MS = (
+    0,
+    1,
+    2,
+    5,
+    10,
+    20,
+    50,
+    100,
+    200,
+    500,
+    1_000,
+    2_000,
+    3_000,
+    4_000,
+    5_000,
+    7_500,
+    10_000,
+    20_000,
+    60_000,
+    300_000,
+)
+PROC_STAT = Path("/proc/self/stat")
+PROC_STATUS = Path("/proc/self/status")
+# proc(5): in /proc/<pid>/stat, after the ')' that ends the command name, the first field is
+# field 3 (state); utime is field 14 and stime field 15, both in clock ticks.
+PROC_UTIME_FIELD = 14 - 3
+PROC_STIME_FIELD = 15 - 3
+# The Binance stream's one connection, as the status file names it.
+BINANCE_CONNECTION = "c00"
 
 
 def now_ms() -> int:
@@ -207,11 +257,24 @@ def publish_bytes(path: Path, body: bytes, *, replace: bool = False) -> None:
         temporary.unlink(missing_ok=True)
 
 
-class Journal:
-    """Compressed immutable batches; reserve refusal is visible, never eviction."""
+def disk_space(path: Path) -> tuple[int, int]:
+    """(free, total) bytes of the filesystem holding path; free as an unprivileged writer sees it
+    (f_bavail), the measure the free-space floor is checked against."""
+    space = os.statvfs(path)
+    return space.f_bavail * space.f_frsize, space.f_blocks * space.f_frsize
 
-    def __init__(self, root: Path) -> None:
-        self.root = root
+
+def free_space_floor(total: int) -> int:
+    """The free bytes below which Journal.publish refuses: a tenth of the filesystem + 20 GB."""
+    return total // 10 + FLOOR_EXTRA_BYTES
+
+
+class Journal:
+    """Compressed immutable batches; reserve refusal is visible, never eviction. A meter, when
+    given, counts each publication and each refusal at the free-space floor (VenueStatus)."""
+
+    def __init__(self, root: Path, meter: StreamMeter | None = None) -> None:
+        self.root, self.meter = root, meter
         durable_directory(root)
 
     def publish(self, area: str, rows: list[dict[str, Any]]) -> int:
@@ -219,8 +282,10 @@ class Journal:
             return 0
         if any(NAME.fullmatch(part) is None for part in area.split("/")):
             raise ValueError("invalid journal area")
-        stat = os.statvfs(self.root)
-        if stat.f_bavail * stat.f_frsize < stat.f_blocks * stat.f_frsize // 10 + FLOOR_EXTRA_BYTES:
+        free, total = disk_space(self.root)
+        if free < free_space_floor(total):
+            if self.meter is not None:
+                self.meter.refused_at_floor()
             raise OSError("disk free-space floor reached; recording paused, nothing deleted")
         days: dict[str, list[dict[str, Any]]] = {}
         for row in rows:
@@ -229,6 +294,7 @@ class Journal:
                 raise ValueError("integer nonnegative source timestamp required")
             day = dt.datetime.fromtimestamp(stamp / 1000, dt.UTC).strftime("%Y-%m-%d")
             days.setdefault(day, []).append(row)
+        sizes: dict[str, int] = {}
         for day, samples in days.items():
             plain = b"".join(canonical(row) + b"\n" for row in samples)
             packed = gzip.compress(plain, compresslevel=1, mtime=0)
@@ -236,6 +302,9 @@ class Journal:
                 raise OSError("gzip read-back differs")
             digest = hashlib.sha256(plain).hexdigest()
             publish_bytes(self.root / area / day / f"{digest}.jsonl.gz", packed)
+            sizes[day] = len(packed)
+        if self.meter is not None:
+            self.meter.published(area, rows, sizes)
         return len(rows)
 
 
@@ -701,8 +770,11 @@ class StreamBatch:
         self.journal, self.area = journal, area
         self.rows: list[dict[str, Any]] = []
 
-    def append(self, payload: object) -> None:
-        self.rows.append({"ts": now_ms(), "data": payload})
+    def append(self, payload: object) -> int:
+        """Queue payload stamped with its receive time and return that time."""
+        stamp = now_ms()
+        self.rows.append({"ts": stamp, "data": payload})
+        return stamp
 
     def flush(self) -> None:
         if self.rows:
@@ -995,10 +1067,355 @@ class TakerBuckets:
         return latest
 
 
-async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One connection and its actual flush/gap/reconnect lifetime.
+# --- Venue worker status and storage files (LIVE-DESIGN 5.3 status, 8) -------------------------
+
+
+def wire_size(message: str | bytes) -> int:
+    """A received frame's size in bytes, text as UTF-8; ASCII text (the usual frame) is not
+    encoded again."""
+    if isinstance(message, bytes):
+        return len(message)
+    return len(message) if message.isascii() else len(message.encode())
+
+
+def closed_gap_ms(row: dict[str, Any]) -> int:
+    """A gap row's closed length (to_ms - from_ms); an open (stopped) gap row counts none."""
+    data = row.get("data")
+    if (
+        isinstance(data, dict)
+        and type(data.get("from_ms")) is int
+        and type(data.get("to_ms")) is int
+    ):
+        return int(data["to_ms"] - data["from_ms"])
+    return 0
+
+
+def lag_percentile(counts: list[int], maximum: int | None, percent: int) -> int | None:
+    """The nearest-rank percentile of a receive-lag histogram (a count per LAG_BOUNDS_MS bucket and
+    one above the last bound): the bound of the bucket holding that rank, capped by the largest
+    lag. It is never below the true lag of that rank and exceeds it by less than one bucket; None
+    for an empty histogram."""
+    if maximum is None:
+        return None
+    rank = -(-percent * sum(counts) // 100)
+    seen = 0
+    for bound, count in zip((*LAG_BOUNDS_MS, maximum), counts, strict=True):
+        seen += count
+        if seen >= rank:
+            return min(bound, maximum)
+    return maximum
+
+
+class LagHistogram:
+    """One connection's receive lags (ms) in one status window: a count per bucket and the largest
+    lag, a fixed size whatever the number of frames."""
+
+    def __init__(self) -> None:
+        self.counts = [0] * (len(LAG_BOUNDS_MS) + 1)
+        self.maximum: int | None = None
+
+    def add(self, lag_ms: int) -> None:
+        self.counts[bisect.bisect_left(LAG_BOUNDS_MS, lag_ms)] += 1
+        if self.maximum is None or lag_ms > self.maximum:
+            self.maximum = lag_ms
+
+    def summary(self) -> dict[str, int | None]:
+        return {
+            "lag_samples": sum(self.counts),
+            "lag_p50_ms": lag_percentile(self.counts, self.maximum, 50),
+            "lag_p99_ms": lag_percentile(self.counts, self.maximum, 99),
+            "lag_max_ms": self.maximum,
+        }
+
+
+@dataclass
+class ConnectionMeter:
+    """One connection's frames, raw bytes, reconnects and receive lags in the open window."""
+
+    messages: int = 0
+    raw_bytes: int = 0
+    reconnects: int = 0
+    lag: LagHistogram = field(default_factory=LagHistogram)
+
+    def summary(self) -> dict[str, int | None]:
+        return {
+            "messages": self.messages,
+            "raw_bytes": self.raw_bytes,
+            "reconnects": self.reconnects,
+            **self.lag.summary(),
+        }
+
+
+@dataclass
+class StatusWindow:
+    """A venue worker's counters since its status window opened: per connection, and the rows,
+    compressed bytes, gap rows (with their closed length) and floor refusals of its Journal."""
+
+    connections: dict[str, ConnectionMeter] = field(default_factory=dict)
+    rows: int = 0
+    compressed_bytes: int = 0
+    gaps: int = 0
+    gap_ms: int = 0
+    floor_refusals: int = 0
+
+    def connection(self, key: str) -> ConnectionMeter:
+        meter = self.connections.get(key)
+        if meter is None:
+            meter = self.connections[key] = ConnectionMeter()
+        return meter
+
+    def summary(self) -> dict[str, Any]:
+        meters = [self.connections[key] for key in sorted(self.connections)]
+        return {
+            "messages": sum(meter.messages for meter in meters),
+            "raw_bytes": sum(meter.raw_bytes for meter in meters),
+            "rows": self.rows,
+            "compressed_bytes": self.compressed_bytes,
+            "reconnects": sum(meter.reconnects for meter in meters),
+            "gaps": self.gaps,
+            "gap_ms": self.gap_ms,
+            "floor_refusals": self.floor_refusals,
+            "connections": {
+                key: self.connections[key].summary() for key in sorted(self.connections)
+            },
+        }
+
+
+class StreamMeter:
+    """One venue worker's counters (LIVE-DESIGN 5.3 status), fed by its connections and its
+    Journal, in memory only: the open window (replaced at each close), the published bytes per UTC
+    day not yet in the storage file, and the FLOOR state. A VenueStatus writes them; a plain meter
+    (the combined 'live' mode, a stream or pool started without one) is never written."""
+
+    def __init__(self) -> None:
+        self.window = StatusWindow()
+        self.day_bytes: dict[str, int] = {}
+        self.floor = False
+        self.floor_ms: int | None = None
+
+    def received(self, key: str, message: str | bytes) -> None:
+        meter = self.window.connection(key)
+        meter.messages += 1
+        meter.raw_bytes += wire_size(message)
+
+    def lag(self, key: str, received_ms: int, event_ms: object) -> None:
+        """A recorded frame's receive lag; a frame without an integer event time adds none."""
+        if type(event_ms) is int:
+            self.window.connection(key).lag.add(received_ms - event_ms)
+
+    def disconnected(self, key: str) -> None:
+        self.window.connection(key).reconnects += 1
+
+    def published(self, area: str, rows: list[dict[str, Any]], sizes: dict[str, int]) -> None:
+        """A durable publication: its rows, its compressed bytes per UTC day, and, for a gap area,
+        its gap rows. It ends the FLOOR state."""
+        window = self.window
+        window.rows += len(rows)
+        window.compressed_bytes += sum(sizes.values())
+        for day, size in sizes.items():
+            self.day_bytes[day] = self.day_bytes.get(day, 0) + size
+        if area.startswith("gaps/"):
+            window.gaps += len(rows)
+            window.gap_ms += sum(closed_gap_ms(row) for row in rows)
+        if self.floor:
+            self.floor = False
+            self.floor_changed()
+
+    def refused_at_floor(self) -> None:
+        """Journal.publish refused at the free-space floor (it raises next): the FLOOR state."""
+        self.window.floor_refusals += 1
+        self.floor_ms = now_ms()
+        if not self.floor:
+            self.floor = True
+            self.floor_changed()
+
+    def floor_changed(self) -> None:
+        """The FLOOR state changed: a VenueStatus writes its status at once, a plain meter not."""
+
+
+def proc_cpu_ticks(line: str) -> int:
+    """utime + stime (clock ticks) of a /proc/<pid>/stat line; its fields are counted after the
+    last ')', since the command name may hold spaces and parentheses."""
+    fields = line[line.rindex(")") + 1 :].split()
+    return int(fields[PROC_UTIME_FIELD]) + int(fields[PROC_STIME_FIELD])
+
+
+def proc_peak_rss(text: str) -> int:
+    """VmHWM (the peak resident set) of a /proc/<pid>/status text, in bytes."""
+    for line in text.splitlines():
+        name, _separator, value = line.partition(":")
+        if name == "VmHWM":
+            number, unit = value.split()
+            if unit != "kB":
+                raise ValueError(f"VmHWM unit {unit!r}")
+            return int(number) * 1024
+    raise ValueError("VmHWM missing from the /proc status")
+
+
+def read_status(path: Path) -> tuple[list[dict[str, Any]], bool, int | None]:
+    """A status file's closed windows, FLOOR flag and last floor refusal."""
+    value = mapping(json.loads(path.read_bytes()))
+    hours = [mapping(hour) for hour in sequence(value["hours"])]
+    floor, floor_ms = value["floor"], value["floor_ms"]
+    if (
+        value.get("schema") != 1
+        or type(floor) is not bool
+        or not (floor_ms is None or type(floor_ms) is int)
+    ):
+        raise ValueError(f"invalid status file: {path}")
+    return hours[-STATUS_HOURS:], floor, floor_ms
+
+
+def _free_sample(value: object) -> list[int]:
+    stamp, free = sequence(value)
+    if type(stamp) is not int or type(free) is not int:
+        raise TypeError("a free-bytes sample is [ms, bytes], both integers")
+    return [stamp, free]
+
+
+def read_storage(path: Path) -> tuple[dict[str, int], list[list[int]]]:
+    """A storage file's published bytes per UTC day and its free-bytes samples [ms, bytes]."""
+    value = mapping(json.loads(path.read_bytes()))
+    days = mapping(value["days"])
+    if value.get("schema") != 1 or any(
+        dt.date.fromisoformat(day).isoformat() != day or type(size) is not int
+        for day, size in days.items()
+    ):
+        raise ValueError(f"invalid storage file: {path}")
+    return dict(days), [_free_sample(sample) for sample in sequence(value["free"])]
+
+
+def _previous[T](path: Path, read: Callable[[Path], T]) -> T | None:
+    """The previous process's file as read gives it; None when absent or unreadable (logged)."""
+    try:
+        return read(path)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        LOG.warning("%s unreadable, started afresh: %s", path, exc)
+        return None
+
+
+def trimmed_samples(samples: list[list[int]]) -> list[list[int]]:
+    """The free-bytes samples of the STORAGE_DAYS before the newest, at most STORAGE_SAMPLES."""
+    newest = max(stamp for stamp, _free in samples)
+    recent = [sample for sample in samples if sample[0] > newest - STORAGE_DAYS * DAY_MS]
+    return recent[-STORAGE_SAMPLES:]
+
+
+class VenueStatus(StreamMeter):
+    """A venue worker's status and storage files (LIVE-DESIGN 5.3 status, 8); the worker's own
+    .live-<venue>.lock makes it their one writer.
+
+    progress/streams/<venue>/status.json keeps the last STATUS_HOURS closed windows (one per UTC
+    hour; a start or a stop splits one) and the FLOOR state: floor is true from a refusal at the
+    free-space floor until a publication succeeds again, floor_ms is the last refusal, and both
+    carry across restarts (the worker exits at the floor and its supervisor restarts it).
+    progress/storage/<venue>.json keeps the published bytes per UTC day and the filesystem's free
+    bytes at each close. A window closes at the first tick of a new UTC hour (the module clock) and
+    at the stop, and both files are written then; the status is also written at once when the
+    FLOOR state changes. A file that cannot be written is logged and written at the next close; a
+    previous file that cannot be read is logged and started afresh: a report never stops the
+    recording."""
+
+    def __init__(
+        self,
+        root: Path,
+        venue: str,
+        *,
+        proc_stat: Path = PROC_STAT,
+        proc_status: Path = PROC_STATUS,
+    ) -> None:
+        super().__init__()
+        self.root, self.venue = root, venue
+        self.proc_stat, self.proc_status = proc_stat, proc_status
+        self.status_path = root / "progress" / "streams" / venue / "status.json"
+        self.storage_path = root / "progress" / "storage" / f"{venue}.json"
+        self.started_ms = self.opened_ms = now_ms()
+        self.opened_ticks = self._usage()[0]
+        status = _previous(self.status_path, read_status)
+        self.hours, self.floor, self.floor_ms = ([], False, None) if status is None else status
+        storage = _previous(self.storage_path, read_storage)
+        self.days, self.free = ({}, []) if storage is None else storage
+
+    async def run(self) -> None:
+        """Close the window at the end of each UTC hour, for the worker's life."""
+        while True:
+            await asyncio.sleep(STATUS_TICK_S)
+            self.tick()
+
+    def tick(self) -> None:
+        stamp = now_ms()
+        if stamp // HOUR_MS != self.opened_ms // HOUR_MS:
+            self.close(stamp)
+
+    def stop(self) -> None:
+        """The worker's recording has ended: its last window is closed and written now."""
+        self.close(now_ms())
+
+    def close(self, stamp: int) -> None:
+        """Close the open window at stamp into the status, add its published bytes and a
+        free-bytes sample to the storage, open the next window and write both files."""
+        ticks, peak = self._usage()
+        cpu = None
+        if ticks is not None and self.opened_ticks is not None:
+            cpu = (ticks - self.opened_ticks) / os.sysconf("SC_CLK_TCK")
+        entry = {"from_ms": self.opened_ms, "to_ms": stamp, "cpu_s": cpu, "max_rss_bytes": peak}
+        self.hours = [*self.hours, entry | self.window.summary()][-STATUS_HOURS:]
+        self.window, self.opened_ms, self.opened_ticks = StatusWindow(), stamp, ticks
+        for day, size in self.day_bytes.items():
+            self.days[day] = self.days.get(day, 0) + size
+        self.day_bytes = {}
+        self.days = dict(sorted(self.days.items())[-STORAGE_DAYS:])
+        self._write_storage(stamp)
+        self._write_status()
+
+    def floor_changed(self) -> None:
+        self._write_status()
+
+    def _usage(self) -> tuple[int | None, int | None]:
+        """This process's CPU clock ticks and peak RSS bytes; (None, None), logged, when /proc
+        cannot be read."""
+        try:
+            ticks = proc_cpu_ticks(self.proc_stat.read_text(encoding="utf-8", errors="replace"))
+            peak = proc_peak_rss(self.proc_status.read_text(encoding="utf-8", errors="replace"))
+        except (OSError, ValueError, IndexError) as exc:
+            LOG.warning("%s status: process usage unreadable: %s", self.venue, exc)
+            return None, None
+        return ticks, peak
+
+    def _write_status(self) -> None:
+        status = {
+            "schema": 1,
+            "venue": self.venue,
+            "written_ms": now_ms(),
+            "started_ms": self.started_ms,
+            "floor": self.floor,
+            "floor_ms": self.floor_ms,
+            "hours": self.hours,
+        }
+        try:
+            publish_bytes(self.status_path, canonical(status), replace=True)
+        except OSError as exc:
+            LOG.warning("%s status not written, kept for the next write: %s", self.venue, exc)
+
+    def _write_storage(self, stamp: int) -> None:
+        try:
+            free, _total = disk_space(self.root)
+            self.free = trimmed_samples([*self.free, [stamp, free]])
+            storage = {"schema": 1, "venue": self.venue, "days": self.days, "free": self.free}
+            publish_bytes(self.storage_path, canonical(storage), replace=True)
+        except OSError as exc:
+            LOG.warning("%s storage not written, kept for the next write: %s", self.venue, exc)
+
+
+async def stream(  # noqa: C901, PLR0912, PLR0915 -- One connection and its actual flush/gap/reconnect lifetime.
+    root: Path, symbols: list[str], venue: str, meter: StreamMeter | None = None
+) -> None:
     if venue != "binance":
         raise ValueError("stream() records Binance; Bybit runs on BybitPool")
-    journal = Journal(root)
+    counters = StreamMeter() if meter is None else meter
+    journal = Journal(root, counters)
     batch = StreamBatch(journal, f"trades/{venue}")
     gaps = StreamBatch(journal, f"gaps/{venue}")
     compactor = StreamCompactor(root)
@@ -1032,6 +1449,7 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                         except TimeoutError:
                             flush()
                             continue
+                        counters.received(BINANCE_CONNECTION, message)
                         value = mapping(json.loads(message))
                         data = mapping(value.get("data", value))
                         if data.get("e") == "aggTrade" and data.get("s") in symbols:
@@ -1039,7 +1457,8 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                                 gaps.append({"from_ms": down_since, "to_ms": now_ms()})
                                 gaps.flush()
                                 down_since = None
-                            batch.append(value)
+                            # The receive lag against the aggregate's event time (E).
+                            counters.lag(BINANCE_CONNECTION, batch.append(value), data.get("E"))
                         if len(batch.rows) >= REST_PAGE_SIZE or monotonic_s() - flushed >= 1:
                             flush()
                             flushed = monotonic_s()
@@ -1054,6 +1473,7 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                 websockets.WebSocketException,
             ) as exc:
                 LOG.warning("%s stream disconnected: %s", venue, exc)
+                counters.disconnected(BINANCE_CONNECTION)
                 flush()
                 if down_since is None:
                     down_since = now_ms()
@@ -1377,7 +1797,8 @@ class BybitPool:
     With a catalogue source the set is re-read every refresh_s and its difference is subscribed
     and unsubscribed on the open connections (no reconnect, no gap row). The subscription is the
     union of the scopes this pool records, today the taker scope alone; each writer keeps only
-    its own scope's frames.
+    its own scope's frames. The meter (the venue worker's status) counts every connection's frames,
+    receive lags and reconnects and every publication of the pool's Journal.
     """
 
     def __init__(
@@ -1389,6 +1810,7 @@ class BybitPool:
         *,
         source: Callable[[], Coroutine[Any, Any, BybitCatalogue]] | None = None,
         source_sha256: str = "",
+        meter: StreamMeter | None = None,
     ) -> None:
         self.root, self.cap_source, self.cap = root, cap, cap()
         self.symbols = sorted(set(symbols))
@@ -1398,7 +1820,8 @@ class BybitPool:
         self.rules, self.source, self.source_sha256 = rules, source, source_sha256
         self.fetch: asyncio.Task[BybitCatalogue] | None = None
         self.next_refresh = 0.0
-        self.journal = Journal(root)
+        self.meter = StreamMeter() if meter is None else meter
+        self.journal = Journal(root, self.meter)
         self.gaps = StreamBatch(self.journal, "gaps/bybit")
         self.takers = TakerBuckets()
         self.folder = root / "progress" / "streams" / "bybit"
@@ -1821,6 +2244,7 @@ class BybitPool:
                 websockets.WebSocketException,
             ) as exc:
                 LOG.warning("bybit %s stream disconnected: %s", connection.key, exc)
+                self.meter.disconnected(connection.key)
                 if connection.down_since is None:
                     connection.down_since = now_ms()
                 await asyncio.sleep(connection.backoff + reconnect_jitter())
@@ -1847,6 +2271,7 @@ class BybitPool:
                         message = await asyncio.wait_for(ws.recv(), timeout=1)
                     except TimeoutError:
                         continue
+                    self.meter.received(connection.key, message)
                     self._frame(connection, mapping(json.loads(message)))
                     if monotonic_s() - opened >= STABLE_STREAM_S:
                         connection.backoff = 1
@@ -1901,8 +2326,11 @@ class BybitPool:
             or not self.takers.observe(value)
         ):
             return
+        stamp = now_ms()
+        # The receive lag against the time Bybit generated the push (its top-level ts).
+        self.meter.lag(connection.key, stamp, value.get("ts"))
         if connection.down_since is not None:
-            self.gaps.append(connection.gap(now_ms()))
+            self.gaps.append(connection.gap(stamp))
             self.gaps.flush()
             connection.down_since = None
         if symbol in connection.refused_since:
@@ -1989,9 +2417,11 @@ async def bybit_stream(
     root: Path,
     cap: Callable[[], int] = _default_bybit_cap,
     rules: Callable[[], CatalogueRules] = _default_catalogue_rules,
+    meter: StreamMeter | None = None,
 ) -> None:
     """Bybit taker buckets of the crypto scope over a connection pool whose catalogue is refreshed
-    on the open connections; a catalogue outage at start is retried every minute."""
+    on the open connections; a catalogue outage at start is retried every minute. Every pool counts
+    into meter (the venue worker's status)."""
     while True:
         try:
             http = PublicHTTP()
@@ -2006,6 +2436,7 @@ async def bybit_stream(
                 rules,
                 source=_catalogue_source(http),
                 source_sha256=catalogue.source_sha256,
+                meter=meter,
             ).run()
         except CATALOGUE_ERRORS as exc:
             if _cancelling():
@@ -2203,19 +2634,22 @@ def _venue_job(
     symbols: list[str] | None,
     bybit_cap: Callable[[], int] | None = None,
     catalogue_rules: Callable[[], CatalogueRules] | None = None,
+    meter: StreamMeter | None = None,
 ) -> Coroutine[Any, Any, None] | None:
     """Today's scope of the venue: its recording job, or None for an idle venue.
 
     bybit_cap and catalogue_rules re-read the Bybit args cap and the catalogue refresh rules of
-    the current settings (default: this config's).
+    the current settings (default: this config's); the job counts into meter (its status).
     """
     scope = config[venue]["raw" if venue == "bybit" else "state"]
     if venue == "binance" and scope == "pinned" and symbols is not None:
-        return stream(root, symbols, "binance")
+        return stream(root, symbols, "binance", meter)
     if venue == "bybit" and scope == "off":
         # The taker buckets always run; 'raw' off writes no trades/bybit rows (as today).
         cap, rules = config["bybit"]["args_chars_per_connection"], _config_rules(config)
-        return bybit_stream(root, bybit_cap or (lambda: cap), catalogue_rules or (lambda: rules))
+        return bybit_stream(
+            root, bybit_cap or (lambda: cap), catalogue_rules or (lambda: rules), meter
+        )
     if venue == "okx" and scope == "off":
         return None
     raise ValueError(f"live {venue} scope {scope!r} is not implemented by this release")
@@ -2226,15 +2660,24 @@ async def live_worker(
 ) -> None:
     """One venue in its own process (LIVE-DESIGN 2) beside its settings re-read.
 
-    An idle venue (OKX 'off') keeps the process alive and only re-reads the settings.
+    A recording venue also keeps its hourly status and storage files (LIVE-DESIGN 5.3, 8); its
+    last window is closed after the job has ended (a stop, or the floor's exit), so it counts the
+    job's final flush. An idle venue (OKX 'off') keeps the process alive, only re-reads the
+    settings and writes nothing.
     """
+    status = VenueStatus(root, venue)
     job = _venue_job(
-        root, venue, settings.current, symbols, settings.bybit_cap, settings.catalogue_rules
+        root, venue, settings.current, symbols, settings.bybit_cap, settings.catalogue_rules, status
     )
-    async with asyncio.TaskGroup() as group:
-        group.create_task(watch_live_settings(settings))
+    try:
+        async with asyncio.TaskGroup() as group:
+            group.create_task(watch_live_settings(settings))
+            if job is not None:
+                group.create_task(job)
+                group.create_task(status.run())
+    finally:
         if job is not None:
-            group.create_task(job)
+            status.stop()
 
 
 def check_config(path: Path) -> int:
@@ -2244,6 +2687,102 @@ def check_config(path: Path) -> int:
         print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
         return 1
     print(f"LIVE CONFIG OK: {path}")
+    return 0
+
+
+def days_to_floor(
+    samples: Collection[tuple[int, int]],
+    free_bytes: int,
+    floor_bytes: int,
+    at_ms: int,
+    window_ms: int,
+    min_span_ms: int,
+) -> dict[str, Any]:
+    """The free-space forecast (LIVE-DESIGN 8), pure arithmetic: no I/O and no clock, so the
+    standalone reconcile can carry an AST-identical copy.
+
+    The trend is the filesystem's own free bytes, (ms, bytes) samples, so the growth of every tape
+    on it counts (measured 2026-11-29: summed per-folder growth of touched files is unreliable):
+    the least-squares slope of the samples of the window_ms up to at_ms, computed exactly in
+    integers. Samples spanning less than min_span_ms are not enough. A filesystem at or below the
+    floor has 0 days left; a trend that does not decrease gives no date."""
+    recent = sorted(sample for sample in samples if at_ms - window_ms <= sample[0] <= at_ms)
+    span = recent[-1][0] - recent[0][0] if recent else 0
+    above = free_bytes - floor_bytes
+    decrease = None
+    if span > 0 and span >= min_span_ms:
+        count = len(recent)
+        sum_t = sum(stamp for stamp, _free in recent)
+        sum_f = sum(free for _stamp, free in recent)
+        sxx = count * sum(stamp * stamp for stamp, _free in recent) - sum_t * sum_t
+        sxy = count * sum(stamp * free for stamp, free in recent) - sum_t * sum_f
+        decrease = -sxy * DAY_MS / sxx
+    days: float | None = None
+    if above <= 0:
+        days = 0
+    elif decrease is not None and decrease > 0:
+        days = round(above / decrease, 1)
+    trend = "not enough samples"
+    if decrease is not None:
+        trend = "decreasing" if decrease > 0 else "not decreasing"
+    return {
+        "free_bytes": free_bytes,
+        "floor_bytes": floor_bytes,
+        "above_floor_bytes": above,
+        "samples": len(recent),
+        "span_days": round(span / DAY_MS, 2),
+        "trend": trend,
+        "decrease_bytes_per_day": None if decrease is None else round(decrease),
+        "days_to_floor": days,
+    }
+
+
+def venue_bytes_per_day(days: dict[str, int], today: str, window_days: int) -> dict[str, Any]:
+    """A venue's published bytes on the closed UTC days of the window_days before today, and their
+    mean (information beside the filesystem forecast)."""
+    first = (dt.date.fromisoformat(today) - dt.timedelta(days=window_days)).isoformat()
+    closed = {day: size for day, size in sorted(days.items()) if first <= day < today}
+    mean = sum(closed.values()) // len(closed) if closed else None
+    return {"closed_days": closed, "bytes_per_day": mean}
+
+
+def storage_report(root: Path) -> dict[str, Any]:
+    """storage-report (read-only): the forecast from the free-bytes samples of every venue's
+    progress/storage file under root (one filesystem), the free bytes now and the floor of
+    Journal.publish, with each venue's published bytes per day as information. A storage file that
+    cannot be read is named and skipped."""
+    at = now_ms()
+    free, total = disk_space(root)
+    samples: list[tuple[int, int]] = []
+    venues: dict[str, Any] = {}
+    unreadable: list[str] = []
+    for path in sorted((root / "progress" / "storage").glob("*.json")):
+        try:
+            days, free_samples = read_storage(path)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            unreadable.append(f"{path.name}: {exc}")
+            continue
+        samples.extend((stamp, size) for stamp, size in free_samples)
+        venues[path.stem] = venue_bytes_per_day(days, utc_day(at), STORAGE_TREND_DAYS)
+    window = STORAGE_TREND_DAYS * DAY_MS
+    forecast = days_to_floor(
+        samples, free, free_space_floor(total), at, window, STORAGE_MIN_SPAN_MS
+    )
+    return forecast | {
+        "at_ms": at,
+        "total_bytes": total,
+        "venues": venues,
+        "unreadable": unreadable,
+    }
+
+
+def _read_only(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    """check-config and storage-report read only: no lock, no folder, no file is made."""
+    if args.mode == "check-config":
+        return check_config(args.path)
+    if not args.root.is_dir():
+        parser.error(f"storage-report needs an existing --root folder: {args.root}")
+    print(json.dumps(storage_report(args.root), sort_keys=True, indent=1))
     return 0
 
 
@@ -2302,7 +2841,11 @@ def selftest() -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", choices=("ratios", "history", "live", "check-config"))
+    parser.add_argument(
+        "mode",
+        nargs="?",
+        choices=("ratios", "history", "live", "check-config", "storage-report"),
+    )
     parser.add_argument("path", nargs="?", type=Path, help="live settings file; check-config only")
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--root", type=Path, default=Path("/data/tape/public-market"))
@@ -2354,8 +2897,8 @@ def main() -> int:
     problem = _cli_problem(args)
     if problem:
         parser.error(problem)
-    if args.mode == "check-config":
-        return check_config(args.path)
+    if args.mode in ("check-config", "storage-report"):
+        return _read_only(parser, args)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings: LiveSettings | None = None
     if args.venue is not None:

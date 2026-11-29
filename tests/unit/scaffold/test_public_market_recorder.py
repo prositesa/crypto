@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import copy
+import datetime as dt
 import gzip
 import hashlib
 import heapq
@@ -1233,9 +1234,10 @@ def _digest(symbols: list[str]) -> str:
     return hashlib.sha256(body).hexdigest()
 
 
-def _assert_taker_buckets_only(root: Path) -> None:
+def _assert_taker_buckets_only(root: Path, *, worker: bool = False) -> None:
     """Today's Bybit output: one observed taker bucket, its connection's progress, a first-start
-    gap and no trades/bybit rows (raw 'off'); the four crypto symbols fit one connection (c00)."""
+    gap and no trades/bybit rows (raw 'off'); the four crypto symbols fit one connection (c00).
+    The venue worker also keeps its status beside the progress files (LIVE-DESIGN 5.3)."""
     symbols = BYBIT_LIVE_SCOPE
     assert _rows(root / "ratios/bybit/taker_observed/BTCUSDT/5min") == [
         {
@@ -1260,7 +1262,8 @@ def _assert_taker_buckets_only(root: Path) -> None:
     ]
     # The first layout is generation 1: progress/streams/bybit/c00-1.json.
     assert sorted(path.name for path in (root / "progress/streams/bybit").iterdir()) == [
-        "c00-1.json"
+        "c00-1.json",
+        *(["status.json"] if worker else []),
     ]
     progress = json.loads((root / "progress/streams/bybit/c00-1.json").read_bytes())
     assert type(progress["opened_ms"]) is int
@@ -1374,7 +1377,20 @@ def test_bybit_taker_buckets_from_one_subscription_without_raw_rows(
         }
     ]
     assert catalogue.calls == BYBIT_READS
-    _assert_taker_buckets_only(root)
+    _assert_taker_buckets_only(root, worker=worker)
+    if worker:
+        _assert_bybit_worker_counts(root)
+
+
+def _assert_bybit_worker_counts(root: Path) -> None:
+    """The worker's status counts the pool's two frames and every publication of the pool's
+    Journal (catalogue change, gap, taker bucket); its storage file holds the same bytes."""
+    hours = _status(root, "bybit")["hours"]
+    assert sum(hour["messages"] for hour in hours) == 2
+    assert sum(hour["rows"] for hour in hours) == len(_rows(root)) == 3
+    published = sum(hour["compressed_bytes"] for hour in hours)
+    assert published == _gz_bytes(root, ".")
+    assert sum(_storage(root, "bybit")["days"].values()) == published
 
 
 def _catalogue_rows(names: list[str]) -> list[dict[str, Any]]:
@@ -1429,7 +1445,10 @@ def test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker
         asyncio.run(run())
     assert requests >= 3
     assert "Bybit subscription requires a nonempty instrument catalogue" in caplog.text
-    assert not root.exists()
+    # Only the worker's status and storage files, written at its stop: no connection, no row.
+    files = sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
+    assert files == ["progress/storage/bybit.json", "progress/streams/bybit/status.json"]
+    assert all(hour["messages"] == hour["rows"] == 0 for hour in _status(root, "bybit")["hours"])
 
 
 def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process(
@@ -4328,3 +4347,760 @@ def test_a_connection_a_start_opens_with_only_new_members_saves_its_coverage_fro
         10_000,
         None,
     )
+
+
+# --- Venue worker status and storage files (LIVE-DESIGN 5.3 status, 8) -------------------------
+# 2026-11-29 10:00:00 UTC and 2026-11-29 00:00:00 UTC, written out.
+STATUS_HOUR_MS = 1_795_946_400_000
+STATUS_DAY_MS = 1_795_910_400_000
+HOUR = 3_600_000
+DAY = 86_400_000
+
+
+def _fake_proc(folder: Path, utime: int, stime: int) -> tuple[Path, Path]:
+    """Fake /proc/self/stat and /proc/self/status. The command name holds spaces and parentheses
+    and every other stat field holds its own field number, so a neighbour of utime (field 14) or
+    stime (field 15) reads another value; VmPeak and VmRSS differ from VmHWM (54,321 kB)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    fields = ["S", *map(str, range(4, 14)), str(utime), str(stime), *map(str, range(16, 53))]
+    stat_path, status_path = folder / "stat", folder / "status"
+    stat_path.write_text(f"4242 (live (x) worker) {' '.join(fields)}\n", encoding="ascii")
+    status_path.write_text(
+        "Name:\tpython3\nVmPeak:\t  999999 kB\nVmHWM:\t   54321 kB\nVmRSS:\t   12345 kB\n",
+        encoding="ascii",
+    )
+    return stat_path, status_path
+
+
+def _clock_ticks(monkeypatch: pytest.MonkeyPatch, per_second: int) -> None:
+    real = os.sysconf
+    monkeypatch.setattr(
+        os, "sysconf", lambda name: per_second if name == "SC_CLK_TCK" else real(name)
+    )
+
+
+def _venue_status(root: Path, venue: str, proc: Path) -> recorder.VenueStatus:
+    stat_path, status_path = _fake_proc(proc, 1, 1)
+    return recorder.VenueStatus(root, venue, proc_stat=stat_path, proc_status=status_path)
+
+
+def _status(root: Path, venue: str) -> dict[str, Any]:
+    path = root / "progress/streams" / venue / "status.json"
+    value: dict[str, Any] = json.loads(path.read_bytes())
+    return value
+
+
+def _storage(root: Path, venue: str) -> dict[str, Any]:
+    value: dict[str, Any] = json.loads((root / "progress/storage" / f"{venue}.json").read_bytes())
+    return value
+
+
+def _gz_bytes(root: Path, *areas: str) -> int:
+    return sum(path.stat().st_size for area in areas for path in (root / area).rglob("*.jsonl.gz"))
+
+
+class _MovingSpace:
+    """statvfs of a 1,000 GB filesystem whose free bytes the test moves (its floor: 120 GB)."""
+
+    f_blocks = 1000 * 10**9
+    f_frsize = 1
+
+    def __init__(self, free: list[int]) -> None:
+        self.free = free
+
+    @property
+    def f_bavail(self) -> int:
+        return self.free[0]
+
+
+def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every field of a closed window from a fake stream: frames and raw bytes per connection (a
+    bytes frame and a non-ASCII text frame count their wire bytes), receive lags (one ahead of the
+    host clock; a frame without an integer event time adds none), reconnects, the Journal's rows,
+    compressed bytes and gap rows (an open gap row has no length), and the CPU seconds and peak
+    RSS read from the injected /proc files; the storage file gets the same bytes and a sample."""
+    _room(monkeypatch)
+    _clock_ticks(monkeypatch, 250)
+    opened = STATUS_HOUR_MS + 600_000
+    clock = [opened]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    stat_path, status_path = _fake_proc(tmp_path / "proc", 1_000, 800)
+    root = tmp_path / "recording"
+    status = recorder.VenueStatus(root, "binance", proc_stat=stat_path, proc_status=status_path)
+    journal = recorder.Journal(root, status)
+    frames: list[tuple[str, str | bytes]] = [
+        ("c00", '{"e":"aggTrade"}'),
+        ("c00", b"\x00\x01\x02"),
+        ("c00", '{"s":"é"}'),
+        ("c01", "x" * 40),
+    ]
+    for key, frame in frames:
+        status.received(key, frame)
+    events: list[tuple[str, object]] = [
+        ("c00", opened - 120),
+        ("c00", opened - 4_000),
+        ("c00", None),
+        ("c00", str(opened)),
+        ("c00", True),
+        ("c01", opened + 3),
+    ]
+    for key, event in events:
+        status.lag(key, opened, event)
+    status.disconnected("c01")
+    status.disconnected("c01")
+    journal.publish("trades/binance", [{"ts": opened, "data": {"a": 1}}, {"ts": opened, "data": 2}])
+    closed = {"from_ms": opened - 5_000, "to_ms": opened - 1_000}
+    stopped = {"from_ms": opened - 500, "to_ms": None, "stopped_ms": opened}
+    journal.publish(
+        "gaps/binance", [{"ts": opened, "data": closed}, {"ts": opened, "data": stopped}]
+    )
+    _fake_proc(tmp_path / "proc", 1_700, 900)
+    clock[0] = STATUS_HOUR_MS + HOUR + 2_000
+    status.tick()
+    published = _gz_bytes(root, "trades", "gaps")
+    assert _status(root, "binance") == {
+        "schema": 1,
+        "venue": "binance",
+        "written_ms": STATUS_HOUR_MS + HOUR + 2_000,
+        "started_ms": opened,
+        "floor": False,
+        "floor_ms": None,
+        "hours": [
+            {
+                "from_ms": opened,
+                "to_ms": STATUS_HOUR_MS + HOUR + 2_000,
+                "messages": 4,
+                # The UTF-8 frame is 10 bytes for its 9 characters.
+                "raw_bytes": 16 + 3 + 10 + 40,
+                "rows": 4,
+                "compressed_bytes": published,
+                # (1,700 + 900) - (1,000 + 800) = 800 clock ticks at 250 per second.
+                "cpu_s": 3.2,
+                "max_rss_bytes": 54_321 * 1024,
+                "reconnects": 2,
+                "gaps": 2,
+                "gap_ms": 4_000,
+                "floor_refusals": 0,
+                "connections": {
+                    # Lags 120 and 4,000: p50 is the bound of 120's bucket, p99 is 4,000.
+                    "c00": {
+                        "messages": 3,
+                        "raw_bytes": 29,
+                        "reconnects": 0,
+                        "lag_samples": 2,
+                        "lag_p50_ms": 200,
+                        "lag_p99_ms": 4_000,
+                        "lag_max_ms": 4_000,
+                    },
+                    "c01": {
+                        "messages": 1,
+                        "raw_bytes": 40,
+                        "reconnects": 2,
+                        "lag_samples": 1,
+                        "lag_p50_ms": -3,
+                        "lag_p99_ms": -3,
+                        "lag_max_ms": -3,
+                    },
+                },
+            }
+        ],
+    }
+    assert _storage(root, "binance") == {
+        "schema": 1,
+        "venue": "binance",
+        "days": {"2026-11-29": published},
+        "free": [[STATUS_HOUR_MS + HOUR + 2_000, 800 * 10**9]],
+    }
+
+
+def test_receive_lag_histogram_keeps_a_fixed_size_and_never_reports_below_the_true_lag() -> None:
+    """100,000 lags leave the histogram at its fixed bucket count, never a list of samples; a
+    percentile is the bound of the nearest-rank lag's bucket, capped by the largest lag."""
+    assert 5_000 in recorder.LAG_BOUNDS_MS
+    histogram = recorder.LagHistogram()
+    assert histogram.summary() == {
+        "lag_samples": 0,
+        "lag_p50_ms": None,
+        "lag_p99_ms": None,
+        "lag_max_ms": None,
+    }
+    buckets = len(histogram.counts)
+    for index in range(100_000):
+        histogram.add(index % 10_000)
+    assert set(vars(histogram)) == {"counts", "maximum"}
+    assert len(histogram.counts) == buckets
+    # Each lag 0..9,999 ten times: the true p50 (rank 50,000) is 4,999 and p99 (rank 99,000)
+    # 9,899, shown as their buckets' bounds 5,000 and 10,000, the second capped by the maximum.
+    assert histogram.summary() == {
+        "lag_samples": 100_000,
+        "lag_p50_ms": 5_000,
+        "lag_p99_ms": 9_999,
+        "lag_max_ms": 9_999,
+    }
+
+
+@pytest.mark.parametrize(
+    ("lags", "p50", "p99"),
+    [
+        # Nearest rank: p50 of three is the 2nd (ceil 1.5), p99 the 3rd (ceil 2.97).
+        ([10, 20, 30], 20, 30),
+        # A lag on a bound counts in that bound's bucket (lag <= bound).
+        ([5_000, 6_000], 5_000, 6_000),
+        # Within one bucket above the true lag (4,200), never below it.
+        ([4_100, 4_200, 9_000], 5_000, 9_000),
+        # Ahead of the host clock: the bucket <= 0, capped by the largest lag.
+        ([-40, -3], -3, -3),
+        # Above the last bound: the largest lag itself.
+        ([400_000], 400_000, 400_000),
+    ],
+)
+def test_receive_lag_percentiles_use_the_nearest_rank_bucket_bound(
+    lags: list[int], p50: int, p99: int
+) -> None:
+    histogram = recorder.LagHistogram()
+    for lag in lags:
+        histogram.add(lag)
+    summary = histogram.summary()
+    assert (summary["lag_p50_ms"], summary["lag_p99_ms"]) == (p50, p99)
+
+
+def _line(start: int, steps: int, first: int, change_per_day: int) -> list[tuple[int, int]]:
+    """Free-bytes samples every six hours from start, changing by exactly change_per_day."""
+    quarter = DAY // 4
+    return [(start + n * quarter, first + n * change_per_day // 4) for n in range(steps)]
+
+
+TREND_AT_MS = 30 * DAY
+# Outside the week before TREND_AT_MS (one older, one later): either would break every line.
+OUTSIDE = [(TREND_AT_MS - 8 * DAY, 1), (TREND_AT_MS + HOUR, 10**15)]
+
+
+@pytest.mark.parametrize(
+    ("samples", "free", "expected"),
+    [
+        pytest.param(
+            [*OUTSIDE, *_line(TREND_AT_MS - 5 * DAY, 21, 500 * 10**9, -10 * 10**9)],
+            400 * 10**9,
+            {"samples": 21, "span_days": 5.0, "trend": "decreasing"}
+            | {"decrease_bytes_per_day": 10 * 10**9, "days_to_floor": 30.0},
+            id="steady-decrease",
+        ),
+        pytest.param(
+            _line(TREND_AT_MS - 2 * DAY, 9, 300 * 10**9, 5 * 10**9),
+            400 * 10**9,
+            {"samples": 9, "span_days": 2.0, "trend": "not decreasing"}
+            | {"decrease_bytes_per_day": -5 * 10**9, "days_to_floor": None},
+            id="increase",
+        ),
+        pytest.param(
+            _line(TREND_AT_MS - 2 * DAY, 9, 300 * 10**9, 0),
+            400 * 10**9,
+            {"samples": 9, "span_days": 2.0, "trend": "not decreasing"}
+            | {"decrease_bytes_per_day": 0, "days_to_floor": None},
+            id="no-decrease",
+        ),
+        pytest.param(
+            [(TREND_AT_MS, 300 * 10**9)],
+            400 * 10**9,
+            {"samples": 1, "span_days": 0.0, "trend": "not enough samples"}
+            | {"decrease_bytes_per_day": None, "days_to_floor": None},
+            id="one-sample",
+        ),
+        pytest.param(
+            [(TREND_AT_MS - 23 * HOUR, 310 * 10**9), (TREND_AT_MS, 300 * 10**9)],
+            400 * 10**9,
+            {"samples": 2, "span_days": 0.96, "trend": "not enough samples"}
+            | {"decrease_bytes_per_day": None, "days_to_floor": None},
+            id="under-a-day",
+        ),
+        pytest.param(
+            [(TREND_AT_MS - DAY, 310 * 10**9), (TREND_AT_MS, 300 * 10**9)],
+            300 * 10**9,
+            {"samples": 2, "span_days": 1.0, "trend": "decreasing"}
+            | {"decrease_bytes_per_day": 10 * 10**9, "days_to_floor": 20.0},
+            id="exactly-a-day",
+        ),
+        pytest.param(
+            _line(TREND_AT_MS - 5 * DAY, 21, 500 * 10**9, -10 * 10**9),
+            90 * 10**9,
+            {"samples": 21, "span_days": 5.0, "trend": "decreasing"}
+            | {"decrease_bytes_per_day": 10 * 10**9, "days_to_floor": 0},
+            id="below-the-floor",
+        ),
+        pytest.param(
+            [(TREND_AT_MS, 100 * 10**9)],
+            100 * 10**9,
+            {"samples": 1, "span_days": 0.0, "trend": "not enough samples"}
+            | {"decrease_bytes_per_day": None, "days_to_floor": 0},
+            id="at-the-floor-without-a-trend",
+        ),
+    ],
+)
+def test_days_to_floor_from_the_filesystems_own_free_bytes_trend(
+    samples: list[tuple[int, int]], free: int, expected: dict[str, Any]
+) -> None:
+    """The pure forecast: the least-squares trend of the week's samples (never those outside it),
+    from at least a day of samples; no date for a trend that does not decrease; 0 days at or below
+    the floor (100 GB here)."""
+    assert recorder.STORAGE_MIN_SPAN_MS == 86_400_000
+    floor = 100 * 10**9
+    result = recorder.days_to_floor(samples, free, floor, TREND_AT_MS, 7 * DAY, 86_400_000)
+    first = {"free_bytes": free, "floor_bytes": floor, "above_floor_bytes": free - floor}
+    assert result == first | expected
+
+
+def _agg_frame(aggregate: int, event_ms: int) -> dict[str, Any]:
+    """A Binance aggTrade stream frame with its event time E."""
+    data = {"e": "aggTrade", "E": event_ms, "s": "BTCUSDT", "a": aggregate, "p": "100.01"}
+    return {"stream": "btcusdt@aggTrade", "data": data | {"q": "0.001", "T": event_ms}}
+
+
+async def _record_until_the_floor(
+    monkeypatch: pytest.MonkeyPatch,
+    worker: Coroutine[Any, Any, None],
+    frames: list[dict[str, Any]],
+    free: list[int],
+) -> BaseException | None:
+    """Serve the Binance worker its first frame, then, once that trade is durable, bring the disk
+    to the floor (110 of 1,000 GB free) and serve the second; return how the worker ended."""
+    saved = asyncio.Event()
+    original_publish = recorder.Journal.publish
+
+    def observed_publish(owner: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+        count = original_publish(owner, area, rows)
+        if area == "trades/binance":
+            saved.set()
+        return count
+
+    async def peer(ws: ServerConnection) -> None:
+        await ws.send(json.dumps(frames[0]))
+        await asyncio.wait_for(saved.wait(), WAIT_S)
+        free[0] = 110 * 10**9
+        await ws.send(json.dumps(frames[1]))
+        await ws.wait_closed()
+
+    monkeypatch.setattr(recorder.Journal, "publish", observed_publish)
+    real_connect = websockets.connect
+    async with websockets.serve(peer, "127.0.0.1", 0) as server:
+        local_url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+
+        def connect(url: str, **kwargs: Any) -> Any:
+            assert url == "wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade"
+            return real_connect(local_url, **kwargs)
+
+        monkeypatch.setattr(websockets, "connect", connect)
+        task = asyncio.create_task(worker)
+        [outcome] = await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), WAIT_S)
+    return outcome
+
+
+def _assert_every_file_kept(root: Path, before: dict[Path, bytes]) -> None:
+    """Nothing deleted or changed at the floor; the worker added only its day files of frame 1
+    (trade and gap row), its progress, status and storage files."""
+    assert all(path.read_bytes() == body for path, body in before.items())
+    added = [
+        path.relative_to(root).as_posix()
+        for path in sorted(root.rglob("*"))
+        if path.is_file() and path not in before
+    ]
+    folders = [name.rsplit("/", 1)[0] if name.endswith(".jsonl.gz") else name for name in added]
+    assert sorted(folders) == [
+        "gaps/binance/2026-11-29",
+        "progress/storage/binance.json",
+        "progress/streams/binance.json",
+        "progress/streams/binance/status.json",
+        "trades/binance/2026-11-29",
+    ]
+
+
+def test_binance_worker_at_the_floor_exits_showing_floor_and_keeps_every_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The floor path is unchanged (LIVE-DESIGN 8): a refused flush re-raises and the worker exits
+    for its supervisor to retry, deleting nothing. Its status is written at the first refusal and
+    again with the closed window at the exit, both showing FLOOR."""
+    root = tmp_path / "recording"
+    fixed = STATUS_HOUR_MS + 1_234
+    free = [800 * 10**9]
+    monkeypatch.setattr(os, "statvfs", lambda _root: _MovingSpace(free))
+    monkeypatch.setattr(recorder, "now_ms", lambda: fixed)
+    monkeypatch.setattr(recorder, "REST_PAGE_SIZE", 1)
+    # An earlier day's gap row (gap areas are never compacted), kept through the floor.
+    earlier = {"from_ms": fixed - DAY - 9, "to_ms": fixed - DAY}
+    recorder.Journal(root).publish("gaps/binance", [{"ts": fixed - DAY, "data": earlier}])
+    before = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+    settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
+    frames = [_agg_frame(1, fixed - 250), _agg_frame(2, fixed - 6_000)]
+    status_writes: list[dict[str, Any]] = []
+    real_publish_bytes = recorder.publish_bytes
+
+    def observed_bytes(path: Path, body: bytes, *, replace: bool = False) -> None:
+        if path.name == "status.json":
+            status_writes.append(json.loads(body))
+        real_publish_bytes(path, body, replace=replace)
+
+    monkeypatch.setattr(recorder, "publish_bytes", observed_bytes)
+    worker = recorder.live_worker(root, "binance", settings, ["BTCUSDT"])
+    outcome = asyncio.run(_record_until_the_floor(monkeypatch, worker, frames, free))
+    assert isinstance(outcome, ExceptionGroup)
+    [error] = outcome.exceptions
+    assert isinstance(error, OSError)
+    assert "free-space floor" in str(error)
+    _assert_every_file_kept(root, before)
+    assert _rows(root / "trades/binance") == [{"ts": fixed, "data": frames[0]}]
+    # Written at once at the first refusal (no window closed yet), then at the exit.
+    assert [
+        (write["floor"], write["floor_ms"], len(write["hours"])) for write in status_writes
+    ] == [
+        (True, fixed, 0),
+        (True, fixed, 1),
+    ]
+    [hour] = _status(root, "binance")["hours"]
+    assert type(hour.pop("cpu_s")) is float
+    assert hour.pop("max_rss_bytes") > 0
+    raw = sum(len(json.dumps(frame)) for frame in frames)
+    assert hour == {
+        "from_ms": fixed,
+        "to_ms": fixed,
+        "messages": 2,
+        "raw_bytes": raw,
+        # The gap row and frame 1's trade; frame 2's flush was refused in the try, again in the
+        # except (which re-raises) and in the final flush.
+        "rows": 2,
+        "compressed_bytes": _gz_bytes(root, "trades", "gaps") - sum(map(len, before.values())),
+        "reconnects": 1,
+        "gaps": 1,
+        "gap_ms": 0,
+        "floor_refusals": 3,
+        "connections": {
+            # Lags 250 and 6,000 (E against the receive time).
+            "c00": {
+                "messages": 2,
+                "raw_bytes": raw,
+                "reconnects": 1,
+                "lag_samples": 2,
+                "lag_p50_ms": 500,
+                "lag_p99_ms": 6_000,
+                "lag_max_ms": 6_000,
+            }
+        },
+    }
+    assert _storage(root, "binance")["free"] == [[fixed, 110 * 10**9]]
+
+
+def test_floor_state_is_written_when_it_starts_and_ends_and_carries_across_a_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FLOOR starts at a refusal (status written at once), stays through a restart (a later
+    refusal keeps it, with its time), and ends at the next durable publication (written at once)."""
+    free = [110 * 10**9]
+    monkeypatch.setattr(os, "statvfs", lambda _root: _MovingSpace(free))
+    clock = [STATUS_HOUR_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    status = _venue_status(root, "bybit", tmp_path / "proc")
+    row = [{"ts": STATUS_HOUR_MS, "data": {"from_ms": 1, "to_ms": 2}}]
+    with pytest.raises(OSError, match="free-space floor"):
+        recorder.Journal(root, status).publish("gaps/bybit", row)
+    written = _status(root, "bybit")
+    assert (written["floor"], written["floor_ms"], written["hours"]) == (True, STATUS_HOUR_MS, [])
+    assert not (root / "gaps").exists()
+    clock[0] += 30_000
+    restarted = _venue_status(root, "bybit", tmp_path / "proc")
+    assert (restarted.floor, restarted.floor_ms) == (True, STATUS_HOUR_MS)
+    journal = recorder.Journal(root, restarted)
+    with pytest.raises(OSError, match="free-space floor"):
+        journal.publish("gaps/bybit", row)
+    assert restarted.floor_ms == STATUS_HOUR_MS + 30_000
+    free[0] = 800 * 10**9
+    clock[0] += 30_000
+    journal.publish("gaps/bybit", row)
+    written = _status(root, "bybit")
+    assert (written["floor"], written["floor_ms"], written["written_ms"]) == (
+        False,
+        STATUS_HOUR_MS + 30_000,
+        STATUS_HOUR_MS + 60_000,
+    )
+    assert len(_rows(root / "gaps/bybit")) == 1
+
+
+def test_status_closes_one_window_per_utc_hour_through_the_module_clock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A window closes at the first tick of a new UTC hour of the module clock (a late tick closes
+    one window over the whole time); the worker's loop ticks every STATUS_TICK_S; the status keeps
+    the newest 48 windows. No real sleep: the loop's sleep moves the fake clock."""
+    assert (recorder.STATUS_TICK_S, recorder.STATUS_HOURS) == (10, 48)
+    _room(monkeypatch)
+    opened = STATUS_HOUR_MS + 600_000
+    clock = [opened]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    status = _venue_status(root, "bybit", tmp_path / "proc")
+    status.received("c00", "a")
+    clock[0] = STATUS_HOUR_MS + HOUR - 1
+    status.tick()
+    assert not (root / "progress/streams/bybit/status.json").exists()
+    clock[0] = STATUS_HOUR_MS + HOUR
+    status.tick()
+    first = (opened, STATUS_HOUR_MS + HOUR, 1)
+    windows = [(h["from_ms"], h["to_ms"], h["raw_bytes"]) for h in _status(root, "bybit")["hours"]]
+    assert windows == [first]
+    status.received("c00", "bb")
+    clock[0] = STATUS_HOUR_MS + 2 * HOUR - 1
+    status.tick()
+    assert len(_status(root, "bybit")["hours"]) == 1
+    clock[0] = STATUS_HOUR_MS + 3 * HOUR + 5_000
+    status.tick()
+    windows = [(h["from_ms"], h["to_ms"], h["raw_bytes"]) for h in _status(root, "bybit")["hours"]]
+    assert windows == [first, (STATUS_HOUR_MS + HOUR, STATUS_HOUR_MS + 3 * HOUR + 5_000, 2)]
+    sleeps: list[float] = []
+
+    async def driven_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        if len(sleeps) == 240:
+            raise _StopDriveError
+        clock[0] += 15 * 60_000
+
+    monkeypatch.setattr(asyncio, "sleep", driven_sleep)
+    with pytest.raises(_StopDriveError):
+        asyncio.run(status.run())
+    assert sleeps == [10] * 240
+    # 239 quarter-hour ticks from 3 h 5 s after 10:00 close one window at 5 s past each of hours
+    # 4 to 62 after 10:00; with the two above that is 61, and the newest 48 are kept.
+    ends = [hour["to_ms"] for hour in _status(root, "bybit")["hours"]]
+    assert ends == [STATUS_HOUR_MS + n * HOUR + 5_000 for n in range(15, 63)]
+
+
+def test_storage_file_adds_each_days_published_bytes_across_restarts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each UTC day holds exactly the bytes published under it, a restarted worker adding to the
+    days already stored; each close adds one free-bytes sample; the closed windows carry over."""
+    _room(monkeypatch)
+    clock = [STATUS_DAY_MS - 60_000]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    area = "ratios/bybit/taker_observed/BTCUSDT/5min"
+    first = _venue_status(root, "bybit", tmp_path / "proc")
+    rows = [{"ts": STATUS_DAY_MS - 1, "data": 1}, {"ts": STATUS_DAY_MS, "data": 2}]
+    recorder.Journal(root, first).publish(area, rows)
+    first.stop()
+    clock[0] = STATUS_DAY_MS + 60_000
+    second = _venue_status(root, "bybit", tmp_path / "proc")
+    recorder.Journal(root, second).publish(area, [{"ts": STATUS_DAY_MS + 5, "data": 3}])
+    second.stop()
+    folders = sorted((root / area).iterdir())
+    on_disk = {day.name: sum(path.stat().st_size for path in day.iterdir()) for day in folders}
+    assert [len(list(day.iterdir())) for day in folders] == [1, 2]
+    stored = _storage(root, "bybit")
+    assert sorted(on_disk) == ["2026-11-28", "2026-11-29"]
+    assert stored["days"] == on_disk
+    assert stored["free"] == [
+        [STATUS_DAY_MS - 60_000, 800 * 10**9],
+        [STATUS_DAY_MS + 60_000, 800 * 10**9],
+    ]
+    assert len(_status(root, "bybit")["hours"]) == 2
+
+
+def test_storage_file_keeps_sixty_days_and_a_bounded_number_of_free_samples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert (recorder.STORAGE_DAYS, recorder.STORAGE_SAMPLES) == (60, 2_880)
+    _room(monkeypatch)
+    newest = STATUS_HOUR_MS
+    monkeypatch.setattr(recorder, "now_ms", lambda: newest)
+    root = tmp_path / "recording"
+    seventy = {(dt.date(2026, 9, 1) + dt.timedelta(days=n)).isoformat(): n for n in range(70)}
+    sparse = [[newest - n * DAY, n] for n in range(70, 0, -1)]
+    dense = [[newest - n * 1_200_000, n] for n in range(3_000, 0, -1)]
+    for venue, samples in (("okx", sparse), ("binance", dense)):
+        body = recorder.canonical({"schema": 1, "venue": venue, "days": seventy, "free": samples})
+        recorder.publish_bytes(root / "progress/storage" / f"{venue}.json", body)
+        _venue_status(root, venue, tmp_path / "proc").stop()
+    sample = [newest, 800 * 10**9]
+    # One sample a day: those sixty days or more before the newest are dropped.
+    assert _storage(root, "okx") == {
+        "schema": 1,
+        "venue": "okx",
+        "days": dict(sorted(seventy.items())[-60:]),
+        "free": [*sparse[-59:], sample],
+    }
+    # One every twenty minutes, all within sixty days: the newest 2,880 are kept.
+    assert _storage(root, "binance")["free"] == [*dense[-2_879:], sample]
+
+
+def test_pool_session_counts_frames_raw_bytes_lag_and_reconnects_into_its_meter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each frame a Bybit session receives counts with its bytes; a recorded trade frame adds its
+    receive lag against the push's ts (not its fills' T); the drop is one reconnect."""
+    _room(monkeypatch)
+    clock = [1_000.0]
+    backoffs = _driven_backoffs(monkeypatch, clock, 1)
+    monkeypatch.setattr(recorder, "now_ms", lambda: TRADE_MS + 2_000)
+    ack = {**BYBIT_ACK, "req_id": "c00-1"}
+    trade = {**_trade_frame("BTCUSDT", "x-"), "ts": TRADE_MS + 500}
+    script: list[tuple[float, object]] = [
+        (0.0, ack),
+        (0.0, trade),
+        (0.0, BYBIT_PONG),
+        (0.0, OSError("connection reset")),
+    ]
+    socket = _ScriptedSocket(clock, script)
+    monkeypatch.setattr(websockets, "connect", lambda _url, **_kwargs: socket)
+    meter = recorder.StreamMeter()
+    pool = recorder.BybitPool(tmp_path, ["BTCUSDT"], lambda: 15_000, meter=meter)
+    connection = recorder.BybitConnection("c00", ["BTCUSDT"], None, None)
+    with pytest.raises(_StopDriveError):
+        asyncio.run(pool._connection(connection))
+    assert backoffs == [1.0]
+    assert meter.window.connections["c00"].summary() == {
+        "messages": 3,
+        "raw_bytes": sum(len(json.dumps(item)) for item in (ack, trade, BYBIT_PONG)),
+        "reconnects": 1,
+        # Received at TRADE_MS + 2,000, pushed at TRADE_MS + 500 (its fills' T from TRADE_MS).
+        "lag_samples": 1,
+        "lag_p50_ms": 1_500,
+        "lag_p99_ms": 1_500,
+        "lag_max_ms": 1_500,
+    }
+
+
+def test_a_status_or_storage_write_that_fails_is_logged_and_written_at_the_next_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A report never stops the recording: a failed write is logged, and the closed window and
+    the free-bytes sample are written with the next close."""
+    _room(monkeypatch)
+    clock = [STATUS_HOUR_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    status = _venue_status(root, "okx", tmp_path / "proc")
+    real = recorder.publish_bytes
+
+    def refused(path: Path, body: bytes, *, replace: bool = False) -> None:
+        if path.parent.name in ("okx", "storage"):
+            raise OSError("controlled write failure")
+        real(path, body, replace=replace)
+
+    clock[0] = STATUS_HOUR_MS + HOUR
+    with (
+        pytest.MonkeyPatch.context() as patch,
+        caplog.at_level(logging.WARNING, logger="public-market"),
+    ):
+        patch.setattr(recorder, "publish_bytes", refused)
+        status.tick()
+    assert not (root / "progress").exists()
+    assert "okx status not written, kept for the next write: controlled write" in caplog.text
+    assert "okx storage not written, kept for the next write: controlled write" in caplog.text
+    clock[0] = STATUS_HOUR_MS + 2 * HOUR
+    status.tick()
+    closes = [STATUS_HOUR_MS + HOUR, STATUS_HOUR_MS + 2 * HOUR]
+    assert [hour["to_ms"] for hour in _status(root, "okx")["hours"]] == closes
+    assert [sample[0] for sample in _storage(root, "okx")["free"]] == closes
+
+
+def test_unreadable_previous_files_or_proc_start_afresh_and_never_stop_the_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    clock = [STATUS_HOUR_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    root = tmp_path / "recording"
+    recorder.publish_bytes(root / "progress/streams/okx/status.json", b"{")
+    invalid = {"schema": 1, "venue": "okx", "days": {"2026-13-01": 1}, "free": []}
+    recorder.publish_bytes(root / "progress/storage/okx.json", recorder.canonical(invalid))
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        status = recorder.VenueStatus(
+            root, "okx", proc_stat=tmp_path / "no-stat", proc_status=tmp_path / "no-status"
+        )
+        assert (status.hours, status.floor, status.days, status.free) == ([], False, {}, [])
+        clock[0] = STATUS_HOUR_MS + HOUR
+        status.tick()
+    assert caplog.text.count("unreadable, started afresh") == 2
+    assert caplog.text.count("okx status: process usage unreadable") == 2
+    [hour] = _status(root, "okx")["hours"]
+    assert (hour["cpu_s"], hour["max_rss_bytes"]) == (None, None)
+    assert _storage(root, "okx")["days"] == {}
+
+
+def test_storage_report_forecasts_from_every_venues_free_bytes_and_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """storage-report reads the storage files of every venue: Binance's samples span 12 hours and
+    Bybit's the next 12, so only together do they reach a day. The floor is Journal.publish's
+    (1,000 GB / 10 + 20 GB); bytes per closed day of the last week are information; an unreadable
+    file is named; nothing is written, no lock is taken, and the exit is 0."""
+    _refuse_lock(monkeypatch)
+    at = STATUS_DAY_MS + 12 * HOUR
+    monkeypatch.setattr(recorder, "now_ms", lambda: at)
+    monkeypatch.setattr(os, "statvfs", lambda _root: _MovingSpace([400 * 10**9]))
+    root = tmp_path / "recording"
+    line = [list(sample) for sample in _line(at - 30 * HOUR, 6, 500 * 10**9, -10 * 10**9)]
+    binance = {"2026-11-26": 3, "2026-11-27": 5, "2026-11-28": 4, "2026-11-29": 1}
+    bybit = {"2026-11-20": 9, "2026-11-27": 2}
+    for venue, days, samples in (("binance", binance, line[:3]), ("bybit", bybit, line[3:])):
+        gigabytes = {day: size * 10**9 for day, size in days.items()}
+        body = {"schema": 1, "venue": venue, "days": gigabytes, "free": samples}
+        recorder.publish_bytes(
+            root / "progress/storage" / f"{venue}.json", recorder.canonical(body)
+        )
+    recorder.publish_bytes(root / "progress/storage/okx.json", b"{")
+    before = sorted(root.rglob("*"))
+    assert _main(monkeypatch, ["storage-report", "--root", str(root)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    [unreadable] = report.pop("unreadable")
+    assert unreadable.startswith("okx.json: ")
+    assert report == {
+        "free_bytes": 400 * 10**9,
+        "floor_bytes": 120 * 10**9,
+        "above_floor_bytes": 280 * 10**9,
+        "samples": 6,
+        "span_days": 1.25,
+        "trend": "decreasing",
+        "decrease_bytes_per_day": 10 * 10**9,
+        "days_to_floor": 28.0,
+        "at_ms": at,
+        "total_bytes": 1000 * 10**9,
+        "venues": {
+            "binance": {
+                "closed_days": {
+                    "2026-11-26": 3 * 10**9,
+                    "2026-11-27": 5 * 10**9,
+                    "2026-11-28": 4 * 10**9,
+                },
+                "bytes_per_day": 4 * 10**9,
+            },
+            "bybit": {"closed_days": {"2026-11-27": 2 * 10**9}, "bytes_per_day": 2 * 10**9},
+        },
+    }
+    assert sorted(root.rglob("*")) == before
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        ["live.json"],
+        ["--venue", "okx", "--config", "live.json"],
+        ["--config", "live.json"],
+        ["--root", "{root}/absent"],
+    ],
+    ids=["path", "venue", "config", "absent-root"],
+)
+def test_storage_report_refuses_bad_arguments_with_exit_2(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tail: list[str],
+) -> None:
+    _refuse_lock(monkeypatch)
+    argv = [part.format(root=tmp_path) for part in ["storage-report", "--root", "{root}", *tail]]
+    monkeypatch.setattr("sys.argv", ["public-market", *argv])
+    with pytest.raises(SystemExit) as exited:
+        recorder.main()
+    assert exited.value.code == 2
+    assert "error:" in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())

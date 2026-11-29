@@ -426,7 +426,7 @@
         "/data/recorder/venv/bin/python",
         "-I",
         "-c",
-        "import hashlib,pathlib,subprocess,sys; p=pathlib.Path('/data/recorder/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='e4b3e4ca23740fb95384614b00cd395fa024da1ea6182cee65a2a429fadecaae'; compile(b,str(p),'exec'); subprocess.run([sys.executable,'-I',str(p),'check','--config','/data/recorder/history.json'],check=True)"
+        "import hashlib,pathlib,subprocess,sys; p=pathlib.Path('/data/recorder/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='a578d13b36aa9299af43a9516890dc6f55ab25c0e1187efc60238f90a08f8566'; compile(b,str(p),'exec'); subprocess.run([sys.executable,'-I',str(p),'check','--config','/data/recorder/history.json'],check=True)"
       ],
       "restart": [
         "sh",

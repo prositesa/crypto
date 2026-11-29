@@ -1,0 +1,3736 @@
+"""Boundary test, part 3: static tripwires over the real tree (Step 1b scope law and code rules).
+
+Each test scans real files with a rule from ``tests/architecture/rules`` and fails with the list
+of findings (``path:line [rule] detail``). The rules themselves are proven able to fail by
+``tests/unit/boundary``. Every scan also proves it looked at something, so a wrong path or an
+empty glob cannot turn a tripwire into a green no-op.
+"""
+
+import ast
+import re
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
+from tests.architecture.rules.encoding import open_call_count, scan_encodings
+from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
+from tests.architecture.rules.money import scan_money_floats
+from tests.architecture.rules.scope import (
+    LINUX_PORT_GRANTS,
+    LINUX_RUNTIME_PACKAGES,
+    PHASE_2_GRANTS,
+    PHASE_2_PACKAGES,
+    PHASE_3_GRANTS,
+    PHASE_3_PACKAGES,
+    PHASE_4_GRANTS,
+    PHASE_4_PACKAGES,
+    PHASE_5_GRANTS,
+    PHASE_5_MODULE_HOMES,
+    PHASE_5_PACKAGES,
+    PHASE_10_GRANTS,
+    PHASE_10_PACKAGES,
+    PHASE_11_GRANTS,
+    PHASE_11_PACKAGES,
+    PHASE_19_GRANTS,
+    PHASE_19_PACKAGES,
+    RUNTIME_GRANTS,
+    Grant,
+    apply_grants,
+    names_phase,
+    new_restricted_grants,
+    package_content_findings,
+    scan_scope_law,
+    unused_grants,
+)
+from tests.architecture.rules.scope_brain import (
+    BRAIN_PLAN,
+    EARLY_BRAIN_GRANTS,
+    EARLY_BRAIN_PACKAGES,
+    PINNED_BRAIN_RESTRICTED,
+)
+from tests.architecture.rules.scope_kr import (
+    KR_GRANTS,
+    KR_PACKAGES,
+    KR_PLAN,
+    PINNED_KR_RESTRICTED,
+    PINNED_KR_STREAM,
+    pinned_kraken_stream_grants,
+)
+from tests.architecture.rules.scope_mv import (
+    MV_GRANTS,
+    MV_PACKAGES,
+    MV_PLAN,
+    PINNED_MV_RESTRICTED,
+    pinned_mv_stream_grants,
+)
+from tests.architecture.rules.scope_sb import (
+    PINNED_SB_CONSENT_STREAM,
+    PINNED_SB_GATE_STREAM,
+    PINNED_SB_GUARD_STREAM,
+    PINNED_SB_PAGE_STREAM,
+    PINNED_SB_RESTRICTED,
+    PINNED_SB_SIGNING_STREAM,
+    SB_GRANTS,
+    SB_PACKAGES,
+    SB_PLAN,
+    pinned_safe_box_consent_stream_grants,
+    pinned_safe_box_gate_stream_grants,
+    pinned_safe_box_guard_stream_grants,
+    pinned_safe_box_page_stream_grants,
+    pinned_safe_box_signing_stream_grants,
+)
+from tests.architecture.rules.sources import (
+    CODE_ROOTS,
+    SRC_ROOT,
+    Violation,
+    label_of,
+    parse_source,
+    python_files,
+    scan_files,
+)
+from tests.conftest import PROJECT_ROOT
+
+ALL_CODE = python_files(*CODE_ROOTS)
+SRC_CODE = python_files("src")
+
+# The packages whose docstring names Phase 1 as their owner phase and that may therefore hold
+# code in Step 1b (ARCHITECTURE AR-P-01: helpers, configuration schema and loader, Store opener).
+STEP_1B_PACKAGES = frozenset({"trader_domain", "trader.config", "trader.store"})
+# Phase 2 (ARCHITECTURE AR-P-02, read side) fills these packages as well; the table lives in
+# tests/architecture/rules/scope.py next to the grants and is checked against the docstrings below.
+# Phase 3 (AR-P-03, market data, read only) opens two more (PHASE_3_PACKAGES, same module).
+CODE_PACKAGES = STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES
+# Every grant of every phase: the scope scan and the stale-grant scan use the whole table.
+ALL_GRANTS = PHASE_2_GRANTS + PHASE_3_GRANTS
+# Phase 4 (AR-P-04, the risk engine) opens trader.risk and adds its own grant table, both from
+# tests/architecture/rules/scope.py (Phase 4 plan task R0; appended, so that the lines above stay
+# as the Linux port tasks cite them).
+CODE_PACKAGES |= PHASE_4_PACKAGES
+ALL_GRANTS += PHASE_4_GRANTS
+# The restricted rows (tests/architecture/rules/scope.py RESTRICTED_GRANT_RULES) that Phase 4 may
+# add, as (path, rule, detail). Task R11 of the Phase 4 plan adds exactly the two classes the
+# phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine") and
+# ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"); both are here.
+PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine"),
+    ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"),
+)
+# The only rule a Phase 4 grant may name (Phase 4 plan section 3: no SCOPE-TRADE, CRED, PROC, NET,
+# URL or STREAM grant in the whole phase).
+PHASE_4_GRANT_RULES = frozenset({"SCOPE-LATER"})
+# The multi-venue build (.cache/mv-design/PLAN.md, task MV0) opens the Bybit and OKX adapter
+# packages and adds its own grant table, empty after MV0, both from
+# tests/architecture/rules/scope_mv.py (appended, so that the lines above stay as cited).
+EARLIER_PHASE_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= MV_PACKAGES
+ALL_GRANTS += MV_GRANTS
+# The safe box (.cache/si-design/PLAN.md, task SI0) opens trader_safebox and adds its own grant
+# table, empty after SI0, both from tests/architecture/rules/scope_sb.py (appended, as above).
+BEFORE_SAFEBOX_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= SB_PACKAGES
+ALL_GRANTS += SB_GRANTS
+# The Kraken build (.cache/kr-design/PLAN.md, task KR0) opens the Kraken adapter package and adds
+# its own grant table, empty after KR0, both from tests/architecture/rules/scope_kr.py (appended,
+# as above).
+BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= KR_PACKAGES
+ALL_GRANTS += KR_GRANTS
+# The early brain (.cache/brain-design/PLAN.md): task B6 introduces the table; task B13's Codex
+# slice adds the ChatGPT provider package, both from tests/architecture/rules/scope_brain.py
+# (appended, as above).
+BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
+ALL_GRANTS += EARLY_BRAIN_GRANTS
+# L6: one separately pinned Linux file-vault credential import, no generic rule change.
+ALL_GRANTS += LINUX_PORT_GRANTS
+# L8: exact local Unix networking only; no signer, private stream or process grant.
+BEFORE_LINUX_RUNTIME_PACKAGES = CODE_PACKAGES
+BEFORE_LINUX_RUNTIME_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= LINUX_RUNTIME_PACKAGES
+ALL_GRANTS += RUNTIME_GRANTS
+# E0 has no grant. Later tasks change the exact identity pin below alongside their rows.
+BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_5_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_5_PACKAGES
+ALL_GRANTS += PHASE_5_GRANTS
+# OP0: packages open, restricted capabilities remain closed.
+BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_10_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
+ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
+CODE_PACKAGES |= PHASE_19_PACKAGES
+ALL_GRANTS += PHASE_19_GRANTS
+# FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
+PHASE_18_PACKAGES = frozenset({"trader.obs"})
+CODE_PACKAGES |= PHASE_18_PACKAGES
+PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/algoOrder'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/leverage'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/marginType'",
+    ),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/algoOrder'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/leverage'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/marginType'",
+    ),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines submit_order"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-LATER", "class SimExchange"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines submit_order"),
+    ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+    ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+    ("src/trader/admin/api/api.py", "SCOPE-LATER", "class AdminApi"),
+    ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
+    ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
+    ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls amend_order"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls cancel_order"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_leverage"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_margin_type"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
+    ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
+    ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
+    ("src/trader/execution/guard.py", "SCOPE-LATER", "class Guard"),
+    ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+    ("src/trader/recon/recon.py", "SCOPE-LATER", "class Recon"),
+    ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+    ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+    ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+)
+PHASE_5_LATER_ROWS = frozenset(
+    {
+        ("src/trader/execution/engine.py", "class ExecEngine"),
+        ("src/trader/execution/oms.py", "class OMS"),
+        ("src/trader/execution/guard.py", "class Guard"),
+        ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
+        ("src/trader/recon/recon.py", "class Recon"),
+        ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
+        ("src/trader/bus/outbox.py", "class Bus"),
+        ("src/trader/bus/timers.py", "class Timers"),
+        ("src/trader/admin/api/api.py", "class AdminApi"),
+        ("src/trader/admin/audit/audit.py", "class Audit"),
+    }
+)
+# `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
+ROOT_PACKAGE = "trader"
+
+
+def _render(findings: list[Violation]) -> list[str]:
+    return [finding.render() for finding in findings]
+
+
+def _packages() -> dict[str, Path]:
+    return {
+        init.parent.relative_to(SRC_ROOT).as_posix().replace("/", "."): init.parent
+        for init in sorted(SRC_ROOT.rglob("__init__.py"))
+    }
+
+
+def test_the_scans_look_at_real_files() -> None:
+    assert len(SRC_CODE) >= len(_packages())
+    assert {path.parent.name for path in ALL_CODE} >= {"trader_domain", "scaffold", "architecture"}
+    assert PROJECT_ROOT / CLOCK_MODULE in SRC_CODE
+
+
+# --- CLK: the host clock is read in one module ---------------------------------------------
+
+
+def test_no_host_clock_read_outside_the_clock_module() -> None:
+    findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
+    # PUBLIC-RECORDER-RAW-CLOCK-20261124: archival receive time and pacing only.
+    # Each named helper must still contain exactly its one approved native read;
+    # a read elsewhere in either file remains a finding, like every trading read.
+    public_clocks = {
+        "scripts/public_market_recorder.py": {
+            "now_ms": "time.time_ns reads the host clock",
+            "monotonic_s": "time.monotonic reads the host clock",
+        },
+        "scripts/public_market_history.py": {
+            "utc_ms": "time.time_ns reads the host clock",
+            "monotonic_s": "time.monotonic reads the host clock",
+        },
+        "scripts/public_market_reconcile.py": {
+            "utc_ms": "time.time_ns reads the host clock",
+        },
+    }
+    for label, helpers in public_clocks.items():
+        path = PROJECT_ROOT / label
+        if path not in ALL_CODE:
+            continue
+        tree = parse_source(path.read_bytes(), label)
+        for name, detail in helpers.items():
+            functions = [
+                node
+                for node in tree.body
+                if isinstance(node, ast.FunctionDef) and node.name == name
+            ]
+            assert len(functions) == 1
+            function = functions[0]
+            reads = [
+                finding
+                for finding in findings
+                if finding.path == label
+                and function.lineno <= finding.line <= (function.end_lineno or function.lineno)
+            ]
+            assert [(read.rule, read.detail) for read in reads] == [("CLK-1", detail)]
+            findings = [finding for finding in findings if finding not in reads]
+    # SI3 owns an independent clock inside its isolated package; only these two
+    # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+    safe_box_clock = "src/trader_safebox/vault/clock.py"
+    native_reads = [finding for finding in findings if finding.path == safe_box_clock]
+    assert [(finding.rule, finding.detail) for finding in native_reads] == [
+        ("CLK-1", "time.time_ns reads the host clock"),
+        ("CLK-1", "time.monotonic_ns reads the host clock"),
+    ]
+    assert _render([finding for finding in findings if finding.path != safe_box_clock]) == []
+
+
+def test_the_clock_module_really_reads_the_host_clock() -> None:
+    """The exemption is not vacuous: without it, the clock module is exactly what gets flagged."""
+    findings = scan_files(scan_host_clock, [PROJECT_ROOT / CLOCK_MODULE])
+    details = " ".join(finding.detail for finding in findings)
+    assert "time.time_ns" in details
+    assert "time.monotonic_ns" in details
+    assert {finding.rule for finding in findings} == {"CLK-1"}
+
+
+# --- ENC: every text open names its encoding -----------------------------------------------
+
+
+def test_every_text_open_and_decode_names_utf8() -> None:
+    assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+
+
+def test_the_encoding_scan_recognises_real_opens() -> None:
+    total = sum(
+        open_call_count(parse_source(path.read_bytes(), label_of(path))) for path in ALL_CODE
+    )
+    assert total > 0
+
+
+# --- MON: money is Decimal ------------------------------------------------------------------
+
+
+def test_no_float_in_a_money_field() -> None:
+    assert _render(scan_files(scan_money_floats, SRC_CODE)) == []
+
+
+# --- SCOPE: the Step 1b scope law -----------------------------------------------------------
+
+
+def test_step_1b_scope_law_holds_in_src() -> None:
+    """No network, credential, process, order, later-phase or private-stream code anywhere in
+    src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+
+    The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+    SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+    tests/architecture/rules/scope.py.
+    """
+    _assert_e2_journal_denylist_context(_e2_journal_source())
+    findings = scan_files(scan_scope_law, SRC_CODE)
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+
+
+def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:
+    """A grant that matches nothing (the code moved, the import went away) must be deleted.
+
+    The name is kept (the Phase 2 evidence cites it); the table is the Phase 2 and Phase 3 grants.
+    """
+    findings = scan_files(scan_scope_law, SRC_CODE)
+    stale = unused_grants(findings, ALL_GRANTS)
+    assert [f"{grant.path} [{grant.rule}] {grant.detail}" for grant in stale] == []
+
+
+def test_phase_2_grants_name_a_file_that_exists_and_a_document() -> None:
+    for grant in PHASE_2_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-02" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
+    """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
+
+    Checked on the raw findings, before any ordinary grant is applied, so that no row of
+    ALL_GRANTS can hide one. The probe sentences of the Phase 2 preflight report that say
+    "listenKey" are prose (whitespace) and docstrings; they are not findings. Exceptions are
+    the exact Phase5 expiry-notification type contexts guarded below and the pinned,
+    identity-checked Kraken table (KR AMENDMENT 2026-10-23,
+    tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
+    that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
+    SI4 additionally owns exactly nine identity-pinned signing vocabulary rows at twelve
+    fixed occurrences; the independent literal/count checks below reject any expansion. SI5 owns
+    the identity-pinned gate I/O rows of sbox's own listenKey and private sessions (ATK-21),
+    each at its pinned occurrence count in the gate files only. SI6 owns the identity-pinned
+    guard read paths of guard/shell.py (4.5 U20, 4.4 rule 5 (ii)), each at its pinned count.
+    """
+    findings = scan_files(scan_scope_law, SRC_CODE)
+    stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+    _assert_si4_signing_vocabulary_occurrences(stream)
+    _assert_si5_gate_stream_occurrences(stream)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    )
+    _assert_si6_guard_stream_occurrences(stream)
+    _assert_si8_page_stream_occurrences(stream)
+    allowed = (
+        pinned_kraken_stream_grants()
+        + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+        + pinned_safe_box_signing_stream_grants()
+        + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
+        + pinned_safe_box_guard_stream_grants()
+        + pinned_safe_box_page_stream_grants()
+        + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
+    )
+    assert _render(apply_grants(stream, allowed)) == []
+    actual = {(finding.path, finding.detail) for finding in stream}
+    expected = {(grant.path, grant.detail) for grant in allowed}
+    assert actual == expected
+
+
+def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
+    """Vacuously true while PHASE_3_GRANTS is empty; binds every row that a later task appends."""
+    for grant in PHASE_3_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-03" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding() -> None:
+    """G12 stays read only; only original Phase 2/L6 rows count as earlier identities."""
+    assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, PHASE_3_GRANTS) == []
+
+
+def test_phase_2_grants_hold_no_process_and_no_stream_grant() -> None:
+    assert not {grant.rule for grant in PHASE_2_GRANTS} & {"SCOPE-PROC", "SCOPE-STREAM"}
+
+
+def test_the_phase_2_later_phase_grants_are_the_four_interfaces_it_delivers() -> None:
+    """Pins the SCOPE-LATER rows, so that none can be appended to the Phase 2 table unnoticed.
+
+    The identity test above lets a row of PHASE_2_GRANTS pass by definition; the SCOPE-TRADE and
+    SCOPE-CRED rows of that table are pinned by the tests around this one.
+    """
+    later = {
+        (grant.path.rsplit("/", 1)[-1], grant.detail)
+        for grant in PHASE_2_GRANTS
+        if grant.rule == "SCOPE-LATER"
+    }
+    assert later == {
+        ("protocol.py", "class HttpTransport"),
+        ("interface.py", "class ExchangeAdapter"),
+        ("adapter.py", "class BinanceAdapter"),
+        ("vault.py", "class Vault"),
+    }
+
+
+def test_nothing_that_trades_is_granted() -> None:
+    """The only SCOPE-TRADE grants are the READ of working orders and a flag the exchange reports.
+
+    A grant for a name that places, cancels or modifies an order, or moves funds, would show up
+    here and has to be decided by a person, not added to the table.
+    """
+    allowed = {
+        ("interface.py", "defines open_orders"),
+        ("readonly.py", "defines open_orders"),
+        ("readonly.py", "calls open_orders"),
+        ("adapter.py", "defines open_orders"),
+        ("exchange_models.py", "defines withdrawal_disabled"),
+    }
+    granted_trade = {
+        (grant.path.rsplit("/", 1)[-1], grant.detail)
+        for grant in PHASE_2_GRANTS
+        if grant.rule == "SCOPE-TRADE"
+    }
+    assert granted_trade == allowed
+    # E1 owns five port definitions; E8 owns five keyless builder definitions.
+    # E11 adds the five exact token-first native dispatcher call grants.
+    assert {
+        (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
+    } == {
+        ("src/trader/execution/dispatch.py", "calls amend_order"),
+        ("src/trader/execution/dispatch.py", "calls cancel_order"),
+        ("src/trader/execution/dispatch.py", "calls set_leverage"),
+        ("src/trader/execution/dispatch.py", "calls set_margin_type"),
+        ("src/trader/execution/dispatch.py", "calls submit_order"),
+        ("src/trader_domain/venue_ports.py", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "defines submit_order"),
+        ("src/trader/adapters/binance/trade_face.py", "defines amend_order"),
+        ("src/trader/adapters/binance/trade_face.py", "defines cancel_order"),
+        ("src/trader/adapters/binance/trade_face.py", "defines set_leverage"),
+        ("src/trader/adapters/binance/trade_face.py", "defines set_margin_type"),
+        ("src/trader/adapters/binance/trade_face.py", "defines submit_order"),
+        ("src/trader/adapters/paper/venue.py", "defines amend_order"),
+        ("src/trader/adapters/paper/venue.py", "defines cancel_order"),
+        ("src/trader/adapters/paper/venue.py", "defines set_leverage"),
+        ("src/trader/adapters/paper/venue.py", "defines set_margin_type"),
+        ("src/trader/adapters/paper/venue.py", "defines submit_order"),
+        ("src/trader/adapters/sim/exchange.py", "defines amend_order"),
+        ("src/trader/adapters/sim/exchange.py", "defines cancel_order"),
+        ("src/trader/adapters/sim/exchange.py", "defines set_leverage"),
+        ("src/trader/adapters/sim/exchange.py", "defines set_margin_type"),
+        ("src/trader/adapters/sim/exchange.py", "defines submit_order"),
+    }
+
+
+def _may_hold_code(name: str) -> bool:
+    """True for a Step 1b, Phase 2, 3 or 4 package and for anything nested inside one."""
+    return any(name == package or name.startswith(f"{package}.") for package in CODE_PACKAGES)
+
+
+def test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses() -> None:
+    sources = {
+        name: (directory / "__init__.py").read_text(encoding="utf-8")
+        for name, directory in _packages().items()
+    }
+    declared = {name for name, text in sources.items() if names_phase(text, 1)}
+    assert declared >= STEP_1B_PACKAGES
+    assert {name for name in declared if not _may_hold_code(name)} == {ROOT_PACKAGE}
+    # Phase 2: every package the table opens names Phase 2 in its own docstring.
+    phase_two = {name for name, text in sources.items() if names_phase(text, 2)}
+    assert phase_two >= PHASE_2_PACKAGES
+    # Phase 3: every package the table opens, as far as it exists, names Phase 3 in its docstring.
+    # trader.sys.marketcheck is created by a later task of the phase; its docstring is checked
+    # here from the moment it exists.
+    phase_three = {name for name, text in sources.items() if names_phase(text, 3)}
+    assert phase_three >= PHASE_3_PACKAGES & set(sources)
+
+
+def test_phase_2_packages_exist_and_are_not_step_1b_packages() -> None:
+    assert set(_packages()) >= PHASE_2_PACKAGES
+    assert not PHASE_2_PACKAGES & STEP_1B_PACKAGES
+
+
+def test_phase_3_packages_are_new_and_the_market_data_package_exists() -> None:
+    assert "trader.marketdata" in _packages()
+    assert not PHASE_3_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES)
+    # `trader.sys` stays docstring-only even though a Phase 3 package is nested in it.
+    assert not _may_hold_code("trader.sys")
+    assert _may_hold_code("trader.sys.marketcheck")
+    assert _may_hold_code("trader.marketdata.hub")
+
+
+# --- Phase 4 (AR-P-04, the risk engine): its package and its grants -------------------------
+
+
+def test_phase_4_grants_name_a_file_that_exists_and_a_document() -> None:
+    """Binds the two rows task R11 appended (RiskEngine, Portfolio) to their files and to
+    ARCHITECTURE AR-P-04."""
+    for grant in PHASE_4_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-04" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
+    """The risk engine decides and never trades (Phase 4 plan section 3).
+
+    The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
+    are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
+    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant. The
+    table holds exactly those two rows (Phase 4 plan V: exactly two restricted grants).
+    """
+    added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
+    rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
+    assert rows == sorted(PHASE_4_LATER_ROWS)
+    assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2  # P4:1442-1446
+    assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES
+
+
+def test_the_phase_4_package_names_phase_4_in_its_docstring() -> None:
+    sources = {
+        name: (directory / "__init__.py").read_text(encoding="utf-8")
+        for name, directory in _packages().items()
+    }
+    phase_four = {name for name, text in sources.items() if names_phase(text, 4)}
+    assert phase_four >= PHASE_4_PACKAGES
+    assert names_phase(sources["trader.risk"], 4)
+
+
+def test_phase_4_packages_are_new_and_the_risk_package_exists() -> None:
+    assert set(_packages()) >= PHASE_4_PACKAGES
+    assert not PHASE_4_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES)
+    assert _may_hold_code("trader.risk")
+    # E0 opens these homes with no grant; only their owned later tasks add implementation.
+    assert _may_hold_code("trader.execution")
+    assert _may_hold_code("trader.recon")
+
+
+def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> None:
+    assert {
+        "trader.execution",
+        "trader.recon",
+        "trader.bus",
+        "trader.adapters.sim",
+        "trader.adapters.paper",
+        "trader.admin.api",
+        "trader.admin.audit",
+        "trader.sys.control",
+    } == PHASE_5_PACKAGES
+    assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
+    assert len(PHASE_5_GRANTS) == 62
+    assert {grant.rule for grant in PHASE_5_GRANTS} == {
+        "SCOPE-NET",
+        "SCOPE-TRADE",
+        "SCOPE-STREAM",
+        "SCOPE-LATER",
+    }
+    assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
+
+
+def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
+    added = new_restricted_grants(BEFORE_PHASE_5_GRANTS, PHASE_5_GRANTS)
+    assert sorted((grant.path, grant.rule, grant.detail) for grant in added) == list(
+        PINNED_PHASE_5_RESTRICTED
+    )
+    assert PINNED_PHASE_5_RESTRICTED == (
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/algoOrder'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/leverage'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/marginType'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/order'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/algoOrder'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/leverage'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/marginType'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/order'",
+        ),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines submit_order"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-LATER", "class SimExchange"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines submit_order"),
+        ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+        ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        ("src/trader/admin/api/api.py", "SCOPE-LATER", "class AdminApi"),
+        ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
+        ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
+        ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls amend_order"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls cancel_order"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_leverage"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_margin_type"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
+        ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
+        ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
+        ("src/trader/execution/guard.py", "SCOPE-LATER", "class Guard"),
+        ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+        ("src/trader/recon/recon.py", "SCOPE-LATER", "class Recon"),
+        ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+        ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+        ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+    )
+    for grant in PHASE_5_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-05" in grant.document
+        assert grant.reason.strip()
+        if grant.rule == "SCOPE-LATER":
+            assert (grant.path, grant.detail) in PHASE_5_LATER_ROWS
+
+
+def test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields() -> None:
+    original = next(grant for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-TRADE")
+    copied = Grant(
+        original.path, original.rule, original.detail, original.document, original.reason
+    )
+    assert copied is not original
+    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (original,)) == []
+    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (copied,)) == [copied]
+    seeded = Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls submit_order",
+        "ARCHITECTURE AR-P-05",
+        "E0 negative fixture only",
+    )
+    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (seeded,)) == [seeded]
+
+
+def _assert_e1_declarative_write_ports(source: str) -> None:
+    """A name-only scope grant cannot also shelter a concrete or duplicate implementation."""
+    module = ast.parse(source)
+    expected = ast.parse(
+        """class VenueWrites(Protocol):
+    @property
+    def scope(self) -> VenueScope: ...
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def submit_algo(
+        self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]: ...
+    async def cancel_order(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def cancel_algo(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]: ...
+    async def amend_order(
+        self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def set_leverage(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]: ...
+    async def set_margin_type(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]: ...
+"""
+    ).body[0]
+    classes = [
+        node
+        for node in ast.walk(module)
+        if isinstance(node, ast.ClassDef) and node.name == "VenueWrites"
+    ]
+    assert len(classes) == 1, "one VenueWrites declaration"
+    assert classes[0] in module.body, "top-level VenueWrites"
+    actual = classes[0]
+    if ast.get_docstring(actual) is not None:
+        actual.body = actual.body[1:]
+    assert ast.dump(actual) == ast.dump(expected), "exact abstract token-first write ports"
+    verbs = {
+        "submit_order",
+        "submit_algo",
+        "cancel_order",
+        "cancel_algo",
+        "amend_order",
+        "set_leverage",
+        "set_margin_type",
+    }
+    for verb in verbs:
+        definitions = [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == verb
+        ]
+        assert len(definitions) == 1, "unique write definition"
+        assert definitions[0] in actual.body, "direct VenueWrites member"
+    owners = {"Protocol": "typing", "InstrumentKey": "trader_domain.venues"}
+    owners.update(
+        dict.fromkeys(
+            (
+                "OrderRequest",
+                "AlgoRequest",
+                "CancelRequest",
+                "AmendRequest",
+                "SettingRequest",
+                "VenueScope",
+                "VenueResult",
+                "VenueOrder",
+                "VenueAlgo",
+                "VenueConfig",
+            ),
+            "trader_domain.venue_models",
+        )
+    )
+    for name, owner in owners.items():
+        bindings = [
+            (node, alias)
+            for node in ast.walk(module)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for alias in node.names
+            if (alias.asname or alias.name.split(".", 1)[0]) == name
+        ]
+        assert len(bindings) == 1, "one canonical port type binding"
+        node, alias = bindings[0]
+        assert isinstance(node, ast.ImportFrom)
+        assert node in module.body
+        assert node.level == 0
+        assert node.module == owner
+        assert alias.name == name
+        assert alias.asname is None
+    protected = set(owners) | {"DispatchToken", "VenueWrites"}
+    assert not any(
+        alias.name == "*" or (alias.asname or alias.name) in {"DispatchToken", "VenueWrites"}
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    ), "no wildcard or declaration rebinding import"
+    assert not any(
+        isinstance(node, ast.Name)
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+        and node.id in protected
+        for node in ast.walk(module)
+    ), "no type rebinding"
+    for name in protected:
+        definitions = [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+        allowed = 1 if name in {"DispatchToken", "VenueWrites"} else 0
+        assert len(definitions) == allowed, "canonical declaration binding"
+        if allowed:
+            assert definitions[0] in module.body
+
+
+def test_e1_write_name_grants_cover_only_exact_abstract_token_first_ports() -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_ports.py").read_text(encoding="utf-8")
+    _assert_e1_declarative_write_ports(source)
+
+
+@pytest.mark.parametrize("fault", ["concrete", "duplicate", "token_order", "algo_body", "rebind"])
+def test_e1_declaration_grants_cannot_hide_implementation_or_type_rebinding(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_ports.py").read_text(encoding="utf-8")
+    prefix, writes = source.split("class VenueWrites(Protocol):", 1)
+    if fault == "concrete":
+        changed = writes.replace(
+            ") -> VenueResult[VenueOrder]: ...",
+            ") -> VenueResult[VenueOrder]:\n        return send_order()",
+            1,
+        )
+    elif fault == "duplicate":
+        changed = writes + "\nasync def submit_order(): return send_order()\n"
+    elif fault == "token_order":
+        changed = writes.replace(
+            "self, token: DispatchToken, request: OrderRequest",
+            "self, request: OrderRequest, token: DispatchToken",
+            1,
+        )
+    elif fault == "algo_body":
+        changed = writes.replace(
+            ") -> VenueResult[VenueAlgo]: ...",
+            ") -> VenueResult[VenueAlgo]:\n        return send_order()",
+            1,
+        )
+    else:
+        changed = writes + "\nProtocol = object\n"
+    changed = prefix + "class VenueWrites(Protocol):" + changed
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e1_declarative_write_ports(changed)
+
+
+def test_phase_5_later_class_homes_are_closed() -> None:
+    assert {
+        ("src/trader/execution/engine.py", "class ExecEngine"),
+        ("src/trader/execution/oms.py", "class OMS"),
+        ("src/trader/execution/guard.py", "class Guard"),
+        ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
+        ("src/trader/recon/recon.py", "class Recon"),
+        ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
+        ("src/trader/bus/outbox.py", "class Bus"),
+        ("src/trader/bus/timers.py", "class Timers"),
+        ("src/trader/admin/api/api.py", "class AdminApi"),
+        ("src/trader/admin/audit/audit.py", "class Audit"),
+    } == PHASE_5_LATER_ROWS
+    assert all("PaperBroker" not in detail for _, detail in PHASE_5_LATER_ROWS)
+
+
+def test_present_phase_5_packages_name_phase_5_before_holding_code() -> None:
+    packages = _packages()
+    assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(
+        packages
+    )
+    for name in PHASE_5_PACKAGES & set(packages):
+        source = (packages[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 5), name
+    paper = (packages["trader.adapters.paper"] / "__init__.py").read_text(encoding="utf-8")
+    assert "PaperVenue v1" in paper
+    assert "AR-P-05" in paper
+    assert "AR-P-13" in paper
+    assert "calibrated realism" in paper
+    assert "PaperBroker stays reserved for Phase 13" in paper
+    assert "SHADOW" not in paper
+
+
+# --- the multi-venue build (.cache/mv-design/PLAN.md, task MV0): its packages and grants ------
+
+
+def test_the_multi_venue_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Vacuously true while MV_GRANTS is empty; binds every row that a later MV task appends."""
+    for grant in MV_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/mv-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_multi_venue_build_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows MV_GRANTS adds (by identity against every earlier table) are exactly
+    PINNED_MV_RESTRICTED, in order: none after MV0, so nothing that trades is granted."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS
+    added = new_restricted_grants(earlier, MV_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_MV_RESTRICTED)
+
+
+def test_the_multi_venue_packages_are_new_and_exist() -> None:
+    assert not MV_PACKAGES & EARLIER_PHASE_PACKAGES
+    assert set(_packages()) >= MV_PACKAGES
+    assert all(_may_hold_code(name) for name in MV_PACKAGES)
+    # the parent package and the two engines of later phases stay docstring-only
+    assert not _may_hold_code("trader.adapters")
+    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+
+
+def test_the_multi_venue_package_docstrings_name_the_plan() -> None:
+    for name in MV_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert MV_PLAN in text, name
+        assert not names_phase(text, 1), name
+
+
+# --- the safe box (.cache/si-design/PLAN.md, task SI0): its package and grants ---------------
+
+
+def test_the_safe_box_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Vacuously true while SB_GRANTS is empty; binds every row that a later SI task appends."""
+    for grant in SB_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/si-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows SB_GRANTS adds (by identity against every earlier table) are exactly
+    PINNED_SB_RESTRICTED, in order: none after SI0 (types and codecs only)."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS
+    added = new_restricted_grants(earlier, SB_GRANTS)
+    assert PINNED_SB_RESTRICTED == (
+        ("src/trader_safebox/vault/entry_payload.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+        ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/intake.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+        ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/server.py", "SCOPE-LATER", "class Guard"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKey"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKeys"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier _LISTEN_KEY_RE"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'ListenKey(***)'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'listenKey'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier _listen_keys"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys"),
+        (
+            "src/trader_safebox/gate/websock.py",
+            "SCOPE-STREAM",
+            "identifier trader_safebox.gate.listenkey",
+        ),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/private/ws/'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKey'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'notifications_auth'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_orders_verbose'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_positions'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'original_challenge'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'signed_challenge'"),
+        ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/v5/account/transaction-log'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/leveragepreferences'",
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/pnlpreferences'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+        ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
+    )
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
+
+
+def test_the_safe_box_package_is_new_exists_and_names_the_plan() -> None:
+    assert not SB_PACKAGES & BEFORE_SAFEBOX_PACKAGES
+    assert set(_packages()) >= SB_PACKAGES
+    assert all(_may_hold_code(name) for name in SB_PACKAGES)
+    for name in SB_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert SB_PLAN in text, name
+        assert not names_phase(text, 1), name
+    # opening the safe box opens no engine of a later phase
+    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+    assert not _may_hold_code("trader.adapters")
+
+
+# --- the Kraken build (.cache/kr-design/PLAN.md, task KR0): its package and grants -------------
+
+
+def test_the_kraken_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Binds every row a KR task appends (task KR4: the two rows of the scrubber)."""
+    for grant in KR_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/kr-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_kraken_build_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows KR_GRANTS adds (by identity against every earlier table) are exactly
+    PINNED_KR_RESTRICTED, in order: none after KR0; after KR4 the two SCOPE-STREAM rows of the
+    scrubber, so nothing that trades is granted."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS
+    added = new_restricted_grants(earlier, KR_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_KR_RESTRICTED)
+    assert {grant.rule for grant in added} <= {"SCOPE-STREAM"}  # task KR4: redaction rows only
+
+
+def test_the_kraken_stream_exceptions_are_exactly_the_pinned_rows_of_the_kraken_table() -> None:
+    """KR AMENDMENT 2026-10-23: the raw SCOPE-STREAM tripwire exempts only rows of KR_GRANTS
+    themselves (by identity) that PINNED_KR_STREAM pins, in order; every SCOPE-STREAM row of
+    KR_GRANTS is pinned (none is a plain grant the raw tripwire would ignore), and each pinned row
+    is also a pinned restricted row."""
+    exempt = pinned_kraken_stream_grants()
+    assert [(grant.path, grant.rule, grant.detail) for grant in exempt] == list(PINNED_KR_STREAM)
+    assert all(any(grant is owned for owned in KR_GRANTS) for grant in exempt)
+    stream_rows = [grant for grant in KR_GRANTS if grant.rule == "SCOPE-STREAM"]
+    assert len(stream_rows) == len(exempt)
+    assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))
+    assert set(PINNED_KR_STREAM) <= set(PINNED_KR_RESTRICTED)
+
+
+def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
+    """A redaction grant cannot also hide a second use of its field in a private frame."""
+    exempt = pinned_kraken_stream_grants()
+    paths = sorted({PROJECT_ROOT / grant.path for grant in exempt})
+    findings = scan_files(scan_scope_law, paths)
+    for grant in exempt:
+        assert sum(grant.matches(finding) for finding in findings) == 1, grant.detail
+
+
+def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+    """Retain Kraken identity; Phase5 type rows and exact SI4 signing rows are additional."""
+    exempt = pinned_kraken_stream_grants()
+    phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+    assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/algoOrder'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/leverage'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/marginType'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/order'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/algoOrder'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/leverage'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/marginType'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/order'",
+        ),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+        ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+        ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    )
+    _assert_e2_journal_denylist_context(_e2_journal_source())
+    _assert_e1_expiry_notification_context(_e1_expiry_source())
+    _assert_e3_expiry_consumer_context(
+        (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    )
+    _assert_e10_sim_expiry_data_context(
+        (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
+    )
+    safe_box = (
+        pinned_safe_box_signing_stream_grants()
+        + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
+    )
+    safe_box += pinned_safe_box_guard_stream_grants()
+    safe_box += pinned_safe_box_page_stream_grants()
+    safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
+    all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
+    rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
+    assert len(rows) == len(exempt)
+    assert all(any(row is grant for grant in exempt) for row in rows)
+    assert len(all_rows) == len(rows) + len(phase5) + len(safe_box)
+    assert all(sum(row is owned for row in all_rows) == 1 for owned in phase5 + safe_box)
+
+
+def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
+    assert not KR_PACKAGES & BEFORE_KRAKEN_PACKAGES
+    for earlier in (STEP_1B_PACKAGES, PHASE_2_PACKAGES, PHASE_3_PACKAGES, PHASE_4_PACKAGES):
+        assert not KR_PACKAGES & earlier
+    assert not KR_PACKAGES & MV_PACKAGES
+    assert not KR_PACKAGES & SB_PACKAGES
+    assert set(_packages()) >= KR_PACKAGES
+    assert all(_may_hold_code(name) for name in KR_PACKAGES)
+    for name in KR_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert KR_PLAN in text, name
+        assert not names_phase(text, 1), name
+    # opening the Kraken adapter opens neither its parent package nor an engine of a later phase
+    assert not _may_hold_code("trader.adapters")
+    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+
+
+# --- the early brain (.cache/brain-design/PLAN.md, tasks B6/B13): its packages and grants ------
+
+
+def test_the_early_brain_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Vacuously true while EARLY_BRAIN_GRANTS is empty; binds every row a brain task appends."""
+    for grant in EARLY_BRAIN_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/brain-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_early_brain_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows EARLY_BRAIN_GRANTS adds (by identity against every earlier table,
+    the Kraken table included) are exactly PINNED_BRAIN_RESTRICTED, in order: empty until task
+    B6 lands its spawner row."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS + KR_GRANTS
+    added = new_restricted_grants(earlier, EARLY_BRAIN_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(
+        PINNED_BRAIN_RESTRICTED
+    )
+
+
+def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
+    assert not EARLY_BRAIN_PACKAGES & BEFORE_BRAIN_PACKAGES
+    assert set(_packages()) >= EARLY_BRAIN_PACKAGES
+    assert all(_may_hold_code(name) for name in EARLY_BRAIN_PACKAGES)
+    for name in EARLY_BRAIN_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert BRAIN_PLAN in text, name
+        assert not names_phase(text, 1), name
+    # B6 owns supervisor; Phase 5 already owns execution. Brain cannot claim either core home.
+    assert "trader.execution" in PHASE_5_PACKAGES
+    assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
+    assert "trader.agent.brain" in EARLY_BRAIN_PACKAGES
+    assert _may_hold_code("trader_harness.supervisor")
+
+
+def test_phase18_obs_package_exists_and_names_its_plan() -> None:
+    assert PHASE_18_PACKAGES.isdisjoint(BEFORE_PHASE_10_PACKAGES)
+    assert set(_packages()) >= PHASE_18_PACKAGES
+    assert all(_may_hold_code(name) for name in PHASE_18_PACKAGES)
+    for name in PHASE_18_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert ".cache/p17-design/PLAN.md" in text, name
+        assert not names_phase(text, 1), name
+
+
+def test_packages_that_a_later_phase_owns_are_empty() -> None:
+    findings: list[Violation] = []
+    for name, directory in _packages().items():
+        if not _may_hold_code(name):
+            findings += package_content_findings(
+                directory, SRC_ROOT, module_homes=PHASE_5_MODULE_HOMES
+            )
+    assert _render(findings) == []
+
+
+def test_native_configuration_home_is_one_module_and_opens_no_admin_package(tmp_path: Path) -> None:
+    assert frozenset({"trader/admin/native_configuration.py"}) == PHASE_5_MODULE_HOMES
+    assert not _may_hold_code("trader.admin")
+    base = tmp_path / "src"
+    admin = base / "trader" / "admin"
+    admin.mkdir(parents=True)
+    (admin / "__init__.py").write_text('"""Admin."""\n', encoding="utf-8")
+    (admin / "native_configuration.py").write_text("value = 1\n", encoding="utf-8")
+    (admin / "other.py").write_text("value = 1\n", encoding="utf-8")
+    raw = package_content_findings(admin, base)
+    assert {item.path for item in raw} == {
+        "trader/admin/native_configuration.py",
+        "trader/admin/other.py",
+    }
+    bounded = package_content_findings(admin, base, module_homes=PHASE_5_MODULE_HOMES)
+    assert [item.path for item in bounded] == ["trader/admin/other.py"]
+
+
+# --- HYG: no import-time work, no mutable globals, no silenced code rules -------------------
+
+
+def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+    assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+
+
+def test_no_code_rule_is_silenced_with_noqa_in_src() -> None:
+    findings: list[Violation] = []
+    for path in SRC_CODE:
+        findings += scan_suppressions(path.read_text(encoding="utf-8"), label_of(path))
+    assert _render(findings) == []
+
+
+def _e1_expiry_source() -> str:
+    return (PROJECT_ROOT / "src/trader_domain/user_events.py").read_text(encoding="utf-8")
+
+
+def _assert_e1_expiry_classes(module: ast.Module) -> dict[str, ast.ClassDef]:
+    expected = ast.parse(
+        """class _EventRecord(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, strict=True, revalidate_instances="always"
+    )
+class EventStamp(_EventRecord):
+    scope: VenueScope
+    received_mono_ns: NonNegativeInt
+    received_utc_ns: NonNegativeInt
+    event_time_ms: TimeMs | None
+    transaction_time_ms: TimeMs | None
+class ListenKeyExpired(_EventRecord):
+    kind: Literal["listenKeyExpired"]
+    stamp: EventStamp
+"""
+    )
+    classes = {}
+    for shape in expected.body:
+        assert isinstance(shape, ast.ClassDef)
+        matches = [
+            n for n in ast.walk(module) if isinstance(n, ast.ClassDef) and n.name == shape.name
+        ]
+        assert len(matches) == 1, "one top-level expiry type"
+        assert matches[0] in module.body, "one top-level expiry type"
+        actual = deepcopy(matches[0])
+        if ast.get_docstring(actual) is not None:
+            actual.body = actual.body[1:]
+        assert ast.dump(actual) == ast.dump(shape), "exact frozen expiry class/base/stamp"
+        classes[shape.name] = matches[0]
+    return classes
+
+
+def _assert_e1_expiry_inert_annotation(annotation: ast.expr | None) -> None:
+    if annotation is None:
+        return
+    inert = (ast.Name, ast.Load, ast.Subscript, ast.Tuple, ast.Constant, ast.BinOp, ast.BitOr)
+    assert all(isinstance(node, inert) for node in ast.walk(annotation)), (
+        "no evaluated type expression"
+    )
+
+
+def _assert_e1_expiry_method_frontier(method: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+    """Definition-time expressions only; frozen legal validator bodies remain unexamined."""
+    allowed = {
+        "_detach_key",
+        "_scope_matches_key",
+        "_position_scopes_match",
+        "_symbol_scope_matches",
+        "_detach_close_info",
+        "_no_invented_native_times",
+    }
+    assert method.name in allowed, "only frozen validator names; no definition-time class hooks"
+    assert not method.args.defaults, "no evaluated method defaults"
+    assert all(value is None for value in method.args.kw_defaults), "no evaluated keyword defaults"
+    for argument in (*method.args.posonlyargs, *method.args.args, *method.args.kwonlyargs):
+        _assert_e1_expiry_inert_annotation(argument.annotation)
+    _assert_e1_expiry_inert_annotation(method.returns)
+    for decorator in method.decorator_list:
+        if isinstance(decorator, ast.Name):
+            assert decorator.id == "classmethod", "canonical builtin method decorator"
+            continue
+        assert isinstance(decorator, ast.Call)
+        assert isinstance(decorator.func, ast.Name)
+        assert decorator.func.id in {"field_validator", "model_validator"}
+        assert all(isinstance(value, ast.Constant) for value in decorator.args)
+        assert all(keyword.arg is not None for keyword in decorator.keywords)
+        assert all(isinstance(keyword.value, ast.Constant) for keyword in decorator.keywords)
+
+
+def _assert_e1_expiry_class_frontier(module: ast.Module) -> None:
+    """No import-time class execution may mutate the protected schema bindings."""
+    bases = {"BaseModel", "_EventRecord", "_InstrumentRecord", "_InstrumentEvent", "StrEnum"}
+    for cls in (node for node in module.body if isinstance(node, ast.ClassDef)):
+        assert not cls.decorator_list, "no evaluated class decorators"
+        assert not cls.keywords, "no custom metaclass or class keyword execution"
+        assert len(cls.bases) == 1
+        assert isinstance(cls.bases[0], ast.Name)
+        assert cls.bases[0].id in bases
+        for statement in cls.body:
+            if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                _assert_e1_expiry_method_frontier(statement)
+            elif isinstance(statement, ast.AnnAssign):
+                assert isinstance(statement.target, ast.Name)
+                assert statement.value is None, "required typed fields only"
+                _assert_e1_expiry_inert_annotation(statement.annotation)
+            elif isinstance(statement, ast.Assign):
+                assert all(isinstance(target, ast.Name) for target in statement.targets), (
+                    "no class attribute/subscript mutation"
+                )
+                if cls.name == "_EventRecord":
+                    assert len(statement.targets) == 1
+                    assert isinstance(statement.targets[0], ast.Name)
+                    assert statement.targets[0].id == "model_config"
+                    # The earlier whole-class AST pin validates this exact ConfigDict call.
+                else:
+                    assert cls.name == "StreamStateCause", "no executable class assignments"
+                    assert isinstance(statement.value, ast.Constant)
+                    assert isinstance(statement.value.value, str)
+            else:
+                assert isinstance(statement, ast.Expr)
+                assert isinstance(statement.value, ast.Constant)
+                assert isinstance(statement.value.value, str), "only inert class docstrings"
+
+
+def _assert_e1_expiry_binding_surface(module: ast.Module, protected: set[str]) -> None:
+    """Reject non-Name binders and executable module mutations as well as normal stores."""
+    for node in ast.walk(module):
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            assert not protected.intersection(node.names), "no declared type rebinding"
+        if isinstance(
+            node,
+            (
+                ast.ExceptHandler,
+                ast.MatchAs,
+                ast.MatchStar,
+                ast.MatchMapping,
+                ast.TypeVar,
+                ast.ParamSpec,
+                ast.TypeVarTuple,
+            ),
+        ):
+            names = {
+                v
+                for key, v in ast.iter_fields(node)
+                if key in {"name", "rest"} and isinstance(v, str)
+            }
+            assert not protected.intersection(names), "no indirect type binding"
+    for statement in module.body:
+        declarative = isinstance(
+            statement, (ast.Import, ast.ImportFrom, ast.ClassDef, ast.TypeAlias)
+        )
+        export = (
+            isinstance(statement, ast.Assign)
+            and len(statement.targets) == 1
+            and isinstance(statement.targets[0], ast.Name)
+            and statement.targets[0].id == "__all__"
+        )
+        docstring = (
+            isinstance(statement, ast.Expr)
+            and isinstance(statement.value, ast.Constant)
+            and isinstance(statement.value.value, str)
+        )
+        assert declarative or export or docstring, "no executable module binding surface"
+
+
+def _assert_e1_expiry_type_bindings(module: ast.Module) -> None:
+    owners = {
+        "Literal": "typing",
+        "Annotated": "typing",
+        "BaseModel": "pydantic",
+        "ConfigDict": "pydantic",
+        "Field": "pydantic",
+        "VenueScope": "trader_domain.venue_models",
+        "TimeMs": "trader_domain.exchange_models",
+        "NonNegativeInt": "trader_domain.exchange_models",
+        "field_validator": "pydantic",
+        "model_validator": "pydantic",
+        "StrEnum": "enum",
+    }
+    for name, owner in owners.items():
+        matches = [
+            (n, alias)
+            for n in ast.walk(module)
+            if isinstance(n, (ast.Import, ast.ImportFrom))
+            for alias in n.names
+            if (alias.asname or alias.name.split(".", 1)[0]) == name
+        ]
+        assert len(matches) == 1, "one canonical expiry type import"
+        node, alias = matches[0]
+        assert isinstance(node, ast.ImportFrom)
+        assert node in module.body
+        assert node.level == 0
+        assert node.module == owner
+        assert alias.name == name
+        assert alias.asname is None, "canonical expiry type binding"
+    own = {
+        "_EventRecord",
+        "_InstrumentRecord",
+        "_InstrumentEvent",
+        "EventStamp",
+        "ListenKeyExpired",
+        "OrderEvent",
+        "AlgoEvent",
+        "AccountEvent",
+        "ConfigEvent",
+        "MarginCallEvent",
+        "TradeLiteHint",
+        "StreamState",
+    }
+    protected = set(owners) | own | {"UserEvent", "__all__", "classmethod"}
+    _assert_e1_expiry_binding_surface(module, protected)
+    _assert_e1_expiry_class_frontier(module)
+    assert not any(
+        alias.name == "*"
+        or (alias.asname or alias.name.split(".", 1)[0])
+        in own | {"UserEvent", "__all__", "classmethod"}
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    ), "no wildcard or expiry declaration import rebinding"
+    allowed_stores = {
+        id(n.name) for n in module.body if isinstance(n, ast.TypeAlias) and n.name.id == "UserEvent"
+    }
+    allowed_stores.update(
+        id(t)
+        for n in module.body
+        if isinstance(n, ast.Assign)
+        for t in n.targets
+        if isinstance(t, ast.Name) and t.id == "__all__"
+    )
+    assert not any(
+        isinstance(n, ast.Name)
+        and isinstance(n.ctx, (ast.Store, ast.Del))
+        and n.id in protected
+        and id(n) not in allowed_stores
+        for n in ast.walk(module)
+    ), "no expiry type rebinding"
+    assert not any(isinstance(n, ast.arg) and n.arg in protected for n in ast.walk(module)), (
+        "no expiry type parameter shadowing"
+    )
+    for name in set(owners) | own | {"UserEvent", "classmethod"}:
+        definitions = [
+            n
+            for n in ast.walk(module)
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and n.name == name
+        ]
+        assert len(definitions) == (1 if name in own else 0), "one native type declaration"
+        assert all(n in module.body and isinstance(n, ast.ClassDef) for n in definitions)
+
+
+def _e1_expiry_identifier_nodes(module: ast.Module) -> list[ast.AST]:
+    fields = {"name", "id", "attr", "arg", "asname", "module", "rest"}
+    matches = []
+    for node in ast.walk(module):
+        names = [v for field, v in ast.iter_fields(node) if field in fields and isinstance(v, str)]
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            names.extend(node.names)
+        if isinstance(node, ast.MatchClass):
+            names.extend(node.kwd_attrs)
+        if "ListenKeyExpired" in names:
+            matches.append(node)
+    return matches
+
+
+def _assert_e1_expiry_notification_context(source: str) -> None:
+    module = ast.parse(source)
+    classes = _assert_e1_expiry_classes(module)
+    _assert_e1_expiry_type_bindings(module)
+    exports = [
+        n
+        for n in module.body
+        if isinstance(n, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "__all__" for t in n.targets)
+    ]
+    assert len(exports) == 1
+    assert len(exports[0].targets) == 1
+    values = exports[0].value
+    assert isinstance(values, ast.Tuple)
+    assert all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts)
+    exported = [
+        n for n in values.elts if isinstance(n, ast.Constant) and n.value == "ListenKeyExpired"
+    ]
+    assert len(exported) == 1, "one literal expiry export"
+    aliases = [
+        n for n in ast.walk(module) if isinstance(n, ast.TypeAlias) and n.name.id == "UserEvent"
+    ]
+    assert len(aliases) == 1
+    assert aliases[0] in module.body
+    expected = ast.parse("""type UserEvent = Annotated[
+    OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent
+    | TradeLiteHint | ListenKeyExpired | StreamState, Field(discriminator="kind")]
+""").body[0]
+    assert ast.dump(aliases[0]) == ast.dump(expected), "exact eight-variant event union"
+    references = [
+        n for n in ast.walk(aliases[0]) if isinstance(n, ast.Name) and n.id == "ListenKeyExpired"
+    ]
+    assert len(references) == 1
+    assert isinstance(references[0].ctx, ast.Load)
+    notification = classes["ListenKeyExpired"]
+    assert {id(n) for n in _e1_expiry_identifier_nodes(module)} == {
+        id(notification),
+        id(references[0]),
+    }, "only declaration and union identifier roles"
+    kind = next(
+        n
+        for n in notification.body
+        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "kind"
+    )
+    assert isinstance(kind.annotation, ast.Subscript)
+    assert isinstance(kind.annotation.slice, ast.Constant)
+    expected_raw = sorted(
+        [
+            (exported[0].lineno, "literal 'ListenKeyExpired'"),
+            (notification.lineno, "identifier ListenKeyExpired"),
+            (kind.annotation.slice.lineno, "literal 'listenKeyExpired'"),
+            (references[0].lineno, "identifier ListenKeyExpired"),
+        ]
+    )
+    actual = scan_scope_law(module, "src/trader_domain/user_events.py")
+    assert sorted((f.line, f.detail) for f in actual if f.rule == "SCOPE-STREAM") == expected_raw, (
+        "four actual private-word findings at exact type roles only"
+    )
+
+
+@pytest.mark.parametrize("formatting", ["original", "unparsed"])
+def test_e1_expiry_stream_grants_cover_only_the_actual_frozen_type_context(formatting: str) -> None:
+    source = _e1_expiry_source()
+    if formatting == "unparsed":
+        source = ast.unparse(ast.parse(source)) + "\n"
+    _assert_e1_expiry_notification_context(source)
+
+
+def _e1_expiry_fault(source: str, fault: str) -> str:
+    class_additions = {
+        "class-global-field": (
+            "\n"
+            "class _ExpiryBindingMutation(_EventRecord):\n"
+            '    globals()["Field"] = lambda *args, **kwargs: None\n'
+        ),
+        "class-model-config": (
+            "\n"
+            "class _ExpirySchemaMutation(_EventRecord):\n"
+            '    _EventRecord.model_config["frozen"] = False\n'
+        ),
+        "class-call": (
+            "\n"
+            "class _ExpiryBindingMutation(_EventRecord):\n"
+            '    setattr(_EventRecord, "model_config", {})\n'
+        ),
+    }
+    class_changes = {
+        "class-init-subclass-hook": (
+            "class _InstrumentRecord(_EventRecord):",
+            (
+                "class _InstrumentRecord(_EventRecord):\n"
+                "    def __init_subclass__(cls):\n"
+                '        globals()["Field"] = lambda *args, **kwargs: None'
+            ),
+        ),
+        "existing-class-subscript": (
+            "class _InstrumentRecord(_EventRecord):",
+            (
+                "class _InstrumentRecord(_EventRecord):\n"
+                '    globals()["Field"] = lambda *args, **kwargs: None'
+            ),
+        ),
+        "class-field-default": ("    asset: Text\n", "    asset: Text = change_schema()\n"),
+        "class-annotation-call": ("    asset: Text\n", "    asset: change_schema()\n"),
+        "class-method-default": (
+            "def _detach_key(cls, value: InstrumentKey)",
+            "def _detach_key(cls, value: InstrumentKey = change_schema())",
+        ),
+        "class-method-decorator": (
+            '    @field_validator("key")',
+            '    @change_schema()\n    @field_validator("key")',
+        ),
+        "class-metaclass": (
+            "class _InstrumentRecord(_EventRecord):",
+            "class _InstrumentRecord(_EventRecord, metaclass=change_schema()):",
+        ),
+        "class-base-call": (
+            "class _InstrumentRecord(_EventRecord):",
+            "class _InstrumentRecord(change_schema()):",
+        ),
+    }
+    if fault in class_additions:
+        return source.replace("type UserEvent =", class_additions[fault] + "\ntype UserEvent =", 1)
+    if fault in class_changes:
+        old, new = class_changes[fault]
+        assert old in source
+        return source.replace(old, new, 1)
+    before, body = source.split("class ListenKeyExpired(_EventRecord):", 1)
+    declaration, after = body.split("class StreamStateCause", 1)
+    local = {
+        "kind-default": (
+            'kind: Literal["listenKeyExpired"]',
+            'kind: Literal["listenKeyExpired"] = "listenKeyExpired"',
+        ),
+        "stamp-default": ("stamp: EventStamp", "stamp: EventStamp = Field(default=None)"),
+        "stamp-optional": ("stamp: EventStamp", "stamp: EventStamp | None"),
+        "extra-credential-field": ("stamp: EventStamp", "stamp: EventStamp\n    listen_key: str"),
+        "method": (
+            "stamp: EventStamp",
+            "stamp: EventStamp\n    def send(self): return post_private()",
+        ),
+    }
+    if fault in local:
+        old, new = local[fault]
+        assert old in declaration
+        return (
+            before
+            + "class ListenKeyExpired(_EventRecord):"
+            + declaration.replace(old, new, 1)
+            + "class StreamStateCause"
+            + after
+        )
+    replacements = {
+        "other-base": (
+            "class ListenKeyExpired(_EventRecord):",
+            "class ListenKeyExpired(BaseModel):",
+        ),
+        "mutable-base": ('extra="forbid", frozen=True', 'extra="forbid", frozen=False'),
+        "stamp-time-default": (
+            "received_mono_ns: NonNegativeInt",
+            "received_mono_ns: NonNegativeInt = 0",
+        ),
+        "union-any": ("    | ListenKeyExpired\n", "    | object\n"),
+        "union-discriminator": ('Field(discriminator="kind")', 'Field(discriminator="stamp")'),
+        "foreign-field-binding": ("    Field,\n", "    Field as ForeignField,\n"),
+        "decorator": (
+            "class ListenKeyExpired(_EventRecord):",
+            "@decorate_expiry\nclass ListenKeyExpired(_EventRecord):",
+        ),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in source
+        return source.replace(old, new, 1)
+    additions = {
+        "payload": '\nframe = {"event": "listenKeyExpired"}\n',
+        "folded-payload": '\nframe = {"event": "listen" + "KeyExpired"}\n',
+        "fstring-payload": '\nframe = f"listenKeyExpired{suffix}"\n',
+        "call-literal": '\nhandle_event("listenKeyExpired")\n',
+        "constructor": "\nnotification = ListenKeyExpired()\n",
+        "duplicate-class": "\nclass ListenKeyExpired(_EventRecord): pass\n",
+        "identifier-import": "\nfrom somewhere import ListenKeyExpired\n",
+        "identifier-store": "\nListenKeyExpired = OtherType\n",
+        "literal-rebind": "\nLiteral = OtherType\n",
+        "base-rebind": "\nBaseModel = OtherType\n",
+        "field-rebind": "\nField = OtherType\n",
+        "parameter-shadow": "\ndef change(Literal): return Literal\n",
+        "except-shadow": "\ntry:\n    do_something()\nexcept Exception as Literal:\n    pass\n",
+        "match-shadow": '\nmatch value:\n    case {"Literal": Literal}: pass\n',
+        "dynamic-rebind": '\nglobals()["Literal"] = OtherType\n',
+    }
+    assert fault in additions
+    return source + additions[fault]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "kind-default",
+        "stamp-default",
+        "stamp-optional",
+        "extra-credential-field",
+        "method",
+        "other-base",
+        "mutable-base",
+        "stamp-time-default",
+        "union-any",
+        "union-discriminator",
+        "foreign-field-binding",
+        "decorator",
+        "payload",
+        "folded-payload",
+        "fstring-payload",
+        "call-literal",
+        "constructor",
+        "duplicate-class",
+        "identifier-import",
+        "identifier-store",
+        "literal-rebind",
+        "base-rebind",
+        "field-rebind",
+        "parameter-shadow",
+        "except-shadow",
+        "match-shadow",
+        "dynamic-rebind",
+        "class-init-subclass-hook",
+        "class-global-field",
+        "class-model-config",
+        "class-call",
+        "existing-class-subscript",
+        "class-field-default",
+        "class-annotation-call",
+        "class-method-default",
+        "class-method-decorator",
+        "class-metaclass",
+        "class-base-call",
+    ],
+)
+def test_e1_expiry_name_grants_cannot_hide_payload_execution_or_type_shadowing(fault: str) -> None:
+    source = _e1_expiry_source()
+    changed = _e1_expiry_fault(source, fault)
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e1_expiry_notification_context(changed)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        'key = vault.fetch("listenKey")\n',
+        'vault.store("listenKey", value)\n',
+        'transport.request("POST", "/fapi/v1/listenKey")\n',
+        'transport.request("PUT", "/fapi/v1/listenKey")\n',
+    ],
+)
+def test_e1_expiry_type_rows_never_grant_real_listen_key_reads_writes_or_http(extra: str) -> None:
+    source = _e1_expiry_source()
+    changed = source + "\n" + extra
+    findings = scan_scope_law(ast.parse(changed), "src/trader_domain/user_events.py")
+    rows = tuple(g for g in PHASE_5_GRANTS if g.rule == "SCOPE-STREAM")
+    assert [f for f in apply_grants(findings, rows) if f.rule == "SCOPE-STREAM"]
+    with pytest.raises(AssertionError):
+        _assert_e1_expiry_notification_context(changed)
+
+
+def test_e1_expiry_stream_rows_cannot_be_copied_to_another_file() -> None:
+    findings = scan_scope_law(ast.parse(_e1_expiry_source()), "src/trader_domain/copied_event.py")
+    rows = tuple(g for g in PHASE_5_GRANTS if g.rule == "SCOPE-STREAM")
+    stream = [f for f in findings if f.rule == "SCOPE-STREAM"]
+    assert len(stream) == 4
+    assert apply_grants(stream, rows) == stream
+
+
+def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() -> None:
+    """Independent literal: a second row or a changed capability is a failure."""
+    assert len(LINUX_PORT_GRANTS) == 1
+    assert [
+        (row.path, row.rule, row.detail, row.document, row.reason) for row in LINUX_PORT_GRANTS
+    ] == [
+        (
+            "src/trader/admin/vault/fileformat.py",
+            "SCOPE-CRED",
+            "imports cryptography",
+            (
+                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
+            ),
+            "AES-256-GCM sealing of the encrypted local vault",
+        )
+    ]
+
+
+def test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables() -> None:
+    row = LINUX_PORT_GRANTS[0]
+    assert (PROJECT_ROOT / row.path).is_file()
+    assert sum(grant is row for grant in ALL_GRANTS) == 1
+    assert tuple(grant for grant in ALL_GRANTS if grant.path == row.path) == (row,)
+    assert all(grant is not row for grant in PHASE_2_GRANTS + PHASE_3_GRANTS)
+    assert row.document.strip()
+    assert row.reason.strip()
+
+
+def _e2_journal_source() -> str:
+    return (PROJECT_ROOT / "src/trader_domain/exec_journal.py").read_text(encoding="utf-8")
+
+
+def _e2_named(node: ast.AST, name: str) -> bool:
+    return isinstance(node, ast.Name) and node.id == name
+
+
+def _e2_call(node: ast.AST, name: str) -> ast.Call:
+    assert isinstance(node, ast.Call)
+    assert _e2_named(node.func, name)
+    assert not node.keywords
+    return node
+
+
+def _e2_instance_test(node: ast.AST, value: str, kind: str) -> None:
+    call = _e2_call(node, "isinstance")
+    assert len(call.args) == 2
+    assert _e2_named(call.args[0], value)
+    assert _e2_named(call.args[1], kind)
+
+
+def _e2_recurse(node: ast.stmt, value: str) -> None:
+    assert isinstance(node, ast.Expr)
+    call = _e2_call(node.value, "_safe")
+    assert len(call.args) == 1
+    assert _e2_named(call.args[0], value)
+
+
+def _e2_denylist_binding(source: str, label: str) -> ast.FunctionDef:
+    assert label == "src/trader_domain/exec_journal.py", "one owned file"
+    module = ast.parse(source)
+    assignments = [
+        n
+        for n in module.body
+        if isinstance(n, ast.Assign)
+        and len(n.targets) == 1
+        and _e2_named(n.targets[0], "_SECRET_FIELDS")
+    ]
+    assert len(assignments) == 1, "one immutable denylist binding"
+    declaration = assignments[0]
+    call = _e2_call(declaration.value, "frozenset")
+    assert len(call.args) == 1
+    assert isinstance(call.args[0], ast.Set)
+    entries = call.args[0].elts
+    assert all(isinstance(n, ast.Constant) and type(n.value) is str for n in entries)
+    assert {n.value for n in entries if isinstance(n, ast.Constant)} == {
+        "timestamp",
+        "recvwindow",
+        "signature",
+        "apikey",
+        "secret",
+        "apisecret",
+        "authorization",
+        "authent",
+        "password",
+        "token",
+        "listenkey",
+        "xmbxapikey",
+    }, "required credential/signing names remain denied"
+    sensitive = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, ast.Constant)
+        and isinstance(n.value, str)
+        and re.sub(r"[^a-z0-9]", "", n.value.casefold()) == "listenkey"
+    ]
+    assert len(sensitive) == 1, "one field-name occurrence"
+    assert any(sensitive[0] is n for n in entries), "denylist only"
+    protected = {"_SECRET_FIELDS", "_safe", "frozenset"}
+    stores = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in protected
+    ]
+    assert stores == declaration.targets, "no rebinding"
+    assert not any(
+        alias.asname in protected or alias.name in protected
+        for n in ast.walk(module)
+        if isinstance(n, (ast.Import, ast.ImportFrom))
+        for alias in n.names
+    ), "no imported rebinding"
+    definitions = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and n.name in protected
+    ]
+    assert len(definitions) == 1
+    assert isinstance(definitions[0], ast.FunctionDef)
+    function = definitions[0]
+    assert function in module.body
+    assert function.name == "_safe"
+    loads = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id == "_SECRET_FIELDS"
+    ]
+    assert len(loads) == 1, "the denylist cannot become readable credential data"
+    return function
+
+
+def _e2_rejects_sensitive_key(node: ast.If, key: str) -> None:
+    assert not node.orelse
+    assert isinstance(node.test, ast.BoolOp)
+    assert isinstance(node.test.op, ast.Or)
+    comparisons = [
+        n
+        for n in node.test.values
+        if isinstance(n, ast.Compare)
+        and len(n.comparators) == 1
+        and _e2_named(n.comparators[0], "_SECRET_FIELDS")
+    ]
+    assert len(comparisons) == 1
+    compare = comparisons[0]
+    assert len(compare.ops) == 1
+    assert isinstance(compare.ops[0], ast.In)
+    normalized = compare.left
+    assert isinstance(normalized, ast.Call)
+    assert isinstance(normalized.func, ast.Attribute)
+    assert _e2_named(normalized.func.value, "re")
+    assert normalized.func.attr == "sub"
+    assert not normalized.keywords
+    assert len(normalized.args) == 3
+    assert ast.literal_eval(normalized.args[0]) == r"[^a-z0-9]"
+    assert ast.literal_eval(normalized.args[1]) == ""
+    folded = normalized.args[2]
+    assert isinstance(folded, ast.Call)
+    assert isinstance(folded.func, ast.Attribute)
+    assert _e2_named(folded.func.value, key)
+    assert folded.func.attr == "casefold"
+    assert not folded.args
+    assert not folded.keywords
+    assert len(node.body) == 1
+    assert isinstance(node.body[0], ast.Raise)
+    assert node.body[0].exc is not None
+    refusal = _e2_call(node.body[0].exc, "JournalModelError")
+    assert len(refusal.args) == 1
+    assert ast.literal_eval(refusal.args[0]) == "JOURNAL_SENSITIVE_FIELD"
+
+
+def _assert_e2_journal_denylist_context(
+    source: str, label: str = "src/trader_domain/exec_journal.py"
+) -> None:
+    """A lexical field-name grant permits only a recursive, rejection-only context."""
+    function = _e2_denylist_binding(source, label)
+    assert len(function.args.args) == 1
+    assert not function.args.defaults
+    assert not function.args.posonlyargs
+    assert not function.args.kwonlyargs
+    assert function.args.vararg is None
+    assert function.args.kwarg is None
+    value = function.args.args[0].arg
+    assert len(function.body) == 1
+    assert isinstance(function.body[0], ast.If)
+    dictionary = function.body[0]
+    _e2_instance_test(dictionary.test, value, "dict")
+    assert len(dictionary.body) == 1
+    assert isinstance(dictionary.body[0], ast.For)
+    loop = dictionary.body[0]
+    assert not loop.orelse
+    assert isinstance(loop.target, ast.Tuple)
+    assert len(loop.target.elts) == 2
+    assert all(isinstance(n, ast.Name) for n in loop.target.elts)
+    key_node, item_node = loop.target.elts
+    assert isinstance(key_node, ast.Name)
+    assert isinstance(item_node, ast.Name)
+    assert isinstance(loop.iter, ast.Call)
+    assert isinstance(loop.iter.func, ast.Attribute)
+    assert _e2_named(loop.iter.func.value, value)
+    assert loop.iter.func.attr == "items"
+    assert not loop.iter.args
+    assert not loop.iter.keywords
+    assert len(loop.body) == 2
+    assert isinstance(loop.body[0], ast.If)
+    _e2_rejects_sensitive_key(loop.body[0], key_node.id)
+    _e2_recurse(loop.body[1], item_node.id)
+    assert len(dictionary.orelse) == 1
+    assert isinstance(dictionary.orelse[0], ast.If)
+    sequence = dictionary.orelse[0]
+    _e2_instance_test(sequence.test, value, "list")
+    assert not sequence.orelse
+    assert len(sequence.body) == 1
+    assert isinstance(sequence.body[0], ast.For)
+    items = sequence.body[0]
+    assert not items.orelse
+    assert _e2_named(items.iter, value)
+    assert isinstance(items.target, ast.Name)
+    assert len(items.body) == 1
+    _e2_recurse(items.body[0], items.target.id)
+
+
+def test_e2_journal_stream_name_grant_is_only_an_immutable_refusal() -> None:
+    source = _e2_journal_source()
+    _assert_e2_journal_denylist_context(source)
+    rows = tuple(g for g in PHASE_5_GRANTS if g.path == "src/trader_domain/exec_journal.py")
+    assert tuple((g.rule, g.detail) for g in rows) == (("SCOPE-STREAM", "literal 'listenkey'"),)
+    findings = scan_scope_law(ast.parse(source), "src/trader_domain/exec_journal.py")
+    assert len(findings) == 1
+    assert rows[0].matches(findings[0])
+
+
+@pytest.mark.parametrize(
+    "fault", ["extra", "read", "store", "call", "mutable", "no_rejection", "no_descent", "copied"]
+)
+def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> None:
+    source = _e2_journal_source()
+    label = "src/trader_domain/exec_journal.py"
+    if fault == "extra":
+        changed = source + '\nvalue = "listenkey"\n'
+    elif fault == "read":
+        changed = source + '\ndef read(): return vault.fetch("listenkey")\n'
+    elif fault == "store":
+        changed = source + '\ndef store(): return vault.store("listenkey", value)\n'
+    elif fault == "call":
+        changed = source + '\ndef call(): return transport.request("POST", "/listenkey")\n'
+    elif fault == "mutable":
+        changed = source.replace("_SECRET_FIELDS = frozenset(", "_SECRET_FIELDS = list(", 1)
+    elif fault == "no_rejection":
+        changed = source.replace('raise JournalModelError("JOURNAL_SENSITIVE_FIELD")', "return", 1)
+    elif fault == "no_descent":
+        changed = source.replace("            _safe(item)", "            pass", 1)
+    else:
+        changed = source
+        label = "src/trader_domain/copied_journal.py"
+    assert changed != source or label != "src/trader_domain/exec_journal.py"
+    with pytest.raises(AssertionError):
+        _assert_e2_journal_denylist_context(changed, label)
+
+
+def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
+    grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
+    assert len(grants) == 10
+    for name, owned in (
+        ("SimExchange", "src/trader/adapters/sim/exchange.py"),
+        ("Bus", "src/trader/bus/outbox.py"),
+        ("Timers", "src/trader/bus/timers.py"),
+        ("ExecEngine", "src/trader/execution/engine.py"),
+        ("OMS", "src/trader/execution/oms.py"),
+        ("Guard", "src/trader/execution/guard.py"),
+        ("Audit", "src/trader/admin/audit/audit.py"),
+        ("EmergencyJournal", "src/trader/execution/ejournal.py"),
+        ("Recon", "src/trader/recon/recon.py"),
+        ("AdminApi", "src/trader/admin/api/api.py"),
+    ):
+        fixture = ast.parse(f"class {name}: pass")
+        own = scan_scope_law(fixture, owned)
+        other = scan_scope_law(fixture, "src/trader/execution/foreign.py")
+        assert _render(apply_grants(own, grants)) == []
+        assert len(other) == 1
+        assert other[0].rule == "SCOPE-LATER"
+        assert apply_grants(other, grants) == other
+
+
+def _assert_e3_expiry_consumer_context(source: str) -> None:
+    """An exact DATA name grant cannot hide constructing or executing an expiry payload."""
+    module = ast.parse(source)
+    expected = ast.parse("""
+from trader_domain.user_events import ListenKeyExpired
+type BufferedNativeEvent = (
+    OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent |
+    TradeLiteHint | ListenKeyExpired | StreamState
+)
+_BUFFER_EVENT_TYPES: Final = (
+    OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent,
+    TradeLiteHint, ListenKeyExpired, StreamState
+)
+def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> bool:
+    event = buffered.event
+    previous_effects = len(join.reducer_effects)
+    issue = _event_problem(join.packet, buffered, join.now, join.limits)
+    if issue is not None:
+        join.note(issue, buffered, None)
+        return False
+    if isinstance(event, OrderEvent):
+        _apply_buffered_order(join, buffered, event)
+    elif isinstance(event, AlgoEvent):
+        _apply_buffered_algo(join, buffered, event)
+    else:
+        # These native partial/lifecycle payloads are retained, never converted to
+        # a fabricated complete VenuePosition/AccountState/fill or healthy cache.
+        code = (
+            StreamJoinCode.FULL_RESYNC
+            if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))
+            else StreamJoinCode.UNSUPPORTED_PROJECTION
+        )
+        join.note(code, buffered, None)
+        return True
+    # Stale/superseded observations have not handled a later eligible delivery.
+    # Native unresolved contributions still consume their identity exactly once.
+    return len(join.reducer_effects) > previous_effects
+""")
+    imports = [
+        (node, alias)
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+        if alias.name == "ListenKeyExpired" or alias.asname == "ListenKeyExpired"
+    ]
+    assert len(imports) == 1, "one canonical notification import"
+    statement, alias = imports[0]
+    assert statement in module.body
+    assert isinstance(statement, ast.ImportFrom)
+    assert statement.level == 0
+    assert statement.module == "trader_domain.user_events"
+    assert alias.asname is None
+    assert alias.name == "ListenKeyExpired"
+    selected: list[ast.AST] = [alias]
+    for template in expected.body[1:]:
+        assert isinstance(template, (ast.TypeAlias, ast.AnnAssign, ast.FunctionDef))
+        if isinstance(template, ast.TypeAlias):
+            name = template.name.id
+        elif isinstance(template, ast.AnnAssign):
+            assert isinstance(template.target, ast.Name)
+            name = template.target.id
+        else:
+            name = template.name
+        nodes = [
+            node
+            for node in module.body
+            if (isinstance(node, ast.TypeAlias) and node.name.id == name)
+            or (
+                isinstance(node, ast.AnnAssign)
+                and isinstance(node.target, ast.Name)
+                and node.target.id == name
+            )
+            or (isinstance(node, ast.FunctionDef) and node.name == name)
+        ]
+        assert len(nodes) == 1, "one canonical consumer context"
+        assert ast.dump(nodes[0]) == ast.dump(template), "exact inert type or resync context"
+        selected.append(nodes[0])
+    allowed = {
+        id(node)
+        for context in selected
+        for node in ast.walk(context)
+        if isinstance(node, (ast.Name, ast.alias))
+        and (
+            getattr(node, "id", None) == "ListenKeyExpired"
+            or getattr(node, "name", None) == "ListenKeyExpired"
+        )
+    }
+    actual = {
+        id(node)
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Name, ast.alias))
+        and (
+            getattr(node, "id", None) == "ListenKeyExpired"
+            or getattr(node, "name", None) == "ListenKeyExpired"
+        )
+    }
+    assert len(actual) == 4, "exactly four native DATA uses"
+    assert actual == allowed, "only the four native DATA uses"
+    protected = {"ListenKeyExpired", "isinstance"}
+    for node in ast.walk(module):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            assert node.id not in protected, "no notification/builtin rebinding"
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.arg)):
+            assert (node.arg if isinstance(node, ast.arg) else node.name) not in protected
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            assert not protected.intersection(node.names)
+        elif isinstance(node, ast.Attribute):
+            assert node.attr != "ListenKeyExpired", "no qualified extra notification use"
+        elif isinstance(node, (ast.TypeVar, ast.ParamSpec, ast.TypeVarTuple)):
+            assert node.name not in protected, "no type parameter shadowing"
+        elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.MatchMapping)):
+            assert not protected.intersection(
+                value
+                for key, value in ast.iter_fields(node)
+                if key in {"name", "rest"} and isinstance(value, str)
+            )
+        elif isinstance(node, ast.alias):
+            assert node.name != "*"
+            assert (node.asname or node.name.split(".")[0]) != "isinstance"
+
+
+def test_e3_expiry_consumer_grant_is_exactly_the_four_native_data_contexts() -> None:
+    source = (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    _assert_e3_expiry_consumer_context(source)
+    findings = [
+        row
+        for row in scan_scope_law(ast.parse(source), "src/trader_domain/recon_model.py")
+        if row.rule == "SCOPE-STREAM"
+    ]
+    assert len(findings) == 4
+    grants = tuple(
+        grant for grant in PHASE_5_GRANTS if grant.path == "src/trader_domain/recon_model.py"
+    )
+    assert len(grants) == 1
+    assert apply_grants(findings, grants) == []
+    other = scan_scope_law(ast.parse(source), "src/trader_domain/copied_recon.py")
+    assert [row for row in apply_grants(other, grants) if row.rule == "SCOPE-STREAM"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "constructor",
+        "alias",
+        "type-call",
+        "tuple-call",
+        "import-alias",
+        "foreign-owner",
+        "rebind",
+        "builtin-shadow",
+        "extra-function",
+        "classification",
+        "qualified",
+        "type-shadow",
+    ],
+)
+def test_e3_expiry_consumer_grant_cannot_hide_execution_or_new_binding(fault: str) -> None:
+    source = (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    additions = {
+        "constructor": "\nListenKeyExpired()\n",
+        "alias": "\nAlias = ListenKeyExpired\n",
+        "rebind": "\nListenKeyExpired = object\n",
+        "builtin-shadow": "\ndef isinstance(value, kind): return True\n",
+        "extra-function": "\ndef invoke(): return ListenKeyExpired()\n",
+        "qualified": "\nuser_events.ListenKeyExpired()\n",
+        "type-shadow": "\ntype Foo[isinstance] = int\n",
+    }
+    if fault in additions:
+        source += additions[fault]
+    elif fault == "type-call":
+        source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+    elif fault == "tuple-call":
+        source = source.replace(
+            "    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass",
+            "    ListenKeyExpired(),\n    StreamState,\n)\n\n\n@dataclass",
+            1,
+        )
+    elif fault == "import-alias":
+        source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+    elif fault == "foreign-owner":
+        source = source.replace(
+            "from trader_domain.user_events import (", "from foreign_module import (", 1
+        )
+    else:
+        source = source.replace(
+            "if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))",
+            "if ListenKeyExpired(event)",
+            1,
+        )
+    with pytest.raises(AssertionError):
+        _assert_e3_expiry_consumer_context(source)
+
+
+# P5 AMENDMENT 5 E7: one local socket import, never a Core HTTP write/signing exception.
+def _assert_e7_keyless_unix_context(source: str) -> None:
+    tree = ast.parse(source)
+    plain_imports = [
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    ]
+    assert plain_imports == ["asyncio", "re", "socket", "struct", "sys"]
+    assert all(
+        alias.asname is None
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    )
+    allowed_from = {
+        "dataclasses",
+        "enum",
+        "typing",
+        "trader.adapters.base.license",
+        "trader_domain.canonical_json",
+        "trader_domain.clock",
+        "trader_domain.guard_wire",
+    }
+    assert all(
+        node.module in allowed_from and node.level == 0
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    assert not any(
+        isinstance(node, ast.Name)
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+        and node.id in {"asyncio", "socket", "struct", "_SOCKET_PATH"}
+        for node in ast.walk(tree)
+        if not (
+            isinstance(node, ast.Name)
+            and node.id == "_SOCKET_PATH"
+            and node.lineno
+            == next(
+                n.lineno
+                for n in tree.body
+                if isinstance(n, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "_SOCKET_PATH" for t in n.targets)
+            )
+        )
+    )
+    assignments = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "_SOCKET_PATH" for t in node.targets)
+    ]
+    assert len(assignments) == 1
+    assert isinstance(assignments[0].value, ast.Constant)
+    assert assignments[0].value.value == "/run/trader-sbox/sbox.sock"
+    socket_attrs = [
+        node.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "socket"
+    ]
+    assert sorted(socket_attrs) == ["SOL_SOCKET", "SO_PEERCRED"]
+    asyncio_attrs = [
+        node.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "asyncio"
+    ]
+    assert set(asyncio_attrs) <= {"StreamReader", "StreamWriter", "timeout", "open_unix_connection"}
+    connections = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "asyncio"
+        and node.func.attr == "open_unix_connection"
+    ]
+    assert len(connections) == 1
+    expected_connection = ast.parse("asyncio.open_unix_connection(_SOCKET_PATH)").body[0]
+    assert isinstance(expected_connection, ast.Expr)
+    assert ast.dump(connections[0], include_attributes=False) == ast.dump(
+        expected_connection.value,
+        include_attributes=False,
+    )
+    cls = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "SignedVenueClient"
+    )
+    peer = next(
+        node
+        for node in cls.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_check_peer"
+    )
+    expected = ast.parse("""def _check_peer(writer, pin):
+        peer_socket = writer.get_extra_info("socket")
+        if peer_socket is None:
+            raise ClientRefusedError("SBOX_PEER_UNOBSERVED")
+        raw: object = peer_socket.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _UCRED_BYTES)
+        if type(raw) is not bytes or len(raw) != _UCRED_BYTES:
+            raise ClientRefusedError("SBOX_PEER_UNOBSERVED")
+        _pid, uid, _gid = struct.unpack("=iII", raw)
+        if uid != pin.uid:
+            raise ClientRefusedError("SBOX_PEER_REFUSED")
+""").body[0]
+    assert isinstance(expected, ast.FunctionDef)
+    assert [ast.dump(n, include_attributes=False) for n in peer.body] == [
+        ast.dump(n, include_attributes=False) for n in expected.body
+    ]
+    exchange = next(
+        node
+        for node in cls.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_exchange"
+    )
+    calls = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    ]
+    peer_calls = [
+        node
+        for node in calls
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "_check_peer"
+    ]
+    frame_calls = [
+        node
+        for node in calls
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "_roundtrip"
+    ]
+    assert len(peer_calls) == len(frame_calls) == 1
+    assert peer_calls[0].lineno < frame_calls[0].lineno
+    pin = next(
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "ImagePeerPin"
+    )
+    assert "self.uid != _SBOX_UID" in ast.unparse(pin)
+    constants = {
+        node.targets[0].id: node.value.value
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        and isinstance(node.value, ast.Constant)
+    }
+    assert constants["_SBOX_UID"] == 1010
+    assert constants["_UCRED_BYTES"] == 12
+
+
+def test_e7_unix_grant_is_exact_live_and_context_bounded() -> None:
+    network = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-NET")
+    assert {(item.path, item.detail) for item in network} == {
+        ("src/trader/adapters/base/sbox_client.py", "imports socket"),
+        ("src/trader/adapters/base/sbox_client.py", "calls open_unix_connection"),
+        ("src/trader/admin/ctl/core.py", "calls open_unix_connection"),  # E17 ctl core client
+    }
+    grants = tuple(item for item in network if item.path.endswith("/sbox_client.py"))
+    assert len(grants) == 2
+    grant = next(item for item in grants if item.detail == "imports socket")
+    assert {(item.path, item.rule, item.detail) for item in grants} == {
+        ("src/trader/adapters/base/sbox_client.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/adapters/base/sbox_client.py", "SCOPE-NET", "calls open_unix_connection"),
+    }
+    assert all("AMENDMENT 5" in item.document for item in grants)
+    assert all("SI4.4" in item.document for item in grants)
+    source = (PROJECT_ROOT / grant.path).read_text(encoding="utf-8")
+    _assert_e7_keyless_unix_context(source)
+    findings = scan_scope_law(ast.parse(source), grant.path)
+    assert len([item for item in findings if item.rule == "SCOPE-NET"]) == 2
+    assert apply_grants(findings, grants) == []
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["path", "tcp", "alias", "socket_call", "signing", "env", "uid", "peer_check", "peer_order"],
+)
+def test_e7_socket_import_never_grants_other_network_or_authority(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/base/sbox_client.py").read_text(encoding="utf-8")
+    if fault == "path":
+        changed = source.replace("/run/trader-sbox/sbox.sock", "/run/foreign.sock")
+    elif fault == "tcp":
+        changed = source.replace(
+            "asyncio.open_unix_connection(_SOCKET_PATH)",
+            'asyncio.open_connection("localhost", 8080)',
+        )
+    elif fault == "alias":
+        changed = source.replace("import socket", "import socket as network")
+    elif fault == "socket_call":
+        changed = source + "\nsocket.socket()\n"
+    elif fault == "signing":
+        changed = source + "\nimport cryptography\n"
+    elif fault == "env":
+        changed = source + "\nimport os\n"
+    elif fault == "uid":
+        changed = source.replace("_SBOX_UID = 1010", "_SBOX_UID = 1000")
+    elif fault == "peer_check":
+        changed = source.replace("if uid != pin.uid:", "if False:")
+    else:
+        changed = source.replace("            self._check_peer(writer, pin)", "            pass")
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e7_keyless_unix_context(changed)
+
+
+def test_e7_software_live_lock_construction_is_confined_to_its_factory() -> None:
+    sites: list[str] = []
+    for path in SRC_CODE:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        sites.extend(
+            label_of(path)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "LiveLockOpen"
+        )
+    assert sites == ["src/trader/adapters/binance/license.py"]
+
+
+_E8_TABLE_EXPECTED = (
+    ("BN-UM-ORDER-NEW", "USD_M", "ORDER_NEW", "POST", "/fapi/v1/order", None),
+    ("BN-UM-ORDER-CANCEL", "USD_M", "ORDER_CANCEL", "DELETE", "/fapi/v1/order", None),
+    ("BN-UM-ORDER-AMEND", "USD_M", "ORDER_AMEND", "PUT", "/fapi/v1/order", None),
+    ("BN-UM-ALGO-NEW", "USD_M", "ALGO_NEW", "POST", "/fapi/v1/algoOrder", None),
+    ("BN-UM-ALGO-CANCEL", "USD_M", "ALGO_CANCEL", "DELETE", "/fapi/v1/algoOrder", None),
+    ("BN-UM-LEVERAGE", "USD_M", "LEVERAGE", "POST", "/fapi/v1/leverage", None),
+    ("BN-UM-MARGIN-TYPE", "USD_M", "MARGIN_TYPE", "POST", "/fapi/v1/marginType", None),
+    ("BN-CM-ORDER-NEW", "COIN_M", "ORDER_NEW", "POST", "/dapi/v1/order", None),
+    ("BN-CM-ORDER-CANCEL", "COIN_M", "ORDER_CANCEL", "DELETE", "/dapi/v1/order", None),
+    ("BN-CM-ORDER-AMEND", "COIN_M", "ORDER_AMEND", "PUT", "/dapi/v1/order", None),
+    ("BN-CM-ALGO-NEW", "COIN_M", "ALGO_NEW", "POST", "/dapi/v1/algoOrder", False),
+    ("BN-CM-ALGO-CANCEL", "COIN_M", "ALGO_CANCEL", "DELETE", "/dapi/v1/algoOrder", False),
+    ("BN-CM-LEVERAGE", "COIN_M", "LEVERAGE", "POST", "/dapi/v1/leverage", None),
+    ("BN-CM-MARGIN-TYPE", "COIN_M", "MARGIN_TYPE", "POST", "/dapi/v1/marginType", None),
+)
+
+
+def _assert_e8_table_context(source: str) -> None:
+    tree = ast.parse(source)
+    assert len(tree.body) == 7
+    imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)]
+    assert [node.module for node in imports] == [
+        "trader_domain.contract_family",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    ]
+    assert all(
+        node.level == 0 and all(alias.asname is None and alias.name != "*" for alias in node.names)
+        for node in imports
+    )
+    assert not any(isinstance(node, ast.ClassDef) for node in tree.body)
+    assignments = {
+        node.target.id: node
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    assert set(assignments) == {"WRITE_TABLE", "STREAM_SESSION_TABLE"}
+    table = assignments["WRITE_TABLE"].value
+    session = assignments["STREAM_SESSION_TABLE"].value
+    assert isinstance(table, ast.Tuple)
+    assert isinstance(session, ast.Tuple)
+    assert session.elts == []
+    actual: list[tuple[object, ...]] = []
+    for element in table.elts:
+        assert isinstance(element, ast.Call)
+        assert isinstance(element.func, ast.Name)
+        assert element.func.id == "WriteRow"
+        assert len(element.args) in {5, 6}
+        name, segment, operation, method, path = element.args[:5]
+        assert isinstance(segment, ast.Attribute)
+        assert isinstance(segment.value, ast.Name)
+        assert segment.value.id == "ContractVenue"
+        assert isinstance(operation, ast.Attribute)
+        assert isinstance(operation.value, ast.Name)
+        assert operation.value.id == "WriteOperation"
+        if len(element.args) == 6:
+            assert element.keywords == []
+            verified = ast.literal_eval(element.args[5])
+        else:
+            assert len(element.keywords) == 1
+            assert element.keywords[0].arg == "algo_params_verified"
+            verified = ast.literal_eval(element.keywords[0].value)
+        assert verified is None or type(verified) is bool
+        actual.append(
+            (
+                ast.literal_eval(name),
+                segment.attr,
+                operation.attr,
+                ast.literal_eval(method),
+                ast.literal_eval(path),
+                verified,
+            )
+        )
+    assert tuple(actual) == _E8_TABLE_EXPECTED
+    calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "WriteRow"
+    ]
+    assert len(calls) == 14
+    protected = {"WriteRow", "WriteOperation", "ContractVenue"}
+    assert not any(
+        isinstance(node, ast.Name)
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+        and node.id in protected
+        for node in ast.walk(tree)
+    )
+    assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    lookup = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
+    assert len(lookup) == 1
+    assert lookup[0].name == "row_for"
+    called = {
+        node.func.id
+        for node in ast.walk(lookup[0])
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert called == {"require_binance_segment", "type", "ValueError", "next"}
+
+
+def _assert_e8_face_context(source: str) -> None:
+    tree = ast.parse(source)
+    assert not any(
+        isinstance(node, ast.Import)
+        and any(alias.name not in {"asyncio", "hashlib", "re"} for alias in node.names)
+        for node in ast.walk(tree)
+    )
+    allowed = {
+        "dataclasses",
+        "typing",
+        "pydantic",
+        # MV17/MV18 review: the face records shared with the Bybit/OKX gate faces; data only,
+        # pinned by _assert_shared_face_records below.
+        "trader.adapters.base.face_context",
+        "trader.adapters.base.sbox_client",
+        "trader.adapters.binance.parse_trade",
+        "trader_domain.binance_write",
+        "trader_domain.clock",
+        "trader_domain.contract_family",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.outcomes",
+        "trader_domain.risk_intent",
+        "trader_domain.venue_models",
+        "trader_domain.venue_ports",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    }
+    # The amend record (DurableAmendContext) reaches the face only inside the shared
+    # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
+    # pins; the face itself imports nothing from trader_domain.venue_amend.
+    # E2's native DATA owner observes the SAME keyless channel after TX2. This
+    # admits that exact concrete type, not the module's other bridges or helpers.
+    native_data = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader.adapters.base.gate_face"
+    ]
+    assert len(native_data) == 1
+    assert native_data[0].level == 0
+    assert [(item.name, item.asname) for item in native_data[0].names] == [("NativeGateData", None)]
+    assert all(
+        node.level == 0 and (node.module in allowed or node is native_data[0])
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    cls = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "BinanceTradeFace"
+    )
+    names = {
+        "submit_order": ("ORDER_NEW", "OrderRequest"),
+        "submit_algo": ("ALGO_NEW", "AlgoRequest"),
+        "cancel_order": ("ORDER_CANCEL", "CancelRequest"),
+        "cancel_algo": ("ALGO_CANCEL", "CancelRequest"),
+        "amend_order": ("ORDER_AMEND", "AmendRequest"),
+        "set_leverage": ("LEVERAGE", "SettingRequest"),
+        "set_margin_type": ("MARGIN_TYPE", "SettingRequest"),
+    }
+    public = {
+        node.name
+        for node in cls.body
+        if isinstance(node, ast.AsyncFunctionDef) and not node.name.startswith("_")
+    }
+    assert public == set(names)
+    for name, (operation, model) in names.items():
+        function = next(
+            node
+            for node in cls.body
+            if isinstance(node, ast.AsyncFunctionDef) and node.name == name
+        )
+        assert [arg.arg for arg in function.args.args] == ["self", "token", "request"]
+        assert function.args.args[1].annotation is not None
+        assert function.args.args[2].annotation is not None
+        assert ast.unparse(function.args.args[1].annotation) == "DispatchToken"
+        assert ast.unparse(function.args.args[2].annotation) == model
+        assert [arg.arg for arg in function.args.kwonlyargs] == ["deadline_ns"]
+        assert function.args.kw_defaults == [None]
+        assert len(function.body) == 1
+        assert isinstance(function.body[0], ast.Return)
+        assert function.body[0].value is not None
+        expected = ast.parse(
+            f"VenueResult(await self._run(WriteOperation.{operation}, "
+            "token, request, deadline_ns), None)",
+            mode="eval",
+        )
+        assert ast.dump(function.body[0].value, include_attributes=False) == ast.dump(
+            expected.body, include_attributes=False
+        )
+    # PR20 review M1: the face holds no copy of the parameter rules; it rebuilds the frame
+    # with the ONE domain builder that also produced the stored TX1 request.
+    assert not any(
+        isinstance(node, ast.Constant) and node.value == "newOrderRespType"
+        for node in ast.walk(tree)
+    )
+    builder_imports = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.binance_write"
+    ]
+    assert len(builder_imports) == 1
+    assert [(item.name, item.asname) for item in builder_imports[0].names] == [
+        ("REQUEST_ID", None),
+        ("NativeRequest", None),
+        ("WriteBuildError", None),
+        ("build_write_request", None),
+        ("frame_sha256", None),
+        ("request_kind", None),
+    ]
+    wire = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_wire"
+    )
+    assert [
+        node.func.id
+        for node in ast.walk(wire)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    ].count("build_write_request") == 1
+
+
+def _assert_e8_builder_context(source: str) -> None:
+    """The one pure request builder: no I/O import, exact data imports, one response field."""
+    tree = ast.parse(source)
+    assert all(
+        alias.name in {"hashlib", "re"}
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    )
+    allowed = {
+        "decimal",
+        "fractions",
+        "pydantic",
+        "trader_domain.contract_family",
+        "trader_domain.guard_wire",
+        "trader_domain.venue_amend",
+        "trader_domain.venue_models",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    }
+    assert all(
+        node.level == 0 and node.module in allowed
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    assert not any(isinstance(node, (ast.AsyncFunctionDef, ast.Await)) for node in ast.walk(tree))
+    fields = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and node.value == "newOrderRespType"
+    ]
+    assert len(fields) == 1
+    assert any(
+        isinstance(node, ast.Dict) and any(key is fields[0] for key in node.keys)
+        for node in ast.walk(tree)
+    )
+    value = next(
+        node.values[index]
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Dict)
+        for index, key in enumerate(node.keys)
+        if key is fields[0]
+    )
+    assert ast.dump(value, include_attributes=False) == ast.dump(
+        ast.parse("request.resp_type.value", mode="eval").body, include_attributes=False
+    )
+
+
+_SHARED_FACE_RECORDS = (
+    "RegistryBinding",
+    "RegistrySource",
+    "RegistryInput",
+    "DispatchContext",
+    "DispatchContextSource",
+    "GateWriter",
+)
+
+
+def _assert_shared_face_records(source: str) -> None:
+    """The face records every face shares hold data and seams only: no plain import, no I/O or
+    client module, no function body other than a Protocol stub, nothing else defined."""
+    tree = ast.parse(source)
+    assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    allowed = {
+        "dataclasses",
+        "typing",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.venue_amend",
+        "trader_domain.venue_models",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    }
+    assert all(
+        node.level == 0 and node.module in allowed
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    # P5 E8 (PR52 review): the amend record is DATA, imported exactly once and by its own name,
+    # never another venue_amend helper (moved here with DispatchContext from the Binance face).
+    amendment_imports = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
+    ]
+    assert len(amendment_imports) == 1
+    assert [(item.name, item.asname) for item in amendment_imports[0].names] == [
+        ("DurableAmendContext", None)
+    ]
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+    assert tuple(node.name for node in classes) == _SHARED_FACE_RECORDS
+    assert all(
+        isinstance(node, (ast.ImportFrom, ast.ClassDef))
+        or (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        )
+        for node in tree.body
+    )
+    decorators = {id(item) for node in classes for item in node.decorator_list}
+    assert all(
+        id(node) in decorators and isinstance(node.func, ast.Name) and node.func.id == "dataclass"
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+    )
+    for function in (node for node in ast.walk(tree) if isinstance(node, ast.AsyncFunctionDef)):
+        assert len(function.body) == 1
+        assert isinstance(function.body[0], ast.Expr)
+        assert isinstance(function.body[0].value, ast.Constant)
+        assert function.body[0].value.value is Ellipsis
+    assert not any(isinstance(node, ast.FunctionDef) for node in ast.walk(tree))
+
+
+def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
+    _assert_shared_face_records(
+        (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    )
+    _assert_e8_table_context(
+        (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
+            encoding="utf-8"
+        )
+    )
+    _assert_e8_face_context(
+        (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    )
+    _assert_e8_builder_context(
+        (PROJECT_ROOT / "src/trader_domain/binance_write.py").read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize(
+    "addition",
+    [
+        "import socket\n",
+        "from trader.adapters.base.sbox_client import SbxClient\n",
+        "def send() -> None:\n    pass\n",
+        "class Sender:\n    pass\n",
+        "open('foreign', 'w')\n",
+    ],
+)
+def test_the_shared_face_records_cannot_grow_io_or_behaviour(addition: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    _assert_shared_face_records(source)
+    with pytest.raises(AssertionError):
+        _assert_shared_face_records(source + "\n" + addition)
+
+
+@pytest.mark.parametrize("fault", ["path", "verb", "stream", "execute", "alias"])
+def test_e8_builder_literal_grants_cannot_hide_another_route_or_io(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
+        encoding="utf-8"
+    )
+    if fault == "path":
+        changed = source.replace("/fapi/v1/order", "/fapi/v1/batchOrders", 1)
+    elif fault == "verb":
+        changed = source.replace('"POST"', '"PATCH"', 1)
+    elif fault == "stream":
+        changed = source.replace(
+            "STREAM_SESSION_TABLE: tuple[WriteRow, ...] = ()",
+            "STREAM_SESSION_TABLE: tuple[WriteRow, ...] = (WRITE_TABLE[0],)",
+        )
+    elif fault == "execute":
+        changed = source + "\nopen('foreign', 'w')\n"
+    else:
+        changed = source.replace(
+            "from trader_domain.venue_write_binding import WriteOperation, WriteRow",
+            "from trader_domain.venue_write_binding import WriteOperation, WriteRow as make",
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_table_context(changed)
+
+
+@pytest.mark.parametrize("fault", ["response_parameter", "builder_io", "builder_copy"])
+def test_e8_one_builder_keeps_its_exact_response_field_and_no_io(fault: str) -> None:
+    builder = (PROJECT_ROOT / "src/trader_domain/binance_write.py").read_text(encoding="utf-8")
+    face = (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    if fault == "response_parameter":
+        changed = builder.replace(
+            '"newOrderRespType": request.resp_type.value', '"newOrderRespType": send()', 1
+        )
+        assert changed != builder
+        with pytest.raises(AssertionError):
+            _assert_e8_builder_context(changed)
+    elif fault == "builder_io":
+        changed = builder + "\nimport socket\n"
+        with pytest.raises(AssertionError):
+            _assert_e8_builder_context(changed)
+    else:
+        # A second copy of the parameter rules in the face would drift from the stored hash.
+        changed = face + '\n_COPY = {"newOrderRespType": "RESULT"}\n'
+        with pytest.raises(AssertionError):
+            _assert_e8_face_context(changed)
+
+
+@pytest.mark.parametrize("fault", ["token", "http_import", "mapping"])
+def test_e8_named_write_grants_remain_token_first_keyless_bridge_only(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(
+        encoding="utf-8"
+    )
+    if fault == "token":
+        changed = source.replace(
+            "self, token: DispatchToken, request: OrderRequest",
+            "self, request: OrderRequest, token: DispatchToken",
+            1,
+        )
+    elif fault == "http_import":
+        changed = source + "\nimport http.client\n"
+    else:
+        changed = source.replace(
+            "self._run(WriteOperation.ORDER_NEW, token",
+            "self._run(WriteOperation.LEVERAGE, token",
+            1,
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_face_context(changed)
+
+
+def _assert_e8_shared_data(source: str) -> None:
+    tree = ast.parse(source)
+    assert len(tree.body) == 6
+    imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)]
+    assert [node.module for node in imports] == [
+        "dataclasses",
+        "enum",
+        "trader_domain.contract_family",
+    ]
+    assert all(
+        node.level == 0 and all(alias.asname is None and alias.name != "*" for alias in node.names)
+        for node in imports
+    )
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+    assert [node.name for node in classes] == ["WriteOperation", "WriteRow"]
+    operation, row = classes
+    values = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in operation.body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+    }
+    assert values == {
+        name: name
+        for name in (
+            "ORDER_NEW",
+            "ORDER_CANCEL",
+            "ORDER_AMEND",
+            "ALGO_NEW",
+            "ALGO_CANCEL",
+            "LEVERAGE",
+            "MARGIN_TYPE",
+        )
+    }
+    assert len(operation.body) == 7
+    assert len(row.decorator_list) == 1
+    decorator = row.decorator_list[0]
+    assert isinstance(decorator, ast.Call)
+    assert isinstance(decorator.func, ast.Name)
+    assert decorator.func.id == "dataclass"
+    assert decorator.args == []
+    assert {item.arg: ast.literal_eval(item.value) for item in decorator.keywords} == {
+        "frozen": True,
+        "slots": True,
+    }
+    fields = [node for node in row.body if isinstance(node, ast.AnnAssign)]
+    assert len(row.body) == 7
+    assert [(ast.unparse(node.target), ast.unparse(node.annotation)) for node in fields] == [
+        ("endpoint_id", "str"),
+        ("segment", "ContractVenue"),
+        ("operation", "WriteOperation"),
+        ("method", "str"),
+        ("path", "str"),
+        ("algo_params_verified", "bool | None"),
+    ]
+    assert all(node.value is None for node in fields)
+    assert not any(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Import))
+        for node in ast.walk(tree)
+    )
+
+
+def test_e8_shared_binding_types_are_frozen_pure_data_without_defaults() -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_write_binding.py").read_text(encoding="utf-8")
+    _assert_e8_shared_data(source)
+
+
+@pytest.mark.parametrize("fault", ["core_import", "mutable", "default", "execute"])
+def test_e8_shared_type_move_cannot_add_runtime_or_authority(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_write_binding.py").read_text(encoding="utf-8")
+    if fault == "core_import":
+        changed = source + "\nimport trader.config\n"
+    elif fault == "mutable":
+        changed = source.replace("frozen=True", "frozen=False")
+    elif fault == "default":
+        changed = source.replace("endpoint_id: str", "endpoint_id: str = 'FOREIGN'")
+    else:
+        changed = source + "\nopen('foreign')\n"
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_shared_data(changed)
+
+
+def test_linux_runtime_opens_only_the_named_service_package() -> None:
+    assert frozenset({"trader.sys.service"}) == LINUX_RUNTIME_PACKAGES
+    assert not LINUX_RUNTIME_PACKAGES & BEFORE_LINUX_RUNTIME_PACKAGES
+    assert set(_packages()) >= LINUX_RUNTIME_PACKAGES
+    assert _may_hold_code("trader.sys.service")
+    assert not _may_hold_code("trader.sys")
+    text = (SRC_ROOT / "trader/sys/service/__init__.py").read_text(encoding="utf-8")
+    assert ".cache/linux-design/PLAN.md" in text
+    assert "L8" in text
+
+
+def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() -> None:
+    rows = [(row.path, row.rule, row.detail) for row in RUNTIME_GRANTS]
+    assert rows == [
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "calls open_unix_connection"),
+    ]
+    assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == []
+    for row in RUNTIME_GRANTS:
+        assert (PROJECT_ROOT / row.path).is_file()
+        assert row.document == (
+            ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+            if row.path == "src/trader/sys/service/server.py"
+            else ".cache/p5-design/PLAN.md AMENDMENT 5; SI4/SI5 native peer matrix"
+        )
+        assert row.reason.strip()
+        assert sum(grant is row for grant in ALL_GRANTS) == 1
+    assert {row.rule for row in RUNTIME_GRANTS} == {"SCOPE-NET"}
+
+
+def test_e17_native_channel_grant_names_exact_read_only_unix_context() -> None:
+    target = "src/trader/sys/service/sbox_channel.py"
+    source = ast.parse((PROJECT_ROOT / target).read_text(encoding="utf-8"))
+    findings = scan_scope_law(source, target)
+    assert [(item.rule, item.detail) for item in findings] == [
+        ("SCOPE-NET", "imports socket"),
+        ("SCOPE-NET", "calls open_unix_connection"),
+    ]
+    grants = tuple(row for row in RUNTIME_GRANTS if row.path == target)
+    assert len(grants) == 2
+    assert apply_grants(findings, grants) == []
+    assert unused_grants(findings, grants) == []
+    imports = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Import) and any(item.name == "socket" for item in node.names)
+    ]
+    assert [ast.dump(node) for node in imports] == [ast.dump(ast.parse("import socket").body[0])]
+    # The imported module supplies peer metadata only, never a network socket.
+    assert sorted(
+        node.attr
+        for node in ast.walk(source)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "socket"
+    ) == ["SOL_SOCKET", "SO_PEERCRED"]
+    openers = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "open_unix_connection"
+    ]
+    assert [ast.dump(node) for node in openers] == [
+        ast.dump(ast.parse("asyncio.open_unix_connection(str(_SOCKET))", mode="eval").body)
+    ]
+    bindings = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Name) and node.id == "_SOCKET" and isinstance(node.ctx, ast.Store)
+    ]
+    assert len(bindings) == 1
+    definition = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(item, ast.Name) and item.id == "_SOCKET" for item in node.targets)
+    )
+    assert ast.dump(definition.value) == ast.dump(
+        ast.parse('Path("/run/trader-sbox/sbox.sock")', mode="eval").body
+    )
+
+
+def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
+    from tests.architecture.rules.scope import PHASE_3_PATH_PREFIXES  # noqa: PLC0415
+
+    assert PHASE_3_PATH_PREFIXES == (
+        "src/trader/marketdata/",
+        "src/trader/sys/marketcheck/",
+        "src/trader/admin/ctl/marketcheck/",
+    )
+    assert "trader.admin.ctl.marketcheck" in PHASE_3_PACKAGES
+    assert "trader.sys.marketcheck" in PHASE_3_PACKAGES
+
+
+def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+    assert {"trader.intel", "trader.plans"} == PHASE_10_PACKAGES
+    assert frozenset() == PHASE_11_PACKAGES
+    assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+    assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
+    assert set(_packages()) >= PHASE_10_PACKAGES
+    for name in PHASE_10_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 10), name
+        assert _may_hold_code(name), name
+
+
+def test_phase_10_and_11_add_no_restricted_grants() -> None:
+    assert PHASE_10_GRANTS == PHASE_11_GRANTS == ()
+    assert new_restricted_grants(BEFORE_PHASE_10_GRANTS, PHASE_10_GRANTS + PHASE_11_GRANTS) == []
+
+
+def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
+    for grants, owner in ((PHASE_10_GRANTS, "AR-P-10"), (PHASE_11_GRANTS, "AR-P-11")):
+        for grant in grants:
+            assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+            assert owner in grant.document
+            assert grant.rule not in {
+                "SCOPE-TRADE",
+                "SCOPE-CRED",
+                "SCOPE-PROC",
+                "SCOPE-NET",
+                "SCOPE-URL",
+                "SCOPE-STREAM",
+            }
+
+
+@pytest.mark.parametrize("replacement", ["DurableAmendContext as unchecked", "native_request"])
+def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
+    replacement: str,
+) -> None:
+    # The amend record moved with DispatchContext into the shared face records (MV17/MV18).
+    source = (SRC_ROOT / "trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    changed = source.replace(
+        "from trader_domain.venue_amend import DurableAmendContext",
+        "from trader_domain.venue_amend import " + replacement,
+    )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_shared_face_records(changed)
+
+
+def test_e8_face_cannot_import_the_amend_helpers_itself() -> None:
+    """The Binance face reads the amend record only through the shared DispatchContext."""
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    _assert_e8_face_context(source)
+    for added in ("DurableAmendContext", "native_request"):
+        changed = source.replace(
+            "import asyncio\n",
+            f"import asyncio\nfrom trader_domain.venue_amend import {added}\n",
+            1,
+        )
+        assert changed != source
+        with pytest.raises(AssertionError):
+            _assert_e8_face_context(changed)
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "*",
+        "NativeGateData as OtherOwner",
+        "NativeGateData, GateFace",
+        "GateFace",
+        "NativeGateData\nfrom trader.adapters.base.gate_face import NativeGateData",
+        "LOCAL_IMPORT",
+    ],
+)
+def test_e2_native_gate_data_import_cannot_admit_other_helpers_or_aliases(
+    replacement: str,
+) -> None:
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    original = "from trader.adapters.base.gate_face import NativeGateData"
+    assert source.count(original) == 1
+    if replacement == "LOCAL_IMPORT":
+        changed = source.replace(original, "").replace(
+            "    def bind_native_data(self, owner: NativeGateData) -> None:\n",
+            "    def bind_native_data(self, owner: NativeGateData) -> None:\n"
+            "        from trader.adapters.base.gate_face import NativeGateData\n",
+        )
+    else:
+        changed = source.replace(
+            original, "from trader.adapters.base.gate_face import " + replacement
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_face_context(changed)
+
+
+def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:
+    """Nine literal identities own exactly twelve existing pure-signing occurrences."""
+    expected = (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'", 1),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'", 2),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'", 3),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'", 1),
+    )
+    paths = {row[0] for row in expected}
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path in paths and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+
+
+SI5_GATE_FILES = frozenset(
+    {
+        "src/trader_safebox/gate/listenkey.py",
+        "src/trader_safebox/gate/weight.py",
+        "src/trader_safebox/gate/websock.py",
+    }
+)
+
+
+def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI5 gate I/O identities at exactly their occurrences; any other stream finding in a
+    gate file, or one more occurrence of a pinned one, fails."""
+    expected = (
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'", 1),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'", 1),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-KEEP'", 1),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-NEW'", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKey", 5),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKeys", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier _LISTEN_KEY_RE", 2),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-CM-LISTEN-KEY-KEEP'",
+            1,
+        ),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-CM-LISTEN-KEY-NEW'",
+            1,
+        ),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-UM-LISTEN-KEY-KEEP'",
+            1,
+        ),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-UM-LISTEN-KEY-NEW'",
+            1,
+        ),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'ListenKey(***)'", 3),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'POST'", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'PUT'", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'listenKey'", 2),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey", 5),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys", 3),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier _listen_keys", 8),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys", 4),
+        (
+            "src/trader_safebox/gate/websock.py",
+            "SCOPE-STREAM",
+            "identifier trader_safebox.gate.listenkey",
+            1,
+        ),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/private/ws/'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKey'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKeyExpired'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'notifications_auth'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_orders_verbose'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_positions'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'original_challenge'", 2),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'signed_challenge'", 2),
+    )
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/gate/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert {row[0] for row in expected} == SI5_GATE_FILES
+    assert tuple(row[:3] for row in expected) == PINNED_SB_GATE_STREAM
+
+
+SI6_GUARD_FILES = frozenset({"src/trader_safebox/guard/shell.py"})
+
+
+def _assert_si6_guard_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI6 guard read paths at exactly their occurrences; any other stream finding in a guard
+    file, or one more occurrence of a pinned one, fails."""
+    expected = (
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/v5/account/transaction-log'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/leveragepreferences'",
+            1,
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/pnlpreferences'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'", 2),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'", 1),
+    )
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/guard/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert {row[0] for row in expected} == SI6_GUARD_FILES
+    assert tuple(row[:3] for row in expected) == PINNED_SB_GUARD_STREAM
+
+
+def _assert_si8_page_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI8 page's one stream identity (sbweb's inbound POST, 4.8) at exactly one occurrence;
+    any other stream finding under approve/ fails."""
+    expected = (("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST", 1),)
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/approve/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert tuple(row[:3] for row in expected) == PINNED_SB_PAGE_STREAM
+
+
+def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:
+    """Independent literal pin and actual scanner counts; no general SafeBox exemption."""
+    assert PINNED_SB_SIGNING_STREAM == (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+    )
+    owned = pinned_safe_box_signing_stream_grants()
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_SB_SIGNING_STREAM
+    assert len(owned) == 9
+    assert all(sum(row is grant for grant in SB_GRANTS) == 1 for row in owned)
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    _assert_si4_signing_vocabulary_occurrences(scan_files(scan_scope_law, paths))
+
+
+@pytest.mark.parametrize(
+    "fault", ["copied-row", "foreign-path", "unpinned-row", "extra-http-call", "removed-literal"]
+)
+def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:
+    """Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary."""
+    owned = pinned_safe_box_signing_stream_grants()
+    original = owned[1]
+    assert original.detail == "literal 'POST'"
+    if fault in {"copied-row", "foreign-path", "unpinned-row"}:
+        path = original.path if fault != "foreign-path" else "src/trader/other.py"
+        detail = original.detail if fault != "unpinned-row" else "literal 'UNPINNED'"
+        candidate = Grant(path, original.rule, detail, original.document, original.reason)
+        assert candidate is not original
+        assert pinned_safe_box_signing_stream_grants((candidate,)) == ()
+        return
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    target = "src/trader_safebox/sign/__init__.py"
+    text = (PROJECT_ROOT / target).read_text(encoding="utf-8")
+    if fault == "extra-http-call":
+        changed = text + '\nwriter.request("POST", "/orders")\n'
+    else:
+        changed = text.replace('"GET", "POST", "PUT", "DELETE"', '"GET", "PUT", "DELETE"', 1)
+    assert changed != text
+    findings = scan_files(scan_scope_law, [path for path in paths if path != PROJECT_ROOT / target])
+    findings += scan_scope_law(ast.parse(changed), target)
+    with pytest.raises(AssertionError):
+        _assert_si4_signing_vocabulary_occurrences(findings)
+
+
+# E10: independently literal-pinned DATA contexts, never a private stream capability.
+def _assert_e10_sim_expiry_data_context(exchange_source: str, script_source: str) -> None:
+    exchange, script = ast.parse(exchange_source), ast.parse(script_source)
+    parents = {child: node for node in ast.walk(exchange) for child in ast.iter_child_nodes(node)}
+    imports = [
+        node
+        for node in exchange.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.user_events"
+    ]
+    assert len(imports) == 1
+    assert [
+        (alias.name, alias.asname) for alias in imports[0].names if alias.name == "ListenKeyExpired"
+    ] == [("ListenKeyExpired", None)]
+    calls = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "ListenKeyExpired"
+    ]
+    assert len(calls) == 1
+    expected = ast.parse(
+        'ListenKeyExpired(kind="listenKeyExpired", stamp=self._stamp(self.clock.now_utc_ns()))',
+        mode="eval",
+    ).body
+    assert ast.dump(calls[0], include_attributes=False) == ast.dump(
+        expected, include_attributes=False
+    )
+    assert isinstance(parents[calls[0]], ast.Yield)
+    owner = parents[calls[0]]
+    while owner in parents and not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        owner = parents[owner]
+    assert isinstance(owner, ast.AsyncFunctionDef)
+    assert owner.name == "events"
+    names = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Name) and node.id == "ListenKeyExpired"
+    ]
+    assert names == [calls[0].func]
+    literals = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and "listenkey" in node.value.lower()
+    ]
+    assert len(literals) == 1
+    assert literals[0].value == "listenKeyExpired"
+    attributes = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Attribute) and node.attr == "LISTENKEY_EXPIRE"
+    ]
+    assert len(attributes) == 2
+    for node in attributes:
+        assert isinstance(node.value, ast.Name)
+        assert node.value.id == "FaultKind"
+        parent = parents[node]
+        if isinstance(parent, ast.Compare):
+            expected_compare = ast.parse(
+                "fault.kind is FaultKind.LISTENKEY_EXPIRE", mode="eval"
+            ).body
+            assert ast.dump(parent, include_attributes=False) == ast.dump(
+                expected_compare, include_attributes=False
+            )
+        else:
+            assert isinstance(parent, ast.Set)
+            expected_set = ast.parse(
+                "{FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H}", mode="eval"
+            ).body
+            assert ast.dump(parent, include_attributes=False) == ast.dump(
+                expected_set, include_attributes=False
+            )
+    _assert_e10_sim_expiry_catalog(script)
+    # No shadowing of the native notification type or fault enum can inherit a grant.
+    for module in (exchange, script):
+        assert not [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, ast.Name)
+            and isinstance(node.ctx, ast.Store)
+            and node.id in {"ListenKeyExpired", "FaultKind"}
+        ]
+
+
+def _assert_e10_sim_expiry_catalog(script: ast.Module) -> None:
+    classes = [
+        node for node in script.body if isinstance(node, ast.ClassDef) and node.name == "FaultKind"
+    ]
+    assert len(classes) == 1
+    assert len(classes[0].bases) == 1
+    assert isinstance(classes[0].bases[0], ast.Name)
+    assert classes[0].bases[0].id == "StrEnum"
+    assignments = [
+        node
+        for node in classes[0].body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "LISTENKEY_EXPIRE"
+            for target in node.targets
+        )
+    ]
+    assert len(assignments) == 1
+    assert ast.dump(assignments[0], include_attributes=False) == ast.dump(
+        ast.parse('LISTENKEY_EXPIRE = "LISTENKEY_EXPIRE"').body[0], include_attributes=False
+    )
+    script_names = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Name) and node.id == "LISTENKEY_EXPIRE"
+    ]
+    assert script_names == assignments[0].targets
+    script_literals = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and "listenkey" in node.value.lower()
+    ]
+    assert len(script_literals) == 1
+    assert script_literals[0] is assignments[0].value
+    script_attributes = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Attribute) and node.attr == "LISTENKEY_EXPIRE"
+    ]
+    assert len(script_attributes) == 1
+    sets = [
+        node
+        for node in script.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "STREAM_KINDS"
+    ]
+    assert len(sets) == 1
+    expected_annotation = ast.parse("Final[frozenset[FaultKind]]", mode="eval").body
+    assert ast.dump(sets[0].annotation, include_attributes=False) == ast.dump(
+        expected_annotation, include_attributes=False
+    )
+    bindings = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Name)
+        and isinstance(node.ctx, ast.Store)
+        and node.id == "STREAM_KINDS"
+    ]
+    assert bindings == [sets[0].target]
+    assert isinstance(sets[0].value, ast.Call)
+    expected_stream = ast.parse(
+        (
+            "frozenset({FaultKind.STREAM_DROP, FaultKind.STREAM_DUP, "
+            "FaultKind.STREAM_REORDER, FaultKind.STREAM_DELAY, "
+            "FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H})"
+        ),
+        mode="eval",
+    ).body
+    assert ast.dump(sets[0].value, include_attributes=False) == ast.dump(
+        expected_stream, include_attributes=False
+    )
+
+
+def test_e10_sim_expiry_data_context_is_exact() -> None:
+    _assert_e10_sim_expiry_data_context(
+        (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["native-call", "payload", "read", "extra-name", "shadow", "catalog", "extra-literal"]
+)
+def test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use(fault: str) -> None:
+    exchange = (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8")
+    script = (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8")
+    if fault == "native-call":
+        exchange = exchange.replace('kind="listenKeyExpired"', "kind=fetch()", 1)
+    elif fault == "payload":
+        exchange = exchange.replace(
+            "stamp=self._stamp(self.clock.now_utc_ns())", "stamp=read_credentials()", 1
+        )
+    elif fault == "read":
+        exchange += "\nListenKeyExpired.read()\n"
+    elif fault == "extra-name":
+        exchange += "\nother = FaultKind.LISTENKEY_EXPIRE\n"
+    elif fault == "shadow":
+        exchange += "\nListenKeyExpired = dict\n"
+    elif fault == "catalog":
+        script = script.replace(
+            'LISTENKEY_EXPIRE = "LISTENKEY_EXPIRE"', "LISTENKEY_EXPIRE = read_secret()", 1
+        )
+    else:
+        script += '\nother = "LISTENKEY_EXPIRE"\n'
+    with pytest.raises(AssertionError):
+        _assert_e10_sim_expiry_data_context(exchange, script)
+
+
+def _assert_si7_local_sql_context(source: str) -> None:
+    tree = ast.parse(source)
+    literals = [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value == "DELETE"]
+    assert len(literals) == 1
+    owner = next(
+        n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "LedgerTransaction"
+    )
+    method = next(n for n in owner.body if isinstance(n, ast.FunctionDef) and n.name == "change")
+    expected = ast.dump(
+        ast.parse(
+            'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}', mode="eval"
+        ).body
+    )
+    comparisons = [
+        n for n in ast.walk(method) if isinstance(n, ast.Compare) and ast.dump(n) == expected
+    ]
+    assert len(comparisons) == 1
+    assert any(n is literals[0] for n in ast.walk(comparisons[0]))
+
+
+def test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator() -> None:
+    owned = pinned_safe_box_consent_stream_grants()
+    assert len(owned) == 1
+    row = owned[0]
+    assert (row.path, row.rule, row.detail) == PINNED_SB_CONSENT_STREAM[0]
+    copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+    assert copied == row
+    assert copied is not row
+    assert pinned_safe_box_consent_stream_grants((copied,)) == ()
+    assert pinned_safe_box_consent_stream_grants((row,)) == (row,)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / row.path.removeprefix("src/")).read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize("fault", ["extra", "other_context", "reversed_guard", "moved_method"])
+def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> None:
+    source = (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    expression = 'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}'
+    assert expression in source
+    if fault == "extra":
+        changed = source + '\n_extra = "DELETE"\n'
+    elif fault == "other_context":
+        changed = (
+            source.replace('"UPDATE", "DELETE"', '"UPDATE", "SELECT"') + '\n_extra = "DELETE"\n'
+        )
+    elif fault == "reversed_guard":
+        changed = source.replace(expression, expression.replace("not in", "in"))
+    else:
+        changed = source.replace("def change(", "def other(")
+    assert changed != source
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_si7_local_sql_context(changed)

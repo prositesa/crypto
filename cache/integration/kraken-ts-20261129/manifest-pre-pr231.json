@@ -1,0 +1,587 @@
+{
+  "auto_deploy": false,
+  "entries": [
+    {
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/home/trader/kraken_key_check.py",
+        "--selftest"
+      ],
+      "dst": "/home/trader/kraken_key_check.py",
+      "mode": "0644",
+      "name": "kraken_key_check",
+      "restart": null,
+      "src": "cache/okx-check/kraken_key_check.py",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-t",
+          "."
+        ],
+        "cwd": "cache/okx-check"
+      }
+    },
+    {
+      "name": "restart_recorder",
+      "src": "cache/recorder/restart-recorder.sh",
+      "dst": "/data/recorder/restart-recorder.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../sync-router/docker_unittest.py"
+        ],
+        "cwd": "cache/recorder"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/restart-recorder.sh"
+      ],
+      "restart": null
+    },
+    {
+      "name": "restart_tape_recorder",
+      "src": "repo/deploy/router/restart_tape_recorder.py",
+      "dst": "/data/recorder/restart_tape_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/restart_tape_recorder.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
+      "name": "tape_recorder",
+      "src": "repo/deploy/router/tape_recorder.py",
+      "dst": "/data/recorder/tape_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/tape_recorder.py",
+        "--help"
+      ],
+      "restart": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/restart_tape_recorder.py"
+      ]
+    },
+    {
+      "name": "xv_tops",
+      "src": "cache/recorder/xv_tops.py",
+      "dst": "/data/recorder/xv_tops.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../sync-router/docker_unittest.py"
+        ],
+        "cwd": "cache/recorder"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/xv_tops.py",
+        "--selftest"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/restart-recorder.sh"
+      ]
+    },
+    {
+      "name": "xv_replay_frames",
+      "src": "cache/recorder/xv_replay_frames.json",
+      "dst": "/data/recorder/xv_replay_frames.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../sync-router/docker_replay_unittest.py"
+        ],
+        "cwd": "cache/recorder"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; b=json.loads(p.read_bytes()); assert b['schema']==2; assert set(b['venues'])=={'binance','bybit','okx','kraken'}; print('SELFTEST: PASS xv_replay_frames SHA256/JSON')",
+        "/data/recorder/xv_replay_frames.json",
+        "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
+      ],
+      "restart": null
+    },
+    {
+      "name": "xv_replay",
+      "src": "cache/recorder/xv_replay.py",
+      "dst": "/data/recorder/xv_replay.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../sync-router/docker_replay_unittest.py"
+        ],
+        "cwd": "cache/recorder"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/xv_replay.py",
+        "--selftest"
+      ],
+      "restart": null
+    },
+    {
+      "name": "xv_split_replay",
+      "src": "cache/recorder/xv_split_replay.py",
+      "dst": "/data/recorder/xv_split_replay.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../sync-router/docker_split_replay_unittest.py"
+        ],
+        "cwd": "cache/recorder"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-B",
+        "/data/recorder/xv_split_replay.py",
+        "--selftest"
+      ],
+      "restart": null
+    },
+    {
+      "name": "market_symbols",
+      "src": "cache/integration/public-market-20261124/pinned-market-symbols.json",
+      "dst": "/data/recorder/market-symbols.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import json,re,sys; x=json.load(open(sys.argv[1],encoding=\"utf-8\")); s=x[\"symbols\"]; assert x[\"schema\"]==1 and len(s)==50 and len(set(s))==50 and all(isinstance(v,str) and re.fullmatch(r\"[A-Z0-9]+USDT\",v) for v in s)",
+        "/data/recorder/market-symbols.json"
+      ],
+      "restart": null
+    },
+    {
+      "name": "public_market_recorder",
+      "src": "repo/scripts/public_market_recorder.py",
+      "dst": "/data/recorder/public_market_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_recorder.py",
+        "--selftest"
+      ],
+      "restart": [
+        "sh",
+        "-c",
+        "sh /data/recorder/start-public-market.sh reload ratios && sh /data/recorder/start-public-market.sh reload history && sh /data/recorder/start-public-market.sh reload live && sh /data/recorder/start-public-market.sh reload deribit && sh /data/recorder/start-public-market.sh reload liquidations"
+      ]
+    },
+    {
+      "name": "public_deribit_recorder",
+      "src": "repo/scripts/public_deribit_recorder.py",
+      "dst": "/data/recorder/public_deribit_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_deribit_recorder.py",
+        "--help"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "deribit"
+      ]
+    },
+    {
+      "name": "public_liquidation_recorder",
+      "src": "repo/scripts/public_liquidation_recorder.py",
+      "dst": "/data/recorder/public_liquidation_recorder.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_liquidation_recorder.py",
+        "--help"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "restart",
+        "liquidations"
+      ]
+    },
+    {
+      "name": "start_public_market",
+      "src": "repo/deploy/router/start-public-market.sh",
+      "dst": "/data/recorder/start-public-market.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/start-public-market.sh"
+      ],
+      "restart": null
+    },
+    {
+      "name": "history_move",
+      "src": "repo/deploy/router/history_move.py",
+      "dst": "/data/recorder/history_move.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/history_move.py",
+        "--help"
+      ],
+      "restart": null
+    },
+    {
+      "name": "history_config",
+      "src": "repo/deploy/router/history.json",
+      "dst": "/data/recorder/history.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/history_move.py",
+        "--config",
+        "/data/recorder/history.json",
+        "check"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "roll"
+      ]
+    },
+    {
+      "name": "mirror",
+      "src": "repo/deploy/router/mirror.py",
+      "dst": "/data/recorder/mirror.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/mirror.py",
+        "check",
+        "--config",
+        "/data/recorder/history.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "mirror"
+      ]
+    },
+    {
+      "name": "public_market_history",
+      "src": "repo/scripts/public_market_history.py",
+      "dst": "/data/recorder/public_market_history.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_history.py",
+        "check",
+        "--config",
+        "/data/recorder/history.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "archive"
+      ]
+    },
+    {
+      "name": "venues",
+      "src": "repo/deploy/router/venues.py",
+      "dst": "/data/recorder/venues.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,pathlib,subprocess,sys; p=pathlib.Path('/data/recorder/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='e4b3e4ca23740fb95384614b00cd395fa024da1ea6182cee65a2a429fadecaae'; compile(b,str(p),'exec'); subprocess.run([sys.executable,'-I',str(p),'check','--config','/data/recorder/history.json'],check=True)"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "venues"
+      ]
+    },
+    {
+      "name": "public_market_reconcile",
+      "src": "repo/scripts/public_market_reconcile.py",
+      "dst": "/data/recorder/public_market_reconcile.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/public_market_reconcile.py",
+        "check",
+        "--config",
+        "/data/recorder/history.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "reconcile"
+      ]
+    },
+    {
+      "name": "start_recorder",
+      "src": "repo/deploy/router/start-recorder.sh",
+      "dst": "/data/recorder/start-recorder.sh",
+      "mode": "0755",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "sh",
+        "-n",
+        "/data/recorder/start-recorder.sh"
+      ],
+      "restart": null
+    },
+    {
+      "name": "start_venues",
+      "src": "cache/sync-router/retired/start-venues.sh",
+      "dst": "/data/archive/start-venues.sh",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p",
+        "/data/archive/start-venues.sh",
+        "107868e8bac6b3948d00c1fbf6e221b9cba0a3d4eec8727ef9f8e4b284a78de3"
+      ],
+      "restart": null
+    },
+    {
+      "name": "restart_venues",
+      "src": "cache/sync-router/retired/restart-venues.sh",
+      "dst": "/data/archive/restart-venues.sh",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p",
+        "/data/archive/restart-venues.sh",
+        "2823f1f549c1fe635b42741d55f764f29bca1ecf603f08203e591f7c6823d516"
+      ],
+      "restart": null
+    },
+    {
+      "name": "venues_archive_copy",
+      "src": "cache/sync-router/retired/archive-venues.py",
+      "dst": "/data/archive/venues.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p; compile(b,p,'exec')",
+        "/data/archive/venues.py",
+        "71268373abe3c658ea2c084e3c905bf03f513485c9ce95659c085638028fb617"
+      ],
+      "restart": null
+    },
+    {
+      "name": "mirror_archive_copy",
+      "src": "cache/sync-router/retired/archive-mirror.py",
+      "dst": "/data/archive/mirror.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "../docker_unittest.py"
+        ],
+        "cwd": "cache/sync-router/retired"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import hashlib,sys; p,h=sys.argv[1:3]; b=open(p,'rb').read(); assert hashlib.sha256(b).hexdigest()==h, p; compile(b,p,'exec')",
+        "/data/archive/mirror.py",
+        "11bfa86f9d2690e911027068e0cd13aee78e0c3d82a5b307f48346cc9251e226"
+      ],
+      "restart": null
+    }
+  ],
+  "format": 1,
+  "host": "trader@172.31.0.2",
+  "identity": "~/.ssh/trader_vps_ed25519",
+  "inventory_roots": [
+    "/home/trader",
+    "/data"
+  ],
+  "port": 22
+}

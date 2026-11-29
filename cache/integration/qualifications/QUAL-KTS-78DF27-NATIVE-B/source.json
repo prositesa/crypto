@@ -6,10 +6,10 @@
  "target": "test2",
  "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-kts\\B3",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KTS-78DF27-NATIVE-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 281044,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-KTS-78DF27-NATIVE-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-KTS-78DF27-NATIVE-B.json",
  "before": {
   "utc": "2026-11-28T23:36:22Z",
   "head": "78df27f6476844eaf0610e2fbc55dee398a8892f",
@@ -55,5 +55,16 @@
  "scope_platform": "native",
  "x86_only_mutation_policy": [
   "tests/hardening/h3/test_tripwire_mutations.py"
- ]
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-29T00:05:07Z",
+  "head": "78df27f6476844eaf0610e2fbc55dee398a8892f",
+  "tree": "bbd3e08a5bdc59029be5ea36102dca3f67e832c9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "e5e56a61dbdbd67dfe747aa1d4bb2263aa82f97e89554fed1d381f38911b1b89"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

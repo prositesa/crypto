@@ -26,7 +26,15 @@
   "tracked_files": 2534,
   "tracked_index_sha256": "e5e56a61dbdbd67dfe747aa1d4bb2263aa82f97e89554fed1d381f38911b1b89"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-29T00:05:07Z",
+  "head": "78df27f6476844eaf0610e2fbc55dee398a8892f",
+  "tree": "bbd3e08a5bdc59029be5ea36102dca3f67e832c9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "e5e56a61dbdbd67dfe747aa1d4bb2263aa82f97e89554fed1d381f38911b1b89"
+ },
  "scope": {
   "base": "7d599c3f85e40be458cd3a87abfb1a74d8c97e8f",
   "delta": true,
@@ -68,10 +76,12 @@
    "tests/hardening/h3/test_tripwire_mutations.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-KTS-78DF27-NATIVE-B: router pytest-B: strict checks passed; pytest-B {'passed': 1596}; .cache/linux-gate/QUAL-KTS-78DF27-NATIVE-B/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 234716
 }

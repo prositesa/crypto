@@ -1739,7 +1739,10 @@ def test_cap_change_while_running_reopens_every_changed_connection_with_gap_rows
 
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert "bybit args cap 100 -> 50: re-split, 3 of 3 connections change" in caplog.text
+    assert (
+        "bybit args cap 100 -> 50: re-split, 3 connections change (2 before, 3 after)"
+        in caplog.text
+    )
     old_layout = {"c00": FIVE[:4], "c01": FIVE[4:]}
     new_layout = {"c00": FIVE[:2], "c01": FIVE[2:4], "c02": FIVE[4:]}
     assert _assignment(root) == {
@@ -1793,7 +1796,10 @@ def test_cap_change_with_an_identical_layout_reconnects_nothing(
 
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert "bybit args cap 100 -> 99: re-split, 0 of 2 connections change" in caplog.text
+    assert (
+        "bybit args cap 100 -> 99: re-split, 0 connections change (2 before, 2 after)"
+        in caplog.text
+    )
     assert peer.connections == 2
     assert len(_gap_rows(root)) == 2
     assert _assignment(root)["connections"] == {"c00": FIVE[:4], "c01": FIVE[4:]}
@@ -1844,7 +1850,10 @@ def test_cap_change_reopens_only_the_connections_whose_members_change(
 
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert "bybit args cap 100 -> 80: re-split, 2 of 3 connections change" in caplog.text
+    assert (
+        "bybit args cap 100 -> 80: re-split, 2 connections change (2 before, 3 after)"
+        in caplog.text
+    )
     assert _assignment(root) == {
         "schema": 1,
         "args_chars_per_connection": 80,
@@ -2027,12 +2036,13 @@ class VirtualTime:
 def test_one_connection_attempt_per_second_for_the_whole_worker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    time = VirtualTime(1_000.0)
+    # Not named 'time': the clock tripwire reads time.monotonic / time.sleep as the host clock.
+    virtual = VirtualTime(1_000.0)
     attempts: list[float] = []
 
     def refused(url: str, **_kwargs: Any) -> Any:
         assert url == "wss://stream.bybit.com/v5/public/linear"
-        attempts.append(time.now)
+        attempts.append(virtual.now)
         raise OSError("connection refused")
 
     pool = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
@@ -2044,7 +2054,7 @@ def test_one_connection_attempt_per_second_for_the_whole_worker(
             while len(attempts) < 9:
                 await REAL_SLEEP(0.01)
 
-        driver = asyncio.create_task(time.drive())
+        driver = asyncio.create_task(virtual.drive())
         pool._start()
         try:
             await asyncio.wait_for(attempted(), WAIT_S)
@@ -2053,10 +2063,10 @@ def test_one_connection_attempt_per_second_for_the_whole_worker(
             driver.cancel()
             await asyncio.gather(driver, return_exceptions=True)
 
-    monkeypatch.setattr(recorder, "monotonic_s", time.monotonic)
+    monkeypatch.setattr(recorder, "monotonic_s", virtual.monotonic)
     monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
     monkeypatch.setattr(websockets, "connect", refused)
-    monkeypatch.setattr(asyncio, "sleep", time.sleep)
+    monkeypatch.setattr(asyncio, "sleep", virtual.sleep)
     asyncio.run(run())
     # The three connections start at the same instant and, with no jitter, are ready to retry
     # at the same instants after one-second backoffs: only the shared slot spaces the attempts
@@ -2329,3 +2339,132 @@ def test_pool_taker_buckets_equal_one_connections_for_the_same_frames(
 
     assert buckets(root) == buckets(reference)
     assert [row["observed_trades"] for row in buckets(root)] == [2, 2, 2]
+
+
+def test_cap_increase_merges_connections_and_drops_the_vanished_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    stops = _slow_resplit_stops(monkeypatch)
+    root = tmp_path / "recording"
+    caps = [80]
+    peer = BybitPeer()
+    long = ["A" * 19 + "USDT", "A" + "B" * 18 + "USDT"]
+    short = ["CCCUSDT", "DDDUSDT", "EEEUSDT", "FFFUSDT"]
+    # At 80: c00 = the two long symbols (78), c01 = three short ones (69; a fourth makes 92),
+    # c02 = FFF. At 100: c00 is unchanged (one short more makes 101), c01 takes all four short
+    # ones (92) and c02 disappears.
+    old_layout = {"c00": long, "c01": short[:3], "c02": short[3:]}
+    new_layout = {"c00": long, "c01": short}
+    pool = recorder.BybitPool(root, long + short, lambda: caps[0])
+    kept: list[asyncio.Task[None]] = []
+    open_at_end: list[str] = []
+
+    async def run() -> None:
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 3, task)
+                kept.append(pool.tasks["c00"])
+                caps[0] = 100
+                await _until(lambda: len(_gap_rows(root)) == 4, task)
+                assert pool.tasks["c00"] is kept[0]
+                assert sorted(pool.tasks) == sorted(pool.connections) == ["c00", "c01"]
+                open_at_end.extend(peer.open_topics())
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert "bybit args cap 80 -> 100: re-split, 2 connections change (3 before, 2 after)" in (
+        caplog.text
+    )
+    assert _assignment(root) == {
+        "schema": 1,
+        "args_chars_per_connection": 100,
+        "connections": new_layout,
+    }
+    # c00 kept its socket; the old c01 and the vanished c02 were closed before the merged c01
+    # subscribed, so their symbols moved without loss or a second subscription.
+    assert peer.connections == 4
+    assert sorted(request["args"] for request in peer.subscriptions[:3]) == _topic_lists(old_layout)
+    assert [request["args"] for request in peer.subscriptions[3:]] == _topic_lists({"c01": short})
+    assert peer.overlaps == [[]] * 4
+    assert Counter(open_at_end) == Counter(f"publicTrade.{symbol}" for symbol in long + short)
+    old, new = _split_gap_rows(root, old_layout)
+    assert sorted(row["conn"] for row in old) == ["c00", "c01", "c02"]
+    # Exactly the affected symbols (those of the old c01 and c02) get a new gap row.
+    assert [(row["conn"], row["symbols"]) for row in new] == [("c01", short)]
+    assert len(stops) == 1
+    assert new[0]["from_ms"] >= max(row["to_ms"] for row in old)
+    assert new[0]["from_ms"] <= stops[0]
+
+
+class _KilledError(Exception):
+    """A hard kill (power cut, OOM) simulated at one write."""
+
+
+def test_a_kill_between_resplit_progress_and_assignment_never_moves_a_gap_start_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
+    first.plan()
+    # c00 [AAA, BBB] and c02 [EEE] are live (5,000 and 6,000); c01 [CCC, DDD] is down since its
+    # coverage ended at 2,000.
+    for key, latest in (("c00", 5_000), ("c01", 2_000), ("c02", 6_000)):
+        first.connections[key].latest = latest
+        first._save(first.connections[key])
+    real_publish = recorder.publish_bytes
+
+    def killed_before_the_assignment(path: Path, body: bytes, *, replace: bool = False) -> None:
+        if path == tmp_path / "progress/catalogue/bybit.json":
+            raise _KilledError
+        real_publish(path, body, replace=replace)
+
+    monkeypatch.setattr(recorder, "publish_bytes", killed_before_the_assignment)
+    with pytest.raises(_KilledError):
+        recorder.BybitPool(tmp_path, FIVE, lambda: 100).plan()
+    monkeypatch.setattr(recorder, "publish_bytes", real_publish)
+    # The crash window: the old assignment (cap 50) names c00/c01 files already rewritten for
+    # the cap 100 layout (c00 = AAA..DDD from 2,000, c01 = EEE from 6,000).
+    assert _assignment(tmp_path)["args_chars_per_connection"] == 50
+    rewritten = _progress(tmp_path, "c01")
+    assert (rewritten["symbols"], rewritten["latest_ms"]) == (FIVE[4:], 6_000)
+    restart = recorder.BybitPool(tmp_path, FIVE, lambda: 50)
+    restart.plan()
+    # c00 and c01 no longer describe their stored members, so both start at the oldest point
+    # known (2,000, c01's real coverage), never at the later 6,000 in c01.json; c02 is intact.
+    assert {key: c.down_since for key, c in restart.connections.items()} == {
+        "c00": 2_000,
+        "c01": 2_000,
+        "c02": 6_000,
+    }
+
+
+def test_saved_coverage_stays_at_down_since_until_the_connections_first_frame(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    symbols = ["AAAUSDT", "BBBUSDT"]
+    pool = recorder.BybitPool(tmp_path, symbols, lambda: 15_000)
+    pool.plan()
+    connection = pool.connections["c00"]
+    # As after a re-split: AAA was on a live connection whose bucket is still in the shared
+    # TakerBuckets, while BBB's old connection was down since 1,000 (covered up to 500).
+    connection.latest, connection.down_since = 500, 1_000
+    pool.takers.observe(_trade_frame("AAAUSDT", "old-"))
+    pool.flush()
+    assert connection.latest == 1_000
+    assert _progress(tmp_path, "c00")["latest_ms"] == 1_000
+    # A hard kill before the connection's first frame: the restart's gap starts at 1,000, not at
+    # AAA's later trade, so BBB's uncovered interval keeps its gap.
+    restart = recorder.BybitPool(tmp_path, symbols, lambda: 15_000)
+    restart.plan()
+    assert restart.connections["c00"].down_since == 1_000
+    # After the first frame the saved coverage follows the trades again.
+    connection.down_since = None
+    pool.takers.observe(_trade_frame("BBBUSDT", "new-"))
+    pool.flush()
+    assert connection.latest == TRADE_MS + 1
+    assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1

@@ -1077,36 +1077,47 @@ def _stored_assignment(path: Path) -> tuple[int, dict[str, list[str]]] | None:
     return cap, {key: list(symbols) for key, symbols in connections.items()}
 
 
-def _saved_latest(path: Path) -> tuple[bool, int | None]:
-    """(present, latest_ms) of a stream progress file; latest_ms is None before a durable trade."""
+def _saved_progress(path: Path) -> dict[str, Any] | None:
+    """A stream progress file, or None when absent; latest_ms is None before a durable trade."""
     try:
         value = mapping(json.loads(path.read_bytes()))
     except FileNotFoundError:
-        return False, None
+        return None
     latest = value.get("latest_ms")
     if latest is not None and (type(latest) is not int or latest < 0):
         raise ValueError(f"invalid stream progress: {path}")
-    return True, latest
+    return value
 
 
 def _prior_latest(
     symbols: list[str], stored: dict[str, list[str]] | None, folder: Path, legacy: Path
 ) -> dict[str, int | None]:
     """Each symbol's durable coverage point before this start (LIVE-DESIGN 5.3): its stored
-    connection's latest_ms, the legacy one-connection file's for a connection without a file of
-    its own (read here, never written), None for a symbol new since the stored assignment."""
-    saved = {key: _saved_latest(folder / f"{key}.json") for key in stored or {}}
-    old = None
-    if stored is None or not all(present for present, _latest in saved.values()):
-        old = _saved_latest(legacy)[1]
+    connection's latest_ms, None for a symbol new since the stored assignment.
+
+    A connection without a file of its own, or whose file names other members (a stop between
+    a re-split's progress files and its assignment rewrote it for the new layout), gets the
+    oldest point known (every connection file and the legacy one-connection file, which is read
+    here and never written), never a later one."""
     if stored is None:
-        return dict.fromkeys(symbols, old)
+        return dict.fromkeys(symbols, (_saved_progress(legacy) or {}).get("latest_ms"))
+    saved = {key: _saved_progress(folder / f"{key}.json") for key in stored}
+    trusted = {
+        key: value.get("latest_ms")
+        for key, value in saved.items()
+        if value is not None and value.get("symbols") == stored[key]
+    }
+    oldest = None
+    if len(trusted) < len(stored):
+        known = [value.get("latest_ms") for value in saved.values() if value is not None]
+        known.append((_saved_progress(legacy) or {}).get("latest_ms"))
+        oldest = min((stamp for stamp in known if stamp is not None), default=None)
     owner = {symbol: key for key, members in stored.items() for symbol in members}
     prior: dict[str, int | None] = dict.fromkeys(symbols)
     for symbol in symbols:
         if symbol in owner:
-            present, latest = saved[owner[symbol]]
-            prior[symbol] = latest if present else old
+            # A trusted file's own value wins, even None (never recorded); others get the oldest.
+            prior[symbol] = trusted.get(owner[symbol], oldest)
     return prior
 
 
@@ -1267,6 +1278,11 @@ class BybitPool:
             return
         for connection in self.connections.values():
             stamp = max((latest[s] for s in connection.symbols if s in latest), default=None)
+            if stamp is not None and connection.down_since is not None:
+                # Until its first frame a member may be uncovered since down_since; buckets of
+                # other members (the TakerBuckets are shared, e.g. filled before a re-split) must
+                # not move its saved coverage past that point.
+                stamp = min(stamp, connection.down_since)
             if stamp is not None and (connection.latest is None or stamp > connection.latest):
                 connection.latest = stamp
                 self._save(connection)
@@ -1281,10 +1297,11 @@ class BybitPool:
             key for key in current.keys() | layout.keys() if current.get(key) != layout.get(key)
         )
         LOG.warning(
-            "bybit args cap %s -> %s: re-split, %s of %s connections change",
+            "bybit args cap %s -> %s: re-split, %s connections change (%s before, %s after)",
             self.cap,
             cap,
             len(changed),
+            len(current),
             len(layout),
         )
         # Taken before the close handshakes (up to close_timeout each): the affected connections

@@ -250,3 +250,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 
 - 2026-11-27 / P5 fixture repairs: changing a shared test fixture or scanner allowlist affects its other cases too. Verify the whole owning file, not only the old failure IDs (H8 missed2 formerly GREEN cases; corrected whole-file288 PASS).
 - 2026-11-27 / Native full-batch discovery: tracked helper-only scope paths have no pytest files. Validate their frozen path existence and keep full test-file/node partitions; the10 workflow controls enforce missing/untracked/empty-path and lost-consumer refusals.
+
+- 2026-11-29 / P5 clock publication: an awaited probe can keep its genuine clock history while MARKET publishes a new Root. Preserve latest market under the existing lock only with unchanged financial/clock children; the native2 and causal3 controls retain real money, newer-clock and invalidation rejection.

@@ -4426,7 +4426,9 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
     _clock_ticks(monkeypatch, 250)
     opened = STATUS_HOUR_MS + 600_000
     clock = [opened]
+    elapsed = [500.0]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
     stat_path, status_path = _fake_proc(tmp_path / "proc", 1_000, 800)
     root = tmp_path / "recording"
     status = recorder.VenueStatus(root, "binance", proc_stat=stat_path, proc_status=status_path)
@@ -4460,6 +4462,8 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
     # At the close the process holds 23,456 kB (VmRSS), below its earlier peak (VmHWM).
     _fake_proc(tmp_path / "proc", 1_700, 900, rss_kb=23_456)
     clock[0] = STATUS_HOUR_MS + HOUR + 2_000
+    # The monotonic clock measured 3,002.25 s, not the wall clock's 3,002 s.
+    elapsed[0] += 3_002.25
     status.tick()
     published = _gz_bytes(root, "trades", "gaps")
     assert _status(root, "binance") == {
@@ -4478,6 +4482,7 @@ def test_status_window_counts_a_fake_stream_and_reads_cpu_and_peak_rss_from_proc
                 "raw_bytes": 16 + 3 + 10 + 40,
                 "rows": 4,
                 "compressed_bytes": published,
+                "duration_s": 3_002.25,
                 # (1,700 + 900) - (1,000 + 800) = 800 clock ticks at 250 per second.
                 "cpu_s": 3.2,
                 "max_rss_bytes": 54_321 * 1024,
@@ -4779,6 +4784,7 @@ def test_binance_worker_at_the_floor_exits_showing_floor_and_keeps_every_file(
     ]
     [hour] = _status(root, "binance")["hours"]
     assert type(hour.pop("cpu_s")) is float
+    assert hour.pop("duration_s") >= 0
     assert hour.pop("max_rss_bytes") >= hour.pop("rss_bytes") > 0
     raw = sum(len(json.dumps(frame)) for frame in frames)
     assert hour == {
@@ -4894,31 +4900,55 @@ def test_status_closes_one_window_per_utc_hour_through_the_module_clock(
     assert ends == [STATUS_HOUR_MS + n * HOUR + 5_000 for n in range(15, 63)]
 
 
-def test_a_wall_clock_stepped_back_closes_no_window_and_none_ends_before_it_opened(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_a_wall_clock_ahead_then_stepped_back_keeps_windows_hourly_and_never_negative(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """A step back across an hour boundary is not a new hour: no window closes. A stop with the
-    clock behind the window's opening holds the end at the opening (never a negative window)."""
+    """QUAL-SS review round 2: the wall clock runs 5 h ahead, then is stepped back (twice), with
+    frames arriving in between. Each step moves the window's opening back (logged once, counters
+    kept), so windows still close at their wall hour; a stopped wall clock closes one after
+    STATUS_WINDOW_S of monotonic time; each window's duration_s is the monotonic time it counted;
+    none ends before it opens; no free-bytes sample stays stamped after the wall time of a write."""
+    assert recorder.STATUS_WINDOW_S == 3_610
     _room(monkeypatch)
-    opened = STATUS_HOUR_MS + 50 * 60_000
-    clock = [opened]
+    ahead = STATUS_HOUR_MS + 5 * HOUR
+    clock = [ahead + 10 * 60_000]
+    elapsed = [1_000.0]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: elapsed[0])
     root = tmp_path / "recording"
     status = _venue_status(root, "bybit", tmp_path / "proc")
     status.received("c00", "a")
-    clock[0] = STATUS_HOUR_MS - 10 * 60_000
+    # Still 5 h ahead, its wall hour ends 50 minutes later: a window, a sample stamped ahead.
+    clock[0], elapsed[0] = ahead + HOUR, elapsed[0] + 3_000
     status.tick()
-    assert not (root / "progress/streams/bybit/status.json").exists()
-    clock[0] = STATUS_HOUR_MS + HOUR + 5_000
-    status.tick()
-    clock[0] = STATUS_HOUR_MS + HOUR - 5 * 60_000
-    status.tick()
-    status.stop()
-    windows = [(h["from_ms"], h["to_ms"], h["messages"]) for h in _status(root, "bybit")["hours"]]
+    assert [sample[0] for sample in _storage(root, "bybit")["free"]] == [ahead + HOUR]
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        # Stepped back to the real 11:01, a minute later by the monotonic clock; two frames.
+        clock[0], elapsed[0] = STATUS_HOUR_MS + HOUR + 60_000, elapsed[0] + 60
+        status.tick()
+        status.received("c00", "b")
+        status.received("c00", "c")
+        # 12:01: the window closes at its wall hour, an hour after the step.
+        clock[0], elapsed[0] = STATUS_HOUR_MS + 2 * HOUR + 60_000, elapsed[0] + 3_600
+        status.tick()
+        # The wall clock stops: an hour and a tick of monotonic time closes the next window.
+        elapsed[0] += 3_610
+        status.tick()
+        # Stepped back behind that opening; the worker stops five seconds later.
+        clock[0], elapsed[0] = STATUS_HOUR_MS + 2 * HOUR - 60_000, elapsed[0] + 5
+        status.stop()
+    assert caplog.text.count("wall clock stepped back") == 2
+    hours = _status(root, "bybit")["hours"]
+    windows = [(h["from_ms"], h["to_ms"], h["duration_s"], h["messages"]) for h in hours]
+    noon = STATUS_HOUR_MS + 2 * HOUR
     assert windows == [
-        (opened, STATUS_HOUR_MS + HOUR + 5_000, 1),
-        (STATUS_HOUR_MS + HOUR + 5_000, STATUS_HOUR_MS + HOUR + 5_000, 0),
+        (ahead + 10 * 60_000, ahead + HOUR, 3_000.0, 1),
+        (STATUS_HOUR_MS + HOUR + 60_000, noon + 60_000, 3_660.0, 2),
+        (noon + 60_000, noon + 60_000, 3_610.0, 0),
+        (noon - 60_000, noon - 60_000, 5.0, 0),
     ]
+    # Every sample stamped after the last write's wall time (11:59) is gone.
+    assert [sample[0] for sample in _storage(root, "bybit")["free"]] == [noon - 60_000]
 
 
 def test_venue_worker_runs_its_hourly_status_writer(

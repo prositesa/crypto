@@ -1,0 +1,85 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-QUALITY-D2D5-XB-B-R1",
+ "label": "QUAL-P5-QUALITY-D2D5-XB-B-R1",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-QUALITY-D2D5-XB-B-R1",
+  "--",
+  "tests/unit/service/test_native_paper_economic_currentness.py",
+  "tests/unit/service/test_native_paper_fill_protection.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/store/test_paper_primary_effect_index.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T22:53:35Z",
+  "head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
+  "tree": "d902223e8b74eb4a57626780be6713892244b31c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "8e3de6ca2d62ef5b26c0ca5f84a05d397afca61051f5bcbc829b57a5299d9208"
+ },
+ "after": {
+  "utc": "2026-11-29T23:03:10Z",
+  "head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
+  "tree": "d902223e8b74eb4a57626780be6713892244b31c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "8e3de6ca2d62ef5b26c0ca5f84a05d397afca61051f5bcbc829b57a5299d9208"
+ },
+ "scope": {
+  "base": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/service/test_native_paper_economic_currentness.py",
+   "tests/unit/service/test_native_paper_fill_protection.py",
+   "tests/unit/service/test_native_paper_market_refresh.py",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "tests/unit/service/test_native_paper_primary_observed.py",
+   "tests/unit/store/test_paper_primary_effect_index.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/service/test_native_paper_economic_currentness.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/store/test_paper_primary_effect_index.py"
+   ],
+   "required": [
+    "tests/unit/service/test_native_paper_economic_currentness.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/store/test_paper_primary_effect_index.py"
+   ],
+   "pregate_stdout_sha256": "83c6868d4582e00651981cb9660c02718178c8dd8ff512eee64abda665ea202c",
+   "source_head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
+   "source_tree": "d902223e8b74eb4a57626780be6713892244b31c",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P5-QUALITY-D2D5-XB-B-R1: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 172212
+}

@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-QUALITY-D2D5-NATIVE-B-R1",
+ "label": "QUAL-P5-QUALITY-D2D5-NATIVE-B-R1",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-QUALITY-D2D5-NATIVE-B-R1",
+  "--target",
+  "test3",
+  "--",
+  "tests/unit/service/test_native_paper_economic_currentness.py",
+  "tests/unit/service/test_native_paper_fill_protection.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/store/test_paper_primary_effect_index.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T23:05:23Z",
+  "head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
+  "tree": "d902223e8b74eb4a57626780be6713892244b31c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "8e3de6ca2d62ef5b26c0ca5f84a05d397afca61051f5bcbc829b57a5299d9208"
+ },
+ "after": null,
+ "scope": {
+  "base": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/service/test_native_paper_economic_currentness.py",
+   "tests/unit/service/test_native_paper_fill_protection.py",
+   "tests/unit/service/test_native_paper_market_refresh.py",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "tests/unit/service/test_native_paper_primary_observed.py",
+   "tests/unit/store/test_paper_primary_effect_index.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/service/test_native_paper_economic_currentness.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/store/test_paper_primary_effect_index.py"
+   ],
+   "required": [
+    "tests/unit/service/test_native_paper_economic_currentness.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/store/test_paper_primary_effect_index.py"
+   ],
+   "pregate_stdout_sha256": "9e732cc790de5ba0a9851eb206957365fdf64d38c6813b57a298433164309947",
+   "source_head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
+   "source_tree": "d902223e8b74eb4a57626780be6713892244b31c",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 30520
+}

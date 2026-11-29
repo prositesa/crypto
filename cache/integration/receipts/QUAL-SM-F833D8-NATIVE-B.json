@@ -1,0 +1,95 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-SM-F833D8-NATIVE-B",
+ "label": "QUAL-SM-F833D8-NATIVE-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-SM-F833D8-NATIVE-B",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py"
+ ],
+ "before": {
+  "utc": "2026-11-29T11:35:56Z",
+  "head": "f833d88a62660d2abedc006e44270d886a456fd3",
+  "tree": "c13b72096bdfdbb70368219da885edd8db15c770",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "d2a4029fe36d6bb6bab922b3c6bde81784e070a69aa0d553a85f244e083a0487"
+ },
+ "after": {
+  "utc": "2026-11-29T12:04:42Z",
+  "head": "f833d88a62660d2abedc006e44270d886a456fd3",
+  "tree": "c13b72096bdfdbb70368219da885edd8db15c770",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "d2a4029fe36d6bb6bab922b3c6bde81784e070a69aa0d553a85f244e083a0487"
+ },
+ "scope": {
+  "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+   "tests/unit/scaffold/test_public_market_startup.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py"
+   ],
+   "pregate_stdout_sha256": "1b27cba74f6c547c822e55668b74d2c33b6a545201aabd8bba771a093464b4cd",
+   "source_head": "f833d88a62660d2abedc006e44270d886a456fd3",
+   "source_tree": "c13b72096bdfdbb70368219da885edd8db15c770",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-SM-F833D8-NATIVE-B: router pytest-B: strict checks passed; pytest-B {'passed': 1760}; .cache/linux-gate/QUAL-SM-F833D8-NATIVE-B/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 573204
+}

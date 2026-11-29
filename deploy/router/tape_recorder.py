@@ -29,12 +29,14 @@ records them as they happen:
 Kraken Derivatives, the fourth exchange (added 2026-10-16; RC-KR3 of .cache/kr-design/PLAN.md
 6.4), keyless on futures.kraken.com:
 
-* trades: one WebSocket to wss://futures.kraken.com/ws/v1 with the trade feed of every live crypto
-  PF_ perpetual (kraken_class, the same rule as venues.py: TradFi categories and tokenized gold are
-  not recorded; the list read from /instruments every 5 minutes; a new listing is subscribed and a
-  delisted one unsubscribed on the open connection), a protocol ping every 30 s, and on every
-  (re)connect the whole list subscribed again and a gap row written (kraken/trades and
-  kraken/trades-gaps: the same {"rt", "m"} rows and gap rows as the liquidation stream).
+* trades: one WebSocket to wss://futures.kraken.com/ws/v1 with the trade feed of every live PF_
+  perpetual that venues.py's classification (kraken_class) does not call TradFi or tokenized gold:
+  an unclassified category is recorded live and named in a warning, while the history plan waits
+  for it to be classified (live_perpetuals). The list is read from /instruments every 5 minutes; a
+  new listing is subscribed and a delisted one unsubscribed on the open connection. A protocol
+  ping goes every 30 s; on every (re)connect the whole list is subscribed again and a gap row
+  written (kraken/trades and kraken/trades-gaps: the same {"rt", "m"} rows and gap rows as the
+  liquidation stream).
   Every trade type is kept. The types other than fill (liquidation, partialLiquidation, "partial
   liquidation", assignment, termination, block) are Kraken's counterpart of !forceOrder@arr, with
   the taker side and every print. Each trade type is logged the first time it is seen, with an
@@ -1431,8 +1433,9 @@ async def poll_kraken_instruments(
 ) -> None:
     """The live non-TradFi PF_ list for the trade feed, from /instruments every 5 minutes (every
     minute until one read works). A category neither TradFi nor measured crypto is recorded and
-    named in a warning each time the set of such contracts changes (a failed read keeps the last
-    set and warns nothing)."""
+    named in a warning each time the set of such contracts changes. An answer that is not applied
+    to the subscription (a failed read, or one with no live non-TradFi PF_) keeps both the list
+    and the warned set."""
     unclassified: dict[str, str] = {}
     while not stop.is_set():
         began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
@@ -1443,7 +1446,7 @@ async def poll_kraken_instruments(
             trades.update(symbols)
         elif body is not None:
             log.warning("kraken /instruments: no live non-TradFi PF_ perpetual in the answer")
-        if body is not None and (seen := unclassified_perpetuals(answer)) != unclassified:
+        if symbols and (seen := unclassified_perpetuals(answer)) != unclassified:
             unclassified = seen
             if seen:
                 log.warning(

@@ -290,8 +290,9 @@ def test_live_perpetuals_are_tradeable_unexpired_non_tradfi_pf_names() -> None:
 
 
 def test_the_crypto_rule_is_venues_py_rule() -> None:
-    """One rule for the history (venues.py) and the live feed (tape_recorder.py): the copied
-    constants are equal and kraken_class is AST-identical."""
+    """One classification for the history (venues.py) and the live feed (tape_recorder.py): the
+    copied constants are equal and kraken_class is AST-identical (the selections differ only for an
+    unclassified category: recorded live, planned for history once classified)."""
     from deploy.router import venues  # noqa: PLC0415 -- only this test reads the history tool.
 
     for name in ("KRAKEN_TRADFI", "TOKENIZED_GOLD", "TOKENIZED_GOLD_RULE", "KRAKEN_CRYPTO"):
@@ -325,6 +326,7 @@ def test_an_unclassified_category_is_recorded_and_warned_once_per_change(
         [
             instruments(crypto, odd),  # warns (QBIT)
             None,  # a failed read: nothing reset, nothing warned
+            instruments(),  # an empty answer is not applied either: nothing reset, nothing warned
             instruments(crypto, odd),  # same set: no warning
             instruments(crypto, odd2),  # changed set: warns (ZETA)
             instruments(crypto),  # empty set: no warning
@@ -349,7 +351,7 @@ def test_an_unclassified_category_is_recorded_and_warned_once_per_change(
     with caplog.at_level("WARNING", logger=tape.log.name):
         lists = asyncio.run(scenario())
     both, other = frozenset({"PF_XBTUSD", "PF_QBITUSD"}), frozenset({"PF_XBTUSD", "PF_ZETAUSD"})
-    assert lists == [both, both, both, other, frozenset({"PF_XBTUSD"})]
+    assert lists == [both, both, both, both, other, frozenset({"PF_XBTUSD"})]
     warned = [r.getMessage() for r in caplog.records if "unclassified" in r.getMessage()]
     assert len(warned) == 2
     assert "PF_QBITUSD" in warned[0]

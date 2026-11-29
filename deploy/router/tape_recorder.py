@@ -1025,12 +1025,12 @@ KRAKEN_WS = "wss://futures.kraken.com/ws/v1"
 KRAKEN_API = "https://futures.kraken.com/derivatives/api/v3"
 KRAKEN_SYMBOL_RE = re.compile(r"PF_[A-Z0-9]{1,30}USD")
 # Crypto only (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127: Kraken's TradFi feeds are narrowed
-# in the same change as the history): the live trade feed takes the PF_ perpetuals that
-# deploy/router/venues.py's kraken_class calls crypto. These are copies of venues.py's constants and
-# function (one rule for history and live; tests/unit/scaffold/test_tape_kraken.py keeps them
-# identical). The instrument's own "tradfi" flag is not used: on 2026-11-28 it was true only for
-# the 3 Forex contracts, false for the 15 xStocks, 13 Equities, 6 Commodities, 3 Pre-IPO and 1
-# Index.
+# in the same change as the history): the live trade feed drops the PF_ perpetuals that
+# deploy/router/venues.py's kraken_class calls TradFi or tokenized gold (live_perpetuals). These are
+# copies of venues.py's constants and function (one classification for history and live;
+# tests/unit/scaffold/test_tape_kraken.py keeps them identical). The instrument's own "tradfi" flag
+# is not used: on 2026-11-28 it was true only for the 3 Forex contracts, false for the 15 xStocks,
+# 13 Equities, 6 Commodities, 3 Pre-IPO and 1 Index.
 KRAKEN_TRADFI = frozenset({"xStocks", "Equities", "Commodities", "Forex", "Pre-IPO", "Indices"})
 TOKENIZED_GOLD = frozenset({"XAUT", "PAXG"})
 TOKENIZED_GOLD_RULE = "tokenized-gold"
@@ -1231,17 +1231,23 @@ def live_instruments(instruments: object) -> dict[str, str]:
 
 
 def live_perpetuals(instruments: object) -> set[str]:
-    """The live PF_ perpetuals whose trade feed is recorded: those kraken_class calls crypto."""
+    """The live PF_ perpetuals whose trade feed is recorded: every one kraken_class does not call
+    TradFi or tokenized gold. The approved live rule (LIVE-DESIGN 1: Kraken crypto is "a category
+    outside the TradFi set") records an unclassified category too, unlike the history plan: a live
+    receive time missed is lost for good, a history day is downloaded once the category is
+    classified (independent review of this change: a relabelled crypto category would otherwise
+    unsubscribe recorded contracts, the floor coins included, with one warning)."""
     return {
         symbol
         for symbol, category in live_instruments(instruments).items()
-        if kraken_class(symbol, category)[0] is True
+        if kraken_class(symbol, category)[0] is not False
     }
 
 
 def unclassified_perpetuals(instruments: object) -> dict[str, str]:
     """The live PF_ perpetuals of a category that is neither TradFi nor a measured crypto one:
-    not recorded until the category is added to one of them (named in a warning)."""
+    recorded live, named in a warning so the category is added to one of the two sets (the
+    history plan takes them only then)."""
     return {
         symbol: category
         for symbol, category in live_instruments(instruments).items()
@@ -1267,14 +1273,12 @@ def trade_time(trade: object) -> int | None:
 
 
 class KrakenTrades:
-    """The trade feed of every live PF_ perpetual on one Kraken WebSocket. The product list comes
-    from
-    /instruments (poll_kraken_instruments, hourly); subscribe() sends the whole list on each new
-    connection and
-    then, on the open connection, the hourly diff: a subscribe for each product that appears and
-    an unsubscribe for
-    each that is gone. observe() logs every alert, each trade type the first time it is seen
-    (U-KR-17) and, hourly,
+    """The trade feed of every live non-TradFi PF_ perpetual (live_perpetuals) on one Kraken
+    WebSocket. The product list comes from /instruments (poll_kraken_instruments, every 5
+    minutes); subscribe() sends the whole list on each new connection and then, on the open
+    connection, the diff of each refresh: a subscribe for each product that appears and an
+    unsubscribe for each that is gone. observe() logs every alert, each trade type the first time
+    it is seen (U-KR-17) and, hourly,
     the count of messages, bytes and trade types (section 8 traffic). It also keeps the time of
     the last recorded
     trade of each product: every (re)subscribe re-delivers up to 100 past trades per product
@@ -1425,9 +1429,10 @@ class KrakenTrades:
 async def poll_kraken_instruments(
     stop: asyncio.Event, rest: KrakenRest, trades: KrakenTrades
 ) -> None:
-    """The live crypto PF_ list for the trade feed, from /instruments every 5 minutes (every minute
-    until one read works). A category neither TradFi nor measured crypto is named in a warning each
-    time the set of such contracts changes (they are not recorded until it is classified)."""
+    """The live non-TradFi PF_ list for the trade feed, from /instruments every 5 minutes (every
+    minute until one read works). A category neither TradFi nor measured crypto is recorded and
+    named in a warning each time the set of such contracts changes (a failed read keeps the last
+    set and warns nothing)."""
     unclassified: dict[str, str] = {}
     while not stop.is_set():
         began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
@@ -1437,14 +1442,14 @@ async def poll_kraken_instruments(
         if symbols:
             trades.update(symbols)
         elif body is not None:
-            log.warning("kraken /instruments: no live crypto PF_ perpetual in the answer")
+            log.warning("kraken /instruments: no live non-TradFi PF_ perpetual in the answer")
         if body is not None and (seen := unclassified_perpetuals(answer)) != unclassified:
             unclassified = seen
             if seen:
                 log.warning(
-                    "kraken /instruments: %d PF_ of an unclassified category not recorded "
-                    "(add the category to KRAKEN_CRYPTO_SEEN or KRAKEN_TRADFI here and in "
-                    "venues.py): %s",
+                    "kraken /instruments: %d PF_ of an unclassified category, recorded live and "
+                    "not yet in the history plan (add the category to KRAKEN_CRYPTO_SEEN or "
+                    "KRAKEN_TRADFI here and in venues.py): %s",
                     len(seen),
                     sorted(seen.items())[:20],
                 )

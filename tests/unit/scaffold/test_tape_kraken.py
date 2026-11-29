@@ -189,7 +189,7 @@ def instruments(*rows: dict[str, Any]) -> dict[str, Any]:
     return {"result": "success", "instruments": list(rows)}
 
 
-def test_hourly_instrument_refresh_updates_the_open_subscription(
+def test_instrument_refresh_updates_the_open_subscription(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(tape, "time", SimpleNamespace(monotonic=lambda: MONO))
@@ -198,6 +198,8 @@ def test_hourly_instrument_refresh_updates_the_open_subscription(
             instruments(
                 {"symbol": "PF_XBTUSD", "category": "Layer 1"},
                 {"symbol": "PF_OLDUSD", "category": "DeFi"},
+                {"symbol": "PF_AAPLXUSD", "category": "xStocks"},  # TradFi: never subscribed
+                {"symbol": "PF_XAUTUSD", "category": "Commodities"},  # tokenized gold
                 {"symbol": "PI_XBTUSD", "category": "Layer 1"},
                 {"symbol": "PF_GONEUSD", "category": "Meme", "isExpired": True},
             ),
@@ -235,8 +237,8 @@ def test_hourly_instrument_refresh_updates_the_open_subscription(
         return waits, lists, socket.sent
 
     waits, lists, sent = asyncio.run(scenario())
-    hour, minute = tape.KRAKEN_INSTRUMENTS_EVERY_S, tape.KRAKEN_RETRY_S
-    assert waits == [hour, minute, minute, hour]
+    refresh, minute = tape.KRAKEN_INSTRUMENTS_EVERY_S, tape.KRAKEN_RETRY_S
+    assert waits == [refresh, minute, minute, refresh]
     first, second = frozenset({"PF_XBTUSD", "PF_OLDUSD"}), frozenset({"PF_XBTUSD", "PF_NEWUSD"})
     assert lists == [first, first, first, second]
     assert sent == [
@@ -247,10 +249,12 @@ def test_hourly_instrument_refresh_updates_the_open_subscription(
     assert rest.paths == ["/instruments"] * 4
 
 
-def test_live_perpetuals_are_tradeable_unexpired_crypto_pf_names() -> None:
-    """Crypto only (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127): categories as measured on
-    2026-11-28 (/derivatives/api/v3/instruments); the instrument's own tradfi flag is ignored (it
-    was false for xStocks). An unclassified category or none is not recorded and is reported."""
+def test_live_perpetuals_are_tradeable_unexpired_non_tradfi_pf_names() -> None:
+    """Crypto only (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127): TradFi categories (as
+    measured on 2026-11-28, /derivatives/api/v3/instruments) and tokenized gold are not recorded;
+    the instrument's own tradfi flag is ignored (it was false for xStocks). An unclassified
+    category or none is recorded live and reported (LIVE-DESIGN 1: crypto is a category outside
+    the TradFi set; a missed live receive time cannot be fetched later)."""
     answer = [
         {"symbol": "PF_XBTUSD", "category": "Layer 1", "tradfi": False},
         {"symbol": "PF_USDCUSD", "category": "Stablecoin"},
@@ -266,10 +270,23 @@ def test_live_perpetuals_are_tradeable_unexpired_crypto_pf_names() -> None:
         {"symbol": 7},
         "PF_TEXTUSD",
     ]
-    assert tape.live_perpetuals(answer) == {"PF_XBTUSD", "PF_USDCUSD"}
+    assert tape.live_perpetuals(answer) == {
+        "PF_XBTUSD",
+        "PF_USDCUSD",
+        "PF_QBITUSD",
+        "PF_BARECATUSD",
+    }
     assert tape.unclassified_perpetuals(answer) == {"PF_QBITUSD": "Quantum", "PF_BARECATUSD": ""}
     assert tape.live_perpetuals(None) == set()
     assert tape.unclassified_perpetuals(None) == {}
+    # Kraken renames its crypto taxonomy: every live contract stays recorded and is reported.
+    renamed = [
+        {"symbol": "PF_XBTUSD", "category": "Layer-1"},
+        {"symbol": "PF_ETHUSD", "category": "Layer-1"},
+        {"symbol": "PF_AAPLXUSD", "category": "xStocks"},
+    ]
+    assert tape.live_perpetuals(renamed) == {"PF_XBTUSD", "PF_ETHUSD"}
+    assert set(tape.unclassified_perpetuals(renamed)) == {"PF_XBTUSD", "PF_ETHUSD"}
 
 
 def test_the_crypto_rule_is_venues_py_rule() -> None:
@@ -295,37 +312,50 @@ def test_instruments_are_read_every_five_minutes() -> None:
     assert tape.KRAKEN_INSTRUMENTS_EVERY_S == 300.0  # LIVE-DESIGN 3
 
 
-def test_an_unclassified_category_is_warned_once_per_change(
+def test_an_unclassified_category_is_recorded_and_warned_once_per_change(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    """The unclassified contracts are subscribed; the warning comes when their set changes, not
+    on every read, and a failed read neither resets that set nor warns."""
     monkeypatch.setattr(tape, "time", SimpleNamespace(monotonic=lambda: MONO))
     crypto = {"symbol": "PF_XBTUSD", "category": "Layer 1"}
     odd = {"symbol": "PF_QBITUSD", "category": "Quantum"}
+    odd2 = {"symbol": "PF_ZETAUSD", "category": "Robotics"}
     rest = ScriptedRest(
-        [instruments(crypto, odd), instruments(crypto, odd), instruments(crypto), None]
+        [
+            instruments(crypto, odd),  # warns (QBIT)
+            None,  # a failed read: nothing reset, nothing warned
+            instruments(crypto, odd),  # same set: no warning
+            instruments(crypto, odd2),  # changed set: warns (ZETA)
+            instruments(crypto),  # empty set: no warning
+        ]
     )
     rounds = len(rest.answers)
 
-    async def scenario() -> None:
+    async def scenario() -> list[frozenset[str]]:
         stop = asyncio.Event()
         kraken = tape.KrakenTrades()
-        waits: list[float] = []
+        lists: list[frozenset[str]] = []
 
         async def wait_until(_stop: asyncio.Event, _deadline: float) -> None:
-            waits.append(_deadline)
-            if len(waits) == rounds:
+            lists.append(kraken.symbols)
+            if len(lists) == rounds:
                 stop.set()
 
         monkeypatch.setattr(tape, "wait_until", wait_until)
         await asyncio.wait_for(tape.poll_kraken_instruments(stop, rest, kraken), WAIT_S)
-        assert kraken.symbols == frozenset({"PF_XBTUSD"})
+        return lists
 
     with caplog.at_level("WARNING", logger=tape.log.name):
-        asyncio.run(scenario())
+        lists = asyncio.run(scenario())
+    both, other = frozenset({"PF_XBTUSD", "PF_QBITUSD"}), frozenset({"PF_XBTUSD", "PF_ZETAUSD"})
+    assert lists == [both, both, both, other, frozenset({"PF_XBTUSD"})]
     warned = [r.getMessage() for r in caplog.records if "unclassified" in r.getMessage()]
-    assert len(warned) == 1
+    assert len(warned) == 2
     assert "PF_QBITUSD" in warned[0]
     assert "Quantum" in warned[0]
+    assert "PF_ZETAUSD" in warned[1]
+    assert "Robotics" in warned[1]
 
 
 class StreamSocket:

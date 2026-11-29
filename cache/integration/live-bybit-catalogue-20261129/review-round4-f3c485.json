@@ -1,0 +1,54 @@
+{
+ "head_reviewed": "f3c485492c (delta from f2a8c8f36e)",
+ "workflow": "wf_b573ef19-0bc",
+ "surviving": 2,
+ "refuted": 2,
+ "note": "no code defect; one test gap (refusal ended by a trade) and one stale comment",
+ "findings": [
+  {
+   "lens": "tests",
+   "file": "scripts/public_market_recorder.py",
+   "line": 1908,
+   "title": "No test covers a refusal ending at the symbol's first trade any more",
+   "severity": "medium",
+   "failure_scenario": "Delete lines 1908-1909 (`if symbol in connection.refused_since: self._resumed(connection, [symbol])`) and the whole suite still passes. Then suppose an ack fails to end a refusal, for example because Bybit's ack has no req_id or a different one (pending.pop(str(None)) returns []). The refused symbol is resubscribed and trades again, but its refusal stays open: refused_since keeps it, the progress file keeps \"refused\", its own gap row never gets an end, and every restart writes another stopped row from the original refusal. Recorded trades are then reported as a gap, and no test catches it.",
+   "evidence": "Before this delta, test_a_refused_topic_is_handled_per_topic_and_the_other_members_stay_recorded (test file line 3703) was the only test where a refusal ended at a trade. RefreshPeer acks with the request's req_id (line 2941), so after the delta both refusals in that test end on the new ack path (line 1894), before any trade frame arrives. The new tests feed trades through pool.takers.observe (lines 4103, 4226), not pool._frame, and test 2 (line 4140) ends the refusal by ack. The only _frame trade calls (lines 3133, 3138) are on a connection with no refusal. The task states that a refusal ends at its ack OR its first trade, and nothing now pins the trade branch.",
+   "verdicts": [
+    {
+     "refuted": false,
+     "reason": "I could not refute it. This is a test-coverage gap, not a runtime bug, and the delta caused it. Lines 1908-1909 (`if symbol in connection.refused_since: self._resumed(connection, [symbol])`) are new in the delta, and no test at f3c485492c sends a trade for a symbol in refused_since through pool._frame.\n\n1. test_a_refused_topic_is_handled_per_topic_and_the_other_members_stay_recorded (line 3703) no longer reaches the trade branch. After `peer.unserved.clear()` the refresh clears blocked (line 1581-1582) and resends [NEWA, NEWB] under a new req_id. RefreshPeer acks with that req_id before any trade (line 2941). The new ack branch (line 1893-1894) pops pending, finds both symbols and calls _resumed. When the trade frames arrive, refused_since is already empty. The test's checks (an ended row with from_ms equal to the stopped row's from_ms and to_ms >= from_ms) are still met by the ack-path row.\n2. The new tests feed trades with pool.takers.observe (lines 4103, 4226), not _frame. test_an_acknowledged_subscribe_ends_the_refusal_of_its_topic ends the refusal by ack.\n3. The only _frame trade calls (lines 3133, 3138) run on a connection with no refusal.\n4. BybitPeer refusals carry req_id \"\" and raise BybitRefusalError, so they never fill refused_since.\n\nDeleting the two lines therefore leaves the suite green. Before the delta, line 3703 was the test that pinned the trade path, because an ack then only popped pending.\n\nThe branch does matter in production. Suppose an 'already subscribed' refusal arrives for a request [NEW, B, ...] where NEW was refused earlier and unblocked by a refresh. NEW is subscribed, being before B, but no success ack comes. Its refusal can then end only at its first trade (line 1908). Without that branch the refusal never ends: its gap row gets no end, it stays in the progress file, and every restart writes a stopped row for it again."
+    },
+    {
+     "refuted": false,
+     "reason": "I could not refute it. The claim holds, read from the code at f3c485492c (tests not run, as instructed).\n\n1. **The line is right.** Line 1908 of scripts/public_market_recorder.py is `if symbol in connection.refused_since: self._resumed(connection, [symbol])`, the only place a trade ends a refusal.\n\n2. **The ack now ends the refusal before any trade in the old test.** All subscribes go through `_subscribe`, which stores `pending[req_id] = symbols`. RefreshPeer echoes the req_id in its ack and only then sends trades (test file lines 2941-2944). The new ack code (lines 1892-1894) pops the pending entry and calls `_resumed` for the refused symbols. So when `peer.unserved` is cleared, both refusals end at the ack. By the time the trades reach line 1908, `refused_since` is already empty. That test's check `ended[\"from_ms\"] == stopped[\"from_ms\"] <= ended[\"to_ms\"]` passes with the ack-made row, so it would still pass with lines 1908-1909 deleted.\n\n3. **No other test reaches that branch with an open refusal.**\n   - The direct `_frame` trade calls (lines 3133 and 3138) run on a connection with no refusal.\n   - The new tests 1 and 5 feed trades through `pool.takers.observe`, which bypasses `_frame`.\n   - Test 2 ends the refusal by ack.\n   - Test 4 uses `_no_sockets`.\n   - The BybitPeer refusal is a refusal with no topic, which takes the reconnect path, not the per-topic one.\n   - No other test file at f3c485492c drives the recorder's per-topic refusal.\n\n4. **The branch matters in a reachable case.** Bybit's 'already subscribed' answer, which the code handles because it was measured, subscribes the topics placed before the named one but sends no success ack for them. Take a request [X, A], where X was refused earlier and is now served, and A is already subscribed. X is subscribed and trades, but no ack ends its refusal. Line 1908 is then the only thing that ends it. Without it:\n   - X keeps \"refused\" in its progress file.\n   - X's own gap row never gets an end.\n   - The next restart's plan() writes a stopped row for X from the old refusal, although X was recorded.\n\n**Conclusion:** the delta moved the old test's coverage to the ack path and left the trade path, which the task names as a way a refusal ends, with no test that fails when it is deleted. This is a real test-coverage gap. It is lower in practice than \"medium\", because the measured req_id echo usually ends the refusal first."
+    }
+   ],
+   "disposition": "TEST + COMMENT FIX REQUESTED"
+  },
+  {
+   "lens": "tests",
+   "file": "scripts/public_market_recorder.py",
+   "line": 1795,
+   "title": "A comment in _resplit still describes the coverage cap this delta removed",
+   "severity": "low",
+   "failure_scenario": "A maintainer or reviewer reading _resplit trusts the comment and adds the shared min(stamp, refused_since) cap back, or treats its absence as a bug. That brings back the round-2 defect this delta fixes: co-members marked as lost for days after a restart. No test would fail on the comment itself, and the cap only fails test 1's latest_ms assertion if someone thinks to run it.",
+   "evidence": "Lines 1795-1796 read '# A refused member stays refused on its new connection, and keeps capping its saved coverage at the refusal.' The delta removed that cap from flush() and replaced its comment at lines 1747-1748 with: 'A refused member is tracked by its own refusal (saved in the same file), never by this shared coverage: its co-members' coverage is not held back by it.' The two comments now contradict each other.",
+   "verdicts": [
+    {
+     "refuted": false,
+     "reason": "I could not refute it. The comment is wrong, but the code is right. At f3c485492c, lines 1795-1796 of _resplit still say a refused member \"keeps capping its saved coverage at the refusal\". The delta removed that cap from flush(). The diff deletes `stamp = min(stamp, *connection.refused_since.values())` and its comment, and puts in a new comment at lines 1747-1748 saying the shared coverage is never held back by a refusal. The delta did not touch the _resplit comment (it is not in the diff hunks), so the stale text came with this change. Nothing else at head caps coverage at a refusal: refused_since is used only at lines 1339, 1681, 1785, 1797, 1894, 1908-1923 and 1957-1959, and none of those touch connection.latest. The first half of the comment (\"stays refused on its new connection\") is still true, because line 1797 carries refused_since over. The defect is only the \"keeps capping its saved coverage\" half. It has no runtime effect, so it is a nit (severity: nit). Its only failure scenario is a maintainer who believes the comment and adds the shared cap back, which would bring back the earlier bug where co-members were marked lost."
+    },
+    {
+     "refuted": true,
+     "reason": "This is a comment-only point, and the code behaves correctly. In _resplit (lines 1795-1797 at f3c485492c) the code only moves refused_since entries with their symbols: `connection.refused_since = {s: refused[s] for s in members if s in refused}`. flush() (lines 1736-1752) has no cap left, so nothing in the code can bring back the removed min(stamp, refused_since). The delta did not touch the comment. It can also be read in line with the new per-symbol model: the BybitConnection docstring (line 1321) says \"refused_since keeps when its coverage stopped\" for each member. progress() (lines 1337-1348) saves that refusal in the new connection's file. So the moved member's own saved coverage does stay pinned at its refusal, which is what the comment says if \"its\" means the member. The word \"capping\" is a leftover from the earlier wording and could be clearer, but at most it is a wording nit. It is not a concrete defect with a failure scenario. The scenario in the claim needs a future maintainer to misread the comment and add a bug. That is speculative, not a path through this code."
+    }
+   ],
+   "disposition": "TEST + COMMENT FIX REQUESTED"
+  }
+ ],
+ "refuted_titles": [
+  "Stale comment in _resplit still says a refused member caps its connection's saved coverage, which this delta removed",
+  "No test runs plan() over an old progress file without 'refused'"
+ ],
+ "x86": "QUAL-BC-f3c485-B GREEN 1786, -A GREEN 378"
+}

@@ -1,0 +1,63 @@
+{
+ "label": "QUAL-BC-781617-A",
+ "head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+ "base": "3a8075139414f37a98fd7cd393851749e8c440f8",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-bc5\\A",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-BC-781617-A",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 61456,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-BC-781617-A.json",
+ "before": {
+  "utc": "2026-11-29T16:13:03Z",
+  "head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+  "tree": "1906c4e5c8830cd59d14c932b212645bcb1b2c65",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "2b022a37a09fda1895587bedef74a14d563032dcc8b5a541f850f25c09c489be"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "required": [
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "pregate_stdout_sha256": "9a1e419ae26f1aa1b1b8a07e8e3ab70cab967ff72d012d968511829cb63e9dbb",
+  "source_head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+  "source_tree": "1906c4e5c8830cd59d14c932b212645bcb1b2c65",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-29T16:17:24Z",
+  "head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+  "tree": "1906c4e5c8830cd59d14c932b212645bcb1b2c65",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2535,
+  "tracked_index_sha256": "2b022a37a09fda1895587bedef74a14d563032dcc8b5a541f850f25c09c489be"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

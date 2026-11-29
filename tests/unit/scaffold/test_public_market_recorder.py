@@ -2818,12 +2818,19 @@ class CatalogueFeed:
         return item
 
 
+# The stamps of RefreshPeer's frames after an unsubscribe: in TRADE_MS's closed five-minute bucket,
+# but distinct, so each gives its own bucket row (and Journal file).
+LATE_TRADE_MS = TRADE_MS + 60_000
+MARK_TRADE_MS = TRADE_MS + 120_000
+
+
 class RefreshPeer:
     """A fake Bybit public linear endpoint that keeps serving each connection, with the answers
     measured on 2026-11-29: every subscribe is acked and followed by one trade frame per topic;
-    every unsubscribe is answered by one more trade frame of each dropped topic (frames still
-    arrive after an unsubscribe), the ack, then one trade frame of a topic still held (a marker:
-    once its bucket is published the late frame was read); a ping gets the pong.
+    every unsubscribe is answered by one more trade frame of each dropped topic at LATE_TRADE_MS
+    (frames still arrive after an unsubscribe), the ack, then one trade frame at MARK_TRADE_MS of
+    a topic still held (a marker: once its bucket is published the late frame was read); a ping
+    gets the pong.
 
     It records each request with its connection number and, at each subscribe, the topics already
     held by another connection that is still OPEN on the server side."""
@@ -2872,15 +2879,17 @@ class RefreshPeer:
     async def _unsubscribe(
         self, ws: ServerConnection, number: int, topics: set[str], args: list[str]
     ) -> None:
+        # Own trade stamps: a bucket row holds no trade id, so a frame with the subscribe frame's
+        # stamps would give a byte-identical row, which the content-addressed Journal stores once.
         for topic in args:
             self.late.append(topic)
-            late = _trade_frame(topic.removeprefix("publicTrade."), f"late-{number}-")
-            await ws.send(json.dumps(late))
+            symbol = topic.removeprefix("publicTrade.")
+            await ws.send(json.dumps(_trade_frame(symbol, f"late-{number}-", LATE_TRADE_MS)))
         topics.difference_update(args)
         await ws.send(json.dumps({**BYBIT_ACK, "op": "unsubscribe"}))
         for topic in sorted(topics)[:1]:
-            marker = _trade_frame(topic.removeprefix("publicTrade."), f"mark-{number}-")
-            await ws.send(json.dumps(marker))
+            symbol = topic.removeprefix("publicTrade.")
+            await ws.send(json.dumps(_trade_frame(symbol, f"mark-{number}-", MARK_TRADE_MS)))
 
     def open_topics(self) -> list[str]:
         return [
@@ -3141,9 +3150,15 @@ def test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_con
     assert _catalogue_journal(root) == sorted(
         expected, key=lambda row: json.dumps(row, sort_keys=True)
     )
-    # The CCC frame that arrived after its unsubscribe (read before AAA's marker) was not bucketed.
+    # The CCC frame that arrived after its unsubscribe (read before AAA's marker) was not bucketed:
+    # CCC keeps only its subscribe frame's row, while AAA's marker gave AAA its own second row.
     assert peer.late == ["publicTrade.CCCUSDT"]
-    assert [row["observed_trades"] for row in _taker_rows(root, "CCCUSDT")] == [2]
+
+    def first_trades(symbol: str) -> list[int]:
+        return sorted(row["first_trade_ms"] for row in _taker_rows(root, symbol))
+
+    assert first_trades("AAAUSDT") == [TRADE_MS, MARK_TRADE_MS]
+    assert first_trades("CCCUSDT") == [TRADE_MS]
     assert [row["observed_trades"] for row in _taker_rows(root, "FFFUSDT")] == [2]
     assert pool.taker_scope == frozenset(delisted)
     # Every socket is closed after the stop: no connection holds a topic.

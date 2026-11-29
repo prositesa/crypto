@@ -1209,13 +1209,18 @@ class KrakenRest:
         return body
 
 
+def _category(instrument: dict[str, Any]) -> str:
+    category = instrument.get("category")
+    return category if isinstance(category, str) else ""
+
+
 def live_instruments(instruments: object) -> dict[str, str]:
     """Every live PF_ perpetual of an /instruments answer with its category: a PF_<X>USD name,
     tradeable, not expired (a missing or non-text category reads as empty)."""
     if not isinstance(instruments, list):
         return {}
     return {
-        i["symbol"]: (i.get("category") if isinstance(i.get("category"), str) else "")
+        i["symbol"]: _category(i)
         for i in instruments
         if isinstance(i, dict)
         and isinstance(i.get("symbol"), str)

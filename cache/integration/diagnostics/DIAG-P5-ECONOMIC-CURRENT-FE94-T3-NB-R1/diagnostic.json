@@ -1,0 +1,21 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-ECONOMIC-CURRENT-FE94-T3-NB-R1",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Actual native318 failed only after real calibration with GLOBAL_NO_TRADE; same-source x86 guard/calibration inputs pass without new quality publication. Need actual ARM original global input/reason/raw-shown/Root/clock phase facts; no timeout or quality relaxation.",
+ "head": "fe94b991c690b01c2b4725741b2953e21e90a45d",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/p5_economic_current_capture.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-ECONOMIC-CURRENT-FE94-T3-NB-R1: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-ECONOMIC-CURRENT-FE94-T3-NB-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/p5_economic_current_capture.py"
+ ],
+ "head_after": "fe94b991c690b01c2b4725741b2953e21e90a45d"
+}

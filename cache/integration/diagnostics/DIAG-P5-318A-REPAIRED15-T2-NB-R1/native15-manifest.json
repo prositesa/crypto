@@ -1,0 +1,214 @@
+{
+  "schema": 2,
+  "state": "READY_ACTUAL318_PROOF_COMPOSITION_NOT_LAUNCHED",
+  "qualification": "NONE_DIAGNOSTIC_ONLY_FINALTEST3",
+  "src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+  "retained_native15": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\native15-caller\\MANIFEST.json",
+    "sha256": "8e598c832641e49ea31297f31ad68cf4b57304695bbed773acafc556ce1877ad"
+  },
+  "selectors": [
+    "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+    "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]",
+    "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+    "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_single_commit_refuses_only_restricting_content[probe]",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[book-top]",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_keeps_a_genuine_market_only_winner[restrictive-close]",
+    "tests/unit/risk/test_market_source.py::test_clock_probe_refuses_a_genuine_financial_and_market_winner",
+    "tests/unit/service/test_native_paper_order_records.py::test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top",
+    "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+  ],
+  "source_files": [],
+  "staging": [],
+  "source_pins": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23"
+    },
+    {
+      "path": "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py",
+      "sha256": "da5b2d49707edb86f87d51e4b5a137f1267921d64753818862ca2c9502947c3a"
+    },
+    {
+      "path": "tests/unit/risk/test_market_source.py",
+      "sha256": "b9fd8b27ba84060d31e80402fccad08ffcc73918dab88bc726c3211b5aae0d47"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_economic_currentness.py",
+      "sha256": "64b056db584e8f9268c1f3715d304687d87cb3f1a1e1919272f622a21b474cc4"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "812297ca0ba05ec207999a13fc55a6f3f64e7127e279c14f838b012d1757ee00"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "4785ff0b7f40ef3577fd320a88917063d786fcc8488897c8f8f2653da0c92e92"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+    },
+    {
+      "path": "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449"
+    },
+    {
+      "path": "tests/unit/store/test_system_incremental_after_own_full.py",
+      "sha256": "31737f74f743f9b14060db53bb653aa5fad5e60878857a3651bb6968963fc89c"
+    }
+  ],
+  "composition": {
+    "core_green": {
+      "label": "QUAL-P5-CLOCK-B185-XB-B-R1",
+      "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P5-CLOCK-B185-XB-B-R1",
+      "head": "b185bd4d2387f28bc324288921b6eb613b764283",
+      "required": [
+        "tests/architecture",
+        "tests/integration/execution",
+        "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py",
+        "tests/unit/adapters/test_gate_face_send_window.py",
+        "tests/unit/binance_read/test_warm_clock_probes.py",
+        "tests/unit/ctl",
+        "tests/unit/execution/test_execution_tools.py",
+        "tests/unit/execution/test_native_oms_outcome.py",
+        "tests/unit/execution/test_native_tx1.py",
+        "tests/unit/execution/test_ownership_supplier.py",
+        "tests/unit/execution/test_reservations_handoff.py",
+        "tests/unit/execution/test_risk_delta.py",
+        "tests/unit/marketdata",
+        "tests/unit/risk",
+        "tests/unit/service/test_actual_entry_engine.py",
+        "tests/unit/service/test_entry_admission.py",
+        "tests/unit/service/test_native_paper_economic_currentness.py",
+        "tests/unit/service/test_native_paper_economic_operation.py",
+        "tests/unit/service/test_native_paper_fill_protection.py",
+        "tests/unit/service/test_native_paper_initial_state.py",
+        "tests/unit/service/test_native_paper_market_delivery.py",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "tests/unit/service/test_native_paper_nonflat_recovery.py",
+        "tests/unit/service/test_native_paper_order_records.py",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_query_journal.py",
+        "tests/unit/service/test_native_paper_query_lifecycle.py",
+        "tests/unit/service/test_native_paper_read_data.py",
+        "tests/unit/service/test_native_paper_read_deadline.py",
+        "tests/unit/service/test_native_paper_receiver_reads.py",
+        "tests/unit/service/test_native_paper_system_settings.py",
+        "tests/unit/service/test_native_stage_a_account.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/service/test_tool_simulation.py",
+        "tests/unit/store/test_order_machine.py",
+        "tests/unit/store/test_paper_primary_effect_completion.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py"
+      ],
+      "archive_sha256": "4605bc306f39a3d646d09e41a4b23f20a280cd63da02dd05dbee8402b6787d1a",
+      "result_sha256": "b913df22e8ebf768e96d7dc788ce92f0d84031c0b21e9d10349c1bff08c7304b",
+      "dispatch_requires": "Actual retained GREEN14762, clean source identity, bytearchive and removed frozen. Compare core src tree and exact memory_store/test_market_source blobs against36; fixture affected10 excludesunitrisk.",
+      "status": "GREEN",
+      "outcomes": {
+        "passed": 14762
+      }
+    },
+    "fixture_red": {
+      "label": "QUAL-P5-FIXTURE-A5BE-XB-B-R1",
+      "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P5-FIXTURE-A5BE-XB-B-R1",
+      "head": "a5be77bc5f7933600ea42739eba1e97d4094eb96",
+      "status": "RED",
+      "leg": "B",
+      "outcomes": {
+        "failed": 1,
+        "passed": 2278
+      },
+      "required": [
+        "tests/integration/service",
+        "tests/sim",
+        "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+        "tests/unit/service",
+        "tests/unit/store/test_paper_primary_effect_completion.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+        "tests/unit/store/test_paper_primary_effect_index.py",
+        "tests/unit/store/test_primary_observed_source_after_own_full.py",
+        "tests/unit/store/test_system_incremental_after_own_full.py"
+      ],
+      "result_sha256": "ca1b05cf67391a0d26f2488892cca0014b2a482fd5c37a76f6dc143cc94b8609",
+      "archive_sha256": "c07c13156c604b1c0f0b52ec02b0a85dbd4acdadb0403f8c8ae70daba2286cc6",
+      "sole_failed_node": "tests/integration/service/test_market_loopback.py::test_recorded_loopback_obeys_the_actual_kernel_uid",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1"
+    },
+    "core_review": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-integrated-review\\review-b185bd4.json",
+      "sha256": "4997a9e178a43c1afb12bbe6c2e28304946ea7b2d30fcb4f560af940cecd4386"
+    }
+  },
+  "final": {
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "head": "318a6ba5f109ff22019c7f67e522470450499e8f",
+    "tests_tree": "687fb3545ca81075013b19123dfec54a300d2713",
+    "allowed_changed_test_paths": [
+      "tests/integration/service/test_market_loopback.py"
+    ],
+    "reviewed_test_diff_sha256": "4b3bfcc7d93ff3a9600ecf0ccda397018f9a13a1a4d982066c0da0b3b7a50342",
+    "repair_file_pins": [
+      {
+        "path": "tests/integration/service/test_market_loopback.py",
+        "sha256": "774ce48f0f3368ff22cfe4ed55450b63ce683b39a830067d5b195bbda9543e8f"
+      }
+    ],
+    "repair_green": {
+      "label": "QUAL-P5-LOOPBACK-318A-XB-B-R1",
+      "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P5-LOOPBACK-318A-XB-B-R1",
+      "head": "318a6ba5f109ff22019c7f67e522470450499e8f",
+      "status": "GREEN",
+      "leg": "B",
+      "required": [
+        "tests/integration/service/test_market_loopback.py"
+      ],
+      "outcomes": {
+        "passed": 1
+      },
+      "result_sha256": "5884194d1617e909ba4dd4d88b68ccf1a74eb10633e3d47949866e0a4768c065",
+      "archive_sha256": "0c250d1c3a24a7082ed95d73a468a76aecac8f7274a546b5d2865e68565251ad"
+    },
+    "repair_leg_a": null
+  },
+  "authority": "Standing P5-AUTONOMY-IDLE-TESTS-20261129 main1cf091f8f5727b22d369a8af1c2dacef51e29e1a; Root checks current idle/owner before dispatch, no user-only act.",
+  "caller_sha256": "6b62ecd2fec2aa066306479db258fc2c7ffe08206da1952c764d9f8db8837cc4",
+  "proof_policy": [
+    "A5 remainsRED with actual2278PASS and exactsoleUIDfailure; never rewritten asGREEN.",
+    "Reuse original passing subjects only outside new tool-selected affected scope; repairGREEN supplies all affected checks. No whole2279 rerun demanded.",
+    "Retained core14762GREEN and closed independent Source review checked againstunchangedfiles.",
+    "Every original15 selectedtest/core/toolfile remainsbytepinned from36; new reviewedtest-only changes explicitlypinned and coveredbyactualnewGREEN.",
+    "Formal repair mustuse actualbaseA5or36 and exactfinalhead; requiredimporters/anylegA fromofficialpregate preserved.",
+    "Unfilledinputs or actualnewRED/missingreceipt/archive/cleanup refuse beforeownedfreeze.",
+    "Official Native15 dispatch/load/actualterminal/ownedarchive/cleanup functions unchangedAST, targettest2, onejob/no retry, finalqualificationtest3."
+  ],
+  "actual_preflight_readonly": {
+    "new_Green": "Actual official result/archivedreport1PASS; Root independentlybyteverified0c250...; actualPGlegA[]",
+    "old_fixture": "RED2278PASS1FAIL retained; no status substitution",
+    "all15_subject_core_tool_filepins": "All12 actualRootRbytes match preservedNative15template",
+    "core_review": "ActualCLOSED0 andallreviewedfiles unchanged",
+    "patch": "Rootactualadoption/testdiff SHA recorded; runtime officialGit willrecheck cleanhead/diff beforeownedfreeze"
+  },
+  "proof_reader_r2": "Actual archived bytes held; normalized text digest matches official qualify.py read_text UTF8 errors=replace semantics; no test or qualification repeated."
+}

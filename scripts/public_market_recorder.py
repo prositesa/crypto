@@ -1262,6 +1262,16 @@ def _prior_latest(
     return prior
 
 
+def _holds(path: Path, plain: bytes) -> bool:
+    """True when path is a regular gzip file whose content is exactly plain. False when it is
+    absent, or anything else (a link, other content, unreadable): Journal.publish then writes it
+    or refuses the different publication under that name."""
+    try:
+        return stat.S_ISREG(path.lstat().st_mode) and gzip.decompress(path.read_bytes()) == plain
+    except (OSError, EOFError, zlib.error):
+        return False
+
+
 def _carried(members: list[str], prior: dict[str, int | None]) -> int | None:
     """A connection keeps the oldest coverage point of its symbols, so no gap is understated."""
     return min((stamp for symbol in members if (stamp := prior[symbol]) is not None), default=None)
@@ -1406,9 +1416,12 @@ class BybitPool:
             self._stop_removed(stored, prior)
         connections = {}
         for key, members in layout.items():
+            # A connection none of whose members has prior coverage starts its saved coverage at
+            # this start (as one a refresh opens does), so a kill before its first flush still
+            # gives the restart a gap from here, and a member dropped later a stopped row.
             latest = _carried(members, prior)
-            down = stamp if latest is None else latest
-            connections[key] = BybitConnection(key, members, latest, down)
+            start = stamp if latest is None else latest
+            connections[key] = BybitConnection(key, members, start, start)
         added, removed = sorted(set(self.symbols) - before), sorted(before - set(self.symbols))
         change = set_change(stamp, added, removed, self.source_sha256)
         self._publish_layout(connections, self.cap, change)
@@ -1462,8 +1475,13 @@ class BybitPool:
 
     def _journal_change(self, change: dict[str, Any] | None, assignment_sha256: str) -> None:
         """Journal a layout's change of the recorded set (catalogue/bybit). The row is stamped
-        with the change's own time, so writing it again after a kill gives the same
-        content-addressed file: one row per change, never none."""
+        with the change's own time, so it always has the same content-derived file name: one row
+        per change, never none.
+
+        A file under that name holding the same plain row already IS the row, whatever its gzip
+        bytes (another zlib build compresses differently), so it is not written again: a start
+        re-writing a stored change can never be refused for it. A different row under that name
+        is still refused by Journal.publish."""
         if change is None:
             return
         data = {
@@ -1472,7 +1490,12 @@ class BybitPool:
             "assignment_sha256": assignment_sha256,
             "source_sha256": change["source_sha256"],
         }
-        self.journal.publish("catalogue/bybit", [{"ts": change["ms"], "data": data}])
+        row = {"ts": change["ms"], "data": data}
+        # Journal.publish's name for a one-row batch: <area>/<UTC day>/<sha256 of its line>.
+        plain = canonical(row) + b"\n"
+        name = f"{hashlib.sha256(plain).hexdigest()}.jsonl.gz"
+        if not _holds(self.root / "catalogue" / "bybit" / utc_day(change["ms"]) / name, plain):
+            self.journal.publish("catalogue/bybit", [row])
 
     def _remove_other_generations(self) -> None:
         """Delete progress files no durable assignment names any more (older generations, or a
@@ -1693,6 +1716,10 @@ class BybitPool:
                 # other members (the TakerBuckets are shared, e.g. filled before a re-split) must
                 # not move its saved coverage past that point.
                 stamp = min(stamp, connection.down_since)
+            if stamp is not None and connection.refused_since:
+                # A refused member is uncovered since its refusal: its connection's saved coverage
+                # must not pass it, so a restart's gap for it starts there at the latest.
+                stamp = min(stamp, *connection.refused_since.values())
             if stamp is not None and (connection.latest is None or stamp > connection.latest):
                 connection.latest = stamp
                 self._save(connection)
@@ -1723,10 +1750,14 @@ class BybitPool:
         # comes from an affected one.
         starts: dict[str, int] = {}
         prior: dict[str, int | None] = {}
+        refused: dict[str, int] = {}
+        blocked: set[str] = set()
         for old in affected:
             for symbol in old.symbols:
                 starts[symbol] = stamp if old.down_since is None else old.down_since
                 prior[symbol] = old.latest
+            refused.update(old.refused_since)
+            blocked.update(old.blocked)
         # The new layout is installed only by its publication: if a write fails, the pool keeps
         # the durable old layout and never saves its files for other members.
         connections = {key: c for key, c in self.connections.items() if key not in changed}
@@ -1734,7 +1765,12 @@ class BybitPool:
         for key in opened:
             members = layout[key]
             down = min(starts[symbol] for symbol in members)
-            connections[key] = BybitConnection(key, members, _carried(members, prior), down)
+            connection = BybitConnection(key, members, _carried(members, prior), down)
+            # A refused member stays refused on its new connection, and keeps capping its saved
+            # coverage at the refusal.
+            connection.refused_since = {s: refused[s] for s in members if s in refused}
+            connection.blocked = {s for s in members if s in blocked}
+            connections[key] = connection
         self._publish_layout(dict(sorted(connections.items())), cap)
         self._start(opened)
 
@@ -1854,7 +1890,11 @@ class BybitPool:
         subscribed nothing of the request, so its topic is blocked until the next refresh, with a
         stopped gap row from now, and the rest is sent again; 'already subscribed' subscribed the
         topics before it, so those after it are sent again. Any other refusal cannot be
-        attributed to topics and reconnects the connection (BybitRefusalError, LIVE-DESIGN 4.4)."""
+        attributed to topics and reconnects the connection (BybitRefusalError, LIVE-DESIGN 4.4).
+
+        The refusal's state is set before its row is written: refused_since caps the saved
+        coverage at once (flush), and a failed write leaves the row in the batch for the next
+        flush, written once (refused_since guards it)."""
         message, req_id = str(value.get("ret_msg", "")), str(value.get("req_id", ""))
         match = BYBIT_REFUSED_TOPIC.fullmatch(message)
         request = connection.pending.get(req_id) if value.get("op") == "subscribe" else None
@@ -1865,12 +1905,11 @@ class BybitPool:
             again = request[request.index(symbol) + 1 :]
         else:
             again = request
-            connection.blocked.add(symbol)
             if symbol not in connection.refused_since:
                 stamp = now_ms()
-                self.gaps.append(connection.gap(None, [symbol], since=stamp))
-                self.gaps.flush()
                 connection.refused_since[symbol] = stamp
+                self.gaps.append(connection.gap(None, [symbol], since=stamp))
+            connection.blocked.add(symbol)
         del connection.pending[req_id]
         connection.subscribed = connection.subscribed.difference(again)
         connection.resubscribe = True
@@ -1880,6 +1919,7 @@ class BybitPool:
             message,
             sorted(connection.blocked),
         )
+        self.gaps.flush()
 
 
 def _default_bybit_cap() -> int:

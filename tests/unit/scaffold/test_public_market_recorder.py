@@ -1264,8 +1264,12 @@ def _assert_taker_buckets_only(root: Path) -> None:
     ]
     progress = json.loads((root / "progress/streams/bybit/c00-1.json").read_bytes())
     assert type(progress["opened_ms"]) is int
+    # A first start's connection saves the start as its coverage (no member was recorded
+    # before); the fixture's trade (2023) is older, so it does not move it.
     assert progress == {
-        "latest_ms": 1_700_000_100_001,
+        "latest_ms": json.loads((root / "progress/catalogue/bybit.json").read_bytes())["change"][
+            "ms"
+        ],
         "symbols": symbols,
         "symbols_sha256": _digest(symbols),
         "opened_ms": progress["opened_ms"],
@@ -2012,17 +2016,16 @@ def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
     _functional_pacing(monkeypatch)
     root = tmp_path / "recording"
     layout = {"c00": FIVE[:2], "c01": FIVE[2:4]}
-    peer = BybitPeer()
-
-    def recorded() -> bool:
-        latest = [_progress(root, key).get("latest_ms") for key in layout]
-        return latest == [TRADE_MS + 1] * 2 and len(_gap_rows(root)) == 2
+    # Trades after the start (a first start's connection saves the start as its coverage): their
+    # buckets stay open until the shutdown's final flush, which saves each connection's latest.
+    trade_ms = recorder.now_ms() + 600_000
+    peer = BybitPeer(trade_ms=trade_ms)
 
     async def run() -> None:
         async with _bybit_endpoint(monkeypatch, peer):
             task = asyncio.create_task(recorder.BybitPool(root, FIVE[:4], lambda: 50).run())
             try:
-                await _until(recorded, task)
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
             finally:
                 await _stop(task)
 
@@ -2031,7 +2034,7 @@ def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
         progress = _progress(root, key)
         assert type(progress["opened_ms"]) is int
         assert progress == {
-            "latest_ms": TRADE_MS + 1,
+            "latest_ms": trade_ms + 1,
             "symbols": members,
             "symbols_sha256": _digest(members),
             "opened_ms": progress["opened_ms"],
@@ -3095,23 +3098,19 @@ def test_refresh_read_retries_like_the_ratio_catalogue_then_raises_its_last_fail
 
     monkeypatch.setattr(asyncio, "sleep", recorded_sleep)
     replies: list[object] = [
-        OSError("reset"),
+        http.client.IncompleteRead(b'{"retCode":0'),
         BYBIT_PRELAUNCH,
         KeyError("result"),
-        http.client.IncompleteRead(b'{"retCode":0'),
         BYBIT_PRELAUNCH,
         BYBIT_INSTRUMENTS,
     ]
     peer = PublicPeer(replies)
-    # Three failures in a row (a refused connection, a malformed page, then a cut body, which
-    # http.client raises as IncompleteRead, not OSError) use the three attempts: the last is
-    # raised for the pool to keep its set. The next read succeeds.
-    with pytest.raises(http.client.IncompleteRead):
-        asyncio.run(recorder._catalogue_source(peer)())
-    assert delays == [5, 10]
-    assert len(peer.calls) == 4
+    # A cut body on the first attempt (http.client raises IncompleteRead, not OSError) and a
+    # malformed page on the second are retried after 5 s and 10 s; the third attempt succeeds.
     catalogue = asyncio.run(recorder._catalogue_source(peer)())
     assert catalogue.symbols == tuple(BYBIT_LIVE_SCOPE)
+    assert delays == [5, 10]
+    assert len(peer.calls) == 5
     delays.clear()
     failing = PublicPeer([OSError("down 1"), OSError("down 2"), OSError("down 3")])
     with pytest.raises(OSError, match="down 3"):
@@ -3830,7 +3829,8 @@ def test_a_start_journals_its_change_and_stops_the_gap_of_each_member_it_drops(
     _room(monkeypatch)
     clock = [10_000]
     monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
-    # Cap 50: c00 = AAA, BBB covered to 5,000; c01 = CCC, DDD never recorded; c02 = EEE to 6,000.
+    # Cap 50: c00 = AAA, BBB covered to 5,000; c01 = CCC, DDD with no trade since the first
+    # start (its saved coverage is that start, 10,000); c02 = EEE covered to 6,000.
     first = recorder.BybitPool(tmp_path, FIVE, lambda: 50, source_sha256="a" * 64)
     first.plan()
     first_sha256 = _assignment_sha256(tmp_path)
@@ -3841,7 +3841,7 @@ def test_a_start_journals_its_change_and_stops_the_gap_of_each_member_it_drops(
     kept = ["AAAUSDT", "CCCUSDT", "FFFUSDT"]
     restart = recorder.BybitPool(tmp_path, kept, lambda: 50, source_sha256="b" * 64)
     restart.plan()
-    # BBB and EEE stop at their coverage; DDD has none to stop.
+    # Each dropped member stops at its connection's saved coverage.
     assert sorted(_gap_rows(tmp_path), key=lambda row: row["conn"]) == [
         {
             "from_ms": 5_000,
@@ -3849,6 +3849,14 @@ def test_a_start_journals_its_change_and_stops_the_gap_of_each_member_it_drops(
             "conn": "c00",
             "symbols_sha256": _digest(["BBBUSDT"]),
             "symbols": ["BBBUSDT"],
+            "stopped_ms": 20_000,
+        },
+        {
+            "from_ms": 10_000,
+            "to_ms": None,
+            "conn": "c01",
+            "symbols_sha256": _digest(["DDDUSDT"]),
+            "symbols": ["DDDUSDT"],
             "stopped_ms": 20_000,
         },
         {
@@ -3942,6 +3950,8 @@ def test_a_failure_after_the_refresh_commit_keeps_the_new_layout(
     is the durable one, so the pool keeps it, and a later save of a connection writes its new
     members into its new generation's file."""
     _room(monkeypatch)
+    # A start before the fixture's trades: its seeded coverage (the start) stays below them.
+    monkeypatch.setattr(recorder, "now_ms", lambda: 10_000)
     pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
     pool.plan()
     refreshed = ["AAAUSDT", "CCCUSDT", "DDDUSDT", "EEEUSDT", "FFFUSDT"]
@@ -4033,3 +4043,173 @@ def test_a_cut_catalogue_body_at_start_is_retried_like_any_catalogue_outage(
     [pool] = pools
     assert pool.symbols == BYBIT_LIVE_SCOPE
     assert pool.source_sha256 == _canonical_sha256(BYBIT_LIVE_PAGES)
+
+
+# --- Review round 2 (record review-round2-a4099b.json): items 1-3 ------------------------------
+# Item 1: a refused topic's coverage. The pool starts before the refusal and both precede the
+# fixture's trades (TRADE_MS), so only the refusal cap keeps the saved coverage from them.
+START_MS = TRADE_MS - 100_000
+REFUSAL_MS = TRADE_MS - 50_000
+
+
+def _refusal_of(symbol: str, req_id: str) -> dict[str, Any]:
+    """Bybit's measured answer to a subscribe holding a topic its stream does not serve."""
+    message = f"error:handler not found,topic:publicTrade.{symbol}"
+    return {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": req_id}
+
+
+def _refused_pool(
+    root: Path, members: list[str], cap: Callable[[], int], clock: list[int]
+) -> recorder.BybitPool:
+    """A started pool whose c00 holds members on an open socket, then Bybit refuses NEWUSDT."""
+    pool = recorder.BybitPool(root, members, cap)
+    pool.plan()
+    c00 = pool.connections["c00"]
+    c00.down_since = None
+    c00.pending = {"c00-1": list(c00.symbols)}
+    c00.subscribed = frozenset(c00.symbols)
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+    return pool
+
+
+def test_a_blocked_topic_caps_its_connections_saved_coverage_at_the_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """While NEW is refused, AAA's later trades must not move c00's saved coverage past the
+    refusal: a restart then gives NEW a gap from the refusal, never from AAA's coverage."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = _refused_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000, clock)
+    assert pool.connections["c00"].refused_since == {"NEWUSDT": REFUSAL_MS}
+    pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
+    pool.flush(final=True)
+    assert _progress(tmp_path, "c00")["latest_ms"] == REFUSAL_MS
+    restart = recorder.BybitPool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    restart.plan()
+    assert restart.connections["c00"].down_since == REFUSAL_MS
+
+
+def test_a_resplit_carries_a_refusal_into_the_new_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A re-split gives NEW a new connection object: its refusal (and its cap) goes with it, so
+    AAA's later trades on that connection cannot move its saved coverage past the refusal."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    caps = [15_000]
+    started: list[list[str]] = []
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder.BybitPool, "_start", _no_sockets(started))
+    pool = _refused_pool(tmp_path, ["AAAUSDT", "NEWUSDT", "ZZZUSDT"], lambda: caps[0], clock)
+    # Cap 50 holds two topics: c00 = AAA, NEW (changed: it loses ZZZ), c01 = ZZZ.
+    clock[0] = REFUSAL_MS + 10_000
+    caps[0] = 50
+    asyncio.run(pool._resplit(50))
+    c00 = pool.connections["c00"]
+    assert c00.symbols == ["AAAUSDT", "NEWUSDT"]
+    assert (c00.refused_since, c00.blocked) == ({"NEWUSDT": REFUSAL_MS}, {"NEWUSDT"})
+    assert pool.connections["c01"].refused_since == {}
+    c00.down_since = None
+    pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
+    pool.flush(final=True)
+    assert _progress(tmp_path, "c00")["latest_ms"] == REFUSAL_MS
+    restart = recorder.BybitPool(tmp_path, ["AAAUSDT", "NEWUSDT", "ZZZUSDT"], lambda: 50)
+    restart.plan()
+    assert restart.connections["c00"].down_since == REFUSAL_MS
+
+
+def test_a_refusal_row_refused_by_the_disk_floor_keeps_the_cap_and_waits_in_the_batch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = recorder.BybitPool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    pool.plan()
+    c00 = pool.connections["c00"]
+    c00.down_since = None
+    c00.pending = {"c00-1": ["AAAUSDT", "NEWUSDT"]}
+    c00.subscribed = frozenset(c00.symbols)
+    real_publish = recorder.Journal.publish
+
+    def floor(journal: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+        if area == "gaps/bybit":
+            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+        return real_publish(journal, area, rows)
+
+    clock[0] = REFUSAL_MS
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(recorder.Journal, "publish", floor)
+        with pytest.raises(OSError, match="free-space floor"):
+            pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+    assert c00.refused_since == {"NEWUSDT": REFUSAL_MS}
+    assert c00.blocked == {"NEWUSDT"}
+    assert [row["data"]["symbols"] for row in pool.gaps.rows] == [["NEWUSDT"]]
+    # The coverage stays capped, and the next flush writes the row (once).
+    pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
+    pool.flush(final=True)
+    assert _progress(tmp_path, "c00")["latest_ms"] == REFUSAL_MS
+    pool.gaps.flush()
+    [row] = _gap_rows(tmp_path)
+    assert (row["symbols"], row["from_ms"], row["to_ms"]) == (["NEWUSDT"], REFUSAL_MS, None)
+
+
+@pytest.mark.parametrize("plain", ["same", "other"])
+def test_a_start_takes_its_stored_change_row_in_other_gzip_bytes_as_journaled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plain: str
+) -> None:
+    """Item 2: every start re-writes the stored change's row. The file under the row's name may
+    hold other gzip bytes of the same row (another zlib build): that is the row, the start goes
+    on and writes nothing. Another row under that name is still refused."""
+    _room(monkeypatch)
+    recorder.BybitPool(tmp_path, FIVE, lambda: 100).plan()
+    [path] = list((tmp_path / "catalogue/bybit").rglob("*.jsonl.gz"))
+    content = gzip.decompress(path.read_bytes()) if plain == "same" else b'{"ts":0}\n'
+    other = gzip.compress(content, compresslevel=9, mtime=1)
+    assert other != path.read_bytes()
+    path.write_bytes(other)
+    restart = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
+    if plain == "same":
+        restart.plan()
+        assert _assignment(tmp_path)["generation"] == 2
+    else:
+        with pytest.raises(OSError, match="existing publication differs"):
+            restart.plan()
+        assert _assignment(tmp_path)["generation"] == 1
+    assert list((tmp_path / "catalogue/bybit").rglob("*.jsonl.gz")) == [path]
+    assert path.read_bytes() == other
+
+
+def test_a_connection_a_start_opens_with_only_new_members_saves_its_coverage_from_that_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Item 3: a start's connections whose members were never recorded save the start as their
+    coverage: a kill before their first flush gives the restart a gap from that start (not the
+    restart), and a member dropped then gets a stopped row from it."""
+    _room(monkeypatch)
+    clock = [10_000]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    recorder.BybitPool(tmp_path, FIVE, lambda: 100).plan()
+    assert [_progress(tmp_path, key)["latest_ms"] for key in ("c00", "c01")] == [10_000] * 2
+    # A kill before any flush; the restart drops EEE and adds five symbols. c00 is full, so FFF
+    # to III fill a new c01 and JJJ overflows onto a new c02: both all new, from this start.
+    clock[0] = 30_000
+    added = ["FFFUSDT", "GGGUSDT", "HHHUSDT", "IIIUSDT", "JJJUSDT"]
+    restart = recorder.BybitPool(tmp_path, [*FIVE[:4], *added], lambda: 100)
+    restart.plan()
+    starts = {key: (c.symbols, c.latest, c.down_since) for key, c in restart.connections.items()}
+    assert starts == {
+        "c00": (FIVE[:4], 10_000, 10_000),
+        "c01": (added[:4], 30_000, 30_000),
+        "c02": (added[4:], 30_000, 30_000),
+    }
+    assert [_progress(tmp_path, key)["latest_ms"] for key in ("c01", "c02")] == [30_000] * 2
+    [row] = _gap_rows(tmp_path)
+    assert (row["conn"], row["symbols"], row["from_ms"], row["to_ms"]) == (
+        "c01",
+        ["EEEUSDT"],
+        10_000,
+        None,
+    )

@@ -134,10 +134,15 @@ stopping (as for a single mode in PUBLIC-HISTORY.md); and it waits at most 10
 seconds for all of those at once. The whole reload takes about the stop wait plus
 10 seconds, not that per mode. It exits 0 only when every listed mode that is not
 retired runs the supervisor this reload started. A retired mode is stopped and never started
-again; when it is not running it is a no-op. Because the retired `live` and the
-venue workers refuse each other's recorder locks, a reload that lists `live` starts
-no venue mode until `live` has stopped: if `live` is still stopping after the stop
-wait, the listed venue modes are not started, the reload exits 1, and running it
-again after `live` exits starts them. List `live` with the venue modes in the first
-reload after the switch; a venue mode reloaded alone while the old combined `live`
-still runs would be refused by its lock and retried by its supervisor.
+again; when it is not running it is a no-op. Retiring `live` first stops a
+replacement an earlier reload left waiting for its launcher lock (it would start the
+combined `live` again when the old supervisor exits), then the supervisor. The
+retired `live` and the venue workers refuse each other's recorder locks, so no venue
+worker ever writes beside it: venue modes listed with `live` start after `live` has
+stopped, and if `live` is still stopping after the stop wait their supervisors start
+anyway, their workers are refused by the lock and retried (at most 30 seconds apart)
+until `live` exits, and the reload exits 1 to say so. List `live` with the venue
+modes in the first reload after the switch.
+A takeover lock path that is a symlink or not a regular file refuses the whole
+reload before any signal; a failure to create one later leaves that mode's old
+supervisor stopping and the other listed modes started, and the reload exits 1.

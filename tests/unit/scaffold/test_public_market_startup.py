@@ -1983,9 +1983,16 @@ def test_reload_retires_a_running_combined_live_before_it_starts_the_venue_worke
     assert_free(workers.run / "live.launcher.lock")
 
 
-def test_reload_whose_retired_live_outlasts_the_stop_wait_starts_no_venue_worker(
+def venue_refusals(events: list[dict[str, Any]]) -> set[str]:
+    """Venue modes whose worker was refused by a held lock (the fixture's duplicate event)."""
+    return {row["mode"] for row in events if row["event"] == "duplicate"} & VENUE_MODES
+
+
+def test_reload_whose_retired_live_outlasts_the_stop_wait_starts_venue_supervisors_that_wait(
     workers: Workers,
 ) -> None:
+    # Review finding 1: the venue modes get their supervisors at once; their workers never write
+    # beside the combined live (its lock refuses them) and take over once it has exited.
     workers.install()
     installed = install_script_before_the_switch(workers)
     listed = ("live", *sorted(VENUE_MODES))
@@ -2005,34 +2012,163 @@ def test_reload_whose_retired_live_outlasts_the_stop_wait_starts_no_venue_worker
         assert "live supervisor did not stop within 1 seconds; no forced kill; live is retired" in (
             result.stderr
         )
+        assert "reload requested: live pid=" not in result.stdout
         for mode in VENUE_MODES:
-            assert f"{mode} reload incomplete: the retired live has not stopped" in result.stderr
-        assert "reload requested" not in result.stdout
-        assert "replacement requested" not in result.stdout
-        workers.observe(
-            lambda events: any(
-                row["event"] == "stop-gated" and row["pid"] == original["pid"] for row in events
-            )
-        )
-        # No kill, no replacement for the retired mode and no venue worker beside its lock.
+            started = requested_pid(result, mode)
+            assert f"public-market {mode} supervisor running: pid={started}\n" in result.stdout
+            assert f"public-market {mode}: the retired live has not stopped" in result.stderr
+        # Every venue worker is refused by the lock the stopping combined live still holds.
+        rows = workers.observe(lambda events: venue_refusals(events) == VENUE_MODES)
+        assert not ready_modes(rows) & VENUE_MODES
+        # No kill and no replacement for the retired mode; each venue mode has its supervisor.
         assert old.poll() is None
         assert_held(workers.run / "live.launcher.lock")
         assert not (workers.run / "live.takeover.lock").exists()
         for mode in VENUE_MODES:
-            assert_free(workers.run / f"{mode}.launcher.lock")
+            assert_held(workers.run / f"{mode}.launcher.lock")
             assert not (workers.counters / mode).exists()
     stdout, stderr = old.communicate(timeout=WAIT_S)
     assert old.returncode == 0, stdout + stderr
-    # Once the combined live has exited, the same reload starts the three venue workers.
-    del workers.env["PUBLIC_MARKET_STOP_WAIT_S"]
-    confirmed = workers.reload(*listed, script=installed)
-    assert confirmed.returncode == 0, confirmed.stdout + confirmed.stderr
-    assert "live is retired and not running; nothing to start" in confirmed.stdout
+    # Once the combined live has exited, the supervisors this reload started run the workers.
     rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    retired_at = next(
+        index
+        for index, row in enumerate(rows)
+        if row["event"] == "stopped" and row["pid"] == original["pid"]
+    )
     for mode in VENUE_MODES:
         (ready,) = ready_rows(rows, mode)
-        assert ready["parent"] == requested_pid(confirmed, mode)
+        assert ready["parent"] == requested_pid(result, mode)
         assert ready["args"] == expected_args(workers, mode)
+        assert ready["attempt"] == 1
+        assert rows.index(ready) > retired_at
+        assert_held(worker_lock(workers, mode))
+    # Every refusal came while the combined live held its lock, none after it exited.
+    assert all(
+        index < retired_at
+        for index, row in enumerate(rows)
+        if row["event"] == "duplicate" and row["mode"] in VENUE_MODES
+    )
+    assert ready_rows(rows, "live") == [original]
+
+
+def test_retiring_live_also_stops_a_replacement_an_old_reload_left_waiting(
+    workers: Workers,
+) -> None:
+    # Review finding 2: a replacement an earlier old-script reload left waiting holds
+    # live.takeover.lock and waits for the launcher lock with the old text, where live is still
+    # a known mode. Unless it is stopped too, it starts the combined live again when the old
+    # supervisor exits, after the reload reported live retired.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    left = workers.foreground("live", script=installed, takeover=True)
+    assert left.stdout is not None
+    assert select.select([left.stdout], [], [], WAIT_S)[0]
+    assert (
+        left.stdout.readline() == "public-market replacement waiting for the launcher lock: live\n"
+    )
+    assert_held(workers.run / "live.takeover.lock")
+    deploy_current_script(workers, installed)
+    result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"live waiting replacement pid={left.pid} stopped; live is retired" in result.stdout
+    assert "live supervisor stopped; live is retired and not started again" in result.stdout
+    stdout, stderr = left.communicate(timeout=WAIT_S)
+    assert left.returncode == -signal.SIGTERM, stdout + stderr
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    # The combined live never started again: its locks are free and no venue worker was refused.
+    assert ready_rows(rows, "live") == [original]
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_free(workers.run / "live.takeover.lock")
+    assert_free(workers.run / "live.launcher.lock")
+    for mode in VENUE_MODES:
+        assert ready_rows(rows, mode)[-1]["parent"] == requested_pid(result, mode)
+        assert_held(worker_lock(workers, mode))
+
+
+@pytest.mark.parametrize("replacement", ["directory", "symlink"])
+def test_reload_refuses_an_unusable_takeover_lock_path_before_any_signal(
+    workers: Workers, replacement: str
+) -> None:
+    # Review finding 3: a takeover lock is only created after the signals, so a path that
+    # private_file would refuse is refused for the whole reload before any signal.
+    workers.install()
+    running = ("mirror", "venues")
+    original = []
+    for mode in running:
+        workers.foreground(mode)
+        (row,) = ready_rows(workers.ready(frozenset({mode})), mode)
+        original.append(row)
+    takeover = workers.run / "venues.takeover.lock"
+    if replacement == "directory":
+        takeover.mkdir()
+    else:
+        takeover.symlink_to(workers.root / "elsewhere")
+    supervisors = [os.pidfd_open(row["parent"]) for row in original]
+    try:
+        result = workers.reload(*running)
+        assert result.returncode == 1
+        assert "public-market startup:" in result.stderr
+        assert "venues.takeover.lock" in result.stderr
+        assert "supervisor stopped" not in result.stdout
+        assert "requested" not in result.stdout
+        assert not any(select.select([fd], [], [], 0)[0] for fd in supervisors)
+        assert workers.events == original
+        assert not (workers.root / "elsewhere").exists()
+        for mode in running:
+            assert_free(workers.run / f"{mode}.reload.lock")
+    finally:
+        for fd in supervisors:
+            os.close(fd)
+
+
+def test_reload_holds_every_listed_reload_lock_until_it_ends(workers: Workers) -> None:
+    # Review finding 4: the forked holder keeps every listed reload lock for the whole reload,
+    # not only until its own parent exits.
+    workers.install()
+    listed = ("mirror", "ratios")
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    workers.env["FAKE_STOP_GATE"] = str(gate)
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        original: dict[str, dict[str, Any]] = {}
+        for mode in listed:
+            workers.foreground(mode)
+            (original[mode],) = ready_rows(workers.ready(frozenset({mode})), mode)
+        del workers.env["FAKE_STOP_GATE"]  # Only the old workers stop behind the gate.
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            request = executor.submit(workers.reload, *listed)
+            # The first reload waits in its stop: both old workers stop behind the closed gate.
+            workers.observe(lambda events: stop_gated(events) >= set(listed))
+            for mode in listed:
+                assert_held(workers.run / f"{mode}.reload.lock")
+            # A second reload naming any listed mode is refused whole, before any signal.
+            for arguments in (("ratios",), ("venues", "mirror")):
+                second = workers.reload(*arguments)
+                assert second.returncode == 1, arguments
+                assert "reload refused: another reload of this mode is running" in second.stderr
+                assert "requested" not in second.stdout
+            assert not (workers.counters / "venues").exists()
+            assert_free(workers.run / "venues.launcher.lock")
+            assert_free(workers.run / "venues.reload.lock")
+            for mode in listed:
+                assert_held(workers.run / f"{mode}.reload.lock")
+            fcntl.flock(closed_gate, fcntl.LOCK_UN)
+            result = request.result(timeout=WAIT_S)
+    assert result.returncode == 0, result.stdout + result.stderr
+    # The holder left with the reload: every lock is free again.
+    for mode in listed:
+        assert_free(workers.run / f"{mode}.reload.lock")
+    rows = workers.observe(
+        lambda events: all(len(ready_rows(events, mode)) >= 2 for mode in listed)
+    )
+    for mode in listed:
+        assert_replaced(workers, result, rows, original[mode])
     assert not any(row["event"] == "duplicate" for row in rows)
 
 

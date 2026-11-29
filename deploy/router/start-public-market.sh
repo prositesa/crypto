@@ -12,8 +12,9 @@
 # over when it exits, and the reload reports itself incomplete. It reports success only for the
 # supervisors it started itself. A retired mode is stopped and never started again.
 # Live trades run as one worker per venue (live-binance, live-bybit, live-okx); the combined
-# "live" is retired. Its recorder lock and the venue workers' locks refuse each other, so a
-# reload that lists live starts no venue worker until live has stopped.
+# "live" is retired. Its recorder lock and the venue workers' locks refuse each other, so a venue
+# worker never writes beside it: a venue supervisor started while live still stops retries its
+# worker until live has exited.
 # History modes (HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127,
 # HISTORY-ROLLING-YEARS-20261127): mirror, venues, archive and reconcile run their tools with the
 # history config and this run directory; roll runs one history_move.py rolling-years step a day.
@@ -105,6 +106,22 @@ private_file() {
     chmod 600 -- "$1" || fail "cannot protect private file: $1"
 }
 
+# Exit 0 when private_file would accept $1 (absent, or a regular file that is no symlink); it
+# creates nothing, so a reload can check a lock it may need later before any signal.
+private_candidate() {
+    [ ! -L "$1" ] || return 1
+    [ ! -e "$1" ] || [ -f "$1" ]
+}
+
+# private_file with a status instead of an exit, for the start loop of a reload: one mode's
+# failure must not end the shell before the later, already signalled modes are started. The
+# subshell keeps a redirection error of the special builtin from ending this shell.
+private_file_status() {
+    private_candidate "$1" || return 1
+    (: >>"$1") 2>/dev/null || return 1
+    chmod 600 -- "$1" 2>/dev/null
+}
+
 own_session() {
     # Actual OS process ownership, before sending a signal to our process group.
     # /proc/stat fields after the comm are state, parent, process-group, session.
@@ -116,8 +133,9 @@ own_session() {
 
 # PID-free ownership checks of restart and reload, one mode per call. Arguments:
 # ACTION MODE RECORDER DATA RUN CONFIG SCRIPT STOP_WAIT [STARTED_PID]
-# Actions: restart; check (every refusal of stop, no signal); stop; retire (stop, never started
-# again); started and waiting (the supervisor or replacement a reload started).
+# Actions: restart; check (every refusal of stop, no signal); stop; retire (stop a waiting
+# replacement, then the supervisor, never started again); started and waiting (the supervisor or
+# replacement a reload started).
 SUPERVISION='
 import contextlib, fcntl, os, select, signal, stat, sys
 from pathlib import Path
@@ -323,6 +341,30 @@ def stop(retired):
         leave(2, f"public-market {mode} supervisor did not stop within {stop_wait} seconds; "
               "no forced kill", STILL_STOPPING)
 
+def retire():
+    # A replacement an earlier reload left waiting for the launcher lock (old script text, where
+    # the mode was still known) would start the retired mode again once the stopping supervisor
+    # exits. Each one, verified like a supervisor, is stopped before the supervisor is signalled.
+    for waiting in holders(takeover):
+        with contextlib.ExitStack() as bound:
+            waiting_fd = os.pidfd_open(waiting)
+            bound.callback(os.close, waiting_fd)
+            if (not owns(waiting, takeover) or os.getpgid(waiting) != waiting
+                    or not alive(waiting_fd)):
+                raise RuntimeError(f"{mode} waiting replacement is outside its owned session "
+                                   "or not ready")
+            # Its group is the replacement and its flock wait for the launcher lock; the pinned
+            # leader, alive at the check above, keeps the group id from naming another group.
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(waiting, signal.SIGTERM)
+            if not select.select([waiting_fd], [], [], stop_wait)[0]:
+                leave(2, f"public-market {mode} waiting replacement pid={waiting} did not stop "
+                      f"within {stop_wait} seconds; no forced kill; run reload {mode} again",
+                      STILL_STOPPING)
+            say(1, f"public-market {mode} waiting replacement pid={waiting} stopped; {mode} is "
+                "retired and not started again")
+    stop(True)
+
 def started(started_pid):
     # Success is the supervisor this reload started holding the launcher lock: only it surely
     # runs the deployed script text. A replacement an earlier reload left waiting (it waits
@@ -396,8 +438,10 @@ try:
         restart()
     elif action == "check":
         check()
-    elif action in {"stop", "retire"}:
-        stop(action == "retire")
+    elif action == "stop":
+        stop(False)
+    elif action == "retire":
+        retire()
     elif action == "started":
         started(int(sys.argv[9]))
     elif action == "waiting":
@@ -467,6 +511,11 @@ reload_modes() {
     for listed in "$@"; do
         private_file "$RUN/$listed.launcher.lock"
         private_file "$RUN/$listed.reload.lock"
+        # A takeover lock is created only when its replacement starts, after the signals; a path
+        # private_file would refuse then refuses the whole reload now, before any signal.
+        if ! retired_mode "$listed" && ! private_candidate "$RUN/$listed.takeover.lock"; then
+            fail "private file is a symlink or not regular: $RUN/$listed.takeover.lock"
+        fi
     done
     # One reload of a mode at a time: another reload of any listed mode refuses this one whole.
     "$PY" -I -c "$RELOAD_LOCKS" "$RUN" "$$" "$@" || return 1
@@ -493,35 +542,38 @@ reload_modes() {
         pending="$pending $listed=$!"
     done
     stops=
-    blocked=0
+    retiring=0
     for job in $pending; do
         stop_status=0
         wait "${job#*=}" || stop_status=$?
         stops="$stops ${job%%=*}=$stop_status"
-        # A retired live that has not stopped still holds the lock its venue workers refuse.
         if retired_mode "${job%%=*}" && [ "$stop_status" != 0 ]; then
-            blocked=1
+            retiring=1
         fi
     done
     # Every start comes before this shell's first write: when the deploy's ssh client has died,
     # a write to its closed pipe can end the shell, and no listed mode may then lack its start.
+    # A venue mode starts even while a listed retired live is still stopping: its worker is
+    # refused by the live lock and retried by its supervisor (at most MAX_BACKOFF apart) until
+    # live exits, so no venue worker writes beside live and none is left unsupervised.
     result=0
     launched=
-    held_back=
+    unprepared=
     for job in $stops; do
         listed=${job%%=*}
         stop_status=${job#*=}
         if retired_mode "$listed"; then
             [ "$stop_status" = 0 ] || result=1
-        elif [ "$blocked" = 1 ] && venue_mode "$listed"; then
-            held_back="$held_back $listed"
-            result=1
         elif [ "$stop_status" = "$STILL_STOPPING" ]; then
             # No kill: one replacement in its own session waits, without a timer, for the
             # launcher lock and takes over when the old supervisor exits, so the mode never
             # stays without a supervisor. The reload still exits nonzero: the new text is not
             # running yet.
-            private_file "$RUN/$listed.takeover.lock"
+            if ! private_file_status "$RUN/$listed.takeover.lock"; then
+                unprepared="$unprepared $listed"
+                result=1
+                continue
+            fi
             nohup setsid env --default-signal=INT,QUIT,TERM PUBLIC_MARKET_TAKEOVER=1 \
                 /bin/sh "$SELF" run "$listed" >>"$RUN/startup.log" 2>&1 </dev/null &
             launched="$launched $listed=waiting=$!"
@@ -542,11 +594,19 @@ reload_modes() {
             printf 'public-market reload requested: %s pid=%s\n' "${job%%=*}" "${outcome#*=}"
         fi
     done
-    for listed in $held_back; do
-        printf '%s %s %s\n' "public-market $listed reload incomplete: the retired live has not" \
-            "stopped and still holds the recorder lock this worker needs (no forced kill);" \
-            "$listed not started; run reload live $listed again" >&2
+    for listed in $unprepared; do
+        printf '%s %s %s\n' "public-market $listed reload incomplete: cannot prepare its" \
+            "takeover lock; the old supervisor still stops and no replacement waits;" \
+            "run reload $listed again" >&2
     done
+    if [ "$retiring" = 1 ]; then
+        for listed in "$@"; do
+            venue_mode "$listed" || continue
+            printf '%s %s %s\n' "public-market $listed: the retired live has not stopped and" \
+                "still holds the lock its worker needs; its supervisor retries the worker" \
+                "until live exits" >&2
+        done
+    fi
     # Each started supervisor or replacement is confirmed at once, at most 10 seconds for all.
     pending=
     for job in $launched; do

@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_trades.py
+........................................................................ [ 53%]
+......F........................................................          [100%]
+=================================== FAILURES ===================================
+_ test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order _
+
+disk = HistoryDisk(mount=PosixPath('/scratch/basetemp/test_kraken_rows_of_one_timest0/history'), root=PosixPath('/scratch/bas...enues': 0, 'mirror': 0}, 'rolling': {'forecast_days': 60, 'growth_window_days': 30, 'full_margin_bytes': 20000000000}})
+net = Net(routes=[('https://futures.kraken.com/api/history/v3/market/', <function pages.<locals>.serve at 0x77380f6eaf00>)],...: 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})])
+
+    def test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order(
+        disk: HistoryDisk, net: Net
+    ) -> None:
+        """Rows of one element timestamp are written in the order the venue sent them, not by uid
+        (z1 came before a1); every row still held when the walk ends is written in timestamp order
+        (they came in falling order, all inside one window)."""
+        day = ms(2023, 6, 1)
+        net.route(
+            KRAKEN_TRADES,
+            pages(
+                [element("f50", day + 50), element("z1", day + 40), element("a1", day + 40)],
+                [element("f30", day + 30), element("f20", day + 20), element("f10", day + 10)],
+            ),
+        )
+        files = venues.TradeFiles.open("kraken", seals=True)
+        assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+        files.close()
+        rows = unit_lines(disk.root / kraken_day(day)["key"])
+>       assert [row[1] for row in rows] == ["f10", "f20", "f30", "z1", "a1", "f50"]
+E       AssertionError: assert ['f10', 'f20', 'f30', 'a1', 'z1', 'f50'] == ['f10', 'f20', 'f30', 'z1', 'a1', 'f50']
+E         
+E         At index 3 diff: 'a1' != 'z1'
+E         
+E         Full diff:
+E           [
+E               'f10',
+E               'f20',
+E               'f30',
+E         +     'a1',
+E               'z1',
+E         -     'a1',
+E               'f50',
+E           ]
+
+tests/unit/scaffold/test_venues_trades.py:2027: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_trades.py::test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order
+1 failed, 134 passed in 30.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T23:10:54.226063+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 107852, "steps": {"snapshot": {"exit": 0, "seconds": 73.5, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 32.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 134}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_trades.py::test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order", "kind": "failed", "fingerprint": "91aece4843f696d122ff6fd2c3ed308a00d5e3b4a748e98d5594d0437e4548cd", "lines": ["E       AssertionError: assert ['f10', 'f20', 'f30', 'a1', 'z1', 'f50'] == ['f10', 'f20', 'f30', 'z1', 'a1', 'f50']", "E", "E         At index 3 diff: 'a1' != 'z1'", "E", "E         Full diff:", "E           [", "E               'f10',", "E               'f20',", "E               'f30',", "E         +     'a1',", "E               'z1',", "E         -     'a1',", "E               'f50',", "E           ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order
+RED DIAG-KTS-MUT-tie-B: pytest-B: 2 finding(s)

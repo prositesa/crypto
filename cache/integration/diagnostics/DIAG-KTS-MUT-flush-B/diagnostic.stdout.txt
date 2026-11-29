@@ -1,0 +1,76 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_trades.py
+........................................................................ [ 53%]
+.....FF........................................................          [100%]
+=================================== FAILURES ===================================
+_ test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp _
+
+disk = HistoryDisk(mount=PosixPath('/scratch/basetemp/test_kraken_unit_accepts_a_row0/history'), root=PosixPath('/scratch/bas...enues': 0, 'mirror': 0}, 'rolling': {'forecast_days': 60, 'growth_window_days': 30, 'full_margin_bytes': 20000000000}})
+net = Net(routes=[('https://futures.kraken.com/api/history/v3/market/', <function pages.<locals>.serve at 0x7da204126980>)],...: 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})])
+
+    def test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp(
+        disk: HistoryDisk, net: Net
+    ) -> None:
+        """The deepest step measured (PF_XBTUSD 2023-08, whole month, 2026-11-28): a row 30,205 ms
+        below the highest element timestamp seen so far, and below a row that came before it. The
+        window must hold that earlier row until the deep one arrives; any window under 30,205 ms
+        writes r1 first and then refuses r3."""
+        day = ms(2023, 8, 1)
+        measured_depth = 30_205  # written out: the venue's measured value, never the code's constant
+        net.route(
+            KRAKEN_TRADES,
+            pages(
+                [element("r1", day + 11), element("r2", day + 10 + measured_depth)],
+                [element("r3", day + 10)],  # measured_depth below r2, 1 ms below r1
+            ),
+        )
+        files = venues.TradeFiles.open("kraken", seals=True)
+>       assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+E       AssertionError: assert 'refused' == 'ok'
+E         
+E         - ok
+E         + refused
+
+tests/unit/scaffold/test_venues_trades.py:2003: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  venues:venues.py:5954 kraken: kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2023-08-01.csv.gz refused (asked again later): PF_XBTUSD-trades-2023-08-01.csv.gz.part: timestamp 1690848000011 out of order or outside [1690848000000, 1690934400000)
+_ test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order _
+
+disk = HistoryDisk(mount=PosixPath('/scratch/basetemp/test_kraken_rows_of_one_timest0/history'), root=PosixPath('/scratch/bas...enues': 0, 'mirror': 0}, 'rolling': {'forecast_days': 60, 'growth_window_days': 30, 'full_margin_bytes': 20000000000}})
+net = Net(routes=[('https://futures.kraken.com/api/history/v3/market/', <function pages.<locals>.serve at 0x7da204126400>)],...: 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})])
+
+    def test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order(
+        disk: HistoryDisk, net: Net
+    ) -> None:
+        """Rows of one element timestamp are written in the order the venue sent them, not by uid
+        (z1 came before a1); every row still held when the walk ends is written in timestamp order
+        (they came in falling order, all inside one window)."""
+        day = ms(2023, 6, 1)
+        net.route(
+            KRAKEN_TRADES,
+            pages(
+                [element("f50", day + 50), element("z1", day + 40), element("a1", day + 40)],
+                [element("f30", day + 30), element("f20", day + 20), element("f10", day + 10)],
+            ),
+        )
+        files = venues.TradeFiles.open("kraken", seals=True)
+>       assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+E       AssertionError: assert 'refused' == 'ok'
+E         
+E         - ok
+E         + refused
+
+tests/unit/scaffold/test_venues_trades.py:2024: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  venues:venues.py:5954 kraken: kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2023-06-01.csv.gz refused (asked again later): PF_XBTUSD-trades-2023-06-01.csv.gz.part: timestamp 1685577600020 out of order or outside [1685577600000, 1685664000000)
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_trades.py::test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp
+FAILED tests/unit/scaffold/test_venues_trades.py::test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order
+2 failed, 133 passed in 29.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T23:12:46.930541+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 107960, "steps": {"snapshot": {"exit": 0, "seconds": 82.4, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 30.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 133}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_trades.py::test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp", "kind": "failed", "fingerprint": "d3af240988d3b6662cd8baaafa5b355e8db9715f2aa805cafca663adbe504c59", "lines": ["E       AssertionError: assert 'refused' == 'ok'", "E", "E         - ok", "E         + refused"]}, {"id": "tests/unit/scaffold/test_venues_trades.py::test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order", "kind": "failed", "fingerprint": "d3af240988d3b6662cd8baaafa5b355e8db9715f2aa805cafca663adbe504c59", "lines": ["E       AssertionError: assert 'refused' == 'ok'", "E", "E         - ok", "E         + refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_kraken_rows_of_one_timestamp_keep_their_order_and_held_rows_flush_in_order
+RED DIAG-KTS-MUT-flush-B: pytest-B: 3 finding(s)

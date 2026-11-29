@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "FROZEN_TWO_NODE_FOCUSED_DIAG_UNRUN",
+  "source_expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "source_checkpoint": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-d9-repair-20261128\\original-d9-source",
+  "selectors": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary"
+  ],
+  "source_files": [
+    {
+      "path": "tests/sim/campaign_support.py",
+      "before_file": "before/tests/sim/campaign_support.py",
+      "before_sha256": "3fe21895111ea2f901530971cdfd7d0beb1f4747b76099daadd72fdbfeedc393",
+      "candidate_file": "candidate/tests/sim/campaign_support.py",
+      "candidate_sha256": "4fd3c30e660860eaa0c4f7ed9b5f3100b085cbf2de6871076edd8d254284a2ea"
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_d9_rc20_base.py",
+      "file": "staging/tests/support/p5_d9_rc20_base.py",
+      "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+      "base_sha256": "b62720f43a603a7bfe2ec100761bdc14fcea49f3c0194b50d1374f8032a1d746",
+      "change": "only finite CASES narrowed to exact Store census"
+    },
+    {
+      "path": "tests/support/p5_d9_rc20_remaining.py",
+      "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+      "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+      "base_sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "tests/support/p5_d9_rc20_first.py",
+      "file": "staging/tests/support/p5_d9_rc20_first.py",
+      "sha256": "ad805b71c14d84efb63bd66f99d8992dc59d61d8547aca27c7a3fec407f453e1",
+      "base_sha256": "ad805b71c14d84efb63bd66f99d8992dc59d61d8547aca27c7a3fec407f453e1",
+      "change": "BYTE_EXACT_REUSE"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "9cb93453bf31c3e3f096aeb59bceeebf6a4429efbf69b332f4577a6c47f24a23",
+      "change": "declarative existing plugins only; no delivery/market-extra plugin"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "sha256": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "sha256": "86fc32f46341553fb10c8789cec31c877983665252928cd81f690aea369438ff"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "cdfe20972130e76f07a49636245a1a0e28d445b2a37d672c4781cee2eef06f82"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "sha256": "4e597c14a2ead1941ead02a62614a906ff44063ca3f490685b6f07eec4b4b693"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "3fe21895111ea2f901530971cdfd7d0beb1f4747b76099daadd72fdbfeedc393"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "2170f8606e5ab759bc26d7ecd52160647daa6275bf52f571679793517b7a0b9c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    {
+      "path": "src/trader/sys/service/paper_settings.py",
+      "sha256": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "82ba6824872f7cf44692e33adc2639a6b3ace475eb5b582e24c959d9bf75a6c3"
+    },
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "93fdc64c667907c8dc05bce40d30e6f8eb75350c1536f2e3c8f4a0b631bf88e3",
+  "structural_proof_sha256": "8cb47037a5c8a5af384ad75d7a71b6b979706b8cdc41b639a548d56818738884",
+  "caller_recipe_sha256": "8a77c21cd60a64283f04e885c08462ae0ac6b516e5d9a1f037b9dc239b36e9fd",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "Source_or_time_value_or_guard_changes": false
+}

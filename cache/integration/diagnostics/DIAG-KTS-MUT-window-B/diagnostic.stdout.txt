@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_trades.py
+........................................................................ [ 53%]
+.....F.........................................................          [100%]
+=================================== FAILURES ===================================
+_ test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp _
+
+disk = HistoryDisk(mount=PosixPath('/scratch/basetemp/test_kraken_unit_accepts_a_row0/history'), root=PosixPath('/scratch/bas...enues': 0, 'mirror': 0}, 'rolling': {'forecast_days': 60, 'growth_window_days': 30, 'full_margin_bytes': 20000000000}})
+net = Net(routes=[('https://futures.kraken.com/api/history/v3/market/', <function pages.<locals>.serve at 0x721c317b2a30>)],...: 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})])
+
+    def test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp(
+        disk: HistoryDisk, net: Net
+    ) -> None:
+        """The deepest step measured (PF_XBTUSD 2023-08, whole month, 2026-11-28): a row 30,205 ms
+        below the highest element timestamp seen so far, and below a row that came before it. The
+        window must hold that earlier row until the deep one arrives; any window under 30,205 ms
+        writes r1 first and then refuses r3."""
+        day = ms(2023, 8, 1)
+        measured_depth = 30_205  # written out: the venue's measured value, never the code's constant
+        net.route(
+            KRAKEN_TRADES,
+            pages(
+                [element("r1", day + 11), element("r2", day + 10 + measured_depth)],
+                [element("r3", day + 10)],  # measured_depth below r2, 1 ms below r1
+            ),
+        )
+        files = venues.TradeFiles.open("kraken", seals=True)
+>       assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+E       AssertionError: assert 'refused' == 'ok'
+E         
+E         - ok
+E         + refused
+
+tests/unit/scaffold/test_venues_trades.py:2003: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  venues:venues.py:5953 kraken: kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2023-08-01.csv.gz refused (asked again later): PF_XBTUSD-trades-2023-08-01.csv.gz.part: timestamp 1690848000010 out of order or outside [1690848000000, 1690934400000)
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_trades.py::test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp
+1 failed, 134 passed in 30.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T23:10:53.926014+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108608, "steps": {"snapshot": {"exit": 0, "seconds": 73.8, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 32.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 134}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_trades.py::test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp", "kind": "failed", "fingerprint": "d3af240988d3b6662cd8baaafa5b355e8db9715f2aa805cafca663adbe504c59", "lines": ["E       AssertionError: assert 'refused' == 'ok'", "E", "E         - ok", "E         + refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_kraken_unit_accepts_a_row_the_measured_depth_below_the_highest_timestamp
+RED DIAG-KTS-MUT-window-B: pytest-B: 2 finding(s)

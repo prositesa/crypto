@@ -1,0 +1,147 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_trades.py
+........................................................................ [ 53%]
+....................FFF........................................          [100%]
+=================================== FAILURES ===================================
+_ test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[missing middle cell] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_reading_a_trade_unit_refu1')
+damage = 'missing middle cell'
+
+    @pytest.mark.parametrize(
+        "damage",
+        [
+            "execution timestamp",
+            "missing middle cell",
+            "extra middle cell",
+            "current-width line under the V1 header",
+            "header",
+        ],
+    )
+    def test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header(
+        tmp_path: Path, damage: str
+    ) -> None:
+        """Each damage keeps the first and last cells digits where it can, so the column count (not
+        the digit checks) is what refuses the middle-cell and V1-header cases."""
+        day = ms(2026, 11, 20)
+        line = venues.kraken_execution(element("e1", day + 10, executed=day + 9), "PF_XBTUSD")[2]
+        cells = line.split(",")
+        header = venues.KRAKEN_TRADES_HEADER
+        if damage == "execution timestamp":
+            line = line.rpartition(",")[0] + ",9x"
+        elif damage == "missing middle cell":
+            line = ",".join(cells[:2] + cells[3:])
+        elif damage == "extra middle cell":
+            line = ",".join([*cells[:2], "1", *cells[2:]])
+        elif damage == "current-width line under the V1 header":
+            header = venues.KRAKEN_TRADES_HEADER_V1
+        else:
+            header = venues.KRAKEN_TRADES_HEADER_V1 + ",extra"
+        assert cells[0].isdigit()
+        assert line.rpartition(",")[2].isdigit() or damage == "execution timestamp"
+        path = tmp_path / "unit.csv.gz"
+        path.write_bytes(gzip.compress(f"{header}\n{line}\n".encode("ascii"), 6, mtime=0))
+>       with pytest.raises(venues.DataError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE DataError
+
+tests/unit/scaffold/test_venues_trades.py:2319: Failed
+_ test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[extra middle cell] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_reading_a_trade_unit_refu2')
+damage = 'extra middle cell'
+
+    @pytest.mark.parametrize(
+        "damage",
+        [
+            "execution timestamp",
+            "missing middle cell",
+            "extra middle cell",
+            "current-width line under the V1 header",
+            "header",
+        ],
+    )
+    def test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header(
+        tmp_path: Path, damage: str
+    ) -> None:
+        """Each damage keeps the first and last cells digits where it can, so the column count (not
+        the digit checks) is what refuses the middle-cell and V1-header cases."""
+        day = ms(2026, 11, 20)
+        line = venues.kraken_execution(element("e1", day + 10, executed=day + 9), "PF_XBTUSD")[2]
+        cells = line.split(",")
+        header = venues.KRAKEN_TRADES_HEADER
+        if damage == "execution timestamp":
+            line = line.rpartition(",")[0] + ",9x"
+        elif damage == "missing middle cell":
+            line = ",".join(cells[:2] + cells[3:])
+        elif damage == "extra middle cell":
+            line = ",".join([*cells[:2], "1", *cells[2:]])
+        elif damage == "current-width line under the V1 header":
+            header = venues.KRAKEN_TRADES_HEADER_V1
+        else:
+            header = venues.KRAKEN_TRADES_HEADER_V1 + ",extra"
+        assert cells[0].isdigit()
+        assert line.rpartition(",")[2].isdigit() or damage == "execution timestamp"
+        path = tmp_path / "unit.csv.gz"
+        path.write_bytes(gzip.compress(f"{header}\n{line}\n".encode("ascii"), 6, mtime=0))
+>       with pytest.raises(venues.DataError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE DataError
+
+tests/unit/scaffold/test_venues_trades.py:2319: Failed
+_ test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[current-width line under the V1 header] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_reading_a_trade_unit_refu3')
+damage = 'current-width line under the V1 header'
+
+    @pytest.mark.parametrize(
+        "damage",
+        [
+            "execution timestamp",
+            "missing middle cell",
+            "extra middle cell",
+            "current-width line under the V1 header",
+            "header",
+        ],
+    )
+    def test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header(
+        tmp_path: Path, damage: str
+    ) -> None:
+        """Each damage keeps the first and last cells digits where it can, so the column count (not
+        the digit checks) is what refuses the middle-cell and V1-header cases."""
+        day = ms(2026, 11, 20)
+        line = venues.kraken_execution(element("e1", day + 10, executed=day + 9), "PF_XBTUSD")[2]
+        cells = line.split(",")
+        header = venues.KRAKEN_TRADES_HEADER
+        if damage == "execution timestamp":
+            line = line.rpartition(",")[0] + ",9x"
+        elif damage == "missing middle cell":
+            line = ",".join(cells[:2] + cells[3:])
+        elif damage == "extra middle cell":
+            line = ",".join([*cells[:2], "1", *cells[2:]])
+        elif damage == "current-width line under the V1 header":
+            header = venues.KRAKEN_TRADES_HEADER_V1
+        else:
+            header = venues.KRAKEN_TRADES_HEADER_V1 + ",extra"
+        assert cells[0].isdigit()
+        assert line.rpartition(",")[2].isdigit() or damage == "execution timestamp"
+        path = tmp_path / "unit.csv.gz"
+        path.write_bytes(gzip.compress(f"{header}\n{line}\n".encode("ascii"), 6, mtime=0))
+>       with pytest.raises(venues.DataError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE DataError
+
+tests/unit/scaffold/test_venues_trades.py:2319: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[missing middle cell]
+FAILED tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[extra middle cell]
+FAILED tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[current-width line under the V1 header]
+3 failed, 132 passed in 16.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T23:14:46.094574+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108868, "steps": {"snapshot": {"exit": 0, "seconds": 80.5, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 132}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[missing middle cell]", "kind": "failed", "fingerprint": "f54642b5ab745e51960ef0679124b8ae2709157f599dcc80c6fa8e14620cbc6c", "lines": ["E       Failed: DID NOT RAISE DataError"]}, {"id": "tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[extra middle cell]", "kind": "failed", "fingerprint": "f54642b5ab745e51960ef0679124b8ae2709157f599dcc80c6fa8e14620cbc6c", "lines": ["E       Failed: DID NOT RAISE DataError"]}, {"id": "tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[current-width line under the V1 header]", "kind": "failed", "fingerprint": "f54642b5ab745e51960ef0679124b8ae2709157f599dcc80c6fa8e14620cbc6c", "lines": ["E       Failed: DID NOT RAISE DataError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[missing middle cell]
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[extra middle cell]
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_reading_a_trade_unit_refuses_a_damaged_execution_column_or_header[current-width line under the V1 header]
+RED DIAG-KTS-MUT-count-B: pytest-B: 4 finding(s)

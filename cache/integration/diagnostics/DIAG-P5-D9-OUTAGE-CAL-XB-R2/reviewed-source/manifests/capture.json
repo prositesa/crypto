@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "status": "FROZEN_TEMPORARY_ORIGINAL_OUTAGE_COMPLETE_CALIBRATION_UNRUN",
+  "source_expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "source_files": [
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "before_file": "outage.before.py",
+      "before_sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993",
+      "candidate_file": "outage.calibration.py",
+      "candidate_sha256": "20f7b2ac405589dfb6693917e02e0d01fefee062e183c90fa505ecd68c3955e1",
+      "temporary_calibration_not_shipped": true
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_outage_complete_work.py",
+      "file": "p5_outage_complete_work.py",
+      "sha256": "35c429bf06a3bc027ee97641502cf7bd9c3ad8ea62e2a5916feca3263898fcee"
+    },
+    {
+      "path": "tests/support/p5_d9_b3_outage_first.py",
+      "file": "p5_d9_b3_outage_first.py",
+      "sha256": "0c153f9f6b8967b35a3b5682850f1c3d162cbd2c2b513885b49e53947f350975"
+    },
+    {
+      "path": "conftest.py",
+      "file": "conftest.py",
+      "sha256": "c40f01f333a6817e39f024e4997f50f305d36257faaf0e38af0ba0674c38c7ea"
+    }
+  ],
+  "selectors": [
+    "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_marks_unreplayed_outage_and_excludes_affected_results"
+  ],
+  "source_pins": [
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/sys/service/paper_processing_waits.py",
+      "sha256": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    }
+  ],
+  "report_prefixes": [
+    "P5_OUTAGE_COMPLETE_WORK ",
+    "P5_D9_B3_OUTAGE_FIRST_FAULT "
+  ],
+  "clean_dependency": {
+    "path": "tests/unit/service/test_default_paper_full_path.py",
+    "before_sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714",
+    "permanent_sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d",
+    "manifest": "../b2-default-lifetimes-r2/MANIFEST.json",
+    "manifest_sha256": "b2931573cd0eca9f43929912c31268c5967328cacaa8e3f788c6d9848d8fee30"
+  },
+  "native_must_wait_for": "DIAG-P5-D9-PERSIST2-NB-R1 canonicalprocess terminal and ownedcleanup/archive proven; Root alone validates dispatch",
+  "packet_files": {
+    "ACTUAL-FIRST-CAUSE.json": "0c6b5bc3017f8965131605dd14a19c29b349e390e4d04e22adfe625538232548",
+    "CAPS-AND-PURPOSE.json": "30eb09817f4f92df7ae299f848adb7cbcd23e2b58d15675d0f6eaf98281055ca",
+    "AST-PROOF.json": "9c8efbbb9cfe2b29c522a4b4ce66ae37e9d942da77c06b76bb2cc8670d76782e",
+    "calibration.patch": "f51c3d953d35d86d30761967e99083b98aa0e05cdf85e4019a54fed478320aba"
+  },
+  "runtime": "SOURCE_COMPILE_AST_ONLY; no Linux/Windowsproducttests/Git/SSH/launch byhelper",
+  "qualification": "NONE; generous2400DIAGonly. Final240replacement isPENDING complete nativework/load measurement+margin; originalnative3PASS neverreplayed."
+}

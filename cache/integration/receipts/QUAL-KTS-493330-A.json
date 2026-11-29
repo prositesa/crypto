@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-KTS-493330-A",
+ "label": "QUAL-KTS-493330-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-KTS-493330-A",
+  "--",
+  "tests/unit/scaffold/test_history_guard.py",
+  "tests/unit/scaffold/test_venues_fullspeed.py",
+  "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+  "tests/unit/scaffold/test_venues_trades.py"
+ ],
+ "before": {
+  "utc": "2026-11-28T23:03:39Z",
+  "head": "493330e8a5dc4ef6bc75101e81080905f1f7d4a3",
+  "tree": "2729549224d3cda2d8cb1c62fc6281c9ca66a82b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "21f43f0fc907cbf5a588e4e505dd9e1ff7093dbb600e9841c8d8dc473d7adbd4"
+ },
+ "after": {
+  "utc": "2026-11-28T23:05:05Z",
+  "head": "493330e8a5dc4ef6bc75101e81080905f1f7d4a3",
+  "tree": "2729549224d3cda2d8cb1c62fc6281c9ca66a82b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2534,
+  "tracked_index_sha256": "21f43f0fc907cbf5a588e4e505dd9e1ff7093dbb600e9841c8d8dc473d7adbd4"
+ },
+ "scope": {
+  "base": "7d599c3f85e40be458cd3a87abfb1a74d8c97e8f",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_venues_fullspeed.py",
+   "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+   "tests/unit/scaffold/test_venues_trades.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_venues_fullspeed.py",
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+    "tests/unit/scaffold/test_venues_trades.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_venues_fullspeed.py",
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+    "tests/unit/scaffold/test_venues_trades.py"
+   ],
+   "pregate_stdout_sha256": "4d7f87dd29c1b37d8f7d8ec25f62fd59bce991b50446904fcad366b21e0e89b7",
+   "source_head": "493330e8a5dc4ef6bc75101e81080905f1f7d4a3",
+   "source_tree": "2729549224d3cda2d8cb1c62fc6281c9ca66a82b",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-KTS-493330-A: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 570584
+}

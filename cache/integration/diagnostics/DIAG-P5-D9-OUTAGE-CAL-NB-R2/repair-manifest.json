@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "status": "TEMPORARY_OUTAGE_COMPLETEWORK_CALIBRATION_ONLY",
+  "source_expected_head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+  "source_expected_tree": "791761a5f0a18e0018a4029e907f0d90577b7d4f",
+  "source_files": [
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "before_file": "outage.before.py",
+      "before_sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993",
+      "candidate_file": "outage.calibration.py",
+      "candidate_sha256": "20f7b2ac405589dfb6693917e02e0d01fefee062e183c90fa505ecd68c3955e1",
+      "temporary_calibration_not_shipped": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_file": "fullpath.before.py",
+      "before_sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714",
+      "candidate_file": "fullpath.candidate.py",
+      "candidate_sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d",
+      "clean_permanent_harness_dependency": true
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_outage_complete_work.py",
+      "file": "p5_outage_complete_work.py",
+      "sha256": "35c429bf06a3bc027ee97641502cf7bd9c3ad8ea62e2a5916feca3263898fcee"
+    },
+    {
+      "path": "tests/support/p5_d9_b3_outage_first.py",
+      "file": "p5_d9_b3_outage_first.py",
+      "sha256": "0c153f9f6b8967b35a3b5682850f1c3d162cbd2c2b513885b49e53947f350975"
+    },
+    {
+      "path": "conftest.py",
+      "file": "conftest.py",
+      "sha256": "c40f01f333a6817e39f024e4997f50f305d36257faaf0e38af0ba0674c38c7ea"
+    }
+  ],
+  "selectors": [
+    "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_marks_unreplayed_outage_and_excludes_affected_results"
+  ],
+  "source_pins": [
+    {
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "sha256": "c1a2b4542e66c0fd2509b79ae52867097c1a481bc2ec5ace15b719063a5c7993"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "path": "src/trader/sys/service/paper_processing_waits.py",
+      "sha256": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "b9906d16cb9d7c8c7e37dc37bf3eea54185c3aaee6b9c9b805ff288ed3dd315e"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "e20d448ed5a3a04a8f221232d6ec9225e6030c7878a6480e1055a81c23b31828"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "input_manifests": [
+    {
+      "name": "capture",
+      "file": "CAPTURE-MANIFEST.json",
+      "sha256": "97a3a42cb1f62c3d034f568127d62bd8aeb0a872f42223b50ee883c08d9fe329"
+    },
+    {
+      "name": "permanent",
+      "file": "PERMANENT-MANIFEST.json",
+      "sha256": "b2931573cd0eca9f43929912c31268c5967328cacaa8e3f788c6d9848d8fee30"
+    }
+  ],
+  "clean_permanent_dependencies": [
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "file": "fullpath.candidate.py",
+      "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d",
+      "before_sha256": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
+    }
+  ],
+  "temporary_outer_ceiling_s_NOT_FINAL": 2400,
+  "diagnostic_not_shipped": true,
+  "production_Source_changes": 0,
+  "native_active_guard_label": "DIAG-P5-D9-PERSIST2-NB-R1",
+  "scope": "Exactlyone originaloutage; temporary2400outerceiling only plus realterminalreturn observations. All product/innerbudgets/oracles held; old3nativePASS reused; finalpolicyPENDINGcompleteNativework/load+margin."
+}

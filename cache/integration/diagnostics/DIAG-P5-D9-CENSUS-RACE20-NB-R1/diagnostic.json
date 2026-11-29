@@ -1,0 +1,27 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-D9-CENSUS-RACE20-NB-R1",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Original Store reached HELD census_freshFalse only natively; capture the original finish predicate and verify the measured RC20 fresh shared gather deadline on the router under recorded load. Both same-packet x86 cases passed with clean observer facts; previous native jobs terminal and owned cleanup proven.",
+ "head": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
+ "status_before": [
+  " M tests/sim/campaign_support.py",
+  "?? conftest.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_first.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-D9-CENSUS-RACE20-NB-R1: router pytest-B: 3 strict finding(s); pytest-B {'failed': 2}; .cache/linux-gate/DIAG-P5-D9-CENSUS-RACE20-NB-R1/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  " M tests/sim/campaign_support.py",
+  "?? conftest.py",
+  "?? tests/support/p5_d9_rc20_base.py",
+  "?? tests/support/p5_d9_rc20_first.py",
+  "?? tests/support/p5_d9_rc20_remaining.py"
+ ],
+ "head_after": "d9b097a9f5962f45f8e48eeaa61e966dc4731180"
+}

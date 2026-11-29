@@ -1,0 +1,215 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-7B341-CENSUS-RC20-NB-R1",
+ "expected_head": "7b34106b581a640509d6e79f4694e9f8624b7b04",
+ "root_before": {
+  "utc": "2026-11-28T23:39:15Z",
+  "head": "7b34106b581a640509d6e79f4694e9f8624b7b04",
+  "tree": "78c8eeda1052efc01fa4b1a47c6ced99cc2b772d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "4ce17d6751cee93aab190704e360fc021a352dd22d6ea28453050521e131555b"
+ },
+ "detached_before": {
+  "utc": "2026-11-28T23:39:18Z",
+  "head": "7b34106b581a640509d6e79f4694e9f8624b7b04",
+  "tree": "78c8eeda1052efc01fa4b1a47c6ced99cc2b772d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2762,
+  "tracked_index_sha256": "4ce17d6751cee93aab190704e360fc021a352dd22d6ea28453050521e131555b"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "file": "staging/tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "change": "BYTE_EXACT_REUSE_CENSUS_R1"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "file": "staging/tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "change": "BYTE_EXACT_REUSE_CENSUS_R1"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_first.py",
+   "file": "staging/tests/support/p5_d9_rc20_first.py",
+   "sha256": "9655254d3424881b1d088245a7e0c4531d95acaf354dc224b35c120a175bd341",
+   "change": "BYTE_EXACT_REUSE_RECEIPT_R2"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "9cb93453bf31c3e3f096aeb59bceeebf6a4429efbf69b332f4577a6c47f24a23",
+   "change": "BYTE_EXACT_REUSE_CENSUS_R1"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "src/trader/adapters/paper/market.py",
+   "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+  },
+  {
+   "path": "src/trader/adapters/paper/venue.py",
+   "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+  },
+  {
+   "path": "src/trader/execution/dispatch.py",
+   "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+  },
+  {
+   "path": "src/trader/execution/engine.py",
+   "sha256": "1594e6da9e34fa0baefeac3ab3f415c56d5480f198031dc168cc9f229e1fc61f"
+  },
+  {
+   "path": "src/trader/execution/settings_writes.py",
+   "sha256": "d37f6f3158486fb81f8a2bff74c7489a6058af1b2b117d68b9dec45cb6971db9"
+  },
+  {
+   "path": "src/trader/execution/system.py",
+   "sha256": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1"
+  },
+  {
+   "path": "src/trader/marketdata/state.py",
+   "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+  },
+  {
+   "path": "src/trader/risk/native_paper.py",
+   "sha256": "82ba6824872f7cf44692e33adc2639a6b3ace475eb5b582e24c959d9bf75a6c3"
+  },
+  {
+   "path": "src/trader/store/repos/paper.py",
+   "sha256": "3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13"
+  },
+  {
+   "path": "src/trader/store/writer_thread.py",
+   "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+  },
+  {
+   "path": "src/trader/sys/service/paper_financial_source.py",
+   "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  {
+   "path": "src/trader/sys/service/paper_order_records.py",
+   "sha256": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b"
+  },
+  {
+   "path": "src/trader/sys/service/paper_processing_waits.py",
+   "sha256": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0"
+  },
+  {
+   "path": "src/trader/sys/service/paper_runtime.py",
+   "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+  },
+  {
+   "path": "src/trader/sys/service/paper_settings.py",
+   "sha256": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b"
+  },
+  {
+   "path": "src/trader_domain/clock.py",
+   "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  {
+   "path": "src/trader_domain/outcomes.py",
+   "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+  },
+  {
+   "path": "src/trader_domain/venue_models.py",
+   "sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee"
+  },
+  {
+   "path": "tests/sim/campaign_support.py",
+   "sha256": "4fd3c30e660860eaa0c4f7ed9b5f3100b085cbf2de6871076edd8d254284a2ea"
+  },
+  {
+   "path": "tests/sim/test_campaign_rc.py",
+   "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_full_path.py",
+   "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_initial_state.py",
+   "sha256": "4e597c14a2ead1941ead02a62614a906ff44063ca3f490685b6f07eec4b4b693"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_observed.py",
+   "sha256": "9768886b75d7b83f8071f1deb60340b4c6f22ae322d4c88129a1bb31919a21cc"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+   "sha256": "86fc32f46341553fb10c8789cec31c877983665252928cd81f690aea369438ff"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_system_journal.py",
+   "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+  },
+  {
+   "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+   "sha256": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6"
+  }
+ ],
+ "selectors": [
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement",
+  "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_remaining.py",
+   "sha256": "f02fa343b129fc3939ca82536ae847e385604bbf9101016351b0e96e632afea8",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_d9_rc20_first.py",
+   "sha256": "9655254d3424881b1d088245a7e0c4531d95acaf354dc224b35c120a175bd341",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "9cb93453bf31c3e3f096aeb59bceeebf6a4429efbf69b332f4577a6c47f24a23",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-whole-repair-20261127/b3-complete-work-native-r1/native15_caller.py",
+  "sha256": "0c1cb2f365438fc3e9e4b91c9807bc62adc43514c896c45f0c72ef253f81ad59"
+ },
+ "native_sampler": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-closure-20261123/observe_router_load_for_measurement.py",
+  "sha256": "90ed7cd2f7e9cd4f11a0bbf8e7259baa4725ae33d82d866f585a921d1fdce4e3"
+ },
+ "router_reason": "Current exact7b source: verify the measured Store debt-read replay-scope repair with original commit/rollback/budget controls, and capture original RC20 setting-receipt chain if its native failure persists. Same4 x86 cases passed with all observed subjects clean; previous native job terminal, archived and owned cleanup proven. Real deadlines/freshness/SQL/FULL unchanged.",
+ "repair_manifest_sha256": "134ae25717c33e03b903b68f20f3c74d5a66ada184723de42d19d850ae0246a4",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Only original Store census and full RC20 twenty-way case on current7b341; zero tracked overlays and four byte-pinned reused diagnostic inputs; actual debt-scope/campaign repairs are already in the clean source; no product/time-value/guard/oracle changes by this packet."
+}

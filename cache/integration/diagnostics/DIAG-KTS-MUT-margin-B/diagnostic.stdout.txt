@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_trades.py
+........................................................................ [ 53%]
+............................................F..................          [100%]
+=================================== FAILURES ===================================
+_ test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured __
+
+disk = HistoryDisk(mount=PosixPath('/scratch/basetemp/test_the_kraken_walk_stops_at_0/history'), root=PosixPath('/scratch/bas...enues': 0, 'mirror': 0}, 'rolling': {'forecast_days': 60, 'growth_window_days': 30, 'full_margin_bytes': 20000000000}})
+net = Net(routes=[('https://futures.kraken.com/api/history/v3/market/', <function pages.<locals>.serve at 0x7f1daa561fe0>)],...: 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})])
+
+    def test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured(
+        disk: HistoryDisk, net: Net
+    ) -> None:
+        """Measured 2026-11-28: before is honoured (exclusive, on the element timestamp). Were it not,
+        the walk goes on past a page that reaches end, past a page lying wholly within a window after
+        end, and past a page that starts a window after end, because in an unsorted era a later page
+        can still hold a row before end (d7); it stops at the first page whose every row lies a whole
+        KRAKEN_TRADES_REORDER_MS past end, and the page after it is never asked."""
+        day = ms(2026, 11, 20)
+        end = day + venues.DAY
+        window = venues.KRAKEN_TRADES_REORDER_MS
+        net.route(
+            KRAKEN_TRADES,
+            pages(
+                [element("d1", day + 10)],
+                [element("d2", day + 20), element("d3", end + 5)],  # reaches the next unit
+                [element("d4", end + 5), element("d5", end + 20_000)],  # wholly in [end, end + window)
+                [element("d6", end + window + 5), element("d7", end - 100)],  # starts past the window
+                [element("d8", end + 2 * window)],  # every row a window past end: the walk stops
+                [element("d9", end + 3 * window)],  # what a venue ignoring before would send next
+            ),
+        )
+        files = venues.TradeFiles.open("kraken", seals=True)
+        assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+        files.close()
+>       assert len(net.calls) == 5
+E       AssertionError: assert 3 == 5
+E        +  where 3 = len([('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000&continuation_token=P1', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000&continuation_token=P2', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})])
+E        +    where [('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000&continuation_token=P1', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000&continuation_token=P2', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})] = Net(routes=[('https://futures.kraken.com/api/history/v3/market/', <function pages.<locals>.serve at 0x7f1daa561fe0>)], calls=[('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000&continuation_token=P1', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000&continuation_token=P2', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'})]).calls
+
+tests/unit/scaffold/test_venues_trades.py:2870: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_trades.py::test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured
+1 failed, 134 passed in 29.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-28T23:29:50.021999+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108060, "steps": {"snapshot": {"exit": 0, "seconds": 95.6, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 31.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 134}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_trades.py::test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured", "kind": "failed", "fingerprint": "254a96462618414ad79061e626dd89aae8294cb2d247d284002db903fe11defe", "lines": ["E       AssertionError: assert 3 == 5", "E        +  where 3 = len([('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&", "E        +    where [('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before=1795219200000&sort=asc&count=1000', {'User-Agent': 'trader-vps-venues/1 (personal research; python stdlib)', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}), ('GET', 'https://futures.kraken.com/api/history/v3/market/PF_XBTUSD/executions?since=1795132799999&before"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_venues_trades.py::test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured
+RED DIAG-KTS-MUT-margin-B: pytest-B: 2 finding(s)

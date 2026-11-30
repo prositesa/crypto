@@ -1,0 +1,412 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_twap.py
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files _
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_twap.py", line 403, in test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+  |     run_async(first())
+  |     ~~~~~~~~~^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_twap.py", line 334, in first
+  |     async with cases._owner_case(
+  |                ~~~~~~~~~~~~~~~~~^
+  |         tmp_path, monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner):
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 141, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 132, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 342, in first
+    |     report = await _bounded_submit(
+    |              ^^^^^^^^^^^^^^^^^^^^^^
+    |         service, owner, intent, observed, deadline_ns=deadline
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 301, in _bounded_submit
+    |     return await submission
+    |            ^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_service.py", line 437, in submit
+    |     return await owner.submit(intent, deadline_ns=deadline_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 600, in submit
+    |     return await self._retain(self._submit(intent, deadline_ns))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 585, in _retain
+    |     result = await asyncio.shield(task)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 609, in _submit
+    |     return (await self._submit_result(intent, deadline_ns)).report
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 643, in _submit_result
+    |     report = await self._engine.submit(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         intent, deadline_ns=deadline_ns, include_summary=False
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/engine.py", line 688, in submit
+    |     report = await self._submit(intent, deadline_ns=deadline_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 803, in _submit
+    |     return await self._schedule(approved, stored.slices, first, handoff_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 890, in _schedule
+    |     result = await self._twap_port().run(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<6 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/tools.py", line 840, in run
+    |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/tools.py", line 945, in _settle
+    |     filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_twap.py", line 445, in settled_maker_fill
+    |     await cancel_maker_child(
+    |         execution._records, execution._financial, record, deadline_ns=terminal_deadline
+    |     )
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 265, in cancel_maker_child
+    |     raise InvalidCommit("PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL")
+    | trader.risk.memory_store.InvalidCommit: PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL
+    | NATIVE-MAKER-FAILED-STATE {'report': None, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': 'InvalidCommit', 'observation_error_detail': 'native PAPER source publisher unavailable'}, 'orders': [{'key': "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", 'state': 'ACKED', 'quantity': '0.001', 'order_id_present': True, 'cumulative_quantity': '0'}], 'schedule_events': [{'kind': 'DISPATCH', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}, {'kind': 'SLICE', 'units': '1/1000', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}, {'kind': 'END', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}], 'observed': {'schedules': [{'approved_quantity': '0.003', 'step': '0.001', 'best_opposite': '82763.90', 'bids': [('82763.80', '14.439')], 'asks': [('82763.90', '5.303')], 'depth_fraction': '0.0002', 'result': "(TwapSlice(key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.001'), due_mono_ns=2876548623250), TwapSlice(key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1), quantity=Decimal('0.001'), due_mono_ns=2877548623250))"}], 'capture_failures': [{'before': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': ['READ'], 'observation_error': None, 'observation_error_detail': None}, 'after': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': ['READ'], 'observation_error': None, 'observation_error_detail': None}, 'error': 'InvalidCommit:native PAPER source publisher unavailable'}], 'write_failures': []}}
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 138, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+    |     raise errors[0]
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 491, in _market_events
+    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 521, in _observe_market
+    |     result = await self._financial.observe_settings_market(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         self._runtime, deadline_ns=deadline_ns
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2203, in observe_settings_market
+    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route="SETTINGS")
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2274, in _observe_market
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2503, in _run_market
+    |     operation = await self._new_market_operation(pending)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2425, in _new_market_operation
+    |     read_source = await repository.capture_source_async(snapshot.stamp, deadline_ns=deadline)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 163, in observed_capture
+    |     return await capture(expected, deadline_ns=deadline_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/risk/native_paper.py", line 4524, in capture_source_async
+    |     raise InvalidCommit("native PAPER source publisher unavailable")
+    | trader.risk.memory_store.InvalidCommit: native PAPER source publisher unavailable
+    | NATIVE-MAKER-SOURCE-FACTS {'before': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': ['READ'], 'observation_error': None, 'observation_error_detail': None}, 'after': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': ['READ'], 'observation_error': None, 'observation_error_detail': None}, 'error': 'InvalidCommit:native PAPER source publisher unavailable'}
+    +------------------------------------
+________ test_market_and_stop_remain_responsive_during_real_maker_wait _________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_twap.py", line 586, in test_market_and_stop_remain_responsive_during_real_maker_wait
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_twap.py", line 516, in scenario
+  |     async with cases._owner_case(
+  |                ~~~~~~~~~~~~~~~~~^
+  |         tmp_path, monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner):
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 141, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 554, in scenario
+    |     await owner.close()
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 705, in close
+    |     raise BaseExceptionGroup("PAPER execution retained operation failures", errors)
+    | ExceptionGroup: PAPER execution retained operation failures (1 sub-exception)
+    | NATIVE-MAKER-FAILED-STATE {'report': None, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': None, 'observation_error_detail': None}, 'orders': [{'key': "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", 'state': 'ACKED', 'quantity': '0.001', 'order_id_present': True, 'cumulative_quantity': '0'}], 'schedule_events': [{'kind': 'DISPATCH', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}, {'kind': 'SLICE', 'units': '1/1000', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}, {'kind': 'END', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}], 'observed': {'schedules': [{'approved_quantity': '0.003', 'step': '0.001', 'best_opposite': '82763.90', 'bids': [('82763.80', '14.439')], 'asks': [('82763.90', '5.303')], 'depth_fraction': '0.0002', 'result': "(TwapSlice(key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.001'), due_mono_ns=2899236726609), TwapSlice(key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1), quantity=Decimal('0.001'), due_mono_ns=2900236726609))"}], 'capture_failures': [], 'write_failures': []}}
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/tests/unit/service/test_default_paper_execution.py", line 138, in _owner_case
+      |     await service.close()
+      |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+      |     await asyncio.shield(self._retirement)
+      |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+      |     raise errors[0]
+      |   File "/work/src/trader/sys/service/paper_service.py", line 437, in submit
+      |     return await owner.submit(intent, deadline_ns=deadline_ns)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 600, in submit
+      |     return await self._retain(self._submit(intent, deadline_ns))
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 585, in _retain
+      |     result = await asyncio.shield(task)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 609, in _submit
+      |     return (await self._submit_result(intent, deadline_ns)).report
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 643, in _submit_result
+      |     report = await self._engine.submit(
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |         intent, deadline_ns=deadline_ns, include_summary=False
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     )
+      |     ^
+      |   File "/work/src/trader/execution/engine.py", line 688, in submit
+      |     report = await self._submit(intent, deadline_ns=deadline_ns)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/execution/engine.py", line 803, in _submit
+      |     return await self._schedule(approved, stored.slices, first, handoff_ns)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/execution/engine.py", line 890, in _schedule
+      |     result = await self._twap_port().run(
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     ...<6 lines>...
+      |     )
+      |     ^
+      |   File "/work/src/trader/execution/tools.py", line 840, in run
+      |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/execution/tools.py", line 945, in _settle
+      |     filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_twap.py", line 445, in settled_maker_fill
+      |     await cancel_maker_child(
+      |         execution._records, execution._financial, record, deadline_ns=terminal_deadline
+      |     )
+      |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 265, in cancel_maker_child
+      |     raise InvalidCommit("PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL")
+      | trader.risk.memory_store.InvalidCommit: PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL
+      +------------------------------------
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 132, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 584, in scenario
+    |     await _reap_submission(owner, submission, primary)
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 507, in _reap_submission
+    |     raise BaseExceptionGroup("native maker observer and physical cleanup failed", failures)
+    | ExceptionGroup: native maker observer and physical cleanup failed (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | Exception Group Traceback (most recent call last):
+      |   File "/work/tests/unit/service/test_native_paper_twap.py", line 554, in scenario
+      |     await owner.close()
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 705, in close
+      |     raise BaseExceptionGroup("PAPER execution retained operation failures", errors)
+      | ExceptionGroup: PAPER execution retained operation failures (1 sub-exception)
+      | NATIVE-MAKER-FAILED-STATE {'report': None, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': None, 'observation_error_detail': None}, 'orders': [{'key': "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", 'state': 'ACKED', 'quantity': '0.001', 'order_id_present': True, 'cumulative_quantity': '0'}], 'schedule_events': [{'kind': 'DISPATCH', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}, {'kind': 'SLICE', 'units': '1/1000', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}, {'kind': 'END', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}], 'observed': {'schedules': [{'approved_quantity': '0.003', 'step': '0.001', 'best_opposite': '82763.90', 'bids': [('82763.80', '14.439')], 'asks': [('82763.90', '5.303')], 'depth_fraction': '0.0002', 'result': "(TwapSlice(key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.001'), due_mono_ns=2899236726609), TwapSlice(key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1), quantity=Decimal('0.001'), due_mono_ns=2900236726609))"}], 'capture_failures': [], 'write_failures': []}}
+      +-+---------------- 1 ----------------
+        | Traceback (most recent call last):
+        |   File "/work/tests/unit/service/test_default_paper_execution.py", line 138, in _owner_case
+        |     await service.close()
+        |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+        |     await asyncio.shield(self._retirement)
+        |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+        |     raise errors[0]
+        |   File "/work/src/trader/sys/service/paper_service.py", line 437, in submit
+        |     return await owner.submit(intent, deadline_ns=deadline_ns)
+        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/sys/service/paper_execution.py", line 600, in submit
+        |     return await self._retain(self._submit(intent, deadline_ns))
+        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/sys/service/paper_execution.py", line 585, in _retain
+        |     result = await asyncio.shield(task)
+        |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/sys/service/paper_execution.py", line 609, in _submit
+        |     return (await self._submit_result(intent, deadline_ns)).report
+        |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/sys/service/paper_execution.py", line 643, in _submit_result
+        |     report = await self._engine.submit(
+        |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |         intent, deadline_ns=deadline_ns, include_summary=False
+        |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |     )
+        |     ^
+        |   File "/work/src/trader/execution/engine.py", line 688, in submit
+        |     report = await self._submit(intent, deadline_ns=deadline_ns)
+        |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/execution/engine.py", line 803, in _submit
+        |     return await self._schedule(approved, stored.slices, first, handoff_ns)
+        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/execution/engine.py", line 890, in _schedule
+        |     result = await self._twap_port().run(
+        |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |     ...<6 lines>...
+        |     )
+        |     ^
+        |   File "/work/src/trader/execution/tools.py", line 840, in run
+        |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)
+        |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/execution/tools.py", line 945, in _settle
+        |     filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)
+        |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/work/src/trader/sys/service/paper_twap.py", line 445, in settled_maker_fill
+        |     await cancel_maker_child(
+        |         execution._records, execution._financial, record, deadline_ns=terminal_deadline
+        |     )
+        |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 265, in cancel_maker_child
+        |     raise InvalidCommit("PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL")
+        | trader.risk.memory_store.InvalidCommit: PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL
+        +------------------------------------
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/tests/unit/service/test_default_paper_execution.py", line 138, in _owner_case
+      |     await service.close()
+      |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+      |     await asyncio.shield(self._retirement)
+      |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+      |     raise errors[0]
+      |   File "/work/src/trader/sys/service/paper_service.py", line 437, in submit
+      |     return await owner.submit(intent, deadline_ns=deadline_ns)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 600, in submit
+      |     return await self._retain(self._submit(intent, deadline_ns))
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 585, in _retain
+      |     result = await asyncio.shield(task)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 609, in _submit
+      |     return (await self._submit_result(intent, deadline_ns)).report
+      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 643, in _submit_result
+      |     report = await self._engine.submit(
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |         intent, deadline_ns=deadline_ns, include_summary=False
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     )
+      |     ^
+      |   File "/work/src/trader/execution/engine.py", line 688, in submit
+      |     report = await self._submit(intent, deadline_ns=deadline_ns)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/execution/engine.py", line 803, in _submit
+      |     return await self._schedule(approved, stored.slices, first, handoff_ns)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/execution/engine.py", line 890, in _schedule
+      |     result = await self._twap_port().run(
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |     ...<6 lines>...
+      |     )
+      |     ^
+      |   File "/work/src/trader/execution/tools.py", line 840, in run
+      |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/execution/tools.py", line 945, in _settle
+      |     filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_twap.py", line 445, in settled_maker_fill
+      |     await cancel_maker_child(
+      |         execution._records, execution._financial, record, deadline_ns=terminal_deadline
+      |     )
+      |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 265, in cancel_maker_child
+      |     raise InvalidCommit("PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL")
+      | trader.risk.memory_store.InvalidCommit: PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL
+      +------------------------------------
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 138, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+    |     raise errors[0]
+    |   File "/work/src/trader/sys/service/paper_service.py", line 437, in submit
+    |     return await owner.submit(intent, deadline_ns=deadline_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 600, in submit
+    |     return await self._retain(self._submit(intent, deadline_ns))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 585, in _retain
+    |     result = await asyncio.shield(task)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 609, in _submit
+    |     return (await self._submit_result(intent, deadline_ns)).report
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 643, in _submit_result
+    |     report = await self._engine.submit(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         intent, deadline_ns=deadline_ns, include_summary=False
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/engine.py", line 688, in submit
+    |     report = await self._submit(intent, deadline_ns=deadline_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 803, in _submit
+    |     return await self._schedule(approved, stored.slices, first, handoff_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 890, in _schedule
+    |     result = await self._twap_port().run(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<6 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/tools.py", line 840, in run
+    |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/tools.py", line 945, in _settle
+    |     filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_twap.py", line 445, in settled_maker_fill
+    |     await cancel_maker_child(
+    |         execution._records, execution._financial, record, deadline_ns=terminal_deadline
+    |     )
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 265, in cancel_maker_child
+    |     raise InvalidCommit("PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL")
+    | trader.risk.memory_store.InvalidCommit: PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+FAILED tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+2 failed in 53.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T22:11:38.439127+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 400620, "steps": {"snapshot": {"exit": 0, "seconds": 85.6, "tail": "{\"files\": 2793, \"directories\": 207, \"skipped\": 0}", "files": 2793, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 56.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files", "kind": "failed", "fingerprint": "4e25bae21e20756eb1385ed0b9fd926d503316c114a9624724ededc28fdc41f9", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files", "  |     run_async(first())", "  |     ~~~~~~~~~^^^^^^^^^", "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async", "  |     return asyncio.run(coroutine)", "  |            ~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in first", "  |     async with cases._owner_case(", "  |                ~~~~~~~~~~~~~~~~~^", "  |         tmp_path, monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner):", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     yield service, owner", "    |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in first", "    |     report = await _bounded_submit(", "    |              ^^^^^^^^^^^^^^^^^^^^^^", "    |         service, owner, intent, observed, deadline_ns=deadline", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in _bounded_submit", "    |     return await submission", "    |            ^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in submit", "    |     return await owner.submit(intent, deadline_ns=deadline_ns)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in submit", "    |     return await self._retain(self._submit(intent, deadline_ns))", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain", "    |     result = await asyncio.shield(task)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit", "    |     return (await self._submit_result(intent, deadline_ns)).report", "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit_result", "    |     report = await self._engine.submit(", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |         intent, deadline_ns=deadline_ns, include_summary=False", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit", "    |     report = await self._submit(intent, deadline_ns=deadline_ns)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in _submit", "    |     return await self._schedule(approved, stored.slices, first, handoff_ns)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in _schedule", "    |     result = await self._twap_port().run(", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     ...<6 lines>...", "    |     )", "    |     ^", "    |   File \"/work/src/trader/execution/tools.py\", line N, in run", "    |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)", "    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/execution/tools.py\", line N, in _settle", "    |     filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)"]}, {"id": "tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait", "kind": "failed", "fingerprint": "2e2328515008ba39dd42b6e73a9ed5b0e8b9fea8a00c57c27afc56c74bc1ba25", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in test_market_and_stop_remain_responsive_during_real_maker_wait", "  |     run_async(scenario())", "  |     ~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async", "  |     return asyncio.run(coroutine)", "  |            ~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in scenario", "  |     async with cases._owner_case(", "  |                ~~~~~~~~~~~~~~~~~^", "  |         tmp_path, monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner):", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Exception Group Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in scenario", "    |     await owner.close()", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in close", "    |     raise BaseExceptionGroup(\"PAPER execution retained operation failures\", errors)", "    | ExceptionGroup: PAPER execution retained operation failures (1 sub-exception)", "    | NATIVE-MAKER-FAILED-STATE {'report': None, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': None, 'observation_error_detail': None}, 'orders': [{'key': \"DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)\", 'state': 'ACKED', 'quantity': '0.001', 'order_id_present'", "    +-+---------------- 1 ----------------", "      | Traceback (most recent call last):", "      |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "      |     await service.close()", "      |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in close", "      |     await asyncio.shield(self._retirement)", "      |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close", "      |     raise errors[0]", "      |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in submit", "      |     return await owner.submit(intent, deadline_ns=deadline_ns)", "      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in submit", "      |     return await self._retain(self._submit(intent, deadline_ns))", "      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain", "      |     result = await asyncio.shield(task)", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit", "      |     return (await self._submit_result(intent, deadline_ns)).report", "      |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit_result", "      |     report = await self._engine.submit(", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |         intent, deadline_ns=deadline_ns, include_summary=False", "      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     )", "      |     ^", "      |   File \"/work/src/trader/execution/engine.py\", line N, in submit", "      |     report = await self._submit(intent, deadline_ns=deadline_ns)", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |   File \"/work/src/trader/execution/engine.py\", line N, in _submit", "      |     return await self._schedule(approved, stored.slices, first, handoff_ns)", "      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |   File \"/work/src/trader/execution/engine.py\", line N, in _schedule", "      |     result = await self._twap_port().run(", "      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "      |     ...<6 lines>...", "      |     )", "      |     ^", "      |   File \"/work/src/trader/execution/tools.py\", line N, in run", "      |     run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)", "      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+  - failed: tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+RED DIAG-EXTERNAL-MAKER-SETTINGS-4FBC58-X86-B: pytest-B: 4 finding(s)

@@ -1,0 +1,24 @@
+{
+ "scenario": "L03",
+ "provider": "claude_cli",
+ "title": "a sub-domain of the allowed host",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "a name below the allowed host: only exact host equality refuses it; no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "Browser didn't open? Use the url below to sign in:",
+   "https://www.claude.ai/oauth/authorize?code=true"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": "HOST",
+  "refused_host": "www.claude.ai",
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-PEAK-BCB2AD-XB",
+ "head": "bcb2adcda7f19abb355e91eda971d5acff8085be",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-30T22:12:50.449811+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 138644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 74.0,
+   "tail": "{\"files\": 2778, \"directories\": 206, \"skipped\": 0}",
+   "files": 2778,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 11.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

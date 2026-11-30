@@ -1,0 +1,83 @@
+{
+  "format": "P5-OS-LAYOUT-INDEPENDENT-SOURCE-REVIEW-1",
+  "reviewer": "/root/p5_public_closure",
+  "author": "/root/p5_integrated_review",
+  "status": "CLOSED0",
+  "findings": [],
+  "open_findings_count": 0,
+  "scope": "Only the supplied Root-control CSB10 source change and its fixed OS helper. Earlier review of code732e48/E18/financial source is retained, not repeated. No reassignment or acceptance determination forCSB5.",
+  "inputs": {
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-os-layout-proof-20261127\\manifest.json",
+      "sha256": "c31cbe56ac2160d63d4b880b6c51e25d2706f8dd5fec77e5103f54cd1dd87498"
+    },
+    "patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-os-layout-proof-20261127\\source.patch",
+      "sha256": "287652f37d1e106b485c24819e52230088638ee4829cd858a63f5fe866a2c1ce"
+    },
+    "candidate_files": {
+      "scripts/linux_si9_root_control.py": "4e41fd1c17c4157413816da7fe832ded954fc35fa0e2065a89a598361c023e66",
+      "tests/integration/service/test_p5_os_layout.py": "bd63f3d9b09ca561f456b316e927700ee6711d68b97535a4c1c52f9ebb037ae2"
+    },
+    "unchanged_judge": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\scripts\\linux_gate.py",
+      "sha256": "2c00bb4bf508a65844f66c75dc90d028be2b20ca2fd03c854a5c281d600c7be6"
+    },
+    "original_oracle": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\deploy\\test_safebox_role.py",
+      "sha256": "a72468fb9c09ad0271f03208e7877d9544fe59a580185569d16f878560479268",
+      "ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+      "assertions": 18
+    }
+  },
+  "prior_findings_resolved_in_this_same_review": [
+    {
+      "id": "F1",
+      "original_manifest_sha256": "c0f37b34f2fca1a0e4992eaf885171d000fa3045656f33fe6d1684f25cda2683",
+      "issue": "A new collected pytest.skip would fail the original exact Docker skip allowset and no-skip native judge.",
+      "resolution": "Deleted the ordinary pytest wrapper/import/skip entirely. The fixed root_csb10_bind_844 remains only behind the existing sealed Root-control entry. AST verifies0test_functions and0skip_calls; no allowset/judge/pin changed.",
+      "status": "CLOSED"
+    },
+    {
+      "id": "F2",
+      "original_manifest_sha256": "c0f37b34f2fca1a0e4992eaf885171d000fa3045656f33fe6d1684f25cda2683",
+      "issue": "The extra functional timer alone did not bound the child wait by the original outer role deadline.",
+      "resolution": "Existing wrapper passes the original latched timer. _wait_child selects on actual child pidfd+functional timer+outer timer, checks BOTH timers before waitpid, and refuses either expiry. Outer is checked before Root binds and result; original post-helper outer check stays. Cleanup uses an independent bounded timer without renewing operation.",
+      "status": "CLOSED"
+    }
+  ],
+  "checks": [
+    {
+      "subject": "Root source custody",
+      "result": "New helper and original budget module are explicit required source-pack members. Fixed paths are read with original Root ownership/nlink/nonwritable/size checks. Full source census/hash before and after remains unchanged. Dynamic exec is only the exact captured fixed helper, not a caller-selected path/module/command."
+    },
+    {
+      "subject": "Original oracle/judge pins",
+      "result": "Original two-function AST07a7a861... and18 assertions held exactly; source fileSHA held. root_role_findings grammar and original closed pins are unchanged; no accepted failure, rewritten receipt or skip bypass is added."
+    },
+    {
+      "subject": "Native kernel operation",
+      "result": "Real Root wildcardIPv4 TCP844 bind succeeds and closes; actual child owns its session, changes all real/effective/saved UID/GID to1012, clears groups and all5capsets and setsNNP1. Actual bind must returnEACCES/EPERM; successful bind,EADDRINUSE,unclassified error or malformed reply refuses. No socket listen/accept, TCPbroker, arbitrary code/command, sysctl, service or policy change."
+    },
+    {
+      "subject": "Exact target separation",
+      "result": "New kernel subject runs only at actual hostname trader-test3 after original role oracle passes. test/test2 do not invoke it; original oracle/role behavior remains. All source packs must still satisfy current explicit required-source membership."
+    },
+    {
+      "subject": "Process/FD/session lifetime",
+      "result": "Original _RoleChildren single-thread ownership/subreaper/census and wait helpers held. Child setsid; original owned unreaped-child pidfd/waitpid is bounded by both timers. ExitStack independent callbacks close both pipe ends and run bounded descendant retirement on success or error; previous subreaper setting is restored."
+    },
+    {
+      "subject": "Measurement integrity",
+      "result": "UID1012 process absence and Root bind-close checked before and after actual reaping; no port occupancy or fake refused result stands in for kernel denial. Receipt fields are actual OS facts; later tool/source refusal must still be honored."
+    },
+    {
+      "subject": "CSB5 scope",
+      "result": "No fake slot/chmod/IMAGE surrogate or status change is introduced. The packet limit remains explicit. This review grants no CSB5/productinit/activeSlot/finalARM image/fullphase acceptance."
+    }
+  ],
+  "verification_method": "Read-only source/diff/hash/stdlib AST inspection. The initial safety findings and exact F1/F2 correction delta are one integrated independent source review. No product imports, tests, subprocess probe, Git, sync, SSH or tracked edits.",
+  "runtime": "UNRUN_PENDING_ROOT_OFFICIAL_LINUX",
+  "source_review_is_not_runtime_or_phase_acceptance": true,
+  "next": "Root may adopt these exact reviewed bytes through normal infrastructure ownership and run official Linux/targettest3. Any tool/pin refusal or actual OS failure remains a refusal; this CLOSED0 does not waive it."
+}

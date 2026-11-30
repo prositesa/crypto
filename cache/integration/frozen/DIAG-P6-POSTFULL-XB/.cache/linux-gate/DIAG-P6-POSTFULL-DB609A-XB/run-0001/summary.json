@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P6-POSTFULL-DB609A-XB",
+ "head": "db609a983c4cdec6ade4e5572c0f932cf8a2afa2",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results"
+ ],
+ "started_utc": "2026-11-30T22:09:20.251430+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 334264,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 75.1,
+   "tail": "{\"files\": 2778, \"directories\": 206, \"skipped\": 0}",
+   "files": 2778,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 120.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results",
+      "kind": "failed",
+      "fingerprint": "21cd1c8ba2059ec290a3868dba0d1f285b479d541c76b03ba963fc6eda932e6b",
+      "lines": [
+       "E   assert 3 == 1",
+       "E    +  where 3 = len([NativePaperRecoveryObservation(history=_NativeFlatHistory(scopes=(VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>),), latest=(PaperSaved(transition=PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

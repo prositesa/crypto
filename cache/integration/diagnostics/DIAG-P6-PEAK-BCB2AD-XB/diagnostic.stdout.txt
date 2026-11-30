@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/paper/test_financial_venue_limits.py
+......                                                                   [100%]
+6 passed in 9.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T22:12:50.449811+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 138644, "steps": {"snapshot": {"exit": 0, "seconds": 74.0, "tail": "{\"files\": 2778, \"directories\": 206, \"skipped\": 0}", "files": 2778, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 11.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-PEAK-BCB2AD-XB: pytest-B

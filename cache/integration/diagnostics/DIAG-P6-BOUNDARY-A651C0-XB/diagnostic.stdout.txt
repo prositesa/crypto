@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_engine_aggregate.py tests/unit/risk/test_virtual_account.py tests/unit/paper/test_financial_venue_limits.py::test_original_policy_bytes_keep_legacy_fast_and_native_facts_publish_owned_step tests/unit/risk/test_engine_recheck.py::test_a_paper_approval_is_rechecked_through_the_production_composition tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+.........................FF                                              [100%]
+=================================== FAILURES ===================================
+______ test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock _______
+tests/unit/service/test_native_paper_operating_recovery.py:959: in test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:932: in scenario
+    assert states[1].trip(TripKind.DRAWDOWN) is not None
+E   AssertionError: assert None is not None
+E    +  where None = trip(<TripKind.DRAWDOWN: 'DRAWDOWN'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('18.94950000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=37899, denominator=40000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=0, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(Trip(trip_id='trip_24bedd5949d02e959cbcb18a1673126351900b763cd267f3efc0823816e92d49', kind=<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=1800000000020000000, clean_since_ns=None, condition_holds=True, flatten=False, flat_since_ns=None),), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), realized_seen=(), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1800000000000000000, nav=Rational(numerator=1, denominator=1)), EquityPoint(at_ns=1800000000020000000, nav=Rational(numerator=37899, denominator=40000))), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=1, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1800000000020000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +    and   <TripKind.DRAWDOWN: 'DRAWDOWN'> = TripKind.DRAWDOWN
+____ test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size _____
+tests/unit/service/test_native_paper_operating_recovery.py:985: in test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:975: in scenario
+    await _next_day(f, (policy.loss_cool_s + policy.loss_velocity_window_s) * NS_PER_S)
+tests/unit/service/test_native_paper_operating_recovery.py:918: in _next_day
+    await f.r.venue.refresh()
+src/trader/adapters/paper/venue.py:741: in refresh
+    clock = self._clock()
+            ^^^^^^^^^^^^^
+src/trader/adapters/paper/venue.py:231: in _clock
+    return self.market.capture_clock()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/paper/market.py:44: in capture_clock
+    raise ValueError("owned exchange-time correction unavailable")
+E   ValueError: owned exchange-time correction unavailable
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size
+2 failed, 169 passed in 18.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T22:01:05.348729+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 235428, "steps": {"snapshot": {"exit": 0, "seconds": 72.8, "tail": "{\"files\": 2778, \"directories\": 206, \"skipped\": 0}", "files": 2778, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 20.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 169}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock", "kind": "failed", "fingerprint": "23b16fef0cd09e3180fdca3f5495c2c03d97dd11c1f860370a1535f1296a8e7f", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = trip(<TripKind.DRAWDOWN: 'DRAWDOWN'>)", "E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('18.94950000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=37899, denominator=40000), hwm_nav=Rational", "E    +    and   <TripKind.DRAWDOWN: 'DRAWDOWN'> = TripKind.DRAWDOWN"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size", "kind": "failed", "fingerprint": "748ea1f5b51b77df226b828eefe593040de76e7ac37abec3615da2a6d8687241", "lines": ["E   ValueError: owned exchange-time correction unavailable"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size
+RED DIAG-P6-BOUNDARY-A651C0-XB: pytest-B: 3 finding(s)

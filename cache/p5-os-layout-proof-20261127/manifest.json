@@ -1,0 +1,125 @@
+{
+  "task": "P5 original CSB5/CSB10 OS witnesses only",
+  "source_head_supplied_by_coordinator": "eda78f06",
+  "code_head_supplied_by_coordinator": "732e48b9a18b767d44430b0aa19987a6947296bf",
+  "status": "CSB5_BLOCKED_SOURCE_CSB10_IMPLEMENTED_UNRUN_PENDING_OFFICIAL_LINUX",
+  "candidate_files": {
+    "scripts/linux_si9_root_control.py": {
+      "before_sha256": "ca791b5d4e7aa94b79ebef046fa385326f3fef3ca803362111769535b7dd99ec",
+      "after_sha256": "4e41fd1c17c4157413816da7fe832ded954fc35fa0e2065a89a598361c023e66",
+      "before_size": 98059,
+      "after_size": 99416,
+      "module_compile": "PASS_DEVELOPMENT_ONLY"
+    },
+    "tests/integration/service/test_p5_os_layout.py": {
+      "before_sha256": null,
+      "after_sha256": "bd63f3d9b09ca561f456b316e927700ee6711d68b97535a4c1c52f9ebb037ae2",
+      "before_size": 0,
+      "after_size": 8623,
+      "module_compile": "PASS_DEVELOPMENT_ONLY"
+    }
+  },
+  "patch_sha256": "287652f37d1e106b485c24819e52230088638ee4829cd858a63f5fe866a2c1ce",
+  "baseline_source_sha256": {
+    "scripts/linux_si9_root_control.py": "ca791b5d4e7aa94b79ebef046fa385326f3fef3ca803362111769535b7dd99ec",
+    "scripts/linux_gate.py": "2c00bb4bf508a65844f66c75dc90d028be2b20ca2fd03c854a5c281d600c7be6",
+    "tests/unit/deploy/test_safebox_role.py": "a72468fb9c09ad0271f03208e7877d9544fe59a580185569d16f878560479268",
+    "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+    "src/trader_safebox/sbx.py": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7",
+    "src/trader_safebox/bootstrap.py": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9",
+    "src/trader_safebox/si/__init__.py": "c0f86c9b3d4d20358397e07a8c3da363370c08ecbd01122b3550bbeaa2cbb18a",
+    "deploy/router/supervisor_image.py": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "deploy/router/entrypoint.sh": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261"
+  },
+  "original_oracle": {
+    "file_sha256": "a72468fb9c09ad0271f03208e7877d9544fe59a580185569d16f878560479268",
+    "ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+    "assertions": 18,
+    "changed": false
+  },
+  "integration": {
+    "entry": "existing sbox-installed-role / _role_oracle, after original native child passes",
+    "target": "actual socket.gethostname() == trader-test3; test/test2 do not invoke the added subject",
+    "root_source_requirements_added": [
+      "tests/integration/service/test_p5_os_layout.py",
+      "tests/support/journal_wait.py"
+    ],
+    "source_seal": "fixed path read with original _role_source_data from full sealed source census",
+    "receipt": "P5-OS-LAYOUT JSON in original Root-control log; failure refuses existing case",
+    "gate_or_snapshot_tool_code_changed": false,
+    "closed_existing_receipt_grammar_changed": false,
+    "expected_known_hash_refusal": null,
+    "ordinary_pytest_test_functions": 0,
+    "pytest_skips_added": 0
+  },
+  "CSB5": {
+    "status": "BLOCKED_SOURCE_NO_ORIGINAL_ACTIVE_SLOT_CONSTRUCTOR",
+    "required_path": "/data/sb/releases/{sv,current,STATE}",
+    "facts": [
+      {
+        "file": "src/trader_safebox/sbx.py",
+        "line": 143,
+        "fact": "Layout and production_layout supply state/run/socket/trust paths; no release/active-slot path or DAC constructor."
+      },
+      {
+        "file": "src/trader_safebox/bootstrap.py",
+        "line": 1,
+        "fact": "IMAGE bootstrap explicitly maintenance-only, neither initialization nor active-slot approval."
+      },
+      {
+        "file": "src/trader_safebox/si/__init__.py",
+        "line": 1,
+        "fact": "SI0 data-only module; classifier/installation comes later."
+      },
+      {
+        "file": "deploy/router/supervisor_image.py",
+        "line": 3492,
+        "fact": "prepare-role sbox observes mount and publishes role lease, not a slot."
+      },
+      {
+        "file": "deploy/router/supervisor_image.py",
+        "line": 3650,
+        "fact": "serve-sbox checks IMAGE bootstrap and prepares only /run/sbox-local before maintenance bootstrap."
+      }
+    ],
+    "not_substituted": [
+      "test-only chmod directory",
+      "immutable /opt/sbox-bootstrap IMAGE files",
+      "deploy-owned unrelated /data/releases (UID1003 writable by production policy)"
+    ],
+    "passing_test_created": false,
+    "next_requirement": "Root measures original startup/defines the minimum approved P5 production slot dependency; then exercise that real constructor for every original service UID."
+  },
+  "CSB10": {
+    "status": "SOURCE_IMPLEMENTED_RUNTIME_UNRUN",
+    "review_F1": "FIX_IMPLEMENTED_PENDING_REVIEW: removed ordinary pytest wrapper and its unapproved skips; helper remains Root-control-only, original oracle/cleanup/target unchanged.",
+    "review_F2": "FIX_IMPLEMENTED_PENDING_REVIEW: pass original outer role timer into helper; actual retained-child pidfd wait selects both original outer and functional timer, no outer renewal; independent bounded cleanup retained.",
+    "kernel_oracles": [
+      "original target hostname/aarch64 and actual Root saved/effective/real IDs",
+      "actual no pre-existing UID1012 sbweb process",
+      "Root wildcard TCP bind844 succeeds and closes before child fork",
+      "child own session, actual saved/effective/real UID/GID1012 and empty groups",
+      "actual CapInh/Prm/Eff/Bnd/Amb all zero and NoNewPrivs1",
+      "same wildcard TCP844 bind must return EACCES/EPERM; success/EADDRINUSE/other failures refuse",
+      "child exits/reaps, UID1012 absence and Root bind-close repeated"
+    ],
+    "no_mutation": "No sysctl, RouterOS, service, port, listener, filesystem DAC or launch-policy adjustment.",
+    "ownership": "Existing private single-thread _RoleChildren, real unreaped-child pidfd/waitpid, child setsid, ExitStack independent FD cleanup and bounded retirement.",
+    "wait": "Actual child wait selects both original unchanged outer role timer and FUNCTIONAL_JOURNAL_WAIT_MS timer from sealed tests/support/journal_wait.py; deadline checks before each Root bind; separate bounded functional cleanup."
+  },
+  "development_compilation": {
+    "new_modules": "2 PASS; compile() only, no execution/import",
+    "new_embedded_child_program_strings": 0,
+    "existing_embedded_program_strings": "unchanged",
+    "runtime_tests": "UNRUN_PENDING_LINUX_BY_ROOT",
+    "ruff_mypy_gates": "UNRUN_BY_THIS_TASK"
+  },
+  "scope_limits": [
+    "No tracked, Git, sync, SSH, actual environment/credential reads, product runtime or tests on Windows.",
+    "No C3/C4/CSB1/CSB2/CSB3/G06/CP-PWR/recorded-outage changes.",
+    "Prior independent source review at code732e48 remains CLOSED0 separately; this task creates only OS acceptance proof source.",
+    "Root owns infrastructure announcement/adoption, official target test3 launch and all acceptance decisions."
+  ]
+}

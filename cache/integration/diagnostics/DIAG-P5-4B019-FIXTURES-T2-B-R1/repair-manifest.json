@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "state": "CURRENT_COMMITTED_THREE_FIXTURES_NO_OVERLAYS_OR_OBSERVERS",
+  "source_expected_head": "4b019a2b90a207a021396578b68953b6f7bada2e",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_a_silent_timeout_preserves_none_and_reaps_its_actual_session"
+  ],
+  "observed_selectors": [],
+  "original_unobserved_selectors": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_a_silent_timeout_preserves_none_and_reaps_its_actual_session"
+  ],
+  "source_files": [],
+  "source_pins": [
+    {
+      "path": "tests/unit/scaffold/test_bounded_process_contracts.py",
+      "sha256": "7fb8ff53a8e3de5255f60d1736762f005ccc48eb6b74b3147412f0dda3a302fc"
+    },
+    {
+      "path": "tests/unit/scaffold/test_hypothesis.py",
+      "sha256": "a1d9e9d921d4ad5c19c31a0efa5909ce8dd753c57ec2b7ba33e698d33004b4ea"
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "sha256": "845e298ff78ce07d63acf507ae70ba2c7dfeef45a165798d243e95d0ec8d6021"
+    }
+  ],
+  "staging": [],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "d6077576b778934f59b5918d99a09b85014918f5e3a5eae2bbcffb24b24d5e4c",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "qualification": "NONE_DIAGNOSTIC_ONLY",
+  "required_x86_manifest": {
+    "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-bounded-child-repair-20261130/probe-r1/MANIFEST-XB.json",
+    "sha256": "750f973fe933e74747cf8a23c56ab91bce11f5502787e3c22521f43115faf051"
+  }
+}

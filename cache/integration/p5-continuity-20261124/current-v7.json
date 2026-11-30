@@ -28975,13 +28975,8 @@
       },
       "active_product_jobs": [
         {
-          "session": 35416,
-          "state": "TERMINAL1_REAPED_X86_RED_ONE_ORACLE"
-        },
-        {
           "session": 35816,
-          "label": "P5-FINAL-B04924DE-20261130-NATIVE",
-          "state": "RUNNING_B3_ONLY; B2terminalRED2; originalsamplerstoppederrorpreserved"
+          "state": "RUNNING_ORIGINAL_B049_NATIVE_B3_ONLY_LOADERROR_PRESERVED"
         }
       ],
       "current_state": "P5_OPEN_ONE_ACTUAL_FINAL_TRAIN_RUNNING_SAME_B049_X86_NATIVE_NO_EXTRA_SOURCE_WORK",
@@ -29097,8 +29092,7 @@
         "current_product_jobs": [
           {
             "session": 35816,
-            "label": "P5-FINAL-B04924DE-20261130-NATIVE",
-            "state": "RUNNING_B3_ONLY; B2terminalRED2; originalsamplerstoppederrorpreserved"
+            "state": "RUNNING_ORIGINAL_B049_NATIVE_B3_ONLY_LOADERROR_PRESERVED"
           }
         ],
         "completed_collection_roles": [
@@ -29138,7 +29132,7 @@
           "status": "CLOSED0_SOURCE_REVIEW_ONLY"
         },
         "acceptance_verdict": "RED_X86_NATIVE_PENDING_NO_PHASE_ACCEPTANCE",
-        "last_observed_utc": "2026-11-30T11:06:56.136637+00:00",
+        "last_observed_utc": "2026-11-30T12:24:22.093443+00:00",
         "partial_components": {
           "x86_tools": "All original tools exit0; ruff-check/format/mypy/lint-imports/lock-verify",
           "x86_A": {
@@ -29169,7 +29163,7 @@
           "native_B1_B2_B3": {
             "B1": "GREEN22005",
             "B2": "TERMINAL_RED20196PASS2FAIL_20198SELECTED",
-            "B3": "RUNNING_LAST3PERCENT_NO_FINAL_VERDICT",
+            "B3": "RUNNING_LAST65PERCENT_NO_FINAL_VERDICT",
             "target": "test3_serial"
           },
           "native_B1": {
@@ -29204,8 +29198,9 @@
         "publication_decisions_all18": "NULL_PENDING_ACTUAL_TERMINALS_MERGE_AND_API",
         "observed_slow_native_work": "B2 latest stack subjects advanced through native PAPER operating-recovery cases at the same printed47percent. Actual load sample1396 exit0: hostload3.73/16cores, container memory2338709504 bytes, cgroup nr_throttled0. Metadata only, no current fail inferred.",
         "latest_user_status_answer": {
-          "utc": "2026-11-30T06:38:00Z",
-          "answer": "P5notclosed. A2030passbothplatforms; XB_B/nativeB1 ongoing plusB2/B3. About8h remaining based on prior completed native durations, conditional on GREEN; then merge/publication."
+          "utc": "2026-11-30T12:24:22.093443+00:00",
+          "question": "Remaining tests orclose today?",
+          "answer": "Testsremain: originalB3 then full corrected-source acceptance x86+native andmerge/docs. Basedmeasuredprior durations likelyearlytomorrow ifGREEN; no todaypromise. Continueoriginalgoal."
         },
         "pending_test_repair": {
           "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-gate-target-repair-20261130/candidate-v1/DELIVERY.json",
@@ -29224,10 +29219,10 @@
           "committed_worktree": {
             "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-target-oracle-wt-20261130",
             "branch": "codex/p5-target-oracle-b049",
-            "head": "3b42bd5d6eb6c25df3eaa22fa373db5fc936a1bf",
-            "tree": "30bd35256be620ceb7b4366671dafdfb289feac6",
+            "head": "35b06660274fe670fe220f5cb414f0606ad41949",
+            "tree": "03a6cc23991ca9e5604fcdf226530a1e70cc5f44",
             "src": "b0841f74c0fd95d028bb2899ec49f6c498122791",
-            "status": "CLEAN_VERIFIED_AFTER_COMMIT",
+            "status": "CLEAN_COMMITTED",
             "changed_paths": [
               "docs/HANDOFF.md",
               "docs/spec/mistakes-ledger.md",
@@ -29240,8 +29235,8 @@
               "sha256": "b94582214b6e1fad093e92e2dbdf5ef33517069cd7981652ccc0960a20909782",
               "status": "CLOSED0_SOURCE_REVIEW_ONLY"
             },
-            "prior_source_head": "0be33abc6dfb88dee6330464e4485e121e12ffae",
-            "latest_commit_scope": "Meaningful measured host-observer result/lesson only in HF+mistakes-ledger; test845/source/Tool held",
+            "prior_source_head": "4b019a2b90a207a021396578b68953b6f7bada2e",
+            "latest_commit_scope": "HF-only actual XB140/native3 result; all code/deps/Tool/source pins same4b019. No retagged old-source tests.",
             "historical_adoption_manifest": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-gate-target-repair-20261130/adopted-0be33/actual-source.json",
             "historical_manifest_sha256": "44c66a613e6bd2ac2d0f7f812fe7e1deeda24973af40f99336cac638f0945263",
             "current_metadata_review": "Root reviewed actual2-document diff against measured raw records; no new source edits or runtime credit."
@@ -29259,7 +29254,11 @@
           "actual_new_H": "UNSET; Wcurrently3b42; wait complete oldnativeallfailures and actualresultHFcommit, then integrate/freeze exactfinalH",
           "controller_sha256": "68cf7b782312041403c8406dbf3e9060bc1e998f899c0fc2e046dd49ae104c06"
         },
-        "latest_user_steering": "VPS questions are hypothetical only; user explicitly says do not perform migration or stop Phase5 work. Native session35816 untouched and still running; no product scope/target/acceptance decision changed.",
+        "latest_user_steering": {
+          "utc": "2026-11-30T12:50:59.452204+00:00",
+          "request": "User explicitly approved amending project rules to stop whole reruns caused by small/prose changes; latest asks what remains.",
+          "work": "Published five-doc amendment, merged into isolated repair source; finish originalB3, exact-source delta safety, merge/publication."
+        },
         "root_current_head_held": "b04924de05787c96db7b94565ed55d3b196ded7f; clean verified while W commit0be33 created",
         "native_load_failure": {
           "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b049-native-ssh-20261130\\MEASUREMENT.json",
@@ -29297,8 +29296,102 @@
           "predicate": "type(failure.stdout) is bytes; actualNone",
           "known_contract": "CPython TimeoutExpired maylegit None when no chunkobserved; helper killpg+second communicate bare re-raises original exception",
           "cause_status": "STARTUP_OR_READER_TIMING_OR_LATE_DRAIN_DATA_STILL_UNKNOWN; no corruption/memory/importcausationclaimed",
-          "next": "p5_default_contract_repairs prepares ONE passive original-case probe/recipe (x86 first); no guessed5s increase/helper/sourcechange",
-          "current_source_W": "3b42 held; originaltestbodyunchanged"
+          "next": "Same source-owner helper prepares CACHE-only minimal documented Optional[bytes] oracle correction with actual finaldrain + all existing real PID/session/group/retirement proof, or flags insufficient; no guessedtiming/helperchange. RootW still3b42 unchanged.",
+          "current_source_W": "3b42 held; originaltestbodyunchanged",
+          "probe_R1": {
+            "packet": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-bounded-child-repair-20261130/probe-r1",
+            "delivery_sha256": "ef5ba3f8b2a37dd6ccf24a161d44bb4ec8ea691801596aca02f2fa6d76d6d047",
+            "source_head": "3b42bd5d6eb6c25df3eaa22fa373db5fc936a1bf",
+            "tracked_overlays": 0,
+            "original_timeout_s": 5,
+            "XB": {
+              "session": 15349,
+              "state": "TERMINAL0_REAPED",
+              "passed": 1,
+              "test_seconds": 5.13,
+              "existing_elapsed_ns": 5009544921,
+              "archive_sha256": "667d828f4f5982360d14db0cc0036b3ba83c574a73cba1351a31d12a7247fa09",
+              "frozen_removed": true
+            },
+            "native_test2": {
+              "session": 75943,
+              "state": "TERMINAL0_REAPED",
+              "passed": 1,
+              "existing_elapsed_ns": 5021664405,
+              "archive_sha256": "b300c52314a0b66e8583f85f53dec9466700f39ffb7ad1d29c987ae03a48d84a",
+              "frozen_removed": true,
+              "capture_records": 2,
+              "actual_tests": 1,
+              "duplicate_note": "Two identical rP records, sameobjectids/sequence/elapsed; not two runs",
+              "idle_read": "ROOT-TEST2-IDLE-ONCE.json at11:22:46UTC uid0 trader-test2, otherpython[], kernelflockFREE; noforeignmutation",
+              "authority": "readmeanswers2642 P5-AUTONOMY-IDLE-TESTS, max2natives, finaltest3; loanreleasedatverifiedterminal/ownedcleanup"
+            },
+            "capture_result": "BOTH normal focused originalcases captured bytes at firsttimeout, second originalcommunicate returnedstr samePIDs/stderr, originalexceptionidentityheld, actualparentreaped/grandretired. Historicalfull-loadNoneNOTreproduced, no sourcecorruption/startup/memorycauseclaim.",
+            "qualification": "NONE_DIAGNOSTIC_ONLY"
+          },
+          "candidate_adopted": {
+            "head": "4b019a2b90a207a021396578b68953b6f7bada2e",
+            "fixture_sha256": "7fb8ff53a8e3de5255f60d1736762f005ccc48eb6b74b3147412f0dda3a302fc",
+            "delivery_sha256": "a926c66bf214f9bc89a172dd3de420c2c8dd1b720e1a4507fb0548e0a20d411a",
+            "source_review": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-clock-canary-20261129-prep/integrated-review-current/bounded-child-fixture-v2-source-review.json",
+            "review_sha256": "62a0e3808ac1670cfd08d43f0713f4bfc71280247ecc36fe5139d77a1b8bef1b",
+            "source_status": "CLOSED0_SOURCE_ONLY",
+            "proof": "Optional original TE snapshot None-or-bytes unchanged identity; complete ACTUAL binary reap fullstderr/both PIDs/sameSIDPGID/realretirement required. No missingfinalData can PASS; no timing/helper change."
+          },
+          "focused_XB": {
+            "session": 81347,
+            "state": "TERMINAL0_REAPED",
+            "label": "QUAL-P5-4B019-FIXTURES-XB-B-R1",
+            "status": "GREEN",
+            "passed": 140,
+            "required": [
+              "tests/unit/scaffold/test_bounded_process_contracts.py",
+              "tests/unit/scaffold/test_linux_gate.py"
+            ],
+            "pregate_exit": 0,
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "archive_sha256": "f797297ff7e55a357f8159d4e6e6623d99a45b5b87a4951943d727e8af333dc9",
+            "frozen_removed": true,
+            "phase_acceptance": false
+          },
+          "focused_native_diag": {
+            "session": 59159,
+            "state": "TERMINAL0_REAPED",
+            "label": "DIAG-P5-4B019-FIXTURES-T2-B-R1",
+            "target": "test2",
+            "selectors": 3,
+            "packet": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-bounded-child-repair-20261130/validate-4b019",
+            "caller_sha256": "d6077576b778934f59b5918d99a09b85014918f5e3a5eae2bbcffb24b24d5e4c",
+            "manifest_sha256": "1a3aacc50dedff55a62a93b4a1ad5057dd0be5d941f29d9021b79cb962531c0e",
+            "runtime_grade": "DIAGNOSTIC_ONLY",
+            "adaptation": "Same proven original caller lifecycle; zero staging/overlays/observers; realformal exactH140GREEN evidence consumed, no syntheticproof; other8functions ASTheld; staticF821/F822/F823/TC0040.",
+            "passed": 3,
+            "stage_seconds": 13.9,
+            "frozen_removed": true,
+            "archive_sha256": "2b457df171ecb9651bcf781d81dc196bae3fb27622952636c561f83c924713b7",
+            "load_samples": 8,
+            "load_errors": 0,
+            "borrowed_test2": "RELEASED_AFTER_VERIFIED_TERMINAL_ARCHIVE_OWNED_CLEANUP",
+            "phase_acceptance": false
+          },
+          "source_association_35b066": {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep\\integrated-review-current\\phase5-isolated-35b066-integrated-source-association.json",
+            "sha256": "9a535640d4b688e47a6c05d661e261b3b15b76149881363abc37a7fffef83cce",
+            "status": "CLOSED0_SOURCE_REVIEW_ONLY; actual4b019 runtime140/3 stays attributed there, not retagged35b or later merge."
+          }
+        },
+        "delta_prose_amendment": {
+          "decision": "FINAL-TRAIN-DELTA-DOCS-20261130",
+          "published_main": "5cbe92a8c235131d50e30dd229021f2d22712849",
+          "isolated_merge": "ee1c21812ee314d4f07d70eb848a94db72a651bf",
+          "isolated_tree": "eb6cd63998e18f9c76c8887a7f033a21714a2e05",
+          "src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+          "scope": "Prose-only metadata never disqualifies delta. Six conditions; actual repaired-head failed/affected+mandatory safety/tools, both platforms B/requiredA; old sources retained, no RED/missing/UNKNOWN retag. Original native running; official delta plumbing under same integrated review.",
+          "root_head_still": "b04924de05787c96db7b94565ed55d3b196ded7f"
+        },
+        "sync89152": {
+          "exit": 1,
+          "reason": "LOCK_HELD preserved; no lock break or second watch"
         }
       }
     },

@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-4B019-FIXTURES-XB-B-R1",
+ "label": "QUAL-P5-4B019-FIXTURES-XB-B-R1",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-4B019-FIXTURES-XB-B-R1",
+  "--",
+  "tests/unit/scaffold/test_bounded_process_contracts.py",
+  "tests/unit/scaffold/test_linux_gate.py"
+ ],
+ "before": {
+  "utc": "2026-11-30T12:11:59Z",
+  "head": "4b019a2b90a207a021396578b68953b6f7bada2e",
+  "tree": "1a6ab97cf7aca9798b87d7229c343d784ef1dec4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "be6032ce84c92f0fa35199a054ec7ad6d7fbb4c2b3391efe531ff2a4718de530"
+ },
+ "after": {
+  "utc": "2026-11-30T12:13:07Z",
+  "head": "4b019a2b90a207a021396578b68953b6f7bada2e",
+  "tree": "1a6ab97cf7aca9798b87d7229c343d784ef1dec4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "be6032ce84c92f0fa35199a054ec7ad6d7fbb4c2b3391efe531ff2a4718de530"
+ },
+ "scope": {
+  "base": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/scaffold/test_bounded_process_contracts.py",
+   "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_bounded_process_contracts.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_bounded_process_contracts.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+   ],
+   "pregate_stdout_sha256": "e7a6b49373023f4c4c9bed2a2bd734f3937a5bfb913a3c9a4bbe7d6cbbf6c617",
+   "source_head": "4b019a2b90a207a021396578b68953b6f7bada2e",
+   "source_tree": "1a6ab97cf7aca9798b87d7229c343d784ef1dec4",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P5-4B019-FIXTURES-XB-B-R1: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 370480
+}

@@ -1,0 +1,77 @@
+{
+  "classification": "HOST_TOOL_INPUT_CAUSE_ONLY_NOT_TEST_OR_ACCEPTANCE",
+  "source_head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-COLLECT",
+  "gate_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+  "manifest_sha256": "51ad9e618b68d9e0a06427814ece3306960c625303ab14d52f77e732389f8074",
+  "first_original_e18_leaves": [
+    {
+      "ordinal": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\core-wheels\\x86_64\\alembic-1.20.0-py3-none-any.whl",
+      "bytes": 268719,
+      "actual_sha256": "77eb101048d95f982c0353e9233404889dcd7a6fc244c107836c0e2fc9cf7d9d",
+      "expected_sha256": "77eb101048d95f982c0353e9233404889dcd7a6fc244c107836c0e2fc9cf7d9d"
+    },
+    {
+      "ordinal": 1,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\core-wheels\\x86_64\\annotated_types-0.8.0-py3-none-any.whl",
+      "bytes": 13427,
+      "actual_sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "expected_sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+    }
+  ],
+  "status": "ORIGINAL_HOST_REFUSAL_MEASURED_NO_BYPASS",
+  "exception_chain": [
+    {
+      "type": "InfraError",
+      "message": "installed-role artifact identity refused",
+      "errno": null,
+      "filename": null,
+      "frames": [
+        {
+          "file": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b049-host-artifact-cause-20261130\\capture_first_e18_leaves.py",
+          "function": "main",
+          "line": 45
+        },
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-COLLECT\\scripts\\linux_gate.py",
+          "function": "_role_host_artifact",
+          "line": 3429
+        }
+      ]
+    },
+    {
+      "type": "FileNotFoundError",
+      "message": "[WinError 2] The system cannot find the file specified: 'C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p5-e18-native-uid-proof-20261126\\\\core-wheels\\\\x86_64\\\\anyio-4.16.0-py3-none-any.whl'",
+      "errno": 2,
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\core-wheels\\x86_64\\anyio-4.16.0-py3-none-any.whl",
+      "frames": [
+        {
+          "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-COLLECT\\scripts\\linux_gate.py",
+          "function": "_role_host_artifact",
+          "line": 3427
+        },
+        {
+          "file": "<captured:scripts/deploy/build_image_context.py>",
+          "function": "_read",
+          "line": 526
+        },
+        {
+          "file": "<captured:scripts/deploy/build_image_context.py>",
+          "function": "_read_windows",
+          "line": 496
+        },
+        {
+          "file": "C:\\Python314\\Lib\\pathlib\\__init__.py",
+          "function": "lstat",
+          "line": 661
+        }
+      ]
+    }
+  ],
+  "current_original_leaf": {
+    "ordinal": 2,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\core-wheels\\x86_64\\anyio-4.16.0-py3-none-any.whl",
+    "expected_sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+  }
+}

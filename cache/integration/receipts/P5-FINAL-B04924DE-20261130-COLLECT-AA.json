@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-COLLECT",
+ "label": "P5-FINAL-B04924DE-20261130-COLLECT-AA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P5-FINAL-B04924DE-20261130-COLLECT-AA",
+  "--",
+  "tests/architecture",
+  "tests/unit/config/test_static_rules.py",
+  "tests/unit/config/test_bootstrap.py",
+  "tests/unit/ctl/test_entry.py",
+  "tests/unit/ctl/test_market_entry.py",
+  "tests/unit/store/test_database_names.py",
+  "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+  "tests/unit/scanner/test_scanner_goldens.py",
+  "--collect-only",
+  "--color=no",
+  "-m",
+  "probes or not probes"
+ ],
+ "before": {
+  "utc": "2026-11-30T03:59:23Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
+ "after": {
+  "utc": "2026-11-30T03:59:57Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-FINAL-B04924DE-20261130-COLLECT-AA: pytest-A: 1 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 78420
+}

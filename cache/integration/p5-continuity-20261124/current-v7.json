@@ -28741,7 +28741,7 @@
           "frozen_absent_verified": true
         }
       },
-      "last_continuity_update_utc": "2026-11-30T04:58:43.147924+00:00",
+      "last_continuity_update_utc": "2026-11-30T07:26:59.182396+00:00",
       "source_review_current_inputs": {
         "path": "R/.cache/p5-final-clock-canary-20261129-prep/integrated-review-current/source-review-inputs-c65ea080.json",
         "sha256": "ae827a7ba6a3514820268de8e82df17ac47b60c2523e9a5d356e36614d41965c",
@@ -29135,7 +29135,7 @@
           "status": "CLOSED0_SOURCE_REVIEW_ONLY"
         },
         "acceptance_verdict": "PENDING_ACTUAL_RUNS",
-        "last_observed_utc": "2026-11-30T04:57:52Z",
+        "last_observed_utc": "2026-11-30T07:26:08Z",
         "partial_components": {
           "x86_tools": "All original tools exit0; ruff-check/format/mypy/lint-imports/lock-verify",
           "x86_A": {
@@ -29143,7 +29143,7 @@
             "stage_seconds": 386.7,
             "status": "GREEN_COMPONENT_NOT_PHASE_ACCEPTANCE"
           },
-          "x86_B": "RUNNING; own Docker container measured active99.94percent CPU; log buffers until completion",
+          "x86_B": "RUNNING_NO_FINAL_VERDICT; last measured own container CPU100percent/memory2.224GiB of4GiB",
           "native_A": {
             "passed": 2030,
             "failed": 0,
@@ -29153,7 +29153,21 @@
             "identity": "PROVEN_CLEAN_AND_UNCHANGED",
             "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P5-FINAL-B04924DE-20261130-NATIVE-A.json"
           },
-          "native_B1_B2_B3": "B1_RUNNING; B2/B3_QUEUED_SERIAL_ON_TEST3"
+          "native_B1_B2_B3": {
+            "B1": "GREEN22005",
+            "B2": "RUNNING_13PERCENT_NO_FINAL_VERDICT",
+            "B3": "QUEUED",
+            "target": "test3_serial"
+          },
+          "native_B1": {
+            "passed": 22005,
+            "failed": 0,
+            "skipped": 0,
+            "stage_seconds": 8624.1,
+            "status": "GREEN_BATCH_MEMBER_ONLY",
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P5-FINAL-B04924DE-20261130-NATIVE-B1.json"
+          }
         },
         "actual_collection_counts": {
           "A": 2030,
@@ -29161,7 +29175,12 @@
           "B_default_marker_deselected": 2
         },
         "publication_draft": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-clock-canary-20261130-r2/publication-inputs/actual-inputs.draft.json",
-        "publication_decisions_all18": "NULL_PENDING_ACTUAL_TERMINALS_MERGE_AND_API"
+        "publication_decisions_all18": "NULL_PENDING_ACTUAL_TERMINALS_MERGE_AND_API",
+        "observed_slow_native_work": "Original diagnostic stacks show architecture scope scans, then PAPER restore/financial canonical decoding and MappingProxy-aware codec traversal; no guard or deadline changed and no failure inferred from dumps.",
+        "latest_user_status_answer": {
+          "utc": "2026-11-30T06:38:00Z",
+          "answer": "P5notclosed. A2030passbothplatforms; XB_B/nativeB1 ongoing plusB2/B3. About8h remaining based on prior completed native durations, conditional on GREEN; then merge/publication."
+        }
       }
     },
     "pre_b670_stale_root_status_preserved": {

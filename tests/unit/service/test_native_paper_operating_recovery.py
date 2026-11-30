@@ -26,7 +26,10 @@ from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.config.support import row
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.paper import DEADLINE, order
-from tests.unit.paper.test_financial_restart import audited_midnight_opening
+from tests.unit.paper.test_financial_restart import (
+    advance_to_current_midnight,
+    audited_midnight_opening,
+)
 from tests.unit.paper.test_financial_root import FinancialRig, financial_rig, open_position
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
@@ -81,9 +84,10 @@ from trader_domain.exec_machine import OrderState
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
+from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2, TradeOutcome
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.risk_sizing import KellyTerms
 from trader_domain.risk_state import (
     DAY_NS,
     RiskPolicy,
@@ -856,7 +860,12 @@ def _calculation_baselines(f: FinancialRig) -> tuple[RiskState, ...]:
 
 
 def _calculation_observe(
-    f: FinancialRig, states: tuple[RiskState, ...], policy: RiskPolicy
+    f: FinancialRig,
+    states: tuple[RiskState, ...],
+    policy: RiskPolicy,
+    *,
+    outcomes: tuple[TradeOutcome, ...] | None = None,
+    kelly_terms: KellyTerms | None = None,
 ) -> tuple[RiskState, ...]:
     """Original OBSERVE math over actual SQL/cut/order DATA and strict native codecs.
 
@@ -895,6 +904,8 @@ def _calculation_observe(
         corrected_now_ns=f.r.clock.now_utc_ns(),
         observe_only=True,
         risk_policy=policy,
+        outcomes=outcomes,
+        kelly_terms=kelly_terms,
     )
     return tuple(row.state for row in _observe_current_states(observed))
 
@@ -902,20 +913,35 @@ def _calculation_observe(
 async def _close_at(f: FinancialRig, *, serial: int, bid: str) -> None:
     f.r.inputs.bids = ((Decimal(bid), Decimal(100)),)
     f.r.inputs.asks = ((max(f.r.inputs.asks[0][0], Decimal(bid) + 1), Decimal(100)),)
-    f.r.inputs.publish()
+    f.r.inputs.publish(new_book=True)
     request = order(f.r.settings.profiles[0], serial=serial, reduce_only=True, side=Side.SELL)
     f.source.declare(request)
     await f.r.venue.submit_order(DispatchToken(request.dispatch_key), request, deadline_ns=DEADLINE)
+    f.r.inputs.publish()
+    await f.r.venue.refresh()
+    cut = f.account().capture()
+    assert all(engine.quantity == 0 for state in cut.states for engine in state.engines)
+    assert any(
+        fill.price == Decimal(bid)
+        for state in cut.states
+        for engine in state.engines
+        for fill in engine.fills
+        if any(
+            row.order_id == fill.order_id and row.request.dispatch_key == request.dispatch_key
+            for row in engine.orders
+        )
+    )
 
 
 async def _next_day(f: FinancialRig, elapsed_ns: int) -> None:
-    old = f.account().capture()
-    f.r.clock.advance_ns(elapsed_ns)
-    day = f.r.clock.now_utc_ns() // DAY_NS * DAY_NS
-    assert day > old.day_start_utc_ns
-    f.source.openings = (audited_midnight_opening(f, old, day),)
-    f.r.inputs.publish()
-    await f.r.venue.refresh()
+    target = f.r.clock.now_utc_ns() + elapsed_ns
+    while f.r.clock.now_utc_ns() < target:
+        old = f.account().capture()
+        # Reuse the fixture's original probe/RTT/market/wire producers at each
+        # actual injected UTC boundary; no expired correction or age waiver.
+        day = advance_to_current_midnight(f)
+        f.source.openings = (*f.source.openings, audited_midnight_opening(f, old, day))
+        await f.r.venue.refresh()
 
 
 def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: Path) -> None:
@@ -930,6 +956,8 @@ def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: 
             assert states[0].trip(TripKind.DRAWDOWN) is None
             assert states[1].scope.venue is VenueId.BINANCE
             assert states[1].trip(TripKind.DRAWDOWN) is not None
+            assert Decimal("0.25") <= states[1].ledger.drawdown < Decimal("0.40")
+            assert states[1].trip(TripKind.TOTAL_LOSS) is None
             pending = order(f.r.settings.profiles[0], serial=3, quantity="0.01", price="90")
             f.source.declare(pending)
             await f.r.venue.submit_order(
@@ -986,27 +1014,38 @@ def test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size(tmp_pa
 
 
 @contextmanager
-def _issued_observations() -> Iterator[list[NativePaperRecoveryObservation]]:
+def _issued_observations() -> Iterator[
+    tuple[list[NativePaperRecoveryObservation], list[str], list[int]]
+]:
     """Read only the original Source-issued calculation input, without replacing a call."""
     code = prepare_operating_recovery.__code__
+    census = PaperRepository._read_native_operating_recovery.__code__
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before[i] is None)
     observed: list[NativePaperRecoveryObservation] = []
+    callers: list[str] = []
+    reads = [0]
 
     def entered(actual: CodeType, _offset: int) -> None:
+        if actual is census:
+            reads[0] += 1
+            return
         assert actual is code
         cut = sys._getframe(1).f_locals["cut"]
         assert type(cut) is NativePaperRecoveryCut
         observed.append(cut.observation)
+        callers.append(sys._getframe(2).f_code.co_name)
 
     monitor.use_tool_id(tool, "native-observe-effective-policy")
     monitor.register_callback(tool, monitor.events.PY_START, entered)
     monitor.set_local_events(tool, code, monitor.events.PY_START)
+    monitor.set_local_events(tool, census, monitor.events.PY_START)
     try:
-        yield observed
+        yield observed, callers, reads
     finally:
         monitor.set_local_events(tool, code, 0)
+        monitor.set_local_events(tool, census, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
         monitor.free_tool_id(tool)
         assert tuple(monitor.get_tool(i) for i in range(6)) == before
@@ -1019,9 +1058,12 @@ def test_actual_source_configured_daily_ten_percent_latches_native_closed_result
         async with actual_initial_case(inputs, monkeypatch) as case:
             deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
             await case.runtime.restore_startup_risk(deadline_ns=deadline)
-            with _issued_observations() as observations:
+            with _issued_observations() as (observations, callers, reads):
                 await case.owner.observe_state_async(deadline_ns=deadline)
-            assert len(observations) == 1
+            assert reads == [1]
+            assert callers[0] == "_issue_operating_cut"
+            assert set(callers[1:]) == {"operating_state_unit"}
+            assert all(row is observations[0] for row in observations)
             assert observations[0].observe_only
             assert observations[0].risk_policy.daily_loss_fraction == Decimal("0.10")
             return observations[0].risk_policy

@@ -26,7 +26,9 @@ construction (``Action``), and core's writes still go through the gate's guard.
 import hashlib
 import json
 import secrets
+import sqlite3
 import threading
+from calendar import monthrange
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -50,7 +52,9 @@ from trader_safebox.guard.backstops import (
     Answer,
     Attribution,
     B1Engine,
+    B1_HOLDER,
     B2Flatten,
+    B4_HOLDER,
     Backstop,
     ConfirmRead,
     Form,
@@ -58,9 +62,12 @@ from trader_safebox.guard.backstops import (
     ProtectionLocks,
     ReplaceEnd,
     SqliteStars,
+    StarProof,
+    StarProofConflictError,
     StopStatus,
     Trigger,
     band_edge,
+    replace_holder,
 )
 from trader_safebox.guard.canary import CanaryBook
 from trader_safebox.guard.closed_results import (
@@ -303,6 +310,31 @@ def _native_amount(row: Mapping[str, object], key: str) -> Fraction:
         raise ViewError(f"native economic amount is invalid: {key}") from None
 
 
+def _native_retention_start(venue: Venue, observed_ns: int) -> int | None:
+    """Published calendar retention, anchored to an actual trusted own-read horizon.
+
+    Binance userTrades/income and OKX fills-history/bills-archive expose three months;
+    Bybit execution/list and UTA transaction-log expose two years. Kraken documents no
+    equivalent truncation here. An empty page beyond a published horizon proves no zero.
+    https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/Account-Trade-List
+    https://bybit-exchange.github.io/docs/v5/account/transaction-log
+    https://app.okx.com/docs-v5/en/#order-book-trading-trade-get-transaction-details-last-3-months
+    """
+    if venue is Venue.KRAKEN:
+        return None
+    months = 24 if venue is Venue.BYBIT else 3
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    moment = epoch + timedelta(microseconds=observed_ns // 1000)
+    month_index = moment.year * 12 + moment.month - 1 - months
+    year, month_zero = divmod(month_index, 12)
+    month = month_zero + 1
+    boundary = moment.replace(
+        year=year, month=month, day=min(moment.day, monthrange(year, month)[1])
+    )
+    span = boundary - epoch
+    return (span.days * 86_400 + span.seconds) * NS_PER_SECOND + span.microseconds * 1000
+
+
 def _economic_identity(
     events: tuple[ClosedFill | Funding | SessionSettlement, ...],
     origin: tuple[str, ...] = (),
@@ -376,6 +408,15 @@ class NativeCashWindow:
     flows: tuple[NativeFlow, ...]
     costs: tuple[dict[str, object], ...]
     bybit_trades: Mapping[tuple[str, str], dict[str, object]]
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionStamp:
+    item: Protected
+    placing_until_ns: int | None
+    close_until_ns: int | None
+    b4_until_ns: int | None
+    holder: str
 
 
 def _cash_binance(row: Mapping[str, object]) -> tuple[Fraction, str]:
@@ -1104,6 +1145,10 @@ class GuardShell:
         self._economic_snapshots: dict[Venue, EconomicSnapshot] = {}
         self._lock = threading.RLock()
         self._confirming: dict[tuple[Venue, str], ConfirmRead] = {}
+        self._star_pending: dict[tuple[Venue, str], int] = {}
+        self._star_active: set[tuple[Venue, str]] = set()
+        self._star_purpose: dict[tuple[Venue, str], str] = {}
+        self._star_sequence = 0
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         publisher.attach()
@@ -1917,7 +1962,7 @@ class GuardShell:
     def _economic_history(self) -> None:
         """A complete own native prefix and matching actual position book can release the hold."""
         store = self.economic_store
-        if store is None:
+        if store is None or not self.runtime.view_clock().trusted():
             return
         for venue, item in self.runtime.venues.items():
             previous = self._economic_snapshots.get(venue)
@@ -1932,6 +1977,13 @@ class GuardShell:
             until = min(int(str(stamp)) for stamp in stamps) // NS_PER_MS
             start = since // NS_PER_MS
             if until < start:
+                continue
+            retention = _native_retention_start(venue, until * NS_PER_MS)
+            if retention is not None and since < retention:
+                if self.events is not None:
+                    self.events.record("VENUE_ECONOMIC_HISTORY_HOLD", {
+                        "venue": venue.value, "reason": "NATIVE_HISTORY_RETENTION_GAP",
+                    })
                 continue
             # The native seven-day query limit bounds each interval. Full bounded windows
             # are halved by data range, never by guessed timing or truncated pagination.
@@ -2293,26 +2345,32 @@ class GuardShell:
 
     def tick(self) -> Published:
         """Drain the streams, run the due reads, the backstops, then publish GuardFacts."""
-        with self._lock:
-            now = self.now_ns()
-            self._drain_streams(now)
-            for venue in tuple(self.runtime.venues):
-                self._due_reads(venue, now)
-                self._permissions(venue, now)
-            self._sync_b1(now)
-            self._notices(now)
-            self._marks(now)
-            for read in self.b1.poll(now):
-                self._confirming[read.venue, read.symbol] = read
-            self._confirm_all(now)
-            self._b4(now)
+        now = self.now_ns()
+        self._drain_streams(now)
+        self._service_backstops()
+        for venue in tuple(self.runtime.venues):
+            self._due_reads(venue, self.now_ns())
+            self._permissions(venue, self.now_ns())
+            self._service_backstops()
         self._persist_economics()
         if self.economic_store is not None:
             self._economic_metadata()
             self._economic_history()
-        published = self.publisher.publish(now)
-        self.state.published = published
+        published = self.publisher.publish(self.now_ns())
+        with self._lock:
+            self.state.published = published
         return published
+
+    def _service_backstops(self) -> None:
+        self._sync_b1(self.now_ns())
+        with self._lock, self.runtime.locked():
+            now = self.now_ns()
+            self._notices(now)
+            self._marks(now)
+            for read in self.b1.poll(now):
+                self._confirming[read.venue, read.symbol] = read
+        self._b4(self.now_ns())
+        self._confirm_all(self.now_ns())
 
     def public_frame(self, venue: Venue, frame: bytes, recv_ns: int) -> None:
         """One frame of sbox's own public streams: decoded in the market thread."""
@@ -2333,7 +2391,8 @@ class GuardShell:
                     if event is not None and event.read_positions:
                         self.schedule.force(venue, ReadKind.POSITIONS)
                 elif venue is Venue.KRAKEN:
-                    self.runtime.venues[venue].kraken_balances(frame)
+                    with self.runtime.locked():
+                        self.runtime.venues[venue].kraken_balances(frame)
 
     # --- reads ---------------------------------------------------------------------------------
 
@@ -2346,20 +2405,25 @@ class GuardShell:
         return answer.body
 
     def _due_reads(self, venue: Venue, now: int) -> None:
-        item = self.runtime.venues[venue]
-        exposed = bool(item.ours or item.pending)
-        pushed = item.stream_state_at_ns
-        stream_fresh = pushed is not None and now - pushed <= 5 * NS_PER_SECOND
-        for kind in self.schedule.due(venue, now, exposed=exposed, stream_fresh=stream_fresh):
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues[venue]
+            exposed = bool(item.ours or item.pending)
+            pushed = item.stream_state_at_ns
+            stream_fresh = pushed is not None and now - pushed <= 5 * NS_PER_SECOND
+            due = self.schedule.due(venue, now, exposed=exposed, stream_fresh=stream_fresh)
+        for kind in due:
             self.read_kind(venue, kind, now)
+            self._service_backstops()
 
     def read_kind(self, venue: Venue, kind: ReadKind, now: int) -> bool:
         """One of the guard's own reads, applied to the view; False when it did not land."""
         row = GUARD_READS[venue][kind]
         body = self._read(venue, row)
         if body is None:
-            self.schedule.force(venue, kind)  # a failure asks for the read again
+            with self._lock:
+                self.schedule.force(venue, kind)  # a failure asks for the read again
             return False
+        now = self.now_ns()  # a completed own read is applied against current facts and time
         try:
             with self.runtime.locked():
                 self._apply(venue, kind, body, now)
@@ -2440,24 +2504,104 @@ class GuardShell:
     def _sync_b1(self, now: int) -> None:
         """Track every position of OURS (never a foreign one) with sbox's own terms."""
         del now
-        seen: set[tuple[Venue, str]] = set()
-        for venue, item in self.runtime.venues.items():
-            for symbol, position in self._held(venue).items():
-                key = (venue, symbol)
-                seen.add(key)
-                if self.b1.get(key) is None:
-                    meta = item.meta.get(symbol)
-                    tick = Decimal("0.01") if meta is None else meta.instrument.tick
-                    self.b1.track(Protected(venue=venue, position=position, tick=tick))
-                else:
+        with self._lock, self.runtime.locked():
+            keys = tuple((venue, symbol) for venue in self.runtime.venues for symbol in self._held(venue))
+        for key in keys:
+            self._sync_position(key)
+        with self._lock:
+            tracked = tuple(set(self.b1.tracked_keys()) | set(self._star_pending))
+        for key in tracked:
+            self._forget_flat(key)
+
+    def _star_commit(
+        self, key: tuple[Venue, str], expected: StarProof,
+        *, price: Decimal | None, declared: Decimal | None,
+        purpose: str = "declaration",
+    ) -> tuple[int, StarProof] | None:
+        """Only the existing FULL owner runs during this span; no runtime/B1 lock is held."""
+        with self._lock, self.runtime.locked():
+            if key in self._star_active:
+                return None
+            self._star_sequence += 1
+            sequence = self._star_sequence
+            self._star_pending[key] = sequence
+            self._star_purpose[key] = purpose
+            self._star_active.add(key)
+            self.runtime.venues[key[0]].star_writable = False
+        try:
+            proof = self.b1.stars().change(*key, expected, price=price, declared=declared)
+        except (sqlite3.Error, StarProofConflictError):
+            self._record("GUARD_STAR_PROOF_HOLD", key[0])
+            return None
+        finally:
+            with self._lock:
+                self._star_active.discard(key)
+        return sequence, proof
+
+    def _star_ack(self, key: tuple[Venue, str], receipt: tuple[int, StarProof]) -> bool:
+        sequence, proof = receipt
+        with self._lock, self.runtime.locked():
+            if key in self._star_active or self._star_pending.get(key) != sequence or self.b1.stars().proof(*key) != proof:
+                return False
+            self._star_pending.pop(key)
+            self._star_purpose.pop(key, None)
+            self.runtime.venues[key[0]].star_writable = not any(v is key[0] for v, _symbol in self._star_pending)
+            return True
+
+    def _sync_position(self, key: tuple[Venue, str]) -> None:
+        venue, symbol = key
+        with self._lock, self.runtime.locked():
+            position = self._held(venue).get(symbol)
+            if position is None:
+                return
+            if key in self._star_active:
+                if self.b1.get(key) is not None:
                     self.b1.refresh(key, position)
-                item.stars[symbol] = self.b1.star(key)  # S*_pos of the rules (G14, A_v)
-        for key in self.b1.tracked_keys():
-            holder = self.runtime.venues.get(key[0])
-            if key not in seen and (holder is None or key[1] not in holder.ours):
-                self.b1.forget(key)  # flat (or no longer ours): its s_star row goes with it
-                if holder is not None:
-                    holder.stars.pop(key[1], None)
+                return
+            proof = self.b1.stars().proof(*key)
+            needs_proof = proof.declared is None or (key in self._star_pending and self._star_purpose.get(key) != "price")
+        if needs_proof:
+            proof = self.b1.stars().refresh(*key)
+        receipt = self._star_commit(key, proof, price=proof.price, declared=position.declared_stop if proof.declared is None else proof.declared) if needs_proof else None
+        if needs_proof and receipt is None:
+            return
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues[venue]
+            current = self._held(venue).get(symbol)
+            if current is None:
+                return
+            if self.b1.get(key) is None:
+                meta = item.meta.get(symbol)
+                tick = Decimal("0.01") if meta is None else meta.instrument.tick
+                self.b1.track(Protected(venue=venue, position=current, tick=tick), persist=False)
+            else:
+                self.b1.refresh(key, current)
+            item.stars[symbol] = self.b1.star(key)
+            if receipt is not None:
+                self._star_ack(key, receipt)
+
+    def _forget_flat(self, key: tuple[Venue, str]) -> bool:
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues.get(key[0])
+            if item is not None and key[1] in item.ours:
+                return False
+            before = self.b1.get(key)
+            if key in self._star_active:
+                return False
+            if before is None and key not in self._star_pending:
+                return True
+            proof = self.b1.stars().proof(*key)
+        receipt = self._star_commit(key, proof, price=None, declared=None, purpose="forget")
+        if receipt is None:
+            return False
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues.get(key[0])
+            if self.b1.get(key) is not before or (item is not None and key[1] in item.ours):
+                return False
+            self.b1.forget(key, persist=False)
+            if item is not None:
+                item.stars.pop(key[1], None)
+            return self._star_ack(key, receipt)
 
     def _notices(self, now: int) -> None:
         for notice in self.runtime.drain():
@@ -2481,23 +2625,52 @@ class GuardShell:
                 self._confirming[key] = read
 
     def _confirm_all(self, now: int) -> None:
-        for key, read in list(self._confirming.items()):
+        with self._lock:
+            pending = tuple(self._confirming.items())
+        for key, read in pending:
             if self._confirm(read, now):
-                del self._confirming[key]
+                with self._lock:
+                    if self._confirming.get(key) is read:
+                        del self._confirming[key]
 
     def _confirm(self, read: ConfirmRead, now: int) -> bool:
         """ONE signed read of the position and its open conditionals, then B1 decides."""
         venue = read.venue
+        key = venue, read.symbol
+        with self._lock:
+            pending = self._confirming.get(key)
+            if pending is not None and pending is not read:
+                return False
+            self._confirming[key] = read
+            price_pending = self._star_purpose.get(key) == "price" and key not in self._star_active
+        proof_checked = not price_pending
+        if price_pending:
+            try:
+                self.b1.stars().refresh(*key)
+                proof_checked = True
+            except sqlite3.Error:
+                self._record("GUARD_STAR_PROOF_HOLD", venue)
         if not (
             self.read_kind(venue, ReadKind.POSITIONS, now)
             and self.read_kind(venue, ReadKind.PROTECT, now)
         ):
             return False  # retried at the next tick (the read is still the one read)
-        position = self._held(venue).get(read.symbol)
-        key = (venue, read.symbol)
-        if position is None and read.symbol in self.runtime.venues[venue].ours:
-            return False  # no mark yet: B1 waits for its own market view
-        for action in self.b1.confirmed(key, position, now):
+        with self._lock, self.runtime.locked():
+            if self._confirming.get(key) is not read:
+                return False
+            position = self._held(venue).get(read.symbol)
+            if position is None and read.symbol in self.runtime.venues[venue].ours:
+                return False  # no mark yet: B1 waits for its own market view
+        if position is None and not self._forget_flat(key):
+            return False
+        with self._lock, self.runtime.locked():
+            if self._confirming.get(key) is not read:
+                return False
+            position = self._held(venue).get(read.symbol)
+            actions = self.b1.confirmed(key, position, self.now_ns(), persist_star=False)
+            if proof_checked and key in self._star_pending and self._star_purpose.get(key) == "price" and position is not None and has_whole_cover(position, self.b1.star(key)):
+                self._star_ack(key, (self._star_pending[key], self.b1.stars().proof(*key)))
+        for action in actions:
             self._execute(action, now, MAX_FOLLOW_UPS)
         return True
 
@@ -2515,7 +2688,14 @@ class GuardShell:
         return self.runtime.ceilings.max_slippage_bps.get(Family.CRYPTO_PERPETUAL, Decimal(50))
 
     def _execute(self, action: Action, now: int, budget: int) -> None:
-        priced = self._priced(action, now)
+        key = action.venue, action.symbol
+        with self._lock, self.runtime.locked():
+            now = self.now_ns()
+            stamp = self._protection_stamp(action, now)
+            if stamp is None:
+                self._recheck_protection(key, now)
+                return
+            priced = self._priced(action, now)
         if priced is None:
             answer: Answer = Answer.FAILED
             cid = None
@@ -2532,32 +2712,75 @@ class GuardShell:
                         reduce_only=True,
                     ),
                 )
-        self.runtime.canary.backstop(action.attribution, now)
-        key = (action.venue, action.symbol)
-        if action.backstop is Backstop.B4:
-            self.b1.b4_answered(key, action, answer, now)
-            return
-        if action.backstop is not Backstop.B1:
-            return
-        for follow in self.b1.answered(key, action, answer, now):
+        with self._lock:
+            self.runtime.canary.backstop(action.attribution, self.now_ns())
+        follow_ups = self._complete_action(action, answer, stamp)
+        for follow in follow_ups:
             if isinstance(follow, ConfirmRead):
-                self._confirming[key] = follow
+                with self._lock:
+                    self._confirming[key] = follow
             elif budget > 0:
-                self._execute(follow, now, budget - 1)
+                self._execute(follow, self.now_ns(), budget - 1)
+
+    def _protection_stamp(self, action: Action, now: int) -> ProtectionStamp | None:
+        key = action.venue, action.symbol
+        item = self.b1.get(key)
+        holder = B4_HOLDER if action.backstop is Backstop.B4 else B1_HOLDER
+        if item is None or item.position.side is not action.closes or self.b1.locks.holder(key, now) != holder:
+            return None
+        return ProtectionStamp(item, item.placing_until_ns, item.close_until_ns, item.b4_until_ns, holder)
+
+    def _matching_protection(self, action: Action, stamp: ProtectionStamp, now: int) -> bool:
+        current = self._protection_stamp(action, now)
+        return current is not None and current.item is stamp.item and (
+            current.placing_until_ns, current.close_until_ns, current.b4_until_ns, current.holder
+        ) == (stamp.placing_until_ns, stamp.close_until_ns, stamp.b4_until_ns, stamp.holder)
+
+    def _recheck_protection(self, key: tuple[Venue, str], now: int) -> None:
+        if key not in self._confirming:
+            follow = self.b1.replace_ended(key, now)
+            if follow is not None:
+                self._confirming[key] = follow
+
+    def _complete_action(self, action: Action, answer: Answer, stamp: ProtectionStamp) -> tuple[Action | ConfirmRead, ...]:
+        key = action.venue, action.symbol
+        receipt: tuple[int, StarProof] | None = None
+        with self._lock:
+            if not self._matching_protection(action, stamp, self.now_ns()):
+                self._recheck_protection(key, self.now_ns())
+                return ()
+            proof = self.b1.stars().proof(*key)
+            needs_star = action.backstop is Backstop.B4 and answer is Answer.ACKED and action.price is not None and action.form not in {Form.CLOSE_IOC, Form.CLOSE_MARKET}
+        if needs_star:
+            receipt = self._star_commit(key, proof, price=action.price, declared=proof.declared, purpose="price")
+            if receipt is None:
+                with self._lock:
+                    self._recheck_protection(key, self.now_ns())
+                return ()
+        with self._lock:
+            now = self.now_ns()
+            if not self._matching_protection(action, stamp, now) or (receipt is not None and (key in self._star_active or self.b1.stars().proof(*key) != receipt[1])):
+                self._recheck_protection(key, now)
+                return ()
+            if action.backstop is Backstop.B4:
+                self.b1.b4_answered(key, action, answer, now, persist_star=False)
+                if receipt is not None:
+                    self._star_ack(key, receipt)
+                return ()
+            return self.b1.answered(key, action, answer, now)
 
     # --- B2 and B4 -----------------------------------------------------------------------------
 
     def _b4(self, now: int) -> None:
-        mult = int(self.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT])
-        for key in self.b1.tracked_keys():
-            item = self.runtime.venues[key[0]]
-            read = item.positions.get(key[1])
-            action = self.b1.b4(
-                key,
-                liquidation_price=None if read is None else read.liquidation,
-                buffer_mult=mult,
-                now_ns=now,
-            )
+        with self._lock:
+            keys = self.b1.tracked_keys()
+        for key in keys:
+            with self._lock, self.runtime.locked():
+                now = self.now_ns()
+                mult = int(self.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT])
+                item = self.runtime.venues[key[0]]
+                read = item.positions.get(key[1])
+                action = self.b1.b4(key, liquidation_price=None if read is None else read.liquidation, buffer_mult=mult, now_ns=now)
             if action is not None:
                 self._execute(action, now, 0)
 
@@ -2573,18 +2796,35 @@ class GuardShell:
     ) -> None:
         """How a replace ended, before its lock is released: S*_pos moves to an ACKED new stop,
         -2021 sends the gfl close, and B1 re-runs its cover check with ONE read."""
+        end, conditional = self._replace_end(venue, new_stop, placed)
+        key = venue, symbol
         with self._lock:
             now = self.now_ns()
-            end, conditional = self._replace_end(venue, new_stop, placed)
-            key = (venue, symbol)
+            before = self.b1.get(key)
+            expected_holder = replace_holder(cancel_client_id)
+            if self.b1.locks.holder(key, now) != expected_holder:
+                self._recheck_protection(key, now)
+                return
+            target = self.b1.replacement_star(key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional)
+            proof = self.b1.stars().proof(*key)
+        receipt = None if target is None else self._star_commit(key, proof, price=target, declared=proof.declared, purpose="price")
+        with self._lock:
+            now = self.now_ns()
+            current_target = self.b1.replacement_star(key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional)
+            if self.b1.get(key) is not before or self.b1.locks.holder(key, now) != expected_holder or current_target != target or (target is not None and (receipt is None or key in self._star_active or self.b1.stars().proof(*key) != receipt[1])):
+                self._recheck_protection(key, now)
+                return
             follow_ups = self.b1.replace_finished(
-                key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional, now_ns=now
+                key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional, now_ns=now, persist_star=False,
             )
-            for follow in follow_ups:
-                if isinstance(follow, ConfirmRead):
+            if receipt is not None:
+                self._star_ack(key, receipt)
+        for follow in follow_ups:
+            if isinstance(follow, ConfirmRead):
+                with self._lock:
                     self._confirming[key] = follow
-                else:
-                    self._execute(follow, now, MAX_FOLLOW_UPS)
+            else:
+                self._execute(follow, self.now_ns(), MAX_FOLLOW_UPS)
 
     def _replace_end(
         self, venue: Venue, new_stop: wire.WriteRequest, placed: wire.GateOutcome | None
@@ -2618,8 +2858,13 @@ class GuardShell:
 
     def protect_now(self, read: ConfirmRead, now: int) -> None:
         """Listen after protect: B1's one confirming read and its action, at once."""
-        if not self._confirm(read, now):
+        key = read.venue, read.symbol
+        with self._lock:
             self._confirming[read.venue, read.symbol] = read
+        if self._confirm(read, now):
+            with self._lock:
+                if self._confirming.get(key) is read:
+                    self._confirming.pop(key)
 
     def covered(self, key: tuple[Venue, str], now: int) -> bool:
         item = self.b1.get(key)
@@ -2647,7 +2892,7 @@ class GuardShell:
         venue = new_stop.venue
         symbol = new_stop.params.get("symbol", "")
         trigger = new_stop.params.get("triggerPrice")
-        with self._lock:
+        with self._lock, self.runtime.locked():
             read = self.runtime.venues[venue].positions.get(symbol)
             if read is None or trigger is None:
                 return None
@@ -2663,23 +2908,21 @@ class GuardShell:
                 price=Decimal(trigger),
                 attribution=Attribution.MARKET_BACKSTOP,
             )
-            answer, cid = self.writer.place(action)
-            return cid if answer is Answer.ACKED else None
+        answer, cid = self.writer.place(action)
+        return cid if answer is Answer.ACKED else None
 
     def bridge_cancel(self, venue: Venue, symbol: str, client_id: str) -> bool:
-        with self._lock:
-            return self.writer.cancel(venue, symbol, client_id)
+        return self.writer.cancel(venue, symbol, client_id)
 
     def adopt(self, venue: Venue, symbol: str) -> bool:
         """ONE read of the position and its open conditionals: True when one of OUR VALID_STOPs
         gives whole cover at or tighter than S*_pos (or the position is flat)."""
-        with self._lock:
-            now = self.now_ns()
-            if not (
-                self.read_kind(venue, ReadKind.POSITIONS, now)
-                and self.read_kind(venue, ReadKind.PROTECT, now)
-            ):
-                return False
+        if not (
+            self.read_kind(venue, ReadKind.POSITIONS, self.now_ns())
+            and self.read_kind(venue, ReadKind.PROTECT, self.now_ns())
+        ):
+            return False
+        with self._lock, self.runtime.locked():
             held = self._held(venue).get(symbol)
             if held is None:
                 return symbol not in self.runtime.venues[venue].ours
@@ -2689,7 +2932,7 @@ class GuardShell:
 
     def close_whole(self, venue: Venue, symbol: str) -> bool:
         """A reduce-only close of the whole position at once (gfl; KRAKEN the 6.D ioc)."""
-        with self._lock:
+        with self._lock, self.runtime.locked():
             now = self.now_ns()
             read = self.runtime.venues[venue].positions.get(symbol)
             if read is None:
@@ -2709,11 +2952,18 @@ class GuardShell:
             priced = self._priced(action, now)
             if priced is None:
                 return False
-            answer, _ = self.writer.place(priced)
             key = (venue, symbol)
-            if self.b1.get(key) is not None and answer in {Answer.ACKED, Answer.UNKNOWN}:
+            before = self.b1.get(key)
+            if before is not None:
                 self.b1.close_sent(key, now)
-            return answer is Answer.ACKED
+                reserved = before.close_until_ns
+            else:
+                reserved = None
+        answer, _ = self.writer.place(priced)
+        with self._lock:
+            if self.b1.get(key) is before and before is not None and before.close_until_ns == reserved and answer not in {Answer.ACKED, Answer.UNKNOWN}:
+                before.close_until_ns = None
+        return answer is Answer.ACKED
 
     # --- the loop ------------------------------------------------------------------------------
 
@@ -2774,15 +3024,24 @@ class GuardProtectSteps:
             return VenueRestore.UNREACHABLE
         stars = shell.b1.stars()
         item = shell.runtime.venues[venue]
-        with shell.runtime.locked():
-            for known_venue, symbol in stars.known():
-                if known_venue is not venue:
-                    continue
-                if symbol not in item.positions:
-                    stars.drop(venue, symbol)  # flat while sbox was down
-                    continue
-                declared = stars.declared(venue, symbol) or stars.get(venue, symbol)
-                if declared is not None:
+        for known_venue, symbol in stars.known():
+            if known_venue is not venue:
+                continue
+            key = venue, symbol
+            with shell.runtime.locked():
+                flat = symbol not in item.positions
+                proof = stars.proof(*key)
+            if flat:
+                receipt = shell._star_commit(key, proof, price=None, declared=None, purpose="forget")
+                if receipt is None:
+                    return VenueRestore.UNREACHABLE
+                with shell.locked(), shell.runtime.locked():
+                    if symbol in item.positions or not shell._star_ack(key, receipt):
+                        return VenueRestore.UNREACHABLE
+                continue
+            declared = proof.declared or proof.price
+            with shell.locked(), shell.runtime.locked():
+                if symbol in item.positions and stars.proof(*key) == proof and declared is not None:
                     item.ours.add(symbol)
                     item.declared[symbol] = declared
         return VenueRestore.RESTORED
@@ -2811,13 +3070,14 @@ class GuardProtectSteps:
         """Every position of OURS on ``venue`` has whole cover at S*_pos, a B1 placement of
         sbox acknowledged, or a whole-position close in flight; False stops the protect phase."""
         shell = self._shell
-        now = shell.now_ns()
+        shell.sync(shell.now_ns())
         with shell.locked():
-            shell.sync(now)
             keys = [key for key in shell.b1.tracked_keys() if key[0] is venue]
-            for key in keys:
-                shell.protect_now(shell.b1.listen_after_protect(key), now)
-            return all(shell.covered(key, now) for key in keys)
+            reads = tuple(shell.b1.listen_after_protect(key) for key in keys)
+        for read in reads:
+            shell.protect_now(read, shell.now_ns())
+        with shell.locked():
+            return all(shell.covered(key, shell.now_ns()) for key in keys)
 
     def drawdown_b2(self) -> bool:
         """BLOCK_ONLY has no flatten phase; protecting existing positions completes restore."""

@@ -122,7 +122,7 @@ from trader.sys.service.paper_runtime import (
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
-from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import OrderStatus, PositionDirection, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
@@ -147,6 +147,7 @@ from trader_domain.paper_financial import (
     PaperPoolGenesis,
     PaperPoolLedger,
     PaperPoolPrice,
+    PaperRoundtripOpening,
     copy_financial_inputs,
     encode_financial,
     native_paper_projection,
@@ -166,6 +167,7 @@ from trader_domain.paper_ports import (
 from trader_domain.risk_book import RiskScope, _down, base_equity, equity_for_sizing
 from trader_domain.risk_inputs import (
     LiquiditySource,
+    InstrumentRiskSpec,
     MarkSample,
     SymbolQuality,
     TopSample,
@@ -6960,6 +6962,96 @@ def _same_completed_roundtrips(
     )
 
 
+def _opening_initial_risk(
+    financial: PaperFinancialCut,
+    row: PaperCompletedRoundtrip,
+    leg: PaperRoundtripOpening,
+    spec: InstrumentRiskSpec,
+    stop: Decimal,
+) -> Fraction:
+    """EX-33/GLOSSARY R: one executed leg's initial stop distance times actual size.
+
+    Actual fees/funding belong to terminal net PnL. A whole-position ADD sizing
+    verdict, a later stop, and unfilled requested quantity never enter this amount.
+    """
+    engines = tuple(
+        engine
+        for state in financial.states
+        for engine in state.engines
+        if engine.profile.key == row.key
+    )
+    if len(engines) != 1 or spec.key != row.key:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_ORIGINAL_FILL_INSTRUMENT_REQUIRED"
+        )
+    engine = engines[0]
+    fills = tuple(
+        fill
+        for ordinal, fill in enumerate(engine.fills, 1)
+        if f"PAPERF-{row.key.text}-{ordinal}" == leg.fill_id
+    )
+    if len(fills) != 1:
+        raise paper_recovery.NativePaperRecoveryHeldError("PAPER_OUTCOME_ORIGINAL_FILL_REQUIRED")
+    fill = fills[0]
+    orders = tuple(order for order in engine.orders if order.order_id == fill.order_id)
+    if (
+        len(orders) != 1
+        or orders[0].request.dispatch_key != leg.dispatch_key
+        or orders[0].request.client_id != leg.client_order_id
+        or orders[0].request.side is not row.direction
+        or fill.utc_ns != leg.utc_ns
+        or leg.quantity > fill.quantity
+        or engine.profile.qty_unit is not spec.quantity_unit
+        or spec.quantity_unit not in {QuantityUnit.BASE, QuantityUnit.CONTRACT_LINEAR}
+        or Fraction(stop) % Fraction(spec.tick) != 0
+    ):
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_ORIGINAL_FILL_STOP_JOIN_REQUIRED"
+        )
+    multiplier = Decimal(1) if spec.quantity_unit is QuantityUnit.BASE else spec.contract_value
+    if multiplier is None or multiplier != engine.profile.contract_value:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_ORIGINAL_CONTRACT_MULTIPLIER_REQUIRED"
+        )
+    sign = 1 if row.direction is Side.BUY else -1
+    distance = sign * (Fraction(fill.price) - Fraction(stop))
+    risk = distance * Fraction(leg.quantity) * Fraction(multiplier)
+    if risk <= 0:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_POSITIVE_INITIAL_STOP_RISK_REQUIRED"
+        )
+    return risk
+
+
+def _completed_outcome(
+    row: PaperCompletedRoundtrip, initial_risk: Fraction, entry_base: Decimal, strategy: str
+) -> TradeOutcome:
+    """Materialize joined calculation DATA; only the existing Source/FULL publishes it."""
+    if row.peak_quantity is None:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_ORIGINAL_PEAK_HOLDING_REQUIRED"
+        )
+    if initial_risk <= 0 or entry_base <= 0:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_POSITIVE_INITIAL_STOP_RISK_REQUIRED"
+        )
+    net = cash_scalar(row.net_usd_terms)
+    return TradeOutcome(
+        trade_ref=row.trade_ref,
+        book=RiskBook.PAPER,
+        strategy_version_id=strategy,
+        symbol=row.key.symbol,
+        venue=row.key.segment,
+        direction=PositionDirection.LONG if row.direction is Side.BUY else PositionDirection.SHORT,
+        quantity=row.peak_quantity,
+        risk_fraction=-_on_grid(-initial_risk / Fraction(entry_base), RATIO_QUANTUM),
+        r_net=_on_grid(Fraction(net) / initial_risk, RATIO_QUANTUM),
+        pnl_net=net,
+        opened_utc_ns=row.opened_utc_ns,
+        closed_utc_ns=row.closed_utc_ns,
+    )
+
+
 def _completed_trade_outcomes(
     root: _Root, financial: PaperFinancialCut, machine: NativePaperMachineSnapshot
 ) -> tuple[TradeOutcome, ...]:
@@ -6978,6 +7070,10 @@ def _completed_trade_outcomes(
     admitted: dict[str, Fraction] = {}
     outcomes = []
     for row in sorted(completed, key=lambda item: (item.closed_utc_ns, item.trade_ref)):
+        if row.peak_quantity is None:
+            raise paper_recovery.NativePaperRecoveryHeldError(
+                "PAPER_OUTCOME_ORIGINAL_PEAK_HOLDING_REQUIRED"
+            )
         planned = Fraction(0)
         first_base: Decimal | None = None
         strategy: str | None = None
@@ -7004,7 +7100,7 @@ def _completed_trade_outcomes(
                 )
             known = _economic_known(root, record)
             binding, approval, verdict = known.context, known.answer.approval, known.answer.verdict
-            if binding is None or approval is None or verdict.max_loss_fraction is None:
+            if binding is None or approval is None:
                 raise paper_recovery.NativePaperRecoveryHeldError(
                     "PAPER_OUTCOME_ORIGINAL_RISK_PLAN_REQUIRED"
                 )
@@ -7037,7 +7133,8 @@ def _completed_trade_outcomes(
                 limits=data.limits,
                 reference_capital=data.policy.reference_equity,
             )
-            if base <= 0 or verdict.max_loss_fraction <= 0:
+            spec = data.inputs.instrument(row.key)
+            if base <= 0 or spec is None or spec.tick != approval.price_tick:
                 raise paper_recovery.NativePaperRecoveryHeldError(
                     "PAPER_OUTCOME_POSITIVE_ORIGINAL_RISK_REQUIRED"
                 )
@@ -7054,35 +7151,14 @@ def _completed_trade_outcomes(
                 raise paper_recovery.NativePaperRecoveryHeldError(
                     "PAPER_OUTCOME_EXECUTED_OPENING_EXCEEDS_ORIGINAL_APPROVAL"
                 )
-            planned += (
-                Fraction(verdict.max_loss_fraction)
-                * Fraction(base)
-                * quantity
-                / Fraction(approval.quantity)
+            planned += _opening_initial_risk(
+                financial, row, leg, spec, approval.stop.trigger_price
             )
         if first_base is None or strategy is None or planned <= 0:
             raise paper_recovery.NativePaperRecoveryHeldError(
                 "PAPER_OUTCOME_POSITIVE_ORIGINAL_RISK_REQUIRED"
             )
-        net = cash_scalar(row.net_usd_terms)
-        outcomes.append(
-            TradeOutcome(
-                trade_ref=row.trade_ref,
-                book=RiskBook.PAPER,
-                strategy_version_id=strategy,
-                symbol=row.key.symbol,
-                venue=row.key.segment,
-                direction=PositionDirection.LONG
-                if row.direction is Side.BUY
-                else PositionDirection.SHORT,
-                quantity=row.quantity,
-                risk_fraction=-_on_grid(-planned / Fraction(first_base), RATIO_QUANTUM),
-                r_net=_on_grid(Fraction(net) / planned, RATIO_QUANTUM),
-                pnl_net=net,
-                opened_utc_ns=row.opened_utc_ns,
-                closed_utc_ns=row.closed_utc_ns,
-            )
-        )
+        outcomes.append(_completed_outcome(row, planned, first_base, strategy))
     return tuple(outcomes)
 
 

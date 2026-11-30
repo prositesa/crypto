@@ -136,21 +136,37 @@ def _assert_original_r(
     receipt = _economic_known(repository._capture_root(), record)
     assert receipt.context is not None
     original = bound_decision_context(receipt.context).payload.decision
-    fraction = receipt.answer.verdict.max_loss_fraction
     approval = receipt.answer.approval
-    assert fraction is not None
     assert approval is not None
     base = equity_for_sizing(
         original.inputs, RiskScope.of_venue(outcome.key.venue), original.policy.book_terms.restore()
     )
+    cut = repository._source.economic_source.validated_originals()[0]
+    assert cut.completed_roundtrips is not None
+    completed = next(row for row in cut.completed_roundtrips if row.trade_ref == outcome.trade_ref)
+    assert len(completed.opening_legs) == 1
+    (leg,) = completed.opening_legs
+    engine = next(
+        engine
+        for state in cut.states
+        for engine in state.engines
+        if engine.profile.key == outcome.key
+    )
+    fill = next(
+        fill
+        for ordinal, fill in enumerate(engine.fills, 1)
+        if f"PAPERF-{outcome.key.text}-{ordinal}" == leg.fill_id
+    )
     planned = (
-        Fraction(fraction)
-        * Fraction(base)
-        * Fraction(outcome.quantity)
-        / Fraction(approval.quantity)
+        Fraction(leg.quantity)
+        * (Fraction(fill.price) - Fraction(approval.stop.trigger_price))
+        * Fraction(engine.profile.contract_value)
     )
     exact_r = Fraction(outcome.pnl_net) / planned
     assert Fraction(outcome.r_net) <= exact_r < Fraction(outcome.r_net) + Fraction(RATIO_QUANTUM)
+    share = planned / Fraction(base)
+    assert share <= Fraction(outcome.risk_fraction) < share + Fraction(RATIO_QUANTUM)
+    assert outcome.quantity == completed.peak_quantity
     assert outcome.strategy_version_id == original.intent.strategy_version_id
 
 

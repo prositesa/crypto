@@ -383,8 +383,8 @@ def _make_profile_builder() -> Callable[
                 {
                     venue: venue_steps(
                         risk_per_trade=decimal(".005"),
-                        daily_loss=decimal(".10"),
-                        drawdown=decimal(".15"),
+                        daily_loss=decimal(".20"),
+                        drawdown=decimal(".25"),
                         last_up_ns=None,
                     )
                 }
@@ -392,7 +392,7 @@ def _make_profile_builder() -> Callable[
             fast=global_steps(fast=decimal(".02"), last_up_ns=None),
             fast_by_venue=proxy({venue: global_steps(fast=decimal(".02"), last_up_ns=None)}),
             pending=proxy({venue: pending_steps(daily=None, drawdown=None)}),
-            b3=proxy({venue: b3_steps(daily_loss=decimal(".10"), drawdown=decimal(".15"))}),
+            b3=proxy({venue: b3_steps(daily_loss=decimal(".20"), drawdown=decimal(".25"))}),
         )
         return profile_kind(
             ceilings=ceilings,

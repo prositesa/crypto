@@ -35,6 +35,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Final, Protocol
 
+from trader.adapters.base.gate_read import ReadRequest
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import Clock
 from trader_domain.guard_wire import GateOutcome, WireError, decode
@@ -59,6 +60,7 @@ _READ_ID: Final = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){1,7}", re.ASCII)
 _SEGMENT: Final = re.compile(r"[A-Z][A-Z0-9_]{0,31}", re.ASCII)
 _PARAM_NAME: Final = re.compile(r"[A-Za-z][A-Za-z0-9]{0,63}", re.ASCII)
 _PARAM_VALUE: Final = re.compile(r"[A-Za-z0-9_.:-]{1,128}", re.ASCII)
+_READ_PATH: Final = re.compile(r"/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+", re.ASCII)
 _NS_PER_S: Final = 1_000_000_000
 
 
@@ -191,9 +193,11 @@ class GateReadRequest:
         object.__setattr__(self, "params", MappingProxyType(dict(sorted(copied.items()))))
 
 
-def read_request_body(request: GateReadRequest) -> bytes:
+def read_request_body(request: GateReadRequest | ReadRequest) -> bytes:
     """The canonical gate.read frame body, captured before any I/O."""
-    if type(request) is not GateReadRequest:
+    if isinstance(request, ReadRequest):
+        return _path_request_body(request)
+    if not isinstance(request, GateReadRequest):
         raise VerbRefusedError("SBOX_READ_REFUSED")
     checked = GateReadRequest(
         request.request_id, request.venue, request.segment, request.read_id, dict(request.params)
@@ -203,6 +207,50 @@ def read_request_body(request: GateReadRequest) -> bytes:
         {
             "params": dict(checked.params),
             "read_id": checked.read_id,
+            "request_id": checked.request_id,
+            "segment": checked.segment,
+            "venue": checked.venue.value,
+        },
+    )
+    if len(body) > FRAME_CAP_BYTES:
+        raise VerbRefusedError("SBOX_READ_OVERSIZE")
+    return body
+
+
+def _path_request_body(request: ReadRequest) -> bytes:
+    """Use SI5's existing path form; the SafeBox still resolves a GET allowlist row.
+
+    Opaque pagination cursors and comma-separated asset lists are query values,
+    never interpolated into the path or signed in Core.
+    """
+    target = request.target
+    if not isinstance(target, str):
+        raise VerbRefusedError("SBOX_READ_REFUSED")
+    is_path = target.startswith("/")
+    if (_READ_PATH.fullmatch(target) if is_path else _READ_ID.fullmatch(target)) is None:
+        raise VerbRefusedError("SBOX_READ_REFUSED")
+    # Validate the same routing fields as the named-read API without imposing its
+    # identifier-only alphabet on the venue's opaque query values.
+    checked = GateReadRequest(request.request_id, request.venue, request.segment, "PATH-READ", {})
+    params: object = request.params
+    if not isinstance(params, Mapping) or len(params) > MAX_PARAMS:
+        raise VerbRefusedError("SBOX_READ_PARAM_REFUSED")
+    copied: dict[str, str] = {}
+    for name, value in params.items():
+        if (
+            type(name) is not str
+            or _PARAM_NAME.fullmatch(name) is None
+            or type(value) is not str
+            or not value
+            or not value.isprintable()
+        ):
+            raise VerbRefusedError("SBOX_READ_PARAM_REFUSED")
+        copied[name] = value
+    body = _outer(
+        READ_VERB,
+        {
+            "params": copied,
+            "path" if is_path else "read_id": target,
             "request_id": checked.request_id,
             "segment": checked.segment,
             "venue": checked.venue.value,
@@ -256,7 +304,9 @@ class SboxGateReader:
             raise TimeoutError
         return (deadline_ns - now) / _NS_PER_S
 
-    async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+    async def read(
+        self, request: GateReadRequest | ReadRequest, *, deadline_ns: int
+    ) -> GateOutcome:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
         body = read_request_body(request)
@@ -273,7 +323,7 @@ class SboxGateReader:
             self._slots.release()
 
     async def _exchange(
-        self, request: GateReadRequest, body: bytes, deadline_ns: int
+        self, request: GateReadRequest | ReadRequest, body: bytes, deadline_ns: int
     ) -> GateOutcome:
         phase = LinkPhase.CONNECT
         reason = "IO"

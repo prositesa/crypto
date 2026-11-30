@@ -1,4 +1,4 @@
-"""E18's only TOOL verb and its bounded structured response (no authority verb)."""
+"""E18 intent.submit: legacy v1, or v2 with display-only execution totals."""
 
 from __future__ import annotations
 
@@ -8,20 +8,26 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, ValidationError
 
+from trader_domain.contract_family import ContractVenue, QuantityUnit
 from trader_domain.exec_machine import OrderState
 from trader_domain.health_wire import FRAME_HEADER_BYTES, MAX_FRAME_BYTES, frame_length
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import (
     MAX_INTENT_JSON_CHARS,
     IntentSchemaError,
+    RiskBook,
     TradeIntent,
     parse_intent_value,
 )
 from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venues import VenueId
 
 MAX_ENVELOPE_FIELDS = 4
+MAX_TOOL_FEE_ASSETS = 64
+"""Bound display details; omitted currencies are counted, never converted or hidden."""
+SUMMARY_REPLY_VERSION = 2
 
 
 class ToolWireError(ValueError):
@@ -42,7 +48,7 @@ class _Wire(BaseModel):
 
 
 class _Envelope(_Wire):
-    v: Literal[1]
+    v: Literal[1, 2]
     verb: Literal["intent.submit"]
     request_id: Annotated[
         StrictStr, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
@@ -54,6 +60,7 @@ class _Envelope(_Wire):
 class ToolRequest:
     request_id: str
     intent: TradeIntent
+    version: Literal[1, 2] = 1
 
 
 class ToolRisk(_Wire):
@@ -84,6 +91,55 @@ class ToolReply(_Wire):
     error: ToolErrorCode | None
     risk: ToolRisk | None
     execution: ToolExecution | None
+
+
+DisplayDecimal = Annotated[
+    StrictStr,
+    Field(max_length=256, pattern=r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:E[+-]?[0-9]+)?$"),
+]
+
+
+class ToolFee(_Wire):
+    asset: Annotated[StrictStr, Field(min_length=1, max_length=64)]
+    amount: DisplayDecimal
+
+
+class ToolExecutionSummary(_Wire):
+    """Display-only quantities in native units and fees in their actual assets."""
+
+    book: RiskBook
+    venue_id: VenueId
+    segment: ContractVenue
+    symbol: Annotated[StrictStr, Field(min_length=1, max_length=128)]
+    quantity_unit: QuantityUnit
+    requested_quantity: DisplayDecimal | None
+    confirmed_filled_quantity: DisplayDecimal | None
+    remaining_quantity: DisplayDecimal | None
+    completion_fraction: DisplayDecimal | None
+    weighted_average_price: DisplayDecimal | None
+    fees: Annotated[tuple[ToolFee, ...], Field(max_length=MAX_TOOL_FEE_ASSETS)]
+    fees_complete: StrictBool
+    fee_convention: Literal["COST_POSITIVE"] = "COST_POSITIVE"
+    omitted_fee_assets: Annotated[StrictInt, Field(ge=0)]
+    child_count: Annotated[StrictInt, Field(ge=0)]
+    incomplete_reasons: tuple[Annotated[StrictStr, Field(max_length=128)], ...]
+    audit_sequence: Annotated[StrictInt, Field(ge=0)] | None
+    read_error_type: Annotated[StrictStr, Field(max_length=128)] | None
+
+
+class ToolExecutionV2(ToolExecution):
+    summary: ToolExecutionSummary | None
+
+
+class ToolReplyV2(_Wire):
+    v: Literal[2] = 2
+    request_id: StrictStr | None
+    error: ToolErrorCode | None
+    risk: ToolRisk | None
+    execution: ToolExecutionV2 | None
+
+
+type ToolResponse = ToolReply | ToolReplyV2
 
 
 def _constant(_text: str) -> object:
@@ -155,23 +211,34 @@ def decode_request(frame: bytes) -> ToolRequest:
         if type(document.get("v")) is not int:
             raise ToolWireError("BAD_REQUEST")
         envelope = _Envelope.model_validate(document)
-        return ToolRequest(envelope.request_id, parse_intent_value(envelope.intent))
+        return ToolRequest(envelope.request_id, parse_intent_value(envelope.intent), envelope.v)
     except (ValueError, UnicodeError, RecursionError, ValidationError, IntentSchemaError):
         raise ToolWireError("BAD_REQUEST") from None
 
 
-def encode_reply(reply: ToolReply) -> bytes:
+def encode_reply(reply: ToolResponse) -> bytes:
     body = reply.model_dump_json().encode("utf-8")
     if not 0 < len(body) <= MAX_FRAME_BYTES:
         raise ToolWireError("BAD_REPLY")
     return len(body).to_bytes(FRAME_HEADER_BYTES, "big") + body
 
 
-def decode_reply(frame: bytes) -> ToolReply:
+def decode_reply(frame: bytes) -> ToolResponse:
     try:
         size = frame_length(frame[:FRAME_HEADER_BYTES])
         if len(frame) != size + FRAME_HEADER_BYTES:
             raise ToolWireError("BAD_REPLY")
-        return ToolReply.model_validate_json(frame[FRAME_HEADER_BYTES:])
-    except ValueError:
+        body = frame[FRAME_HEADER_BYTES:]
+        document = json.loads(
+            body.decode("utf-8"),
+            parse_float=Decimal,
+            parse_constant=_constant,
+            object_pairs_hook=_pairs,
+        )
+        if not isinstance(document, dict) or type(document.get("v")) is not int:
+            raise ToolWireError("BAD_REPLY")
+        if document["v"] == SUMMARY_REPLY_VERSION:
+            return ToolReplyV2.model_validate_json(body)
+        return ToolReply.model_validate_json(body)
+    except (ValueError, RecursionError):
         raise ToolWireError("BAD_REPLY") from None

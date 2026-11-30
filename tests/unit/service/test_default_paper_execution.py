@@ -29,6 +29,7 @@ from trader.config.settings import Settings
 from trader.execution import dispatch as original_dispatch
 from trader.execution.engine import ExecEngine, ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
+from trader.execution.summary import NativeExecutionSummaries
 from trader.marketdata.session import MarketHub
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
@@ -63,6 +64,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from threading import Event
 
+    from trader.execution.summary import ExecutionSummary
     from trader.store.connection import WriterConnection
 
 
@@ -636,6 +638,20 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
             service,
             owner,
         ):
+            reads: list[tuple[str, RiskBook, InstrumentKey]] = []
+            original_read = NativeExecutionSummaries.read_summary
+
+            async def observe_summary(
+                source: NativeExecutionSummaries,
+                intent_id: str,
+                book: RiskBook,
+                key: InstrumentKey,
+            ) -> ExecutionSummary:
+                assert not owner._lock.locked()
+                reads.append((intent_id, book, key))
+                return await original_read(source, intent_id, book, key)
+
+            monkeypatch.setattr(NativeExecutionSummaries, "read_summary", observe_summary)
             await service.start_execution()
             intent = _actual_new_intent(owner, risk_fraction="0.0003")
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -648,6 +664,19 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
             held.answer.approval.verify()
             assert report.intent_id == intent.intent_id
             assert report.code is None
+            assert report.summary is not None
+            assert report.summary.book is RiskBook.PAPER
+            assert report.summary.key == InstrumentKey(intent.venue, intent.symbol)
+            assert report.summary.read_error_type is None
+            assert report.summary.audit_sequence is not None
+            assert report.summary.confirmed_filled_quantity is not None
+            # PAPER's own reader is wired; Core's separate reservation cut is
+            # deliberately not used to manufacture a target/completion claim.
+            assert report.summary.requested_quantity is None
+            assert "MISSING_OR_AMBIGUOUS_APPROVED_QUANTITY" in report.summary.incomplete_reasons
+            assert reads == [
+                (intent.intent_id, RiskBook.PAPER, InstrumentKey(intent.venue, intent.symbol)),
+            ]
             assert owner._engine._plans is owner._plans
             preview = service.preview_inputs
             assert preview is not None
@@ -1554,6 +1583,7 @@ def test_cancelled_close_observer_retains_original_drain_task(
 
 
 def test_default_paper_execution_pins_its_subject_constants() -> None:
+    assert RiskBook.PAPER.value == "PAPER"
     assert OrderState.CREATED.value == "CREATED"
     assert OrderState.SENT.value == "SENT"
     assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"

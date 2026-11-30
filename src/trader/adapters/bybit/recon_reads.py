@@ -2,7 +2,7 @@
 
 Owner document: .cache/mv-design/PLAN.md task MV17 ("Recon reads": order/realtime (open plus the
     last 500 closed, by orderLinkId), order/history (7-day windows), execution/list,
-    position/list?settleCoin=USDT, wallet-balance (coin USDT); "open orders AND conditional orders
+    position/list and wallet-balance for both USDT/USDC; "open orders AND conditional orders
     are both read, or the read fails"; exact grant rows because the K5 regex catches v5/order/*).
 Filled in: multi-venue task MV17 (the core side; the service composes the actual reader).
 
@@ -28,17 +28,21 @@ the read trailing row has no trigger price, and the activation price is core's o
 request (B3). ``orders_since``/``algos_since`` read ``order/history`` in windows of
 at most 7 days.
 
-Not built here (NOT_SENT ``read:not_built``): the transaction log (funding, type SETTLEMENT), the
-configuration reads beyond account margin facts and the liquidation history; each needs an exact
+The UTA transaction log follows every cursor for USDT and USDC, preserving funding, session PnL,
+fees and external flows as separately typed native income; unknown types remain unclassified.
+Not built here (NOT_SENT ``read:not_built``): the configuration reads beyond account margin facts
+and the liquidation history; each needs an exact
 read row in the scope rule
 (``tests/architecture/rules/scope.py`` VENUE_READS) that this task has not added.
 """
 
-from collections.abc import Mapping
+import re
+from collections.abc import Callable, Hashable, Iterable, Mapping
 from decimal import Decimal
 from typing import Final
 
 from trader.adapters.base.gate_read import GateReader, ReadAnswer, SignedReads, not_built
+from trader.adapters.base.pending_reads import PendingVenueReads
 from trader.adapters.base.read_parse import (
     FillFacts,
     ReadShapeError,
@@ -55,7 +59,9 @@ from trader.adapters.base.read_parse import (
     whole,
 )
 from trader.adapters.bybit.outcomes import classify_bybit_read
+from trader.adapters.bybit.recon_income import SETTLEMENT_CURRENCIES, transaction_income
 from trader_domain.canonical_json import CanonicalJsonError, loads_strict
+from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
@@ -69,6 +75,7 @@ from trader_domain.venue_models import (
     VenueAlgo,
     VenueBalance,
     VenueFill,
+    VenueIncome,
     VenueOrder,
     VenuePosition,
     VenueResult,
@@ -84,11 +91,14 @@ HISTORY: Final = "/v5/order/history"
 EXECUTIONS: Final = "/v5/execution/list"
 POSITIONS: Final = "/v5/position/list"
 WALLET: Final = "/v5/account/wallet-balance"
+TRANSACTION_LOG: Final = "/v5/account/transaction-log"
 ORDER_FILTER: Final = "Order"
 STOP_FILTER: Final = "StopOrder"
 PAGE_LIMIT: Final = "50"
 MAX_PAGES: Final = 20
 """Engineering bound: more pages than this is an INDETERMINATE read, never a truncated book."""
+_MAX_CURSOR_CHARS: Final = 512
+_CURSOR: Final = re.compile(rf"[!-~]{{1,{_MAX_CURSOR_CHARS}}}")
 WINDOW_MS: Final = 7 * 86_400_000
 """DOC: order/history and execution/list take at most a 7-day startTime..endTime window."""
 RULE_NOT_FOUND: Final = "read:not_found"
@@ -152,6 +162,19 @@ def _shape() -> ClassifiedOutcome:
     return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_SHAPE)
 
 
+def _list_page(
+    payload: Mapping[str, object], seen_cursors: set[str]
+) -> tuple[list[Mapping[str, object]], str]:
+    result = mapping(payload.get("result"))
+    page = rows(result.get("list"))
+    if len(page) > int(PAGE_LIMIT) or result.get("category", CATEGORY) != CATEGORY:
+        raise ReadShapeError("page")
+    cursor = optional_text(result, "nextPageCursor") or ""
+    if cursor and (cursor in seen_cursors or _CURSOR.fullmatch(cursor) is None):
+        raise ReadShapeError("cursor")
+    return page, cursor
+
+
 def _window(since_ms: object, until_ms: object) -> bool:
     """A [since, until] window of at most 7 days (order/history and execution/list)."""
     return (
@@ -162,9 +185,29 @@ def _window(since_ms: object, until_ms: object) -> bool:
 
 
 def _settle_coin(value: str) -> str:
-    if value != SETTLE_COIN:
+    if value not in SETTLEMENT_CURRENCIES:
         raise ReadShapeError("coin")
     return value
+
+
+def _symbol_coin(symbol: str) -> str:
+    """Documented Bybit linear perpetual identifiers; dated/inverse forms are not admitted."""
+    if symbol.endswith("USDT"):
+        return "USDT"
+    if symbol.endswith("PERP"):
+        return "USDC"
+    raise ReadShapeError("perpetual_symbol")
+
+
+def _unique[T](values: Iterable[T], identity: Callable[[T], Hashable]) -> tuple[T, ...]:
+    """Collapse identical replay rows; a conflicting stable ID is never partial success."""
+    found: dict[Hashable, T] = {}
+    for value in values:
+        key = identity(value)
+        if key in found and found[key] != value:
+            raise ReadShapeError("conflicting_id")
+        found[key] = value
+    return tuple(found.values())
 
 
 def _side(row: Mapping[str, object]) -> OrderSide:
@@ -182,6 +225,9 @@ def fill_facts(row: Mapping[str, object]) -> FillFacts:
     realized PnL is read by neither source: the stream row carries ``execPnl``, but no saved
     Bybit document shows it on the execution list, so both carry None rather than differ."""
     fee = decimal(row, "execFee")
+    fee_currency = optional_text(row, "feeCurrency")
+    if fee is not None and fee_currency is None:
+        fee_currency = _symbol_coin(required_text(row, "symbol"))
     return FillFacts(
         trade_id=required_text(row, "execId"),
         order_id=required_text(row, "orderId"),
@@ -190,7 +236,7 @@ def fill_facts(row: Mapping[str, object]) -> FillFacts:
         quantity=required_decimal(row, "execQty"),
         price=required_decimal(row, "execPrice"),
         commission=fee,
-        commission_asset=SETTLE_COIN if fee is not None else None,
+        commission_asset=fee_currency if fee is not None else None,
         realized_pnl=None,
         time_ms=required_millis(row, "execTime"),
     )
@@ -237,13 +283,16 @@ def _not_found() -> ClassifiedOutcome:
     return ClassifiedOutcome(OutcomeClass.STATE_CONFLICT, RULE_NOT_FOUND)
 
 
-class BybitReconReads:
+class BybitReconReads(PendingVenueReads):
     """The signed reads of one Bybit linear account; the service composes the reader."""
 
-    def __init__(self, scope: VenueScope, reader: GateReader | None) -> None:
+    def __init__(
+        self, scope: VenueScope, reader: GateReader | None, *, clock: Clock | None = None
+    ) -> None:
         if scope != VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BYBIT, segment=SEGMENT):
             raise ValueError("the LIVE Bybit linear scope is required (signed reads)")
         self._scope = scope
+        self._clock = clock
         self._reads = SignedReads(
             reader, venue=VenueId.BYBIT, segment=SEGMENT.value, classify=classify_bybit_answer
         )
@@ -253,14 +302,19 @@ class BybitReconReads:
         return self._scope
 
     def _key(self, symbol: str) -> InstrumentKey:
+        _symbol_coin(symbol)
         return InstrumentKey(SEGMENT, symbol)
 
-    def _base(self, key: InstrumentKey | None) -> dict[str, str]:
-        if key is not None and key != InstrumentKey(SEGMENT, key.symbol):
+    def _base(self, key: InstrumentKey) -> dict[str, str]:
+        if key != InstrumentKey(SEGMENT, key.symbol):
             raise ReadShapeError("segment")
-        params = {"category": CATEGORY}
-        params |= {"symbol": key.symbol} if key is not None else {"settleCoin": SETTLE_COIN}
-        return params
+        _symbol_coin(key.symbol)
+        return {"category": CATEGORY, "symbol": key.symbol}
+
+    def _bases(self, key: InstrumentKey | None) -> tuple[dict[str, str], ...]:
+        if key is not None:
+            return (self._base(key),)
+        return tuple({"category": CATEGORY, "settleCoin": coin} for coin in SETTLEMENT_CURRENCIES)
 
     async def _list(
         self, path: str, params: dict[str, str], deadline_ns: int
@@ -268,6 +322,7 @@ class BybitReconReads:
         """Every page of one list read (``nextPageCursor``), or the first failure."""
         found: list[Mapping[str, object]] = []
         cursor = ""
+        seen_cursors: set[str] = set()
         outcome: ClassifiedOutcome | None = None
         for _ in range(MAX_PAGES):
             query = params | {"limit": PAGE_LIMIT} | ({"cursor": cursor} if cursor else {})
@@ -276,9 +331,9 @@ class BybitReconReads:
                 return answer.outcome, None
             outcome = answer.outcome
             try:
-                result = mapping(answer.payload.get("result"))
-                found += rows(result.get("list"))
-                cursor = optional_text(result, "nextPageCursor") or ""
+                page, cursor = _list_page(answer.payload, seen_cursors)
+                found += page
+                seen_cursors.add(cursor)
             except ReadShapeError:
                 return _shape(), None
             if not cursor:
@@ -338,34 +393,46 @@ class BybitReconReads:
             ownership=classify_client_id(client),
         )
 
-    def _checked(self, row: Mapping[str, object], key: InstrumentKey | None) -> None:
-        if key is not None and required_text(row, "symbol") != key.symbol:
+    def _checked(
+        self, row: Mapping[str, object], key: InstrumentKey | None, coin: str | None = None
+    ) -> None:
+        symbol = required_text(row, "symbol")
+        settle_coin = _symbol_coin(symbol)
+        if key is not None and symbol != key.symbol:
             raise ReadShapeError("symbol")
+        if coin is not None and settle_coin != coin:
+            raise ReadShapeError("settleCoin")
 
     async def working_book(
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> tuple[ClassifiedOutcome, tuple[VenueOrder, ...] | None, tuple[VenueAlgo, ...] | None]:
-        """Open normal orders AND open conditional orders, both or neither (M17-1)."""
+        """Both stores and, for a global query, both settlement assets; all or none."""
         try:
-            base = self._base(key)
+            bases = self._bases(key)
         except ReadShapeError:
             return _shape(), None, None
-        first, normal = await self._list(
-            REALTIME, base | {"orderFilter": ORDER_FILTER}, deadline_ns
-        )
-        if normal is None:
-            return first, None, None
-        second, stops = await self._list(REALTIME, base | {"orderFilter": STOP_FILTER}, deadline_ns)
-        if stops is None:
-            return second, None, None
+        normal: list[Mapping[str, object]] = []
+        stops: list[Mapping[str, object]] = []
+        outcome = _shape()
+        for base in bases:
+            for order_filter, destination in ((ORDER_FILTER, normal), (STOP_FILTER, stops)):
+                outcome, page = await self._list(
+                    REALTIME, base | {"orderFilter": order_filter}, deadline_ns
+                )
+                if page is None:
+                    return outcome, None, None
+                try:
+                    for row in page:
+                        self._checked(row, key, base.get("settleCoin"))
+                except ReadShapeError:
+                    return _shape(), None, None
+                destination.extend(page)
         try:
-            for row in (*normal, *stops):
-                self._checked(row, key)
-            orders = tuple(self._order(row) for row in normal)
-            algos = tuple(self._algo(row) for row in stops)
+            orders = _unique((self._order(row) for row in normal), lambda row: row.order_id)
+            algos = _unique((self._algo(row) for row in stops), lambda row: row.algo_id)
         except (ReadShapeError, ValueError):
             return _shape(), None, None
-        return first, orders, algos
+        return outcome, orders, algos
 
     async def working_orders(
         self, key: InstrumentKey | None, *, deadline_ns: int
@@ -497,23 +564,23 @@ class BybitReconReads:
             scope=self._scope,
             key=self._key(required_text(row, "symbol")),
             family=ContractFamily.CRYPTO_PERPETUAL,
-            signed_quantity=-size if side == "Sell" else size,
+            signed_quantity=size.copy_negate() if side == "Sell" else size,
             qty_unit=QuantityUnit.BASE,
             entry_price=decimal(row, "avgPrice"),
             mark_price=decimal(row, "markPrice") or None,
             liquidation_price=decimal(row, "liqPrice"),
             leverage=whole(decimal(row, "leverage")),
             margin_type=margin,
-            margin_asset=SETTLE_COIN,
+            margin_asset=_symbol_coin(required_text(row, "symbol")),
             unrealized_pnl=decimal(row, "unrealisedPnl"),
             update_time_ms=millis(row, "updatedTime"),
         )
 
-    async def positions(
+    async def positions(  # noqa: PLR0911 - each failed account or settlement query retains its outcome
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenuePosition, ...]]:
         try:
-            base = self._base(key)
+            bases = self._bases(key)
         except ReadShapeError:
             return VenueResult(_shape(), None)
         from trader.adapters.bybit.key_reads import read_margin_facts  # noqa: PLC0415 - key_reads reuses read maps
@@ -525,35 +592,48 @@ class BybitReconReads:
         margin = None if account.margin_mode is None else margins.get(account.margin_mode)
         if account.unified_margin_status not in {3, 4, 5, 6} or margin is None:
             return VenueResult(_shape(), None)  # Unknown/classic/portfolio is never guessed cross.
-        outcome, found = await self._list(POSITIONS, base, deadline_ns)
-        if found is None:
-            return VenueResult(outcome, None)
+        found: list[Mapping[str, object]] = []
+        outcome = _shape()
+        for base in bases:
+            outcome, page = await self._list(POSITIONS, base, deadline_ns)
+            if page is None:
+                return VenueResult(outcome, None)
+            try:
+                for row in page:
+                    self._checked(row, key, base.get("settleCoin"))
+            except ReadShapeError:
+                return VenueResult(_shape(), None)
+            found.extend(page)
         try:
-            for row in found:
-                self._checked(row, key)
-            return VenueResult(outcome, tuple(self._position(row, margin) for row in found))
+            positions = _unique((self._position(row, margin) for row in found), lambda row: row.key)
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
+        return VenueResult(outcome, positions)
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
-        params = {"accountType": "UNIFIED", "coin": SETTLE_COIN}
+        params = {"accountType": "UNIFIED", "coin": ",".join(SETTLEMENT_CURRENCIES)}
         answer = await self._reads.get(WALLET, params, deadline_ns=deadline_ns)
         if answer.payload is None:
             return VenueResult(answer.outcome, None)
         try:
             accounts = rows(mapping(answer.payload.get("result")).get("list"))
             coins = [coin for account in accounts for coin in rows(account.get("coin"))]
-            found = tuple(
-                VenueBalance(
-                    scope=self._scope,
-                    asset=_settle_coin(required_text(coin, "coin")),
-                    wallet_balance=required_decimal(coin, "walletBalance"),
-                    available_balance=None,
-                    unrealized_pnl=decimal(coin, "unrealisedPnl"),
-                    update_time_ms=None,
-                )
-                for coin in coins
+            found = _unique(
+                (
+                    VenueBalance(
+                        scope=self._scope,
+                        asset=_settle_coin(required_text(coin, "coin")),
+                        wallet_balance=required_decimal(coin, "walletBalance"),
+                        available_balance=None,
+                        unrealized_pnl=decimal(coin, "unrealisedPnl"),
+                        update_time_ms=None,
+                    )
+                    for coin in coins
+                ),
+                lambda row: row.asset,
             )
+            if {balance.asset for balance in found} != set(SETTLEMENT_CURRENCIES):
+                return VenueResult(_shape(), None)
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
         return VenueResult(answer.outcome, found)
@@ -591,7 +671,9 @@ class BybitReconReads:
         try:
             for row in found:
                 self._checked(row, key)
-            return VenueResult(outcome, tuple(self._fill(row) for row in found))
+            return VenueResult(
+                outcome, _unique((self._fill(row) for row in found), lambda row: row.trade_id)
+            )
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 
@@ -632,7 +714,9 @@ class BybitReconReads:
         if found is None:
             return VenueResult(outcome, None)
         try:
-            return VenueResult(outcome, tuple(self._order(row) for row in found))
+            return VenueResult(
+                outcome, _unique((self._order(row) for row in found), lambda row: row.order_id)
+            )
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 
@@ -644,9 +728,49 @@ class BybitReconReads:
         if found is None:
             return VenueResult(outcome, None)
         try:
-            return VenueResult(outcome, tuple(self._algo(row) for row in found))
+            return VenueResult(
+                outcome, _unique((self._algo(row) for row in found), lambda row: row.algo_id)
+            )
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
+
+    async def income_window(
+        self, start_ms: int, end_ms: int, *, deadline_ns: int
+    ) -> VenueResult[tuple[VenueIncome, ...]]:
+        """Complete UTA ledger pages for both approved settlement assets, or no snapshot."""
+        if (
+            type(start_ms) is not int
+            or type(end_ms) is not int
+            or not 0 <= start_ms <= end_ms <= start_ms + WINDOW_MS
+        ):
+            return VenueResult(ClassifiedOutcome(OutcomeClass.NOT_SENT, RULE_WINDOW), None)
+        found: list[VenueIncome] = []
+        outcome = _shape()
+        for currency in SETTLEMENT_CURRENCIES:
+            # No category filter: wallet transfers may have no product category.
+            params = {
+                "accountType": "UNIFIED",
+                "currency": currency,
+                "startTime": str(start_ms),
+                "endTime": str(end_ms),
+            }
+            outcome, page = await self._list(TRANSACTION_LOG, params, deadline_ns)
+            if page is None:
+                return VenueResult(outcome, None)
+            try:
+                for row in page:
+                    found.extend(
+                        transaction_income(
+                            self._scope, row, currency=currency, start_ms=start_ms, end_ms=end_ms
+                        )
+                    )
+            except (ReadShapeError, ValueError, ArithmeticError):
+                return VenueResult(_shape(), None)
+        try:
+            normalized = _unique(found, lambda row: (row.transaction_id, row.income_type))
+        except ReadShapeError:
+            return VenueResult(_shape(), None)
+        return VenueResult(outcome, normalized)
 
     async def unbuilt(self) -> VenueResult[object]:
         """The VenueReads queries this face does not build yet: NOT_SENT, nothing known."""

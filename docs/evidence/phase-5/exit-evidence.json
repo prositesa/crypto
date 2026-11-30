@@ -1603,7 +1603,6 @@
       "source_sha256": {
         "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
         "src/trader/risk/paper_prepared.py": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
-        "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
         "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
         "src/trader/sys/service/paper_processing_waits.py": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0",
         "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
@@ -1615,6 +1614,7 @@
       "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
       "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference. The later full-path exception-preservation harness is associated under current_test_contract_repair; its original calibration bytes remain at the exact historical git reference.",
       "historical_source_git_refs": {
+        "src/trader/sys/service/paper_execution.py": "9451525f4010176e83a516f7dbc542f684841dad:src/trader/sys/service/paper_execution.py",
         "src/trader/sys/service/paper_financial_source.py": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py",
         "tests/unit/service/test_default_paper_execution.py": "0e56c4af5fbeedd84bb8227741dd089840a12eff:tests/unit/service/test_default_paper_execution.py",
         "tests/unit/service/test_default_paper_full_path.py": "d9b097a9f5962f45f8e48eeaa61e966dc4731180:tests/unit/service/test_default_paper_full_path.py"
@@ -1641,7 +1641,6 @@
       "product_and_test_hashes": {
         "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
         "src/trader/risk/paper_prepared.py": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
-        "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
         "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
         "src/trader/sys/service/paper_processing_waits.py": "b65d854d4208e6c413619f64a0a017228b16a28a2b5463bae06e494bd78de3e0",
         "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
@@ -1651,6 +1650,7 @@
       "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
       "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference.",
       "historical_source_git_refs": {
+        "src/trader/sys/service/paper_execution.py": "9451525f4010176e83a516f7dbc542f684841dad:src/trader/sys/service/paper_execution.py",
         "src/trader/sys/service/paper_financial_source.py": "d19815e6272f5da51aa30c3149f8ddc67828e94c:src/trader/sys/service/paper_financial_source.py"
       }
     }
@@ -1999,10 +1999,10 @@
       "tests/unit/config/test_posture_and_phase_gate.py": "9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb",
       "tests/unit/service/test_native_paper_system_journal.py": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1",
       "tests/unit/service/test_native_paper_system_settings.py": "1f6f625b621424bd684a34944bc498b8e6ab5b690a6382374bbb0276a840fdf1",
-      "tests/unit/service/test_default_paper_execution.py": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48",
       "tests/unit/service/test_default_paper_full_path.py": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
     },
     "historical_source_git_refs": {
+      "tests/unit/service/test_default_paper_execution.py": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685:tests/unit/service/test_default_paper_execution.py",
       "tests/unit/service/test_native_paper_primary_effect_receiver.py": "fe94b991c690b01c2b4725741b2953e21e90a45d:tests/unit/service/test_native_paper_primary_effect_receiver.py"
     },
     "packet_manifests": [

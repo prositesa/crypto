@@ -11,17 +11,43 @@ venues' JSON; the empty text is "not reported" (None), never zero.
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import (
+    Context,
+    Decimal,
+    DecimalException,
+    Inexact,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
 from typing import Final
 
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
 from trader_domain.venue_models import OrderSide
 
 _DECIMAL: Final = re.compile(r"-?(?:0|[1-9][0-9]{0,29})(?:\.[0-9]{1,30})?")
 _INTEGER: Final = re.compile(r"(?:0|[1-9][0-9]{0,18})")
+_EXACT_SUM: Final = Context(
+    prec=2 * DECIMAL_MAX_DIGITS + 2 * DECIMAL_MAX_EXPONENT,
+    traps=[Inexact, InvalidOperation, Overflow],
+)
 
 
 class ReadShapeError(ValueError):
     """The answer does not have the documented shape: the read is INDETERMINATE."""
+
+
+def exact_sum(*values: Decimal) -> Decimal:
+    """Add bounded venue fields exactly, independently of the caller's context.
+
+    The coefficient/exponent bounds leave room for the cash components and a
+    carry. A value outside that arithmetic contract is unknown, never rounded.
+    """
+    try:
+        with localcontext(_EXACT_SUM):
+            return sum(values, Decimal(0))
+    except DecimalException:
+        raise ReadShapeError("numeric_sum") from None
 
 
 def mapping(value: object) -> Mapping[str, object]:

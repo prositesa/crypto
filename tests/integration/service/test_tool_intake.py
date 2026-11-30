@@ -37,7 +37,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
-from trader_domain.tool_wire import ToolReply, decode_reply
+from trader_domain.tool_wire import ToolReplyV2, ToolResponse, decode_reply
 
 if TYPE_CHECKING:
     from asyncio import StreamReader
@@ -191,7 +191,9 @@ def test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent(
                                             tool._accept, path=address
                                         )
 
-                                        async def send_request(request_frame: bytes) -> ToolReply:
+                                        async def send_request(
+                                            request_frame: bytes,
+                                        ) -> ToolResponse:
                                             reader, writer = await asyncio.open_unix_connection(
                                                 address
                                             )
@@ -204,7 +206,7 @@ def test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent(
                                                 await writer.wait_closed()
 
                                         try:
-                                            reply = await send_request(frame(intent))
+                                            reply = await send_request(frame(intent, v=2))
                                             again = await send_request(
                                                 frame(intent, request_id="again")
                                             )
@@ -219,6 +221,11 @@ def test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent(
                                             "APPROVED_CLIPPED",
                                         }
                                         assert reply.execution is not None
+                                        assert isinstance(reply, ToolReplyV2)
+                                        assert reply.execution.summary is not None
+                                        assert reply.execution.summary.book is RiskBook.PAPER
+                                        assert reply.execution.summary.read_error_type is None
+                                        assert reply.execution.summary.audit_sequence is not None
                                         assert reply.execution.code is None
                                         assert reply.execution.intent_id == intent.intent_id
                                         assert reply.execution.status == "RECORDED"

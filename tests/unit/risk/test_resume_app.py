@@ -38,7 +38,6 @@ from trader.risk.memory_store import (
 )
 from trader.risk.resume import (
     AUDIT_FAILED,
-    AUDIT_LATCHED,
     AUTOMATIC_REASON,
     NO_OWNED_TIME,
     RACES_LOST,
@@ -117,10 +116,7 @@ TRANSIENT = (
     TripKind.GUARD_DISAGREE,
 )
 HUMAN_ONLY = (
-    (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
     (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
-    (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
-    (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
     (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
     (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
     (TripKind.TOTAL_LOSS, HumanResumeKind.TOTAL_LOSS),
@@ -454,31 +450,27 @@ def test_each_venue_resumes_on_its_own_conditions() -> None:
     assert set(conditions.reads) == {(PAPER, BINANCE), (PAPER, BYBIT)}
 
 
-def test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark() -> (
-    None
-):
-    stopped = _observe(_start(), START, equity=D(169), positions_open=True)
+def test_a_drawdown_resume_waits_for_a_continuously_flat_book_and_preserves_total_high() -> None:
+    stopped = _observe(_start(), START, equity=D(149), positions_open=True)
     trip = _trip(stopped, TripKind.DRAWDOWN)
-    assert trip.flatten
-    assert stopped.ledger.drawdown > 0
-    rig = _rig(stopped, conditions=Conditions(answer=replace(CLEAR, positions_flat=False)))
-    _at(rig, START + DAY)
-    # The same 15.5% fall also tripped the daily latch and the loss velocity, which stay.
-    others = [
-        (TripKind.DAILY_LOSS, "the daily latch waits for the next UTC day"),
-        (TripKind.LOSS_VELOCITY, VELOCITY),
-    ]
-    assert sorted(_held(_run(rig))) == sorted(
-        [(TripKind.DRAWDOWN, "drawdown resume needs the completed flatten"), *others]
+    assert not trip.flatten
+    rig = _rig(
+        stopped,
+        conditions=Conditions(
+            answer=replace(CLEAR, positions_flat=False, holding=frozenset({TripKind.DRAWDOWN}))
+        ),
     )
+    _at(rig, START + DAY)
+    assert (TripKind.DRAWDOWN, "drawdown still blocks new entries") in _held(_run(rig))
     rig.conditions.answer = CLEAR
+    assert (TripKind.DRAWDOWN, COOLDOWN) in _held(_run(rig))
+    _at(rig, START + 2 * DAY)
     run = _run(rig)
-    assert [item.notice.kind for item in run.resumed] == [TripKind.DRAWDOWN]
-    assert sorted(_held(run)) == others
+    assert TripKind.DRAWDOWN in [item.notice.kind for item in run.resumed]
     after = _stored(rig)
     assert after.ledger.drawdown == 0
-    assert after.ledger.equity == D(169)
-    assert after.ledger.reference_capital == D(200)  # the total-loss reference is never rebased
+    assert after.ledger.total_drawdown > 0
+    assert after.ledger.equity == D(149)
 
 
 # --- a condition that holds, an unknown scope, the brains, the clock ------------------------
@@ -637,7 +629,10 @@ def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_saf
     assert safe_box.snapshot is not None
     stopped = _stopped(kind)
     trip = _trip(stopped, kind)
-    assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+    assert (trip.scope, trip.condition_holds) == (
+        BINANCE if kind is TripKind.TOTAL_LOSS else RiskScope.aggregate(),
+        False,
+    )
     rig = _rig(stopped, guard=safe_box)
     _at(rig, START + DAY)
     before = _stamp(rig)
@@ -670,7 +665,7 @@ def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_saf
     _assert_audited(rig, resumed, trip, ResumeActor.HUMAN_SAFEBOX, ReleaseCause.USER_RESUME, act)
     assert (resumed.notice.actor, resumed.notice.scope) == (
         ResumeActor.HUMAN_SAFEBOX,
-        RiskScope.aggregate(),
+        BINANCE if kind is TripKind.TOTAL_LOSS else RiskScope.aggregate(),
     )
     assert rig.sink.notices == (resumed.notice,)
 
@@ -747,56 +742,29 @@ def test_a_guard_source_trip_is_never_cleared_by_the_driver() -> None:
 # --- audit first, the notice, the admission lock and lost races ------------------------------
 
 
-def test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act() -> None:
-    """The tap refuses the first unit: nothing is published, the failure is counted and
-    journaled, and SYSTEM resumes of the book wait (AMENDMENT 4: an audit failure is with the
-    HUMAN-only stops). His HUMAN act does not end the wait; his safe-box act does, and the clean
-    window of a trip unread while it waited restarts at its next reading."""
+def test_an_unaudited_resume_retries_after_store_repair_without_a_human_stop() -> None:
     engaged = _observe(_start(), START, active_conditions=(TripKind.DATA_OUTAGE, TripKind.AI_FAULT))
     rig = _rig(_observe(engaged, START + SECOND), _stopped(TripKind.DATA_OUTAGE, scope=BYBIT))
-    ai_fault = _trip(_stored(rig), TripKind.AI_FAULT)
-    outage = _trip(_stored(rig), TripKind.DATA_OUTAGE)
-    other = _trip(_stored(rig, BYBIT), TripKind.DATA_OUTAGE)
-    seen = START + DAY
-    _at(rig, seen)
+    _at(rig, START + DAY)
     before = _stamp(rig)
     rig.tap.failing = True
-    run = _run(rig)
-    assert [(item.trip_id, item.reason) for item in run.held] == [
-        (ai_fault.trip_id, AUDIT_FAILED),
-        (outage.trip_id, AUDIT_LATCHED),
-        (other.trip_id, AUDIT_LATCHED),
-    ]
-    assert rig.driver.audit_failures == 1
+    failed = _run(rig)
+    assert len(failed.held) == 3
+    assert {item.reason for item in failed.held} == {AUDIT_FAILED}
+    assert _stamp(rig) == before
+    assert rig.tap.records == []
+    assert rig.driver.audit_failures == 3
     journal = rig.driver.journal
     assert isinstance(journal, MemoryResumeJournal)
-    assert journal.failures == (
-        ResumeAuditFailure(
-            book=PAPER,
-            scope=BINANCE,
-            trip_id=ai_fault.trip_id,
-            kind=TripKind.AI_FAULT,
-            actor=ResumeActor.SYSTEM,
-            at_utc_ns=seen,
-            error="AuditTapRefused: the audit tap could not write the unit",
-        ),
-    )
-    assert (_stamp(rig), rig.tap.records, rig.sink.notices) == (before, [], ())
+    assert len(journal.failures) == 3
     rig.tap.failing = False
-    assert {item.reason for item in _run(rig).held} == {AUDIT_LATCHED}
-    with pytest.raises(ResumeRefusedError, match=AUDIT_LATCHED):
-        _act(rig, other.trip_id, ResumeActor.SYSTEM)
-    assert _act(rig, ai_fault.trip_id, ResumeActor.HUMAN).notice.actor is ResumeActor.HUMAN
-    assert {item.reason for item in _run(rig).held} == {AUDIT_LATCHED}
-    _act(rig, outage.trip_id, ResumeActor.HUMAN_SAFEBOX)
-    assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]  # unread while it waited
-    _at(rig, seen + TRANSIENT_COOL)
-    (resumed,) = _run(rig).resumed
-    assert (resumed.notice.trip_id, resumed.notice.at_utc_ns) == (
-        other.trip_id,
-        seen + TRANSIENT_COOL,
-    )
-    assert (rig.driver.audit_failures, len(journal.failures)) == (1, 1)
+    recovered = _run(rig)
+    assert not recovered.held
+    assert len(recovered.resumed) == 3
+    assert all(item.notice.actor is ResumeActor.SYSTEM for item in recovered.resumed)
+    assert not _stored(rig).trips
+    assert not _stored(rig, BYBIT).trips
+    verify_chain(rig.tap.records, start=GENESIS_HASH)
 
 
 def test_a_refusing_journal_still_holds_the_trip_and_counts_it() -> None:

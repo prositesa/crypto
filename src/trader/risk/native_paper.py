@@ -4319,6 +4319,23 @@ class NativePaperRiskRepository:
         else:
             return result.result
 
+    async def observe_state_async(self, *, deadline_ns: int) -> tuple[RiskState, ...]:
+        """Refresh loss state through the same original Source/Writer STATE FULL.
+
+        This is called before a decision's admission lease. The Source retains the exact
+        caller deadline, census and cleanup; no synchronous state publication is admitted.
+        """
+        from trader.risk.paper_prepared import _runtime_capture  # noqa: PLC0415 -- Existing native/runtime cycle completes before use.
+
+        runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, _configured = (
+            _runtime_capture(self)
+        )
+        source = runtime._financial_source()  # noqa: SLF001 -- Same original runtime supplies its bound financial Source.
+        result = await source.restore_operating_state(
+            runtime, deadline_ns=deadline_ns, observe_only=True
+        )
+        return cast("tuple[RiskState, ...]", result)
+
     async def _restore_initial_async(self, cut: object) -> StateEventsCommitted:
         """Only the actual Source-issued cut may pass the Store publication boundary."""
         publisher = self._publisher

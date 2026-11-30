@@ -1073,6 +1073,35 @@ class RiskEngine:
         async with _prepare_native_paper_entry(self, intent) as prepared:
             yield prepared
 
+    async def _observe_native_state(self, *, deadline_ns: int | None = None) -> str | None:
+        """Actual ongoing PAPER state FULL before entry admission; a held census is explicit."""
+        repository = self._repository
+        if type(repository) is not NativePaperRiskRepository:
+            return None
+        from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Native Source/runtime cycle completes before use.
+        from trader.sys.service.paper_recovery import NativePaperRecoveryHeldError  # noqa: PLC0415 -- Native Source/runtime cycle completes before use.
+
+        runtime, _metadata, _storage, clock, _wait, _pins, _publisher, _configured = (
+            _runtime_capture(repository)
+        )
+        now = clock.monotonic_ns()
+        if deadline_ns is None:
+            deadline_ns = now + _runtime_processing_wait_ms(runtime) * 1_000_000
+        if now >= deadline_ns:
+            return "PAPER_STATE_OBSERVATION_DEADLINE"
+        try:
+            async with asyncio.timeout((deadline_ns - now) / 1_000_000_000):
+                await repository.observe_state_async(deadline_ns=deadline_ns)
+        except NativePaperRecoveryHeldError as exc:
+            return str(exc)
+        except NativePaperFinancialUnavailableError as exc:
+            if str(exc) != "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED":
+                raise
+            return str(exc)
+        except TimeoutError:
+            return "PAPER_STATE_OBSERVATION_DEADLINE"
+        return None
+
     async def read_paper_setting_inputs(
         self, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer | None = None
     ) -> "PaperSettingInputs":
@@ -1177,7 +1206,10 @@ class RiskEngine:
             if _moved_since(repository, original.book, read.seen):
                 continue
             if (
-                known.after != read.snapshot.stamp
+                (
+                    type(repository) is not NativePaperRiskRepository
+                    and known.after != read.snapshot.stamp
+                )
                 or self._due(read.snapshot.ledger, bound[1])
                 or _moved(original, known, read.packet, read.snapshot, read.root.receipts)
             ):
@@ -1229,7 +1261,7 @@ class RiskEngine:
                 return reduced
         return await self._increase(original)
 
-    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:  # noqa: PLR0911 -- Preserve distinct duplicate/reduction/held-state exits before admission.
         """Judge ``intent`` again before dispatch when a governing input of ``prior`` moved
         (RK-13, H5-02; the RiskGate signature).
 
@@ -1283,6 +1315,17 @@ class RiskEngine:
             reduced = await self._reduction(original, under)
             if reduced is not None:
                 return reduced
+        held_state = await self._observe_native_state()
+        if held_state is not None:
+            return _identity_answer(
+                original,
+                (RiskCode.STATE_NOT_RESTORED,),
+                kind="PAPER_STATE_HOLD",
+                label="PAPER_STATE_HOLD",
+                stage=held_state,
+                engine_version=self._engine_version,
+                dry_run=False,
+            )
         lease = self._repository.admission(original.book)
         return await self._recheck_admitted(original, prior, receipt, under, lease)
 
@@ -1484,8 +1527,19 @@ class RiskEngine:
                     original, step.answer, _final(step), "the publication lost every bounded race"
                 )
 
-    async def _increase(self, original: TradeIntent) -> GateAnswer:
+    async def _increase(self, original: TradeIntent) -> GateAnswer:  # noqa: PLR0911 -- Native state observation may hold before the unchanged admitted decision path.
         """RK-12: one risk increase of this book at a time, decided and committed in turn."""
+        held_state = await self._observe_native_state()
+        if held_state is not None:
+            return _identity_answer(
+                original,
+                (RiskCode.STATE_NOT_RESTORED,),
+                kind="PAPER_STATE_HOLD",
+                label="PAPER_STATE_HOLD",
+                stage=held_state,
+                engine_version=self._engine_version,
+                dry_run=False,
+            )
         try:
             lease = self._repository.admission(original.book)
         except InvalidCommit:

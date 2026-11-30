@@ -111,7 +111,13 @@ def test_resume_predicate_truth_table() -> None:
         pending = tuple(
             kind
             for kind in HumanResumeKind
-            if kind in trips or (crash_loop and kind is HumanResumeKind.ENGINE_FAULT)
+            if kind in trips
+            and kind
+            not in {
+                HumanResumeKind.ENGINE_FAULT,
+                HumanResumeKind.RECON_UNRESOLVED,
+                HumanResumeKind.LIQUIDATION,
+            }
         )
         expected = (
             ((ResumeBlock.CRASH_LOOP,) if crash_loop else ())
@@ -125,7 +131,19 @@ def test_resume_predicate_truth_table() -> None:
         assert decision.human_trips == pending
 
 
-@pytest.mark.parametrize("kind", list(HumanResumeKind))
+@pytest.mark.parametrize(
+    "kind",
+    [
+        kind
+        for kind in HumanResumeKind
+        if kind
+        not in {
+            HumanResumeKind.ENGINE_FAULT,
+            HumanResumeKind.RECON_UNRESOLVED,
+            HumanResumeKind.LIQUIDATION,
+        }
+    ],
+)
 def test_each_human_only_stop_blocks_and_is_named(kind: HumanResumeKind) -> None:
     decision = evaluate_resume(replace(_GOOD, human_trips=frozenset({kind})))
     assert not decision.allowed
@@ -137,7 +155,16 @@ def test_each_human_only_stop_blocks_and_is_named(kind: HumanResumeKind) -> None
 def test_every_pending_human_stop_is_named_in_a_stable_order() -> None:
     decision = evaluate_resume(replace(_GOOD, human_trips=frozenset(HumanResumeKind)))
     assert decision.reasons == (ResumeBlock.HUMAN_TRIP,)
-    assert decision.human_trips == tuple(HumanResumeKind)
+    assert decision.human_trips == tuple(
+        kind
+        for kind in HumanResumeKind
+        if kind
+        not in {
+            HumanResumeKind.ENGINE_FAULT,
+            HumanResumeKind.RECON_UNRESOLVED,
+            HumanResumeKind.LIQUIDATION,
+        }
+    )
 
 
 def test_human_trip_and_crash_loop_block() -> None:
@@ -146,43 +173,40 @@ def test_human_trip_and_crash_loop_block() -> None:
     decision = evaluate_resume(replace(_GOOD, crashes_in_hour=11))
     assert not decision.allowed
     assert decision.urgent
-    assert decision.reasons == (ResumeBlock.CRASH_LOOP, ResumeBlock.HUMAN_TRIP)
+    assert decision.reasons == (ResumeBlock.CRASH_LOOP,)
 
 
-def test_crash_loop_names_engine_fault_as_the_pending_human_stop() -> None:
-    """PLAN.md C1/FN25: more than 10 crashes in one hour is ENGINE_FAULT (HUMAN only)."""
+def test_crash_loop_holds_until_restart_checks_and_clean_current_facts() -> None:
     decision = evaluate_resume(replace(_GOOD, crashes_in_hour=11))
     assert decision == ResumeDecision(
         allowed=False,
-        reasons=(ResumeBlock.CRASH_LOOP, ResumeBlock.HUMAN_TRIP),
+        reasons=(ResumeBlock.CRASH_LOOP,),
         urgent=True,
-        human_trips=(HumanResumeKind.ENGINE_FAULT,),
+        human_trips=(),
     )
+    checked = replace(_GOOD, human_trips=frozenset({HumanResumeKind.ENGINE_FAULT}))
+    assert evaluate_resume(checked).allowed
+    assert not evaluate_resume(replace(checked, quick_check_ok=False)).allowed
 
 
-def test_crash_loop_is_not_resumed_by_system_when_the_count_falls() -> None:
-    """FN25 mutation 'CRASH_LOOP resumed by SYSTEM': the latched ENGINE_FAULT keeps blocking."""
-    loop = evaluate_resume(replace(_GOOD, crashes_in_hour=11))
-    hour_later = evaluate_resume(
-        replace(_GOOD, crashes_in_hour=0, human_trips=frozenset(loop.human_trips))
-    )
-    assert not hour_later.allowed
-    assert hour_later.urgent
-    assert hour_later.reasons == (ResumeBlock.HUMAN_TRIP,)
-    assert hour_later.human_trips == (HumanResumeKind.ENGINE_FAULT,)
+@pytest.mark.parametrize(
+    "kind",
+    [HumanResumeKind.ENGINE_FAULT, HumanResumeKind.RECON_UNRESOLVED, HumanResumeKind.LIQUIDATION],
+)
+def test_recoverable_legacy_rows_never_invent_a_human_approval(kind: HumanResumeKind) -> None:
+    checked = replace(_GOOD, human_trips=frozenset({kind}))
+    assert evaluate_resume(checked).allowed
+    assert not evaluate_resume(replace(checked, reconciliation_clean=False)).allowed
+    assert not evaluate_resume(replace(checked, positions_verified=False)).allowed
 
 
-def test_crash_loop_merges_with_other_pending_stops_once_and_in_order() -> None:
+def test_crash_loop_keeps_only_real_pending_human_stops() -> None:
     trips = frozenset(
         {HumanResumeKind.TOTAL_LOSS, HumanResumeKind.STOP_LIVE, HumanResumeKind.ENGINE_FAULT}
     )
     decision = evaluate_resume(replace(_GOOD, crashes_in_hour=12, human_trips=trips))
     assert decision.reasons == (ResumeBlock.CRASH_LOOP, ResumeBlock.HUMAN_TRIP)
-    assert decision.human_trips == (
-        HumanResumeKind.STOP_LIVE,
-        HumanResumeKind.ENGINE_FAULT,
-        HumanResumeKind.TOTAL_LOSS,
-    )
+    assert decision.human_trips == (HumanResumeKind.STOP_LIVE, HumanResumeKind.TOTAL_LOSS)
 
 
 def test_arming_exact_120_and_plan_exact_900_boundaries() -> None:

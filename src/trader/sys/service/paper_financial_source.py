@@ -504,6 +504,7 @@ class _OperatingRecoveryPending:
     metadata: _RuntimeMetadata
     storage: dict[str, object]
     job: object
+    observe_only: bool = False
     resources: AsyncExitStack = field(default_factory=AsyncExitStack)
     revoked: bool = False
     error: BaseException | None = None
@@ -5479,7 +5480,7 @@ class NativePaperFinancialSource:
         return outcome
 
     async def restore_operating_state(
-        self, runtime: NativePaperRuntime, *, deadline_ns: int
+        self, runtime: NativePaperRuntime, *, deadline_ns: int, observe_only: bool = False
     ) -> tuple[RiskState, ...]:
         """Retain the actual census/STATE task; cancellation never releases its locks."""
         NativePaperFinancialSource._operating_definition(self)
@@ -5521,6 +5522,7 @@ class NativePaperFinancialSource:
             metadata,
             storage,
             storage["_job"],
+            observe_only=observe_only,
         )
         task = asyncio.create_task(self._restore_operating_owned(pending))
         binding.operating_pending[task] = (
@@ -5614,6 +5616,7 @@ class NativePaperFinancialSource:
             now,
             protection,
             cash_requirements=tuple(cash_requirements),
+            observe_only=pending.observe_only,
         )
         arguments = (
             self,

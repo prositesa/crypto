@@ -82,13 +82,6 @@ AUDIT_FAILED: Final = "the audit write failed; nothing was published"
 UNIT_REFUSED: Final = "the store refused the resume unit as inconsistent; nothing was published"
 """Why a trip stays when the store's own checks refused its unit (before the tap ran)."""
 
-AUDIT_LATCHED: Final = (
-    "an earlier resume of this book was not audited; waiting for his safe-box act"
-)
-"""Why a SYSTEM resume waits after a resume unit of its book was refused, until his next
-committed HUMAN_SAFEBOX act on the book (AMENDMENT 4 lists an audit failure with the HUMAN-only
-stops; P4-15 decision question (c))."""
-
 _ATTEMPTS: Final = 4
 """Engineering work bound on lost publication races of one resume (a moved book revision, audit
 head or root between its read and its commit): not a risk limit or a time (precedent
@@ -393,7 +386,6 @@ class ResumeDriver:
         self._restarts: dict[_Key, int | None] = {}
         self._flat_since: dict[_Key, int] = {}
         self._audit_failures = 0
-        self._latched: set[RiskBook] = set()
 
     @property
     def notices(self) -> ResumeNoticeSink:
@@ -558,8 +550,6 @@ class ResumeDriver:
             return self._unaudited(act, now, UNIT_REFUSED, exc)
         if not isinstance(result, StateEventsCommitted):
             return None
-        if act.actor is ResumeActor.HUMAN_SAFEBOX:
-            self._latched.discard(act.book)
         for state, trip in stored:
             self._restarts.pop((act.book, state.scope, trip.trip_id), None)
         text = " ".join(dict.fromkeys(notice for item in transitions for notice in item.notices))
@@ -682,7 +672,6 @@ class ResumeDriver:
         """INV-20 for a resume: nothing was published and the trip stays; the refusal is
         counted and journaled, and the book's SYSTEM resumes wait for his safe-box act."""
         self._audit_failures += 1
-        self._latched.add(act.book)
         failure = ResumeAuditFailure(
             book=act.book,
             scope=act.trip.scope,

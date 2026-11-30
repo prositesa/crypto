@@ -1,0 +1,62 @@
+{
+ "label": "P5-FINAL-B04924DE-20261130-NATIVE",
+ "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+ "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+ "base": "41331f14300d6431e41463e8f8d348721255cf19",
+ "leg": "B",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-NATIVE",
+ "status": "ERROR_PRESERVED",
+ "leg_launched": false,
+ "owner_pid": 435316,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B04924DE-20261130-NATIVE\\source.json",
+ "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-B04924DE-20261130-NATIVE",
+ "before": {
+  "utc": "2026-11-30T03:49:28Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
+ "pregate_command": [
+  "C:\\Python314\\python.exe",
+  "-I",
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-NATIVE",
+  "--base",
+  "41331f14300d6431e41463e8f8d348721255cf19"
+ ],
+ "pregate_exit": 0,
+ "after_pregate": {
+  "utc": "2026-11-30T03:55:17Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "pregate_artifact_sha256": {
+  "pregate.stdout.txt": "82712e4e50c05d365f21522319f90ae07f763f60e1ddfc163e63f50d5b443037",
+  "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pregate.process.json": "b410d0a2d8c5243f2930e9a010aff3e3fbaafbf2e53359f00a05f3ad547efad8"
+ },
+ "worktree_removed": false,
+ "exit": 0,
+ "collect_state": "RUNNING",
+ "collection_command": [
+  "C:\\Python314\\python.exe",
+  "-I",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-shard-receipts-20261127\\collection-builder-r4\\collect_and_build.py",
+  "collect",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "P5-FINAL-B04924DE-20261130-COLLECT"
+ ],
+ "collection_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-data\\P5-FINAL-B04924DE-20261130-COLLECT\\result.json",
+ "collection_exit": 2,
+ "error": "RuntimeError: Original collection builder refused/failed; preserve both freezes"
+}

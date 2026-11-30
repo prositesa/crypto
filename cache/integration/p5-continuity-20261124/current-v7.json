@@ -28544,7 +28544,7 @@
         "B3_first_predicate": "PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE; ORIGINAL_RESERVATION_GUARD_NOT_REACHED"
       },
       "controller_state": "3735_TERMINAL_REAPED_NO_ACTIVE_CHILD",
-      "current_pr_head": "176807835c22dfd927018139e5deafd0c93e513a",
+      "current_pr_head": "b04924de05787c96db7b94565ed55d3b196ded7f",
       "current_src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
       "current_tests_tree": "0fe217d921550d84a284013f26e9d2f92b471fd9",
       "future_closure_publisher": {
@@ -28741,7 +28741,7 @@
           "frozen_absent_verified": true
         }
       },
-      "last_continuity_update_utc": "2026-11-30T02:21:42.247508+00:00",
+      "last_continuity_update_utc": "2026-11-30T04:58:43.147924+00:00",
       "source_review_current_inputs": {
         "path": "R/.cache/p5-final-clock-canary-20261129-prep/integrated-review-current/source-review-inputs-c65ea080.json",
         "sha256": "ae827a7ba6a3514820268de8e82df17ac47b60c2523e9a5d356e36614d41965c",
@@ -28952,12 +28952,10 @@
         }
       },
       "latest_integrated_review_source_inputs": {
-        "path": "R/.cache/p5-final-clock-canary-20261129-prep/integrated-review-current/source-review-inputs-a6a364dd.json",
-        "sha256": "2e292483f4ce278359bc28d4f0010149ec4dedb16b746d11355debfa558ab54e",
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep\\integrated-review-current\\source-review-inputs-721be615.json",
+        "sha256": "cd089d8b0f899e2e3b5fb330fcfd6c2f8579f143ce8c1ef1cdd726064bc619a5",
         "source_findings": 0,
-        "source_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
-        "current251_HF_only_afterrevieweda6": true,
-        "finalH": null
+        "final_head": null
       },
       "pr216_description": "Updatedstaleold59a/protection-not-passed text toactualnativePAPER/recoveryandcurrentqualificationpending; draftkept, finalverifiedcountsafterwhole.",
       "memory_index_rule": "MEMORY.md indexonly: no status/ownershiplinesthere. CurrentstateHANDOFF. Finalclosurefact/technicalnoteonlyinexistingproject_ai-trader-desktop.md ifneeded; memorythroughsync.",
@@ -28977,13 +28975,19 @@
       },
       "active_product_jobs": [
         {
-          "session": 22029,
-          "label": "DIAG-P5-176807-RESOURCE-PREFIX4-T3-NB-R1",
+          "session": 35416,
+          "label": "P5-FINAL-B04924DE-20261130-X86",
+          "platform": "LinuxDockerX86",
+          "state": "RUNNING_NO_VERDICT"
+        },
+        {
+          "session": 35816,
+          "label": "P5-FINAL-B04924DE-20261130-NATIVE",
           "platform": "nativeARMtest3",
-          "state": "RUNNING"
+          "state": "RUNNING_NO_VERDICT_A_THEN_B1_B2_B3_SERIAL"
         }
       ],
-      "current_state": "OPEN_CURRENT_FOCUSED_RESOURCE_WARNING_CAUSE_MEASUREMENT",
+      "current_state": "P5_OPEN_ONE_ACTUAL_FINAL_TRAIN_RUNNING_SAME_B049_X86_NATIVE_NO_EXTRA_SOURCE_WORK",
       "resource_prefix4_current": {
         "head": "176807835c22dfd927018139e5deafd0c93e513a",
         "packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\receiver-prefix-four-r1",
@@ -29002,15 +29006,24 @@
           "root_result_sha256": "3f4ad5ac89adb144ee4111de67b965ee1baa6ac8ea38c8d5ad1e7d5d805a80cb"
         },
         "native": {
-          "state": "RUNNING_NO_VERDICT",
+          "state": "TERMINAL1_REAPED",
           "target": "test3",
           "label": "DIAG-P5-176807-RESOURCE-PREFIX4-T3-NB-R1",
           "session": 22029,
           "caller_sha256": "8343d57458101e893eab94f9ff941db8337ab7c18e45c2c3aef62582293c9045",
-          "manifest_sha256": "e161cc7e0ab10b393c6b866c713dd2519fec68796d7da3fe09d9a390312f7e88"
+          "manifest_sha256": "e161cc7e0ab10b393c6b866c713dd2519fec68796d7da3fe09d9a390312f7e88",
+          "root_result": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\receiver-prefix-four-r1\\ROOT-NATIVE-RESULT.json",
+          "root_result_sha256": "873a508d8e6fbd72743c398bfdaef4ebc66c6185d2a8f9792a8badf3003045a6",
+          "tests_passed": 40,
+          "tests_failed": 3,
+          "tests_error": 1,
+          "actual_allocations": 2381,
+          "physical_retirements": 2380,
+          "unretired_allocation": 10901,
+          "original_loop_closed": 40
         },
         "tracked_overlays": 0,
-        "original_source_cause": "UNKNOWN; physicalretirement measurementonly"
+        "original_source_cause": "Exact unretired AnyIO StreamProtocol allocation10901 from Receiver CALL observed before owning loop40closed. Original HTTP request/task remains UNKNOWN; two initial Phase3/raw breadth failures remain UNKNOWN. Historical RED retained."
       },
       "last_sync_session63962": {
         "state": "TERMINAL1_REAPED",
@@ -29024,6 +29037,131 @@
         "conflicts": 0,
         "real_round_progress_proven": true,
         "foreground_syncs": "Refused heldlock; no break/secondwatch/allowdeletions; specificcachefileuploadnotinferred"
+      },
+      "approved_anyio188_adoption": {
+        "head": "721be615826726a921e3f93269ae017eb84e94ba",
+        "source_pr188_head": "8119dbe877d38fed758b2d083db196b6a8bbb43e",
+        "exact_files": 13,
+        "other56_versions_and_hashes_held": true,
+        "SafeBox_and_Tool5e_held": true,
+        "manifest": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-anyio-existing188-20261130\\ADOPTION-MANIFEST.json",
+        "adopted": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-anyio-existing188-20261130\\ADOPTED.json",
+        "current_acceptance": false
+      },
+      "current_combined5_diagnostic": {
+        "head": "721be615826726a921e3f93269ae017eb84e94ba",
+        "packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\initial-two-breadth-r1\\combined-five-721be6",
+        "executed": 5,
+        "observed": 2,
+        "resource_observer": false,
+        "current_qualification": false,
+        "x86_session": 6216,
+        "x86_state": "TERMINAL0_REAPED_5PASS",
+        "native_state": "TERMINAL0_REAPED_5PASS",
+        "x86_result": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\initial-two-breadth-r1\\combined-five-721be6\\ROOT-XB-RESULT.json",
+        "native_session": 54868,
+        "native_result": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\initial-two-breadth-r1\\combined-five-721be6\\ROOT-NATIVE-RESULT.json",
+        "load_samples": 54,
+        "load_errors": [],
+        "native_archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-721BE6-INITIAL2-RECEIVER3-T3-NB-R1.zip",
+          "sha256": "08f5b652c57097aa8933ca780dc64c8c147ef3ec4a7e49186df116b3d1cdefd8"
+        }
+      },
+      "metadata_pregate721": {
+        "session": 68769,
+        "state": "TERMINAL1_REAPED_PREGATE_RED",
+        "failures": 13,
+        "class": "Historical before-images recorded as literal old SHA256; now exact original Gitrefs",
+        "product_leg_launched": false,
+        "archive_sha256": "c0c347580e2c3f5266b9785d3f39a8aff74918b4e672dbb8c4d194532d2f392e",
+        "owned_frozen_removed": true,
+        "repair_head": "b04924de05787c96db7b94565ed55d3b196ded7f"
+      },
+      "current_repaired_final_train": {
+        "controller": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261130-r2\\final_train.py",
+        "controller_sha256": "f01cdce471395dbd9a4210b82dcdf14ef4a92d88b4b3c4d82852636822138aa0",
+        "state": "ONE_FINAL_TRAIN_X86_AND_NATIVE_DISPATCHED",
+        "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+        "whole_gate_or_native_launched": true,
+        "prior_state_preserved": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep\\state",
+        "root_reuse": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261130-r2\\ROOT-REUSE.json",
+        "session": 50728,
+        "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261130-r2\\state\\source.json",
+        "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+        "review": {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261130-r2\\review\\phase5-final-b04924de-integrated-source-association.json",
+          "sha256": "a87d0c3eacc463ba8ede8efacf771a707b6658f3290b470e45f7c172801d346b",
+          "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+          "controller_status_not_yet_mutated": true
+        },
+        "prepare_session50728": "TERMINAL0_REAPED",
+        "collection_session29225": "TERMINAL1_REAPED",
+        "current_product_jobs": [],
+        "completed_collection_roles": [
+          "AD",
+          "AA"
+        ],
+        "unrun_collection_roles": [
+          "BD",
+          "BA"
+        ],
+        "whole_or_native_acceptance_launched": false,
+        "cache_cause": {
+          "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-host-artifact-cause-20261130/actual-host-read.json",
+          "sha256": "db751119b547251358c67c045a457cdc6bfc2d2b3967e89b46606af2dc864dcc",
+          "cause": "First2 E18 public leaves exact; current AnyIO4.16 ordinal2 FileNotFound2 through unchanged original reader"
+        },
+        "cache_fix": {
+          "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-host-artifact-cause-20261130/staged-anyio416.json",
+          "sha256": "5d65be0874d8c2eff5eb2f2734cea4fb67255bea5afb4bf3a98934c88609abc2",
+          "source_changed": false,
+          "added": "Approved c66 pure wheel only to botharch E18 caches; original guardedreadsPASS"
+        },
+        "held_freezes": [
+          "P5-FINAL-B04924DE-20261130-COLLECT",
+          "P5-FINAL-B04924DE-20261130-NATIVE"
+        ],
+        "collection_continuation41284": "TERMINAL0_REAPED_FOUR_COLLECTIONS_COMPLETE",
+        "recovery_and_build25815": "TERMINAL0_REAPED",
+        "collection_result": "C:/Users/NSDAA/CRYPTO/.cache/integration/collection-data/P5-FINAL-B04924DE-20261130-COLLECT-C1/result.json",
+        "collection_result_sha256": "645dfaccceec72ceb812fb10085939aa2cacdcc1ff604be3a43135665588eb69",
+        "recovery_event_sha256": "cba9564a41bbe4ff5e824574dc56cafc3b095de4a40d01ca6380129aedadfcd5",
+        "ready_manifest": "C:/Users/NSDAA/CRYPTO/.cache/integration/collection-inputs/P5-FINAL-B04924DE-20261130-INPUTS/native-batch-manifest.json",
+        "ready_manifest_sha256": "66566afa9c0490636246a1dcd1f5f0a729e1ef249f4efe14ad53cd88129279ff",
+        "source_review": {
+          "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-clock-canary-20261130-r2/review/phase5-final-b04924de-integrated-source-association.json",
+          "sha256": "a87d0c3eacc463ba8ede8efacf771a707b6658f3290b470e45f7c172801d346b",
+          "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+        },
+        "acceptance_verdict": "PENDING_ACTUAL_RUNS",
+        "last_observed_utc": "2026-11-30T04:57:52Z",
+        "partial_components": {
+          "x86_tools": "All original tools exit0; ruff-check/format/mypy/lint-imports/lock-verify",
+          "x86_A": {
+            "passed": 2030,
+            "stage_seconds": 386.7,
+            "status": "GREEN_COMPONENT_NOT_PHASE_ACCEPTANCE"
+          },
+          "x86_B": "RUNNING; own Docker container measured active99.94percent CPU; log buffers until completion",
+          "native_A": {
+            "passed": 2030,
+            "failed": 0,
+            "skipped": 0,
+            "stage_seconds": 1871.5,
+            "status": "GREEN_BATCH_MEMBER_ONLY",
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P5-FINAL-B04924DE-20261130-NATIVE-A.json"
+          },
+          "native_B1_B2_B3": "B1_RUNNING; B2/B3_QUEUED_SERIAL_ON_TEST3"
+        },
+        "actual_collection_counts": {
+          "A": 2030,
+          "B": 59384,
+          "B_default_marker_deselected": 2
+        },
+        "publication_draft": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-clock-canary-20261130-r2/publication-inputs/actual-inputs.draft.json",
+        "publication_decisions_all18": "NULL_PENDING_ACTUAL_TERMINALS_MERGE_AND_API"
       }
     },
     "pre_b670_stale_root_status_preserved": {

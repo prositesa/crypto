@@ -26,7 +26,7 @@ The following outcomes were observed on GitHub. Closing a superseded topic prese
 | [#171](https://github.com/prositesa/crypto/pull/171) | CLOSED as superseded after full source-goal containment and [successor/proof comment](https://github.com/prositesa/crypto/pull/171#issuecomment-7285072665). |
 | [#180](https://github.com/prositesa/crypto/pull/180) | CLOSED as superseded after full source-goal containment and [successor/proof comment](https://github.com/prositesa/crypto/pull/180#issuecomment-7285176283). |
 | [#188](https://github.com/prositesa/crypto/pull/188) | CLOSED as superseded after full source-goal containment and [successor/proof comment](https://github.com/prositesa/crypto/pull/188#issuecomment-7285070444). |
-| [#169](https://github.com/prositesa/crypto/pull/169) | Its original four-line module docstring clarification is adopted by this publication. All executable AST is unchanged and actual docstring consumers exclude this module; eligible for closure after this commit reaches main. |
+| [#169](https://github.com/prositesa/crypto/pull/169) | CLOSED after its original clarification was published in a7568cd697c80dd9e7c8875067a3d29e24878c02; [adoption/proof comment](https://github.com/prositesa/crypto/pull/169#issuecomment-7285360337). |
 
 ## Independent work preserved
 
@@ -47,3 +47,5 @@ These branches contain additional shared/P6/deployment/diagnostic work that was 
 Other-phase/data PRs are outside this cleanup. Full-head ancestry was checked explicitly; source-goal containment uses exact adopted blobs/AST or the qualified successor implementation and existing user cancellations. Historical coordination text is superseded by current rules/evidence. No product checks were rerun for these closures or the documentation clarification.
 
 PR169 clarification proof: original head 4930cabc08cd26694e7a8e2f62c8d6fd658f3115; exact resulting file SHA256 ee16791dabcb40f2ee8b0c9dba4cb65097cc1904210bbe89cd5cc0d4a1b7fcdd. All executable module AST is unchanged; actual doc-consumer proof SHA256 523bd64662d63498c063487b1ac7a1719c0df5a1692f84ce92f3c700ccce807a.
+
+Final observed P5 outcomes: 11 MERGED (including PR216) and 10 CLOSED as delivered/superseded. Nine independent shared/P6 branches remain open with their scope preserved above.

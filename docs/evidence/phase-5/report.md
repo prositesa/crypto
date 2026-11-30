@@ -2,6 +2,7 @@
 
 Status: **CLOSED**. Acceptance kind: **FINAL_DELTA**.
 Composition status: **DELTA_COMPOSED_GREEN_ON_H**.
+Initial closure publication: a7568cd697c80dd9e7c8875067a3d29e24878c02.
 The authority is `exit-evidence.json`; `phase-exit.json` preserves actual receipts, source associations and Root's18 decisions with their Linux API echo.
 
 ## Final measured facts

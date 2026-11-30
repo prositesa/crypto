@@ -20,20 +20,23 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | B5 parser/spec, S01-S26 with CAPTURED S01, S02, S10/S11 | on main (9956bf270b; merge 9777d0c02) |
 | B10 "bundle builds twice with the same sha256" | Linux two-build proof on 0eb40fd6b4; rerun only if the builder or its inputs change (P7-CLOSURE/B10-TWOBUILD) |
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
+| Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
 
 ## Remaining
 
-1. Qualify the retirement of the unused Claude prep implementation, preserving the metadata
-   cases at the actual helper and shipped profile. CURRENT773 and DAB7 on test2 are retired
-   (report.md). Capture the attestd terminal result during the next composed run.
+1. Integrate the shared production-chain source from PR217 with current main. PR217 already
+   carries the approved Claude install/restart case and permits test3. Carry it through the
+   official qualification entry point, which currently accepts ordinary pytest selectors.
+   Capture the attestd terminal result during the next composed run.
 2. Phase 6 owner, on PR217: one bundle format, one builder and one verifier/installer for every
    provider (P6-BRAIN/B10/CLI-BUNDLES), including the rest of P7-S1/S2 in the installer (no
    inode ledger, no post-rename re-measure), and the P7-S3 root install lifecycle
    (shared-runtime-integration.md).
 3. P7-CLOSURE/ITEM5-CHAIN: the Phase 6 runner/attestd/spawn-helper chain and B7/B8/B9 plus the
    early portal; the Claude parts follow the P7-BRAIN/B6-* rows, including the per-call env
-   rebuild and duplicate AR-B-11 module list retirement. Prove S01-S26 end to end.
+   rebuild and duplicate AR-B-11 module list retirement. PR217's composed B6 gate still
+   pins test2. Its owner needs to apply the test3 assignment before proving S01-S26 end to end.
 4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test3 (baseline,
    install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
    with a receipt on that head.

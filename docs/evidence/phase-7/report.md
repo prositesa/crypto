@@ -135,8 +135,18 @@ only for its exact source and input scope.
 | OpenMausBot scoped reference | COMPLETED, REFERENCE_ONLY | `6680ffb9fb` | [openmausbot-reference.md](openmausbot-reference.md); `continuation-20261124/openmausbot-final-disposition/disposition-6680.json`, sha256 `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553` | reference and comparison only |
 | Native sign-in TTL attempts on test2 (DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125, then a24/e134) | both INFRA/UNQUALIFIED: in the first, attestd's report byte at fixture 3829 was not `L`; in the second, the final attester wait returned nonzero; neither cause was recorded; the runner and the real TTL never started | `7376895` | archive `9e6b1bfa`, result `d02689b0` | the cause is measured in the next normal run; the TTL proof follows P7-CLOSURE/EXIT-TTL900 |
 
-The x86 B quota baseline passed on `735547fe63` in QUAL-AUDIT-P7-735547-B. Recheck the
-precedence mutant against the changed killing test (P7-CLOSURE/EXIT-MUTATIONS).
+The x86 B quota baseline passed on `735547fe63` in QUAL-AUDIT-P7-735547-B. On
+`4f93f6fbd8`, retiring the unused Claude prep moved the physical metadata checks to the
+spawn helper and kept the shipped account path and mode checks. The six affected paths
+passed all 532 leg B checks on x86 and all 532 on trader-test3. The pre-gate selected
+an empty leg A. Both receipts identify the exact clean source and verified cleanup:
+`QUAL-P7-CLAUDE-PREP-4F93F6F-XB` (archive SHA256 `e1a24cc7a91d26fd3f47ef4bed03f25004f649886f66c73e3ab6e90f068eac38`)
+and `QUAL-P7-CLAUDE-PREP-4F93F6F-T3B` (`72bcf84b175953da8c8ff093ec8411a3b620ee9bac976e23ab129db897f1c9c4`).
+
+The quota mutation on detached `f892fa2b60` failed the intended assertion at line 35:
+giving a rejected quota event priority discarded a later valid answer.
+`DIAG-P7-QUOTA-MUTANT-4F93F6F-XB` records one expected test failure
+(archive SHA256 `efc04b378c656f0ea97fd24d6cdb0de52ccf4aa763bc51a83a408c0a73517518`).
 
 CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
 (cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.

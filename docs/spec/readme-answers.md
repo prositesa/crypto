@@ -2682,3 +2682,7 @@ All20 phases were reconciled against current PR/canonical-lane heads, recorded d
 ## 2026-11-30 - P6-RESUME-TO-FINAL-CLOSURE-20261130
 
 The user directs Codex to resume Phase 6 through final closure. PR216 is now merged (69fb46ff018b) and Phase 5 is formally closed. This ends USER-STOP-P6-20261126 and authorizes the existing Phase 6/post-P5 handover sequence through implementation, qualification, review, merge, release, authorized deployment and all applicable exit obligations. Reuse the existing PR217 implementation, Claude audit fixes, approved simplification amendments and unaffected evidence under FINAL-TRAIN-IMPACT-REUSE-ALL-20261130. P6-ALL-TO-CODEX-20261129 remains: Codex performs the main merge and all Phase 6 work without a Claude ACK. Credentials, provider sign-ins, LIVE, paid requests and RouterOS changes remain the user's acts; no Phase 6 pass is claimed before its required evidence exists.
+
+## 2026-11-30 - RISK-CALCULATIONS-PER-VENUE-20261130
+
+The user confirms that every exchange has its own calculation. Apply daily realized loss, drawdown/high-water marks, total-loss high-water marks, working-limit progression and the resulting stops/resumes independently per venue; another exchange's gains, losses or resume do not offset or clear them. Existing approved numeric limits, flow adjustment, risk-reducing management and explicit human-only stops remain. Combined figures may be displayed but are not a shared financial stop authority.

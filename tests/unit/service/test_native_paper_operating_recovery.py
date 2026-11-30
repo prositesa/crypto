@@ -14,6 +14,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from types import CodeType
 from typing import cast
@@ -81,7 +82,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exchange_models import OrderStatus, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
-from trader_domain.paper_financial import encode_financial
+from trader_domain.paper_financial import PaperIntentFinancial, encode_financial
 from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2, TradeOutcome
@@ -960,6 +961,9 @@ def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: 
             assert states[1].trip(TripKind.TOTAL_LOSS) is None
             pending = order(f.r.settings.profiles[0], serial=3, quantity="0.01", price="90")
             f.source.declare(pending)
+            f.source.terms[pending.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=pending.dispatch_key, is_fast=False, declared_stop=Decimal(85)
+            )
             await f.r.venue.submit_order(
                 DispatchToken(pending.dispatch_key), pending, deadline_ns=DEADLINE
             )
@@ -1101,10 +1105,16 @@ def test_actual_source_configured_daily_ten_percent_latches_native_closed_result
             await f.r.venue.submit_order(
                 DispatchToken(request.dispatch_key), request, deadline_ns=DEADLINE
             )
+            f.r.inputs.publish()
+            await f.r.venue.refresh()
+            opened = f.account().capture().states[0].engines[0]
+            assert opened.quantity == 1
+            assert opened.fills[-1].price == Decimal(101)
             await _close_at(f, serial=4, bid="101.4")
             states = _calculation_observe(f, states, policy)
             selected = next(state for state in states if state.scope.venue is VenueId.BINANCE)
             assert selected.day.loss(selected.ledger.nav) < Decimal("0.10")
+            assert selected.day.realized_net.fraction == Fraction("-1.8012")
             assert selected.day.latched
             assert selected.trip(TripKind.DAILY_LOSS) is not None
 

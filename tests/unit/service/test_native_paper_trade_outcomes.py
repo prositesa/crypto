@@ -65,7 +65,9 @@ if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.marketdata.events import EventSubscription
     from trader.store.repos.paper import _NativeFlatHistory
+    from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_service import NativePaperService
+    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.risk_inputs import TradeOutcome
     from trader_domain.risk_state import RiskState
     from trader_domain.venue_models import OrderRequest
@@ -81,6 +83,44 @@ def _next_intent(original: TradeIntent, service: NativePaperService, leg: int) -
     document["created_utc_ns"] = service.runtime._clock.now_utc_ns()
     document["leg"] = leg
     return TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+
+
+def _retained_wait_facts(
+    execution: NativePaperExecution, cut: PaperFinancialCut
+) -> dict[str, object]:
+    """Bounded already-retained observations; no read job, new clock or authority."""
+    saved = execution._last_market
+    states = (saved.transition.state,) if saved is not None else cut.states
+    engines = tuple(engine for state in states for engine in state.engines)
+    return {
+        "native_quantity": [str(engine.quantity) for engine in engines],
+        "native_fills": sum(len(engine.fills) for engine in engines),
+        "orders": [
+            {
+                "limit": None if row.request.price is None else str(row.request.price),
+                "quantity": str(row.request.quantity),
+                "status": row.status.value,
+                "executed": str(row.executed_quantity),
+                "resting": row.resting,
+                "refusal": row.rejection_code,
+                "expiry": row.expiry_reason,
+                "ready_ns": row.ready_ns,
+            }
+            for engine in engines
+            for row in engine.orders[:4]
+        ],
+        "frames": [
+            None
+            if engine.frame is None
+            else {
+                "bid": str(engine.frame.bids[0].price) if engine.frame.bids else None,
+                "ask": str(engine.frame.asks[0].price) if engine.frame.asks else None,
+                "mark": str(engine.frame.mark_price),
+                "utc_ns": engine.frame.utc_ns,
+            }
+            for engine in engines
+        ],
+    }
 
 
 async def _wait_cut(
@@ -112,33 +152,26 @@ async def _wait_cut(
             async with asyncio.timeout(remaining / 1_000_000_000):
                 await subscription.get()
         except TimeoutError as error:
-            current = (
-                runtime.require_started_repository()._source.economic_source.validated_originals()[
-                    0
-                ]
-            )
-            counts = subscription.counters
-            error.add_note(
-                "P6_NATIVE_WAIT "
-                + json.dumps(
-                    {
-                        "closed_phase": closed,
-                        "native_quantity": [
-                            str(engine.quantity)
-                            for state in current.states
-                            for engine in state.engines
-                        ],
-                        "native_fills": len(current.fill_ids),
-                        "dirty": execution._dirty,
-                        "observed_dirty": execution._observed_dirty,
-                        "market_task_done": execution._market is not None
-                        and execution._market.done(),
-                        "gate_open": execution._hub.view.verdict("BTCUSDT").gate_open,
-                        "events": (counts.published, counts.delivered, counts.dropped),
-                    },
-                    sort_keys=True,
+            try:
+                counts = subscription.counters
+                error.add_note(
+                    "P6_NATIVE_WAIT "
+                    + json.dumps(
+                        {
+                            **_retained_wait_facts(execution, cut),
+                            "closed_phase": closed,
+                            "dirty": execution._dirty,
+                            "observed_dirty": execution._observed_dirty,
+                            "market_task_done": execution._market is not None
+                            and execution._market.done(),
+                            "gate_open": execution._hub.view.verdict("BTCUSDT").gate_open,
+                            "events": (counts.published, counts.delivered, counts.dropped),
+                        },
+                        sort_keys=True,
+                    )
                 )
-            )
+            except Exception as diagnostic:  # noqa: BLE001 -- A diagnostic shape error cannot mask the original timeout.
+                error.add_note("P6_NATIVE_WAIT_DIAGNOSTIC_FAILED " + type(diagnostic).__name__)
             raise
 
 
@@ -338,7 +371,23 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                     rig.clock.monotonic_ns()
                                     + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                                 )
-                                crossing_peer.arm(approval.entry_price, approval.price_tick)
+                                saved = execution._plans._owned().venue._saved
+                                assert saved is not None
+                                native_order = next(
+                                    row
+                                    for engine in saved.transition.state.engines
+                                    for row in engine.orders
+                                    if row.request.dispatch_key == key
+                                )
+                                assert native_order.status is OrderStatus.NEW
+                                limit = native_order.request.price
+                                assert limit is not None
+                                assert limit <= approval.entry_price
+                                # The plan may tighten the approval's risk operand.
+                                # Cross the actual saved order's price, as the existing
+                                # native market-delivery witness does.
+                                bid, ask = crossing_peer.arm(limit, approval.price_tick)
+                                assert bid < ask < limit
                                 opened = await _wait_cut(
                                     service, subscription, deadline_ns=fill_deadline, closed=False
                                 )
@@ -614,7 +663,7 @@ def test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed
         with financial_rig(tmp_path / "initial-risk-late") as f:
             f.r.inputs.asks = ((Decimal(101), Decimal("0.4")),)
             f.r.inputs.publish(new_book=True)
-            first = order(f.r.settings.profiles[0], price="101")
+            first = order(f.r.settings.profiles[0], price="102")
             await execute_financial_order(f, first)
             assert f.account().capture().states[0].engines[0].quantity == Decimal("0.4")
             assert f.account().capture().completed_roundtrips == ()
@@ -623,6 +672,16 @@ def test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed
             f.r.inputs.publish(new_book=True)
             await f.r.venue.refresh()
             assert f.account().capture().states[0].engines[0].quantity == 1
+            engine = f.account().capture().states[0].engines[0]
+            assert engine.frame is not None
+            assert engine.frame.asks[0].price == Decimal(100)
+            # Resting maker fills retain their order's quoted price; the first
+            # immediate fill consumed the better actual ask. Both are original
+            # native fill facts, not the approval's worst-entry price.
+            assert tuple((fill.price, fill.maker) for fill in engine.fills) == (
+                (Decimal(101), False),
+                (Decimal(102), True),
+            )
             final = order(f.r.settings.profiles[0], serial=2, reduce_only=True, side=Side.SELL)
             await execute_financial_order(f, final)
             cut = f.account().capture()
@@ -636,14 +695,14 @@ def test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed
             amounts = tuple(
                 _opening_initial_risk(cut, row, leg, spec, Decimal(90)) for leg in row.opening_legs
             )
-            assert amounts == (Fraction("4.4"), Fraction(6))
+            assert amounts == (Fraction("4.4"), Fraction("7.2"))
             (outcome,) = _calculated_outcomes(
                 f,
                 {first.dispatch_key: Decimal(90)},
                 {first.dispatch_key: (Decimal("0.000112"), Decimal(1))},
             )
             assert outcome.risk_fraction == Decimal("0.000112")
-            exact_r = row.net_usd_terms.fraction() / Fraction("10.4")
+            exact_r = row.net_usd_terms.fraction() / Fraction("11.6")
             assert (
                 Fraction(outcome.r_net)
                 <= exact_r

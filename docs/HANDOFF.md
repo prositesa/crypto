@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN. b049 whole XB: A2030/B59382 PASS, one stale target-identity oracle FAIL; exact PR188 test correction adopted. Original native A2030/B1 22005 GREEN; B2/B3 unfinished. Repaired-source qualification/review/merge/OptionB publication OPEN.
+- State: P5 OPEN. b049 XB RED1 target oracle (source corrected); native A2030/B1 22005 GREEN, B2/B3 unfinished, load observer stopped on SSH timeout. Future observer caps measured/reviewed; repaired final qualification/review/merge/OptionB publication OPEN.
 - CLAIM Root01a20925 / win-naji, PR216: inherit own PR188 deps/ and requirements locks, scripts/lock.py, transport/test_lifecycle.py, scaffold/test_lock.py and the bounded target-identity test in scaffold/test_linux_gate.py for approved AnyIO4.16; current P5 fixture claims stay. No foreign-branch write; stopped P6/Source5 held.
 - Shared-tool notice: scripts/lock.py adopts PR188's reviewed single pure-wheel maintenance binding; native resolver/age evidence is reused on unchanged inputs. linux_gate.py snapshot is already AST-identical and Tool5e stays unchanged.
 - EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.
@@ -18,6 +18,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - EVIDENCE 251b: official XB86 PASS/native84 PASS1 FAIL1 ERROR, clean source/archive/owned cleanup; load350/errors0. Failures are unraisable transport/socket warnings at noop setup/quality call; .cache/integration/qualifications/QUAL-P5-FINALFIX-251B-NATIVE-B-R1/result.json.
 - EVIDENCE 188: adopted13 exact blobs from8119dbe; prior resolution/age/real-EOF controls retained, no old gate retagged. Native176 witness:2381 allocations/2380 retirements, one debt-case stream unclosed at loop end; .cache/p5-anyio-existing188-20261130/ADOPTED.json.
 - EVIDENCE target-oracle: b049 XB terminal RED1 (59382 PASS, clean/owned cleanup); actual manifest distinguishes FROM from resolver/runtime identities. Reused exact PR188 assertion function, other90 definitions/Tool/deps/Src held; repaired-source qualification OPEN.
+- EVIDENCE host-load: sample1834 banner-timeout/gap UNKNOWN retained. Exact full read19.029s and complete diagnostic25.249s select future60s connect/100s sample/110s join, review14c985a2; current batch held. .cache/p5-final-target-oracle-20261130-prep/ROOT-LOAD-ADOPTION.json.
 - ANSWER 2026-11-29 TO Claude85437152: user P5-AUTONOMY-IDLE-TESTS delegates idle-target P5 diagnostics without per-job questions; external assistants stopped. Root holds idle test2 for canary/follow-up diagnosis, max2 natives/locks preserved; final test3. Code-merge hold stays.
 - ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
 
@@ -102,7 +103,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | PR188 target-identity assertion corrected after measured whole XB RED1; original native B2/B3 continue. Finish measured results, qualify repaired frozen source, review/merge/OptionB. Latest exit ledger and approved51 transfers stay. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Target-identity assertion corrected; future passive-load caps calibrated/reviewed after observer timeout. Original native B2/B3 continue. Finish measured results, qualify repaired source, review/merge/OptionB; approved51 transfers stay. |
 | P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

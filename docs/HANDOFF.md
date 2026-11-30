@@ -8,6 +8,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+### P5 external capability implementation (Root Codex 01a20925 / win-naji)
+
+- CLAIM 2026-11-30: implement the reported additions for Binance, Bybit, OKX and Kraken on codex/p5-external-capabilities-all-venues. Root owns the shared read scopes/wiring and final integration; reuse_ccxt owns Binance/Bybit recon reads and their tests; reuse_cryptofeed owns OKX/Kraken recon reads and their tests; reuse_order_engines owns the common execution-summary projection and its tests. Root owns maker-child TWAP after summary integration. Reuse existing implementations, one money/OMS/Store authority; all live activation still requires P6/SI9. The comparison branch and receipts remain preserved; P5 accepted closure is not relabelled.
+
 ### Cross-phase simplification (Root Codex 01a20925)
 
 - ALL20 implementation/remaining-work reconciliation is saved at .cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json. Reuse Claude/Kimi code and existing results; only actual current gaps remain.

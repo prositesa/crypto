@@ -479,22 +479,27 @@ def test_a_drawdown_resume_waits_for_a_continuously_flat_book_and_preserves_tota
 @pytest.mark.parametrize(
     ("kind", "clean", "holding", "reason"),
     [
-        (TripKind.DATA_OUTAGE, False, frozenset(), UNCLEAN),
-        (TripKind.LOSS_VELOCITY, False, frozenset(), VELOCITY),
+        (TripKind.DATA_OUTAGE, False, frozenset(), COOLDOWN),
+        (TripKind.LOSS_VELOCITY, False, frozenset(), None),
         (TripKind.DATA_OUTAGE, True, frozenset({TripKind.DATA_OUTAGE}), UNCLEAN),
         (TripKind.LOSS_VELOCITY, True, frozenset({TripKind.LOSS_VELOCITY}), VELOCITY),
     ],
     ids=["transient-stored", "velocity-stored", "transient-now", "velocity-now"],
 )
 def test_a_resume_is_refused_while_its_condition_holds(
-    kind: TripKind, clean: bool, holding: frozenset[TripKind], reason: str
+    kind: TripKind, clean: bool, holding: frozenset[TripKind], reason: str | None
 ) -> None:
     rig = _rig(
         _stopped(kind, clean=clean),
         conditions=Conditions(answer=replace(CLEAR, holding=holding)),
     )
     _at(rig, START + DAY + SECOND)  # past every cool-off
-    assert _held(_run(rig)) == [(kind, reason)]
+    run = _run(rig)
+    if reason is None:
+        assert not run.held
+        assert [item.notice.kind for item in run.resumed] == [kind]
+        return
+    assert _held(run) == [(kind, reason)]
     assert (rig.tap.records, rig.sink.notices) == ([], ())
     if clean:  # the condition clears at the same moment
         rig.conditions.answer = CLEAR

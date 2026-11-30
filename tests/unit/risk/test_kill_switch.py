@@ -373,6 +373,8 @@ def test_one_safe_box_act_clears_both_total_sources_but_never_a_future_trip() ->
     cleared_both = mirror_guard(cleared_engine, facts, now_ns=NOW + 1).state
     assert cleared_both.trip(TripKind.TOTAL_LOSS) is None
     assert cleared_both.trip(TripKind.TOTAL_LOSS, TripSource.GUARD) is None
+    assert cleared_both.ledger.total_drawdown == 0
+    assert cleared_both.ledger.drawdown > 0
     future = evaluate_trips(cleared_both, observation(now_ns=NOW + 2, equity=D(70)), POLICY).state
     future_trip = future.trip(TripKind.TOTAL_LOSS)
     assert future_trip is not None

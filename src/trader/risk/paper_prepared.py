@@ -327,9 +327,6 @@ async def _prepare_native_paper_entry(
     configuration, controller = repository._configuration, repository._clock_controller
     task = _prepared_original_task()
     async with asyncio.timeout(processing_wait / 1000) as observation:
-        held_state = await engine._observe_native_state(deadline_ns=deadline)
-        if held_state is not None:
-            raise InvalidCommit("PAPER_PREPARATION_STATE_HELD:" + held_state)
         async with repository.admission(RiskBook.PAPER):
             if runtime.require_configuration_store() is not storage.get("_store"):
                 raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")

@@ -134,6 +134,7 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
+from trader_domain.guard_wire import CeilingKey
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.paper_financial import (
     PaperFinancialInputs,
@@ -176,6 +177,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import (
     DAY_NS,
+    RiskPolicy,
     RiskState,
     StateStatus,
     StateTransition,
@@ -5605,6 +5607,31 @@ class NativePaperFinancialSource:
                     "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
                 )
             cash_requirements.append(requirement)
+        limits = binding.configuration.risk_selection().configured_limits
+        caps = binding.financial_policy.ceilings.values
+        daily_cap, drawdown_cap, total_cap = (
+            caps[CeilingKey.DAILY_LOSS],
+            caps[CeilingKey.DRAWDOWN_FLATTEN],
+            caps[CeilingKey.TOTAL_LOSS],
+        )
+        if not all(type(value) is Decimal for value in (daily_cap, drawdown_cap, total_cap)):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_OBSERVATION_CURRENT_CEILINGS_REQUIRED"
+            )
+        risk_policy = RiskPolicy(
+            daily_loss_fraction=min(limits.daily_loss_fraction, cast("Decimal", daily_cap)),
+            max_drawdown_fraction=min(limits.max_drawdown_fraction, cast("Decimal", drawdown_cap)),
+            total_loss_fraction=cast("Decimal", total_cap),
+            loss_velocity_fraction=limits.loss_velocity_fraction,
+            loss_velocity_window_s=limits.loss_velocity_window_s,
+            max_consecutive_losses=limits.max_consecutive_losses,
+            data_outage_trip_s=limits.data_outage_trip_s,
+            data_outage_trip_episodes=limits.data_outage_trip_episodes,
+            ai_invalid_trip_count=limits.ai_invalid_trip_count,
+            ai_malformed_trip_count=limits.ai_malformed_trip_count,
+            engine_fault_trip_count=limits.engine_fault_trip_count,
+            flatten_drawdown=False,
+        )
         observation = operations.observation(
             history,
             machine,
@@ -5617,6 +5644,7 @@ class NativePaperFinancialSource:
             protection,
             cash_requirements=tuple(cash_requirements),
             observe_only=pending.observe_only,
+            risk_policy=risk_policy,
         )
         arguments = (
             self,

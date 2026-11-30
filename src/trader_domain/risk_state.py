@@ -346,6 +346,8 @@ class RiskPolicy(_Model):
     """Documented defaults; callers supply the current effective/working values."""
 
     total_loss_fraction: Share = Decimal(".40")
+    daily_loss_fraction: Share = Decimal(".20")
+    max_drawdown_fraction: Share = Decimal(".25")
     loss_velocity_fraction: Share = Decimal(".015")
     loss_velocity_window_s: PositiveInt = HOUR_S
     max_consecutive_losses: PositiveInt = 10
@@ -811,7 +813,9 @@ def _loss_conditions(state: RiskState, obs: RiskObservation, policy: RiskPolicy)
         and state.ledger.total_drawdown >= Fraction(policy.total_loss_fraction)
     ):
         conditions.add(TripKind.TOTAL_LOSS)
-    if not obs.estimated and state.ledger.drawdown >= Fraction(state.working.drawdown):
+    if not obs.estimated and state.ledger.drawdown >= Fraction(
+        min(state.working.drawdown, policy.max_drawdown_fraction)
+    ):
         conditions.add(TripKind.DRAWDOWN)
     if state.consecutive_losses >= policy.max_consecutive_losses:
         conditions.add(TripKind.CONSECUTIVE_LOSSES)
@@ -1006,7 +1010,7 @@ def evaluate_trips(
         )
     state = result.state
     if state.scope.kind is ScopeKind.VENUE and state.day.loss(state.ledger.nav) >= Fraction(
-        state.working.daily_loss
+        min(state.working.daily_loss, policy.daily_loss_fraction)
     ):
         result = _combine(result, _latch_daily(state, observation.now_ns))
     return _automatic_resumes(result, observation, policy)
@@ -1499,9 +1503,13 @@ def _clear_guard(
         )
         try:
             resume_id = _human_evidence(state, trip, evidence)
+            if state.equity_estimated:
+                return StateTransition(state=state)
+            ledger = state.ledger.rebase_total()
         except ResumeRefusedError:
             return StateTransition(state=state)
         state = _authorize_resume(state, resume_id, evidence)
+        state = _updated(state, ledger=ledger)
     return StateTransition(
         state=_updated(
             state,

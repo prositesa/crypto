@@ -199,6 +199,7 @@ class BookFacts:
     engine_restart_checked: bool = False
     reconciliation_corrected: bool = False
     liquidation_reviewed: bool = False
+    risk_policy: RiskPolicy = field(default_factory=RiskPolicy)
 
 
 def _income_ns(row: VenueIncome) -> int:
@@ -299,7 +300,7 @@ def _checked_restore(transition: StateTransition, facts: BookFacts) -> StateTran
             reconciliation_corrected=facts.reconciliation_corrected,
             liquidation_reviewed=facts.liquidation_reviewed,
         ),
-        RiskPolicy(),
+        facts.risk_policy,
     )
 
 
@@ -343,7 +344,12 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
         return _unrestored(state)
     midnight = now - now % DAY_NS
     since_save = [row for row in facts.income if _income_ns(row) >= state.last_observed_ns]
-    flows = [row for row in since_save if classify_income(row.income_type) is IncomeClass.FLOW]
+    flows = [
+        row
+        for row in since_save
+        if classify_income(row.income_type) is IncomeClass.FLOW
+        and row.transaction_id not in state.flow_ids
+    ]
     realized = _realized_restore(state, facts, since_save)
     if realized is None:
         return _unrestored(state)
@@ -368,7 +374,16 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
             }
         )
         return _checked_restore(
-            establish_restored(state, ledger=ledger, day=day, now_ns=now, reconciled=True), facts
+            establish_restored(
+                state.model_copy(
+                    update={"flow_ids": (*state.flow_ids, *(row.transaction_id for row in flows))}
+                ),
+                ledger=ledger,
+                day=day,
+                now_ns=now,
+                reconciled=True,
+            ),
+            facts,
         )
     start = facts.day_opening_equity
     if start is None:
@@ -389,7 +404,16 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
     )
     ledger = _marked_then_flows(at_midnight, facts.equity_now, after)
     return _checked_restore(
-        establish_restored(state, ledger=ledger, day=day, now_ns=now, reconciled=True), facts
+        establish_restored(
+            state.model_copy(
+                update={"flow_ids": (*state.flow_ids, *(row.transaction_id for row in flows))}
+            ),
+            ledger=ledger,
+            day=day,
+            now_ns=now,
+            reconciled=True,
+        ),
+        facts,
     )
 
 

@@ -172,6 +172,24 @@ def test_a_same_day_restart_keeps_the_day_and_marks_the_reconciled_equity() -> N
     assert state.ledger.equity == D(990)
 
 
+def test_a_same_timestamp_transfer_is_unitized_once_across_repeated_restore() -> None:
+    original = saved_state()
+    transfer = income("TRANSFER", "100", SAVED, "FLOW:once")
+    current = facts(
+        corrected_now_ns=SAVED,
+        equity_now=D(1100),
+        unrealized_now=D(0),
+        income=(transfer,),
+        realized_results=(),
+    )
+    first = restore_book(StateTransition(state=original), facts=current).state
+    repeated = restore_book(StateTransition(state=first), facts=current).state
+    assert first.flow_ids == ("FLOW:once",)
+    assert repeated.ledger.units == first.ledger.units
+    assert repeated.day.start_equity == first.day.start_equity == D(1100)
+    assert repeated.ledger.drawdown == 0
+
+
 def test_an_unreadable_record_engages_engine_fault() -> None:
     record = to_record(saved_state(), at_utc_ns=SAVED)
     forged = record.model_copy(update={"state": {**record.state, "book": "PAPER"}})

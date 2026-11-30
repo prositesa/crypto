@@ -293,7 +293,16 @@ class SettlementDriver:
         held = tuple(
             trip.kind
             for trip in state.trips
-            if trip.condition_holds and trip.kind not in {TripKind.TOTAL_LOSS, TripKind.DRAWDOWN}
+            if trip.condition_holds
+            and trip.kind
+            not in {
+                TripKind.TOTAL_LOSS,
+                TripKind.DRAWDOWN,
+                TripKind.DAILY_LOSS,
+                TripKind.LOSS_VELOCITY,
+                TripKind.CONSECUTIVE_LOSSES,
+                TripKind.ENGINE_FAULT,
+            }
         )
         covered = tuple(
             account for account in inputs.accounts if state.scope.covers(account.venue_id)

@@ -7,7 +7,7 @@ The durable STATE and its recovery records are committed by that same Writer.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from fractions import Fraction
 from hashlib import sha256
 from typing import TYPE_CHECKING, cast
@@ -107,6 +107,7 @@ class NativePaperRecoveryObservation:
     # Calculation DATA captured from the same original Root receipt/record join.
     cash_requirements: tuple[OpeningCashRequirement, ...] = ()
     observe_only: bool = False
+    risk_policy: RiskPolicy = field(default_factory=RiskPolicy)
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -849,7 +850,8 @@ def recovery_book_facts(
     facts_kind = BookFacts
     _joined_flat_census(observed)
     financial = observed.history.financial
-    if financial is None:
+    source = observed.history.risk
+    if financial is None or source is None:
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_FINANCIAL_CUT_REQUIRED")
     facts: list[tuple[RiskScope, BookFacts]] = []
     for state in observed.states:
@@ -910,6 +912,7 @@ def recovery_book_facts(
                     engine_restart_checked=True,
                     reconciliation_corrected=True,
                     liquidation_reviewed=True,
+                    risk_policy=observed.risk_policy,
                 ),
             )
         )
@@ -940,7 +943,8 @@ def _observe_current_states(
 ) -> tuple[StateTransition, ...]:
     _joined_flat_census(observed)
     financial = observed.history.financial
-    if financial is None:
+    source = observed.history.risk
+    if financial is None or source is None:
         raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_FINANCIAL_CUT_REQUIRED")
     native_venues = {row.venue: row for row in financial.account_graph.venues}
     transitions = []
@@ -968,6 +972,21 @@ def _observe_current_states(
             for row in financial.states
             for engine in row.engines
             if state.scope.venue is None or engine.profile.key.venue is state.scope.venue
+        )
+        # Flat means no position AND no possible pending exposure. Known working entries
+        # remain valid observation inputs, but never start a drawdown flat-book clock.
+        positions_open = (
+            positions_open
+            or any(
+                row.pending_entries
+                for row in financial.account_graph.venues
+                if state.scope.venue is None or row.venue is state.scope.venue
+            )
+            or any(
+                item.retained_units > 0
+                and (state.scope.venue is None or item.spec.original.key.venue is state.scope.venue)
+                for item in source.reservation_ledger.items
+            )
         )
         reconciled = not observed.pending_effects and not observed.unresolved_dispatches
         flows = tuple(
@@ -1022,12 +1041,19 @@ def _observe_current_states(
                         for trip in state.trips
                         if trip.condition_holds
                         and trip.kind
-                        not in {TripKind.DAILY_LOSS, TripKind.DRAWDOWN, TripKind.TOTAL_LOSS}
+                        not in {
+                            TripKind.DAILY_LOSS,
+                            TripKind.DRAWDOWN,
+                            TripKind.TOTAL_LOSS,
+                            TripKind.LOSS_VELOCITY,
+                            TripKind.CONSECUTIVE_LOSSES,
+                            TripKind.ENGINE_FAULT,
+                        }
                         and not (trip.kind is TripKind.RECON_UNRESOLVED and reconciled)
                         and not (trip.kind is TripKind.LIQUIDATION and reviewed)
                     ),
                 ),
-                RiskPolicy(),
+                observed.risk_policy,
             )
         )
     return tuple(transitions)

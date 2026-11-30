@@ -379,7 +379,7 @@ def test_total_loss_high_survives_drawdown_rebase_and_capital_flows() -> None:
 
 def test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored() -> None:
     original = state(durable=True)
-    fields = original.model_dump()
+    fields = original.model_dump(mode="json")
     del fields["ledger"]["total_hwm_nav"]
     del fields["day"]["start_equity"]
     record = to_record(original, at_utc_ns=NOW).model_copy(update={"state": fields}).sealed()
@@ -398,3 +398,29 @@ def test_midnight_gap_without_verified_opening_never_uses_a_late_unrealized_gain
     assert late.day.start_equity is None
     assert late.blocks(IntentEffect.RISK_INCREASING)
     assert not late.blocks(IntentEffect.RISK_REDUCING)
+
+
+def test_a_tighter_actual_daily_ceiling_latches_until_midnight_even_after_recovery() -> None:
+    first = RealizedResult(
+        event_id="closed-loss",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=NOW,
+        pnl_net=D(-20),
+    )
+    current_policy = RiskPolicy(daily_loss_fraction=D(".10"))
+    stopped = evaluate_trips(state(), observation(realized_results=(first,)), current_policy).state
+    assert stopped.day.latched
+    recovered = RealizedResult(
+        event_id="closed-gain",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=NOW + 1,
+        pnl_net=D(2),
+    )
+    current = evaluate_trips(
+        stopped, observation(now_ns=NOW + 1, realized_results=(recovered,)), current_policy
+    ).state
+    assert current.day.loss(current.ledger.nav) == Fraction(9, 100)
+    assert current.day.latched
+    assert current.blocks(IntentEffect.RISK_INCREASING)

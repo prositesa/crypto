@@ -889,14 +889,13 @@ def _guard_kill(
         else (origin.book, origin.source, origin.canary_source, origin.canary_other_venues),
         guard.live_on,
         guard.halt,
-        guard.total_latch,
         guard.sbox_unstable,
-        guard.fast_latch_total,
         facts.entry_blocked,
         facts.unrestored,
         facts.stale,
         facts.daily_latch,
         facts.fast_latch,
+        facts.total_latch,
         rest is not None and rest > now_utc_ns,
         facts.venue_switch.state,
         facts.canary.evidence_venue,
@@ -907,16 +906,20 @@ def _guard_kill(
     )
 
 
-def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
+def _guard_terms(policy: EvaluationPolicy, intent: TradeIntent) -> tuple[object, ...]:
     """The ceiling set and the guard steps (P4:1776), without the facts' time, sequence and
     headroom, which move on every read."""
     guard = policy.guard
     steps = None
     if guard is not None:
         venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
+        selected = (
+            ((venue_of(intent.venue), venues[venue_of(intent.venue)]),)
+            if venue_of(intent.venue) in venues
+            else ()
+        )
         steps = (
             guard.ceiling_set_sha256,
-            guard.steps.fast,
             tuple(
                 (
                     venue,
@@ -928,10 +931,47 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
                     facts.b3_steps.daily_loss,
                     facts.b3_steps.drawdown,
                 )
-                for venue, facts in sorted(venues.items())
+                for venue, facts in sorted(selected)
             ),
         )
     return _citations(policy).ceiling_set_sha256, steps
+
+
+def _aggregate_governing(
+    aggregate: AggregateContext | None, intent: TradeIntent
+) -> tuple[object, ...] | None:
+    """Recheck governing facts, separately from the immutable complete replay context.
+
+    A foreign venue's loss latch/ladder and an observed timestamp do not govern this venue.
+    Actual shared account/exposure limits remain judged from fresh inputs at recheck/TX1.
+    """
+    if aggregate is None:
+        return None
+    own = venue_of(intent.venue)
+    relevant = tuple(
+        (state.scope, state.status, _kill_state(state), state.working)
+        for state in aggregate.states
+        if state.scope.venue is own or state.scope.venue is None
+    )
+    return (
+        aggregate.policy.one_venue_per_underlying,
+        aggregate.policy.lock_scope,
+        aggregate.policy.enabled(own),
+        aggregate.venues,
+        relevant,
+        aggregate.manual,
+        aggregate.pause_cleared,
+        None
+        if aggregate.fast is None
+        else (
+            aggregate.fast.max_trades,
+            aggregate.fast.daily_loss_fraction,
+            tuple(row for row in aggregate.fast.uses if row.venue is own),
+        ),
+        # Unknown/restoration state of a connected foreign account still matters to
+        # shared exposure calculation; its financial loss stops do not.
+        tuple((state.scope, state.status) for state in aggregate.states),
+    )
 
 
 def _native_entry_economics_moved(
@@ -1008,15 +1048,15 @@ def _moved(
     return (
         state is None
         or limits.content_hash != prior.answer.verdict.limit_set_hash
-        or decision_policy_hash(then_policy, _bound_scope(packet, snapshot))
-        != prior.answer.verdict.policy_hash
+        or _aggregate_governing(_bound_scope(packet, snapshot), original)
+        != _aggregate_governing(context.payload.aggregate_context(), original)
         or policy.gate_codes != then_policy.gate_codes
         or state.working != then.pre_state.working
         or _kill_state(state) != _kill_state(then.pre_state)
         or _guard_kill(policy, original, inputs.now_utc_ns)
         != _guard_kill(then_policy, original, then.inputs.now_utc_ns)
         or _position_of(original, inputs) != _position_of(original, then.inputs)
-        or _guard_terms(policy) != _guard_terms(then_policy)
+        or _guard_terms(policy, original) != _guard_terms(then_policy, original)
         or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)
         or _native_entry_economics_moved(
             original, prior, then.inputs, inputs, snapshot.ledger, receipts

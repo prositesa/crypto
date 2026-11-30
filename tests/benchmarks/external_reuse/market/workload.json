@@ -1,0 +1,31 @@
+{
+  "schema": "p5-market-comparison-workload-v1",
+  "seed": "no random input; deterministic captured prefix and explicit mutations",
+  "provider_arms": ["native", "cryptofeed", "hybrid_existing_native_guard_plus_cryptofeed"],
+  "captured_sources": [
+    "tests/unit/domain/data/ob_btcusdt_straddle.json",
+    "tests/unit/domain/data/ws_book/bybit_orderbook50_btcusdt.json",
+    "tests/unit/domain/data/ws_book/okx_books_btc.json",
+    "tests/unit/domain/data/ws_book/kraken/sol_sample.json"
+  ],
+  "mutations": [
+    "repeat the fourth frame",
+    "replay the third frame after the fourth",
+    "skip the fifth frame and submit the sixth",
+    "remove the sequence-link field from the next delta",
+    "replace an update quantity by -1",
+    "remove the platform event timestamp",
+    "submit malformed JSON after a valid prefix",
+    "reconstruct a fresh provider without a snapshot",
+    "reconstruct a fresh provider and replay the same snapshot and continuous suffix",
+    "submit malformed JSON then restore from the same captured snapshot and suffix",
+    "OKX: append an empty same-sequence heartbeat with venue timestamp advanced by 1000ms"
+  ],
+  "oracle": "independent absolute-quantity dictionary on each known-valid capture path, top five normalized Decimal levels; explicit availability and heartbeat expectations",
+  "boundaries": [
+    "Binance: snapshot parse/install and update seam; no REST fetch/scheduling claim",
+    "Kraken: recorded SOL data is already a trimmed subset; no full-book replay claim",
+    "cold reconstruction is in-memory provider recovery, not durable FULL journal or real power-cut acceptance",
+    "the hybrid retains the current native synchroniser; successful guarding does not demonstrate code deletion"
+  ]
+}

@@ -973,6 +973,9 @@ class VenueRuntime:
             )
             self.day_index = day
             self.realized_day_net_usd = None
+            self.arming_day = ArmingDay(
+                realized_pnl_usd=Decimal(0), fees_usd=Decimal(0), funding_usd=Decimal(0)
+            )
             self.realized_closes = {
                 key: row
                 for key, row in self.realized_closes.items()
@@ -1036,15 +1039,6 @@ class VenueRuntime:
     def _sum_realized(self) -> None:
         self.realized_day_net_usd = exact_decimal(
             sum((Fraction(row.net_usd) for row in self.realized_closes.values()), Fraction(0))
-        )
-        arming_net = exact_decimal(
-            sum(
-                (Fraction(row.net_usd) for row in self.realized_closes.values() if row.arming),
-                Fraction(0),
-            )
-        )
-        self.arming_day = ArmingDay(
-            realized_pnl_usd=arming_net, fees_usd=Decimal(0), funding_usd=Decimal(0)
         )
 
     # --- the Kraken guard inputs (6.D) ---------------------------------------------------------

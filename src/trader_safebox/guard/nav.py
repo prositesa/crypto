@@ -42,8 +42,6 @@ class NavLedger:
         positive(self.units, "units")
         positive(self.hwm_nav, "hwm_nav")
         positive(self.total_hwm_nav, "total_hwm_nav")
-        if self.total_hwm_nav < self.hwm_nav:
-            raise GuardInputError("the total-loss high cannot be below the drawdown high")
 
     @classmethod
     def activate(cls, equity: Decimal) -> "NavLedger":
@@ -90,9 +88,9 @@ class NavLedger:
         )
 
     def resume_total(self, equity: Decimal) -> "NavLedger":
-        """His explicit resume rebases this venue's total-loss high and drawdown high."""
+        """His explicit total-loss resume rebases only this venue's total-loss high."""
         current = up(self.nav(equity))
-        return NavLedger(units=self.units, hwm_nav=current, total_hwm_nav=current)
+        return NavLedger(units=self.units, hwm_nav=self.hwm_nav, total_hwm_nav=current)
 
     def hwm_equity(self) -> Decimal:
         """HWM_g,v x U_g,v, in USD (rounded up)."""

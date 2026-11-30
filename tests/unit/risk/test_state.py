@@ -141,7 +141,9 @@ def test_day_latch_releases_at_exact_corrected_midnight() -> None:
         before, observation(now_ns=DAY_NS - 1, equity=D(179), realized_results=(closed,)), POLICY
     ).state
     assert latched.day.latched
-    released = evaluate_trips(latched, observation(now_ns=DAY_NS, equity=D(179)), POLICY)
+    released = evaluate_trips(
+        latched, observation(now_ns=DAY_NS, equity=D(179), day_opening_equity=D(179)), POLICY
+    )
     assert not released.state.day.latched
     assert released.state.day.day_key == 1
     assert released.state.resume_remaining == 5
@@ -157,6 +159,7 @@ def test_midnight_baseline_uses_current_flow_adjusted_mark() -> None:
             equity=D(380),
             flow=D(200),
             flow_id="deposit",
+            day_opening_equity=D(380),
         ),
         POLICY,
     ).state
@@ -362,7 +365,7 @@ def test_unrealized_move_and_deposit_do_not_change_realized_daily_result() -> No
     funded = evaluate_trips(
         moved, observation(now_ns=NOW + 2, equity=D(330), flow=D(200), flow_id="capital"), POLICY
     ).state
-    assert funded.day.loss(funded.ledger.nav) == Fraction(1, 10)
+    assert funded.day.loss(funded.ledger.nav) == Fraction(1, 20)
     assert not funded.day.latched
 
 
@@ -384,3 +387,12 @@ def test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored(
     assert restored.status is StateStatus.UNRESTORED
     assert restored.blocks(IntentEffect.RISK_INCREASING)
     assert not restored.blocks(IntentEffect.RISK_REDUCING)
+
+
+def test_midnight_gap_without_verified_opening_never_uses_a_late_unrealized_gain() -> None:
+    original = state(now_ns=DAY_NS - 1)
+    late = evaluate_trips(original, observation(now_ns=DAY_NS + NS_PER_S, equity=D(400)), POLICY).state
+    assert late.status is StateStatus.UNRESTORED
+    assert late.day.start_equity is None
+    assert late.blocks(IntentEffect.RISK_INCREASING)
+    assert not late.blocks(IntentEffect.RISK_REDUCING)

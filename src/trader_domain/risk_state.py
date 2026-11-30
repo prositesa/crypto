@@ -503,6 +503,9 @@ class RiskObservation(_Model):
     realized_results: tuple[RealizedResult, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
+    day_opening_equity: Annotated[ExactDecimal, Field(ge=0)] | None = Field(
+        default=None, exclude_if=_absent
+    )
     estimated: StrictBool = False
     clock_usable: StrictBool = True
     reconciled: StrictBool = True
@@ -824,12 +827,21 @@ def _observe(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> Risk
     if obs.now_ns < state.last_observed_ns:
         raise StateError("corrected observation time cannot run backwards")
     ledger = state.ledger
+    day = state.day
     flow_ids = state.flow_ids
     if obs.flow != 0 or obs.reference_flow not in {None, Decimal(0)}:
         if not obs.flow_id:
             raise StateError("a capital flow needs an id")
         if obs.flow_id not in flow_ids:
             ledger = ledger.flow(obs.flow, reference_delta=obs.reference_flow)
+            if day.start_equity is not None:
+                day = day.model_copy(
+                    update={
+                        "start_equity": max(
+                            Decimal(0), _exact_decimal(Fraction(day.start_equity) + Fraction(obs.flow))
+                        )
+                    }
+                )
             flow_ids = (*flow_ids, obs.flow_id)
     ledger = ledger.mark(obs.equity, closed_equity=obs.closed_equity, estimated=obs.estimated)
     points = tuple(
@@ -847,6 +859,7 @@ def _observe(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> Risk
     state = _updated(
         state,
         ledger=ledger,
+        day=day,
         flow_ids=flow_ids,
         equity_points=points,
         outage_started_ns=outage,
@@ -945,7 +958,11 @@ def evaluate_trips(
     initial = StateTransition(state=state)
     if _day_key(observation.now_ns) > state.day.day_key:
         initial = release_daily_latch(
-            state, now_ns=observation.now_ns, nav=state.ledger.nav, policy=policy
+            state,
+            now_ns=observation.now_ns,
+            nav=state.ledger.nav,
+            policy=policy,
+            opening_equity=observation.day_opening_equity,
         )
     state = _consume_outcomes(initial.state, observation.outcomes)
     state = _consume_realized(state, observation.realized_results)
@@ -1014,7 +1031,12 @@ def _latch_daily(state: RiskState, now_ns: int) -> StateTransition:
 
 
 def release_daily_latch(
-    state: RiskState, *, now_ns: int, nav: Rational, policy: RiskPolicy
+    state: RiskState,
+    *,
+    now_ns: int,
+    nav: Rational,
+    policy: RiskPolicy,
+    opening_equity: Decimal | None = None,
 ) -> StateTransition:
     """Only a strictly later corrected-clock UTC day clears the engine's daily latch."""
     key = _day_key(now_ns)
@@ -1024,7 +1046,9 @@ def release_daily_latch(
         return StateTransition(state=state)
     daily = state.trip(TripKind.DAILY_LOSS)
     trips = tuple(trip for trip in state.trips if daily is None or trip.trip_id != daily.trip_id)
-    day = DayLedger(day_key=key, start_nav=nav, start_equity=state.ledger.equity)
+    # A late current mark cannot prove the value at midnight. The source supplies its
+    # verified day opening, adjusted for today's flows; unknown remains UNRESTORED.
+    day = DayLedger(day_key=key, start_nav=nav, start_equity=opening_equity)
     working = state.working
     if daily is not None or working.daily_pending is not None:
         working = working.model_copy(update={"daily_loss": DAILY_STEPS[0], "daily_pending": None})
@@ -1034,6 +1058,8 @@ def release_daily_latch(
         "trips": trips,
         "last_observed_ns": now_ns,
     }
+    if opening_equity is None:
+        changes["status"] = StateStatus.UNRESTORED
     events: tuple[RiskEvent, ...] = ()
     if daily is not None:
         changes.update(
@@ -1407,7 +1433,6 @@ def _guard_latches(state: RiskState, facts: GuardFacts) -> dict[TripKind, RiskSc
         if venue.total_latch:
             active[TripKind.TOTAL_LOSS] = state.scope
     global_latches = {
-        TripKind.FAST_TOTAL_LOSS: facts.fast_latch_total,
         TripKind.SBOX_UNSTABLE: facts.sbox_unstable,
     }
     active.update((kind, RiskScope.aggregate()) for kind, holds in global_latches.items() if holds)

@@ -38,7 +38,7 @@ time, so a clock jump cannot reorder the record):
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
-from decimal import Decimal
+from decimal import Context, Decimal
 from enum import StrEnum
 from fractions import Fraction
 from typing import Final, Protocol
@@ -307,7 +307,18 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
         if state.day.start_equity is None:
             return _unrestored(state)
         ledger = _marked_then_flows(state.ledger, facts.equity_now, flows)
-        day = state.day.model_copy(update={"realized_net": net})
+        start_equity = max(
+            Fraction(0), Fraction(state.day.start_equity) + sum((Fraction(row.amount) for row in flows), Fraction(0))
+        )
+        day = DayLedger.model_validate(
+            {
+                **state.day.model_dump(),
+                "realized_net": net,
+                "start_equity": Context(prec=400).divide(
+                    Decimal(start_equity.numerator), Decimal(start_equity.denominator)
+                ),
+            }
+        )
         return establish_restored(state, ledger=ledger, day=day, now_ns=now, reconciled=True)
     start = day_start_equity(facts)
     if start is None or start < 0:
@@ -315,7 +326,11 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
     before = [row for row in flows if _income_ns(row) < midnight]
     after = [row for row in flows if _income_ns(row) >= midnight]
     at_midnight = _marked_then_flows(state.ledger, start, before)
-    day = DayLedger.start(now_ns=now, nav=at_midnight.nav, equity=start).model_copy(
+    start_terms = max(
+        Fraction(0), Fraction(start) + sum((Fraction(row.amount) for row in after), Fraction(0))
+    )
+    adjusted_start = Context(prec=400).divide(Decimal(start_terms.numerator), Decimal(start_terms.denominator))
+    day = DayLedger.start(now_ns=now, nav=at_midnight.nav, equity=adjusted_start).model_copy(
         update={"realized_net": net}
     )
     ledger = _marked_then_flows(at_midnight, facts.equity_now, after)

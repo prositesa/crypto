@@ -8,6 +8,7 @@ import copy
 import gzip
 import hashlib
 import heapq
+import http.client
 import itertools
 import json
 import logging
@@ -56,50 +57,88 @@ LIVE_DEFAULT: dict[str, Any] = {
     "prune": {"binance": {"enabled": False, "min_age_days": 7}},
 }
 DROP = object()
-# Response-shaped Bybit linear catalogue: today's taker scope is USDT LinearPerpetual Trading of
-# every symbolType (the stock row stays in); PreLaunch, USDC and dated contracts stay out.
-BYBIT_INSTRUMENTS = {
-    "result": {
-        "list": [
-            {
-                "symbol": "BTCUSDT",
-                "status": "Trading",
-                "contractType": "LinearPerpetual",
-                "quoteCoin": "USDT",
-                "symbolType": "",
-            },
-            {
-                "symbol": "AAPLUSDT",
-                "status": "Trading",
-                "contractType": "LinearPerpetual",
-                "quoteCoin": "USDT",
-                "symbolType": "stock",
-            },
-            {
-                "symbol": "NEWUSDT",
-                "status": "PreLaunch",
-                "contractType": "LinearPerpetual",
-                "quoteCoin": "USDT",
-                "symbolType": "",
-            },
-            {
-                "symbol": "BTCPERP",
-                "status": "Trading",
-                "contractType": "LinearPerpetual",
-                "quoteCoin": "USDC",
-                "symbolType": "",
-            },
-            {
-                "symbol": "BTCUSDT-26DEC26",
-                "status": "Trading",
-                "contractType": "LinearFutures",
-                "quoteCoin": "USDT",
-                "symbolType": "",
-            },
-        ],
-        "nextPageCursor": "",
+
+
+def _instrument(row: tuple[str, str, str, str, str, str, str, str]) -> dict[str, Any]:
+    """One instruments-info linear row with the fields measured on 2026-11-29 that identify and
+    classify it (the filters and limits of the real row are left out); settleCoin = quoteCoin
+    on every linear perpetual measured."""
+    symbol, contract, status, base, coin, kind, launch, delivery = row
+    return {
+        "symbol": symbol,
+        "contractType": contract,
+        "status": status,
+        "baseCoin": base,
+        "quoteCoin": coin,
+        "settleCoin": coin,
+        "symbolType": kind,
+        "launchTime": launch,
+        "deliveryTime": delivery,
+        "isPreListing": status == "PreLaunch",
     }
-}
+
+
+def _instruments_page(
+    rows: list[dict[str, Any]], *, cursor: str = "", stamp: int = 1_795_959_483_015
+) -> dict[str, Any]:
+    """The instruments-info response envelope as measured (retCode, result, retExtInfo, time)."""
+    return {
+        "retCode": 0,
+        "retMsg": "OK",
+        "result": {"category": "linear", "list": rows, "nextPageCursor": cursor},
+        "retExtInfo": {},
+        "time": stamp,
+    }
+
+
+# The default read of instruments-info linear, rows taken from the 2026-11-29 measurement (.cache/
+# claude-85437152/live-gap-20261129/bybit-catalogue-measure.json): the default read serves Trading
+# rows only. Live scope: crypto (symbolType '' or 'innovation') USDT and USDC perpetuals; the
+# TradFi types (stock, ETF, commodity, forex) and dated LinearFutures stay out.
+BYBIT_INSTRUMENTS = _instruments_page(
+    [
+        _instrument(row)
+        for row in [
+            ("1000TAGUSDT", "LinearPerpetual", "Trading", "1000TAG", "USDT", "innovation",
+             "1753691858000", "0"),
+            ("AAPLUSDT", "LinearPerpetual", "Trading", "AAPL", "USDT", "stock", "1777364510000",
+             "0"),
+            ("ARKKUSDT", "LinearPerpetual", "Trading", "ARKK", "USDT", "ETF", "1784538556000", "0"),
+            ("BTCPERP", "LinearPerpetual", "Trading", "BTC", "USDC", "", "1610604231000", "0"),
+            ("BTCUSDT", "LinearPerpetual", "Trading", "BTC", "USDT", "", "1584230400000", "0"),
+            ("BTCUSDT-25DEC26", "LinearFutures", "Trading", "BTC", "USDT", "", "1767945600000",
+             "1798185600000"),
+            ("EURUSDUSDT", "LinearPerpetual", "Trading", "EURUSD", "USDT", "forex",
+             "1788858596000", "0"),
+            ("XAUUSDT", "LinearPerpetual", "Trading", "XAU", "USDT", "commodity",
+             "1773022440000", "0"),
+        ]
+    ]
+)  # fmt: skip
+# The status=PreLaunch read (measured: 2 crypto and 5 stock pre-launch perpetuals).
+BYBIT_PRELAUNCH = _instruments_page(
+    [
+        _instrument(row)
+        for row in [
+            ("BPUSDT", "LinearPerpetual", "PreLaunch", "BP", "USDT", "", "1773639914000", "0"),
+            ("OPENAIUSDT", "LinearPerpetual", "PreLaunch", "OPENAI", "USDT", "stock",
+             "1783934700000", "0"),
+        ]
+    ],
+    stamp=1_795_959_495_782,
+)  # fmt: skip
+BYBIT_LIVE_SCOPE = ["1000TAGUSDT", "BPUSDT", "BTCPERP", "BTCUSDT"]
+# The two reads of every live catalogue: status=PreLaunch, then the default status filter.
+BYBIT_READS = [
+    (
+        "bybit",
+        "/v5/market/instruments-info",
+        {"category": "linear", "limit": "1000", "cursor": "", "status": "PreLaunch"},
+    ),
+    ("bybit", "/v5/market/instruments-info", {"category": "linear", "limit": "1000", "cursor": ""}),
+]
+# The live catalogue's answers in read order.
+BYBIT_LIVE_PAGES = [BYBIT_PRELAUNCH, BYBIT_INSTRUMENTS]
 # One public trade frame (two fills of one closed five-minute bucket) after the subscribe ack.
 BYBIT_TRADE_FRAME = {
     "topic": "publicTrade.BTCUSDT",
@@ -1196,8 +1235,8 @@ def _digest(symbols: list[str]) -> str:
 
 def _assert_taker_buckets_only(root: Path) -> None:
     """Today's Bybit output: one observed taker bucket, its connection's progress, a first-start
-    gap and no trades/bybit rows (raw 'off'); two symbols fit one connection (c00)."""
-    symbols = ["AAPLUSDT", "BTCUSDT"]
+    gap and no trades/bybit rows (raw 'off'); the four crypto symbols fit one connection (c00)."""
+    symbols = BYBIT_LIVE_SCOPE
     assert _rows(root / "ratios/bybit/taker_observed/BTCUSDT/5min") == [
         {
             "ts": 1_700_000_100_000,
@@ -1213,26 +1252,53 @@ def _assert_taker_buckets_only(root: Path) -> None:
             "buy_sell_base_ratio": "3",
         }
     ]
-    assert sorted(path.name for path in root.iterdir()) == ["gaps", "progress", "ratios"]
+    assert sorted(path.name for path in root.iterdir()) == [
+        "catalogue",
+        "gaps",
+        "progress",
+        "ratios",
+    ]
     # The first layout is generation 1: progress/streams/bybit/c00-1.json.
     assert sorted(path.name for path in (root / "progress/streams/bybit").iterdir()) == [
         "c00-1.json"
     ]
     progress = json.loads((root / "progress/streams/bybit/c00-1.json").read_bytes())
     assert type(progress["opened_ms"]) is int
+    # A first start's connection saves the start as its coverage (no member was recorded
+    # before); the fixture's trade (2023) is older, so it does not move it.
     assert progress == {
-        "latest_ms": 1_700_000_100_001,
+        "latest_ms": json.loads((root / "progress/catalogue/bybit.json").read_bytes())["change"][
+            "ms"
+        ],
         "symbols": symbols,
         "symbols_sha256": _digest(symbols),
         "opened_ms": progress["opened_ms"],
+        "refused": {},
     }
     assert not (root / "progress/streams/bybit.json").exists()
-    assert json.loads((root / "progress/catalogue/bybit.json").read_bytes()) == {
+    assignment = json.loads((root / "progress/catalogue/bybit.json").read_bytes())
+    change = assignment.pop("change")
+    assert assignment == {
         "schema": 1,
         "args_chars_per_connection": 15_000,
         "generation": 1,
         "connections": {"c00": symbols},
     }
+    # The first start carries and journals its set as added, with the catalogue's digest.
+    source = _canonical_sha256(BYBIT_LIVE_PAGES)
+    assert type(change["ms"]) is int
+    assert change == {"ms": change["ms"], "added": symbols, "removed": [], "source_sha256": source}
+    assert _rows(root / "catalogue/bybit") == [
+        {
+            "ts": change["ms"],
+            "data": {
+                "added": symbols,
+                "removed": [],
+                "assignment_sha256": _assignment_sha256(root),
+                "source_sha256": source,
+            },
+        }
+    ]
     [gap] = _rows(root / "gaps/bybit")
     assert gap["data"]["to_ms"] >= gap["data"]["from_ms"]
     assert gap["data"]["conn"] == "c00"
@@ -1241,14 +1307,15 @@ def _assert_taker_buckets_only(root: Path) -> None:
 
 
 # Today's Bybit recording under the combined live's bybit_stream and under the venue worker:
-# one publicTrade subscription of today's scope feeding the taker buckets.
+# one publicTrade subscription of the crypto scope (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1): the
+# stock, ETF, commodity and forex perpetuals are not subscribed) feeding the taker buckets.
 @pytest.mark.parametrize("worker", [False, True], ids=["bybit_stream", "live-venue-bybit"])
 def test_bybit_taker_buckets_from_one_subscription_without_raw_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, worker: bool
 ) -> None:
     _room(monkeypatch)
     root = tmp_path / "recording"
-    catalogue = PublicPeer([BYBIT_INSTRUMENTS])
+    catalogue = PublicPeer(list(BYBIT_LIVE_PAGES))
     subscriptions: list[object] = []
     connections = 0
 
@@ -1300,26 +1367,19 @@ def test_bybit_taker_buckets_from_one_subscription_without_raw_rows(
     asyncio.run(run())
     assert connections == 1
     assert subscriptions == [
-        {"op": "subscribe", "args": ["publicTrade.AAPLUSDT", "publicTrade.BTCUSDT"]}
+        {
+            "op": "subscribe",
+            "args": [f"publicTrade.{symbol}" for symbol in BYBIT_LIVE_SCOPE],
+            "req_id": "c00-1",
+        }
     ]
-    assert catalogue.calls == [
-        (
-            "bybit",
-            "/v5/market/instruments-info",
-            {"category": "linear", "limit": "1000", "cursor": ""},
-        )
-    ]
+    assert catalogue.calls == BYBIT_READS
     _assert_taker_buckets_only(root)
 
 
-def _catalogue_rows(names: list[str]) -> list[dict[str, str]]:
+def _catalogue_rows(names: list[str]) -> list[dict[str, Any]]:
     return [
-        {
-            "symbol": name,
-            "status": "Trading",
-            "contractType": "LinearPerpetual",
-            "quoteCoin": "USDT",
-        }
+        _instrument((name, "LinearPerpetual", "Trading", name[:-4], "USDT", "", "0", "0"))
         for name in names
     ]
 
@@ -1345,7 +1405,9 @@ def test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker
                 nonlocal requests
                 assert (venue, path) == ("bybit", "/v5/market/instruments-info")
                 requests += 1
-                if requests == 2:
+                # Each catalogue read is two requests (default and PreLaunch): the third is the
+                # retry, after the first read's refusal was logged.
+                if requests == 3:
                     retried.set()
                 return {"result": {"list": [], "nextPageCursor": ""}}
 
@@ -1365,7 +1427,7 @@ def test_empty_bybit_catalogue_never_connects_and_is_retried_by_the_venue_worker
     monkeypatch.setattr(websockets, "connect", refused)
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert requests >= 2
+    assert requests >= 3
     assert "Bybit subscription requires a nonempty instrument catalogue" in caplog.text
     assert not root.exists()
 
@@ -1376,7 +1438,8 @@ def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process
     pinned = [f"C{i}USDT" for i in range(59, 9, -1)]
     started: dict[str, tuple[Path, list[str]]] = {}
     caps: list[int] = []
-    catalogue = PublicPeer([BYBIT_INSTRUMENTS])
+    rules: list[recorder.CatalogueRules] = []
+    catalogue = PublicPeer(list(BYBIT_LIVE_PAGES))
 
     async def run() -> None:
         both = asyncio.Event()
@@ -1389,6 +1452,7 @@ def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process
 
         async def fake_pool(pool: recorder.BybitPool) -> None:
             caps.append(pool.cap)
+            rules.append(pool.rules())
             await fake_stream(pool.root, pool.symbols, "bybit")
 
         monkeypatch.setattr(recorder, "stream", fake_stream)
@@ -1404,10 +1468,12 @@ def test_combined_live_still_runs_pinned_binance_and_bybit_takers_in_one_process
     asyncio.run(run())
     assert started == {
         "binance": (tmp_path, pinned),
-        "bybit": (tmp_path, ["AAPLUSDT", "BTCUSDT"]),
+        "bybit": (tmp_path, BYBIT_LIVE_SCOPE),
     }
-    # The combined live reads no settings file: its Bybit pool keeps the shipped default cap.
+    # The combined live reads no settings file: its Bybit pool keeps the shipped default cap and
+    # catalogue rules (300 s, 0.10).
     assert caps == [15_000]
+    assert rules == [recorder.CatalogueRules(300, 0.1)]
 
 
 def test_stream_records_binance_only_and_leaves_bybit_to_its_pool(tmp_path: Path) -> None:
@@ -1521,7 +1587,9 @@ class BybitPeer:
 
 
 @contextlib.asynccontextmanager
-async def _bybit_endpoint(monkeypatch: pytest.MonkeyPatch, peer: BybitPeer) -> AsyncIterator[None]:
+async def _bybit_endpoint(
+    monkeypatch: pytest.MonkeyPatch, peer: BybitPeer | RefreshPeer
+) -> AsyncIterator[None]:
     """Serve peer on 127.0.0.1 and route the recorder's Bybit stream URL to it."""
     real_connect = websockets.connect
     async with websockets.serve(peer.serve, "127.0.0.1", 0) as server:
@@ -1589,6 +1657,13 @@ def _assignment(root: Path) -> dict[str, Any]:
     return value
 
 
+def _layout_record(root: Path) -> dict[str, Any]:
+    """The assignment without the change of the recorded set it carries."""
+    value = _assignment(root)
+    del value["change"]
+    return value
+
+
 def _taker_files(root: Path) -> int:
     return len(list((root / "ratios/bybit/taker_observed").rglob("*.jsonl.gz")))
 
@@ -1623,8 +1698,8 @@ def test_catalogue_above_bybits_limit_is_split_instead_of_refused(
     root = tmp_path / "recording"
     settings = recorder.LiveSettings(_write_live(tmp_path / "settings", LIVE_DEFAULT))
     assert len(json.dumps([f"publicTrade.{name}" for name in SYNTHETIC])) == 25_000
-    page = {"result": {"list": _catalogue_rows(SYNTHETIC), "nextPageCursor": ""}}
-    catalogue = PublicPeer([page])
+    page = _instruments_page(_catalogue_rows(SYNTHETIC))
+    catalogue = PublicPeer([_instruments_page([]), page])
     peer = BybitPeer(trades=False)
 
     async def run() -> None:
@@ -1642,12 +1717,13 @@ def test_catalogue_above_bybits_limit_is_split_instead_of_refused(
     assert sorted(len(request["args"]) for request in peer.subscriptions) == [401, 599]
     assert all(len(json.dumps(request["args"])) < 15_000 for request in peer.subscriptions)
     assert Counter(peer.topics()) == Counter(f"publicTrade.{name}" for name in SYNTHETIC)
-    assert _assignment(root) == {
+    assert _layout_record(root) == {
         "schema": 1,
         "args_chars_per_connection": 15_000,
         "generation": 1,
         "connections": {"c00": SYNTHETIC[:599], "c01": SYNTHETIC[599:]},
     }
+    assert _assignment(root)["change"]["added"] == SYNTHETIC
     # Neither connection delivered a trade: each stopped with its own open gap row.
     stopped = sorted((row["conn"], row["to_ms"], len(row["symbols"])) for row in _gap_rows(root))
     assert stopped == [("c00", None, 599), ("c01", None, 401)]
@@ -1670,12 +1746,15 @@ def test_stable_assignment_keeps_symbols_moves_none_on_removal_and_fills_the_roo
     }
 
 
-def test_assignment_survives_a_restart_and_a_symbol_add_or_remove(tmp_path: Path) -> None:
+def test_assignment_survives_a_restart_and_a_symbol_add_or_remove(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
     first = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
     first.plan()
     layout = {"c00": FIVE[:4], "c01": FIVE[4:]}
     assert _layout(first) == layout
-    assert _assignment(tmp_path) == {
+    assert _layout_record(tmp_path) == {
         "schema": 1,
         "args_chars_per_connection": 100,
         "generation": 1,
@@ -1699,8 +1778,9 @@ def test_assignment_survives_a_restart_and_a_symbol_add_or_remove(tmp_path: Path
 
 
 def test_cap_change_at_start_resplits_from_each_symbols_saved_coverage(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    _room(monkeypatch)
     first = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
     first.plan()
     for key, latest in (("c00", 1_000), ("c01", 2_000)):
@@ -1723,6 +1803,7 @@ def test_cap_change_at_start_resplits_from_each_symbols_saved_coverage(
         "symbols": FIVE[4:],
         "symbols_sha256": _digest(FIVE[4:]),
         "opened_ms": None,
+        "refused": {},
     }
 
 
@@ -1791,11 +1872,13 @@ def test_cap_change_while_running_reopens_every_changed_connection_with_gap_rows
     )
     old_layout = {"c00": FIVE[:4], "c01": FIVE[4:]}
     new_layout = {"c00": FIVE[:2], "c01": FIVE[2:4], "c02": FIVE[4:]}
+    # A re-split changes no symbol of the recorded set: it carries no change.
     assert _assignment(root) == {
         "schema": 1,
         "args_chars_per_connection": 50,
         "generation": 2,
         "connections": new_layout,
+        "change": None,
     }
     # The re-split is generation 2; generation 1's files are gone.
     assert _progress_files(root) == ["c00-2.json", "c01-2.json", "c02-2.json"]
@@ -1911,6 +1994,7 @@ def test_cap_change_reopens_only_the_connections_whose_members_change(
         "args_chars_per_connection": 80,
         "generation": 2,
         "connections": new_layout,
+        "change": None,
     }
     # c00 kept its socket and subscription; only c01 reopened and c02 opened.
     assert peer.connections == 4
@@ -1934,17 +2018,16 @@ def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
     _functional_pacing(monkeypatch)
     root = tmp_path / "recording"
     layout = {"c00": FIVE[:2], "c01": FIVE[2:4]}
-    peer = BybitPeer()
-
-    def recorded() -> bool:
-        latest = [_progress(root, key).get("latest_ms") for key in layout]
-        return latest == [TRADE_MS + 1] * 2 and len(_gap_rows(root)) == 2
+    # Trades after the start (a first start's connection saves the start as its coverage): their
+    # buckets stay open until the shutdown's final flush, which saves each connection's latest.
+    trade_ms = recorder.now_ms() + 600_000
+    peer = BybitPeer(trade_ms=trade_ms)
 
     async def run() -> None:
         async with _bybit_endpoint(monkeypatch, peer):
             task = asyncio.create_task(recorder.BybitPool(root, FIVE[:4], lambda: 50).run())
             try:
-                await _until(recorded, task)
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
             finally:
                 await _stop(task)
 
@@ -1953,10 +2036,11 @@ def test_each_connection_keeps_its_own_progress_file_and_gap_rows(
         progress = _progress(root, key)
         assert type(progress["opened_ms"]) is int
         assert progress == {
-            "latest_ms": TRADE_MS + 1,
+            "latest_ms": trade_ms + 1,
             "symbols": members,
             "symbols_sha256": _digest(members),
             "opened_ms": progress["opened_ms"],
+            "refused": {},
         }
     # Connected at the stop, so no stopped rows: one first-start gap row per connection.
     rows = sorted(_gap_rows(root), key=lambda row: row["conn"])
@@ -2089,6 +2173,7 @@ class VirtualTime:
 def test_one_connection_attempt_per_second_for_the_whole_worker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _room(monkeypatch)
     # Not named 'time': the clock tripwire reads time.monotonic / time.sleep as the host clock.
     virtual = VirtualTime(1_000.0)
     attempts: list[float] = []
@@ -2253,6 +2338,7 @@ def test_cancelled_pool_whose_final_flush_fails_still_ends_cancelled(
 ) -> None:
     """At the disk floor the final flush raises OSError; SIGTERM must still end the worker (the
     TaskGroup cancels a child once) instead of a catalogue retry and a new pool."""
+    _room(monkeypatch)
     _functional_pacing(monkeypatch)
     root = tmp_path / "recording"
     requests: list[str] = []
@@ -2282,7 +2368,7 @@ def test_cancelled_pool_whose_final_flush_fails_still_ends_cancelled(
     monkeypatch.setattr(websockets, "connect", refused)
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert requests == ["bybit /v5/market/instruments-info"]
+    assert requests == ["bybit /v5/market/instruments-info"] * 2
     assert "bybit final flush failed while cancelled; its gaps stay open" in caplog.text
     assert "Bybit catalogue unavailable" not in caplog.text
 
@@ -2317,7 +2403,7 @@ def test_bybit_stream_never_turns_a_failing_stop_into_a_retry(
     monkeypatch.setattr(recorder.BybitPool, "run", failing_stop)
     with caplog.at_level(logging.WARNING, logger="public-market"):
         asyncio.run(run())
-    assert requests == ["bybit /v5/market/instruments-info"]
+    assert requests == ["bybit /v5/market/instruments-info"] * 2
     assert "Bybit catalogue unavailable" not in caplog.text
 
 
@@ -2328,8 +2414,9 @@ def test_bybit_refusal_answer_reconnects_with_backoff_and_logs_its_code(
     _functional_pacing(monkeypatch)
     monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
     root = tmp_path / "recording"
-    # The documented answer shape (docs/v5/ws/connect) with success false; the page shows no
-    # failure text, so this ret_msg is a sample of Bybit's refusal message.
+    # The documented answer shape (docs/v5/ws/connect) with success false. It names a topic but
+    # carries no req_id of a subscribe this socket sent, so it cannot be attributed to topics and
+    # reconnects the connection (a refusal of a sent request is handled per topic).
     message = "error:already subscribed,topic:publicTrade.BTCUSDT"
     refusal = {
         "success": False,
@@ -2438,6 +2525,7 @@ def test_cap_increase_merges_connections_and_drops_the_vanished_key(
         "args_chars_per_connection": 100,
         "generation": 2,
         "connections": new_layout,
+        "change": None,
     }
     assert _progress_files(root) == ["c00-2.json", "c01-2.json"]
     # c00 kept its socket; the old c01 and the vanished c02 were closed before the merged c01
@@ -2509,8 +2597,9 @@ LAYOUT_CHANGES = {
 # merge = 2 progress files, the assignment, 3 old-generation deletes.
 @pytest.mark.parametrize("kill_at", range(6))
 def test_a_kill_at_any_durable_write_of_a_layout_change_never_hides_a_gap(
-    tmp_path: Path, direction: str, kill_at: int
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, direction: str, kill_at: int
 ) -> None:
+    _room(monkeypatch)
     before, after, coverage, loss_points = LAYOUT_CHANGES[direction]
     loss = dict(zip(FIVE, loss_points, strict=True))
     first = recorder.BybitPool(tmp_path, FIVE, lambda: before)
@@ -2688,8 +2777,9 @@ def test_a_failed_running_resplit_publication_keeps_the_durable_layout(
 @pytest.mark.parametrize("legacy", [None, 1_000], ids=["no-legacy", "legacy-1000"])
 @pytest.mark.parametrize("damage", ["deleted", "other-members"])
 def test_a_missing_or_foreign_connection_file_gives_its_members_the_oldest_known_point(
-    tmp_path: Path, damage: str, legacy: int | None
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str, legacy: int | None
 ) -> None:
+    _room(monkeypatch)
     _seed_coverage(tmp_path, 50, {"c00": 5_000, "c01": 2_000, "c02": 6_000})
     legacy_path = tmp_path / "progress/streams/bybit.json"
     if legacy is not None:
@@ -2724,3 +2814,1517 @@ def test_a_missing_or_foreign_connection_file_gives_its_members_the_oldest_known
         "c01": (FIVE[2:4], 2_000),
         "c02": (FIVE[4:], 6_000),
     }
+
+
+# --- Bybit live catalogue and its refresh (LIVE-DESIGN 1 Bybit row, 3) -------------------------
+# Live recording is crypto only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1)). Fixture rows come from
+# the 2026-11-29 measurement, .cache/claude-85437152/live-gap-20261129/bybit-catalogue-measure.json.
+
+
+def _topics(symbols: list[str]) -> list[str]:
+    return [f"publicTrade.{symbol}" for symbol in symbols]
+
+
+def _live_catalogue(symbols: list[str], label: str = "refresh") -> recorder.BybitCatalogue:
+    """A live catalogue read of these symbols with a stand-in source digest."""
+    digest = hashlib.sha256(label.encode()).hexdigest()
+    return recorder.BybitCatalogue(tuple(sorted(symbols)), digest)
+
+
+def _rules(*, max_drop: float = 0.1, refresh_s: int = 0) -> Callable[[], recorder.CatalogueRules]:
+    """A test pool's catalogue rules; refresh_s 0 starts a read at every tick (functional pacing:
+    each read then waits for the catalogue the test hands it)."""
+    rules = recorder.CatalogueRules(refresh_s, max_drop)
+    return lambda: rules
+
+
+def _canonical_sha256(value: object) -> str:
+    """sha256 of canonical JSON, written out (not the recorder's helper)."""
+    body = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(body).hexdigest()
+
+
+def _catalogue_journal(root: Path) -> list[dict[str, Any]]:
+    """The catalogue/bybit rows, in a fixed order (their file names are content digests)."""
+    rows = [row["data"] for row in _rows(root / "catalogue/bybit")]
+    return sorted(rows, key=lambda row: json.dumps(row, sort_keys=True))
+
+
+def _taker_rows(root: Path, symbol: str) -> list[dict[str, Any]]:
+    return _rows(root / f"ratios/bybit/taker_observed/{symbol}/5min")
+
+
+def _assignment_sha256(root: Path) -> str:
+    return hashlib.sha256((root / "progress/catalogue/bybit.json").read_bytes()).hexdigest()
+
+
+class CatalogueFeed:
+    """The pool's catalogue source: each read waits for the catalogue (or error) the test hands
+    it, so a refresh is applied exactly when the test says."""
+
+    def __init__(self) -> None:
+        self.queue: asyncio.Queue[recorder.BybitCatalogue | Exception] = asyncio.Queue()
+        self.reads = 0
+
+    async def read(self) -> recorder.BybitCatalogue:
+        self.reads += 1
+        item = await self.queue.get()
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+# The stamps of RefreshPeer's frames after an unsubscribe: in TRADE_MS's closed five-minute bucket,
+# but distinct, so each gives its own bucket row (and Journal file).
+LATE_TRADE_MS = TRADE_MS + 60_000
+MARK_TRADE_MS = TRADE_MS + 120_000
+
+
+class RefreshPeer:
+    """A fake Bybit public linear endpoint that keeps serving each connection, with the answers
+    measured on 2026-11-29: every subscribe is acked and followed by one trade frame per topic;
+    every unsubscribe is answered by one more trade frame of each dropped topic at LATE_TRADE_MS
+    (frames still arrive after an unsubscribe), the ack, then one trade frame at MARK_TRADE_MS of
+    a topic still held (a marker: once its bucket is published the late frame was read); a ping
+    gets the pong. Each answer echoes the request's req_id. A subscribe holding a topic of
+    unserved is refused as measured for an unknown topic: 'error:handler not found,topic:<its
+    first unserved topic>', and nothing of that request is subscribed.
+
+    It records each request with its connection number and, at each subscribe, the topics already
+    held by another connection that is still OPEN on the server side."""
+
+    def __init__(self, *, unserved: frozenset[str] = frozenset()) -> None:
+        self.connections = 0
+        self.requests: list[tuple[int, str, list[str]]] = []
+        self.held: dict[int, tuple[ServerConnection, set[str]]] = {}
+        self.overlaps: list[list[str]] = []
+        self.late: list[str] = []
+        self.unserved = set(unserved)
+        self.refused: list[str] = []
+
+    async def serve(self, ws: ServerConnection) -> None:
+        self.connections += 1
+        number = self.connections
+        topics: set[str] = set()
+        self.held[number] = (ws, topics)
+        with contextlib.suppress(websockets.ConnectionClosed):
+            async for message in ws:
+                request = json.loads(message)
+                if request["op"] == "ping":
+                    await ws.send(json.dumps(BYBIT_PONG))
+                    continue
+                args = list(request["args"])
+                self.requests.append((number, request["op"], args))
+                if request["op"] == "subscribe":
+                    await self._subscribe(ws, number, topics, args, str(request.get("req_id")))
+                else:
+                    await self._unsubscribe(ws, number, topics, args)
+
+    async def _subscribe(
+        self, ws: ServerConnection, number: int, topics: set[str], args: list[str], req_id: str
+    ) -> None:
+        unknown = [topic for topic in args if topic in self.unserved]
+        if unknown:
+            self.refused.append(unknown[0])
+            message = f"error:handler not found,topic:{unknown[0]}"
+            refusal = {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": req_id}
+            await ws.send(json.dumps(refusal))
+            return
+        elsewhere = {
+            topic
+            for other, (socket, held) in self.held.items()
+            if other != number and socket.state is State.OPEN
+            for topic in held
+        }
+        self.overlaps.append(sorted(elsewhere & set(args)))
+        topics.update(args)
+        await ws.send(json.dumps({**BYBIT_ACK, "req_id": req_id}))
+        for topic in args:
+            identity = f"{number}-{len(self.requests)}-"
+            await ws.send(json.dumps(_trade_frame(topic.removeprefix("publicTrade."), identity)))
+
+    async def _unsubscribe(
+        self, ws: ServerConnection, number: int, topics: set[str], args: list[str]
+    ) -> None:
+        # Own trade stamps: a bucket row holds no trade id, so a frame with the subscribe frame's
+        # stamps would give a byte-identical row, which the content-addressed Journal stores once.
+        for topic in args:
+            self.late.append(topic)
+            symbol = topic.removeprefix("publicTrade.")
+            await ws.send(json.dumps(_trade_frame(symbol, f"late-{number}-", LATE_TRADE_MS)))
+        topics.difference_update(args)
+        await ws.send(json.dumps({**BYBIT_ACK, "op": "unsubscribe"}))
+        for topic in sorted(topics)[:1]:
+            symbol = topic.removeprefix("publicTrade.")
+            await ws.send(json.dumps(_trade_frame(symbol, f"mark-{number}-", MARK_TRADE_MS)))
+
+    def open_topics(self) -> list[str]:
+        return [
+            topic for ws, topics in self.held.values() if ws.state is State.OPEN for topic in topics
+        ]
+
+
+def test_live_catalogue_keeps_crypto_usdt_and_usdc_perpetuals_trading_or_prelaunch() -> None:
+    peer = PublicPeer(list(BYBIT_LIVE_PAGES))
+    catalogue = asyncio.run(recorder.bybit_live_catalogue(peer))
+    # Kept: the '' and 'innovation' USDT perpetuals, the USDC ...PERP and the PreLaunch '' row,
+    # which only the status=PreLaunch read serves. Out: stock, ETF, commodity and forex (also a
+    # PreLaunch stock) and the dated LinearFutures contract.
+    assert catalogue.symbols == tuple(BYBIT_LIVE_SCOPE)
+    assert peer.calls == BYBIT_READS
+    assert catalogue.source_sha256 == _canonical_sha256(BYBIT_LIVE_PAGES)
+    # The ratio catalogue keeps its own scope (unchanged in this train): USDT LinearPerpetual
+    # Trading of every symbolType, from the default read only (no status filter), which is the
+    # live catalogue's second read.
+    ratio = PublicPeer([BYBIT_INSTRUMENTS])
+    assert asyncio.run(recorder.bybit_symbols(ratio)) == [
+        "1000TAGUSDT",
+        "AAPLUSDT",
+        "ARKKUSDT",
+        "BTCUSDT",
+        "EURUSDUSDT",
+        "XAUUSDT",
+    ]
+    assert ratio.calls == BYBIT_READS[1:]
+
+
+# One row per measured class (2026-11-29): (symbol, contractType, status, baseCoin, coin,
+# symbolType, launchTime, deliveryTime) and whether the live scope keeps it.
+LIVE_SCOPE_ROWS = {
+    "usdt-crypto": (("BTCUSDT", "LinearPerpetual", "Trading", "BTC", "USDT", "", "1", "0"), True),
+    "usdt-innovation": (
+        ("1000TAGUSDT", "LinearPerpetual", "Trading", "1000TAG", "USDT", "innovation", "1", "0"),
+        True,
+    ),
+    "prelaunch-crypto": (
+        ("BPUSDT", "LinearPerpetual", "PreLaunch", "BP", "USDT", "", "1", "0"),
+        True,
+    ),
+    "usdc-perp": (("BTCPERP", "LinearPerpetual", "Trading", "BTC", "USDC", "", "1", "0"), True),
+    "stock": (("AAPLUSDT", "LinearPerpetual", "Trading", "AAPL", "USDT", "stock", "1", "0"), False),
+    "etf": (("ARKKUSDT", "LinearPerpetual", "Trading", "ARKK", "USDT", "ETF", "1", "0"), False),
+    "commodity": (
+        ("XAUUSDT", "LinearPerpetual", "Trading", "XAU", "USDT", "commodity", "1", "0"),
+        False,
+    ),
+    "forex": (
+        ("EURUSDUSDT", "LinearPerpetual", "Trading", "EURUSD", "USDT", "forex", "1", "0"),
+        False,
+    ),
+    "prelaunch-stock": (
+        ("OPENAIUSDT", "LinearPerpetual", "PreLaunch", "OPENAI", "USDT", "stock", "1", "0"),
+        False,
+    ),
+    "dated-future": (
+        ("BTCUSDT-25DEC26", "LinearFutures", "Trading", "BTC", "USDT", "", "1", "1798185600000"),
+        False,
+    ),
+    # Rows of the measured status=Closed read (it also serves PendingOpen): never live.
+    "closed": (
+        ("AIDOGEUSDT", "LinearPerpetual", "Closed", "AIDOGE", "USDT", "", "1", "1745809200000"),
+        False,
+    ),
+    "pending-open": (
+        ("LITENTRYUSDT", "LinearPerpetual", "PendingOpen", "LITENTRY", "USDT", "", "1", "2"),
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("case", sorted(LIVE_SCOPE_ROWS))
+def test_live_scope_is_crypto_trading_or_prelaunch_by_symbol_type(case: str) -> None:
+    row, kept = LIVE_SCOPE_ROWS[case]
+    assert recorder.bybit_live_scope(_instrument(row)) is kept
+    # A settlement coin other than the quote coin is not a USDT- or USDC-margined contract.
+    assert recorder.bybit_live_scope({**_instrument(row), "settleCoin": "BTC"}) is False
+
+
+def _single_row_page(symbol: str, coin: str) -> dict[str, Any]:
+    return _instruments_page(
+        [_instrument((symbol, "LinearPerpetual", "Trading", "BTC", coin, "", "1", "0"))]
+    )
+
+
+@pytest.mark.parametrize(
+    ("pages", "message"),
+    [
+        ([_instruments_page([], cursor="same")] * 2, "cursor did not advance"),
+        (
+            [BYBIT_PRELAUNCH, *[_instruments_page([], cursor="again")] * 2],
+            "cursor did not advance",
+        ),
+        ([BYBIT_PRELAUNCH, _single_row_page("BTC-USDT", "USDT")], "live symbol 'BTC-USDT'"),
+        ([BYBIT_PRELAUNCH, _single_row_page("BTCUSDC", "USDC")], "live symbol 'BTCUSDC'"),
+    ],
+    ids=["prelaunch-read-cursor", "default-read-cursor", "usdt-name", "usdc-name"],
+)
+def test_live_catalogue_refuses_a_repeated_cursor_or_a_foreign_symbol_name(
+    pages: list[object], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        asyncio.run(recorder.bybit_live_catalogue(PublicPeer(list(pages))))
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        {"retCode": 0, "result": []},
+        {"retCode": 0, "result": {"list": {}, "nextPageCursor": ""}},
+        {"retCode": 0, "result": {"list": [["BTCUSDT"]], "nextPageCursor": ""}},
+        _instruments_page([{"symbol": "BTCUSDT", "contractType": "LinearPerpetual"}]),
+        _instruments_page([{**BYBIT_INSTRUMENTS["result"]["list"][4], "status": ["Trading"]}]),
+    ],
+    ids=[
+        "result-not-object",
+        "list-not-array",
+        "row-not-object",
+        "row-fields-missing",
+        "status-not-text",
+    ],
+)
+def test_a_malformed_catalogue_fails_with_an_error_the_refresh_keeps_the_last_set_on(
+    page: dict[str, Any],
+) -> None:
+    # The pool's refresh catches exactly OSError, ValueError, KeyError and TypeError (keeping its
+    # set); any other type would stop the whole pool.
+    with pytest.raises((KeyError, TypeError)):
+        asyncio.run(recorder.bybit_live_catalogue(PublicPeer([BYBIT_PRELAUNCH, page])))
+
+
+def test_refresh_read_retries_like_the_ratio_catalogue_then_raises_its_last_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    delays: list[float] = []
+
+    async def recorded_sleep(seconds: float) -> None:
+        delays.append(seconds)
+
+    monkeypatch.setattr(asyncio, "sleep", recorded_sleep)
+    replies: list[object] = [
+        http.client.IncompleteRead(b'{"retCode":0'),
+        BYBIT_PRELAUNCH,
+        KeyError("result"),
+        BYBIT_PRELAUNCH,
+        BYBIT_INSTRUMENTS,
+    ]
+    peer = PublicPeer(replies)
+    # A cut body on the first attempt (http.client raises IncompleteRead, not OSError) and a
+    # malformed page on the second are retried after 5 s and 10 s; the third attempt succeeds.
+    catalogue = asyncio.run(recorder._catalogue_source(peer)())
+    assert catalogue.symbols == tuple(BYBIT_LIVE_SCOPE)
+    assert delays == [5, 10]
+    assert len(peer.calls) == 5
+    delays.clear()
+    failing = PublicPeer([OSError("down 1"), OSError("down 2"), OSError("down 3")])
+    with pytest.raises(OSError, match="down 3"):
+        asyncio.run(recorder._catalogue_source(failing)())
+    assert delays == [5, 10]
+
+
+def test_taker_writer_keeps_only_its_own_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, ["BTCUSDT"], lambda: 15_000)
+    pool.plan()
+    connection = pool.connections["c00"]
+    # A frame of a symbol outside the taker scope (here a stock perpetual) is not bucketed and
+    # does not close the connection's gap.
+    pool._frame(connection, _trade_frame("AAPLUSDT", "tradfi-"))
+    down_since = connection.down_since
+    assert pool.takers.buckets == {}
+    assert down_since is not None
+    assert not (tmp_path / "gaps").exists()
+    pool._frame(connection, _trade_frame("BTCUSDT", "crypto-"))
+    assert list(pool.takers.buckets) == [("BTCUSDT", TRADE_MS // 300_000 * 300_000)]
+    assert connection.down_since is None
+    assert [row["symbols"] for row in _gap_rows(tmp_path)] == [["BTCUSDT"]]
+
+
+def _assert_listing_and_removal_journal(
+    root: Path, digests: dict[int, str], listed: list[str], delisted: list[str]
+) -> None:
+    """One catalogue/bybit row per change of the recorded set: the start's (a pool without a
+    catalogue digest), the listing's and the removal's, each naming the assignment carrying it;
+    the last assignment carries the removal."""
+    removal = _live_catalogue(delisted, "delisting").source_sha256
+    change = _assignment(root)["change"]
+    assert change == {
+        "ms": change["ms"],
+        "added": [],
+        "removed": ["CCCUSDT"],
+        "source_sha256": removal,
+    }
+    assert sorted(digests) == [1, 2]
+    expected = [
+        {"added": FIVE, "removed": [], "assignment_sha256": digests[1], "source_sha256": ""},
+        {
+            "added": ["FFFUSDT"],
+            "removed": [],
+            "assignment_sha256": digests[2],
+            "source_sha256": _live_catalogue(listed, "listing").source_sha256,
+        },
+        {
+            "added": [],
+            "removed": ["CCCUSDT"],
+            "assignment_sha256": _assignment_sha256(root),
+            "source_sha256": removal,
+        },
+    ]
+    assert _catalogue_journal(root) == sorted(
+        expected, key=lambda row: json.dumps(row, sort_keys=True)
+    )
+
+
+def test_refresh_subscribes_a_listing_and_unsubscribes_a_removal_on_the_open_connections(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    peer = RefreshPeer()
+    listed = [*FIVE, "FFFUSDT"]
+    delisted = [symbol for symbol in listed if symbol != "CCCUSDT"]
+    open_at_end: list[str] = []
+    pools: list[recorder.BybitPool] = []
+    # The assignment's sha256 at each generation, read while it is the durable one.
+    digests: dict[int, str] = {}
+
+    async def run() -> None:
+        feed = CatalogueFeed()
+        # Cap 100: c00 = AAA..DDD (92 characters, full), c01 = EEE.
+        pool = recorder.BybitPool(root, FIVE, lambda: 100, _rules(max_drop=0.5), source=feed.read)
+        pools.append(pool)
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
+                digests[_assignment(root)["generation"]] = _assignment_sha256(root)
+                feed.queue.put_nowait(_live_catalogue(listed, "listing"))
+                await _until(lambda: len(_taker_rows(root, "FFFUSDT")) == 1, task)
+                digests[_assignment(root)["generation"]] = _assignment_sha256(root)
+                feed.queue.put_nowait(_live_catalogue(delisted, "delisting"))
+                await _until(lambda: len(_taker_rows(root, "AAAUSDT")) == 2, task)
+                open_at_end.extend(peer.open_topics())
+            finally:
+                await _stop(task)
+
+    asyncio.run(run())
+    [pool] = pools
+    # No reconnect: the two first sockets carried every change.
+    assert peer.connections == 2
+    starts = {tuple(args): number for number, _op, args in peer.requests[:2]}
+    c00, c01 = starts[tuple(_topics(FIVE[:4]))], starts[tuple(_topics(FIVE[4:]))]
+    # FFF joined c01 (the most room) and CCC left c00, each by one request on its open socket.
+    assert peer.requests[2:] == [
+        (c01, "subscribe", ["publicTrade.FFFUSDT"]),
+        (c00, "unsubscribe", ["publicTrade.CCCUSDT"]),
+    ]
+    assert peer.overlaps == [[], [], []]
+    assert Counter(open_at_end) == Counter(_topics(delisted))
+    # No gap row: only each connection's first-start row.
+    assert sorted((row["conn"], row["symbols"]) for row in _gap_rows(root)) == [
+        ("c00", FIVE[:4]),
+        ("c01", FIVE[4:]),
+    ]
+    layout = {"c00": ["AAAUSDT", "BBBUSDT", "DDDUSDT"], "c01": ["EEEUSDT", "FFFUSDT"]}
+    assert _layout_record(root) == {
+        "schema": 1,
+        "args_chars_per_connection": 100,
+        "generation": 3,
+        "connections": layout,
+    }
+    assert _progress_files(root) == ["c00-3.json", "c01-3.json"]
+    assert [_progress(root, key)["symbols"] for key in layout] == list(layout.values())
+    _assert_listing_and_removal_journal(root, digests, listed, delisted)
+    # The CCC frame that arrived after its unsubscribe (read before AAA's marker) was not bucketed:
+    # CCC keeps only its subscribe frame's row, while AAA's marker gave AAA its own second row.
+    assert peer.late == ["publicTrade.CCCUSDT"]
+
+    def first_trades(symbol: str) -> list[int]:
+        return sorted(row["first_trade_ms"] for row in _taker_rows(root, symbol))
+
+    assert first_trades("AAAUSDT") == [TRADE_MS, MARK_TRADE_MS]
+    assert first_trades("CCCUSDT") == [TRADE_MS]
+    assert [row["observed_trades"] for row in _taker_rows(root, "FFFUSDT")] == [2]
+    assert pool.taker_scope == frozenset(delisted)
+    # Every socket is closed after the stop: no connection holds a topic.
+    assert all(not connection.subscribed for connection in pool.connections.values())
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        OSError("catalogue unreachable"),
+        ValueError("Bybit instrument cursor did not advance"),
+        KeyError("result"),
+        TypeError("public JSON object required"),
+        http.client.IncompleteRead(b'{"retCode":0'),
+    ],
+    ids=["unreachable", "cursor", "malformed-key", "malformed-type", "cut-body"],
+)
+def test_failed_refresh_keeps_the_last_set_and_a_later_refresh_still_applies(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    failure: Exception,
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    peer = RefreshPeer()
+    kept: list[tuple[list[str], frozenset[str], int, int]] = []
+
+    async def run() -> None:
+        feed = CatalogueFeed()
+        pool = recorder.BybitPool(root, FIVE, lambda: 100, _rules(), source=feed.read)
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
+                feed.queue.put_nowait(failure)
+                # The failure was handled once the next read has started.
+                await _until(lambda: feed.reads == 2, task)
+                generation = _assignment(root)["generation"]
+                kept.append((list(pool.symbols), pool.taker_scope, generation, len(peer.requests)))
+                feed.queue.put_nowait(_live_catalogue([*FIVE, "FFFUSDT"]))
+                await _until(lambda: len(_taker_rows(root, "FFFUSDT")) == 1, task)
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert f"bybit catalogue refresh failed; keeping the last 5 symbols: {failure}" in caplog.text
+    # Nothing changed on the failure: the same set, scope, generation and requests.
+    assert kept == [(FIVE, frozenset(FIVE), 1, 2)]
+    # The next refresh applied on the same open connection.
+    assert peer.connections == 2
+    assert [args for _number, _op, args in peer.requests[2:]] == [["publicTrade.FFFUSDT"]]
+    assert _assignment(root)["generation"] == 2
+    # The start's row and the applied refresh's row; none for the failed read.
+    assert sorted(row["added"] for row in _catalogue_journal(root)) == [FIVE, ["FFFUSDT"]]
+
+
+@pytest.mark.parametrize(
+    ("removed", "applied"),
+    [(1, True), (2, False), (10, False)],
+    ids=["ten-percent-applied", "twenty-percent-refused", "empty-catalogue-refused"],
+)
+def test_refresh_refuses_a_drop_above_max_drop_fraction_and_keeps_the_set(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    removed: int,
+    applied: bool,
+) -> None:
+    _room(monkeypatch)
+    ten = [f"S{index:02d}USDT" for index in range(10)]
+    # The shipped rules: max_drop_fraction 0.10.
+    pool = recorder.BybitPool(tmp_path, ten, lambda: 15_000)
+    pool.plan()
+    stored = (tmp_path / "progress/catalogue/bybit.json").read_bytes()
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(pool._apply(_live_catalogue(ten[removed:])))
+    refusal = (
+        f"bybit catalogue refresh refused: it removes {removed} of 10 symbols (limit 0.1); "
+        "the last set is kept"
+    )
+    removed_rows = sorted(row["removed"] for row in _catalogue_journal(tmp_path))
+    if applied:
+        assert refusal not in caplog.text
+        assert pool.symbols == ten[1:]
+        assert _assignment(tmp_path)["connections"] == {"c00": ten[1:]}
+        assert _assignment(tmp_path)["generation"] == 2
+        assert removed_rows == [[], ten[:1]]
+        assert pool.connections["c00"].resubscribe
+    else:
+        assert refusal in caplog.text
+        assert (pool.symbols, pool.taker_scope) == (ten, frozenset(ten))
+        assert (tmp_path / "progress/catalogue/bybit.json").read_bytes() == stored
+        # Only the start's row.
+        assert removed_rows == [[]]
+        assert not pool.connections["c00"].resubscribe
+
+
+def test_assignment_and_generation_stay_consistent_across_a_refresh_and_a_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    for key, latest in (("c00", 5_000), ("c01", 6_000)):
+        pool.connections[key].latest = latest
+        pool._save(pool.connections[key])
+    refreshed = ["AAAUSDT", "CCCUSDT", "DDDUSDT", "EEEUSDT", "FFFUSDT"]  # BBB out, FFF in
+    asyncio.run(pool._apply(_live_catalogue(refreshed)))
+    layout = {"c00": ["AAAUSDT", "CCCUSDT", "DDDUSDT"], "c01": ["EEEUSDT", "FFFUSDT"]}
+    assert _layout(pool) == layout
+    assert _layout_record(tmp_path) == {
+        "schema": 1,
+        "args_chars_per_connection": 100,
+        "generation": 2,
+        "connections": layout,
+    }
+    assert _assignment(tmp_path)["change"]["added"] == ["FFFUSDT"]
+    assert _assignment(tmp_path)["change"]["removed"] == ["BBBUSDT"]
+    assert pool.assignment_sha256 == _assignment_sha256(tmp_path)
+    # The refresh is a new generation whose files name the new members and keep each
+    # connection's coverage; generation 1's files are gone.
+    assert _progress_files(tmp_path) == ["c00-2.json", "c01-2.json"]
+    saved = {key: _progress(tmp_path, key) for key in layout}
+    assert {key: (value["symbols"], value["latest_ms"]) for key, value in saved.items()} == {
+        "c00": (layout["c00"], 5_000),
+        "c01": (layout["c01"], 6_000),
+    }
+    # A restart with the same catalogue keeps every symbol on its connection (generation 3) and
+    # starts each gap at that connection's saved coverage; every symbol is on one connection.
+    restart = recorder.BybitPool(tmp_path, list(reversed(refreshed)), lambda: 100)
+    restart.plan()
+    assert _layout(restart) == layout
+    assert _assignment(tmp_path)["generation"] == 3
+    # The same set: the restart carries no change and adds no journal row.
+    assert _assignment(tmp_path)["change"] is None
+    assert len(_catalogue_journal(tmp_path)) == 2
+    assert _progress_files(tmp_path) == ["c00-3.json", "c01-3.json"]
+    assert {key: c.down_since for key, c in restart.connections.items()} == {
+        "c00": 5_000,
+        "c01": 6_000,
+    }
+    assert sorted(s for c in restart.connections.values() for s in c.symbols) == refreshed
+
+
+# A refresh of FIVE at cap 100 publishes the new generation's two progress files, then the
+# assignment.
+@pytest.mark.parametrize("fail_at", range(3))
+def test_a_failed_refresh_publication_keeps_the_durable_layout_and_the_members(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fail_at: int
+) -> None:
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    stored = (tmp_path / "progress/catalogue/bybit.json").read_bytes()
+    held = dict(pool.connections)
+    writes: list[str] = []
+    refreshed = ["AAAUSDT", "CCCUSDT", "DDDUSDT", "EEEUSDT", "FFFUSDT"]
+    with pytest.MonkeyPatch.context() as patch:
+        _fail_publication_at(patch, tmp_path, fail_at, writes)
+        with pytest.raises(OSError, match="No space left on device"):
+            asyncio.run(pool._apply(_live_catalogue(refreshed)))
+    assert len(writes) == fail_at
+    # The same connection objects with their old members, set, scope and generation.
+    assert pool.connections.keys() == held.keys()
+    assert all(pool.connections[key] is held[key] for key in held)
+    assert _layout(pool) == {"c00": FIVE[:4], "c01": FIVE[4:]}
+    assert (pool.symbols, pool.taker_scope, pool.generation) == (FIVE, frozenset(FIVE), 1)
+    assert not any(connection.resubscribe for connection in pool.connections.values())
+    assert (tmp_path / "progress/catalogue/bybit.json").read_bytes() == stored
+    # Only the start's row: the refresh's change was not committed.
+    assert [row["added"] for row in _catalogue_journal(tmp_path)] == [FIVE]
+
+
+def test_a_symbol_still_held_by_a_socket_is_never_placed_on_another_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    c00 = pool.connections["c00"]
+    # c00's socket holds its four topics; BBB is delisted, and listed again before c00's session
+    # has sent its unsubscribe.
+    c00.subscribed = frozenset(FIVE[:4])
+    asyncio.run(pool._apply(_live_catalogue([s for s in FIVE if s != "BBBUSDT"], "delisted")))
+    assert c00.symbols == ["AAAUSDT", "CCCUSDT", "DDDUSDT"]
+    assert c00.resubscribe
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(pool._apply(_live_catalogue(FIVE, "relisted")))
+    assert (
+        "bybit symbols ['BBBUSDT'] are still held by a socket that dropped them; "
+        "they are added at the next refresh"
+    ) in caplog.text
+    assert "BBBUSDT" not in pool.symbols
+    assert _layout(pool) == {"c00": ["AAAUSDT", "CCCUSDT", "DDDUSDT"], "c01": ["EEEUSDT"]}
+    # The start's row and the delisting's; the deferred listing changed nothing.
+    assert len(_catalogue_journal(tmp_path)) == 2
+    # Once the unsubscribe is sent, the next refresh places BBB on c01, the one with most room.
+    c00.subscribed = frozenset(c00.symbols)
+    asyncio.run(pool._apply(_live_catalogue(FIVE, "relisted")))
+    assert _layout(pool) == {
+        "c00": ["AAAUSDT", "CCCUSDT", "DDDUSDT"],
+        "c01": ["BBBUSDT", "EEEUSDT"],
+    }
+
+
+def test_resubscribe_unsubscribes_first_and_holds_a_topic_while_it_may_be_on_the_wire() -> None:
+    connection = recorder.BybitConnection(
+        "c00",
+        ["AAAUSDT", "CCCUSDT", "DDDUSDT"],
+        None,
+        None,
+        subscribed=frozenset({"AAAUSDT", "BBBUSDT", "CCCUSDT"}),
+        resubscribe=True,
+    )
+    sent: list[tuple[dict[str, Any], frozenset[str]]] = []
+
+    class Socket:
+        async def send(self, message: str) -> None:
+            sent.append((json.loads(message), connection.subscribed))
+
+    asyncio.run(recorder.BybitPool._resubscribe(Socket(), connection))
+    # BBB stays held while its unsubscribe is sent; DDD is held before its subscribe is sent.
+    assert sent == [
+        ({"op": "unsubscribe", "args": ["publicTrade.BBBUSDT"]}, frozenset(FIVE[:3])),
+        (
+            {"op": "subscribe", "args": ["publicTrade.DDDUSDT"], "req_id": "c00-1"},
+            frozenset({"AAAUSDT", "CCCUSDT", "DDDUSDT"}),
+        ),
+    ]
+    assert connection.subscribed == frozenset(connection.symbols)
+    assert connection.pending == {"c00-1": ["DDDUSDT"]}
+    assert not connection.resubscribe
+
+
+def test_a_listing_with_no_room_opens_one_new_connection_and_its_removal_closes_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    peer = RefreshPeer()
+    open_at_end: list[str] = []
+
+    async def run() -> None:
+        feed = CatalogueFeed()
+        # Cap 100: AAA..DDD fill c00 (92 characters; EEE would make 115).
+        rules = _rules(max_drop=0.5)
+        pool = recorder.BybitPool(root, FIVE[:4], lambda: 100, rules, source=feed.read)
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_gap_rows(root)) == 1, task)
+                first = pool.tasks["c00"]
+                feed.queue.put_nowait(_live_catalogue(FIVE, "listing"))
+                await _until(lambda: len(_gap_rows(root)) == 2, task)
+                feed.queue.put_nowait(_live_catalogue(FIVE[:4], "delisting"))
+                await _until(lambda: _assignment(root)["generation"] == 3, task)
+                assert list(pool.tasks) == ["c00"]
+                assert pool.tasks["c00"] is first
+                await _until(lambda: peer.held[2][0].state is State.CLOSED, task)
+                open_at_end.extend(peer.open_topics())
+            finally:
+                await _stop(task)
+
+    asyncio.run(run())
+    # c00 kept its socket; EEE got the new connection c01 and nothing else moved.
+    assert peer.connections == 2
+    assert peer.requests == [
+        (1, "subscribe", _topics(FIVE[:4])),
+        (2, "subscribe", ["publicTrade.EEEUSDT"]),
+    ]
+    assert all(len(json.dumps(args)) < 100 for _number, _op, args in peer.requests)
+    assert peer.overlaps == [[], []]
+    assert Counter(open_at_end) == Counter(_topics(FIVE[:4]))
+    # c01 opened like any first connection, its first gap from the refresh to its first trade;
+    # its removal closed it while connected, so no stopped row.
+    rows = _gap_rows(root)
+    assert sorted((row["conn"], row["symbols"]) for row in rows) == [
+        ("c00", FIVE[:4]),
+        ("c01", ["EEEUSDT"]),
+    ]
+    assert all(row["to_ms"] is not None for row in rows)
+    assert _layout_record(root) == {
+        "schema": 1,
+        "args_chars_per_connection": 100,
+        "generation": 3,
+        "connections": {"c00": FIVE[:4]},
+    }
+    assert _progress_files(root) == ["c00-3.json"]
+    assert sorted((row["added"], row["removed"]) for row in _catalogue_journal(root)) == [
+        ([], ["EEEUSDT"]),
+        (FIVE[:4], []),
+        (["EEEUSDT"], []),
+    ]
+
+
+def test_a_down_connection_losing_symbols_stops_their_gap_at_the_removal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    # c00 is down since 2,000 (never connected) when CCC leaves the scope: CCC's uncovered
+    # interval gets a stopped row of its own, and c00's remaining members keep their open gap.
+    pool.connections["c00"].down_since = 2_000
+    pool.connections["c01"].down_since = None
+    asyncio.run(pool._apply(_live_catalogue([s for s in FIVE if s != "CCCUSDT"])))
+    [row] = _gap_rows(tmp_path)
+    assert type(row.pop("stopped_ms")) is int
+    assert row == {
+        "from_ms": 2_000,
+        "to_ms": None,
+        "conn": "c00",
+        "symbols_sha256": _digest(["CCCUSDT"]),
+        "symbols": ["CCCUSDT"],
+    }
+    assert pool.connections["c00"].down_since == 2_000
+    assert pool.connections["c00"].symbols == ["AAAUSDT", "BBBUSDT", "DDDUSDT"]
+
+
+def test_refresh_reads_the_catalogue_once_per_refresh_period_from_the_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    clock = [1_000.0]
+    reads: list[float] = []
+    ticks: list[float] = []
+
+    def refused(url: str, **_kwargs: Any) -> Any:
+        assert url == "wss://stream.bybit.com/v5/public/linear"
+        raise OSError("connection refused")
+
+    def cap() -> int:
+        # The pool reads its cap at every tick: a tick counter.
+        ticks.append(clock[0])
+        return 100
+
+    async def source() -> recorder.BybitCatalogue:
+        reads.append(clock[0])
+        return _live_catalogue(FIVE)
+
+    async def run() -> None:
+        pool = recorder.BybitPool(tmp_path, FIVE, cap, _rules(refresh_s=300), source=source)
+        task = asyncio.create_task(pool.run())
+
+        async def ticked(count: int) -> None:
+            mark = len(ticks)
+            await _until(lambda: len(ticks) >= mark + count, task)
+
+        try:
+            await _until(lambda: pool.next_refresh == 1_300.0, task)
+            clock[0] = 1_299.0
+            await ticked(5)
+            assert reads == []
+            clock[0] = 1_300.0
+            await _until(lambda: len(reads) == 1, task)
+            await ticked(5)
+            assert reads == [1_300.0]
+            assert pool.next_refresh == 1_600.0
+            clock[0] = 1_600.0
+            await _until(lambda: len(reads) == 2, task)
+            await ticked(5)
+            assert reads == [1_300.0, 1_600.0]
+        finally:
+            await _stop(task)
+
+    monkeypatch.setattr(recorder, "monotonic_s", lambda: clock[0])
+    monkeypatch.setattr(recorder, "reconnect_jitter", lambda: 0.0)
+    monkeypatch.setattr(websockets, "connect", refused)
+    asyncio.run(run())
+
+
+def test_venue_worker_pool_rereads_the_catalogue_rules_of_the_current_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "settings"
+    config = _mutated("catalogue_refresh_s", 120)
+    _set(config, "max_drop_fraction", 0.25)
+    settings = recorder.LiveSettings(_write_live(folder, config))
+    pools: list[recorder.BybitPool] = []
+
+    async def run() -> None:
+        started = asyncio.Event()
+
+        async def fake_run(pool: recorder.BybitPool) -> None:
+            pools.append(pool)
+            started.set()
+            await asyncio.Event().wait()
+
+        monkeypatch.setattr(recorder.BybitPool, "run", fake_run)
+        monkeypatch.setattr(recorder, "PublicHTTP", lambda: PublicPeer(list(BYBIT_LIVE_PAGES)))
+        root = tmp_path / "recording"
+        worker = asyncio.create_task(recorder.live_worker(root, "bybit", settings, None))
+        try:
+            await asyncio.wait_for(started.wait(), WAIT_S)
+        finally:
+            worker.cancel()
+            await asyncio.gather(worker, return_exceptions=True)
+
+    asyncio.run(run())
+    [pool] = pools
+    assert pool.symbols == BYBIT_LIVE_SCOPE
+    assert pool.source is not None
+    assert pool.rules() == recorder.CatalogueRules(120, 0.25)
+    # The worker re-reads its settings every minute; the pool takes the current rules each time.
+    _set(config, "catalogue_refresh_s", 600)
+    _set(config, "max_drop_fraction", 0.05)
+    _write_live(folder, config)
+    assert settings.reload()
+    assert pool.rules() == recorder.CatalogueRules(600, 0.05)
+
+
+# --- Review round 1 of the live catalogue (record review-round1-4c8610.json): A-G ---------------
+
+
+def _no_sockets(started: list[list[str]]) -> Callable[..., None]:
+    """BybitPool._start replaced: records the keys it would start, opens no socket."""
+
+    def start(_pool: recorder.BybitPool, keys: Collection[str] | None = None) -> None:
+        started.append(sorted(keys or []))
+
+    return start
+
+
+def test_a_connection_a_refresh_opens_saves_its_coverage_from_the_refresh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A: a kill before the first flush of a connection the refresh opened (no room) still gives
+    the restart a gap from the refresh, never from the restart."""
+    _room(monkeypatch)
+    clock = [10_000]
+    started: list[list[str]] = []
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder.BybitPool, "_start", _no_sockets(started))
+    # Cap 100: AAA..DDD fill c00, so EEE opens c01.
+    pool = recorder.BybitPool(tmp_path, FIVE[:4], lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    clock[0] = 20_000
+    asyncio.run(pool._apply(_live_catalogue(FIVE)))
+    # _apply starts each layout key without a task. plan() alone starts none (run() starts c00
+    # before any refresh), so c00 is listed here too; the subject is c01's saved coverage.
+    assert "c01" in started[0]
+    assert _progress(tmp_path, "c01")["latest_ms"] == 20_000
+    clock[0] = 30_000
+    restart = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
+    restart.plan()
+    assert restart.connections["c01"].symbols == ["EEEUSDT"]
+    assert restart.connections["c01"].down_since == 20_000
+
+
+def test_a_refused_topic_is_handled_per_topic_and_the_other_members_stay_recorded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """B: two topics Bybit does not serve in a session's first subscribe. Measured: each answer
+    names the first unknown topic and subscribes nothing, so the rest is sent again until AAA
+    alone is subscribed, on the same socket. Each refused topic gets a stopped gap row; the next
+    refresh tries them again (refused again: no second row); once served they are recorded and
+    their gap ends."""
+    _room(monkeypatch)
+    _functional_pacing(monkeypatch)
+    root = tmp_path / "recording"
+    unserved = frozenset({"publicTrade.NEWAUSDT", "publicTrade.NEWBUSDT"})
+    peer = RefreshPeer(unserved=unserved)
+    members = ["AAAUSDT", "NEWAUSDT", "NEWBUSDT"]
+    refused_rows: list[dict[str, Any]] = []
+
+    async def run() -> None:
+        feed = CatalogueFeed()
+        pool = recorder.BybitPool(root, members, lambda: 15_000, _rules(), source=feed.read)
+        async with _bybit_endpoint(monkeypatch, peer):
+            task = asyncio.create_task(pool.run())
+            try:
+                await _until(lambda: len(_taker_rows(root, "AAAUSDT")) == 1, task)
+                refused_rows.extend(row for row in _gap_rows(root) if row["to_ms"] is None)
+                feed.queue.put_nowait(_live_catalogue(members, "unchanged"))
+                # Both retries refused again and handled by the pool (the peer counts a refusal
+                # before it answers): both topics are blocked again.
+                c00 = pool.connections["c00"]
+                both = {"NEWAUSDT", "NEWBUSDT"}
+                await _until(lambda: len(peer.refused) == 4 and c00.blocked == both, task)
+                peer.unserved.clear()
+                feed.queue.put_nowait(_live_catalogue(members, "unchanged"))
+                await _until(
+                    lambda: all(len(_taker_rows(root, s)) == 1 for s in ("NEWAUSDT", "NEWBUSDT")),
+                    task,
+                )
+            finally:
+                await _stop(task)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    # One socket throughout: no reconnect.
+    assert peer.connections == 1
+    assert "stream disconnected" not in caplog.text
+    assert [args for _number, _op, args in peer.requests] == [
+        _topics(members),
+        _topics(["AAAUSDT", "NEWBUSDT"]),
+        _topics(["AAAUSDT"]),
+        _topics(["NEWAUSDT", "NEWBUSDT"]),
+        _topics(["NEWBUSDT"]),
+        _topics(["NEWAUSDT", "NEWBUSDT"]),
+    ]
+    assert peer.refused == _topics(["NEWAUSDT", "NEWBUSDT", "NEWAUSDT", "NEWBUSDT"])
+    message = "error:handler not found,topic:publicTrade.NEWAUSDT"
+    assert f"bybit c00 subscribe refused ({message})" in caplog.text
+    # The first refusals stopped each topic's coverage; the repeated ones wrote nothing more.
+    assert sorted(row["symbols"] for row in refused_rows) == [["NEWAUSDT"], ["NEWBUSDT"]]
+    rows = _gap_rows(root)
+    for symbol in ("NEWAUSDT", "NEWBUSDT"):
+        [stopped] = [row for row in rows if row["symbols"] == [symbol] and row["to_ms"] is None]
+        [ended] = [row for row in rows if row["symbols"] == [symbol] and row["to_ms"] is not None]
+        assert ended["from_ms"] == stopped["from_ms"] <= ended["to_ms"]
+        assert ended["conn"] == stopped["conn"] == "c00"
+    # The connection's own first-start gap ended at AAA's first trade; AAA was never resent.
+    [first] = [row for row in rows if row["symbols"] == members]
+    assert first["to_ms"] is not None
+    assert len(_taker_rows(root, "AAAUSDT")) == 1
+
+
+def test_an_already_subscribed_refusal_sends_again_only_the_topics_after_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B: measured, the topics before an already subscribed one were subscribed and those after
+    it were not; the connection is not reconnected and nothing is blocked."""
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, FIVE[:3], lambda: 15_000)
+    pool.plan()
+    c00 = pool.connections["c00"]
+    c00.pending = {"c00-2": FIVE[:3]}
+    c00.subscribed = frozenset(FIVE[:3])
+    message = "error:already subscribed,topic:publicTrade.BBBUSDT"
+    pool._frame(c00, {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": "c00-2"})
+    assert c00.subscribed == frozenset({"AAAUSDT", "BBBUSDT"})
+    assert (c00.pending, c00.blocked, c00.resubscribe) == ({}, set(), True)
+    assert not (tmp_path / "gaps").exists()
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"req_id": "", "ret_msg": "error:handler not found,topic:publicTrade.AAAUSDT"},
+        {"req_id": "c00-1", "ret_msg": "error:handler not found"},
+        {"req_id": "c00-1", "ret_msg": "Invalid symbol :[publicTrade.AAAUSDT]"},
+        {"req_id": "c00-1", "ret_msg": "error:handler not found,topic:publicTrade.ZZZUSDT"},
+        {"req_id": "c00-1", "ret_msg": "error:handler not found,topic:orderbook.50.AAAUSDT"},
+        {
+            "req_id": "c00-1",
+            "ret_msg": "error:handler not found,topic:publicTrade.AAAUSDT",
+            "op": "unsubscribe",
+        },
+    ],
+    ids=[
+        "no-request-of-this-socket",
+        "no-topic",
+        "unmeasured-format",
+        "topic-not-in-the-request",
+        "other-channel",
+        "not-a-subscribe",
+    ],
+)
+def test_a_refusal_that_cannot_be_attributed_to_a_sent_topic_reconnects(
+    tmp_path: Path, answer: dict[str, str]
+) -> None:
+    pool = recorder.BybitPool(tmp_path, FIVE[:3], lambda: 15_000)
+    connection = recorder.BybitConnection(
+        "c00", FIVE[:3], None, None, subscribed=frozenset(FIVE[:3]), pending={"c00-1": FIVE[:3]}
+    )
+    with pytest.raises(recorder.BybitRefusalError):
+        pool._frame(connection, {**BYBIT_ACK, "success": False, **answer})
+    assert connection.pending == {"c00-1": FIVE[:3]}
+    assert connection.subscribed == frozenset(FIVE[:3])
+    assert (connection.blocked, connection.resubscribe) == (set(), False)
+
+
+def test_a_start_journals_its_change_and_stops_the_gap_of_each_member_it_drops(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C (1) and F: symbols removed or added while the recorder was down are journaled by the
+    start, and each dropped member gets a stopped gap row from its prior coverage."""
+    _room(monkeypatch)
+    clock = [10_000]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    # Cap 50: c00 = AAA, BBB covered to 5,000; c01 = CCC, DDD with no trade since the first
+    # start (its saved coverage is that start, 10,000); c02 = EEE covered to 6,000.
+    first = recorder.BybitPool(tmp_path, FIVE, lambda: 50, source_sha256="a" * 64)
+    first.plan()
+    first_sha256 = _assignment_sha256(tmp_path)
+    for key, latest in (("c00", 5_000), ("c02", 6_000)):
+        first.connections[key].latest = latest
+        first._save(first.connections[key])
+    clock[0] = 20_000
+    kept = ["AAAUSDT", "CCCUSDT", "FFFUSDT"]
+    restart = recorder.BybitPool(tmp_path, kept, lambda: 50, source_sha256="b" * 64)
+    restart.plan()
+    # Each dropped member stops at its connection's saved coverage.
+    assert sorted(_gap_rows(tmp_path), key=lambda row: row["conn"]) == [
+        {
+            "from_ms": 5_000,
+            "to_ms": None,
+            "conn": "c00",
+            "symbols_sha256": _digest(["BBBUSDT"]),
+            "symbols": ["BBBUSDT"],
+            "stopped_ms": 20_000,
+        },
+        {
+            "from_ms": 10_000,
+            "to_ms": None,
+            "conn": "c01",
+            "symbols_sha256": _digest(["DDDUSDT"]),
+            "symbols": ["DDDUSDT"],
+            "stopped_ms": 20_000,
+        },
+        {
+            "from_ms": 6_000,
+            "to_ms": None,
+            "conn": "c02",
+            "symbols_sha256": _digest(["EEEUSDT"]),
+            "symbols": ["EEEUSDT"],
+            "stopped_ms": 20_000,
+        },
+    ]
+    rows = sorted(_rows(tmp_path / "catalogue/bybit"), key=lambda row: row["ts"])
+    assert rows == [
+        {
+            "ts": 10_000,
+            "data": {
+                "added": FIVE,
+                "removed": [],
+                "assignment_sha256": first_sha256,
+                "source_sha256": "a" * 64,
+            },
+        },
+        {
+            "ts": 20_000,
+            "data": {
+                "added": ["FFFUSDT"],
+                "removed": ["BBBUSDT", "DDDUSDT", "EEEUSDT"],
+                "assignment_sha256": _assignment_sha256(tmp_path),
+                "source_sha256": "b" * 64,
+            },
+        },
+    ]
+
+
+@pytest.mark.parametrize("failure", ["kill", "disk-floor"])
+def test_a_committed_change_whose_row_is_missing_is_journaled_once_by_the_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    """C (2): a kill or a refused write between the refresh's assignment commit and its journal
+    row loses no row: the restart writes it from the assignment, and writing it again (a second
+    restart over the same assignment) adds no second row."""
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    real_journal, real_publish_layout = (
+        recorder.BybitPool._journal_change,
+        recorder.BybitPool._publish_layout,
+    )
+
+    def lost_row(
+        owner: recorder.BybitPool, change: dict[str, Any] | None, assignment_sha256: str
+    ) -> None:
+        if change is not None and change["added"] == ["FFFUSDT"]:
+            if failure == "kill":
+                raise _KilledError
+            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+        real_journal(owner, change, assignment_sha256)
+
+    listed = [*FIVE, "FFFUSDT"]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(recorder.BybitPool, "_journal_change", lost_row)
+        with pytest.raises((_KilledError, OSError)):
+            asyncio.run(pool._apply(_live_catalogue(listed, "listing")))
+    committed = _assignment_sha256(tmp_path)
+    assert _assignment(tmp_path)["change"]["added"] == ["FFFUSDT"]
+    assert [row["added"] for row in _catalogue_journal(tmp_path)] == [FIVE]
+
+    def killed_after_journal(*_args: object) -> None:
+        raise _KilledError
+
+    # A restart killed before its own commit has already written the missing row ...
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(recorder.BybitPool, "_publish_layout", killed_after_journal)
+        with pytest.raises(_KilledError):
+            recorder.BybitPool(tmp_path, listed, lambda: 100).plan()
+    assert _assignment_sha256(tmp_path) == committed
+    # ... and the next restart, over the same assignment, writes it again: still one row.
+    assert recorder.BybitPool._publish_layout is real_publish_layout
+    recorder.BybitPool(tmp_path, listed, lambda: 100).plan()
+    rows = _catalogue_journal(tmp_path)
+    assert sorted(row["added"] for row in rows) == [FIVE, ["FFFUSDT"]]
+    [listing] = [row for row in rows if row["added"] == ["FFFUSDT"]]
+    assert listing["assignment_sha256"] == committed
+    assert len(list((tmp_path / "catalogue/bybit").rglob("*.jsonl.gz"))) == 2
+
+
+def test_a_failure_after_the_refresh_commit_keeps_the_new_layout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D: a step after the assignment commit fails (here the old files' clean-up): the new layout
+    is the durable one, so the pool keeps it, and a later save of a connection writes its new
+    members into its new generation's file."""
+    _room(monkeypatch)
+    # A start before the fixture's trades: its seeded coverage (the start) stays below them.
+    monkeypatch.setattr(recorder, "now_ms", lambda: 10_000)
+    pool = recorder.BybitPool(tmp_path, FIVE, lambda: 100, _rules(max_drop=0.5))
+    pool.plan()
+    refreshed = ["AAAUSDT", "CCCUSDT", "DDDUSDT", "EEEUSDT", "FFFUSDT"]
+
+    def cleanup_failed(_pool: recorder.BybitPool) -> None:
+        raise OSError("iterdir failed")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(recorder.BybitPool, "_remove_other_generations", cleanup_failed)
+        with pytest.raises(OSError, match="iterdir failed"):
+            asyncio.run(pool._apply(_live_catalogue(refreshed)))
+    layout = {"c00": ["AAAUSDT", "CCCUSDT", "DDDUSDT"], "c01": ["EEEUSDT", "FFFUSDT"]}
+    assert _assignment(tmp_path)["generation"] == 2
+    assert _assignment(tmp_path)["connections"] == layout
+    assert _layout(pool) == layout
+    assert (pool.generation, pool.symbols, pool.taker_scope) == (2, refreshed, frozenset(refreshed))
+    assert all(connection.resubscribe for connection in pool.connections.values())
+    c00 = pool.connections["c00"]
+    c00.down_since = None
+    pool.takers.observe(_trade_frame("AAAUSDT", "after-"))
+    pool.flush(final=True)
+    assert _progress(tmp_path, "c00")["symbols"] == layout["c00"]
+    assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1
+
+
+class _SwitchingCatalogue:
+    """instruments-info linear for one listing that switches from PreLaunch to Trading once the
+    first read is answered: the default read serves Trading rows only, the PreLaunch read
+    PreLaunch rows only (measured 2026-11-29)."""
+
+    def __init__(self) -> None:
+        self.calls: list[dict[str, str]] = []
+
+    async def get(self, venue: str, path: str, params: dict[str, str] | None = None) -> object:
+        assert (venue, path) == ("bybit", "/v5/market/instruments-info")
+        self.calls.append(dict(params or {}))
+        trading = len(self.calls) > 1
+        prelaunch_read = (params or {}).get("status") == "PreLaunch"
+        status = "Trading" if trading else "PreLaunch"
+        listing = _instrument(("NEWUSDT", "LinearPerpetual", status, "NEW", "USDT", "", "1", "0"))
+        btc = _instrument(("BTCUSDT", "LinearPerpetual", "Trading", "BTC", "USDT", "", "1", "0"))
+        rows = [] if prelaunch_read else [btc]
+        if prelaunch_read != trading:
+            rows.append(listing)
+        return _instruments_page(rows)
+
+
+def test_a_listing_that_starts_trading_between_the_two_reads_stays_in_the_catalogue() -> None:
+    """E: the PreLaunch read runs first, so a listing that switches between the reads is in the
+    second one (read in the other order it would be in neither)."""
+    peer = _SwitchingCatalogue()
+    catalogue = asyncio.run(recorder.bybit_live_catalogue(peer))
+    assert [call.get("status", "") for call in peer.calls] == ["PreLaunch", ""]
+    assert catalogue.symbols == ("BTCUSDT", "NEWUSDT")
+
+
+def test_a_cut_catalogue_body_at_start_is_retried_like_any_catalogue_outage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """G: http.client.IncompleteRead (a cut body) is not an OSError; at start it takes the
+    catalogue retry instead of ending the worker."""
+    replies: list[object] = [http.client.IncompleteRead(b"{"), *BYBIT_LIVE_PAGES]
+    pools: list[recorder.BybitPool] = []
+
+    async def run() -> None:
+        started = asyncio.Event()
+
+        async def fake_run(pool: recorder.BybitPool) -> None:
+            pools.append(pool)
+            started.set()
+            await asyncio.Event().wait()
+
+        async def functional_sleep(_seconds: float) -> None:
+            await REAL_SLEEP(0.001)
+
+        monkeypatch.setattr(recorder.BybitPool, "run", fake_run)
+        monkeypatch.setattr(recorder, "PublicHTTP", lambda: PublicPeer(replies))
+        monkeypatch.setattr(asyncio, "sleep", functional_sleep)
+        task = asyncio.create_task(recorder.bybit_stream(tmp_path / "recording"))
+        try:
+            await asyncio.wait_for(started.wait(), WAIT_S)
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        asyncio.run(run())
+    assert "Bybit catalogue unavailable: IncompleteRead(1 bytes read)" in caplog.text
+    [pool] = pools
+    assert pool.symbols == BYBIT_LIVE_SCOPE
+    assert pool.source_sha256 == _canonical_sha256(BYBIT_LIVE_PAGES)
+
+
+# --- Review round 2 (record review-round2-a4099b.json): items 1-3 ------------------------------
+# Item 1 (rounds 2 and 3): a refused topic is tracked per symbol, never on its connection's shared
+# coverage. The pool starts and the refusals happen before the fixture's trades (TRADE_MS).
+START_MS = TRADE_MS - 100_000
+REFUSAL_MS = TRADE_MS - 50_000
+
+
+def _refusal_of(symbol: str, req_id: str) -> dict[str, Any]:
+    """Bybit's measured answer to a subscribe holding a topic its stream does not serve."""
+    message = f"error:handler not found,topic:publicTrade.{symbol}"
+    return {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": req_id}
+
+
+def _open_pool(root: Path, members: list[str], cap: Callable[[], int]) -> recorder.BybitPool:
+    """A started pool whose c00 holds its members on an open socket, one subscribe pending."""
+    pool = recorder.BybitPool(root, members, cap)
+    pool.plan()
+    c00 = pool.connections["c00"]
+    c00.down_since = None
+    c00.pending = {"c00-1": list(c00.symbols)}
+    c00.subscribed = frozenset(c00.symbols)
+    return pool
+
+
+def _floor_on_gaps(real: Callable[..., int]) -> Callable[..., int]:
+    """Journal.publish refusing the gaps area (the disk floor) and writing every other area."""
+
+    def publish(journal: recorder.Journal, area: str, rows: list[dict[str, Any]]) -> int:
+        if area == "gaps/bybit":
+            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+        return real(journal, area, rows)
+
+    return publish
+
+
+def test_each_refusal_is_its_own_symbols_and_co_members_keep_their_real_coverage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refusals at R1 < R2 on one connection, then AAA trades: c00's saved coverage follows AAA
+    (no shared cap), the refusals are saved per symbol, and a restart gives each refused symbol
+    its own stopped row from its own refusal while c00's gap starts at its real coverage."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    members = ["AAAUSDT", "NEWAUSDT", "NEWBUSDT"]
+    pool = _open_pool(tmp_path, members, lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("NEWAUSDT", "c00-1"))
+    c00.pending = {"c00-2": ["AAAUSDT", "NEWBUSDT"]}
+    clock[0] = REFUSAL_MS + 1_000
+    pool._frame(c00, _refusal_of("NEWBUSDT", "c00-2"))
+    pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
+    pool.flush(final=True)
+    assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1
+    assert _progress(tmp_path, "c00")["refused"] == {
+        "NEWAUSDT": REFUSAL_MS,
+        "NEWBUSDT": REFUSAL_MS + 1_000,
+    }
+    restart_ms = TRADE_MS + 60_000
+    clock[0] = restart_ms
+    restart = recorder.BybitPool(tmp_path, members, lambda: 15_000)
+    restart.plan()
+    assert restart.connections["c00"].down_since == TRADE_MS + 1
+    rows = [row for row in _gap_rows(tmp_path) if row.get("stopped_ms") == restart_ms]
+    assert sorted((row["symbols"], row["from_ms"], row["conn"]) for row in rows) == [
+        (["NEWAUSDT"], REFUSAL_MS, "c00"),
+        (["NEWBUSDT"], REFUSAL_MS + 1_000, "c00"),
+    ]
+    assert all(row["to_ms"] is None for row in rows)
+    # The restart's generation starts with no refusal: a later restart repeats no such row.
+    assert _progress(tmp_path, "c00")["refused"] == {}
+
+
+def test_an_acknowledged_subscribe_ends_the_refusal_of_its_topic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """After a refusal, the next subscribe of NEW is acknowledged (no trade yet): NEW is covered
+    from the ack, so its own gap row ends there and the progress file drops the refusal."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = _open_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+    assert _progress(tmp_path, "c00")["refused"] == {"NEWUSDT": REFUSAL_MS}
+    c00.pending = {"c00-2": ["NEWUSDT"]}
+    clock[0] = REFUSAL_MS + 5_000
+    pool._frame(c00, {**BYBIT_ACK, "req_id": "c00-2"})
+    assert (c00.refused_since, c00.pending) == ({}, {})
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    rows = [row for row in _gap_rows(tmp_path) if row["symbols"] == ["NEWUSDT"]]
+    assert len(rows) == 2
+    assert {(row["from_ms"], row["to_ms"]) for row in rows} == {
+        (REFUSAL_MS, None),
+        (REFUSAL_MS, REFUSAL_MS + 5_000),
+    }
+
+
+def test_a_refused_topic_with_no_ack_ends_its_refusal_at_its_first_trade(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The measured 'already subscribed' case: a request [BBB, CCC] where BBB was refused before
+    and CCC is already subscribed. Bybit subscribes BBB (it comes before CCC) but answers with the
+    refusal of CCC, so BBB gets no success ack: only its first trade, through _frame, ends its
+    refusal, with its own row closed, the refusal gone from the progress file and no stopped row
+    for it after a restart."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = _open_pool(tmp_path, ["BBBUSDT", "CCCUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    pool._frame(c00, _refusal_of("BBBUSDT", "c00-1"))
+    # The next refresh lifts the block and the socket sends BBB with CCC, already subscribed.
+    c00.blocked.clear()
+    c00.pending = {"c00-3": ["BBBUSDT", "CCCUSDT"]}
+    c00.subscribed = frozenset({"BBBUSDT", "CCCUSDT"})
+    message = "error:already subscribed,topic:publicTrade.CCCUSDT"
+    pool._frame(c00, {**BYBIT_ACK, "success": False, "ret_msg": message, "req_id": "c00-3"})
+    assert c00.refused_since == {"BBBUSDT": REFUSAL_MS}
+    assert c00.subscribed == frozenset({"BBBUSDT", "CCCUSDT"})
+    first_trade_ms = REFUSAL_MS + 5_000
+    clock[0] = first_trade_ms
+    pool._frame(c00, _trade_frame("BBBUSDT", "first-"))
+    assert c00.refused_since == {}
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    rows = [row for row in _gap_rows(tmp_path) if row["symbols"] == ["BBBUSDT"]]
+    assert len(rows) == 2
+    assert {(row["from_ms"], row["to_ms"]) for row in rows} == {
+        (REFUSAL_MS, None),
+        (REFUSAL_MS, first_trade_ms),
+    }
+    restart_ms = TRADE_MS + 60_000
+    clock[0] = restart_ms
+    recorder.BybitPool(tmp_path, ["BBBUSDT", "CCCUSDT"], lambda: 15_000).plan()
+    assert [row for row in _gap_rows(tmp_path) if row.get("stopped_ms") == restart_ms] == []
+
+
+def test_a_late_refusal_of_a_symbol_the_refresh_removed_leaves_no_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A refresh removed NEW while the subscribe holding it was out: its refusal is logged and
+    ignored (no block, no refusal, no row), and the rest of the request is sent again."""
+    _room(monkeypatch)
+    pool = _open_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    c00.symbols = ["AAAUSDT"]
+    with caplog.at_level(logging.WARNING, logger="public-market"):
+        pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+    assert "bybit c00 refused NEWUSDT, no longer one of its members: ignored" in caplog.text
+    assert (c00.refused_since, c00.blocked, c00.pending) == ({}, set(), {})
+    assert (c00.subscribed, c00.resubscribe) == (frozenset(), True)
+    assert not (tmp_path / "gaps").exists()
+    assert _progress(tmp_path, "c00")["refused"] == {}
+
+
+def test_a_resplit_carries_a_refusal_with_its_symbol_to_its_new_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ZZZ is refused on c00; a re-split moves ZZZ to c01: its refusal moves with it (in memory and
+    in c01's progress file), c00 keeps none, and a restart writes ZZZ's row under c01."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    caps = [15_000]
+    started: list[list[str]] = []
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    monkeypatch.setattr(recorder.BybitPool, "_start", _no_sockets(started))
+    members = ["AAAUSDT", "BBBUSDT", "ZZZUSDT"]
+    pool = _open_pool(tmp_path, members, lambda: caps[0])
+    clock[0] = REFUSAL_MS
+    pool._frame(pool.connections["c00"], _refusal_of("ZZZUSDT", "c00-1"))
+    # Cap 50 holds two topics: c00 = AAA, BBB and ZZZ moves to c01.
+    clock[0] = REFUSAL_MS + 10_000
+    caps[0] = 50
+    asyncio.run(pool._resplit(50))
+    c00, c01 = pool.connections["c00"], pool.connections["c01"]
+    assert (c00.symbols, c01.symbols) == (["AAAUSDT", "BBBUSDT"], ["ZZZUSDT"])
+    assert (c01.refused_since, c01.blocked) == ({"ZZZUSDT": REFUSAL_MS}, {"ZZZUSDT"})
+    assert (c00.refused_since, c00.blocked) == ({}, set())
+    assert _progress(tmp_path, "c01")["refused"] == {"ZZZUSDT": REFUSAL_MS}
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    clock[0] = TRADE_MS
+    recorder.BybitPool(tmp_path, members, lambda: 50).plan()
+    [row] = [row for row in _gap_rows(tmp_path) if row.get("stopped_ms") == TRADE_MS]
+    assert (row["conn"], row["symbols"], row["from_ms"], row["to_ms"]) == (
+        "c01",
+        ["ZZZUSDT"],
+        REFUSAL_MS,
+        None,
+    )
+
+
+def test_a_refusal_row_refused_by_the_disk_floor_is_written_once_before_the_refusal_is_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The disk floor refuses the refusal's row: the refusal stays in memory (a repeated refusal
+    queues no second row) but not in the progress file; the next save writes the row first, then
+    the refusal, and AAA's coverage is not held back by it."""
+    _room(monkeypatch)
+    clock = [START_MS]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    pool = _open_pool(tmp_path, ["AAAUSDT", "NEWUSDT"], lambda: 15_000)
+    c00 = pool.connections["c00"]
+    clock[0] = REFUSAL_MS
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(recorder.Journal, "publish", _floor_on_gaps(recorder.Journal.publish))
+        with pytest.raises(OSError, match="free-space floor"):
+            pool._frame(c00, _refusal_of("NEWUSDT", "c00-1"))
+        c00.pending = {"c00-2": ["NEWUSDT"]}
+        pool._frame(c00, _refusal_of("NEWUSDT", "c00-2"))
+    assert (c00.refused_since, c00.blocked) == ({"NEWUSDT": REFUSAL_MS}, {"NEWUSDT"})
+    assert [row["data"]["symbols"] for row in pool.gaps.rows] == [["NEWUSDT"]]
+    assert _progress(tmp_path, "c00")["refused"] == {}
+    pool.takers.observe(_trade_frame("AAAUSDT", "later-"))
+    pool.flush(final=True)
+    [row] = _gap_rows(tmp_path)
+    assert (row["symbols"], row["from_ms"], row["to_ms"]) == (["NEWUSDT"], REFUSAL_MS, None)
+    assert _progress(tmp_path, "c00")["refused"] == {"NEWUSDT": REFUSAL_MS}
+    assert _progress(tmp_path, "c00")["latest_ms"] == TRADE_MS + 1
+
+
+@pytest.mark.parametrize("plain", ["same", "other"])
+def test_a_start_takes_its_stored_change_row_in_other_gzip_bytes_as_journaled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plain: str
+) -> None:
+    """Item 2: every start re-writes the stored change's row. The file under the row's name may
+    hold other gzip bytes of the same row (another zlib build): that is the row, the start goes
+    on and writes nothing. Another row under that name is still refused."""
+    _room(monkeypatch)
+    recorder.BybitPool(tmp_path, FIVE, lambda: 100).plan()
+    [path] = list((tmp_path / "catalogue/bybit").rglob("*.jsonl.gz"))
+    content = gzip.decompress(path.read_bytes()) if plain == "same" else b'{"ts":0}\n'
+    other = gzip.compress(content, compresslevel=9, mtime=1)
+    assert other != path.read_bytes()
+    path.write_bytes(other)
+    restart = recorder.BybitPool(tmp_path, FIVE, lambda: 100)
+    if plain == "same":
+        restart.plan()
+        assert _assignment(tmp_path)["generation"] == 2
+    else:
+        with pytest.raises(OSError, match="existing publication differs"):
+            restart.plan()
+        assert _assignment(tmp_path)["generation"] == 1
+    assert list((tmp_path / "catalogue/bybit").rglob("*.jsonl.gz")) == [path]
+    assert path.read_bytes() == other
+
+
+def test_a_connection_a_start_opens_with_only_new_members_saves_its_coverage_from_that_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Item 3: a start's connections whose members were never recorded save the start as their
+    coverage: a kill before their first flush gives the restart a gap from that start (not the
+    restart), and a member dropped then gets a stopped row from it."""
+    _room(monkeypatch)
+    clock = [10_000]
+    monkeypatch.setattr(recorder, "now_ms", lambda: clock[0])
+    recorder.BybitPool(tmp_path, FIVE, lambda: 100).plan()
+    assert [_progress(tmp_path, key)["latest_ms"] for key in ("c00", "c01")] == [10_000] * 2
+    # A kill before any flush; the restart drops EEE and adds five symbols. c00 is full, so FFF
+    # to III fill a new c01 and JJJ overflows onto a new c02: both all new, from this start.
+    clock[0] = 30_000
+    added = ["FFFUSDT", "GGGUSDT", "HHHUSDT", "IIIUSDT", "JJJUSDT"]
+    restart = recorder.BybitPool(tmp_path, [*FIVE[:4], *added], lambda: 100)
+    restart.plan()
+    starts = {key: (c.symbols, c.latest, c.down_since) for key, c in restart.connections.items()}
+    assert starts == {
+        "c00": (FIVE[:4], 10_000, 10_000),
+        "c01": (added[:4], 30_000, 30_000),
+        "c02": (added[4:], 30_000, 30_000),
+    }
+    assert [_progress(tmp_path, key)["latest_ms"] for key in ("c01", "c02")] == [30_000] * 2
+    [row] = _gap_rows(tmp_path)
+    assert (row["conn"], row["symbols"], row["from_ms"], row["to_ms"]) == (
+        "c01",
+        ["EEEUSDT"],
+        10_000,
+        None,
+    )

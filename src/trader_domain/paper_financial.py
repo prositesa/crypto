@@ -81,6 +81,7 @@ from trader_domain.risk_inputs import (
     PaperHeldPosition,
     PaperPoolBalance,
     PaperWorkingEntry,
+    TradeId,
     WorkingEntryState,
 )
 from trader_domain.risk_inputs import Number as NativeNumber
@@ -397,6 +398,55 @@ class PaperRealizedClose(_Frozen):
         return self
 
 
+class PaperRoundtripOpening(_Frozen):
+    """One actual opened quantity, retaining its original admission join."""
+
+    fill_id: Text
+    dispatch_key: DispatchKey
+    client_order_id: Text
+    quantity: Positive
+    utc_ns: StrictInt = Field(ge=0)
+
+
+class PaperCompletedRoundtrip(_Frozen):
+    """An actual flat lifetime; Source joins its admitted plans before producing R."""
+
+    event_id: Text
+    trade_ref: TradeId
+    key: InstrumentKey
+    direction: Side
+    quantity: Positive
+    opening_legs: tuple[PaperRoundtripOpening, ...] = Field(min_length=1)
+    closing_fill_id: Text
+    realized_event_ids: tuple[Text, ...] = Field(min_length=1)
+    opened_utc_ns: StrictInt = Field(ge=0)
+    closed_utc_ns: StrictInt = Field(ge=0)
+    net_usd_terms: PaperCashAmount
+
+    @model_validator(mode="after")
+    def original(self) -> Self:
+        first = self.opening_legs[0]
+        if (
+            self.direction not in {Side.BUY, Side.SELL}
+            or self.quantity
+            != sum((Fraction(row.quantity) for row in self.opening_legs), Fraction(0))
+            or self.opened_utc_ns != first.utc_ns
+            or self.closed_utc_ns < self.opened_utc_ns
+            or any(
+                not self.opened_utc_ns <= row.utc_ns <= self.closed_utc_ns
+                for row in self.opening_legs
+            )
+            or self.event_id != "PAPER-ROUNDTRIP:" + first.fill_id
+            or self.trade_ref != "trd_" + first.dispatch_key.intent_id.removeprefix("ti_")
+            or len({row.fill_id for row in self.opening_legs}) != len(self.opening_legs)
+            or len(set(self.realized_event_ids)) != len(self.realized_event_ids)
+        ):
+            raise FinancialError("PAPER_COMPLETED_ROUNDTRIP_IDENTITY_CHANGED")
+        if self.net_usd_terms.unit != "USD" or self.net_usd_terms.dimensions != USD:
+            raise FinancialError("PAPER_COMPLETED_ROUNDTRIP_USD_REQUIRED")
+        return self
+
+
 class PaperFinancialCut(_Frozen):
     version: Literal[1]
     revision: StrictInt = Field(ge=1)
@@ -415,6 +465,7 @@ class PaperFinancialCut(_Frozen):
     unpublished_scopes: tuple[VenueScope, ...]
     day_start_utc_ns: StrictInt = Field(ge=0)
     realized_closes: tuple[PaperRealizedClose, ...] | None = None
+    completed_roundtrips: tuple[PaperCompletedRoundtrip, ...] | None = None
 
     @model_validator(mode="after")
     def identity(self) -> Self:
@@ -452,10 +503,18 @@ class PaperFinancialCut(_Frozen):
             row.open_cost_terms for row in self.instruments if row.open_cost_terms is not None
         )
         amounts.extend(row.net_usd_terms for row in self.realized_closes or ())
+        amounts.extend(row.net_usd_terms for row in self.completed_roundtrips or ())
         if len({row.event_id for row in self.realized_closes or ()}) != len(
             self.realized_closes or ()
         ) or any(row.utc_ns > self.inputs.utc_ns for row in self.realized_closes or ()):
             raise FinancialError("PAPER_REALIZED_CLOSE_IDENTITY_CHANGED")
+        completed = self.completed_roundtrips or ()
+        if (
+            len({row.event_id for row in completed}) != len(completed)
+            or len({row.trade_ref for row in completed}) != len(completed)
+            or any(row.closed_utc_ns > self.inputs.utc_ns for row in completed)
+        ):
+            raise FinancialError("PAPER_COMPLETED_ROUNDTRIP_IDENTITY_CHANGED")
         if self.genesis_utc_ns > self.inputs.utc_ns or any(
             type(value) is not PaperCashAmount
             or value.root_sha256 != self.transition_sha256
@@ -585,6 +644,8 @@ def _codec_data(value: object, annotation: object | None = None) -> bytes:
         # Old cuts retain their exact bytes and unknown facts, never a seeded mark.
         if encoded.get("realized_closes") is None:
             encoded.pop("realized_closes", None)
+        if encoded.get("completed_roundtrips") is None:
+            encoded.pop("completed_roundtrips", None)
         graph = encoded.get("account_graph")
         if isinstance(graph, dict):
             for venue in graph["venues"]:
@@ -1840,6 +1901,111 @@ def _realized_results(
     return tuple(row for row, _ in results), None if history is None else (*history, *fresh), daily
 
 
+@dataclass
+class _RoundtripWork:
+    direction: Side
+    openings: list[PaperRoundtripOpening]
+    closes: list[PaperRealizedClose]
+
+
+def _roundtrip_opening(
+    core: VenueCore, fill: CoreFill, identity: str, opened: Fraction
+) -> PaperRoundtripOpening:
+    request = core.orders[fill.order_id].request
+    return PaperRoundtripOpening(
+        fill_id=identity,
+        dispatch_key=request.dispatch_key,
+        client_order_id=request.client_id,
+        quantity=_exact(opened),
+        utc_ns=fill.utc_ns,
+    )
+
+
+def _roundtrip_completed(
+    work: _RoundtripWork,
+    key: InstrumentKey,
+    closing_fill_id: str,
+    closed_ns: int,
+    context: _CashContext,
+) -> PaperCompletedRoundtrip:
+    first = work.openings[0]
+    return PaperCompletedRoundtrip(
+        event_id="PAPER-ROUNDTRIP:" + first.fill_id,
+        # The established PAPER protection trade identity, never a newly guessed lineage.
+        trade_ref="trd_" + first.dispatch_key.intent_id.removeprefix("ti_"),
+        key=key,
+        direction=work.direction,
+        quantity=_exact(sum((Fraction(row.quantity) for row in work.openings), Fraction(0))),
+        opening_legs=tuple(work.openings),
+        closing_fill_id=closing_fill_id,
+        realized_event_ids=tuple(row.event_id for row in work.closes),
+        opened_utc_ns=first.utc_ns,
+        closed_utc_ns=closed_ns,
+        net_usd_terms=_cash_sum(
+            [row.net_usd_terms for row in work.closes],
+            _cash_zero("USD", USD, context.root, context.now),
+        ),
+    )
+
+
+def _instrument_roundtrips(
+    core: VenueCore,
+    realized: Mapping[str, PaperRealizedClose],
+    context: _CashContext,
+) -> tuple[PaperCompletedRoundtrip, ...] | None:
+    """Reconstruct only from the complete native fill prefix and actual realized partitions."""
+    work: _RoundtripWork | None = None
+    quantity = Fraction(0)
+    results: list[PaperCompletedRoundtrip] = []
+    for index, fill in enumerate(core.fills, 1):
+        identity = f"PAPERF-{core.profile.key.text}-{index}"
+        side = core.orders[fill.order_id].request.side
+        signed = Fraction(fill.quantity) * (1 if side is Side.BUY else -1)
+        reducing = bool(quantity and (quantity > 0) != (signed > 0))
+        closed = min(abs(quantity), abs(signed)) if reducing else Fraction(0)
+        if closed:
+            actual = realized.get("PAPER-REALIZED:" + identity)
+            if work is None or actual is None or Fraction(actual.quantity) != closed:
+                return None  # legacy/missing attribution never becomes a zero terminal outcome
+            work.closes.append(actual)
+            if closed == abs(quantity):
+                results.append(
+                    _roundtrip_completed(work, core.profile.key, identity, fill.utc_ns, context)
+                )
+                work = None
+        opened = abs(signed) - closed
+        if opened:
+            if work is None:
+                work = _RoundtripWork(side, [], [])
+            work.openings.append(_roundtrip_opening(core, fill, identity, opened))
+        quantity += signed
+    if quantity != Fraction(core.quantity):
+        return None
+    return tuple(results)
+
+
+def _completed_roundtrips(
+    cores: Mapping[InstrumentKey, VenueCore],
+    realized: tuple[PaperRealizedClose, ...] | None,
+    root: str,
+    now: int,
+) -> tuple[PaperCompletedRoundtrip, ...] | None:
+    if realized is None:
+        return None
+    by_id = {row.event_id: row for row in realized}
+    context = _CashContext(root, now, "USD", USD)
+    completed: list[PaperCompletedRoundtrip] = []
+    for core in cores.values():
+        rows = _instrument_roundtrips(core, by_id, context)
+        if rows is None:
+            return None
+        completed.extend(rows)
+    if len({row.trade_ref for row in completed}) != len(completed):
+        # An old working entry reopening after flat needs an actual new trade lineage.
+        return None
+    return tuple(sorted(completed, key=lambda row: (row.closed_utc_ns, row.event_id)))
+
+
 def _venue_high_waters(
     nav: PaperCashAmount,
     one: PaperCashAmount,
@@ -2323,6 +2489,9 @@ def derive_financial(
                 ),
                 "day_start_utc_ns": day,
                 "realized_closes": realized_closes,
+                "completed_roundtrips": _completed_roundtrips(
+                    cores, realized_closes, root, inputs.utc_ns
+                ),
             },
             PaperFinancialCut,
         ),

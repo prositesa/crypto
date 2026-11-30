@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN; PAPER/nonflat durable/restart natively proven. Approved AnyIO4.16/PR188 source now adopted; other56 pins, SafeBox and Tool5e held. Current dependency-composition checks and two initial quality predicates precede ONE final train/review/merge/publication.
+- State: P5 OPEN; PAPER/nonflat durable/restart natively proven. AnyIO4.16 composition XB5/native5 GREEN; historical before-pins corrected after pre-gate refusal721. ONE final train/review/merge/publication remains.
 - CLAIM Root01a20925 / win-naji, PR216: inherit own PR188 deps/ and requirements locks, scripts/lock.py, transport/test_lifecycle.py and scaffold/test_lock.py for approved AnyIO4.16; current P5 fixture claims stay. No foreign-branch write; stopped P6/Source5 held.
 - Shared-tool notice: scripts/lock.py adopts PR188's reviewed single pure-wheel maintenance binding; native resolver/age evidence is reused on unchanged inputs. linux_gate.py snapshot is already AST-identical and Tool5e stays unchanged.
 - EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.

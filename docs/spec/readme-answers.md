@@ -1,5 +1,9 @@
 > **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
 
+## 2026-11-30 - P5-EXTERNAL-MEASURED-COMPARISON-20261130
+
+Before moving to Phase6 or integrating external components, the user requests actual performance and reliability comparisons against our Phase5 code using the same data, load and faults. Evaluate both replacement and a hybrid external-component/native-validation approach, report a winner only for a contract-equivalent measured boundary, and identify the local code retired or retained for each proposal. This authorizes isolated diagnostic harnesses and public dependency preparation, not product integration, changed financial contracts, LIVE/private requests, credentials, production or RouterOS acts. Reuse the completed Phase5 acceptance; this is additional comparative evidence, not a new whole-phase qualification. Record unavailable dependencies, unsupported boundaries and inconclusive timings explicitly.
+
 ## PHASE6-FULL-CLOSURE-DEPLOY-TODAY-20261125
 
 User: «اليوم لازم تقفل الخامسه وتنشرها اغلاق كامل», corrected immediately «اقصد السادسه». Complete Phase6 and official deployment on 2026-11-25 Asia/Riyadh. The user also said «احسك جالس تعيد الشغل بدل ماتتقدم»: prioritize the critical path and actual results, reuse unchanged GREEN evidence, and stop unnecessary preparation, packaging and repeated checks. Existing real safety/whole-phase/exit/review-before-final-merge gates and user-only acts remain mandatory. No routine ACK or fabricated acceptance is authorized.

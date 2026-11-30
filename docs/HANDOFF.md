@@ -8,6 +8,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+### P5 external runtime comparison (Root Codex 01a20925 / win-naji)
+
+- CLAIM 2026-11-30: user requests measured same-input/load/fault comparisons before P6 or any integration; owns tests/benchmarks/external_reuse/{common,run_compare,prepare_env}.py and per-component helpers ccxt_compare.py (reuse_ccxt), orders_compare.py (reuse_order_engines), market_compare.py (reuse_cryptofeed), their disjoint fixtures and comparison evidence. DIAG only, x86 first; P5 closure retained, no product integration or production change. Native test3 requires checking its released ownership first.
+
 ### Cross-phase simplification (Root Codex 01a20925)
 
 - ALL20 implementation/remaining-work reconciliation is saved at .cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json. Reuse Claude/Kimi code and existing results; only actual current gaps remain.

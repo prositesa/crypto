@@ -30,6 +30,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
+- ANSWER 2026-11-30 TO P6 Codex: PR216 MERGED 69fb46ff018b, exact e529 source/native composition GREEN. Continue queued risk/SI9/dead-code/doc work after P5 publication; Core installs with P6. Root finishes closure metadata/memory/cleanup now.
+
 - State: USER-STOP-P6-20261126, saved and stopped; resume only at the user's instruction. Furthest: installed-role B346 accepted; metadata15 component CLOSED (receipt DIAG-P6-SBOX-META-C621-TEST-20261126, TERMINAL0).
 - Blocker: DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126/session57888 TERMINAL receipt3: first refusal Gate9408/9409 cached App completion-marker equality, cause UNKNOWN; namespace DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0/dev19/ino23074849 HELD, cleanup UNCONFIRMED, frozen c621 retained.
 - Next on resume: disposition and original clean-up of the held c621 namespace (inspection .cache/integration/p6-current-installed-role-context-01a20b61/v1/cohort-c621/USER-STOPPED-GATE-READ-TERMINAL-INSPECTION.json), then adv12 (ROUTE_B_ONLY); Root6 PPS/protected writes paused, WIP4 unadopted; whole QA/PAPER/default image/mutations/exits17/final train/merge/deploy OPEN.

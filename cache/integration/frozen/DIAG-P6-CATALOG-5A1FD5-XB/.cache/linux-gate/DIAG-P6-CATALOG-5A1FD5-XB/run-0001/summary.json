@@ -1,0 +1,41 @@
+{
+ "label": "DIAG-P6-CATALOG-5A1FD5-XB",
+ "head": "5a1fd5e44a447c8840b31df4e12291a6e6c1e2c4",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 4",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-11-30T21:34:17.286231+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 60892,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.9,
+   "tail": "{\"files\": 2774, \"directories\": 206, \"skipped\": 0}",
+   "files": 2774,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 4,
+   "seconds": 1.5,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

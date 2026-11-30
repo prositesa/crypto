@@ -1,0 +1,120 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-DATA-STACK-32E3A7-NATIVE-B",
+ "label": "QUAL-DATA-STACK-32E3A7-NATIVE-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-DATA-STACK-32E3A7-NATIVE-B",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_history_guard.py",
+  "tests/unit/scaffold/test_public_deribit_recorder.py",
+  "tests/unit/scaffold/test_public_journal_copies.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py",
+  "tests/unit/scaffold/test_tape_day_files_funding.py",
+  "tests/unit/scaffold/test_tape_kraken.py",
+  "tests/unit/scaffold/test_tape_statistics_focus.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-30T21:20:07Z",
+  "head": "32e3a76f3f3e90476804b7d9544a24c24ac0b92f",
+  "tree": "6982965f0b59ca3fbbeb7bc146e7f576b5e6f14a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "52eff94bee208c9d22c65ecf0fe17f0291188de99bd726daaefb82a28483bfe7"
+ },
+ "after": null,
+ "scope": {
+  "base": "33269ca419c05d3ff071d5398f088d9817e7536d",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_history_guard.py",
+   "tests/unit/scaffold/test_public_deribit_recorder.py",
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+   "tests/unit/scaffold/test_public_market_startup.py",
+   "tests/unit/scaffold/test_tape_day_files_funding.py",
+   "tests/unit/scaffold/test_tape_kraken.py",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_public_deribit_recorder.py",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+   ],
+   "pregate_stdout_sha256": "e6d8b65d216c92bad95e18515396a4daa1b5f6d3c3049835898db53a183003d5",
+   "source_head": "32e3a76f3f3e90476804b7d9544a24c24ac0b92f",
+   "source_tree": "6982965f0b59ca3fbbeb7bc146e7f576b5e6f14a",
+   "expanded_parents": [],
+   "excluded": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 642060
+}

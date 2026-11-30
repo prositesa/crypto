@@ -1,0 +1,25 @@
+{
+ "scenario": "S18",
+ "provider": "agy_cli",
+ "title": "the runner's deadline passed",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan 5.2 (outer timeout, caps)",
+ "derivation": "no output yet, then the runner's TIMEOUT stop by signal 15",
+ "redactions": "none",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": 15,
+  "stop": "TIMEOUT",
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.TIMEOUT",
+  "detail_code": "runner:TIMEOUT",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

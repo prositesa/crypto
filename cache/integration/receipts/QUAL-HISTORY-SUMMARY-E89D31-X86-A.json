@@ -1,0 +1,97 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-SUMMARY-E89D31-X86-A",
+ "label": "QUAL-HISTORY-SUMMARY-E89D31-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-HISTORY-SUMMARY-E89D31-X86-A",
+  "--",
+  "tests/contract/venue/test_fake_fidelity_bybit.py",
+  "tests/contract/venue/test_fake_fidelity_okx.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/integration/service/test_socket_linux.py",
+  "tests/integration/service/test_tool_intake.py",
+  "tests/unit/adapters",
+  "tests/unit/service/test_tool_execution_summary.py",
+  "tests/unit/service/test_tool_simulation.py",
+  "tests/unit/service/test_tool_sock.py"
+ ],
+ "before": {
+  "utc": "2026-11-30T21:39:18Z",
+  "head": "e89d31d2263ddf4f5d2e891ce3b85659356c8e66",
+  "tree": "61d41bdcf46313d3243d586a8e8c0a7a1dcafd47",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2783,
+  "tracked_index_sha256": "d0f4ff9738f593f7c0f9948a41825d4cf8adec6d0f0bb40086614039a42be4f1"
+ },
+ "after": {
+  "utc": "2026-11-30T21:43:37Z",
+  "head": "e89d31d2263ddf4f5d2e891ce3b85659356c8e66",
+  "tree": "61d41bdcf46313d3243d586a8e8c0a7a1dcafd47",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2783,
+  "tracked_index_sha256": "d0f4ff9738f593f7c0f9948a41825d4cf8adec6d0f0bb40086614039a42be4f1"
+ },
+ "scope": {
+  "base": "7357b73c8d9e7b09f82bbfe5f132bd337aae2925",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/contract/venue/test_fake_fidelity_bybit.py",
+   "tests/contract/venue/test_fake_fidelity_okx.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/integration/service/test_socket_linux.py",
+   "tests/integration/service/test_tool_intake.py",
+   "tests/unit/adapters",
+   "tests/unit/service/test_tool_execution_summary.py",
+   "tests/unit/service/test_tool_simulation.py",
+   "tests/unit/service/test_tool_sock.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/contract/venue/test_fake_fidelity_bybit.py",
+    "tests/contract/venue/test_fake_fidelity_okx.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/integration/service/test_socket_linux.py",
+    "tests/integration/service/test_tool_intake.py",
+    "tests/unit/adapters",
+    "tests/unit/service/test_tool_execution_summary.py",
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/unit/service/test_tool_sock.py"
+   ],
+   "required": [
+    "tests/contract/venue/test_fake_fidelity_bybit.py",
+    "tests/contract/venue/test_fake_fidelity_okx.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/integration/service/test_socket_linux.py",
+    "tests/integration/service/test_tool_intake.py",
+    "tests/unit/adapters",
+    "tests/unit/service/test_tool_execution_summary.py",
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/unit/service/test_tool_sock.py"
+   ],
+   "pregate_stdout_sha256": "dc036baf45f480a5d8a2c990644a6416d1e70ec676ad6c2a67fce9b941d3eb47",
+   "source_head": "e89d31d2263ddf4f5d2e891ce3b85659356c8e66",
+   "source_tree": "61d41bdcf46313d3243d586a8e8c0a7a1dcafd47",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-HISTORY-SUMMARY-E89D31-X86-A: pytest-A: 14 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 559516
+}

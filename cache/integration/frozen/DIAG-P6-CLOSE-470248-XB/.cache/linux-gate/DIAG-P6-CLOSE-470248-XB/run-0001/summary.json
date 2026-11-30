@@ -1,0 +1,73 @@
+{
+ "label": "DIAG-P6-CLOSE-470248-XB",
+ "head": "47024873fd5f25488d74a8097dca89cc6953a196",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results"
+ ],
+ "started_utc": "2026-11-30T21:32:02.754133+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 318452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 77.7,
+   "tail": "{\"files\": 2774, \"directories\": 206, \"skipped\": 0}",
+   "files": 2774,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 379.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 62
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock",
+      "kind": "failed",
+      "fingerprint": "3180dfb31cf81f38fe103a5032d7bdb15f03378cc715f333e22835bc78f70124",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = all(<generator object test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock.<locals>.scenario.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size",
+      "kind": "failed",
+      "fingerprint": "f43e357383c885e1e9bd376f3eb00bf76d06aa17a42a95d230bd16b87bb0ef5f",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = all(<generator object test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size.<locals>.scenario.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results",
+      "kind": "failed",
+      "fingerprint": "c492ff5a360ac84280922f34161df030da1b72b8478f980b674145737cde4c36",
+      "lines": [
+       "E   trader.store.repos.base.RepositoryConflictError: PAPER_NATIVE_RESTORE_FINAL_JOIN_CHANGED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

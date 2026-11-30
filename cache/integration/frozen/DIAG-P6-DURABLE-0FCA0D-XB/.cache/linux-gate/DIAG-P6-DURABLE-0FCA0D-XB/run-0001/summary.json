@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-DURABLE-0FCA0D-XB",
+ "head": "0fca0dfdc636a4bc34e3805b54d3106f35604423",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-30T21:39:37.375258+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74812,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 69.5,
+   "tail": "{\"files\": 2776, \"directories\": 206, \"skipped\": 0}",
+   "files": 2776,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 28
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "label": "DIAG-P6-STATE-F17386-XB",
+ "head": "f1738604a7b8128556a4e73966d9ccd94bca786c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 4",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-11-30T21:08:25.979187+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 231060,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.7,
+   "tail": "{\"files\": 2774, \"directories\": 206, \"skipped\": 0}",
+   "files": 2774,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 4,
+   "seconds": 9.6,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

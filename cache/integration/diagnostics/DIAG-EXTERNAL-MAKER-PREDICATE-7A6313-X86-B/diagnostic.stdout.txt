@@ -1,0 +1,63 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_twap.py
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files _
+tests/unit/service/test_native_paper_twap.py:262: in test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+    run_async(first())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_twap.py:210: in first
+    assert [key.slice for key in primary] == [0, 1], _native_diagnostic(
+E   AssertionError: {'report': {'status': 'UNKNOWN_OUTCOME', 'code': None, 'order_state': None}, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': 'NativePaperFinancialUnavailableError'}, 'orders': [{'key': "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", 'state': 'SENT', 'quantity': '0.001'}], 'schedule_events': [{'kind': 'DISPATCH', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}], ...}
+E   assert [0] == [0, 1]
+E     
+E     Right contains one more item: 1
+E     
+E     Full diff:
+E       [
+E           0,
+E     -     1,
+E       ]
+________ test_market_and_stop_remain_responsive_during_real_maker_wait _________
+tests/unit/service/test_native_paper_twap.py:424: in test_market_and_stop_remain_responsive_during_real_maker_wait
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_twap.py:387: in scenario
+    await _wait_until_resting(resting, submission, owner, observed)
+tests/unit/service/test_native_paper_twap.py:320: in _wait_until_resting
+    pytest.fail(
+E   Failed: actual maker submit completed before its resting wait: {'report': {'status': 'UNKNOWN_OUTCOME', 'code': None, 'order_state': None}, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': 'NativePaperFinancialUnavailableError'}, 'orders': [{'key': "DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)", 'state': 'SENT', 'quantity': '0.001'}], 'schedule_events': [{'kind': 'DISPATCH', 'units': 'None', 'client_id': 'entP00WW4A1T5X0ECJJXQY75C88623ZY'}], 'observed': {'schedules': [{'approved_quantity': '0.001', 'step': '0.001', 'best_opposite': '82763.90', 'bids': [('82763.80', '14.439')], 'asks': [('82763.90', '5.303')], 'depth_fraction': '0.0002', 'result': 'None'}], 'capture_failures': []}}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+FAILED tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+2 failed in 31.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T21:10:25.428758+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 372236, "steps": {"snapshot": {"exit": 0, "seconds": 79.8, "tail": "{\"files\": 2793, \"directories\": 207, \"skipped\": 0}", "files": 2793, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files", "kind": "failed", "fingerprint": "156026254c5061d53b3aa8e96da2087af87d7bb57c80ed7ffffed71288a57920", "lines": ["E   AssertionError: {'report': {'status': 'UNKNOWN_OUTCOME', 'code': None, 'order_state': None}, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': 'NativePaperFinancialUnavailableError'}, 'orders': [{'key': \"DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)\", 'state': ", "E   assert [0] == [0, 1]", "E", "E     Right contains one more item: 1", "E", "E     Full diff:", "E       [", "E           0,", "E     -     1,", "E       ]"]}, {"id": "tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait", "kind": "failed", "fingerprint": "6258d1ee5059f05083a5636a41077443009bba25c577bb41bcfe17ab9de97f29", "lines": ["E   Failed: actual maker submit completed before its resting wait: {'report': {'status': 'UNKNOWN_OUTCOME', 'code': None, 'order_state': None}, 'source': {'closed': False, 'publisher_type': 'NativePaperPublisher', 'active_work': [], 'observation_error': 'NativePaperFinancialUnavailableError'}, 'orders': [{'key': \"DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMA"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+  - failed: tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+RED DIAG-EXTERNAL-MAKER-PREDICATE-7A6313-X86-B: pytest-B: 4 finding(s)

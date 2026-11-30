@@ -360,6 +360,13 @@ def final_delta_leg(frozen: Path, args: argparse.Namespace, before: dict[str, An
 
 
 def diagnostic(args: argparse.Namespace, source: Path, output: Path) -> int:
+    # Check manual paths before a Linux snapshot; qualification selectors still
+    # come solely from the pre-gate. This catches collection typos, not test behavior.
+    selector_tool = CANON / "_wf/recorder-health-20261125/validate_selectors.py"
+    subprocess.run(
+        [sys.executable, "-I", str(selector_tool), "--dispatch", str(source), *args.selectors],
+        check=True,
+    )
     data = {
         "status": "DIAGNOSTIC_NOT_QUALIFYING",
         "label": args.label,

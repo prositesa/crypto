@@ -1,0 +1,881 @@
+{
+ "label": "DIAG-P6-STATE-F17386-XB2",
+ "head": "f1738604a7b8128556a4e73966d9ccd94bca786c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[now-at-valid-until]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-set-hash]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-gate-code]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[working-limits]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-state]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-day-latched]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-unrestored]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-total-latch]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-entry-blocked]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-daily-latch]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position-unknown]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[ceiling-set]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-ceiling-set]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-state]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-filter]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[symbol-excluded]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[account-unread]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[instrument-unread]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[market-unread]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-limits]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-policy]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-guard]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[guard-too-old]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[total-latch]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch-total]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[fast-step]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval[total]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval[fast]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval[ladder]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_selected_venue_total_loss_stop_still_revokes_its_own_approval",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_prior_that_cannot_be_compared_is_not_kept",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[one-ns-before-valid-until]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[instrument-reread]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[other-coin-position]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_receipt_lookup_shares_its_validated_cash_publication",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-no-move]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-limit-moved]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-no-move]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-limit-moved]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[RELEASED]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[TERMINAL_PENDING_RECONCILIATION]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_later_entry_proves_and_is_charged_the_replacement_hold",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_an_unwritten_replacement_publishes_nothing_and_a_later_recheck_decides_again",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[1]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[other-intent]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[never-evaluated]",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_another_request_under_the_intent_id_is_refused_as_a_duplicate",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_to_revoke_a_dispatched_prior",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_a_paper_approval_is_rechecked_through_the_production_composition",
+  "failed: tests/unit/risk/test_engine_recheck.py::test_the_engine_is_a_risk_gate_and_refuses_malformed_requests"
+ ],
+ "started_utc": "2026-11-30T21:13:20.701261+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 356928,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.8,
+   "tail": "{\"files\": 2774, \"directories\": 206, \"skipped\": 0}",
+   "files": 2774,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 41.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 76,
+     "passed": 44
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[now-at-valid-until]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-set-hash]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-gate-code]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[working-limits]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-state]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-day-latched]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-unrestored]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-total-latch]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-entry-blocked]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-daily-latch]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position-unknown]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[ceiling-set]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-ceiling-set]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-state]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-filter]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[symbol-excluded]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[account-unread]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[instrument-unread]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[market-unread]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-limits]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-policy]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-guard]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[guard-too-old]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[total-latch]",
+      "kind": "failed",
+      "fingerprint": "281296f6f82ca45c664f42636d5cef4efe14236754f2427253b64c6bf248ed8c",
+      "lines": [
+       "E   AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, True, True, False, True, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.S",
+       "E    +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, True, True, False, True, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(Eval",
+       "E    +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+       "E    +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[fast-latch-total]",
+      "kind": "failed",
+      "fingerprint": "c673d7c6dd337bd058f88d838aadb3af6fc5b89993a305486f0486cff7cc59b6",
+      "lines": [
+       "E   AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, True, True, False, True, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) != (False, (<RiskBook.S",
+       "E    +  where (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, True, True, False, True, False, False, False, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) = <function _guard_kill at 0x?>(Eval",
+       "E    +    where <function _guard_kill at 0x?> = engine_module._guard_kill",
+       "E    +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[fast-step]",
+      "kind": "failed",
+      "fingerprint": "ca76e5c9d698dea12b2347e6c170c6333b17827b7de042051ae7c2587cd73c53",
+      "lines": [
+       "E   AssertionError: assert ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', ((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None, Decimal('0.1'), Decimal('0.15')),))) != ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "E    +  where ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', ((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None, Decimal('0.1'), Decimal('0.15')),))) = <function _guard_terms at 0x?>(EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_l",
+       "E    +    where <function _guard_terms at 0x?> = engine_module._guard_terms",
+       "E    +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975')"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval[total]",
+      "kind": "failed",
+      "fingerprint": "a2661bfcbd999b037d4d64824cfe5833a4074f3b96cb8f2336a55924cd595023",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approv"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval[fast]",
+      "kind": "failed",
+      "fingerprint": "a2661bfcbd999b037d4d64824cfe5833a4074f3b96cb8f2336a55924cd595023",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approv"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval[ladder]",
+      "kind": "failed",
+      "fingerprint": "a2661bfcbd999b037d4d64824cfe5833a4074f3b96cb8f2336a55924cd595023",
+      "lines": [
+       "E   AssertionError: assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approv"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_selected_venue_total_loss_stop_still_revokes_its_own_approval",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_cannot_be_compared_is_not_kept",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[one-ns-before-valid-until]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[instrument-reread]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[other-coin-position]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_receipt_lookup_shares_its_validated_cash_publication",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write",
+      "kind": "failed",
+      "fingerprint": "4c92543e1d7b6eb820a4be25be04d5787ff40fe3caf591386ff4c07afb12c44c",
+      "lines": [
+       "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+       "E   assert None is not None",
+       "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approv"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-no-move]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-limit-moved]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-no-move]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-limit-moved]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[RELEASED]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[TERMINAL_PENDING_RECONCILIATION]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_later_entry_proves_and_is_charged_the_replacement_hold",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_an_unwritten_replacement_publishes_nothing_and_a_later_recheck_decides_again",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[1]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[other-intent]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[never-evaluated]",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_another_request_under_the_intent_id_is_refused_as_a_duplicate",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_to_revoke_a_dispatched_prior",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_a_paper_approval_is_rechecked_through_the_production_composition",
+      "kind": "failed",
+      "fingerprint": "31b8ec32bef5cf6e84871d89a1a79ace70847e836f96106f9ad206c1d2bb3f19",
+      "lines": [
+       "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+       "E   assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, a",
+       "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_not"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_engine_recheck.py::test_the_engine_is_a_risk_gate_and_refuses_malformed_requests",
+      "kind": "failed",
+      "fingerprint": "5d9dfd5a6df25a9bcf2553da75475ae88fab8368c22ca6ae89cb1d69c5cba529",
+      "lines": [
+       "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+       "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quanti",
+       "E    +    where RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

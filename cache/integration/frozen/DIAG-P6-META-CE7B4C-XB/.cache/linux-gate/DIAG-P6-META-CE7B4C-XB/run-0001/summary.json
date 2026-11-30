@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-META-CE7B4C-XB",
+ "head": "ce7b4caeb793ee61143febcedb77b6f0930022c9",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-30T21:07:02.789724+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 81.1,
+   "tail": "{\"files\": 2774, \"directories\": 206, \"skipped\": 0}",
+   "files": 2774,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

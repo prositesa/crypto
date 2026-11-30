@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_state.py::test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent tests/unit/risk/test_engine_recheck.py tests/unit/risk/test_kill_switch.py::test_a_tighter_actual_daily_ceiling_latches_until_midnight_even_after_recovery tests/unit/recon/test_midnight_rebuild.py::test_a_same_timestamp_transfer_is_unitized_once_across_repeated_restore
+
+no tests ran in 7.73s
+ERROR: not found: /work/tests/unit/risk/test_kill_switch.py::test_a_tighter_actual_daily_ceiling_latches_until_midnight_even_after_recovery
+(no match in any of [<Module test_kill_switch.py>])
+
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T21:08:25.979187+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 231060, "steps": {"snapshot": {"exit": 0, "seconds": 79.7, "tail": "{\"files\": 2774, \"directories\": 206, \"skipped\": 0}", "files": 2774, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 9.6, "tail": "", "report": {"exit_status": 4, "outcomes": {}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 4
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+RED DIAG-P6-STATE-F17386-XB: pytest-B: 2 finding(s)

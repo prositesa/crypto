@@ -1,0 +1,44 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 4552fe86982c323ae91993ca36497981fbdabc40 merge-base 4552fe869, HEAD 6d7f836c8, 40 changed files (33 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-6d7f836c89-wcttnf8x
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD RED net_new=2 files_red=1 shim=0 (base 0) real=1 head=6d7f836c89
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\safebox\test_read_product_aliases.py:27: error: Returning Any from function declared to return "dict[str, object]"  [no-any-return]
+  tests\safebox\test_read_product_aliases.py:76: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+  tests\safebox\test_read_product_aliases.py:133: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+  src\trader\adapters\base\sbox_verbs.py:236: error: Left operand of "or" is always false  [redundant-expr]
+  src\trader\store\repos\execution_summary.py:39: error: Left operand of "or" is always false  [redundant-expr]
+  src\trader\store\repos\execution_summary.py:41: error: Left operand of "or" is always false  [redundant-expr]
+  src\trader\store\repos\execution_summary.py:147: error: Argument 1 to "append" of "list" has incompatible type "Record"; expected "OrderRow | PaperOrderRow"  [arg-type]
+  src\trader\store\repos\execution_summary.py:154: error: Argument 1 to "append" of "list" has incompatible type "Record"; expected "FillRow | PaperFillRow"  [arg-type]
+  src\trader\adapters\kraken\history_parse.py:48: error: Argument 1 to "abs" has incompatible type "Literal['n', 'N', 'F'] | int"; expected "SupportsAbs[int]"  [arg-type]
+  src\trader\adapters\kraken\recon_reads.py:403: error: Incompatible types in assignment (expression has type "tuple[tuple[str, Decimal], ...]", variable has type "tuple[tuple[str, Decimal]]")  [assignment]
+  src\trader\adapters\okx\recon_reads.py:711: error: Incompatible types in assignment (expression has type "tuple[tuple[str, Decimal], tuple[str, Decimal]]", variable has type "tuple[tuple[str, Decimal]]")  [assignment]
+  tests\unit\adapters\kraken\test_history_reads.py:243: error: Cannot infer type of lambda  [misc]
+  tests\unit\adapters\kraken\test_history_reads.py:299: error: Argument 1 to "cash" has incompatible type "**dict[str, object]"; expected "int"  [arg-type]
+  tests\unit\adapters\kraken\test_history_reads.py:412: error: Cannot infer type of lambda  [misc]
+  tests\unit\adapters\kraken\test_history_reads.py:440: error: Argument 1 to "order" has incompatible type "**dict[str, object]"; expected "str"  [arg-type]
+  tests\unit\adapters\kraken\test_history_reads.py:451: error: Argument 1 to "run" has incompatible type "Coroutine[Any, Any, VenueResult[tuple[VenueIncome, ...]]]"; expected "Coroutine[Any, Any, VenueResult[tuple[VenueFill, ...]]]"  [arg-type]
+  tests\unit\adapters\kraken\test_history_reads.py:454: error: Argument 1 to "run" has incompatible type "Coroutine[Any, Any, VenueResult[tuple[VenueAlgo, ...]]]"; expected "Coroutine[Any, Any, VenueResult[tuple[VenueFill, ...]]]"  [arg-type]
+  tests\unit\adapters\okx\test_history_reads.py:210: error: Cannot infer type of lambda  [misc]
+  tests\unit\adapters\okx\test_history_reads.py:416: error: Argument 1 to "run" has incompatible type "Coroutine[Any, Any, VenueResult[tuple[_ScopedInstrument, ...]]]"; expected "Coroutine[Any, Any, VenueResult[tuple[VenueIncome, ...]]]"  [arg-type]
+  tests\unit\execution\test_execution_summary.py:131: error: Argument "order_id" to "FillRow" has incompatible type "str | None"; expected "str"  [arg-type]
+  tests\unit\execution\test_execution_summary.py:131: error: Argument "order_id" to "PaperFillRow" has incompatible type "str | None"; expected "str"  [arg-type]
+  Found 21 errors in 9 files (checked 33 source files)
+ - safe-box MANIFEST (TW1): missing rows ['tests/safebox/test_read_product_aliases.py'], rows without file [], wrong sha256 {'src/trader_safebox/data/allowlist/bybit.json': '5e2ce95fb015ebd680db365756099cefaeafbcdea8f3378fecf5b7699a67cc62', 'src/trader_safebox/venues/common.py': 'e02e66db400a7d40cf858052b064c3fcd77d7796e83dd5784e8f831b2afdf850', 'tests/safebox/frozen/test_allowlist_pins_bybit.py': 'edf50f0b457c6d9f6529a79009551f4035a30f8d225e2e401f96e97e7915d59b'}
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1606: holds an earlier sha256 of src/trader/sys/service/paper_execution.py (74afccc9074c...), committed is a00a9c989689...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1644: holds an earlier sha256 of src/trader/sys/service/paper_execution.py (74afccc9074c...), committed is a00a9c989689...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:2002: holds an earlier sha256 of tests/unit/service/test_default_paper_execution.py (3e12db324b05...), committed is 878cd6f917af...
+ - tests/unit/execution/test_execution_summary.py:170: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/execution/test_execution_summary.py:170: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - guard (lesson 1): tests/unit/execution/test_execution_summary.py:74 busy_timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/execution/test_execution_summary.py:78 busy_timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - tests/unit/service/test_default_paper_execution.py:678: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/service/test_tool_execution_summary.py:122: unpinned subject constant trader_domain.tool_wire.MAX_TOOL_FEE_ASSETS in fixture/row/oracle
+ - tests/unit/service/test_tool_execution_summary.py:132: unpinned subject constant trader_domain.tool_wire.MAX_TOOL_FEE_ASSETS in fixture/row/oracle
+ - fence_guard (no new self-tamper fence): FENCE-GUARD RED net_new=2 files_red=1 shim=0 (base 0) real=1 head=6d7f836c89
+  - NET-NEW src/trader/adapters/okx/recon_reads.py: __func__ unjustified at HEAD 2 > all at merge-base 0 (+2); lines 273, 273

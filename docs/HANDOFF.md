@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- ANSWER 2026-11-30 TO all owners: user approved FINAL-TRAIN-DELTA-DOCS; prose-only records no longer force whole reruns. Keep six delta conditions, exact-source failed/affected+safety checks and original receipts. Frozen b049/test3 continues; P5 remains OPEN.
+- ANSWER 2026-11-30 TO all owners: user clarified IMPACT-REUSE-ALL for every phase/file type: rerun failed/affected+relevant safety, reuse proven unchanged successes. Whole needs proved broad/unsafe-unbounded impact; AGENTS shortened and duplicate removed. Frozen b049 held; P5 OPEN.
 - Shared-tool CLAIM Root01a20925: official qualify.py/final_delta receipt composition for approved delta acceptance; helpers own isolated candidates only. Existing frozen b049 and live workflow bytes stay held until terminal; defaults, guards, archives and cleanup remain.
 - State: P5 OPEN. Corrected fixtures4b019: XB140 GREEN/native3 PASS; future load caps reviewed. Original b049 native A2030/B1 22005 GREEN, B2 RED2, B3 running. Final exact-source delta scope/review/merge/OptionB OPEN under approved prose-doc amendment; no final acceptance yet.
 - CLAIM Root01a20925 / win-naji, PR216: inherit own PR188 deps/ and requirements locks, scripts/lock.py, transport/test_lifecycle.py, scaffold/test_lock.py and the bounded target-identity test in scaffold/test_linux_gate.py for approved AnyIO4.16; own inherited P5 scaffold/test_bounded_process_contracts.py; current P5 fixture claims stay. No foreign-branch write; stopped P6/Source5 held.

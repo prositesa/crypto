@@ -20,9 +20,10 @@ A query by our client id is the GET form of the order rows (``trade/order?clOrdI
 STATE_CONFLICT ``read:not_found`` (exchange code 51603), never an absence by itself; the engine's
 ABSENT rule (fills, the 2-hour retention of unfilled cancelled orders) decides absence.
 
-Not built here (NOT_SENT ``read:not_built``): bills, fills-history and the configuration reads;
-each needs an exact read row in the scope rule (``tests/architecture/rules/scope.py``
-VENUE_READS) that this task has not added.
+Account bills and bounded historical order/fill/algo reads use the native signed
+read seam. Cursor/request selection follows CCXT 4.5.94's OKX adapter (MIT;
+Copyright (c) 2017-present CCXT contributors), with native models and stricter
+completion checks. No external signer or key holder is installed.
 """
 
 from collections.abc import Mapping
@@ -30,6 +31,7 @@ from decimal import Decimal
 from typing import Final
 
 from trader.adapters.base.gate_read import GateReader, SignedReads, not_built
+from trader.adapters.base.pending_reads import PendingVenueReads
 from trader.adapters.base.read_parse import (
     FillFacts,
     ReadShapeError,
@@ -47,6 +49,7 @@ from trader.adapters.base.read_parse import (
 from trader.adapters.okx.outcomes import HTTP_OK, classify_okx_read
 from trader.adapters.okx.trade_endpoints import WRITE_TABLE
 from trader_domain.canonical_json import CanonicalJsonError, loads_strict
+from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
@@ -60,6 +63,7 @@ from trader_domain.venue_models import (
     VenueAlgo,
     VenueBalance,
     VenueFill,
+    VenueIncome,
     VenueOrder,
     VenuePosition,
     VenueResult,
@@ -73,12 +77,17 @@ SETTLE_CCY: Final = "USDT"
 ORDERS_PENDING: Final = "/api/v5/trade/orders-pending"
 ALGOS_PENDING: Final = "/api/v5/trade/orders-algo-pending"
 FILLS: Final = "/api/v5/trade/fills"
+FILLS_HISTORY: Final = "/api/v5/trade/fills-history"
+ORDERS_HISTORY: Final = "/api/v5/trade/orders-history-archive"
+ALGOS_HISTORY: Final = "/api/v5/trade/orders-algo-history"
+BILLS_HISTORY: Final = "/api/v5/account/bills-archive"
 POSITIONS: Final = "/api/v5/account/positions"
 BALANCE: Final = "/api/v5/account/balance"
 ALGO_ORD_TYPES: Final = ("conditional", "oco", "move_order_stop", "trigger")
 """MV18: every pending algo ordType is read; one failure fails the whole working-algo read."""
 PAGE_LIMIT: Final = "100"
 MAX_PAGES: Final = 20
+HISTORY_STATES: Final = ("effective", "canceled", "order_failed")
 RULE_SHAPE: Final = "read:shape"
 RULE_PAGES: Final = "read:too_many_pages"
 RULE_NOT_FOUND: Final = "read:not_found"
@@ -141,6 +150,14 @@ def _shape() -> ClassifiedOutcome:
     return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_SHAPE)
 
 
+def _window(start_ms: object, end_ms: object) -> bool:
+    return (
+        type(start_ms) is int
+        and start_ms >= 0
+        and (end_ms is None or (type(end_ms) is int and start_ms <= end_ms))
+    )
+
+
 def _whole_cover(row: Mapping[str, object]) -> bool | None:
     fraction = optional_text(row, "closeFraction")
     if fraction is None:
@@ -165,7 +182,7 @@ def algo_shape(row: Mapping[str, object]) -> tuple[AlgoType, Decimal | None, str
 
 
 def _settle_ccy(value: str) -> str:
-    if value != SETTLE_CCY:
+    if value not in {"USDT", "USDC"}:
         raise ReadShapeError("ccy")
     return value
 
@@ -206,13 +223,16 @@ def fill_facts(row: Mapping[str, object], fee_fields: tuple[str, str]) -> FillFa
     )
 
 
-class OkxReconReads:
+class OkxReconReads(PendingVenueReads):
     """The signed reads of one OKX swap account; the service composes the reader."""
 
-    def __init__(self, scope: VenueScope, reader: GateReader | None) -> None:
+    def __init__(
+        self, scope: VenueScope, reader: GateReader | None, *, clock: Clock | None = None
+    ) -> None:
         if scope != VenueScope(book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=SEGMENT):
             raise ValueError("the LIVE OKX swap scope is required (signed reads)")
         self._scope = scope
+        self._clock = clock
         self._reads = SignedReads(
             reader, venue=VenueId.OKX, segment=SEGMENT.value, classify=classify_okx_answer
         )
@@ -227,10 +247,12 @@ class OkxReconReads:
         params = {"instType": INST_TYPE}
         return params | ({"instId": key.symbol} if key is not None else {})
 
-    async def _list(
+    async def _list(  # noqa: PLR0911 - terminal pagination outcomes remain explicit
         self, path: str, params: dict[str, str], id_field: str | None, deadline_ns: int
     ) -> tuple[ClassifiedOutcome, list[Mapping[str, object]] | None]:
         found: list[Mapping[str, object]] = []
+        seen: dict[str, Mapping[str, object]] = {}
+        cursors: set[str] = set()
         after = ""
         for _ in range(MAX_PAGES):
             query = params | ({"limit": PAGE_LIMIT} if id_field else {})
@@ -243,14 +265,35 @@ class OkxReconReads:
                 last = required_text(page[-1], id_field) if id_field and page else ""
             except (ReadShapeError, IndexError):
                 return _shape(), None
-            found += page
+            for row in page:
+                if id_field is None:
+                    found.append(row)
+                    continue
+                try:
+                    identity = required_text(row, id_field)
+                except ReadShapeError:
+                    return _shape(), None
+                previous = seen.get(identity)
+                if previous is not None and previous != row:
+                    return _shape(), None
+                if previous is None:
+                    seen[identity] = row
+                    found.append(row)
             if id_field is None or len(page) < int(PAGE_LIMIT):
                 return answer.outcome, found
+            if not last or last in cursors:
+                return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_PAGES), None
+            cursors.add(last)
             after = last
         return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_PAGES), None
 
     def _key(self, row: Mapping[str, object], key: InstrumentKey | None) -> InstrumentKey:
         symbol = required_text(row, "instId")
+        if (
+            not symbol.endswith(("-USDT-SWAP", "-USDC-SWAP"))
+            or row.get("instType", INST_TYPE) != INST_TYPE
+        ):
+            raise ReadShapeError("linear_swap")
         if key is not None and symbol != key.symbol:
             raise ReadShapeError("instId")
         return InstrumentKey(SEGMENT, symbol)
@@ -429,7 +472,7 @@ class OkxReconReads:
             return VenueResult(_shape(), None)
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
-        answer = await self._reads.get(BALANCE, {"ccy": SETTLE_CCY}, deadline_ns=deadline_ns)
+        answer = await self._reads.get(BALANCE, {"ccy": "USDT,USDC"}, deadline_ns=deadline_ns)
         if answer.payload is None:
             return VenueResult(answer.outcome, None)
         try:
@@ -471,22 +514,167 @@ class OkxReconReads:
     async def fills_since(
         self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
     ) -> VenueResult[tuple[VenueFill, ...]]:
-        """The last-3-days fills (``trade/fills``) inside [since_ms, until_ms]; the OKX fee is
-        kept with its own sign (D6 checks it)."""
-        if type(since_ms) is not int or (until_ms is not None and type(until_ms) is not int):
+        """Actual fills inside the requested window; bounded recovery uses the 3-month store.
+
+        ``fills-history`` is paged by billId/record time, not fillTime. Read its
+        complete instrument slice before filtering actual execution timestamps;
+        using record-time begin/end would silently lose boundary executions.
+        """
+        if not _window(since_ms, until_ms):
             return VenueResult(
                 ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:window_refused"), None
             )
         try:
-            base = self._base(key) | {"begin": str(since_ms)}
-            base |= {"end": str(until_ms)} if until_ms is not None else {}
+            base = self._base(key)
         except ReadShapeError:
             return VenueResult(_shape(), None)
-        outcome, found = await self._list(FILLS, base, "billId", deadline_ns)
+        path = FILLS if until_ms is None else FILLS_HISTORY
+        outcome, found = await self._list(path, base, "billId", deadline_ns)
         if found is None:
             return VenueResult(outcome, None)
         try:
-            return VenueResult(outcome, tuple(self._fill(row, key) for row in found))
+            fills = tuple(self._fill(row, key) for row in found)
+            selected = tuple(
+                row
+                for row in fills
+                if row.event_time_ms >= since_ms
+                and (until_ms is None or row.event_time_ms <= until_ms)
+            )
+            if len({row.trade_id for row in selected}) != len(selected):
+                return VenueResult(_shape(), None)
+            return VenueResult(outcome, selected)
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+
+    async def orders_since(
+        self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
+    ) -> VenueResult[tuple[VenueOrder, ...]]:
+        """Read the native archive, then select actual update times (not creation times)."""
+        if not _window(since_ms, until_ms):
+            return VenueResult(
+                ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:window_refused"), None
+            )
+        try:
+            params = self._base(key)
+            outcome, found = await self._list(ORDERS_HISTORY, params, "ordId", deadline_ns)
+            if found is None:
+                return VenueResult(outcome, None)
+            selected = [
+                row
+                for row in found
+                if required_millis(row, "uTime") >= since_ms
+                and (until_ms is None or required_millis(row, "uTime") <= until_ms)
+            ]
+            return VenueResult(outcome, tuple(self._order(row, key) for row in selected))
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+
+    async def algos_since(  # noqa: PLR0911 - each missing native history fact fails the full read
+        self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
+    ) -> VenueResult[tuple[VenueAlgo, ...]]:
+        """Every native algo history state/type; no invented begin/end query support."""
+        if not _window(since_ms, until_ms):
+            return VenueResult(
+                ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:window_refused"), None
+            )
+        try:
+            params = self._base(key)
+            del params["instType"]
+            collected: dict[str, VenueAlgo] = {}
+            outcome = _shape()
+            for kind in ALGO_ORD_TYPES:
+                for state in HISTORY_STATES:
+                    outcome, found = await self._list(
+                        ALGOS_HISTORY,
+                        params | {"ordType": kind, "state": state},
+                        "algoId",
+                        deadline_ns,
+                    )
+                    if found is None:
+                        return VenueResult(outcome, None)
+                    for row in found:
+                        if row.get("ordType") != kind or row.get("state") != state:
+                            return VenueResult(_shape(), None)
+                        updated = millis(row, "uTime")
+                        if updated is None and state == "effective":
+                            updated = millis(row, "triggerTime")
+                        if updated is None:
+                            return VenueResult(_shape(), None)
+                        if updated < since_ms or (until_ms is not None and updated > until_ms):
+                            continue
+                        algo = self._algo(row, key)
+                        previous = collected.get(algo.algo_id)
+                        if previous is not None and previous != algo:
+                            return VenueResult(_shape(), None)
+                        collected[algo.algo_id] = algo
+            return VenueResult(outcome, tuple(collected.values()))
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+
+    def _income(self, row: Mapping[str, object]) -> tuple[VenueIncome, ...]:
+        """Split a bill once into signed economic components, never add balChg again."""
+        identity = required_text(row, "billId")
+        asset = required_text(row, "ccy")
+        stamp = required_millis(row, "ts")
+        change = required_decimal(row, "balChg")
+        bill_type, subtype = required_text(row, "type"), required_text(row, "subType")
+        symbol = optional_text(row, "instId")
+        key = (
+            self._key(row, None)
+            if symbol is not None and row.get("instType") == INST_TYPE
+            else None
+        )
+        if bill_type == "1" and symbol is None:
+            components = (("TRANSFER", change),)
+        elif (
+            key is not None
+            and asset in {"USDT", "USDC"}
+            and (bill_type == "2" or subtype in {"173", "174"})
+        ):
+            pnl, fee = required_decimal(row, "pnl"), required_decimal(row, "fee")
+            if pnl + fee != change:
+                raise ReadShapeError("bill_component_balance")
+            kind = "FUNDING_FEE" if subtype in {"173", "174"} else "REALIZED_PNL"
+            components = ((kind, pnl), ("COMMISSION", fee))
+        else:
+            # Retain unexplained real wallet changes without classifying them as
+            # trading PnL or capital flows. Recovery's canonical classifier blocks.
+            components = ((f"OKX_UNKNOWN:{bill_type}:{subtype}", change),)
+        return tuple(
+            VenueIncome(
+                scope=self._scope,
+                key=key,
+                transaction_id=f"{identity}:{kind}",
+                income_type=kind,
+                asset=asset,
+                amount=amount,
+                event_time_ms=stamp,
+            )
+            for kind, amount in components
+        )
+
+    async def income_window(
+        self, start_ms: int, end_ms: int, *, deadline_ns: int
+    ) -> VenueResult[tuple[VenueIncome, ...]]:
+        if not _window(start_ms, end_ms):
+            return VenueResult(
+                ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:window_refused"), None
+            )
+        # No instType filter: otherwise wallet transfers (which have no instType)
+        # disappear and the risk ledger can mistake deposits for trading returns.
+        outcome, found = await self._list(
+            BILLS_HISTORY, {"begin": str(start_ms), "end": str(end_ms)}, "billId", deadline_ns
+        )
+        if found is None:
+            return VenueResult(outcome, None)
+        try:
+            income = tuple(
+                item
+                for row in found
+                for item in self._income(row)
+                if start_ms <= item.event_time_ms <= end_ms
+            )
+            return VenueResult(outcome, income)
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 

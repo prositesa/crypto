@@ -85,6 +85,8 @@ def stop_row(**changes: object) -> dict[str, object]:
 def book(normal: list[dict[str, object]], stops: object) -> LoopbackReader:
     def handler(target: str, params: Mapping[str, str]) -> tuple[int, object]:
         assert target == "/v5/order/realtime"
+        if params.get("settleCoin") == "USDC":
+            return 200, bybit_list([])
         if params["orderFilter"] == "Order":
             return 200, bybit_list(normal)
         return 200, stops
@@ -122,7 +124,7 @@ def test_the_working_book_reads_both_stores_and_parses_each() -> None:
     assert stop.working_type is ObservedWorkingType.MARK_PRICE
     assert stop.reduce_only is True
     filters = [request.params["orderFilter"] for request in reader.calls]
-    assert filters == ["Order", "StopOrder", "Order", "StopOrder"]
+    assert filters == ["Order", "StopOrder", "Order", "StopOrder", "Order", "StopOrder"]
     assert reader.refused == []
     assert reader.calls[0].params["symbol"] == "BTCUSDT"
     assert reader.calls[2].params["settleCoin"] == "USDT"
@@ -143,6 +145,8 @@ def test_every_page_is_followed_and_a_malformed_row_is_never_partial() -> None:
     pages = {"": bybit_list([order_row()], "next"), "next": bybit_list([order_row(orderId="3")])}
 
     def handler(_target: str, params: Mapping[str, str]) -> tuple[int, object]:
+        if params.get("settleCoin") == "USDC":
+            return 200, bybit_list([])
         if params["orderFilter"] == "StopOrder":
             return 200, bybit_list([])
         return 200, pages[params.get("cursor", "")]
@@ -214,14 +218,14 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
         },
     ]
 
-    def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
+    def handler(target: str, params: Mapping[str, str]) -> tuple[int, object]:
         if target == "/v5/account/info":
             return 200, {
                 "retCode": 0,
                 "result": {"unifiedMarginStatus": 5, "marginMode": "ISOLATED_MARGIN"},
             }
         assert target == "/v5/position/list"
-        return 200, bybit_list(rows)
+        return 200, bybit_list([] if params["settleCoin"] == "USDC" else rows)
 
     reader = LoopbackReader(handler)
     result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
@@ -234,26 +238,35 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
     assert reader.calls[0].target == "/v5/account/info"
     assert reader.calls[0].params == {}
     assert reader.calls[1].params == {"category": "linear", "settleCoin": "USDT", "limit": "50"}
+    assert reader.calls[2].params == {"category": "linear", "settleCoin": "USDC", "limit": "50"}
 
 
-def test_the_wallet_balance_is_the_usdt_coin() -> None:
+def test_the_wallet_balance_preserves_both_settlement_coins() -> None:
     body = {
         "retCode": 0,
         "retMsg": "OK",
         "result": {
-            "list": [{"coin": [{"coin": "USDT", "walletBalance": "50.25", "unrealisedPnl": "-1"}]}]
+            "list": [
+                {
+                    "coin": [
+                        {"coin": "USDT", "walletBalance": "50.25", "unrealisedPnl": "-1"},
+                        {"coin": "USDC", "walletBalance": "0", "unrealisedPnl": "0"},
+                    ]
+                }
+            ]
         },
     }
     result = asyncio.run(
         recon(LoopbackReader(lambda _t, _p: (200, body))).balances(deadline_ns=DEADLINE)
     )
     assert result.snapshot is not None
-    (balance,) = result.snapshot
+    balance, usdc = result.snapshot
     assert (balance.asset, balance.wallet_balance, balance.unrealized_pnl) == (
         "USDT",
         Decimal("50.25"),
         Decimal(-1),
     )
+    assert (usdc.asset, usdc.wallet_balance) == ("USDC", Decimal(0))
 
 
 def test_fills_take_a_window_of_at_most_seven_days() -> None:

@@ -19,6 +19,9 @@ from typing import TYPE_CHECKING
 from pydantic import TypeAdapter
 
 from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.adapters.bybit.recon_reads import BybitReconReads
+from trader.adapters.kraken.recon_reads import KrakenReconReads
+from trader.adapters.okx.recon_reads import OkxReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
@@ -102,6 +105,11 @@ if TYPE_CHECKING:
     from trader_domain.venue_ports import VenueReads
 
 
+type NativeVenueReads = BinanceReconReads | BybitReconReads | OkxReconReads | KrakenReconReads
+
+_NATIVE_READERS = (BinanceReconReads, BybitReconReads, OkxReconReads, KrakenReconReads)
+
+
 class NativeReconHeldError(ValueError):
     """A genuine native prerequisite is unavailable or changed."""
 
@@ -126,7 +134,7 @@ class _NativeFirstCover:
 class _NativeFillReceipt:
     source: NativeLocalStateSource
     task: asyncio.Task[object]
-    reader: BinanceReconReads
+    reader: NativeVenueReads
     result: VenueResult[tuple[VenueFill, ...]]
     received_mono_ns: int
 
@@ -198,7 +206,7 @@ class NativeLocalStateSource:
         self._bound_keys: ReconKeys | None = None
         self._bound_policy: object | None = None
         self._read_map: object | None = None
-        self._read_graph: tuple[tuple[ContractVenue, BinanceReconReads], ...] = ()
+        self._read_graph: tuple[tuple[ContractVenue, NativeVenueReads], ...] = ()
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
@@ -1098,7 +1106,7 @@ class NativeLocalStateSource:
             or task is None
             or recon._pass_task is not task
             or recon._async_local is not self
-            or type(reader) is not BinanceReconReads
+            or not isinstance(reader, _NATIVE_READERS)
             or not any(actual is reader for _, actual in self._read_graph)
             or type(result) is not VenueResult
         ):
@@ -1771,7 +1779,7 @@ def _replayed_cover(image: NativeProtectionSnapshot, original: Cover) -> Cover:
     return cover
 
 
-def _native_read_graph(recon: Recon) -> tuple[tuple[ContractVenue, BinanceReconReads], ...]:
+def _native_read_graph(recon: Recon) -> tuple[tuple[ContractVenue, NativeVenueReads], ...]:
     """Capture configured adapters/scope, independently of their transport seam.
 
     The actual adapter still parses exchange bytes. Default native transports
@@ -1780,7 +1788,7 @@ def _native_read_graph(recon: Recon) -> tuple[tuple[ContractVenue, BinanceReconR
     """
     graph = []
     for segment, reader in recon._reads.items():
-        if type(reader) is not BinanceReconReads:
+        if not isinstance(reader, _NATIVE_READERS):
             raise NativeReconHeldError("RECON_NATIVE_READ_PRODUCER_REQUIRED")
         if reader._clock is not recon._clock or (
             reader.scope.book,

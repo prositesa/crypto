@@ -6,10 +6,10 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-QUALITY-D2D5-NATIVE-B-R1",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 218000,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P5-QUALITY-D2D5-NATIVE-B-R1\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-QUALITY-D2D5-NATIVE-B-R1.json",
  "before": {
   "utc": "2026-11-29T23:04:00Z",
   "head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
@@ -58,5 +58,16 @@
  "scope_platform": "native",
  "x86_only_mutation_policy": [
   "tests/hardening/h3/test_tripwire_mutations.py"
- ]
+ ],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-29T23:40:10Z",
+  "head": "d2d5a94827bb6a7e990e32c051b7e22aaa36ac28",
+  "tree": "d902223e8b74eb4a57626780be6713892244b31c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "8e3de6ca2d62ef5b26c0ca5f84a05d397afca61051f5bcbc829b57a5299d9208"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

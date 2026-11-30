@@ -24,7 +24,7 @@ from typing import Any
 
 from trader.adapters.bybit.stream_codec import BybitBookEvent, decode_frame as decode_bybit
 from trader.adapters.okx.stream_codec import OkxDataEvent, decode_frame as decode_okx
-from trader_domain.order_book import ApplyOutcome, DepthDelta, DepthSnapshot, LocalOrderBook
+from trader_domain.order_book import ApplyOutcome, DepthDelta, DepthSnapshot, LocalOrderBook, join_rule
 from trader_domain.ws_book import (
     BybitBookSync,
     KrakenBookFrame,
@@ -421,7 +421,84 @@ class HybridBook:
         await self.upstream.close()
 
 
-PROVIDERS = {"native": NativeBook, "cryptofeed": CryptofeedBook, "hybrid": HybridBook}
+class GuardedCryptofeedBook(CryptofeedBook):
+    """Binance only: native input contracts/scalar guards, one upstream book store.
+
+    This matched seam uses the same min_levels=1 as NativeBook. It does not own
+    a LocalOrderBook, generation manager, trading freshness or durable journal.
+    """
+
+    def __init__(self, venue: str):
+        if venue != "binance":
+            raise NotImplementedError("guarded_cryptofeed is supported only at the Binance book seam")
+        super().__init__(venue)
+        self.active = False
+        self.seeded = False
+        self.sequence: int | None = None
+        self.bid_frontier: Decimal | None = None
+        self.ask_frontier: Decimal | None = None
+
+    def _invalidate(self, reason: str) -> None:
+        self.active = False
+        self.sequence = None
+        self.error = reason
+        self.feed._drop_book(self.standard)
+
+    def _integrity_ok(self) -> bool:
+        book = self.feed._l2_book.get(self.standard)
+        if book is None or len(book.book.bids) < 1 or len(book.book.asks) < 1:
+            return False
+        return book.book.bids.index(0)[0] < book.book.asks.index(0)[0]
+
+    async def consume(self, event: Event) -> None:
+        self.error = None
+        try:
+            row = json.loads(event.raw)
+            if event.kind == "snapshot":
+                snapshot = DepthSnapshot(row["lastUpdateId"], row["E"], row["T"], _levels(row["bids"]), _levels(row["asks"]), 1000)
+                self.bid_frontier = snapshot.bids[-1][0] if len(snapshot.bids) >= 1000 else None
+                self.ask_frontier = snapshot.asks[-1][0] if len(snapshot.asks) >= 1000 else None
+                await super().consume(event)
+                if self.error is not None or not self._integrity_ok():
+                    self._invalidate(self.error or "THIN_OR_CROSSED")
+                    return
+                self.sequence = snapshot.last_update_id
+                self.seeded = self.active = True
+                return
+            delta = DepthDelta(row["s"], row["U"], row["u"], row["pu"], row["E"], row["T"], _levels(row["b"]), _levels(row["a"]))
+            if delta.symbol != self.wire:
+                self._invalidate("WRONG_SYMBOL")
+                return
+            if not self.active or self.sequence is None:
+                self._invalidate("AWAITING_SNAPSHOT")
+                return
+            if (self.seeded and delta.last_id < self.sequence) or (not self.seeded and delta.last_id <= self.sequence):
+                return
+            if (self.seeded and join_rule(delta, self.sequence) is None) or (not self.seeded and delta.prev_id != self.sequence):
+                self._invalidate("SEQUENCE_GAP")
+                return
+            # Preserve the native snapshot's known-depth frontier. Incoming bytes
+            # are identical in all arms; this guard projects their allowed effect.
+            forwarded = dict(row)
+            forwarded["b"] = [level for level in row["b"] if self.bid_frontier is None or Decimal(str(level[0])) >= self.bid_frontier]
+            forwarded["a"] = [level for level in row["a"] if self.ask_frontier is None or Decimal(str(level[0])) <= self.ask_frontier]
+            await super().consume(Event("delta", _encoded(forwarded)))
+            if self.error is not None or not self._integrity_ok():
+                self._invalidate(self.error or "THIN_OR_CROSSED")
+                return
+            self.sequence = delta.last_id
+            self.seeded = False
+        except (ValueError, KeyError, TypeError, ArithmeticError) as error:
+            self._invalidate(type(error).__name__)
+
+    def state(self) -> dict[str, Any]:
+        state = super().state()
+        if not self.active:
+            state.update({"available": False, "top_sha256": None, "sequence": None, "event_ms": None})
+        return state
+
+
+PROVIDERS = {"native": NativeBook, "cryptofeed": CryptofeedBook, "hybrid": HybridBook, "guarded_cryptofeed": GuardedCryptofeedBook}
 
 
 async def _replay(provider: str, scenario: Scenario) -> dict[str, Any]:
@@ -512,6 +589,7 @@ def run_comparison(*, samples: int = 9, loops: int = 100, provider: str = "all")
         "scope": "offline book/codec seams, not exchange transport, full MarketSynchroniser, durable FULL or phase acceptance",
         "oracle_coverage": "TOP5_REPLAY_NOT_FULL_BOOK: top five normalized price/quantity levels plus known final sequence/event timestamp, not an all-level/full-depth equivalence proof",
         "hybrid": "existing native synchroniser and input validation guard plus real upstream producer; no native-code deletion claimed",
+        "guarded_cryptofeed": "Binance only: existing DepthDelta/DepthSnapshot validators and join_rule, scalar sequence/frontier/integrity guard; Cryptofeed exclusively owns the level store; no LocalOrderBook instance; same benchmark min_levels=1, not the full 1514-line synchroniser contract",
         "kraken_limit": (
             "fresh untrimmed public SOL snapshot and continuous deltas; book/codec seam only"
             if (Path(__file__).with_name("market") / "kraken_full_pf_solusd.json").exists()

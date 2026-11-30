@@ -30,7 +30,7 @@ COMPONENTS = {
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default="/scratch/external-reuse")
-    parser.add_argument("--only", choices=["all", *COMPONENTS], default="all")
+    parser.add_argument("--only", choices=["all", "market-orders", *COMPONENTS], default="all")
     parser.add_argument("--samples", type=int, default=9)
     parser.add_argument("--loops", type=int, default=100)
     parser.add_argument("--prepare-only", action="store_true")
@@ -38,8 +38,14 @@ def main() -> int:
     args = parser.parse_args()
     directory = Path(args.root)
     directory.mkdir(parents=True, exist_ok=True)
-    chosen = {"orders": COMPONENTS["orders"]} if args.hb_compat else (
-        COMPONENTS if args.only == "all" else {args.only: COMPONENTS[args.only]})
+    if args.hb_compat:
+        chosen = {"orders": COMPONENTS["orders"]}
+    elif args.only == "all":
+        chosen = COMPONENTS
+    elif args.only == "market-orders":
+        chosen = {name: COMPONENTS[name] for name in ("market", "orders")}
+    else:
+        chosen = {args.only: COMPONENTS[args.only]}
     packages = list(dict.fromkeys(name for _, names in chosen.values() for name in names))
     setup = {} if args.hb_compat else prepare(directory / "packages", packages)
     result: dict[str, Any] = {

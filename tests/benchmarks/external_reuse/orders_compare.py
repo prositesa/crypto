@@ -454,9 +454,27 @@ def bootstrap_py313(args: argparse.Namespace) -> dict[str, Any]:
             step("install-uv", [sys.executable, "-m", "pip", "install", "--no-index",
                                 "--no-deps", "--disable-pip-version-check", "--target",
                                 str(root / "uvsite"), str(target)])
-            uv_binary = root / "uvsite" / "uv" / "uv"
-            if not uv_binary.is_file():
-                raise Unsupported("Installed official uv wheel has no expected Linux executable")
+            uvsite = root / "uvsite"
+            distributions = list(importlib.metadata.distributions(path=[str(uvsite)]))
+            installed_uv = next(dist for dist in distributions
+                                if dist.metadata["Name"].lower() == "uv")
+            script_records = [item for item in installed_uv.files or []
+                              if Path(str(item)).name == "uv"]
+            candidates = [uvsite / "bin" / "uv", uvsite / "uv" / "uv"]
+            candidates.extend(Path(installed_uv.locate_file(item)) for item in script_records)
+            permitted = [path.resolve() for path in candidates
+                         if path.is_file() and path.resolve().is_relative_to(root.resolve())
+                         and os.access(path, os.X_OK)]
+            if not permitted:
+                raise RuntimeError("uv executable was not found in the owned install; wheel RECORD scripts: "
+                                   + repr([str(item) for item in script_records]))
+            uv_binary = permitted[0]
+            result["uv_executable"] = {"owned_relative_path": str(uv_binary.relative_to(root)),
+                                       "sha256": hashlib.sha256(uv_binary.read_bytes()).hexdigest(),
+                                       "wheel_record_scripts": [str(item) for item in script_records]}
+            # Some wheel layouts install an entry point in target/bin rather
+            # than a nested binary. Its official Python package remains importable.
+            env["PYTHONPATH"] = str(uvsite)
             prefix = [str(uv_binary), "--no-config"]
             step("install-python-313", [*prefix, "python", "install", "3.13"])
             found = step("find-python-313", [*prefix, "python", "find", "--managed-python",

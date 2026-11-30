@@ -1,7 +1,7 @@
 {
   "schema": "p5-market-comparison-workload-v1",
   "seed": "no random input; deterministic captured prefix and explicit mutations",
-  "provider_arms": ["native", "cryptofeed", "hybrid_existing_native_guard_plus_cryptofeed"],
+  "provider_arms": ["native", "cryptofeed", "hybrid_existing_native_guard_plus_cryptofeed", "guarded_cryptofeed_binance_only_one_level_store"],
   "captured_sources": [
     "tests/unit/domain/data/ob_btcusdt_straddle.json",
     "tests/unit/domain/data/ws_book/bybit_orderbook50_btcusdt.json",
@@ -28,6 +28,7 @@
     "Kraken: use complete untrimmed market/kraken_full_pf_solusd.json if present; otherwise the old SOL sample is explicitly a trimmed subset and cannot qualify a full-book control",
     "cold reconstruction is in-memory provider recovery, not durable FULL journal or real power-cut acceptance",
     "the hybrid retains the current native synchroniser; successful guarding does not demonstrate code deletion",
-    "the hybrid forwards only frames actually accepted by the native guard; ignored stale Binance frames do not reach the downstream producer"
+    "the hybrid forwards only frames actually accepted by the native guard; ignored stale Binance frames do not reach the downstream producer",
+    "guarded_cryptofeed is Binance-only, reuses native input models/join rule, keeps scalar guard/frontier metadata and uses only the upstream level store; not a full synchroniser replacement"
   ]
 }

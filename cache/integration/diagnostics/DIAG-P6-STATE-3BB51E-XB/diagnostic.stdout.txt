@@ -1,0 +1,226 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_state.py tests/unit/risk/test_kill_switch.py tests/unit/risk/test_resume_app.py tests/unit/domain/test_resume_model.py tests/unit/recon/test_midnight_rebuild.py tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+..........................F............................................. [ 26%]
+....................FF............................................F..... [ 53%]
+........................................................................ [ 79%]
+......................................................F                  [100%]
+=================================== FAILURES ===================================
+_ test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored __
+tests/unit/risk/test_state.py:385: in test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored
+    record = to_record(original, at_utc_ns=NOW).model_copy(update={"state": fields}).sealed()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_records.py:374: in sealed
+    return self.model_copy(update={"record_hash": self.computed_hash()})
+                                                  ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_records.py:370: in computed_hash
+    return content_hash(self.body())
+                        ^^^^^^^^^^^
+src/trader_domain/risk_records.py:366: in body
+    return plain_object(self.model_dump(exclude={"record_hash"}))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: in model_dump
+    return self.__pydantic_serializer__.to_python(
+E   UserWarning: Pydantic serializer warnings:
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(PydanticSerializationUnexpectedValue: Expected `str` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `int` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `bool` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])
+E     PydanticSerializationUnexpectedValue(PydanticSerializationUnexpectedValue: Expected `str` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `int` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `bool` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]
+E   PydanticSerializationUnexpectedValue: Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])
+E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.5'), input_type=Decimal])
+E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.5'), input_type=Decimal])
+E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.5'), input_type=Decimal])
+E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.5'), input_type=Decimal])
+E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.5'), input_type=Decimal])
+_____ test_a_resume_is_refused_while_its_condition_holds[transient-stored] _____
+tests/unit/risk/test_resume_app.py:497: in test_a_resume_is_refused_while_its_condition_holds
+    assert _held(_run(rig)) == [(kind, reason)]
+E   AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')]
+E     
+E     At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')
+E     
+E     Full diff:
+E       [
+E           (
+E               <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E     -         'the transient trip must be continuously clean',
+E     +         'the full cooldown has not elapsed',
+E           ),
+E       ]
+_____ test_a_resume_is_refused_while_its_condition_holds[velocity-stored] ______
+tests/unit/risk/test_resume_app.py:497: in test_a_resume_is_refused_while_its_condition_holds
+    assert _held(_run(rig)) == [(kind, reason)]
+E   AssertionError: assert [] == [(<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')]
+E     
+E     Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     (
+E     -         <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,
+E     -         'the loss-velocity condition still holds',
+E     -     ),
+E     - ]
+_ test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions _
+tests/unit/risk/test_resume_app.py:1101: in test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions
+    decision = _unit(repo, case)
+               ^^^^^^^^^^^^^^^^^
+tests/unit/risk/test_memory_store.py:132: in _unit
+    answer = approved_case(case)
+             ^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/gate_support.py:51: in approved_case
+    assert report.open, report.codes
+           ^^^^^^^^^^^
+E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)
+_ test_actual_service_primary_submit_has_original_answer_and_unchanged_parent __
+tests/unit/service/test_default_paper_execution.py:671: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:644: in scenario
+    report = await service.submit(intent, deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:437: in submit
+    return await owner.submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:581: in submit
+    return await self._retain(self._submit(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:566: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:590: in _submit
+    return (await self._submit_result(intent, deadline_ns)).report
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:611: in _submit_result
+    report = await self._engine.submit(intent, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:670: in submit
+    return await self._submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:741: in _submit
+    refused = await self._commit(admitted, approved, stored, deadline_ns=deadline_ns)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:786: in _commit
+    code = await port.commit_async(admitted, record, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_order_records.py:563: in commit_async
+    result = await admitted.commit_async(engine, record, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_entry.py:91: in commit_async
+    result = await owner.publication.commit_async(
+src/trader/sys/service/paper_entry_publication.py:82: in commit_async
+    stage = _take_native_paper_entry_stage(
+src/trader/sys/service/paper_plans.py:674: in _take_native_paper_entry_stage
+    payload = plans.take_dispatch_origin(engine, approval, record)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_plans.py:408: in take_dispatch_origin
+    _current_plan(owner, final.planned)
+src/trader/sys/service/paper_plans.py:606: in _current_plan
+    raise NativePaperPlanUnavailableError("PAPER_PLAN_CAPTURE_CHANGED")
+E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_PLAN_CAPTURE_CHANGED
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored
+FAILED tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[transient-stored]
+FAILED tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[velocity-stored]
+FAILED tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+5 failed, 266 passed in 27.46s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T20:50:47.863324+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 354692, "steps": {"snapshot": {"exit": 0, "seconds": 75.7, "tail": "{\"files\": 2772, \"directories\": 206, \"skipped\": 0}", "files": 2772, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 266}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_state.py::test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored", "kind": "failed", "fingerprint": "5b492c77d30684bf0b07490be12bd64a1b40071185e3e01ee56f98752d2bf331", "lines": ["E   UserWarning: Pydantic serializer warnings:", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value={'equity': Decimal('200')... 1}, 'estimated': False}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(PydanticSerializationUnexpectedValue: Expected `str` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `int` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `bool` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('200'), input_type=Decimal])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value={'risk_per_trade': Decima...drawdown_pending': None}, input_type=dict])", "E     PydanticSerializationUnexpectedValue(PydanticSerializationUnexpectedValue: Expected `str` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `int` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `bool` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal]", "E   PydanticSerializationUnexpectedValue: Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=Decimal('0.005'), input_type=Decimal])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=({'at_ns': 10000000000, '... 1, 'denominator': 1}},), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `bool` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `list[definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `dict[str, definition-ref]` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])", "E     PydanticSerializationUnexpectedValue(Expected `str` - serialized value may not be as expected [field_name='state', input_value=(), input_type=tuple])"]}, {"id": "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[transient-stored]", "kind": "failed", "fingerprint": "aa4ba0eafc1c44d513fe527669d89849230dc12ece742eda5c3398a59ef3c8f4", "lines": ["E   AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')]", "E", "E     At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')", "E", "E     Full diff:", "E       [", "E           (", "E               <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,", "E     -         'the transient trip must be continuously clean',", "E     +         'the full cooldown has not elapsed',", "E           ),", "E       ]"]}, {"id": "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[velocity-stored]", "kind": "failed", "fingerprint": "157c691237f97ab15e50f29a53042e172e8fd4f511c69aeea922077e44d08701", "lines": ["E   AssertionError: assert [] == [(<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')]", "E", "E     Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     (", "E     -         <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,", "E     -         'the loss-velocity condition still holds',", "E     -     ),", "E     - ]"]}, {"id": "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions", "kind": "failed", "fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99", "lines": ["E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "935656e8f0a0d25b86161ae86d5398104139ded168ee18e4daea73089fc35b90", "lines": ["E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_PLAN_CAPTURE_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_state.py::test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored
+  - failed: tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[transient-stored]
+  - failed: tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[velocity-stored]
+  - failed: tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+RED DIAG-P6-STATE-3BB51E-XB: pytest-B: 6 finding(s)

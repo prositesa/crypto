@@ -1,0 +1,7 @@
+The post-Phase-5 risk path still used marked daily loss, shared total-loss accounting and older defaults. This Phase 6 prerequisite separates each venue's realized daily result and total-loss high-water mark, keeps drawdown/total stops from flattening positions, and implements the approved automatic-resume classifications.
+
+The first checkpoint also records exact partial-close PAPER fee/funding attribution and preserves missing legacy economic facts as UNKNOWN. Actual SafeBox history/persistent boot state and native Source/FULL integration are being completed on this same branch; this draft is not release or phase acceptance.
+
+Validation: DIAG-P6-VENUE-69A843-XB on clean unchanged 69a843812a: 1239 passed, two legacy-wire-byte controls failed. The measured codec repair is f571d56a0c; its focused wire diagnostic is in progress. Ruff/mypy for the completed source slices pass. Integrated independent review is OPEN; native and qualifying checks remain.
+
+User V0 is complete: the product vault is absent and the vps env list has no exchange-key variable. No credentials, LIVE, production deployment or RouterOS changes occur in this draft.

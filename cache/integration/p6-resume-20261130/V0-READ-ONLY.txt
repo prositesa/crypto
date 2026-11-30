@@ -1,0 +1,35 @@
+Phase 6 V0: user-only read-only observation
+
+1. In the RouterOS terminal, run exactly:
+
+/container/envs/print proplist=list,key
+
+This prints environment-list names and variable names only. Do not add value,
+detail, export or print any environment values.
+
+2. Enter the existing product container yourself:
+
+/container/shell [find where name="trader-vps"]
+
+At its Linux shell, paste this block. It observes only /data/vault metadata;
+it does not open the vault, enumerate its contents, read or hash any file.
+
+python3 -I - <<'PY'
+import os
+import stat
+
+try:
+    info = os.lstat('/data/vault')
+except FileNotFoundError:
+    print('V0_VAULT status=ABSENT')
+except OSError as exc:
+    print('V0_VAULT status=UNKNOWN errno=' + str(exc.errno))
+else:
+    kind = 'SYMLINK' if stat.S_ISLNK(info.st_mode) else ('DIRECTORY' if stat.S_ISDIR(info.st_mode) else ('REGULAR_FILE' if stat.S_ISREG(info.st_mode) else 'OTHER'))
+    print('V0_VAULT status=PRESENT kind=' + kind + ' metadata_bytes=' + str(info.st_size))
+PY
+
+3. Send only the list/key rows from step 1 and the V0_VAULT line from step 2.
+Do not send other terminal history or any credentials. metadata_bytes is the
+entry's stat size; for a directory it is not a recursive content-size claim.
+No stop, recreate, import, environment change or key operation occurs here.

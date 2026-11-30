@@ -2,6 +2,7 @@
 
 usage: python -I watch_inbox.py --once        print the unread batch now; exit 0 if any, 1 if none, 2 if git failed
        python -I watch_inbox.py --loop [S]    wait (every S s, default 90) for an unread batch, print, exit 0
+       add --recipient codex-p6              use the isolated P6 recipient/state, not Claude's inbox
        python -I watch_inbox.py --ack         mark EXACTLY the printed batch (inbox_new.json) as seen
        python -I watch_inbox.py --seed       mark every current line seen (never to hide unread requests)
 Rules (Root's ACK-race findings of 2026-11-07, lesson 30): the printed batch is IMMUTABLE until its --ack;
@@ -17,7 +18,15 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 REPO = "C:/Users/NSDAA/CRYPTO"
-STATE = Path(REPO) / "_wf" / "claude-85437152" / "inbox"
+recipient = "claude"
+if "--recipient" in sys.argv:
+    place = sys.argv.index("--recipient") + 1
+    if place >= len(sys.argv) or sys.argv[place] not in {"claude", "codex-p6"}:
+        raise SystemExit("--recipient requires claude or codex-p6")
+    recipient = sys.argv[place]
+STATE = Path(REPO) / "_wf" / "claude-85437152" / (
+    "inbox" if recipient == "claude" else "inbox-codex-p6"
+)
 STATE.mkdir(parents=True, exist_ok=True)
 SEEN, NEW, NEW_JSON, LOCK = STATE / "seen.txt", STATE / "inbox_new.txt", STATE / "inbox_new.json", STATE / ".lock"
 PATTERN = re.compile(r"TO CLAUDE|RELEASED TO CLAUDE|Claude ?85437152[:,]|FOR CLAUDE|MERGE ACK (GIVEN|TRUE|for)|ACK(ED)? (for|PR)", re.I)
@@ -27,6 +36,9 @@ OWN = re.compile(r"^- \*\*TO CODEX 01a187fc, FROM|^- \*\*(TO ROOT FROM|ANSWER [^
                  # Claude's own plain or bold lines: '- ANSWER <date> <time> UTC TO ROOT FROM CLAUDE 85437152:' and
                  # '- TO ROOT[/CODEX] 01a187fc [AND ...] FROM CLAUDE 85437152 (...)'; the author is named before the first colon.
                  r"|^- (\*\*)?(ANSWER [0-9-]+ [0-9:]+ UTC )?TO [^:]*?FROM CLAUDE 85437152\b")
+if recipient == "codex-p6":
+    PATTERN = re.compile(r"\bTO P6\b|\b(?:HANDOVER )?TO CODEX\b[^:]*\b01a20b61\b", re.I)
+    OWN = re.compile(r"(?!)")
 NL = chr(10)
 LOCK_WAIT_S = 30
 
@@ -129,7 +141,8 @@ while True:
     batch, pending = poll(current)
     if batch:
         head = "line(s) of the UNACKED batch" if pending else "new or changed line(s)"
-        print(f"{len(batch)} {head} addressed to Claude (answer, then --ack):")
+        label = "Claude" if recipient == "claude" else "Codex P6"
+        print(f"{len(batch)} {head} addressed to {label} (answer, then --ack):")
         for l in batch:
             print("-", l[:600])
         sys.exit(0)

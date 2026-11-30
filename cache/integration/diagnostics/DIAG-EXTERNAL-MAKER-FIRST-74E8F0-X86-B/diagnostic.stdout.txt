@@ -1,0 +1,154 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_twap.py tests/unit/execution/test_maker_twap.py tests/unit/risk/test_slice_continuation_verify.py tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent tests/unit/execution/test_execution_summary.py tests/unit/service/test_tool_execution_summary.py tests/unit/adapters/okx/test_history_reads.py
+FF..F............F....................................................   [100%]
+=================================== FAILURES ===================================
+_ test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files _
+tests/unit/service/test_native_paper_twap.py:152: in test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+    run_async(first())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_twap.py:91: in first
+    report = await service.submit(
+src/trader/sys/service/paper_service.py:437: in submit
+    return await owner.submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:600: in submit
+    return await self._retain(self._submit(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:585: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:609: in _submit
+    return (await self._submit_result(intent, deadline_ns)).report
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:630: in _submit_result
+    maker = approval is not None and self._twap.runner.applies(approval)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_twap.py:239: in applies
+    and approved.order_kind is OrderKind.LIMIT
+                               ^^^^^^^^^^^^^^^
+E   AttributeError: type object 'OrderKind' has no attribute 'LIMIT'
+________ test_market_and_stop_remain_responsive_during_real_maker_wait _________
+tests/unit/service/test_native_paper_twap.py:226: in scenario
+    await resting.wait()
+tests/unit/service/test_native_paper_twap.py:213: in observed_wait
+    return await original_wait(event)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_paper_twap.py:262: in test_market_and_stop_remain_responsive_during_real_maker_wait
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_twap.py:225: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+__ test_maker_never_sends_next_child_without_terminal_and_protection_evidence __
+tests/unit/execution/test_maker_twap.py:81: in test_maker_never_sends_next_child_without_terminal_and_protection_evidence
+    assert twap.run.end is tools.TwapEnd.UNRESOLVED
+           ^^^^^^^^
+tests/unit/execution/test_execution_tools.py:1016: in run
+    (run,) = self.runs
+    ^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_actual_service_primary_submit_has_original_answer_and_unchanged_parent __
+tests/unit/service/test_default_paper_execution.py:687: in test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:656: in scenario
+    report = await service.submit(intent, deadline_ns=deadline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:437: in submit
+    return await owner.submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:600: in submit
+    return await self._retain(self._submit(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:585: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:609: in _submit
+    return (await self._submit_result(intent, deadline_ns)).report
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:630: in _submit_result
+    maker = approval is not None and self._twap.runner.applies(approval)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_twap.py:239: in applies
+    and approved.order_kind is OrderKind.LIMIT
+                               ^^^^^^^^^^^^^^^
+E   AttributeError: type object 'OrderKind' has no attribute 'LIMIT'
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 Task exception was never retrieved
+future: <Task finished name='Task-531' coro=<NativePaperService.submit() done, defined at /work/src/trader/sys/service/paper_service.py:434> exception=AttributeError("type object 'OrderKind' has no attribute 'LIMIT'")>
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 437, in submit
+    return await owner.submit(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 600, in submit
+    return await self._retain(self._submit(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 585, in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 609, in _submit
+    return (await self._submit_result(intent, deadline_ns)).report
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_execution.py", line 630, in _submit_result
+    maker = approval is not None and self._twap.runner.applies(approval)
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_twap.py", line 239, in applies
+    and approved.order_kind is OrderKind.LIMIT
+                               ^^^^^^^^^^^^^^^
+AttributeError: type object 'OrderKind' has no attribute 'LIMIT'
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+FAILED tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+FAILED tests/unit/execution/test_maker_twap.py::test_maker_never_sends_next_child_without_terminal_and_protection_evidence
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+4 failed, 66 passed in 134.36s (0:02:14)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T20:28:31.170111+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 492720, "steps": {"snapshot": {"exit": 0, "seconds": 100.0, "tail": "{\"files\": 2793, \"directories\": 207, \"skipped\": 0}", "files": 2793, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 137.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 66}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files", "kind": "failed", "fingerprint": "77ded0af7671d606e32565d7e33a404b9ea5f098996950430931d87f0f1704f5", "lines": ["E   AttributeError: type object 'OrderKind' has no attribute 'LIMIT'"]}, {"id": "tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/execution/test_maker_twap.py::test_maker_never_sends_next_child_without_terminal_and_protection_evidence", "kind": "failed", "fingerprint": "21bda27612b9e7aed2f99aa919e94e77acfb5b4f91b2891cfdcdc3a2ac4ee921", "lines": ["E   ValueError: not enough values to unpack (expected 1, got 0)"]}, {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent", "kind": "failed", "fingerprint": "77ded0af7671d606e32565d7e33a404b9ea5f098996950430931d87f0f1704f5", "lines": ["E   AttributeError: type object 'OrderKind' has no attribute 'LIMIT'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+  - failed: tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+  - failed: tests/unit/execution/test_maker_twap.py::test_maker_never_sends_next_child_without_terminal_and_protection_evidence
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+RED DIAG-EXTERNAL-MAKER-FIRST-74E8F0-X86-B: pytest-B: 5 finding(s)

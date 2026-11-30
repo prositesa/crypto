@@ -1,0 +1,117 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_twap.py tests/unit/execution/test_maker_twap.py tests/unit/execution/test_execution_tools.py tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+FF...................................................................... [ 91%]
+.......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files _
+tests/unit/service/test_native_paper_twap.py:153: in test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+    run_async(first())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_twap.py:103: in first
+    assert [key.slice for key in primary] == [0, 1]
+E   assert [0] == [0, 1]
+E     
+E     Right contains one more item: 1
+E     
+E     Full diff:
+E       [
+E           0,
+E     -     1,
+E       ]
+________ test_market_and_stop_remain_responsive_during_real_maker_wait _________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_native_paper_twap.py", line 306, in test_market_and_stop_remain_responsive_during_real_maker_wait
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_native_paper_twap.py", line 244, in scenario
+  |     async with cases._owner_case(
+  |                ~~~~~~~~~~~~~~~~~^
+  |         tmp_path, monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner):
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 141, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | BaseExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 132, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 269, in scenario
+    |     await _wait_until_resting(resting, submission)
+    |   File "/work/tests/unit/service/test_native_paper_twap.py", line 206, in _wait_until_resting
+    |     pytest.fail("actual maker submit completed before its resting wait")
+    |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/outcomes.py", line 162, in __call__
+    |     raise Failed(msg=reason, pytrace=pytrace)
+    | Failed: actual maker submit completed before its resting wait
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 138, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+    |     raise errors[0]
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 491, in _market_events
+    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 515, in _observe_market
+    |     result = await self._financial.observe_flat_market(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         self._runtime, deadline_ns=deadline_ns
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2193, in observe_flat_market
+    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2274, in _observe_market
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2503, in _run_market
+    |     operation = await self._new_market_operation(pending)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2425, in _new_market_operation
+    |     read_source = await repository.capture_source_async(snapshot.stamp, deadline_ns=deadline)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/risk/native_paper.py", line 4524, in capture_source_async
+    |     raise InvalidCommit("native PAPER source publisher unavailable")
+    | trader.risk.memory_store.InvalidCommit: native PAPER source publisher unavailable
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+FAILED tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+2 failed, 77 passed in 54.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T20:46:26.329092+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 402916, "steps": {"snapshot": {"exit": 0, "seconds": 71.1, "tail": "{\"files\": 2793, \"directories\": 207, \"skipped\": 0}", "files": 2793, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 57.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 77}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files", "kind": "failed", "fingerprint": "b48fb99718abffe595f275a7b5d0e0b485967c6b3ffdfaa8eb586f3dc7efe0fc", "lines": ["E   assert [0] == [0, 1]", "E", "E     Right contains one more item: 1", "E", "E     Full diff:", "E       [", "E           0,", "E     -     1,", "E       ]"]}, {"id": "tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait", "kind": "failed", "fingerprint": "4466748bcfb75d58c5cabfa3c563b3c3346090cb91bf205d0089bad3865d4b47", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in test_market_and_stop_remain_responsive_during_real_maker_wait", "  |     run_async(scenario())", "  |     ~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async", "  |     return asyncio.run(coroutine)", "  |            ~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in scenario", "  |     async with cases._owner_case(", "  |                ~~~~~~~~~~~~~~~~~^", "  |         tmp_path, monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner):", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | BaseExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     yield service, owner", "    |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in scenario", "    |     await _wait_until_resting(resting, submission)", "    |   File \"/work/tests/unit/service/test_native_paper_twap.py\", line N, in _wait_until_resting", "    |     pytest.fail(\"actual maker submit completed before its resting wait\")", "    |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/outcomes.py\", line N, in __call__", "    |     raise Failed(msg=reason, pytrace=pytrace)", "    | Failed: actual maker submit completed before its resting wait", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     await service.close()", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in close", "    |     await asyncio.shield(self._retirement)", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close", "    |     raise errors[0]", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _market_events", "    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "    |     result = await self._financial.observe_flat_market(", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |         self._runtime, deadline_ns=deadline_ns", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in observe_flat_market", "    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"FLAT\")", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "    |     raise outcome.error", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "    |     operation = await self._new_market_operation(pending)", "    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _new_market_operation", "    |     read_source = await repository.capture_source_async(snapshot.stamp, deadline_ns=deadline)", "    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/risk/native_paper.py\", line N, in capture_source_async", "    |     raise InvalidCommit(\"native PAPER source publisher unavailable\")", "    | trader.risk.memory_store.InvalidCommit: native PAPER source publisher unavailable", "    +------------------------------------"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_twap.py::test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
+  - failed: tests/unit/service/test_native_paper_twap.py::test_market_and_stop_remain_responsive_during_real_maker_wait
+RED DIAG-EXTERNAL-MAKER-REPAIR-86BB5C-X86-B: pytest-B: 3 finding(s)

@@ -10,8 +10,9 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN; PAPER/nonflat durable/restart natively proven. Current qualification: XB86 PASS/native84 PASS1 FAIL1 ERROR on251b, unclosed TCP transport/socket; allocation UNKNOWN. Diagnose retirement, then ONE final train/review/merge/publication.
-- CLAIM Root01a20925 / win-naji, claude/p5-path-merge / PR216: inherited P5 tests/unit/service/test_native_paper_{market_refresh,primary_observed,primary_effect_receiver}.py for measured native4 repairs; disjoint helper cache tasks, stopped P6 branch/Source5 held.
+- State: P5 OPEN; PAPER/nonflat durable/restart natively proven. Native prefix identifies one unretired AnyIO stream from the debt test. Approved PR188 maintenance is missing from this carrier; adopt its retained work, verify current failures, then ONE final train/review/merge/publication.
+- CLAIM Root01a20925 / win-naji, PR216: inherit own PR188 deps/ and requirements locks, scripts/lock.py, transport/test_lifecycle.py and scaffold/test_lock.py for approved AnyIO4.16; current P5 fixture claims stay. No foreign-branch write; stopped P6/Source5 held.
+- Shared-tool notice: scripts/lock.py adopts PR188's reviewed single pure-wheel maintenance binding; native resolver/age evidence is reused on unchanged inputs. linux_gate.py snapshot is already AST-identical and Tool5e stays unchanged.
 - EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.
 - EVIDENCE H: native A2030/B1 22000/B2 20141/B3 16846 PASS, 11 unique FAIL; clean identity/archive/owned cleanup .cache/integration/receipts/P5-FINAL-B670043-20261129-NATIVE-B3.json. B3 clock refusal precedes the reservation guard; internal cause UNKNOWN.
 - EVIDENCE 251b: official XB86 PASS/native84 PASS1 FAIL1 ERROR, clean source/archive/owned cleanup; load350/errors0. Failures are unraisable transport/socket warnings at noop setup/quality call; .cache/integration/qualifications/QUAL-P5-FINALFIX-251B-NATIVE-B-R1/result.json.
@@ -99,7 +100,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Two failures first (Now), then the ONE final train, review, merge, release, deploy. Reuse H3 4915, H2 200, H4, E14, P1; no extra default30E2E, second whole or whole-P6 gate. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Adopt retained approved AnyIO188 maintenance for measured resource gap; verify current failures, then ONE final train/review/merge/OptionB publication. Latest exit ledger governs retained proofs and approved51 transfers. |
 | P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

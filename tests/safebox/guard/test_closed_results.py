@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from decimal import Inexact, localcontext
 from fractions import Fraction
+from typing import TypedDict
 
 import pytest
 
@@ -23,6 +24,7 @@ from trader_safebox.guard.closed_results import (
     normalize_funding,
     normalize_kraken_fill,
     normalize_kraken_funding,
+    normalize_kraken_position_event,
 )
 from trader_safebox.wire import Family, Venue
 
@@ -444,3 +446,349 @@ def test_checkpoint_rejects_unknown_fields_and_noncanonical_ratio_without_losing
     with pytest.raises(AllocationHold, match="NOT_CANONICAL"):
         decode_state(bad)
     assert encode_state(opened.state) == original
+
+
+def kraken_position_row(**updates: object) -> dict[str, object]:
+    """Actual PositionUpdate payload keys; the enclosing element owns the source UID."""
+    return {
+        "accountUid": "PUBLIC-ACCOUNT",
+        "tradeable": "PF_XBTUSD",
+        "oldPosition": "0",
+        "newPosition": "3",
+        "oldAverageEntryPrice": "0",
+        "newAverageEntryPrice": "100",
+        "positionChange": "open",
+        "timestamp": 1001,
+        "updateReason": "trade",
+        "fillTime": 1000,
+        "fee": "1.2",
+        "feeCurrency": "USD",
+        "realizedPnL": "0",
+        "executionUid": "PUBLIC-OWNED-EXECUTION",
+        "executionPrice": "100",
+        "executionSize": "3",
+        "tradeType": "userExecution",
+        "fundingRealizationTime": 1001,
+        "realizedFunding": "0",
+        "settlementPrice": "0",
+        **updates,
+    }
+
+
+def kraken_subject() -> Instrument:
+    return replace(instrument(Venue.KRAKEN, "USD"), symbol="PF_XBTUSD", segment="KRAKEN_PF")
+
+
+class KrakenPositionEvent(TypedDict):
+    PositionUpdate: dict[str, object]
+
+
+class KrakenPositionElement(TypedDict):
+    uid: str
+    event: KrakenPositionEvent
+
+
+def test_native_kraken_position_partial_exit_allocates_whole_position_funding_once() -> None:
+    subject = kraken_subject()
+    element: KrakenPositionElement = {
+        "uid": "PUBLIC-POSITION-OPEN",
+        "event": {"PositionUpdate": kraken_position_row()},
+    }
+    native = normalize_kraken_position_event(
+        element["event"]["PositionUpdate"],
+        source_id=element["uid"],
+        instrument=subject,
+        usd_price=F(1),
+        arming=True,
+        client_id="PUBLIC-JOURNAL-JOINED",
+    )
+    assert len(native) == 1
+    opening = native[0]
+    assert isinstance(opening, ClosedFill)
+    opened = apply_fill(AllocatorState(venue=Venue.KRAKEN, inventory_complete=True), opening)
+    assert opened.closes == ()
+    assert opened.fast_costs[0].net_usd == F("-1.2")
+    partial = normalize_kraken_position_event(
+        kraken_position_row(
+            oldPosition="3",
+            newPosition="2",
+            oldAverageEntryPrice="100",
+            positionChange="reduce",
+            timestamp=2001,
+            fillTime=2000,
+            fee="0.3",
+            realizedPnL="-10",
+            executionUid="PUBLIC-PARTIAL-EXIT",
+            executionPrice="90",
+            executionSize="1",
+            fundingRealizationTime=2001,
+            realizedFunding="-0.9",
+        ),
+        source_id="PUBLIC-POSITION-PARTIAL",
+        instrument=subject,
+        usd_price=F(1),
+        arming=False,
+        client_id="PUBLIC-JOURNAL-JOINED",
+    )
+    funding, exit_fill = partial
+    assert isinstance(funding, Funding)
+    assert isinstance(exit_fill, ClosedFill)
+    assert funding.source_id == exit_fill.source_id
+    assert funding.source_key != exit_fill.source_key
+    assert funding.utc_ns > exit_fill.utc_ns
+    assert funding.record_ns == exit_fill.record_ns
+    funded = apply_funding(decode_state(encode_state(opened.state)), funding)
+    assert funded.fast_costs[0].net_usd == F("-0.9")
+    closed = apply_fill(funded.state, exit_fill)
+    assert closed.closes[0].net_usd == -11
+    assert closed.closes[0].fast_cash_usd == F("-10.3")
+    assert closed.closes[0].closed_ns == 2_000_000_000
+    assert closed.closes[0].arming is True
+    assert closed.state.positions[0].signed_qty == 2
+    assert closed.state.positions[0].open_cost == F("-1.4")
+    assert decode_state(encode_state(closed.state)) == closed.state
+    assert apply_fill(closed.state, exit_fill).closes == ()
+
+
+def test_native_kraken_funding_requires_actual_position_prefix_and_unchanged_basis() -> None:
+    subject = kraken_subject()
+    opened = apply_fill(
+        AllocatorState(venue=Venue.KRAKEN, inventory_complete=True),
+        fill(subject, "1", "2", "100", "-0.2"),
+    )
+    row = kraken_position_row(
+        oldPosition="2",
+        newPosition="2",
+        oldAverageEntryPrice="100",
+        updateReason="fundingRealisation",
+        timestamp=3001,
+        fee="0",
+        fundingRealizationTime=3000,
+        realizedFunding="-0.4",
+    )
+    events = normalize_kraken_position_event(
+        row, source_id="PUBLIC-FUNDING", instrument=subject, usd_price=F(1), arming=False
+    )
+    assert len(events) == 1
+    funding = events[0]
+    assert isinstance(funding, Funding)
+    funded = apply_funding(opened.state, funding)
+    assert funded.closes == ()
+    assert funded.fast_costs[0].at_ns == 3_000_000_000
+    assert funded.state.positions[0].open_cost == F("-0.6")
+    for foreign in (replace(funding, position_before=F(3)), replace(funding, entry_before=F(99))):
+        with pytest.raises(AllocationHold, match="PREFIX_MISMATCH"):
+            apply_funding(opened.state, foreign)
+    with pytest.raises(AllocationHold, match="ENTRY_BASIS_CHANGED"):
+        normalize_kraken_position_event(
+            {**row, "newAverageEntryPrice": "99"},
+            source_id="PUBLIC-FUNDING",
+            instrument=subject,
+            usd_price=F(1),
+            arming=False,
+        )
+
+
+def test_native_kraken_entry_basis_rounding_is_retained_as_observed() -> None:
+    subject = kraken_subject()
+    opened = apply_fill(
+        AllocatorState(venue=Venue.KRAKEN, inventory_complete=True),
+        fill(subject, "1", "2", "100", "-0.2"),
+    )
+    native = normalize_kraken_position_event(
+        kraken_position_row(
+            oldPosition="2",
+            oldAverageEntryPrice="100",
+            newAverageEntryPrice="100.33333333",
+            executionSize="1",
+            executionPrice="101",
+            fee="0.1",
+        ),
+        source_id="PUBLIC-ADD",
+        instrument=subject,
+        usd_price=F(1),
+        arming=True,
+        client_id="PUBLIC-JOURNAL-JOINED",
+    )[0]
+    assert isinstance(native, ClosedFill)
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        added = apply_fill(opened.state, native)
+    assert added.state.positions[0].entry_price == F("100.33333333")
+    assert added.state.positions[0].entry_price != F(301, 3)
+    with pytest.raises(AllocationHold, match="ENTRY_BASIS_PREFIX_MISMATCH"):
+        apply_fill(opened.state, replace(native, entry_before=F(99)))
+
+
+def test_native_kraken_settlement_closes_only_proven_entire_owned_position() -> None:
+    subject = kraken_subject()
+    opened = apply_fill(
+        AllocatorState(venue=Venue.KRAKEN, inventory_complete=True),
+        fill(subject, "1", "2", "100", "-0.2"),
+    )
+    row = kraken_position_row(
+        oldPosition="2",
+        newPosition="0",
+        oldAverageEntryPrice="100",
+        newAverageEntryPrice="0",
+        updateReason="settlement",
+        settlementPrice="110",
+        realizedPnL="20",
+        fee="0",
+    )
+    native = normalize_kraken_position_event(
+        row, source_id="PUBLIC-SETTLEMENT", instrument=subject, usd_price=F(1), arming=False
+    )[0]
+    assert isinstance(native, ClosedFill)
+    closed = apply_fill(opened.state, native)
+    assert closed.state.positions == ()
+    assert closed.closes[0].net_usd == F("19.8")
+    assert closed.closes[0].fast_cash_usd == 20
+    with pytest.raises(AllocationHold, match="SETTLEMENT_CLOSE_REQUIRED"):
+        normalize_kraken_position_event(
+            {**row, "newPosition": "1"},
+            source_id="PUBLIC-SETTLEMENT",
+            instrument=subject,
+            usd_price=F(1),
+            arming=False,
+        )
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("tradeable", "PF_ETHUSD", "INSTRUMENT_MISMATCH"),
+        ("executionUid", "", "ID_REQUIRED"),
+        ("executionSize", "2", "EXECUTION_SIZE_MISMATCH"),
+        ("feeCurrency", "USDT", "CURRENCY_MISMATCH"),
+        ("updateReason", "unknown", "UPDATE_REASON_UNKNOWN"),
+        ("newAverageEntryPrice", "0", "ENTRY_BASIS_REQUIRED"),
+        ("fillTime", None, "EVENT_TIME_REQUIRED"),
+    ],
+)
+def test_native_kraken_position_unknown_fields_hold(field: str, value: object, reason: str) -> None:
+    with pytest.raises(AllocationHold, match=reason):
+        normalize_kraken_position_event(
+            kraken_position_row(**{field: value}),
+            source_id="PUBLIC-POSITION",
+            instrument=kraken_subject(),
+            usd_price=F(1),
+            arming=True,
+            client_id="PUBLIC-JOURNAL-JOINED",
+        )
+
+
+@pytest.mark.parametrize("missing", ["source_id", "client_id"])
+def test_native_kraken_position_requires_original_wrapper_uid_and_ownership_join(
+    missing: str,
+) -> None:
+    with pytest.raises(AllocationHold, match="ID_REQUIRED"):
+        normalize_kraken_position_event(
+            kraken_position_row(),
+            source_id="" if missing == "source_id" else "PUBLIC-POSITION",
+            instrument=kraken_subject(),
+            usd_price=F(1),
+            arming=True,
+            client_id=None if missing == "client_id" else "PUBLIC-JOURNAL-JOINED",
+        )
+
+
+@pytest.mark.parametrize("venue", [Venue.BINANCE, Venue.OKX])
+def test_native_trade_id_one_on_two_symbols_never_collides_and_replays_stay_separate(
+    venue: Venue,
+) -> None:
+    first_subject = replace(
+        instrument(venue), symbol="BTCUSDT" if venue is Venue.BINANCE else "BTC-USDT-SWAP"
+    )
+    second_subject = replace(
+        first_subject, symbol="ETHUSDT" if venue is Venue.BINANCE else "ETH-USDT-SWAP"
+    )
+    if venue is Venue.BINANCE:
+        first_row: dict[str, object] = {
+            "id": 1,
+            "symbol": first_subject.symbol,
+            "qty": "2",
+            "price": "100",
+            "commission": "0.2",
+            "commissionAsset": "USDT",
+            "realizedPnl": "0",
+            "side": "BUY",
+            "time": 1000,
+        }
+        second_row = {**first_row, "symbol": second_subject.symbol}
+    else:
+        first_row = {
+            "tradeId": "1",
+            "instId": first_subject.symbol,
+            "fillSz": "2",
+            "fillPx": "100",
+            "fee": "-0.2",
+            "feeCcy": "USDT",
+            "fillPnl": "0",
+            "side": "buy",
+            "fillTime": "1000",
+        }
+        second_row = {**first_row, "instId": second_subject.symbol}
+    first = normalize_fill(venue, first_row, instrument=first_subject, usd_price=F(1), arming=True)
+    second = normalize_fill(
+        venue, second_row, instrument=second_subject, usd_price=F(1), arming=True
+    )
+    assert first.source_id == second.source_id == "1"
+    assert first.source_key != second.source_key
+    assert first_subject.symbol in first.stream
+    assert second_subject.symbol in second.stream
+    first_applied = apply_fill(AllocatorState(venue=venue, inventory_complete=True), first)
+    assert apply_fill(first_applied.state, first).fast_costs == ()
+    second_applied = apply_fill(first_applied.state, second)
+    assert len(second_applied.state.positions) == 2
+    assert second_applied.fast_costs[0].net_usd == F("-0.2")
+    assert apply_fill(second_applied.state, second).fast_costs == ()
+    assert decode_state(encode_state(second_applied.state)) == second_applied.state
+    with pytest.raises(AllocationHold, match="SOURCE_ID_CONFLICT"):
+        apply_fill(second_applied.state, replace(second, fee=F("-0.3")))
+
+
+def test_native_bybit_session_size_is_signed_for_short_position() -> None:
+    subject = replace(instrument(Venue.BYBIT, "USDC"), symbol="BTCPERP")
+    opened = apply_fill(
+        AllocatorState(venue=Venue.BYBIT, inventory_complete=True),
+        fill(subject, "1", "-2", "100", "-0.2"),
+    )
+    row: dict[str, object] = {
+        "id": "PUBLIC-SHORT-SESSION",
+        "symbol": subject.symbol,
+        "currency": "USDC",
+        "category": "linear",
+        "type": "SETTLEMENT",
+        "side": "Sell",
+        "size": "-2",
+        "transactionTime": "2",
+        "cashFlow": "20",
+        "funding": "-0.4",
+        "fee": "0",
+        "change": "19.6",
+    }
+    native = normalize_bybit_settlement(
+        row,
+        instrument=subject,
+        usd_price=F(1),
+        position_qty=F(-2),
+        entry_price=F(90),
+        basis_utc_ns=2_000_000,
+    )
+    settled = apply_settlement(opened.state, native)
+    assert settled.closes == ()
+    assert settled.state.positions[0].signed_qty == -2
+    assert settled.state.positions[0].entry_price == 90
+    assert settled.state.positions[0].open_cost == F("19.4")
+    assert settled.fast_costs[0].net_usd == F("19.6")
+    with pytest.raises(AllocationHold, match="POSITION_PREFIX_MISMATCH"):
+        normalize_bybit_settlement(
+            {**row, "size": "2"},
+            instrument=subject,
+            usd_price=F(1),
+            position_qty=F(-2),
+            entry_price=F(90),
+            basis_utc_ns=2_000_000,
+        )

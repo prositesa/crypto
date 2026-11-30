@@ -94,6 +94,9 @@ class ClosedFill:
     direct_closed_net: Fraction | None = None
     closed_qty: Fraction | None = None
     position_before: Fraction | None = None
+    entry_before: Fraction | None = None
+    entry_after: Fraction | None = None
+    record_ns: int | None = None
 
     def __post_init__(self) -> None:
         _event_inputs(self.instrument, self.stream, self.source_id, self.utc_ns, self.usd_price)
@@ -113,6 +116,11 @@ class ClosedFill:
             raise AllocationHold("NONNEGATIVE_CLOSED_QUANTITY_REQUIRED")
         if self.position_before is not None:
             _fraction(self.position_before)
+        for entry in (self.entry_before, self.entry_after):
+            if entry is not None:
+                _fraction(entry, positive=True)
+        if self.record_ns is not None:
+            whole(self.record_ns, "native record UTC")
 
     @property
     def source_key(self) -> tuple[str, str, str]:
@@ -131,10 +139,19 @@ class Funding:
     utc_ns: int
     amount: Fraction
     usd_price: Fraction
+    position_before: Fraction | None = None
+    entry_before: Fraction | None = None
+    record_ns: int | None = None
 
     def __post_init__(self) -> None:
         _event_inputs(self.instrument, self.stream, self.source_id, self.utc_ns, self.usd_price)
         _fraction(self.amount)
+        if self.position_before is not None:
+            _fraction(self.position_before)
+        if self.entry_before is not None:
+            _fraction(self.entry_before, positive=True)
+        if self.record_ns is not None:
+            whole(self.record_ns, "native record UTC")
 
     @property
     def source_key(self) -> tuple[str, str, str]:
@@ -284,9 +301,15 @@ def _admit(state: AllocatorState, event: ClosedFill | Funding | SessionSettlemen
         if state.last_digest != event.digest:
             raise AllocationHold("ECONOMIC_SOURCE_ID_CONFLICT")
         return False
-    if state.last_utc_ns is not None and event.utc_ns < state.last_utc_ns:
+    if state.last_utc_ns is not None and _record_time(event) < state.last_utc_ns:
         raise AllocationHold("ECONOMIC_EVENT_ORDER_UNKNOWN")
     return True
+
+
+def _record_time(event: ClosedFill | Funding | SessionSettlement) -> int:
+    if isinstance(event, (ClosedFill, Funding)) and event.record_ns is not None:
+        return event.record_ns
+    return event.utc_ns
 
 
 def _next(
@@ -303,7 +326,7 @@ def _next(
         positions=tuple(sorted(rows, key=lambda row: row.instrument.key)),
         last_source_key=event.source_key,
         last_digest=event.digest,
-        last_utc_ns=event.utc_ns,
+        last_utc_ns=_record_time(event),
     )
 
 
@@ -339,6 +362,8 @@ def apply_fill(state: AllocatorState, fill: ClosedFill) -> Allocation:
     old_qty = Fraction(0) if prior is None else prior.signed_qty
     if fill.position_before is not None and fill.position_before != old_qty:
         raise AllocationHold("OWNED_POSITION_PREFIX_MISMATCH")
+    if fill.entry_before is not None and (prior is None or fill.entry_before != prior.entry_price):
+        raise AllocationHold("OWNED_ENTRY_BASIS_PREFIX_MISMATCH")
     reducing = bool(old_qty and (old_qty > 0) != (fill.signed_qty > 0))
     closed = min(abs(old_qty), abs(fill.signed_qty)) if reducing else Fraction(0)
     if fill.closed_qty is not None and fill.closed_qty != closed:
@@ -389,6 +414,8 @@ def _after_fill(
             prior.entry_price * abs(prior.signed_qty) + fill.price * abs(fill.signed_qty)
         ) / abs(quantity)
         arming = prior.arming
+    if fill.entry_after is not None:
+        entry = fill.entry_after
     return PositionCarry(
         instrument=fill.instrument,
         signed_qty=quantity,
@@ -405,6 +432,14 @@ def apply_funding(state: AllocatorState, funding: Funding) -> Allocation:
     if not _admit(state, funding):
         return Allocation(state=state)
     prior = _position(state, funding.instrument)
+    if funding.position_before is not None and funding.position_before != (
+        Fraction(0) if prior is None else prior.signed_qty
+    ):
+        raise AllocationHold("OWNED_POSITION_PREFIX_MISMATCH")
+    if funding.entry_before is not None and (
+        prior is None or funding.entry_before != prior.entry_price
+    ):
+        raise AllocationHold("OWNED_ENTRY_BASIS_PREFIX_MISMATCH")
     if prior is None and funding.amount:
         raise AllocationHold("FUNDING_WITHOUT_OWNED_POSITION")
     position = None if prior is None else replace(prior, open_cost=prior.open_cost + funding.amount)
@@ -498,6 +533,16 @@ def event_digest(event: ClosedFill | Funding | SessionSettlement) -> str:
         )
     else:
         raise AllocationHold("NATIVE_ECONOMIC_EVENT_REQUIRED")
+    if isinstance(event, (ClosedFill, Funding)):
+        # Preserve old event fingerprints when none of the newly served facts exists.
+        for name in ("entry_before", "record_ns"):
+            fact = getattr(event, name)
+            if fact is not None:
+                body[name] = _ratio(fact) if isinstance(fact, Fraction) else fact
+        if isinstance(event, ClosedFill) and event.entry_after is not None:
+            body["entry_after"] = _ratio(event.entry_after)
+        if isinstance(event, Funding) and event.position_before is not None:
+            body["position_before"] = _ratio(event.position_before)
     return sha256(
         json.dumps(body, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     ).hexdigest()
@@ -742,6 +787,7 @@ def normalize_fill(
     """Normalize an already journal-joined REST fill; no ownership is inferred here.
 
     Binance userTrades, Bybit execution/list and OKX fills retain native fields.
+    Binance and OKX trade IDs are scoped to their native symbol, not the venue.
     Bybit REST has no execPnl; its owned fill basis supplies the gross calculation.
     A cumulative closedPnl record cannot stand in for an execution's UTC result.
     """
@@ -769,7 +815,11 @@ def normalize_fill(
         closed_qty = _number(row, "closedSize") * instrument.quantity_multiplier
     return ClosedFill(
         instrument=instrument,
-        stream=fields.stream,
+        stream=(
+            fields.stream + ":" + _text(row, fields.symbol).upper()
+            if venue in {Venue.BINANCE, Venue.OKX}
+            else fields.stream
+        ),
         source_id=_text(row, fields.source_id),
         utc_ns=_timestamp(row.get(fields.timestamp)),
         signed_qty=quantity if side == "BUY" else -quantity,
@@ -842,7 +892,11 @@ def normalize_funding(
     instrument: Instrument,
     usd_price: Fraction,
 ) -> Funding:
-    """Normalize actual posted funding, excluding transfers and open USDC settlement PnL."""
+    """Normalize actual posted funding, excluding transfers and open USDC settlement PnL.
+
+    Binance tranId is unique per user/incomeType; this stream admits only FUNDING_FEE.
+    Bybit transaction-log id and OKX billId are native account-wide unique identifiers.
+    """
     if venue is Venue.BINANCE:
         _matching_row(venue, instrument, row, "symbol", "asset")
         if row.get("incomeType") != "FUNDING_FEE":
@@ -952,3 +1006,131 @@ def _bybit_change(row: Mapping[str, object]) -> None:
     expected = _number(row, "cashFlow") + _number(row, "funding") - _number(row, "fee")
     if _number(row, "change") != expected:
         raise AllocationHold("NATIVE_CASH_COMPONENTS_MISMATCH")
+
+
+def _kraken_entry(row: Mapping[str, object], position: Fraction, field: str) -> Fraction | None:
+    if not position:
+        return None  # a flat native position has no entry basis to preserve
+    entry = _number(row, field)
+    if entry <= 0:
+        raise AllocationHold("KRAKEN_POSITION_ENTRY_BASIS_REQUIRED")
+    return entry
+
+
+def _kraken_position_fee(row: Mapping[str, object], instrument: Instrument) -> Fraction:
+    fee = _number(row, "fee")
+    currency = row.get("feeCurrency")
+    if currency != instrument.settle_asset and not (currency == "" and fee == 0):
+        raise AllocationHold("NATIVE_ECONOMIC_CURRENCY_MISMATCH")
+    return -fee
+
+
+def _kraken_position_funding(
+    row: Mapping[str, object],
+    source_id: str,
+    instrument: Instrument,
+    usd_price: Fraction,
+    record_ns: int,
+) -> Funding:
+    before = _number(row, "oldPosition") * instrument.quantity_multiplier
+    return Funding(
+        instrument=instrument,
+        stream="KRAKEN_POSITION_FUNDING",
+        source_id=source_id,
+        utc_ns=_timestamp(row.get("fundingRealizationTime")),
+        amount=_number(row, "realizedFunding"),
+        usd_price=usd_price,
+        position_before=before,
+        entry_before=_kraken_entry(row, before, "oldAverageEntryPrice"),
+        record_ns=record_ns,
+    )
+
+
+def _kraken_position_fill(
+    row: Mapping[str, object],
+    source_id: str,
+    instrument: Instrument,
+    usd_price: Fraction,
+    record_ns: int,
+    *,
+    arming: bool,
+) -> ClosedFill:
+    before = _number(row, "oldPosition") * instrument.quantity_multiplier
+    after = _number(row, "newPosition") * instrument.quantity_multiplier
+    delta = after - before
+    settlement = row.get("updateReason") == "settlement"
+    if settlement:
+        if not before or after:
+            raise AllocationHold("KRAKEN_PERPETUAL_SETTLEMENT_CLOSE_REQUIRED")
+        price, utc = _number(row, "settlementPrice"), _timestamp(row.get("timestamp"))
+    else:
+        _text(row, "executionUid")  # caller joins this exact execution to its gate-owned order
+        size = _number(row, "executionSize") * instrument.quantity_multiplier
+        if size <= 0 or size != abs(delta):
+            raise AllocationHold("KRAKEN_POSITION_EXECUTION_SIZE_MISMATCH")
+        price, utc = _number(row, "executionPrice"), _timestamp(row.get("fillTime"))
+    return ClosedFill(
+        instrument=instrument,
+        stream="KRAKEN_POSITION_SETTLEMENT" if settlement else "KRAKEN_POSITION_TRADE",
+        source_id=source_id,
+        utc_ns=utc,
+        signed_qty=delta,
+        price=price,
+        fee=_kraken_position_fee(row, instrument),
+        usd_price=usd_price,
+        arming=arming,
+        gross_realized_pnl=_number(row, "realizedPnL"),
+        position_before=before,
+        entry_before=_kraken_entry(row, before, "oldAverageEntryPrice"),
+        entry_after=_kraken_entry(row, after, "newAverageEntryPrice"),
+        record_ns=record_ns,
+    )
+
+
+def normalize_kraken_position_event(
+    row: Mapping[str, object],
+    *,
+    source_id: str,
+    instrument: Instrument,
+    usd_price: Fraction,
+    arming: bool,
+    client_id: str | None = None,
+) -> tuple[Funding | ClosedFill, ...]:
+    """Read actual elements[].event.PositionUpdate; source_id is elements[].uid.
+
+    https://docs.kraken.com/api-reference/account-history/get-position-update-events
+    https://support.kraken.com/articles/4844359082772-linear-multi-collateral-derivatives-contract-specifications
+    Accumulated funding settles for the entire pre-change position when its size changes.
+    The caller proves executionUid -> its execution -> the exact gate journal row.
+    Funding posted by a position change is carried before allocating the exit;
+    the caller commits every returned component and its cash deltas in ONE FULL.
+    Event cash UTC and native record ordering remain distinct original facts.
+    """
+    _label(source_id)
+    if instrument.venue is not Venue.KRAKEN or instrument.settle_asset != "USD":
+        raise AllocationHold("KRAKEN_NATIVE_USD_POSITION_REQUIRED")
+    if _text(row, "tradeable").upper() != instrument.symbol.upper():
+        raise AllocationHold("NATIVE_ECONOMIC_INSTRUMENT_MISMATCH")
+    record_ns = _timestamp(row.get("timestamp"))
+    reason = _text(row, "updateReason")
+    if reason == "fundingRealisation":
+        before = _number(row, "oldPosition") * instrument.quantity_multiplier
+        after = _number(row, "newPosition") * instrument.quantity_multiplier
+        if before != after or _number(row, "realizedPnL") or _kraken_position_fee(row, instrument):
+            raise AllocationHold("KRAKEN_FUNDING_POSITION_COMPONENTS_MISMATCH")
+        if _kraken_entry(row, before, "oldAverageEntryPrice") != _kraken_entry(
+            row, after, "newAverageEntryPrice"
+        ):
+            raise AllocationHold("KRAKEN_FUNDING_ENTRY_BASIS_CHANGED")
+        return (_kraken_position_funding(row, source_id, instrument, usd_price, record_ns),)
+    if reason not in {"trade", "settlement"}:
+        raise AllocationHold("KRAKEN_POSITION_UPDATE_REASON_UNKNOWN")
+    if reason == "trade":
+        _label(client_id)  # no source-ID prefix substitutes for the parent's journal proof
+    result: tuple[Funding | ClosedFill, ...] = ()
+    if _number(row, "realizedFunding"):
+        result = (_kraken_position_funding(row, source_id, instrument, usd_price, record_ns),)
+    return (
+        *result,
+        _kraken_position_fill(row, source_id, instrument, usd_price, record_ns, arming=arming),
+    )

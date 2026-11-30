@@ -1149,7 +1149,7 @@ async def _restore_invalidated_clock_before_recollection(
 
 
 async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None:
-    """Only the actual bound Clock service produces the successor observation."""
+    """Publish the actual owned Clock while retaining financial siblings."""
     before = case.owner._capture_root()
     if mode == "probe":
         assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
@@ -1157,12 +1157,18 @@ async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None
         assert mode == "invalidate"
         case.clock.service.invalidate()
     current = case.owner._capture_root()
-    assert current.clock is not before.clock
-    assert current.clock.source is before.clock.source
-    assert current.clock.snapshot.invalidated is (mode == "invalidate")
-    assert current.head == before.head
-    for name in ("books", "receipts", "contexts", "records", "market"):
-        assert getattr(current, name) is getattr(before, name), name
+    clock_changed = current.clock is not before.clock
+    assert clock_changed, "clock"
+    clock_source_unchanged = current.clock.source is before.clock.source
+    assert clock_source_unchanged, "clock.source"
+    invalidation_matches = current.clock.snapshot.invalidated is (mode == "invalidate")
+    assert invalidation_matches, "clock.snapshot.invalidated"
+    head_unchanged = current.head == before.head
+    assert head_unchanged, "head"
+    # The owned Clock preserves concurrent market-only publications and their restrictions.
+    for name in ("books", "receipts", "contexts", "records"):
+        unchanged = getattr(current, name) is getattr(before, name)
+        assert unchanged, name
 
 
 def _actual_no_effect_stale_return(

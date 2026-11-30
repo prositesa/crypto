@@ -1165,7 +1165,13 @@ def test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restore
             await case.financial.quiesce_economic()
             assert venue._saved is saved
             assert case.paper._financial_cut is financial
-            assert case.owner._capture_root() is root
+            current = case.owner._capture_root()
+            # Rollback retains money and journal state while Clock/market can publish.
+            unchanged = current.head == root.head
+            assert unchanged, "head"
+            for name in ("books", "receipts", "contexts", "records"):
+                unchanged = getattr(current, name) is getattr(root, name)
+                assert unchanged, name
             assert case.owner.machine_snapshot() == machine
             assert await physical_census(case) == census
             healthy = await case.financial.observe_flat_market(

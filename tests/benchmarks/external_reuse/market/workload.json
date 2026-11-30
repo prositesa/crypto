@@ -21,7 +21,8 @@
     "submit malformed JSON then restore from the same captured snapshot and suffix",
     "OKX: append an empty same-sequence heartbeat with venue timestamp advanced by 1000ms"
   ],
-  "oracle": "independent absolute-quantity dictionary on each known-valid capture path, top five normalized Decimal levels; explicit availability and heartbeat expectations",
+  "oracle": "TOP5_REPLAY_NOT_FULL_BOOK: independent absolute-quantity dictionary on each known-valid capture path, top five normalized Decimal levels, final known sequence and event timestamp; explicit availability and heartbeat expectations",
+  "control_gate": "every venue/provider must pass normal_capture before any fault result can be PASS; only PASS arms are eligible for performance comparison",
   "boundaries": [
     "Binance: snapshot parse/install and update seam; no REST fetch/scheduling claim",
     "Kraken: recorded SOL data is already a trimmed subset; no full-book replay claim",

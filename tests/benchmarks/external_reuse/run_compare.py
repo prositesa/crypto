@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from prepare_env import prepare
+from common import run_child
 
 
 HERE = Path(__file__).resolve().parent
@@ -66,16 +67,20 @@ def main() -> int:
                 "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
             }
             try:
-                with (directory / f"{name}.log").open("w", encoding="utf-8") as log:
-                    done = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT,
-                                          timeout=600, check=False, start_new_session=True)
+                done = run_child(command, env=env, log=directory / f"{name}.log", timeout=600)
                 result["components"][name] = {
-                    "exit": done.returncode,
+                    **done,
                     "report": json.loads(output.read_text(encoding="utf-8")) if output.exists() else None,
                     "log": (directory / f"{name}.log").read_text(encoding="utf-8", errors="replace"),
                 }
             except subprocess.TimeoutExpired as exc:
                 result["components"][name] = {"status": "SUBJECT_TIMED_OUT", "seconds": exc.timeout}
+            except (OSError, ValueError) as exc:
+                result["components"][name] = {
+                    "status": "HARNESS_OR_ARTIFACT_ERROR", "error": f"{type(exc).__name__}: {exc}",
+                    "log": (directory / f"{name}.log").read_text(encoding="utf-8", errors="replace")
+                    if (directory / f"{name}.log").exists() else "",
+                }
             print(f"EXTERNAL_COMPONENT {name} exit={result['components'][name].get('exit')}", flush=True)
     raw = json.dumps(result, sort_keys=True, default=str).encode("utf-8")
     (directory / "bundle.json").write_bytes(raw + b"\n")

@@ -14,12 +14,39 @@ import math
 import os
 import platform
 import resource
+import signal
 import statistics
+import subprocess
 import time
 import tracemalloc
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
+
+
+def run_child(
+    command: list[str], *, log: Path, timeout: float, env: dict[str, str] | None = None
+) -> dict[str, Any]:
+    """Bound and reap the entire owned session before another measurement starts."""
+    with log.open("w", encoding="utf-8") as handle:
+        process = subprocess.Popen(command, env=env, stdout=handle, stderr=subprocess.STDOUT,
+                                   start_new_session=True)
+        try:
+            return {"exit": process.wait(timeout=timeout), "timed_out": False}
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            code = process.wait(timeout=30)
+            return {"exit": code, "timed_out": True, "timeout_seconds": timeout}
+        except BaseException:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait(timeout=30)
+            raise
 
 
 def percentile(values: list[int | float], percent: float) -> float:
@@ -49,7 +76,8 @@ def compare(
         for _ in range(warmup):
             arms[name]()
     for sample in range(samples):
-        order = names[sample % len(names):] + names[:sample % len(names)]
+        rotation = (sample // 2) % len(names)
+        order = names[rotation:] + names[:rotation]
         if sample % 2:
             order.reverse()
         for name in order:

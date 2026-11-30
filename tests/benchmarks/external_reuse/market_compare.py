@@ -83,6 +83,7 @@ class Scenario:
     expected_top: str | None = None
     expected_event_ms: int | None = None
     fixture_note: str = ""
+    expected_sequence: int | None = None
 
 
 def _read_capture(path: Path) -> list[dict[str, Any]]:
@@ -171,6 +172,14 @@ def _mutation_target(venue: str, row: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
+def _tail_metadata(venue: str, row: dict[str, Any]) -> tuple[int, int]:
+    target = _mutation_target(venue, row)
+    sequence_key = {"binance": "u", "bybit": "u", "okx": "seqId", "kraken": "seq"}[venue]
+    timestamp_key = {"binance": "E", "bybit": "ts", "okx": "ts", "kraken": "timestamp"}[venue]
+    timestamp_source = row if venue == "bybit" else target
+    return int(target[sequence_key]), int(timestamp_source[timestamp_key])
+
+
 def build_scenarios() -> tuple[list[Scenario], list[dict[str, Any]]]:
     sources, evidence = _source_rows()
     scenarios: list[Scenario] = []
@@ -181,7 +190,8 @@ def build_scenarios() -> tuple[list[Scenario], list[dict[str, Any]]]:
         note = "captured prefix"
         if venue == "kraken":
             note = "recorded SOL prices on an explicitly trimmed 25-level subset; no full-book claim"
-        scenarios.append(Scenario(venue, "normal_capture", events, len(events) - 1, True, _oracle_top(venue, rows), fixture_note=note))
+        last_sequence, last_ms = _tail_metadata(venue, rows[-1])
+        scenarios.append(Scenario(venue, "normal_capture", events, len(events) - 1, True, _oracle_top(venue, rows), expected_event_ms=last_ms, fixture_note=note, expected_sequence=last_sequence))
         prefix = list(events[:4])
         for name, payload in (("duplicate", events[3].raw), ("out_of_order", events[2].raw), ("gap", events[5].raw if len(events) > 5 else events[-1].raw)):
             sequence = tuple(prefix + [Event("delta", payload)])
@@ -207,9 +217,9 @@ def build_scenarios() -> tuple[list[Scenario], list[dict[str, Any]]]:
         reset = tuple(prefix + [Event("reset", "{}")])
         scenarios.append(Scenario(venue, "reconnect_drops_old_book", reset, len(reset) - 1, False, fixture_note="cold provider reconstruction, not transport or durable-FULL recovery"))
         recovery = tuple(prefix + [Event("reset", "{}")] + list(events))
-        scenarios.append(Scenario(venue, "cold_replay_recovery", recovery, len(recovery) - 1, True, _oracle_top(venue, rows), fixture_note=note))
+        scenarios.append(Scenario(venue, "cold_replay_recovery", recovery, len(recovery) - 1, True, _oracle_top(venue, rows), expected_event_ms=last_ms, fixture_note=note, expected_sequence=last_sequence))
         restored = tuple(prefix + [Event("delta", "{")] + list(events))
-        scenarios.append(Scenario(venue, "malformed_then_snapshot_recovery", restored, len(restored) - 1, True, _oracle_top(venue, rows), fixture_note=note))
+        scenarios.append(Scenario(venue, "malformed_then_snapshot_recovery", restored, len(restored) - 1, True, _oracle_top(venue, rows), expected_event_ms=last_ms, fixture_note=note, expected_sequence=last_sequence))
     rows = sources["okx"]
     heartbeat = json.loads(_encoded(rows[-1]))
     heartbeat["action"] = "update"
@@ -411,7 +421,9 @@ def _check(provider: str, scenario: Scenario) -> dict[str, Any]:
     if scenario.expected_top is not None and state["top_sha256"] != scenario.expected_top:
         failures.append("top_five_absolute_quantity_oracle")
     if scenario.expected_event_ms is not None and state["event_ms"] != scenario.expected_event_ms:
-        failures.append("quiet_heartbeat_liveness")
+        failures.append("quiet_heartbeat_liveness" if scenario.name == "quiet_heartbeat" else "known_capture_event_timestamp")
+    if scenario.expected_sequence is not None and state["sequence"] != scenario.expected_sequence:
+        failures.append("known_capture_final_sequence")
     return {"status": "PASS" if not failures else "CONTRACT_MISMATCH", "failures": failures, "expected_available": scenario.expect_available, "actual": state}
 
 
@@ -425,6 +437,21 @@ def run_comparison(*, samples: int = 9, loops: int = 100, provider: str = "all")
     for scenario in scenarios:
         key = f"{scenario.venue}:{scenario.name}"
         correctness[key] = {name: _check(name, scenario) for name in selected}
+    # A permanently failing dependency/adapter must never earn a fault-test PASS.
+    for scenario in scenarios:
+        if scenario.name == "normal_capture":
+            continue
+        key = f"{scenario.venue}:{scenario.name}"
+        baseline = correctness[f"{scenario.venue}:normal_capture"]
+        for name in selected:
+            if baseline[name]["status"] != "PASS":
+                observed = correctness[key][name]
+                correctness[key][name] = {
+                    "status": "DEPENDENCY_OR_ADAPTER_ERROR",
+                    "reason": "the same venue/provider has not passed its normal captured control",
+                    "control_status": baseline[name]["status"],
+                    "observed_nonqualifying_result": observed,
+                }
     timings = {}
     for scenario in scenarios:
         if scenario.name not in {"normal_capture", "cold_replay_recovery", "malformed_then_snapshot_recovery"}:
@@ -433,9 +460,15 @@ def run_comparison(*, samples: int = 9, loops: int = 100, provider: str = "all")
         arms = {
             name: (lambda arm=name, case=scenario: asyncio.run(_replay(arm, case)))
             for name in selected
-            if correctness[key][name]["status"] != "UNSUPPORTED"
+            if correctness[key][name]["status"] == "PASS"
         }
-        timings[key] = {"unit": "one complete replay packet including fresh constructors, JSON decoding and cleanup", "frames_per_packet": len(scenario.events), "results": compare(arms, samples=samples, loops=loops, warmup=2) if arms else {}}
+        timings[key] = {
+            "unit": "one complete replay packet including fresh constructors, JSON decoding and cleanup",
+            "frames_per_packet": len(scenario.events),
+            "eligible_for_comparison": {name: correctness[key][name]["status"] == "PASS" for name in selected},
+            "excluded_arms": {name: correctness[key][name]["status"] for name in selected if name not in arms},
+            "results": compare(arms, samples=samples, loops=loops, warmup=2) if arms else {},
+        }
     versions = {}
     for package in ("cryptofeed", "order_book"):
         try:
@@ -446,6 +479,7 @@ def run_comparison(*, samples: int = 9, loops: int = 100, provider: str = "all")
         "schema": "p5-external-market-comparison-v1",
         "environment": {"python": sys.version, "platform": platform.platform(), "packages": versions},
         "scope": "offline book/codec seams, not exchange transport, full MarketSynchroniser, durable FULL or phase acceptance",
+        "oracle_coverage": "TOP5_REPLAY_NOT_FULL_BOOK: top five normalized price/quantity levels plus known final sequence/event timestamp, not an all-level/full-depth equivalence proof",
         "hybrid": "existing native synchroniser and input validation guard plus real upstream producer; no native-code deletion claimed",
         "kraken_limit": "SOL snapshot was already trimmed to 25 levels by its original collector; subset replay only, not full exchange book",
         "workload": {

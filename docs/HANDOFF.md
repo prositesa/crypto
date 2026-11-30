@@ -11,6 +11,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ### P5 external runtime comparison (Root Codex 01a20925 / win-naji)
 
 - CLAIM 2026-11-30: user requests measured same-input/load/fault comparisons before P6 or any integration; owns tests/benchmarks/external_reuse/{common,run_compare,prepare_env}.py and per-component helpers ccxt_compare.py (reuse_ccxt), orders_compare.py (reuse_order_engines), market_compare.py (reuse_cryptofeed), their disjoint fixtures and comparison evidence. DIAG only, x86 first; P5 closure retained, no product integration or production change. Native test3 requires checking its released ownership first.
+- EVIDENCE 2026-11-30: official x86 ENV R2 GREEN (Python3.14.8); public setup measured CCXT cffi2.0.0 vs product2.1.1 conflict, HB20261118 no cp314 wheel, CF3.0.5/order_book1.2.1/NT1.231.0 installed; source-read CF3.0.6 unpublished. Package receipt .cache/external-runtime-compare-20261130/setup-r1.json; comparison remains OPEN, no performance winner yet.
 
 ### Cross-phase simplification (Root Codex 01a20925)
 

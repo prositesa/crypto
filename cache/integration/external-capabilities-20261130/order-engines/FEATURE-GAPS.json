@@ -1,0 +1,49 @@
+{
+  "scope": "Capability additions, not replacement or LOC/performance goals; read-only source comparison",
+  "branch_heads_verified_with_ls_remote": {
+    "claude/p12-lane": "4daa53a186848cb194231f5a9edc5aa2e4fcf77b",
+    "claude/p13-lane": "cae1880dc88d8364bbc3d939c8c3229db458ed32",
+    "codex/p11-position-management": "a45f6b24a00642a5383e6930a8e20b082760d02d"
+  },
+  "upstream_hummingbot_commit": "3351adad0a09f6a57a202219d3e52fe794672421",
+  "candidates": [
+    {
+      "capability": "Maker child-order TWAP with live remaining-quantity accounting and controlled maker refresh",
+      "status": "PARTIAL",
+      "existing": "Native plan_twap/tools.py:291 plans only MARKET or IOC entries; exec_plan.py:748 _build_schedule limits this schedule to PAPER/SIMULATION. tools.py:770 run and :820 _next already perform child order sequencing, rechecks, stop handling and shrink-only quantity accounting. TWAP itself is not missing.",
+      "additional_upstream_behavior": "HB TWAPExecutorConfig supports MAKER, limit_order_buffer and order_resubmission_time. TWAPExecutor.evaluate_refresh_orders:103 tracks refreshed children, refresh_order_condition:111 checks age, create_order:123 accounts for already executed and still-open quote amounts before sizing another child.",
+      "practical_asset": "Port the maker schedule/residual-sizing policy into the existing native TwapRunner and add durable child status accounting. All sends/cancels remain through the actual native OMS/risk/SafeBox path; do not import HB's strategy runtime as a second sender.",
+      "benefit": "Large passive entries can be spread across smaller maker children instead of the existing whole resting entry or IOC-only slicing path. Quantitative slippage/fee improvement is not measured or promised.",
+      "product_constraints": "The current maker-entry policy and TTL must remain authoritative. No switch to taker or autonomous indefinite repricing/chasing is implied. This is a new execution enhancement, not a missing condition of the already closed P5; LIVE support needs its normal stage/gates.",
+      "source_url": "https://github.com/hummingbot/hummingbot/blob/3351adad0a09f6a57a202219d3e52fe794672421/hummingbot/strategy_v2/executors/twap_executor/twap_executor.py"
+    },
+    {
+      "capability": "Per-intent execution result aggregating all child fills, weighted execution price, fees and completion ratio",
+      "status": "PARTIAL_RECORDS_EXIST_SUMMARY_SEAM_ABSENT",
+      "existing": "ExecutionReport in execution/engine.py:199 carries intent_id/status/client_id/order_state/code only. TwapRun tools.py:365 carries child reports and total filled quantity, but its report:388 returns the same status DTO. Store FillRow models.py:256 already retains exact quantity/price/commission and IDs; no need for a new financial ledger.",
+      "additional_upstream_behavior": "HB TWAPExecutor.get_average_executed_price:285, get_total_executed_amount:294, get_total_executed_amount_quote:300, get_custom_info:306 and ExecutorInfo expose one executor's aggregated fills/fees/order identities. Reuse the small aggregation/report seam, not its network authority.",
+      "practical_asset": "Add a read-only native execution-summary projection joining actual fills to one intent and all its child client IDs. Include canceled/replaced/failed children that nevertheless filled; avoid copying a collection scope that counts only currently planned HB children. Use exact Decimal arithmetic and the native Store as the sole truth source.",
+      "benefit": "Shows whether an intended trade completed, its actual weighted entry cost and fees, and which children remain outstanding. It can feed later execution-quality analytics without confusing a sent order with a filled trade.",
+      "phase_scope": "A useful bounded P5 execution-report enhancement. Arrival-price shortfall/markout collection is a separate extension: P13 already has signed_markout_bps:587 and must not be rebuilt under this label.",
+      "source_url": "https://github.com/hummingbot/hummingbot/blob/3351adad0a09f6a57a202219d3e52fe794672421/hummingbot/strategy_v2/executors/twap_executor/twap_executor.py#L285"
+    },
+    {
+      "capability": "Generic persisted parent/child order groups with OTO/OCO/OUO relationships",
+      "status": "GENERIC_MODEL_ABSENT_SPECIFIC_PROTECTION_ALREADY_PRESENT",
+      "existing": "P5 has order/algo/intent/trade machines and stop protection, plus explicit two_leg coordination; these are not a generic OrderList parent/linked-order protocol. No contingency_type/parent_order_id/linked_order_ids fields were found in the inspected native domain/execution surface. P11 branch already implements stop/trailing/TP ladder management (manage_eval.py:345 trail_level, :409 tp_ladder, :472 time_stop_due), so basic protective brackets/trailing are not missing.",
+      "additional_upstream_behavior": "Nautilus supports OrderList and parent/linked order metadata; OTO releases children on a fill condition, OCO requests cancellation of peers, OUO updates peer remaining quantities. Its docs explicitly state that lists alone do not guarantee live venue support or atomic cancellation.",
+      "practical_asset": "If strategies genuinely require arbitrary linked exits, implement one native durable group reducer using the selected NT relationship/validation model and relevant test vectors, after compatible LGPL handling. Keep all effects routed through existing ownership/risk/OMS. Do not add Nautilus LiveExecEngine or promise native exchange OCO from metadata alone.",
+      "benefit": "One explicit relationship can maintain exit quantities across partial fills instead of strategy-specific ad hoc linking. Existing P11 protection should be reused; this larger capability belongs with P11/strategy support rather than reopening P5 closure.",
+      "source_url": "https://nautilustrader.io/docs/latest/concepts/orders/advanced/"
+    }
+  ],
+  "not_missing_globally": [
+    {"capability": "Queue/latency-aware PAPER fill realism", "status": "ALREADY_IN_LATER_BRANCH_KERNELS_INTEGRATION_REMAINS", "evidence": "Current PaperSettings v1 at adapters/paper/settings.py restricts impact_bps=0, queue_factor=1 and UNCALIBRATED. P12 fill_model.py implements FM2 T0/T1, queue Rule A and BASE/STRESS participation; P13 fill_calibration.py implements queue-ahead factor, maker realism and markouts. Extend these in place, not a second paper engine."},
+    {"capability": "Trailing stops, take-profit ladder, time stop", "status": "ALREADY_ON_P11_BRANCH", "evidence": "Verified fresh codex/p11-position-management a45f6b24a006: manage_eval.py:345/409/472. HB TripleBarrierConfig is not justification to rewrite these."},
+    {"capability": "PAPER outage history compensation", "status": "DEFERRED_BY_EXPLICIT_USER_DECISION_TO_P13", "evidence": "P5S13-GAP-DEFER-FLAGGED-20261127; results remain incomplete and excluded from lab/learning. This feature scan does not reverse the decision."},
+    {"capability": "POV/adaptive market-volume scheduling", "status": "NO_READY_UPSTREAM_ASSET_PROVEN_IN_INSPECTED_TWAP_IMPLEMENTATION", "evidence": "HB inspected executor is time-scheduled with maker refresh, not evidence of a ready volume-participation/POV controller. Do not label generic TWAP as adaptive POV."}
+  ],
+  "recommendation_order": ["Per-intent execution summary first", "Maker child-order scheduling if the intended strategy/TTL calls for it", "Generic contingent groups only for an actual strategy requirement, coordinated with existing P11"],
+  "production_changes": false,
+  "new_benchmarks_or_tests": false
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "ccxt-actual-feature-gaps-v1",
+  "scope": "Feature additions for existing perpetual execution/reconciliation; no replacement campaign or new benchmarks",
+  "main": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+  "upstream": {"version":"4.5.94","commit":"b5c816c9e3e4aadb089584fc02080b96a52cf15a","license":"MIT"},
+  "existing_work_reconciled": {
+    "report":"C:/Users/NSDAA/CRYPTO/.cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json",
+    "caution":"Its P5 working snapshot is historical; the final C2 published closure wins. Read the report to preserve existing later-phase kernels, not reopen P5.",
+    "relevant_open_pr_source_heads": {
+      "217":"c7cf03613e9c182fcee0124581e9a636159e59b7",
+      "207":"58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+      "179":"b486a15874582efa9d90c234fafa80e57eda2eaf",
+      "177":"1f80a9c59e9681b1e46a6c6a4fa615c9d8bed065",
+      "173":"ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+      "159":"b6d936ca1a0e0df0522c9c27cf280b6715684252",
+      "157":"0d2ba8fdb1a79283925ce0dcfa0e47ea32318142",
+      "156":"1d6f858586ee7d45701c259a8efd1c615a2877e9",
+      "134":"2d885e7b26f00bdec9fe667d4b68e439b168e456"
+    },
+    "source_check":"Selected candidate adapter/write paths are identical to main in these nine heads except the four-line Bybit recon docstring clarification. PR217 and PR156 were explicitly inspected for actual method additions; none implement the missing methods below. These are recorded source heads, not a claim of a fresh GitHub API poll."
+  },
+  "capabilities": [
+    {
+      "priority":1,
+      "feature":"Read own-account funding/settlement ledger for Bybit and OKX",
+      "status":"ABSENT_IN_NATIVE_ADAPTERS; common protocol/recon consumer already exists",
+      "local_proof":[
+        "src/trader/adapters/bybit/recon_reads.py:31 explicitly names the transaction log (funding, SETTLEMENT) NOT_BUILT; class has no income_window method",
+        "src/trader/adapters/okx/recon_reads.py:24 explicitly names bills NOT_BUILT; class has no income_window method; unbuilt at493 returns NOT_SENT",
+        "src/trader_domain/venue_ports.py:123 already defines income_window",
+        "src/trader/recon/recon.py:2037 already consumes reader.income_window in full reconciliation"
+      ],
+      "upstream_functions":[
+        "ccxt.bybit.fetch_ledger at python/ccxt/bybit.py:6009; transaction-log endpoint and nextPageCursor pagination",
+        "ccxt.okx.fetch_ledger at python/ccxt/okx.py:5035; account bills / archive, since/until and pagination",
+        "ccxt.okx.parse_ledger_entry at python/ccxt/okx.py:5165"
+      ],
+      "take":"Reuse the MIT request/pagination/ledger parsing portions through existing GateReader and native VenueIncome conversion. Never put exchange secrets into a CCXT Exchange or enable its signer.",
+      "user_value":"Recover actual funding/settlement cash movements after downtime instead of leaving the account-income part unbuilt; provide real account-history facts for the existing recovery/risk owners.",
+      "measurable_acceptance":"Known captured/synthetic ledger pages reconcile exact signed Decimal amounts and transaction IDs once; page boundaries and restart do not duplicate or lose records; fill fees are not double-counted as ledger income; malformed or unavailable history remains UNKNOWN.",
+      "owner":"P5 adapter/recon capability extension; P6/SI9 qualifies native Gate read scope and enables LIVE. Not P12 market-history/backtesting.",
+      "not_proven":"No new implementation, fixture replay, live account access or end-to-end integration is claimed. A library reader alone does not solve whole-account recovery."
+    },
+    {
+      "priority":2,
+      "feature":"OKX closed/algo-order history and older fill history for recovery",
+      "status":"PARTIAL: pending orders, positions, by-id queries and recent fills exist; the historical native methods are absent",
+      "local_proof":[
+        "src/trader/adapters/okx/recon_reads.py:471 fills_since uses trade/fills and documents last three days",
+        "src/trader/adapters/okx/recon_reads.py:24 lists fills-history NOT_BUILT",
+        "The class has no orders_since or algos_since methods; unbuilt at493 returns NOT_SENT",
+        "src/trader_domain/venue_ports.py:96 and105 already define orders_since and algos_since",
+        "src/trader/recon/recon.py:1976 and1980 consume those histories; Binance/Bybit histories already exist and should be reused, not rebuilt"
+      ],
+      "upstream_functions":[
+        "ccxt.okx.fetch_closed_orders at python/ccxt/okx.py:4768: normal order history, history archive and algo order history selected by method/trigger/trailing",
+        "ccxt.okx.fetch_my_trades at python/ccxt/okx.py:4945; uses privateGetTradeFillsHistory at4984"
+      ],
+      "take":"Reuse OKX endpoint selection, archive/window pagination and order/trade normalization behind the existing safe-box read port; preserve native order ownership, client IDs, conditional-store distinction, fee sign and exact Decimal validation.",
+      "user_value":"Recover fills and closed/cancelled/conditional-order outcomes that no longer appear among open orders or the short recent-fill window, using history the platform actually retains.",
+      "measurable_acceptance":"Recover known multi-page normal and conditional history without gaps/duplicates across since/until boundaries and restarts; distinguish unavailable history from an empty complete window; reconcile actual fees and IDs. Do not promise cancelled-order history beyond the venue's retention.",
+      "owner":"P5 native execution/recon extension, with P6/SI9 authorization/readiness qualification. Provides facts needed by approved orphan recovery, without replacing that recovery's ownership/protection logic.",
+      "not_proven":"No change to the accepted P5 phase status; no evidence that copying a reader by itself grants LIVE readiness."
+    },
+    {
+      "priority":3,
+      "feature":"LIVE maker/post-only entry on Bybit and OKX",
+      "status":"PARTIAL_UNWIRED, already approved product behavior; not a newly discovered missing engine",
+      "local_proof":[
+        "src/trader_domain/exec_plan.py:315-317 already chooses GTX and an engine TTL when capabilities permit",
+        "src/trader_domain/bybit_write.py:133-138 explicitly refuses GTX as TRADE_POST_ONLY_UNPROVEN and requires IOC for increasing orders",
+        "src/trader_domain/okx_write.py:146-151 has the same LIVE refusal",
+        "docs/spec/readme-answers.md:2557 MAKER-ENTRY-LIVE-20261127 already approves maker LIVE entries, IOC for the pump hunter, no taker chase, immediate protective/reduce exits"
+      ],
+      "upstream_functions":[
+        "ccxt.bybit.create_order_request: postOnly is mapped to native PostOnly around python/ccxt/bybit.py:4242",
+        "ccxt.okx.create_order_request: post-only maps to ordType post_only around python/ccxt/okx.py:3220 and3258"
+      ],
+      "take":"Reuse the small venue parameter mapping and its upstream cases while completing the existing native capability drill. Keep the existing OMS/TTL/cancel/risk/SafeBox path; do not install another order engine.",
+      "user_value":"Make the already requested maker-entry behavior real on these LIVE adapters; compare actual maker/taker fee classification and unfilled-order cancellation, not an unmeasured promise of profit.",
+      "measurable_acceptance":"Actual accepted entry is post-only; a crossed quote never executes as taker; unfilled entry cancels at its TTL without chasing; stop/kill/reduce exits retain their immediate behavior.",
+      "owner":"Existing P5 execution and P10 entry-policy decision, qualified for LIVE in P6. This is finishing the existing requirement rather than adopting a new strategy."
+    }
+  ],
+  "not_valid_new_gaps":[
+    {"feature":"batch order submission / dead-man cancel-all", "reason":"Absent deliberately: docs/EXECUTION.md:213 excludes batchOrders; SafeBox exclusions and user decision leave auto-cancel OFF. Do not add as an innocent optimization."},
+    {"feature":"attached stopLoss on entry", "reason":"PARTIAL_UNPROVEN, not absent: SafeBox schema/cover already handles it and Bybit capability remains false. User explicitly kept protection as planned, enabled only where the existing drill proves it; not a blanket new CCXT adoption."},
+    {"feature":"generic OHLCV backfill / research data adapter", "reason":"Future P12/P13 scope and existing data-tool owners; not a Phase5 native execution feature gap."},
+    {"feature":"precision, error classification, basic order lifecycle", "reason":"Already implemented natively; prior benchmarks are comparisons, not evidence those capabilities are missing."}
+  ],
+  "actions_taken":"Read-only source comparison and this cache record only; completed HTTP probe preserved; no new benchmark expansion or product implementation"
+}

@@ -337,6 +337,7 @@ VENUE_READS: Mapping[str, frozenset[str]] = MappingProxyType(
             {
                 "announcements/index", "system/status", "position/list",
                 "account/wallet-balance", "account/fee-rate", "account/info", "user/query-api",
+                "account/transaction-log",
             }
         ),
         "api/": frozenset(
@@ -344,6 +345,8 @@ VENUE_READS: Mapping[str, frozenset[str]] = MappingProxyType(
                 "system/status", "account/balance", "account/positions", "account/config",
                 "account/trade-fee", "trade/orders-pending", "trade/orders-history",
                 "trade/orders-algo-pending", "trade/fills", "asset/balances",
+                "account/bills", "account/bills-archive", "trade/fills-history",
+                "trade/orders-history-archive", "trade/orders-algo-history",
             }
         ),
         "ws/": frozenset({"business"}),

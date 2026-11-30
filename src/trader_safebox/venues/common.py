@@ -813,6 +813,7 @@ _DOCUMENT_KEYS: Final = frozenset(
         "row_hosts", "read_prefixes", "rows", "deny", "selectors", "replace", "constants",
     }
 )  # fmt: skip
+_OPTIONAL_DOCUMENT_KEYS: Final = frozenset({"read_product_aliases"})
 _ROW_KEYS: Final = frozenset(
     {
         "id", "kind", "method", "segments", "path", "families", "slot", "licensed", "enabled",
@@ -842,13 +843,16 @@ class AllowList:
     replace: tuple[ReplacePlan, ...]
     constants: Mapping[str, object]
     encoder: Encoder = field(compare=False, repr=False)
+    read_product_aliases: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
 
     # --- construction ------------------------------------------------------------------------
 
     @classmethod
     def from_document(cls, venue: Venue, document: Mapping[str, object], encoder: Encoder) -> Self:
         """Read one parsed data file; any defect refuses the whole table."""
-        found = _fields(document, "document", _DOCUMENT_KEYS)
+        found = _fields(
+            document, "document", _DOCUMENT_KEYS | (_OPTIONAL_DOCUMENT_KEYS & document.keys())
+        )
         if found["format"] != DATA_FORMAT or found["venue"] != venue.value:
             raise AllowlistDataError("format or venue")
         domains = _strs(found["domains"], "domains", HOST_TEXT)
@@ -878,6 +882,9 @@ class AllowList:
             replace=_replace(found["replace"], rows),
             constants=MappingProxyType(dict(_obj(found["constants"], "constants"))),
             encoder=encoder,
+            read_product_aliases=_read_product_aliases(
+                found.get("read_product_aliases", {}), segments, rows
+            ),
         )
 
     def __post_init__(self) -> None:
@@ -949,6 +956,21 @@ class AllowList:
         selected = self.product_of(host, path, params)
         if selected is None:
             return
+        if not self.built(selected):
+            raise AllowlistRefusedError(Reason.NOT_BUILT, selected)
+        if not self.licensed(selected):
+            raise AllowlistRefusedError(Reason.UNLICENSED, selected)
+        if selected != declared:
+            raise AllowlistRefusedError(Reason.WRONG_SEGMENT, f"{selected} is not {declared}")
+
+    def _check_read_product(
+        self, host: str, path: str, params: Mapping[str, str], declared: str
+    ) -> None:
+        """GET-only product compatibility; WRITE licensing/selection never uses aliases."""
+        selected = self.product_of(host, path, params)
+        if selected is None:
+            return
+        selected = self.read_product_aliases.get(selected, selected)
         if not self.built(selected):
             raise AllowlistRefusedError(Reason.NOT_BUILT, selected)
         if not self.licensed(selected):
@@ -1054,7 +1076,10 @@ class AllowList:
         self._check_row(row, segment, Minter.CORE)
         chosen = self._pick_host(row.hosts, host, row.id)
         self._check_deny(row.method, chosen, row.path, given)
-        self._check_product(chosen, row.path, given, segment)
+        if row.method == READ_METHOD:
+            self._check_read_product(chosen, row.path, given, segment)
+        else:
+            self._check_product(chosen, row.path, given, segment)
         if row.params is None:
             return self._get(row, segment, chosen, row.path, given)
         row.params.check(given)
@@ -1088,7 +1113,7 @@ class AllowList:
             candidates = [item.host for item in self._prefixes(segment, path)]
         chosen = self._pick_host(candidates, host, path)
         self._check_deny(READ_METHOD, chosen, path, params)
-        self._check_product(chosen, path, params, segment)
+        self._check_read_product(chosen, path, params, segment)
         return self._get(row, segment, chosen, path, params)
 
     def _get(
@@ -1173,6 +1198,28 @@ def _check_roles(schema: ParamSchema, params: Mapping[str, str], minter: Minter)
 # ---------------------------------------------------------------------------------------------
 # Readers of the document parts
 # ---------------------------------------------------------------------------------------------
+
+
+def _read_product_aliases(
+    raw: object, segments: Mapping[str, Segment], rows: Mapping[str, Row]
+) -> Mapping[str, str]:
+    """Pin a GET-only equivalent scope to an actually built, licensed product."""
+    found = _obj(raw, "read_product_aliases")
+    aliases: dict[str, str] = {}
+    for name, value in found.items():
+        source = _str(name, "read_product_aliases.source", NAME_TEXT)
+        target = _str(value, "read_product_aliases.target", NAME_TEXT)
+        if source not in segments or target not in segments or source == target or target in found:
+            raise AllowlistDataError(
+                "read_product_aliases: distinct known source and terminal target"
+            )
+        origin, destination = segments[source], segments[target]
+        if origin.families != destination.families or origin.slot != destination.slot:
+            raise AllowlistDataError("read_product_aliases: same family and slot required")
+        if not any(target in row.segments and row.licensed for row in rows.values()):
+            raise AllowlistDataError("read_product_aliases: built licensed target required")
+        aliases[source] = target
+    return MappingProxyType(aliases)
 
 
 def _segments(raw: object) -> dict[str, Segment]:

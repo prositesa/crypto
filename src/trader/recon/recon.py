@@ -1967,24 +1967,24 @@ class Recon:
             since = self._since_ms(key, now_ms, local)
             earliest = since if earliest is None else min(earliest, since)
             fills_reads.append(
-                await reader.fills_since(key, since, until_ms=None, deadline_ns=self._deadline())
+                await reader.fills_since(key, since, until_ms=now_ms, deadline_ns=self._deadline())
             )
             # Capture the actual return before a history read or another await
             # can turn its later completion time into a renewed first-fill time.
             self._capture_fill_receipt(reader, fills_reads[-1], collected)
             history_reads.append(
-                await reader.orders_since(key, since, until_ms=None, deadline_ns=self._deadline())
+                await reader.orders_since(key, since, until_ms=now_ms, deadline_ns=self._deadline())
             )
             if full:
                 # L-E / S5: allAlgoOrders and forceOrders over the same window (7.2, 7.6).
                 algo_window = await reader.algos_since(
-                    key, since, until_ms=None, deadline_ns=self._deadline()
+                    key, since, until_ms=now_ms, deadline_ns=self._deadline()
                 )
                 algo_reads.append(algo_window)
                 if algo_window.outcome.data_trustworthy and algo_window.snapshot is not None:
                     algo_history.extend(algo_window.snapshot)
                 forced = await reader.liquidations_since(
-                    key, since, until_ms=None, deadline_ns=self._deadline()
+                    key, since, until_ms=now_ms, deadline_ns=self._deadline()
                 )
                 forced_reads.append(forced)
                 if forced.outcome.data_trustworthy and forced.snapshot is not None:

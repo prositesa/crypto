@@ -8,11 +8,12 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-### P5 external runtime comparison (Root Codex 01a20925 / win-naji)
+### P5 external capability additions (Root Codex 01a20925 / win-naji)
 
 - CLAIM 2026-11-30: user requests measured same-input/load/fault comparisons before P6 or any integration; owns tests/benchmarks/external_reuse/{common,run_compare,prepare_env}.py and per-component helpers ccxt_compare.py (reuse_ccxt), orders_compare.py (reuse_order_engines), market_compare.py (reuse_cryptofeed), their disjoint fixtures and comparison evidence. DIAG only, x86 first; P5 closure retained, no product integration or production change. Native test3 requires checking its released ownership first.
 - EVIDENCE 2026-11-30: official x86 ENV R2 GREEN (Python3.14.8); public setup measured CCXT cffi2.0.0 vs product2.1.1 conflict, HB20261118 no cp314 wheel, CF3.0.5/order_book1.2.1/NT1.231.0 installed; source-read CF3.0.6 unpublished. Package receipt .cache/external-runtime-compare-20261130/setup-r1.json; comparison remains OPEN, no performance winner yet.
 - EVIDENCE 2026-11-30: x86 CCXT measured 1200 calls/arm/seam on c4b856068d; adapted precision86/86, candle faults12/12 and write-policy16/16 match; native normal rounding median1.020ms vs1.088ms per86, OKX300 page3.879ms vs5.808ms. Source-smoke defects retained separately; no production/router winner or adoption inferred. Receipt .cache/external-runtime-compare-20261130/ccxt-measure-r1.json.
+- USER CLARIFICATION 2026-11-30: add useful capabilities present upstream and missing in our bot, not a LOC/speed replacement campaign. No more benchmark expansion. Actual gaps checked on main62d262d and relevant saved branches: Bybit/OKX income ledger and OKX historical orders/fills; partial execution-summary and maker-child TWAP. Feature evidence .cache/external-reuse-20261130/{ccxt,order-engines}/FEATURE-GAPS.json. Report first as requested; no product code changed, no feature approved by this evidence line, P6 not resumed. Future hot-depth/queue/markout work remains with P10-P13 and existing owners.
 
 ### Cross-phase simplification (Root Codex 01a20925)
 

@@ -77,14 +77,18 @@ def _semantic(value: Any) -> Any:
     return value
 
 
-def _parity(native: list[Any], other: list[Any], ids: list[str]) -> dict[str, Any]:
+def _parity(native: list[Any], other: list[Any], ids: list[str], *, fields: tuple[str, ...] = ()) -> dict[str, Any]:
+    def projected(value: Any) -> Any:
+        return {field: value[field] for field in fields} if fields else _semantic(value)
+
     differences = [
         {"case": case_id, "native": before, "candidate": after}
         for case_id, before, after in zip(ids, native, other, strict=True)
-        if _semantic(before) != _semantic(after)
+        if projected(before) != projected(after)
     ]
     return {
         "cases": len(ids),
+        "compared_fields": list(fields) if fields else "full_semantic_output",
         "matched": len(ids) - len(differences),
         "mismatch_count": len(differences),
         "equivalent_on_measured_cases": not differences,
@@ -283,6 +287,18 @@ def _candle_arms(runtime: dict[str, Any], cases: list[dict[str, Any]]) -> dict[s
     return {"native": arm(native), "ccxt_raw": arm(raw), "ccxt_contract_adapter": arm(hybrid)}
 
 
+def _project_ccxt_error(errors: Any, error: Exception) -> str:
+    if isinstance(error, errors.RateLimitExceeded):
+        return "RATE_LIMITED"
+    if isinstance(error, (errors.AuthenticationError, errors.PermissionDenied, errors.InvalidNonce)):
+        return "AUTH_OR_CLOCK"
+    if isinstance(error, (errors.RequestTimeout, errors.NetworkError)):
+        return "INDETERMINATE"
+    if isinstance(error, (errors.InvalidOrder, errors.InsufficientFunds, errors.BadRequest)):
+        return "REJECTED"
+    return "INDETERMINATE"
+
+
 def _error_arms(runtime: dict[str, Any], cases: list[dict[str, Any]]) -> dict[str, Callable[[], Any]]:
     exchange = runtime["exchange"]
     classifier = runtime["okx_outcomes"].classify_okx_write
@@ -297,23 +313,14 @@ def _error_arms(runtime: dict[str, Any], cases: list[dict[str, Any]]) -> dict[st
             payload = json.loads(case["body"], parse_float=Decimal)
             exchange.handle_errors(case["http_status"], "synthetic", "https://offline.invalid", "POST", {}, case["body"], payload, {}, None)
             observed = "NO_EXCEPTION"
-            projected = "ACCEPTED"
+            projected = "NO_DECISION"
         except errors.BaseError as error:
             observed = type(error).__name__
-            if isinstance(error, errors.RateLimitExceeded):
-                projected = "RATE_LIMITED"
-            elif isinstance(error, (errors.AuthenticationError, errors.PermissionDenied, errors.InvalidNonce)):
-                projected = "AUTH_OR_CLOCK"
-            elif isinstance(error, (errors.RequestTimeout, errors.NetworkError)):
-                projected = "INDETERMINATE"
-            elif isinstance(error, (errors.InvalidOrder, errors.InsufficientFunds, errors.BadRequest)):
-                projected = "REJECTED"
-            else:
-                projected = "INDETERMINATE"
+            projected = _project_ccxt_error(errors, error)
         except (ValueError, TypeError, AttributeError) as error:
             observed = type(error).__name__
             projected = "INDETERMINATE"
-        return {"observed": observed, "generic_projection": projected}
+        return {"class": projected, "observed": observed}
 
     def raw() -> list[Any]:
         return [upstream(case) for case in cases]
@@ -323,6 +330,77 @@ def _error_arms(runtime: dict[str, Any], cases: list[dict[str, Any]]) -> dict[st
         return [{"class": (upstream(case), native(case))[1]} for case in cases]
 
     return {"native": lambda: [{"class": native(case)} for case in cases], "ccxt_raw": raw, "ccxt_retained_native_policy": retained_policy}
+
+
+def run_http_error_probe() -> dict[str, Any]:
+    """Once-only functional probe of actual CCXT.fetch, not a new timing campaign."""
+    import requests
+    from requests.adapters import BaseAdapter
+
+    class Replies(BaseAdapter):
+        case: dict[str, Any]
+        calls = 0
+
+        def send(self, request: Any, **kwargs: Any) -> Any:
+            del kwargs
+            if request.url != "https://offline.invalid/ccxt-error-probe":
+                raise AssertionError("Unexpected offline probe URL")
+            self.calls += 1
+            if self.case["id"] == "sent-no-response":
+                raise requests.exceptions.ReadTimeout("synthetic SENT read timeout", request=request)
+            response = requests.Response()
+            response.status_code, response.reason = self.case["http_status"], "SYNTHETIC"
+            response._content = self.case["body"].encode("utf-8")
+            response.url, response.request = request.url, request
+            response.headers["Content-Type"] = "application/json"
+            return response
+
+        def close(self) -> None:
+            pass  # No sockets or files were opened by this adapter.
+
+    manifest = json.loads(FIXTURES.read_text(encoding="utf-8"))
+    cases = copy.deepcopy(manifest["write_outcomes"])
+    for case in cases:
+        case["body"] = case.get("raw_body", json.dumps(case.get("payload"), separators=(",", ":")))
+    original = _sha(cases)
+    runtime = _runtime()
+    exchange, errors = runtime["exchange"], runtime["ccxt_errors"]
+    exchange.session.close()
+    exchange.session = requests.Session()
+    exchange.session.trust_env = False
+    adapter = Replies()
+    exchange.session.mount("https://", adapter)
+    exchange.session.mount("http://", adapter)
+    native = [{"class": case["expected"]} for case in cases]
+    observations = []
+    try:
+        diagnostic = _error_arms(runtime, cases)["ccxt_raw"]()
+        for case in cases:
+            adapter.case = case
+            try:
+                # Unbound lookup calls installed library.fetch, not our no-network instance stub.
+                value = type(exchange).fetch(exchange, "https://offline.invalid/ccxt-error-probe", "POST", {"Content-Type": "application/json"}, "{}")
+                observation = {"class": "NO_DECISION", "observed": "NO_EXCEPTION", "returned_type": type(value).__name__}
+            except errors.BaseError as error:
+                observation = {"class": _project_ccxt_error(errors, error), "observed": type(error).__name__}
+            observations.append(observation)
+    finally:
+        exchange.close()
+    unchanged = original == _sha(cases)
+    return {
+        "schema_version": 1, "component": "ccxt-http-errors-only", "case_count": len(cases),
+        "status": "MEASURED" if unchanged and adapter.calls == len(cases) else "INVALID_INPUT_OR_HTTP_CONTROL",
+        "library_version": runtime["version"], "input_sha256": original,
+        "http_adapter_calls": adapter.calls, "actual_network_calls": 0, "signing_calls": 0,
+        "case_ids": [case["id"] for case in cases], "cases": cases,
+        "native_baseline": "Existing validated native fixture goldens reused; native/hybrid timings not replayed",
+        "native": native, "http_fetch_observations": observations,
+        "outcome_projection_comparison": _parity(native, observations, [case["id"] for case in cases], fields=("class",)),
+        "handle_errors_diagnostic": {"eligible": False, "reason": "Excludes HTTP/transport layer; no exception is no decision", "observations": diagnostic},
+        "limits": "Functional HTTP/error layer only; no ACK-envelope validation, retry/send semantics, order lifecycle, engine reliability score or performance winner",
+        "no_exception_policy": "NO_DECISION until a separately validated successful ACK contract; never inferred ACCEPTED",
+        "comparisons": [],
+    }
 
 
 def _runtime() -> dict[str, Any]:
@@ -380,7 +458,8 @@ def run(*, samples: int = 9, loops: int = 100, warmup: int = 10, seed: int = 213
     def add(seam: str, cases: list[dict[str, Any]], arms: dict[str, Callable[[], Any]], *, external: str, unit: str) -> None:
         snapshots = {name: function() for name, function in arms.items()}
         ids = [case["id"] for case in cases]
-        equivalence = {name: _parity(snapshots["native"], value, ids) for name, value in snapshots.items() if name != "native"}
+        fields = ("class",) if seam == "okx_sent_write_outcomes" else ()
+        equivalence = {name: _parity(snapshots["native"], value, ids, fields=fields) for name, value in snapshots.items() if name != "native"}
         eligibility = {name: parity["equivalent_on_measured_cases"] and name == external for name, parity in equivalence.items()}
         measurements = compare(arms, samples=samples, loops=loops, warmup=warmup)
         rows.append({
@@ -448,10 +527,11 @@ def main() -> int:
     parser.add_argument("--loops", type=int, default=100)
     parser.add_argument("--warmup", type=int, default=10)
     parser.add_argument("--seed", type=int, default=213)
+    parser.add_argument("--errors-only", action="store_true", help="Once-only full HTTP/error-layer functional probe; reuse existing timings")
     args = parser.parse_args()
-    if args.samples < 3 or args.loops < 1 or args.warmup < 0:
+    if not args.errors_only and (args.samples < 3 or args.loops < 1 or args.warmup < 0):
         parser.error("at least three samples, positive loops and nonnegative warmup required")
-    result = run(samples=args.samples, loops=args.loops, warmup=args.warmup, seed=args.seed)
+    result = run_http_error_probe() if args.errors_only else run(samples=args.samples, loops=args.loops, warmup=args.warmup, seed=args.seed)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"component": "ccxt", "status": result["status"], "output": str(args.output), "comparisons": len(result["comparisons"])}))

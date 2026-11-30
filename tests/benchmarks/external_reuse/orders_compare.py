@@ -421,7 +421,7 @@ def bootstrap_py313(args: argparse.Namespace) -> dict[str, Any]:
                 "UV_PYTHON_INSTALL_DIR": str(root / "python"),
                 "UV_PYTHON_BIN_DIR": str(root / "python-bin"),
                 "UV_NO_PROGRESS": "1", "UV_NO_CONFIG": "1", "UV_NO_PROJECT": "1",
-                "UV_NATIVE_TLS": "true", "UV_PYTHON_DOWNLOADS": "automatic",
+                "UV_SYSTEM_CERTS": "true", "UV_PYTHON_DOWNLOADS": "automatic",
             }
 
             def step(name: str, command: list[str], child_env: dict[str, str] = env) -> Path:
@@ -479,8 +479,13 @@ def bootstrap_py313(args: argparse.Namespace) -> dict[str, Any]:
             step("install-python-313", [*prefix, "python", "install", "3.13"])
             found = step("find-python-313", [*prefix, "python", "find", "--managed-python",
                                              "--no-project", "3.13"])
-            interpreter = Path(found.read_text(encoding="utf-8").strip())
-            if not interpreter.resolve().is_relative_to((root / "python").resolve()):
+            found_paths = [Path(line.strip()) for line in found.read_text(encoding="utf-8").splitlines()
+                           if line.strip().startswith("/")]
+            if len(found_paths) != 1:
+                raise RuntimeError("uv python find did not report one unambiguous absolute interpreter path")
+            interpreter = found_paths[0]
+            if (not interpreter.is_file() or not os.access(interpreter, os.X_OK)
+                    or not interpreter.resolve().is_relative_to((root / "python").resolve())):
                 raise ValueError("Managed interpreter escaped the owned bootstrap directory")
             probe = "import sys,json,platform; print(json.dumps({'version':platform.python_version(),'executable':sys.executable,'abi':sys.implementation.cache_tag})); assert sys.version_info[:2]==(3,13)"
             compile(probe, "<owned-interpreter-probe>", "exec")

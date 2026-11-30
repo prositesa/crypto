@@ -87,7 +87,7 @@ from trader_domain.risk_inputs import Number as NativeNumber
 from trader_domain.risk_inputs import Positive as NativePositive
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationItem, ReservationLedger, reservation_views
-from trader_domain.venue_core import CoreOrder, CoreSnapshot, VenueCore
+from trader_domain.venue_core import CoreFill, CoreOrder, CoreSnapshot, VenueCore
 from trader_domain.venue_models import AlgoType, Text, VenueScope
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
@@ -378,6 +378,23 @@ class PaperInstrumentLedger(_Frozen):
     signed_collateral: Money
     posted_collateral: Money = Field(ge=0)
     isolated_debt: Money = Field(ge=0)
+    open_cost_terms: PaperCashAmount | None = None
+
+
+class PaperRealizedClose(_Frozen):
+    """One actual partial exit, including its own allocated opening costs."""
+
+    event_id: Text
+    key: InstrumentKey
+    quantity: Positive
+    utc_ns: StrictInt = Field(ge=0)
+    net_usd_terms: PaperCashAmount
+
+    @model_validator(mode="after")
+    def usd(self) -> Self:
+        if self.net_usd_terms.unit != "USD" or self.net_usd_terms.dimensions != USD:
+            raise FinancialError("PAPER_REALIZED_CLOSE_USD_REQUIRED")
+        return self
 
 
 class PaperFinancialCut(_Frozen):
@@ -397,6 +414,7 @@ class PaperFinancialCut(_Frozen):
     income_ids: tuple[Text, ...]
     unpublished_scopes: tuple[VenueScope, ...]
     day_start_utc_ns: StrictInt = Field(ge=0)
+    realized_closes: tuple[PaperRealizedClose, ...] | None = None
 
     @model_validator(mode="after")
     def identity(self) -> Self:
@@ -424,6 +442,20 @@ class PaperFinancialCut(_Frozen):
                 *(p.margin_balance for p in venue.pools),
             )
         )
+        amounts.extend(
+            value
+            for venue in self.account_graph.venues
+            for value in (venue.realized_day_pnl_usd, venue.total_hwm_nav)
+            if value is not None
+        )
+        amounts.extend(
+            row.open_cost_terms for row in self.instruments if row.open_cost_terms is not None
+        )
+        amounts.extend(row.net_usd_terms for row in self.realized_closes or ())
+        if len({row.event_id for row in self.realized_closes or ()}) != len(
+            self.realized_closes or ()
+        ) or any(row.utc_ns > self.inputs.utc_ns for row in self.realized_closes or ()):
+            raise FinancialError("PAPER_REALIZED_CLOSE_IDENTITY_CHANGED")
         if self.genesis_utc_ns > self.inputs.utc_ns or any(
             type(value) is not PaperCashAmount
             or value.root_sha256 != self.transition_sha256
@@ -463,6 +495,10 @@ class PaperFinancialCut(_Frozen):
                 nav_units=scalar(v.nav_units),
                 reference_capital_usd=scalar(v.reference_capital_usd),
                 fast_realized_pnl_usd=scalar(v.fast_realized_pnl_usd),
+                realized_day_pnl_usd=None
+                if v.realized_day_pnl_usd is None
+                else scalar(v.realized_day_pnl_usd),
+                total_hwm_nav=None if v.total_hwm_nav is None else scalar(v.total_hwm_nav),
             )
             for v in self.account_graph.venues
         )
@@ -543,7 +579,26 @@ def _codec_typed(value: object, annotation: object) -> object:
 
 def _codec_data(value: object, annotation: object | None = None) -> bytes:
     _numbers(value)
-    return canonical_bytes(_codec_typed(value, type(value) if annotation is None else annotation))
+    expected = type(value) if annotation is None else annotation
+    encoded = _codec_typed(value, expected)
+    if expected is PaperFinancialCut and isinstance(encoded, dict):
+        # Old cuts retain their exact bytes and unknown facts, never a seeded mark.
+        if encoded.get("realized_closes") is None:
+            encoded.pop("realized_closes", None)
+        graph = encoded.get("account_graph")
+        if isinstance(graph, dict):
+            for venue in graph["venues"]:
+                if (
+                    venue.get("realized_day_pnl_usd") is None
+                    and venue.get("total_hwm_nav") is None
+                    and venue.get("total_latch") is False
+                ):
+                    for name in ("realized_day_pnl_usd", "total_hwm_nav", "total_latch"):
+                        venue.pop(name, None)
+        for instrument in encoded["instruments"]:
+            if instrument.get("open_cost_terms") is None:
+                instrument.pop("open_cost_terms", None)
+    return canonical_bytes(encoded)
 
 
 def copy_financial_inputs(value: PaperFinancialInputs) -> PaperFinancialInputs:
@@ -1243,7 +1298,7 @@ def _settlements(
     return tuple(result)
 
 
-def _native_cash(value: Decimal | PaperCashAmount) -> PaperCashAmount:
+def _native_cash(value: Decimal | PaperCashAmount | None) -> PaperCashAmount:
     if type(value) is not PaperCashAmount:
         raise FinancialError("PAPER_FINANCIAL_ORIGINAL_CASH_GRAPH_REQUIRED")
     return value
@@ -1552,6 +1607,272 @@ def _fast_cash(
     return _cash_sum(values, _cash_zero("USD", USD, root, inputs.utc_ns))
 
 
+def _realization_prefix(
+    core: VenueCore,
+    previous: PaperFinancialCut | None,
+    context: _CashContext,
+) -> tuple[PaperEngineRecord | None, PaperCashAmount | None]:
+    key, asset = core.profile.key, core.profile.margin_asset
+    prior = (
+        None
+        if previous is None
+        else next(
+            (row for state in previous.states for row in state.engines if row.profile.key == key),
+            None,
+        )
+    )
+    prior_ledger = (
+        None if previous is None else next(row for row in previous.instruments if row.key == key)
+    )
+    carry = (
+        _cash_zero(asset, asset_dimensions(asset), context.root, context.now)
+        if previous is None
+        else None
+        if prior_ledger is None or prior_ledger.open_cost_terms is None
+        else prior_ledger.open_cost_terms.at(root=context.root, utc=context.now)
+    )
+    return prior, carry
+
+
+def _realized_portion(
+    amount: PaperCashAmount,
+    part: Fraction,
+    whole: Fraction,
+    identity: str,
+    key: InstrumentKey,
+) -> PaperCashAmount:
+    if part == whole:
+        return amount
+    quantity_context = _CashContext(
+        amount.root_sha256, amount.utc_ns, "QUANTITY:" + key.text, (("qty:" + key.text, 1),)
+    )
+    numerator = _cash_value(
+        _exact(part),
+        "CLOSED_QUANTITY:" + identity,
+        identity,
+        amount.utc_ns,
+        amount.root_sha256,
+        quantity_context,
+    )
+    denominator = _cash_value(
+        _exact(whole),
+        "BASIS_QUANTITY:" + identity,
+        identity,
+        amount.utc_ns,
+        amount.root_sha256,
+        quantity_context,
+    )
+    return _cash_op(amount, _cash_op(numerator, denominator, "DIV", unit="1"), "MUL")
+
+
+def _realized_fill(
+    core: VenueCore,
+    fill: CoreFill,
+    index: int,
+    quantity: Fraction,
+    carry: PaperCashAmount | None,
+    context: _CashContext,
+    inputs: PaperFinancialInputs,
+) -> tuple[Fraction, PaperCashAmount | None, PaperRealizedClose | None]:
+    key, asset = core.profile.key, core.profile.margin_asset
+    signed = Fraction(fill.quantity) * (
+        1 if core.orders[fill.order_id].request.side is Side.BUY else -1
+    )
+    identity = f"PAPERF-{key.text}-{index + 1}"
+    fee = _cash_value(
+        fill.commission,
+        "REALIZATION_COMMISSION:" + identity,
+        identity,
+        fill.utc_ns,
+        context.root,
+        context,
+    )
+    reducing = bool(quantity and (quantity > 0) != (signed > 0))
+    closed = min(abs(quantity), abs(signed)) if reducing else Fraction(0)
+    close = None
+    if carry is not None:
+        if closed:
+            own_cost = _realized_portion(carry, closed, abs(quantity), "CARRY:" + identity, key)
+            exit_fee = _realized_portion(fee, closed, abs(signed), "FEE:" + identity, key)
+            pnl = _cash_value(
+                fill.realized_pnl,
+                "REALIZATION_PNL:" + identity,
+                identity,
+                fill.utc_ns,
+                context.root,
+                context,
+            )
+            net = _cash_op(_cash_op(pnl, own_cost, "ADD"), exit_fee, "SUB")
+            quote = next(
+                row
+                for row in inputs.prices
+                if row.venue is key.venue and row.pool_id == f"{key.segment.value}:{asset}"
+            )
+            close = PaperRealizedClose(
+                event_id="PAPER-REALIZED:" + identity,
+                key=key,
+                quantity=_exact(closed),
+                utc_ns=fill.utc_ns,
+                net_usd_terms=_fx(
+                    net,
+                    quote.usd_price,
+                    quote.source,
+                    quote.utc_ns,
+                    context.root,
+                    identity="REALIZED:" + identity,
+                ),
+            )
+            carry = _cash_op(carry, own_cost, "SUB")
+            if abs(signed) > closed:
+                carry = _cash_op(carry, _cash_op(fee, exit_fee, "SUB"), "SUB")
+        else:
+            carry = _cash_op(carry, fee, "SUB")
+    return quantity + signed, carry, close
+
+
+def _instrument_realization(
+    core: VenueCore,
+    previous: PaperFinancialCut | None,
+    inputs: PaperFinancialInputs,
+    root: str,
+) -> tuple[PaperInstrumentLedger, tuple[PaperRealizedClose, ...]]:
+    key, asset = core.profile.key, core.profile.margin_asset
+    context = _CashContext(root, inputs.utc_ns, asset, asset_dimensions(asset))
+    prior, carry = _realization_prefix(core, previous, context)
+    closes: list[PaperRealizedClose] = []
+    quantity = Fraction(0) if prior is None else Fraction(prior.quantity)
+
+    def income_result(
+        value: PaperCashAmount,
+    ) -> PaperCashAmount:
+        for row in new_income:
+            identity = key.text + ":" + row.transaction_id
+            value = _cash_op(
+                value,
+                _cash_value(
+                    row.amount,
+                    "REALIZATION_FUNDING:" + identity,
+                    identity,
+                    row.utc_ns,
+                    root,
+                    context,
+                ),
+                "ADD",
+            )
+        return value
+
+    new_income = core.income[0 if prior is None else len(prior.income) :]
+    income_applied = False
+    for index, fill in enumerate(core.fills):
+        if prior is not None and index < len(prior.fills):
+            continue
+        # Native FUNDING prepares ready fills, books income, then may liquidate.
+        if not income_applied and fill.liquidation and any(row.amount != 0 for row in new_income):
+            if carry is not None:
+                carry = income_result(carry)
+            income_applied = True
+        quantity, carry, close = _realized_fill(core, fill, index, quantity, carry, context, inputs)
+        if close is not None:
+            closes.append(close)
+    if not income_applied and carry is not None:
+        carry = income_result(carry)
+    if quantity != Fraction(core.quantity):
+        raise FinancialError("PAPER_REALIZED_QUANTITY_PREFIX_CHANGED")
+    return (
+        PaperInstrumentLedger(
+            key=key,
+            signed_collateral=core.collateral,
+            posted_collateral=core.collateral
+            if core.quantity and core.collateral > 0
+            else Decimal(0),
+            isolated_debt=core.collateral.copy_negate() if core.collateral < 0 else Decimal(0),
+            open_cost_terms=carry,
+        ),
+        tuple(closes),
+    )
+
+
+def _realized_results(
+    previous: PaperFinancialCut | None,
+    inputs: PaperFinancialInputs,
+    cores: dict[InstrumentKey, VenueCore],
+    root: str,
+) -> tuple[
+    tuple[PaperInstrumentLedger, ...],
+    tuple[PaperRealizedClose, ...] | None,
+    Mapping[VenueId, PaperCashAmount | None],
+]:
+    results = tuple(
+        _instrument_realization(core, previous, inputs, root) for core in cores.values()
+    )
+    fresh = tuple(row for _, closes in results for row in closes)
+    history = (
+        ()
+        if previous is None
+        else None
+        if previous.realized_closes is None
+        else tuple(
+            row.model_copy(
+                update={"net_usd_terms": row.net_usd_terms.at(root=root, utc=inputs.utc_ns)}
+            )
+            for row in previous.realized_closes
+        )
+    )
+    day = inputs.utc_ns // _DAY_NS * _DAY_NS
+    daily: dict[VenueId, PaperCashAmount | None] = {}
+    for venue in {key.venue for key in cores}:
+        prior = (
+            None
+            if previous is None
+            else next(row for row in previous.account_graph.venues if row.venue is venue)
+        )
+        if history is None or (prior is not None and prior.realized_day_pnl_usd is None):
+            daily[venue] = None
+            continue
+        values = [
+            row.net_usd_terms for row in fresh if row.key.venue is venue and row.utc_ns >= day
+        ]
+        if prior is not None and previous is not None and previous.day_start_utc_ns == day:
+            values.insert(
+                0, _native_cash(prior.realized_day_pnl_usd).at(root=root, utc=inputs.utc_ns)
+            )
+        daily[venue] = _cash_sum(values, _cash_zero("USD", USD, root, inputs.utc_ns))
+    return tuple(row for row, _ in results), None if history is None else (*history, *fresh), daily
+
+
+def _venue_high_waters(
+    nav: PaperCashAmount,
+    one: PaperCashAmount,
+    prior: PaperVenueAccount | None,
+    *,
+    flat: bool,
+) -> tuple[PaperCashAmount, PaperCashAmount | None]:
+    old_hwm = (
+        one
+        if prior is None
+        else _native_cash(prior.hwm_nav).at(root=nav.root_sha256, utc=nav.utc_ns)
+    )
+    hwm = old_hwm if old_hwm.fraction() >= nav.fraction() else nav
+    total = (
+        one
+        if prior is None
+        else None
+        if prior.total_hwm_nav is None
+        else _native_cash(prior.total_hwm_nav).at(root=nav.root_sha256, utc=nav.utc_ns)
+    )
+    if total is not None and total.fraction() < nav.fraction():
+        total = nav
+    if (
+        prior is not None
+        and prior.drawdown_rest_until_ns is not None
+        and prior.drawdown_rest_until_ns <= nav.utc_ns
+        and nav.fraction() > 0
+        and flat
+    ):
+        hwm = nav
+    return hwm, total
+
+
 def _venue_account(
     venue: VenueId,
     policy: PaperFinancialPolicy,
@@ -1559,9 +1880,9 @@ def _venue_account(
     cores: dict[InstrumentKey, VenueCore],
     ledgers: tuple[PaperPoolLedger, ...],
     previous: PaperFinancialCut | None,
-    binding: tuple[str, int],
+    binding: tuple[str, int, PaperCashAmount | None],
 ) -> PaperVenueAccount:
-    root, genesis = binding
+    root, genesis, realized_day = binding
     day = inputs.utc_ns // _DAY_NS * _DAY_NS
     pools = tuple(
         PaperPool(
@@ -1658,16 +1979,12 @@ def _venue_account(
     if units.fraction() <= 0:
         raise FinancialError("PAPER_NAV_UNITS_MUST_REMAIN_POSITIVE")
     nav = _cash_op(equity, units, "DIV", unit=one.unit)
-    old_hwm = one if prior is None else _native_cash(prior.hwm_nav).at(root=root, utc=inputs.utc_ns)
-    hwm = old_hwm if old_hwm.fraction() >= nav.fraction() else nav
-    # Match GR1 rest-expiry HWM reset; nonpositive NAV cannot replace its positive basis.
-    if (
-        prior is not None
-        and prior.drawdown_rest_until_ns is not None
-        and prior.drawdown_rest_until_ns <= inputs.utc_ns
-        and nav.fraction() > 0
-    ):
-        hwm = nav
+    hwm, total_hwm = _venue_high_waters(
+        nav,
+        one,
+        prior,
+        flat=not any(core.quantity for key, core in cores.items() if key.venue is venue),
+    )
     start = (
         seed
         if prior is None
@@ -1708,6 +2025,16 @@ def _venue_account(
         nav_units=units,
         reference_capital_usd=reference,
         fast_realized_pnl_usd=_fast_cash(venue, cores, inputs, previous, day, root),
+        realized_day_pnl_usd=realized_day,
+        total_hwm_nav=total_hwm,
+        total_latch=False
+        if prior is None
+        else prior.total_latch
+        or (
+            prior.total_hwm_nav is None
+            and previous is not None
+            and previous.account_graph.total_latch
+        ),
         daily_latch=False if prior is None or new_day else prior.daily_latch,
         fast_latch=False if prior is None or new_day else prior.fast_latch,
         drawdown_rest_until_ns=None if prior is None else prior.drawdown_rest_until_ns,
@@ -1917,9 +2244,12 @@ def derive_financial(
     genesis = inputs.utc_ns if previous is None else previous.genesis_utc_ns
     ledgers = _ledger(policy, cores, inputs, root, genesis)
     _native_pool_preflight(policy, previous, transition, cores, ledgers)
+    instruments, realized_closes, realized_day = _realized_results(previous, inputs, cores, root)
     day = inputs.utc_ns // _DAY_NS * _DAY_NS
     venues = tuple(
-        _venue_account(v, policy, inputs, cores, ledgers, previous, (root, genesis))
+        _venue_account(
+            v, policy, inputs, cores, ledgers, previous, (root, genesis, realized_day[v])
+        )
         for v in sorted({p.venue for p in policy.pools}, key=lambda x: x.value)
     )
     account = PaperAccount(
@@ -1939,11 +2269,13 @@ def derive_financial(
             **{
                 f.name: getattr(v, f.name)
                 for f in fields(v)
-                if f.name not in {"daily_latch", "fast_latch", "drawdown_rest_until_ns"}
+                if f.name
+                not in {"daily_latch", "fast_latch", "drawdown_rest_until_ns", "total_latch"}
             },
             daily_latch=facts.venues[v.venue].daily_latch,
             fast_latch=facts.venues[v.venue].fast_latch,
             drawdown_rest_until_ns=facts.venues[v.venue].drawdown_rest_until_ns,
+            total_latch=facts.venues[v.venue].total_latch,
         )
         for v in venues
     )
@@ -1971,21 +2303,7 @@ def derive_financial(
                 "account_graph": account,
                 "genesis_utc_ns": genesis,
                 "pools": ledgers,
-                "instruments": tuple(
-                    (
-                        PaperInstrumentLedger(
-                            key=key,
-                            signed_collateral=core.collateral,
-                            posted_collateral=core.collateral
-                            if core.quantity and core.collateral > 0
-                            else Decimal(0),
-                            isolated_debt=core.collateral.copy_negate()
-                            if core.collateral < 0
-                            else Decimal(0),
-                        )
-                        for key, core in cores.items()
-                    )
-                ),
+                "instruments": instruments,
                 "settlements": _settlements(states, inputs),
                 "fill_ids": tuple(
                     (
@@ -2004,6 +2322,7 @@ def derive_financial(
                     )
                 ),
                 "day_start_utc_ns": day,
+                "realized_closes": realized_closes,
             },
             PaperFinancialCut,
         ),

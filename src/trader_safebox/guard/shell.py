@@ -49,7 +49,6 @@ from trader_safebox.guard.backstops import (
     Backstop,
     ConfirmRead,
     Form,
-    Open,
     Protected,
     ProtectionLocks,
     ReplaceEnd,
@@ -842,7 +841,6 @@ class GuardShell:
                 self._confirming[read.venue, read.symbol] = read
             self._confirm_all(now)
             self._b4(now)
-            self._b2(now)
             published = self.publisher.publish(now)
             self.state.published = published
             return published
@@ -1092,37 +1090,6 @@ class GuardShell:
             if action is not None:
                 self._execute(action, now, 0)
 
-    def _b2(self, now: int) -> None:
-        latches = self.runtime.latches
-
-        def latched(until: int | None) -> bool:
-            return latches.total or (until is not None and now < until)
-
-        scope = frozenset(
-            venue for venue, state in latches.venues.items() if latched(state.drawdown_until_ns)
-        )
-        if scope:
-            self.b2.latch(scope, now)
-        positions: list[Open] = []
-        for venue, item in self.runtime.venues.items():
-            for symbol, position in self._held(venue).items():
-                meta = item.meta.get(symbol)
-                if meta is None:
-                    continue
-                positions.append(
-                    Open(
-                        venue=venue,
-                        symbol=symbol,
-                        side=position.side,
-                        qty=position.qty,
-                        notional_usd=position.qty * position.mark,
-                        mark=position.mark,
-                        tick=meta.instrument.tick,
-                    )
-                )
-        for action in self.b2.round(tuple(positions), now, self._band_bps()):
-            self._execute(action, now, 0)
-
     # --- gate.replace_stop's observer (QR2-08) -------------------------------------------------
 
     def replace_finished(
@@ -1190,9 +1157,6 @@ class GuardShell:
         in_flight = item.close_until_ns is not None and now < item.close_until_ns
         placed = item.placing_until_ns is not None and now < item.placing_until_ns
         return in_flight or placed or has_whole_cover(item.position, self.b1.star(key))
-
-    def flatten(self, now: int) -> None:
-        self._b2(now)
 
     # --- gate.replace_stop's ReplaceBridge (G14 (6), QR2-08) --------------------------------------
 
@@ -1385,9 +1349,7 @@ class GuardProtectSteps:
             return all(shell.covered(key, now) for key in keys)
 
     def drawdown_b2(self) -> bool:
-        shell = self._shell
-        with shell.locked():
-            shell.flatten(shell.now_ns())
+        """BLOCK_ONLY has no flatten phase; protecting existing positions completes restore."""
         return True
 
 

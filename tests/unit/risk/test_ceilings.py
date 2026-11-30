@@ -128,6 +128,8 @@ def _venue() -> PaperVenueAccount:
         nav_units=D(200),
         reference_capital_usd=D(200),
         fast_realized_pnl_usd=D(0),
+        realized_day_pnl_usd=D(0),
+        total_hwm_nav=D(1),
     )
 
 
@@ -637,12 +639,61 @@ def test_virtual_own_daily_and_drawdown_latches_and_rest_rebase() -> None:
         ),
     )
     facts = paper_guard_facts(_paper(venue), _ceiling(), _steps(), None)
-    assert facts.venues[BINANCE].daily_latch
+    assert not facts.venues[BINANCE].daily_latch
     assert facts.venues[BINANCE].drawdown_rest_until_ns == NOW + 86400 * 1_000_000_000
     restored = replace(venue, drawdown_rest_until_ns=NOW)
     after = paper_guard_facts(_paper(restored), _ceiling(), _steps(), None)
     assert after.venues[BINANCE].headroom_drawdown_usd == D("37.5")
     assert after.venues[BINANCE].drawdown_rest_until_ns is None
+    assert after.venues[BINANCE].total_hwm_nav == D(1)
+
+
+def test_daily_realized_loss_is_independent_of_open_marks_and_other_venue_profit() -> None:
+    loss = replace(_venue(), realized_day_pnl_usd=D(-40))
+    profit = replace(_venue(), venue=VenueId.BYBIT, realized_day_pnl_usd=D(100))
+    facts = paper_guard_facts(
+        _paper(loss, profit), _ceiling(), _steps(BINANCE, VenueId.BYBIT), None
+    )
+    assert facts.venues[BINANCE].daily_latch
+    assert facts.venues[BINANCE].headroom_daily_usd == D(0)
+    assert not facts.venues[VenueId.BYBIT].daily_latch
+    assert facts.venues[VenueId.BYBIT].headroom_daily_usd == D(40)
+
+
+def test_total_loss_stops_only_own_venue_from_its_independent_high() -> None:
+    loss = replace(
+        _venue(),
+        hwm_nav=D(".6"),
+        pools=(
+            PaperPool(pool_id="USD", wallet_balance=D(120), margin_balance=D(120), usd_price=D(1)),
+        ),
+    )
+    profit = replace(
+        _venue(),
+        venue=VenueId.BYBIT,
+        pools=(
+            PaperPool(pool_id="USD", wallet_balance=D(400), margin_balance=D(400), usd_price=D(1)),
+        ),
+    )
+    facts = paper_guard_facts(
+        _paper(loss, profit), _ceiling(), _steps(BINANCE, VenueId.BYBIT), None
+    )
+    assert facts.venues[BINANCE].total_latch
+    assert facts.venues[BINANCE].entry_blocked
+    assert facts.venues[BINANCE].headroom_total_usd == D(0)
+    assert not facts.venues[VenueId.BYBIT].total_latch
+    assert not facts.venues[VenueId.BYBIT].entry_blocked
+    assert facts.venues[VenueId.BYBIT].headroom_total_usd == D(160)
+
+
+def test_missing_legacy_realized_or_total_high_remains_unrestored() -> None:
+    for missing in (
+        replace(_venue(), realized_day_pnl_usd=None),
+        replace(_venue(), total_hwm_nav=None),
+    ):
+        facts = paper_guard_facts(_paper(missing), _ceiling(), _steps(), None)
+        assert facts.venues[BINANCE].unrestored
+        assert facts.venues[BINANCE].entry_blocked
 
 
 @pytest.mark.parametrize(

@@ -777,7 +777,7 @@ class _RawGates:
         # LIVE's switch, permission and live_on controls are irrelevant virtually.
         _require(
             not guard.halt
-            and not guard.total_latch
+            and not facts.total_latch
             and not guard.sbox_unstable
             and not facts.entry_blocked
             and not facts.unrestored
@@ -789,7 +789,7 @@ class _RawGates:
             )
         )
         if self.policy.fast:
-            _require(not guard.fast_latch_total and not facts.fast_latch)
+            _require(not facts.fast_latch)
         canaries = [row.canary for row in guard.venues.values()]
         _require(
             origin.canary_source
@@ -1479,8 +1479,9 @@ class _Check:
                     1 - (1 - _f(method.brake_drawdown_floor)) * (depth - start) / (dd_limit - start)
                 )
             )
-        day_start = Fraction(state.day.start_nav.numerator, state.day.start_nav.denominator)
-        day_loss = Fraction(1) if day_start <= 0 else max(_ZERO, 1 - nav / day_start)
+        day_start = _f(_known(state.day.start_equity))
+        closed_net = Fraction(state.day.realized_net.numerator, state.day.realized_net.denominator)
+        day_loss = Fraction(1) if day_start <= 0 else max(_ZERO, -closed_net / day_start)
         daily_limit = min(_f(limits.daily_loss_fraction), _f(state.working.daily_loss))
         _require(depth < dd_limit and day_loss < daily_limit)
         brake_day = (
@@ -2316,7 +2317,7 @@ class _Check:
             if guard.gap_budget_on and n / lever + 2 * _f(
                 ceiling.f_v[self.venue]
             ) * n + self.reserved_gap > _down(
-                _f(guard.headroom_gap_usd) * (1 - _f(self.policy.fence_margin))
+                _f(_known(self.guard_facts.headroom_gap_usd)) * (1 - _f(self.policy.fence_margin))
             ):
                 continue
             _require(not self._liquidation(table, quantity, entry, lever))
@@ -2369,6 +2370,8 @@ class _Check:
             raise ValueError("missing independently required fact")
         result = _ZERO
         for account in self.inputs.accounts:
+            if account.venue_id is not self.venue:
+                continue
             for pool in account.pools:
                 if pool.asset in _STABLE:
                     continue
@@ -2568,7 +2571,7 @@ class _Check:
         reserved_gap = _ZERO
         reserved_keys: set[InstrumentKey] = set()
         for item in self.inputs.reservations:
-            if item.dispatched:
+            if item.dispatched or venue_of(item.venue) is not self.venue:
                 continue
             spec = self.specs[item.key]
             item_fee = _f(ceiling.f_v[spec.venue_id])
@@ -2600,7 +2603,7 @@ class _Check:
     def _guard_headrooms(
         self, w: Fraction, next_payment: Fraction, r: Fraction, slip: Fraction
     ) -> None:
-        policy, guard, facts = self.policy, self.guard, self.guard_facts
+        policy, facts = self.policy, self.guard_facts
         reserved = self.reserved
         factor = 1 - _f(policy.fence_margin)
         _require(w + next_payment <= _down(r * _f(facts.equity_guard_usd) * factor - reserved))
@@ -2619,20 +2622,14 @@ class _Check:
                 min(
                     _f(facts.headroom_daily_usd),
                     _f(facts.headroom_drawdown_usd),
-                    _f(guard.headroom_total_usd),
+                    _f(_known(facts.headroom_total_usd)),
                 )
                 * factor
                 - reserved
             )
         )
         if policy.fast:
-            _require(
-                fast
-                <= _down(
-                    min(_f(facts.headroom_fast_usd), _f(guard.headroom_fast_total_usd)) * factor
-                    - reserved
-                )
-            )
+            _require(fast <= _down(_f(facts.headroom_fast_usd) * factor - reserved))
         self._guard_counts()
 
     def _guard_counts(self) -> None:
@@ -2643,7 +2640,9 @@ class _Check:
         own_new = self.reserved_keys - published
         addition = int(not self.management and self.spec.key not in published | self.reserved_keys)
         _require(
-            self.guard.open_count + len(own_new) + addition
+            _known(self.guard_facts.open_count)
+            + sum(1 for key in own_new if venue_of(key.segment) is self.venue)
+            + addition
             <= min(self.guard.open_count_max, int(self.ceiling.values[CeilingKey.OPEN_POSITIONS]))
         )
         facts = self.guard_facts
@@ -2705,7 +2704,7 @@ class _Check:
         if guard.gap_budget_on:
             _require(
                 n / self.leverage + 2 * fee * n + reserved_gap
-                <= _down(_f(guard.headroom_gap_usd) * factor)
+                <= _down(_f(_known(self.guard_facts.headroom_gap_usd)) * factor)
             )
 
     def _fences(self, phi: Fraction, next_payment: Fraction) -> None:
@@ -2864,7 +2863,7 @@ class _ProtectionCheck(_Check):
     def _guard_headrooms(
         self, w: Fraction, next_payment: Fraction, r: Fraction, slip: Fraction
     ) -> None:
-        facts, guard = self.guard_facts, self.guard
+        facts = self.guard_facts
         factor = 1 - _f(self.policy.fence_margin)
         _require(w + next_payment <= _down(r * _f(facts.equity_guard_usd) * factor - self.reserved))
         old = next(item for item in facts.positions if item.symbol == self.spec.symbol)
@@ -2874,17 +2873,11 @@ class _ProtectionCheck(_Check):
         headroom = min(
             _f(facts.headroom_daily_usd),
             _f(facts.headroom_drawdown_usd),
-            _f(guard.headroom_total_usd),
+            _f(_known(facts.headroom_total_usd)),
         )
         _require(increase + self._coin_reserve(slip) <= _down(headroom * factor - self.reserved))
         if self.policy.fast:
-            _require(
-                w + funding
-                <= _down(
-                    min(_f(facts.headroom_fast_usd), _f(guard.headroom_fast_total_usd)) * factor
-                    - self.reserved
-                )
-            )
+            _require(w + funding <= _down(_f(facts.headroom_fast_usd) * factor - self.reserved))
         self._guard_counts()
 
     def run(self) -> None:

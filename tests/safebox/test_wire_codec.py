@@ -94,9 +94,7 @@ def test_nan_infinity_and_non_integer_numbers_are_refused(
 
 def test_a_nan_or_infinite_decimal_has_no_wire_form(module: types.ModuleType) -> None:
     for bad in (Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity"), Decimal("-Infinity")):
-        step = module.LadderStep(
-            scope=module.LadderScope.GLOBAL, ladder=module.Ladder.FAST, step=bad
-        )
+        step = module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=bad)
         with pytest.raises(module.WireError):
             module.encode(step)
 
@@ -206,16 +204,14 @@ def test_a_value_of_the_wrong_type_is_not_encoded(module: types.ModuleType) -> N
         )
         with pytest.raises(module.WireError):
             module.encode(refusal)
-    step = module.LadderStep(scope=module.LadderScope.GLOBAL, ladder=module.Ladder.FAST, step=0.04)
+    step = module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=0.04)
     with pytest.raises(module.WireError):
         module.encode(step)
 
 
 def test_a_decimal_outside_the_exchange_bounds_has_no_wire_form(module: types.ModuleType) -> None:
     for bad in (Decimal("1E+31"), Decimal("1E-31"), Decimal("1." + "1" * 40)):
-        step = module.LadderStep(
-            scope=module.LadderScope.GLOBAL, ladder=module.Ladder.FAST, step=bad
-        )
+        step = module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=bad)
         with pytest.raises(module.WireError):
             module.encode(step)
 
@@ -267,13 +263,12 @@ def test_the_ceiling_view_holds_every_ceiling_key_once(module: types.ModuleType)
         module.CeilingView(**{**_fields(view), "values": swapped})
 
 
-def test_the_fast_ladder_is_global_and_the_others_are_per_venue(module: types.ModuleType) -> None:
-    with pytest.raises(module.WireError):
-        module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=Decimal("0.02"))
-    with pytest.raises(module.WireError):
-        module.LadderStep(
-            scope=module.LadderScope.GLOBAL, ladder=module.Ladder.DAILY_LOSS, step=Decimal("0.1")
-        )
+def test_every_ladder_is_scoped_to_its_own_venue(module: types.ModuleType) -> None:
+    for ladder in module.Ladder:
+        step = module.LadderStep(scope=_venue(module), ladder=ladder, step=Decimal("0.02"))
+        assert step.scope is _venue(module)
+        with pytest.raises(module.WireError):
+            module.LadderStep(scope=module.LadderScope.GLOBAL, ladder=ladder, step=Decimal("0.02"))
 
 
 def test_an_attested_answer_is_at_most_64_kib(module: types.ModuleType) -> None:

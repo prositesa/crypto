@@ -233,15 +233,15 @@ class NotReadyReason(StrEnum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LadderStep:
-    """The step in force of one ladder; ``scope`` is a venue, or GLOBAL for the fast ladder."""
+    """The step in force of one venue's ladder, including FAST."""
 
     scope: Venue | LadderScope
     ladder: Ladder
     step: Decimal
 
     def __post_init__(self) -> None:
-        if (self.ladder is Ladder.FAST) != (self.scope is LadderScope.GLOBAL):
-            raise WireError("the fast ladder is GLOBAL and every other ladder is per venue")
+        if not isinstance(self.scope, Venue):
+            raise WireError("every risk ladder belongs to one venue")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -396,6 +396,13 @@ class VenueGuardFacts:
     leverage_in_force: Mapping[str, int]
     canary: CanaryFacts
     state_age_ms: int
+    total_hwm_nav: Decimal | None = None
+    total_latch: bool = False
+    headroom_total_usd: Decimal | None = None
+    open_count: int | None = None
+    gap_exposure_usd: Decimal | None = None
+    headroom_gap_usd: Decimal | None = None
+    realized_day_net_usd: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

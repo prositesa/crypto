@@ -293,7 +293,7 @@ class SettlementDriver:
         held = tuple(
             trip.kind
             for trip in state.trips
-            if trip.condition_holds and trip.kind is not TripKind.TOTAL_LOSS
+            if trip.condition_holds and trip.kind not in {TripKind.TOTAL_LOSS, TripKind.DRAWDOWN}
         )
         covered = tuple(
             account for account in inputs.accounts if state.scope.covers(account.venue_id)
@@ -320,8 +320,12 @@ class SettlementDriver:
             no_brain=inputs.operating.ai_available is not True or TripKind.AI_FAULT in held,
             exchange_fault=TripKind.EXCHANGE_FAULT in held,
             active_conditions=held,
+            outcomes=inputs.outcomes,
+            realized_results=inputs.realized_results,
             reconciled=reconciled,
-            brain_delay=True,
+            # This owner may automatically release a fresh drawdown. Fault/reconciliation/
+            # liquidation own-check flags remain absent: a settlement read proves none of them.
+            brain_delay=False,
             clock_usable=True,
         )
 

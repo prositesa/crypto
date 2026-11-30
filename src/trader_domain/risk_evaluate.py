@@ -1665,7 +1665,7 @@ class _GateRun:
             self.codes.add(unavailable)
             return
         self.require(
-            not guard.halt and not guard.total_latch and not guard.sbox_unstable,
+            not guard.halt and not facts.total_latch and not guard.sbox_unstable,
             RiskCode.GUARD_BLOCKED,
         )
         self.require(
@@ -1680,9 +1680,7 @@ class _GateRun:
             RiskCode.GUARD_BLOCKED,
         )
         if self.policy.fast:
-            self.require(
-                not guard.fast_latch_total and not facts.fast_latch, RiskCode.GUARD_BLOCKED
-            )
+            self.require(not facts.fast_latch, RiskCode.GUARD_BLOCKED)
         if facts.canary.active:
             mode = origin.canary_other_venues
             self.require(
@@ -2691,14 +2689,23 @@ class _EntryCase:
             raise _RefusedError(RiskCode.CALC_FAILURE)
         _require(bound.bracket_sha256 == content_hash(self.table))
         self.facts = guard.venues[self.spec.venue_id]
+        _require(
+            self.facts.total_hwm_nav is not None
+            and self.facts.headroom_total_usd is not None
+            and self.facts.open_count is not None
+            and self.facts.headroom_gap_usd is not None
+            and self.facts.realized_day_net_usd is not None,
+            RiskCode.GUARD_UNAVAILABLE
+            if self.intent.book is RiskBook.LIVE
+            else RiskCode.CALC_FAILURE,
+        )
         _require(self.spec.family in ceiling.allowed_families, RiskCode.FAMILY_NOT_ALLOWED)
         if self.intent.book is RiskBook.LIVE:
             _require(
                 guard.live_on
                 and not guard.halt
-                and not guard.total_latch
+                and not self.facts.total_latch
                 and not guard.sbox_unstable
-                and (not self.policy.fast or not guard.fast_latch_total)
                 and not self.facts.entry_blocked
                 and not self.facts.unrestored
                 and not self.facts.stale
@@ -2869,7 +2876,7 @@ class _EntryCase:
         risk, gap = Fraction(0), Fraction(0)
         keys: set[InstrumentKey] = set()
         for row in self.inputs.reservations:
-            if row.dispatched:
+            if row.dispatched or venue_of(row.venue) is not self.spec.venue_id:
                 continue
             spec = self.inputs.instrument(row.key)
             _require(spec is not None)
@@ -2967,6 +2974,8 @@ class _EntryCase:
         result = Fraction(0)
         allowance = Fraction(self.ceiling.slippage_allowance)
         for account in self.inputs.accounts:
+            if account.venue_id is not self.spec.venue_id:
+                continue
             for pool in account.pools:
                 if pool.asset in {"USDT", "USDC", "USD1", "U"}:
                     continue
@@ -3516,20 +3525,22 @@ class _EntryCase:
                 next_funding_usd=_ZERO,
                 daily_usd=self.facts.headroom_daily_usd,
                 drawdown_usd=self.facts.headroom_drawdown_usd,
-                total_usd=self.guard.headroom_total_usd,
+                total_usd=_present(self.facts.headroom_total_usd),
                 fast_venue_usd=self.facts.headroom_fast_usd,
-                fast_total_usd=self.guard.headroom_fast_total_usd,
+                fast_total_usd=self.facts.headroom_fast_usd,
                 fence_margin=self.policy.fence_margin,
                 reserved_risk_usd=_up(
                     Fraction(self.reserved_risk) + Fraction(self.reserved_collateral)
                 ),
                 reserved_fast_usd=self.reserved_risk,
                 is_fast=self.policy.fast,
-                open_count=self.guard.open_count,
+                open_count=_present(self.facts.open_count),
                 open_count_max=min(
                     self.guard.open_count_max, int(self.ceiling.values[CeilingKey.OPEN_POSITIONS])
                 ),
-                reserved_new_positions=len(new_keys),
+                reserved_new_positions=sum(
+                    1 for key in new_keys if venue_of(key.segment) is self.spec.venue_id
+                ),
                 candidate_new_position=opening,
                 canary_active=self.facts.canary.active,
                 canary_open_count=max(
@@ -3624,7 +3635,7 @@ class _EntryCase:
                 else _up(Fraction(quantity) * Fraction(self.unit_notional)),
                 target_leverage=leverage,
                 fee_rate=self.ceiling.f_v[self.spec.venue_id],
-                headroom_gap_usd=self.guard.headroom_gap_usd,
+                headroom_gap_usd=_present(self.facts.headroom_gap_usd),
                 fence_margin=self.policy.fence_margin,
                 reserved_gap_usd=self.reserved_gap,
                 gap_budget_on=self.guard.gap_budget_on,

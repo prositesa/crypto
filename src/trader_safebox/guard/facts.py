@@ -19,28 +19,30 @@ never reported fresh: a venue's ``stale`` and ``state_age_ms`` come from its own
 import hashlib
 import threading
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final
+from typing import Final, cast
 
 from trader_safebox import wire
 from trader_safebox.codes import GuardCode
 from trader_safebox.guard.accounting import (
+    FastHeld,
     GapHeld,
     GapPending,
-    VenueTotal,
     daily_headroom,
     drawdown_headroom,
+    fast_used,
     gap_terms,
-    total_headroom,
+    venue_equity,
 )
 from trader_safebox.guard.cover import has_whole_cover, x_pos
-from trader_safebox.guard.money import PAR, down, up
+from trader_safebox.guard.money import PAR, down, up, usd_factors
 from trader_safebox.guard.rules import (
     CANARY_CAP_SHARE,
     CANARY_POSITIONS,
+    KRAKEN_FX_MAX_AGE_MS,
     CitedFacts,
     CitedVenue,
     GuardView,
@@ -49,7 +51,7 @@ from trader_safebox.guard.rules import (
 )
 from trader_safebox.guard.staleness import NS_PER_MS, freshness_refusal
 from trader_safebox.guard.view import GuardRuntime
-from trader_safebox.wire import CeilingKey, Ladder, LadderScope, PermissionState, Venue
+from trader_safebox.wire import CeilingKey, Ladder, PermissionState, Venue
 
 NS_PER_SECOND: Final = 1_000_000_000
 PUBLISH_EVERY_NS: Final = NS_PER_SECOND
@@ -78,8 +80,8 @@ def _equity(item: VenueView) -> Decimal:
     if item.kraken is not None:
         base = min(item.kraken.flex.collateral_value, item.kraken.flex.margin_equity)
     else:
-        base = sum((pool.wallet_usd for pool in item.pools), Decimal(0))
-    return base + item.equity_adjustment_usd
+        base = venue_equity(item.pools)
+    return down(Fraction(base) + Fraction(item.equity_adjustment_usd))
 
 
 def _state_age(item: VenueView, now_ns: int) -> int:
@@ -169,6 +171,8 @@ class FactsPublisher:
             reasons.append(GuardCode.PERMISSION)
         if runtime.latches.blocks(venue, arming=False):
             reasons.append(GuardCode.LATCHED)
+        if item.realized_day_net_usd is None:
+            reasons.append(GuardCode.VIEW_STALE)
         canary = runtime.canary.state()
         cap = (
             Decimal(CANARY_CAP_SHARE.numerator) / Decimal(CANARY_CAP_SHARE.denominator)
@@ -188,8 +192,12 @@ class FactsPublisher:
             open_at_risk_usd=at_risk,
             pending_entries=len(item.pending),
             headroom_daily_usd=daily_headroom(
-                step=daily_step, day_start=item.day_start_usd, equity=equity
-            ),
+                step=daily_step,
+                day_start=item.day_start_usd,
+                realized_net=item.realized_day_net_usd,
+            )
+            if item.realized_day_net_usd is not None
+            else Decimal(0),
             headroom_drawdown_usd=drawdown_headroom(
                 equity=equity, step=dd_step, hwm_nav=hwm, units=item.nav.units
             )
@@ -198,7 +206,7 @@ class FactsPublisher:
             daily_latch=latches is not None and latches.daily_until_ns is not None,
             drawdown_rest_until_ns=None if latches is None else latches.drawdown_until_ns,
             fast_latch=latches is not None and latches.fast_until_ns is not None,
-            headroom_fast_usd=Decimal(0),
+            headroom_fast_usd=self._fast_room(venue, item, now),
             withdrawal_permission=item.permission,
             permission_read_at_ns=runtime.permissions.read_at_ns(venue),
             venue_switch=wire.VenueSwitch(state=item.switch, reason=item.switch_reason),
@@ -220,6 +228,9 @@ class FactsPublisher:
                 max_positions_per_venue=CANARY_POSITIONS,
             ),
             state_age_ms=_state_age(item, now),
+            total_hwm_nav=item.nav.total_hwm_nav,
+            total_latch=runtime.latches.total or (latches is not None and latches.total),
+            realized_day_net_usd=item.realized_day_net_usd,
         )
         flat = frozenset(
             symbol
@@ -250,7 +261,50 @@ class FactsPublisher:
                 for p in item.pending
             ),
         )
+        factors = PAR
+        if item.kraken is not None:
+            age = item.kraken.p_age_ms
+            factors = usd_factors(
+                p_last=item.kraken.p_last,
+                fresh=age is not None
+                and age <= KRAKEN_FX_MAX_AGE_MS
+                and item.kraken.p_last is not None,
+                basis=guard_view.fx_basis,
+            )
+        total = Fraction(equity) * factors.equity
+        total -= (
+            (1 - Fraction(_ceiling(ceilings, CeilingKey.TOTAL_LOSS)))
+            * Fraction(item.nav.total_hwm_equity())
+            * factors.loss
+        )
+        facts = replace(
+            facts,
+            headroom_total_usd=down(total - Fraction(at_risk) * factors.loss),
+            gap_exposure_usd=gap,
+            headroom_gap_usd=down(total - Fraction(gap) * factors.loss),
+            open_count=len(
+                {h.position.symbol for h in item.holdings} | {p.symbol for p in item.pending}
+            ),
+        )
         return facts, cited, at_risk, gap
+
+    def _fast_room(self, venue: Venue, item: VenueView, now_ns: int) -> Decimal:
+        held = tuple(
+            FastHeld(
+                x_pos_usd=x_pos(
+                    holding.position,
+                    f_v=self._runtime.ceilings.f_v[venue],
+                    a=self._runtime.ceilings.slippage_allowance,
+                    now_ns=now_ns,
+                ),
+                arming=holding.arming,
+            )
+            for holding in item.holdings
+        )
+        used = Fraction(fast_used(day=item.arming_day, held=held))
+        used += sum((Fraction(p.w_usd) for p in item.pending if p.arming), Fraction(0))
+        step = Fraction(self._runtime.steps.step(venue, Ladder.FAST))
+        return down(step * Fraction(item.day_start_usd) - used)
 
     def publish(self, now_ns: int) -> Published:
         """Build, number and keep one GuardFacts."""
@@ -258,27 +312,19 @@ class FactsPublisher:
         guard_view = runtime.view()
         venue_facts: dict[Venue, wire.VenueGuardFacts] = {}
         cited_venues: dict[Venue, CitedVenue] = {}
-        totals: list[VenueTotal] = []
         gap_total = Decimal(0)
+        room = Fraction(0)
+        gap_room = Fraction(0)
         open_count = 0
         for venue, item in sorted(guard_view.venues.items()):
             one, one_cited, at_risk, gap = self._venue_facts(venue, item, guard_view)
             venue_facts[venue], cited_venues[venue] = one, one_cited
-            totals.append(
-                VenueTotal(
-                    equity_usd=one.equity_guard_usd,
-                    at_risk_usd=at_risk,
-                    reference_usd=item.reference_usd,
-                    factors=PAR,
-                )
-            )
+            del at_risk
+            room += Fraction(cast("Decimal", one.headroom_total_usd))
+            gap_room += Fraction(cast("Decimal", one.headroom_gap_usd))
             gap_total += gap
             open_count += len({h.position.symbol for h in item.holdings})
         ceilings = runtime.ceilings
-        t = total_headroom(
-            venues=tuple(totals), total_loss=_ceiling(ceilings, CeilingKey.TOTAL_LOSS)
-        )
-        room = t - sum((v.at_risk_usd for v in totals), Decimal(0))
         latches = runtime.latches
         with self._lock:
             self._seq += 1
@@ -287,20 +333,29 @@ class FactsPublisher:
                 venues=MappingProxyType(venue_facts),
                 live_on=guard_view.live_on,
                 halt=guard_view.halt,
-                total_latch=latches.total,
-                headroom_total_usd=down(Fraction(room)),
+                total_latch=any(item.total_latch for item in venue_facts.values()),
+                headroom_total_usd=down(room),
                 fast_latch_total=latches.fast_total_until_ns is not None,
-                headroom_fast_total_usd=Decimal(0),
+                headroom_fast_total_usd=down(
+                    sum(
+                        (Fraction(item.headroom_fast_usd) for item in venue_facts.values()),
+                        Fraction(0),
+                    )
+                ),
                 sbox_unstable=latches.sbox_unstable,
                 open_count=open_count,
                 open_count_max=int(_ceiling(ceilings, CeilingKey.OPEN_POSITIONS)),
                 steps=wire.GlobalSteps(
-                    fast=runtime.steps.step(LadderScope.GLOBAL, Ladder.FAST), last_up_ns=None
+                    fast=min(
+                        (runtime.steps.step(v, Ladder.FAST) for v in venue_facts),
+                        default=Decimal(0),
+                    ),
+                    last_up_ns=None,
                 ),
                 human_resumes=guard_view.human_resumes,
                 registered_authorities=guard_view.authorities,
                 gap_exposure_usd=gap_total,
-                headroom_gap_usd=down(Fraction(t) - Fraction(gap_total)),
+                headroom_gap_usd=down(gap_room),
                 gap_budget_on=ceilings.gap_budget_on,
                 release_suspect=runtime.canary.suspect,
                 ceiling_set_sha256=ceilings.sha256,

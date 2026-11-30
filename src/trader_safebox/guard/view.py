@@ -35,7 +35,7 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final
+from typing import Final, cast
 
 from trader_safebox import venues as allow
 from trader_safebox import wire
@@ -45,11 +45,17 @@ from trader_safebox.gate.journal import WriteKey
 from trader_safebox.gate.server import OrderFacts
 from trader_safebox.guard.accounting import (
     ArmingDay,
+    FastHeld,
     KrakenFlex,
     Leg,
     PoolBalance,
     adverse_rate_exact,
+    daily_headroom,
+    drawdown_headroom,
+    fast_used,
     leg_notional,
+    venue_equity,
+    venue_total_headroom,
     w_exact_legs,
 )
 from trader_safebox.guard.canary import CanaryBook
@@ -59,11 +65,12 @@ from trader_safebox.guard.cover import (
     StopExecution,
     StopKind,
     TriggerSource,
+    x_pos,
 )
-from trader_safebox.guard.latches import LatchMachine
+from trader_safebox.guard.latches import LatchMachine, VenueCondition
 from trader_safebox.guard.leverage import LeverageBook, LeverageEvent
 from trader_safebox.guard.market import MarketBook
-from trader_safebox.guard.money import GuardInputError, Side, up
+from trader_safebox.guard.money import GuardInputError, Side, exact_decimal, rational, up, whole
 from trader_safebox.guard.nav import NavLedger
 from trader_safebox.guard.rules import (
     GUARD_LANE_MAX,
@@ -97,12 +104,14 @@ from trader_safebox.guard.staleness import (
     VenueSnapshot,
     freshness_refusal,
 )
-from trader_safebox.guard.steps import LadderState
+from trader_safebox.guard.steps import LadderState, VenueLoss
 from trader_safebox.wire import (
     AuthorityKind,
+    CeilingKey,
     CeilingView,
     Family,
     GateEffect,
+    Ladder,
     MarginMode,
     PermissionState,
     RegisteredAuthority,
@@ -728,6 +737,24 @@ class FlowBook:
         return amount_usd
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RealizedClose:
+    """One independently owned partial or full exit, net of its allocated fees/funding."""
+
+    row_id: str
+    closed_ns: int
+    net_usd: Decimal
+    arming: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.row_id) is not str or not self.row_id:
+            raise ViewError("a realized close has a nonempty identity")
+        whole(self.closed_ns, "closed_ns")
+        rational(self.net_usd, "closed net")
+        if type(self.arming) is not bool:
+            raise ViewError("the close's ARMING ownership is boolean")
+
+
 # ---------------------------------------------------------------------------------------------
 # One venue
 # ---------------------------------------------------------------------------------------------
@@ -812,6 +839,9 @@ class VenueRuntime:
     last_fresh_ns: int | None = None
     last_fresh_equity_usd: Decimal | None = None
     reference_usd: Decimal | None = None
+    realized_day_net_usd: Decimal | None = None
+    """Closed net stays unknown until sbox's own complete UTC-day history is rebuilt."""
+    realized_closes: dict[str, RealizedClose] = field(default_factory=dict)
     arming_day: ArmingDay = field(
         default_factory=lambda: ArmingDay(
             realized_pnl_usd=Decimal(0), fees_usd=Decimal(0), funding_usd=Decimal(0)
@@ -921,8 +951,12 @@ class VenueRuntime:
             self._restored()
         # E_v as the guard counts it: an unclassified deposit stays held back (never PnL).
         equity = self.equity_basis() - self.flows.held_usd
+        if at_ns - min(self.equity_at_ns, self.positions_at_ns) > self._fresh_limit_ns():
+            return
         if self.nav is None:
             self.nav = NavLedger.activate(equity)
+        else:
+            self.nav = self.nav.read(equity)
         if self.reference_usd is None:
             self.reference_usd = equity
         day = at_ns // DAY_NS
@@ -938,6 +972,12 @@ class VenueRuntime:
                 and at_ns - midnight <= self._fresh_limit_ns()
             )
             self.day_index = day
+            self.realized_day_net_usd = None
+            self.realized_closes = {
+                key: row
+                for key, row in self.realized_closes.items()
+                if row.closed_ns // DAY_NS == day
+            }
             if spanned and self.last_fresh_equity_usd is not None:
                 # Fresh across 00:00: E_v^day is the last read before it (never later, so a
                 # loss after that read counts today).
@@ -951,6 +991,61 @@ class VenueRuntime:
         """GV-0 rule 5: the ledger rebuilt E_v^day of ``day_index`` by time window."""
         if self.day_index == day_index:
             self.day_start_usd, self.day_unbuilt = day_start_usd, False
+
+    def restore_realized_day(
+        self, day_index: int, rows: tuple[RealizedClose, ...], *, covered_through_ns: int
+    ) -> None:
+        """Apply a complete own-ledger UTC-day prefix, retaining newer completed exits.
+
+        The venue reader must prove complete pagination and ownership before calling this.
+        A partial page or a wallet delta cannot establish that a missing closed result is zero.
+        """
+        whole(day_index, "day_index")
+        whole(covered_through_ns, "covered_through_ns")
+        if covered_through_ns // DAY_NS != day_index or self.day_index != day_index:
+            raise ViewError("realized history belongs to the current UTC day")
+        combined: dict[str, RealizedClose] = {}
+        for row in rows:
+            if row.closed_ns // DAY_NS != day_index or row.closed_ns > covered_through_ns:
+                raise ViewError("a close lies outside the proven history prefix")
+            if row.row_id in combined and combined[row.row_id] != row:
+                raise ViewError("a close identity changed in history")
+            combined[row.row_id] = row
+        for key, previous in self.realized_closes.items():
+            if previous.closed_ns // DAY_NS != day_index:
+                continue
+            if previous.closed_ns <= covered_through_ns:
+                if combined.get(key) != previous:
+                    raise ViewError("complete history omitted or changed an observed close")
+            else:
+                combined[key] = previous
+        self.realized_closes = combined
+        self._sum_realized()
+
+    def record_realized_close(self, row: RealizedClose) -> None:
+        """One own completed partial/full exit; replay is idempotent and conflicts stay visible."""
+        if self.day_index is None or row.closed_ns // DAY_NS != self.day_index:
+            raise ViewError("the realized close belongs to the current UTC day")
+        prior = self.realized_closes.get(row.row_id)
+        if prior is not None and prior != row:
+            raise ViewError("the realized close identity changed")
+        self.realized_closes[row.row_id] = row
+        if self.realized_day_net_usd is not None:
+            self._sum_realized()
+
+    def _sum_realized(self) -> None:
+        self.realized_day_net_usd = exact_decimal(
+            sum((Fraction(row.net_usd) for row in self.realized_closes.values()), Fraction(0))
+        )
+        arming_net = exact_decimal(
+            sum(
+                (Fraction(row.net_usd) for row in self.realized_closes.values() if row.arming),
+                Fraction(0),
+            )
+        )
+        self.arming_day = ArmingDay(
+            realized_pnl_usd=arming_net, fees_usd=Decimal(0), funding_usd=Decimal(0)
+        )
 
     # --- the Kraken guard inputs (6.D) ---------------------------------------------------------
 
@@ -1003,7 +1098,7 @@ class VenueRuntime:
         """E_v before any adjustment (KRAKEN min(collateralValue, marginEquity))."""
         if self.flex is not None:
             return min(self.flex.collateral_value, self.flex.margin_equity)
-        return sum((pool.wallet_usd for pool in self.pools), Decimal(0))
+        return venue_equity(self.pools)
 
     def flow(self, amount_usd: Decimal) -> None:
         """A classified deposit (+) or withdrawal (-): NAV units, E_v^day and R_v move with it."""
@@ -1859,6 +1954,7 @@ class GuardRuntime:
             since=item.since,
             gap_snapshot_usd=item.gap_snapshot_usd,
             journal_pairs=item.journal_pairs,
+            realized_day_net_usd=item.realized_day_net_usd,
         )
 
     def view(self, symbol: str | None = None, venue: Venue | None = None) -> GuardView:
@@ -1871,6 +1967,11 @@ class GuardRuntime:
                 if self.permissions.state(v, clock.now_ns) is not PermissionState.NOT_CONNECTED
                 or v is venue
             }
+            if self._observe_controls(venues, clock):
+                venues = {
+                    v: self._venue_view(self.venues[v], symbol if v is venue else None, clock)
+                    for v in venues
+                }
             return GuardView(
                 venues=MappingProxyType(venues),
                 live_on=self.switches.live_on,
@@ -1881,6 +1982,113 @@ class GuardRuntime:
                 human_resumes=self.permissions.human_resumes(),
                 authorities=MappingProxyType(dict(self.authorities)),
             )
+
+    def _observe_controls(self, venues: Mapping[Venue, VenueView], clock: CorrectedClock) -> bool:
+        """Observe each venue's actual fresh terms under the runtime lock, without I/O."""
+        if not clock.trusted():
+            return False
+        conditions: dict[Venue, VenueCondition] = {}
+        losses: dict[Venue, VenueLoss | None] = {}
+        for venue, item in venues.items():
+            if not item.fresh:
+                continue
+            equity = exact_decimal(
+                Fraction(self.venues[venue].equity_basis()) + Fraction(item.equity_adjustment_usd)
+            )
+            net = item.realized_day_net_usd
+            daily = (
+                None
+                if net is None
+                else daily_headroom(
+                    step=self.steps.step(venue, Ladder.DAILY_LOSS),
+                    day_start=item.day_start_usd,
+                    realized_net=net,
+                )
+            )
+            drawdown = drawdown_headroom(
+                equity=equity,
+                step=self.steps.step(venue, Ladder.DRAWDOWN),
+                hwm_nav=item.nav.hwm_nav,
+                units=item.nav.units,
+            )
+            held = tuple(
+                FastHeld(
+                    x_pos_usd=x_pos(
+                        holding.position,
+                        f_v=self.ceilings.f_v[venue],
+                        a=self.ceilings.slippage_allowance,
+                        now_ns=clock.now_ns,
+                    ),
+                    arming=holding.arming,
+                )
+                for holding in item.holdings
+            )
+            fast = Fraction(self.steps.step(venue, Ladder.FAST)) * Fraction(item.day_start_usd)
+            fast -= Fraction(fast_used(day=item.arming_day, held=held))
+            conditions[venue] = VenueCondition(
+                daily_headroom=daily,
+                drawdown_headroom=drawdown,
+                total_headroom=venue_total_headroom(
+                    equity=equity,
+                    high_equity=item.nav.total_hwm_equity(),
+                    total_loss=cast("Decimal", self.ceilings.values[CeilingKey.TOTAL_LOSS]),
+                ),
+                fast_headroom=exact_decimal(fast),
+                fresh=True,
+                estimated=item.estimated,
+                flat=not item.holdings and not item.pending and not item.unresolved,
+            )
+            losses[venue] = (
+                None
+                if net is None or item.day_start_usd <= 0
+                else VenueLoss(
+                    day_loss=up(max(Fraction(0), -Fraction(net)) / Fraction(item.day_start_usd)),
+                    drawdown=item.nav.drawdown(equity),
+                )
+            )
+        observed, fired = self.latches.observe(
+            conditions=conditions,
+            total_headroom=Decimal(0),
+            fast_total_headroom=Decimal(0),
+            every_venue_fresh=False,
+            any_without_snapshot=False,
+            now_ns=clock.now_ns,
+            rest_s=int(self.ceilings.values[CeilingKey.DRAWDOWN_REST_S]),
+        )
+        observed, rebased = observed.expire(clock, conditions=conditions)
+        changed = observed != self.latches
+        self.latches = observed
+        for event in fired:
+            self.steps = self.steps.reset(event.reset, event.venue, losses, clock.now_ns)
+        for venue in rebased:
+            runtime = self.venues[venue]
+            if runtime.nav is not None:
+                runtime.nav = runtime.nav.rebase(
+                    exact_decimal(
+                        Fraction(runtime.equity_basis()) - Fraction(runtime.flows.held_usd)
+                    )
+                )
+        return changed or bool(fired) or bool(rebased)
+
+    def resume_total(self, venue: Venue) -> bool:
+        """His explicit per-venue resume; fresh own facts and a trusted clock are required."""
+        clock = self._clock()
+        with self._lock:
+            runtime = self.venues.get(venue)
+            if runtime is None or runtime.nav is None or not clock.trusted():
+                return False
+            view = self._venue_view(runtime, None, clock)
+            if not view.fresh:
+                return False
+            latches, accepted = self.latches.clear_total(clock, venue=venue)
+            if not accepted:
+                return False
+            equity = exact_decimal(
+                Fraction(runtime.equity_basis()) - Fraction(runtime.flows.held_usd)
+            )
+            runtime.nav = runtime.nav.resume_total(equity)
+            self.latches = latches
+            return True
 
     def state(self) -> GuardState:
         with self._lock:

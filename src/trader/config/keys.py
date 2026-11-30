@@ -1429,8 +1429,8 @@ def family_limit_name(family: ContractFamily, limit: str) -> str:
 # Per trade (plan section 5).
 RISK_MAX_RISK_PER_TRADE_FRACTION: Final = _share_key(
     "risk.limits.max_risk_per_trade_fraction",
-    default="0.005",
-    reason="Ten full losses cost about 5%, half the drawdown limit",
+    default="0.10",
+    reason="P4 AMENDMENT 7: HUMAN ceiling; the per-venue working ladder starts at 0.5%",
 )
 RISK_INITIAL_RISK_FRACTION: Final = _share_key(
     "risk.limits.initial_risk_fraction",
@@ -1523,8 +1523,8 @@ RISK_ALLOWED_FAMILIES: Final[Key[tuple[ContractFamily, ...]]] = Key(
 )
 RISK_MAX_OPEN_POSITIONS: Final = _positive_int_key(
     "risk.limits.max_open_positions",
-    default=6,
-    reason="The open risk divided by the bootstrap risk",
+    default=10,
+    reason="P4 AMENDMENT 7: ten open positions per venue",
 )
 RISK_MAX_PORTFOLIO_CVAR_FRACTION: Final = _share_key(
     "risk.limits.max_portfolio_cvar_fraction",
@@ -1566,20 +1566,17 @@ _FAMILY_RISK: Final = MappingProxyType(
         ContractFamily.COIN_M_DELIVERY: ("0.005", "Inverse and delivery mechanics together"),
     }
 )
-_GLOBAL_CAP_REASON: Final = "The global leverage cap"
-_COIN_M_LEVERAGE_REASON: Final = (
-    "The COIN-M inverse liquidation lies nearer and its formula is derived"
-)
+_GLOBAL_CAP_REASON: Final = "P4 AMENDMENT 7: HUMAN ceiling; the engine chooses leverage per trade"
 _FAMILY_LEVERAGE: Final = MappingProxyType(
     {
-        ContractFamily.CRYPTO_PERPETUAL: (5, _GLOBAL_CAP_REASON),
-        ContractFamily.QUARTERLY_DELIVERY: (5, _GLOBAL_CAP_REASON),
+        ContractFamily.CRYPTO_PERPETUAL: (50, _GLOBAL_CAP_REASON),
+        ContractFamily.QUARTERLY_DELIVERY: (50, _GLOBAL_CAP_REASON),
         ContractFamily.TRADIFI_PERPETUAL: (
-            3,
-            "TradFi reopening gaps and the EWMA mark price of a closed session",
+            50,
+            _GLOBAL_CAP_REASON,
         ),
-        ContractFamily.COIN_M_PERPETUAL: (3, _COIN_M_LEVERAGE_REASON),
-        ContractFamily.COIN_M_DELIVERY: (3, _COIN_M_LEVERAGE_REASON),
+        ContractFamily.COIN_M_PERPETUAL: (50, _GLOBAL_CAP_REASON),
+        ContractFamily.COIN_M_DELIVERY: (50, _GLOBAL_CAP_REASON),
     }
 )
 # Plan amendment 1 (the bot trades every pair): no entry above the spread of the family group.
@@ -1623,10 +1620,10 @@ FAMILY_MAX_SPREAD_KEYS: Final[tuple[Key[Decimal], ...]] = tuple(
 # Leverage and liquidation.
 RISK_MAX_LEVERAGE: Final = _leverage_key(
     "risk.limits.max_leverage",
-    default=5,
+    default=50,
     reason=(
-        "A 5x linear long liquidates about 19.7% away; M45 asks for sustainable compounding, not "
-        "the most leverage; the engine chooses the leverage below this cap (plan decision D-04)"
+        "P4 AMENDMENT 7: HUMAN ceiling; choose the lowest leverage fitting the trade and "
+        "the unchanged liquidation-distance protections"
     ),
 )
 RISK_MIN_LIQ_BUFFER_RATIO: Final = decimal_key(
@@ -1661,21 +1658,20 @@ RISK_ALLOWED_MARGIN_TYPES: Final[Key[tuple[MarginType, ...]]] = Key(
 # Loss limits and the kill switch.
 RISK_DAILY_LOSS_FRACTION: Final = _share_key(
     "risk.limits.daily_loss_fraction",
-    default="0.02",
-    reason="4R at full size, 8R at bootstrap; a latch released at 00:00 UTC (plan decision D-06)",
+    default="0.20",
+    reason="RISK-LIMITS-USER-20261127: per-venue closed net results only; UTC-day latch",
 )
 RISK_MAX_DRAWDOWN_FRACTION: Final = _share_key(
     "risk.limits.max_drawdown_fraction",
-    default="0.10",
-    reason="Measured from the high-water mark of the marked equity",
+    default="0.25",
+    reason="RISK-LIMITS-USER-20261127: per-venue flow-adjusted high-water mark",
 )
 RISK_DRAWDOWN_BREACH_ACTION: Final = enum_key(
     "risk.limits.drawdown_breach_action",
     DrawdownAction,
-    default=DrawdownAction.FLATTEN,
+    default=DrawdownAction.BLOCK_ONLY,
     source=_labelled(
-        "Survival first; the user may choose BLOCK_ONLY (readme-answers 'Phase 4 plan and its "
-        "defaults')"
+        "RISK-LIMITS-USER-20261127: block new risk; retain open positions and their protection"
     ),
 )
 RISK_LOSS_VELOCITY_FRACTION: Final = _share_key(

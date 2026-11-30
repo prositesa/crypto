@@ -107,10 +107,22 @@ class ResumeConditions:
     reconciled: bool
     positions_flat: bool
     holding: frozenset[TripKind] = frozenset()
+    engine_restart_checked: bool = False
+    reconciliation_corrected: bool = False
+    liquidation_reviewed: bool = False
 
     def __post_init__(self) -> None:
         """Refuse anything but exact booleans and a frozenset of exact trip kinds."""
-        if any(type(value) is not bool for value in (self.reconciled, self.positions_flat)):
+        if any(
+            type(value) is not bool
+            for value in (
+                self.reconciled,
+                self.positions_flat,
+                self.engine_restart_checked,
+                self.reconciliation_corrected,
+                self.liquidation_reviewed,
+            )
+        ):
             raise TypeError("reconciliation and flatness are exact booleans")
         if type(self.holding) is not frozenset or any(
             type(kind) is not TripKind for kind in self.holding
@@ -379,6 +391,7 @@ class ResumeDriver:
         self._policy = RiskPolicy() if policy is None else policy
         self._undelivered: list[ResumeNotice] = []
         self._restarts: dict[_Key, int | None] = {}
+        self._flat_since: dict[_Key, int] = {}
         self._audit_failures = 0
         self._latched: set[RiskBook] = set()
 
@@ -418,6 +431,7 @@ class ResumeDriver:
             for key in tuple(self._restarts):
                 if key[0] is book and key not in standing:
                     del self._restarts[key]
+                    self._flat_since.pop(key, None)
             acts = tuple(
                 _Act(book, trip, ResumeActor.SYSTEM, AUTOMATIC_REASON)
                 for trip in _distinct_trips(snapshot)
@@ -474,10 +488,9 @@ class ResumeDriver:
     def _attempt(self, act: _Act, now: int) -> Resumed | ResumeHeld:
         """Judge and commit one resume against the latest stored states, at most _ATTEMPTS
         times; audit first, then the notice."""
-        if act.actor is ResumeActor.SYSTEM and act.book in self._latched:
-            for state, trip in _stored(self._snapshot(act.book), act.trip.trip_id):
-                self._restarts[(act.book, state.scope, trip.trip_id)] = None  # unread: unknown
-            return act.held(AUDIT_LATCHED)
+        # A prior audit refusal is retained in the failure journal. Each new attempt still
+        # needs a successful atomic audited commit; no human act is needed to retry a repaired
+        # store (HUMAN-WAITS-ONLY-20261127).
         guard = self._guard_facts() if act.actor is ResumeActor.HUMAN_SAFEBOX else None
         for _ in range(_ATTEMPTS):
             snapshot = self._snapshot(act.book)
@@ -564,14 +577,15 @@ class ResumeDriver:
         unknown) holds it; unknown conditions are neither reconciled nor flat."""
         return ResumeFacts(
             now_ns=now,
-            condition_holds=trip.condition_holds
-            or conditions is None
-            or trip.kind in conditions.holding,
+            condition_holds=conditions is None or trip.kind in conditions.holding,
             reconciled=conditions is not None and conditions.reconciled,
             positions_flat=conditions is not None and conditions.positions_flat,
             brain_delay=self._delayed(book, trip),
             guard=guard,
             clock_usable=True,  # ``now`` is the owned corrected time; without one nothing runs
+            engine_restart_checked=conditions is not None and conditions.engine_restart_checked,
+            reconciliation_corrected=conditions is not None and conditions.reconciliation_corrected,
+            liquidation_reviewed=conditions is not None and conditions.liquidation_reviewed,
         )
 
     def _observed(
@@ -581,6 +595,15 @@ class ResumeDriver:
         transient_cool_s). A reading that finds its condition holding, or unknown, restarts its
         clean window at the next clear reading; the window starts no earlier than the stored
         timer, and the L0 resume measures from it only for a trip it times by its clean window."""
+        if trip.kind is TripKind.DRAWDOWN:
+            flat_since = None
+            if conditions is not None and conditions.positions_flat and conditions.reconciled:
+                since = self._flat_since.get(key, trip.flat_since_ns)
+                flat_since = now if since is None else since
+                self._flat_since[key] = flat_since
+            else:
+                self._flat_since.pop(key, None)
+            trip = trip.model_copy(update={"flat_since_ns": flat_since})
         if conditions is None or trip.kind in conditions.holding:
             self._restarts[key] = None
             return trip
@@ -588,9 +611,10 @@ class ResumeDriver:
             self._restarts[key] = now
         restart = self._restarts.get(key)
         stored = trip.clean_since_ns
-        if restart is None or stored is None or restart <= stored:
-            return trip
-        return trip.model_copy(update={"clean_since_ns": restart})
+        since = now if stored is None else stored
+        if restart is not None:
+            since = max(since, restart)
+        return trip.model_copy(update={"clean_since_ns": since, "condition_holds": False})
 
     def _trip_conditions(
         self,
@@ -622,6 +646,9 @@ class ResumeDriver:
             reconciled=all(answer.reconciled for answer in answers),
             positions_flat=all(answer.positions_flat for answer in answers),
             holding=frozenset(kind for answer in answers for kind in answer.holding),
+            engine_restart_checked=all(answer.engine_restart_checked for answer in answers),
+            reconciliation_corrected=all(answer.reconciliation_corrected for answer in answers),
+            liquidation_reviewed=all(answer.liquidation_reviewed for answer in answers),
         )
 
     def _scope_conditions(self, book: RiskBook, scope: RiskScope) -> ResumeConditions | None:

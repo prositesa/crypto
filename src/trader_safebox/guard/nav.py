@@ -36,15 +36,23 @@ class NavLedger:
 
     units: Decimal
     hwm_nav: Decimal
+    total_hwm_nav: Decimal
 
     def __post_init__(self) -> None:
         positive(self.units, "units")
         positive(self.hwm_nav, "hwm_nav")
+        positive(self.total_hwm_nav, "total_hwm_nav")
+        if self.total_hwm_nav < self.hwm_nav:
+            raise GuardInputError("the total-loss high cannot be below the drawdown high")
 
     @classmethod
     def activate(cls, equity: Decimal) -> "NavLedger":
         """The venue's first activation: NAV 1, U = E_v (the activation is the first flow)."""
-        return cls(units=up(positive(equity, "activation equity")), hwm_nav=Decimal(1))
+        return cls(
+            units=up(positive(equity, "activation equity")),
+            hwm_nav=Decimal(1),
+            total_hwm_nav=Decimal(1),
+        )
 
     def nav(self, equity: Decimal) -> Fraction:
         """NAV_g,v = E_v / U_g,v (exact)."""
@@ -53,9 +61,13 @@ class NavLedger:
     def read(self, equity: Decimal) -> "NavLedger":
         """A fresh read: HWM_g,v becomes the running maximum of NAV_g,v."""
         nav = self.nav(equity)
-        if nav <= Fraction(self.hwm_nav):
+        if nav <= Fraction(self.hwm_nav) and nav <= Fraction(self.total_hwm_nav):
             return self
-        return NavLedger(units=self.units, hwm_nav=up(nav))
+        return NavLedger(
+            units=self.units,
+            hwm_nav=up(max(nav, Fraction(self.hwm_nav))),
+            total_hwm_nav=up(max(nav, Fraction(self.total_hwm_nav))),
+        )
 
     def flow(self, amount: Decimal, equity_before: Decimal) -> "NavLedger":
         """A flow F (a deposit > 0 or a withdrawal < 0) changes U_g,v by F / NAV_g,v at the NAV
@@ -66,15 +78,29 @@ class NavLedger:
         units = Fraction(self.units) + rational(amount, "flow") / nav
         if units <= 0:
             raise GuardInputError("a flow cannot remove every unit")
-        return NavLedger(units=up(units), hwm_nav=self.hwm_nav)
+        return NavLedger(units=up(units), hwm_nav=self.hwm_nav, total_hwm_nav=self.total_hwm_nav)
 
     def rebase(self, equity: Decimal) -> "NavLedger":
         """The end of a drawdown rest: HWM_g,v := the current NAV_g,v."""
-        return NavLedger(units=self.units, hwm_nav=up(self.nav(equity)))
+        current = up(self.nav(equity))
+        return NavLedger(
+            units=self.units,
+            hwm_nav=current,
+            total_hwm_nav=max(current, self.total_hwm_nav),
+        )
+
+    def resume_total(self, equity: Decimal) -> "NavLedger":
+        """His explicit resume rebases this venue's total-loss high and drawdown high."""
+        current = up(self.nav(equity))
+        return NavLedger(units=self.units, hwm_nav=current, total_hwm_nav=current)
 
     def hwm_equity(self) -> Decimal:
         """HWM_g,v x U_g,v, in USD (rounded up)."""
         return up(Fraction(self.hwm_nav) * Fraction(self.units))
+
+    def total_hwm_equity(self) -> Decimal:
+        """The flow-adjusted high reserved for the venue's human-only total-loss stop."""
+        return up(Fraction(self.total_hwm_nav) * Fraction(self.units))
 
     def drawdown(self, equity: Decimal) -> Decimal:
         """The drawdown 1 - E_v / (HWM_g,v x U_g,v) (rounded up; at least 0)."""

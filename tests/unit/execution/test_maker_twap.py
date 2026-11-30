@@ -11,21 +11,99 @@ import pytest
 
 from tests.unit.execution import test_execution_tools as cases
 from tests.unit.execution import test_plan as plans
-from tests.unit.risk.input_support import make_spec
+from tests.unit.risk.input_support import make_bybit_spec, make_okx_spec, make_spec
 from trader.execution import tools
-from trader.execution.engine import ExecEngineError
+from trader.execution.engine import ExecEngineError, ExecStatus
+from trader_domain.contract_family import ContractVenue, QuantityUnit
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_plan import DispatchPlan, plan_dispatch
+from trader_domain.exec_plan import DispatchPlan, Refusal, plan_dispatch, slice_request
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook, TimeInForce
-from trader_domain.venue_models import Tif
+from trader_domain.venue_models import OrderRequest, Tif
 
 if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.risk_inputs import InstrumentRiskSpec
 
 D = Decimal
 TOUCH = cases.ENTRY + D("0.1")
 MAKER_DEPTH = ((TOUCH, D("0.05")), (TOUCH + D("0.1"), D(1000)))
+PERPETUALS = [
+    (ContractVenue.USD_M, "USDT"),
+    (ContractVenue.USD_M, "USDC"),
+    (ContractVenue.BYBIT_LINEAR, "USDT"),
+    (ContractVenue.BYBIT_LINEAR, "USDC"),
+    (ContractVenue.OKX_SWAP, "USDT"),
+    (ContractVenue.OKX_SWAP, "USDC"),
+    (ContractVenue.KRAKEN_PF, "USD"),
+]
+
+
+def _maker_spec(venue: ContractVenue, asset: str) -> InstrumentRiskSpec:
+    """Actual native filter/unit constructors; no native factory activation."""
+    if venue is ContractVenue.USD_M:
+        return make_spec(symbol="BTC" + asset, quote_asset=asset, margin_asset=asset)
+    if venue is ContractVenue.BYBIT_LINEAR:
+        return make_bybit_spec(
+            symbol="BTCUSDT" if asset == "USDT" else "BTCPERP",
+            quote_asset=asset, margin_asset=asset, status_raw="TRADING",
+        )
+    if venue is ContractVenue.OKX_SWAP:
+        return make_okx_spec(
+            symbol="BTC-" + asset + "-SWAP", quote_asset=asset, margin_asset=asset,
+            status_raw="TRADING",
+        )
+    return make_spec(
+        venue=venue, symbol="PF_XBTUSD", base_asset="XBT", quote_asset="USD", margin_asset="USD",
+        min_notional=None, step=D(".0001"), min_qty=D(".0001"),
+        market_step=D(".0001"), market_min_qty=D(".0001"),
+    )
+
+
+@pytest.mark.parametrize(("venue", "asset"), PERPETUALS)
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.LIVE])
+def test_gtx_slice_uses_native_contract_quantities_and_preserves_the_request(
+    venue: ContractVenue, asset: str, book: RiskBook,
+) -> None:
+    spec = _maker_spec(venue, asset)
+    # OKX parse_market.book_levels retains CONTRACT sizes. Its captured instrument
+    # row has ctVal * ctMult = .01 BTC/contract; the other three segments use base units.
+    scale = D(1) if spec.contract_value is None else spec.contract_value
+    native_quantity = D(".03") / scale
+    native_depth = D(".05") / scale
+    native_slice = D(".005") / scale
+    approved = cases.sealed(
+        1510, venue=venue, symbol=spec.symbol, family=spec.family, book=book,
+        margin_asset=spec.margin_asset, quantity=native_quantity,
+        quantity_step=spec.step, price_tick=spec.tick, time_in_force=TimeInForce.GTX,
+    )
+    facts = replace(plans.facts(approved), best_opposite=cases.ENTRY + spec.tick)
+    plan = plan_dispatch(approved, spec, facts)
+    assert isinstance(plan, DispatchPlan), plan
+    child = slice_request(plan.request, native_slice, spec, market=False)
+    if book is RiskBook.LIVE:
+        assert child == Refusal(RiskCode.CALC_FAILURE)
+        return
+    assert isinstance(child, OrderRequest), child
+    assert child == plan.request.model_copy(update={"quantity": native_slice})
+    assert child.tif is Tif.GTX
+    assert child.price == cases.ENTRY
+    assert child.quantity * scale == D(".005")
+    assert child.quantity * child.price * scale == D(".005") * cases.ENTRY
+    if venue is ContractVenue.OKX_SWAP:
+        assert spec.quantity_unit is QuantityUnit.CONTRACT_LINEAR
+        assert (spec.contract_value, native_depth, child.quantity) == (D(".01"), D(5), D(".5"))
+    else:
+        assert spec.quantity_unit is QuantityUnit.BASE
+    depth = ((facts.best_opposite, native_depth),)
+    schedule = tools.plan_twap(approved, spec, facts, depth, cases.CONFIG)
+    assert isinstance(schedule, tuple), schedule
+    assert len(schedule) == 6
+    assert all(item.quantity == native_slice for item in schedule)
+    assert slice_request(plan.request, native_quantity + spec.step, spec, market=False) == Refusal(
+        RiskCode.CALC_FAILURE,
+    )
 
 
 def test_maker_twap_sizes_at_touch_without_changing_post_only_limit_or_live_scope() -> None:
@@ -77,7 +155,11 @@ def test_maker_never_sends_next_child_without_terminal_and_protection_evidence()
     twap = cases.Twap(depth=cases.Depth(MAKER_DEPTH), maker=maker)
     intent, answer = cases.answered(1504, time_in_force=TimeInForce.GTX)
     engine = rig.engine(intent, answer, twap=twap)
-    asyncio.run(engine.submit(intent, deadline_ns=rig.clock.monotonic_ns() + cases.HANDOFF))
+    report = asyncio.run(engine.submit(
+        intent, deadline_ns=rig.clock.monotonic_ns() + cases.HANDOFF,
+    ))
+    assert len(twap.runs) == 1, report
+    assert report.status is ExecStatus.UNKNOWN_OUTCOME, report
     assert twap.run.end is tools.TwapEnd.UNRESOLVED
     assert len(maker.calls) == len(rig.capture.requests) == 1
     record, handoff_ns = maker.calls[0]

@@ -299,8 +299,9 @@ def plan_twap(
 
     None: the book is not in exec.twap.books, the entry is not a capped IOC or GTX (a FOK is
     all or nothing), or the approved quantity is at most
-    exec.twap.depth_fraction_trigger of the visible depth inside the cap (base quantity, the
-    unit exec_plan's twap_schedule slices in). The cap is the planned slice-0 price.
+    exec.twap.depth_fraction_trigger of the visible depth. Quantities use the instrument's
+    native unit. IOC depth is inside the planned slice-0 price; GTX uses the opposite touch
+    for sizing while preserving its separate post-only limit.
     """
     if type(config) is not ToolConfig:
         raise ToolError("E14_TOOL_CONFIG_REFUSED")
@@ -491,7 +492,7 @@ class DepthReading(Protocol):
     async def depth(
         self, approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, *, deadline_ns: int
     ) -> tuple[DepthLevel, ...] | None:
-        """The opposite side's visible depth (price, base quantity), None when not fresh."""
+        """Fresh opposite-side depth in spec.quantity_unit (OKX: contracts), else None."""
         ...
 
 

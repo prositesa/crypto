@@ -839,7 +839,11 @@ def _build_slice(
         or request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
         or request.order_type is not OrderKind.LIMIT
         or request.price is None
-        or request.tif not in {Tif.IOC, Tif.FOK}
+        or request.tif not in {Tif.IOC, Tif.FOK, Tif.GTX}
+        or (
+            request.tif is Tif.GTX
+            and request.scope.book not in {RiskBook.PAPER, RiskBook.SIMULATION}
+        )
         or not _native_bool(market)
         or (request.key, request.scope.segment) != (spec.key, spec.venue)
     ):
@@ -857,11 +861,11 @@ def _build_slice(
 def slice_request(
     request: OrderRequest, quantity: Decimal, spec: InstrumentRiskSpec, *, market: bool
 ) -> OrderRequest | Refusal:
-    """P5 E14: one TWAP slice of a planned capped-IOC entry.
+    """One slice of a planned capped IOC, or a PAPER/SIMULATION post-only GTX.
 
     The planned request already carries the slice's own dispatch key and client id (the slice
-    index is in the cid hash) and the capped price of a fresh reference; only the quantity
-    changes, and only downward. ``market`` selects the filters the entry was planned with.
+    index is in the cid hash) and its unchanged planned price/TIF; only the quantity changes,
+    and only downward. ``market`` selects the filters the entry was planned with.
     """
     try:
         return _build_slice(request, quantity, spec, market=market)

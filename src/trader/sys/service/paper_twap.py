@@ -25,11 +25,11 @@ from trader.risk.paper_slices import PaperSliceInput, _bound
 from trader.sys.service import paper_order_records as records
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS
-from trader_domain.exchange_models import OrderKind, Side, TimeInForce
+from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import TERMINAL, EffectKind, OrderRecord, OrderState
 from trader_domain.exec_plan import PlanFacts
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce
 from trader_domain.risk_reservations import schedule_view
 from trader_domain.venue_models import OrderRequest, Tif
 

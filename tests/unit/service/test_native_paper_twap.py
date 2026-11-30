@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from trader.config.rows import ConfigRow
     from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
+    from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.clock import Clock
 
 
@@ -193,6 +194,47 @@ def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
                     PaperRiskEvent.from_bytes(canonical_bytes(changed))
 
 
+async def _wait_until_resting(resting: asyncio.Event, submission: asyncio.Task[object]) -> None:
+    """Race the real worker; a failed worker cannot be mistaken for a slow event."""
+    observer = asyncio.create_task(resting.wait())
+    try:
+        done, _pending = await asyncio.wait(
+            (observer, submission), return_when=asyncio.FIRST_COMPLETED
+        )
+        if submission in done:
+            await submission
+            pytest.fail("actual maker submit completed before its resting wait")
+        await observer
+    finally:
+        observer.cancel()
+        await asyncio.gather(observer, return_exceptions=True)
+
+
+async def _reap_submission(
+    owner: NativePaperExecution, submission: asyncio.Task[object], primary: BaseException | None
+) -> None:
+    failures: list[BaseException] = []
+    if not submission.done():
+        try:
+            await owner.close()
+        except BaseException as cleanup:  # noqa: BLE001 -- Reap the facade even when original physical close fails; retain every error.
+            failures.append(cleanup)
+    result = (await asyncio.gather(submission, return_exceptions=True))[0]
+    if (
+        isinstance(result, BaseException)
+        and result is not primary
+        and all(result is not error for error in failures)
+    ):
+        failures.append(result)
+    failures = [error for error in failures if error is not primary]
+    if failures:
+        if primary is not None:
+            failures.insert(0, primary)
+        if len(failures) == 1:
+            raise failures[0]
+        raise BaseExceptionGroup("native maker observer and physical cleanup failed", failures)
+
+
 def test_market_and_stop_remain_responsive_during_real_maker_wait(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -221,9 +263,10 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                             + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
                         )
                     )
+                    primary: BaseException | None = None
                     try:
                         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
-                            await resting.wait()
+                            await _wait_until_resting(resting, submission)
                             assert not submission.done()
                             assert owner._records._owner.state.tasks
                             # Another original market/protection stage can acquire
@@ -252,11 +295,12 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                             for item in snapshot.ledger.items
                             if (view := schedule_view(item)) is not None
                         )
+                    except BaseException as failure:
+                        primary = failure
+                        raise
                     finally:
                         # Native close retains the real submit and cancel jobs;
                         # a failed observer must not abandon them on test teardown.
-                        if not submission.done():
-                            await owner.close()
-                            await submission
+                        await _reap_submission(owner, submission, primary)
 
     run_async(scenario())

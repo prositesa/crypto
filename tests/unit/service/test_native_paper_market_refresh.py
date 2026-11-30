@@ -1174,10 +1174,12 @@ def test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restore
                 assert unchanged, name
             assert case.owner.machine_snapshot() == machine
             assert await physical_census(case) == census
-            healthy = await case.financial.observe_flat_market(
-                case.runtime, deadline_ns=_deadline(actual)
-            )
-            await _assert_flat_market_pair(actual, healthy)
+            healthy_deadline = _deadline(actual)
+            async with diagnostics._live_actual_manual_canaries(actual, healthy_deadline):
+                healthy = await case.financial.observe_flat_market(
+                    case.runtime, deadline_ns=healthy_deadline
+                )
+                await _assert_flat_market_pair(actual, healthy)
 
     asyncio.run(scenario())
 

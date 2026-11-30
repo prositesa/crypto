@@ -20,18 +20,63 @@ from trader.sys.service.tool_simulation import (
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.tool_wire import (
+    MAX_TOOL_FEE_ASSETS,
     ToolErrorCode,
     ToolExecStatus,
     ToolExecution,
+    ToolExecutionSummary,
+    ToolExecutionV2,
+    ToolFee,
     ToolReply,
+    ToolReplyV2,
     ToolRequest,
+    ToolResponse,
     ToolRisk,
 )
 
 if TYPE_CHECKING:
+    from decimal import Decimal
+    from typing import Literal
+
+    from trader.execution.summary import ExecutionSummary
     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
     from trader_domain.clock import Clock
     from trader_domain.risk_verdict import RiskVerdict
+
+
+def _amount(value: Decimal | None) -> str | None:
+    return None if value is None else str(value)
+
+
+def _summary_of(summary: ExecutionSummary | None) -> ToolExecutionSummary | None:
+    if summary is None:
+        return None
+    omitted = max(0, len(summary.fees) - MAX_TOOL_FEE_ASSETS)
+    reasons = summary.incomplete_reasons
+    if omitted:
+        reasons = (*reasons, "FEE_DETAILS_TRUNCATED")
+    return ToolExecutionSummary(
+        book=summary.book,
+        venue_id=summary.key.venue,
+        segment=summary.key.segment,
+        symbol=summary.key.symbol,
+        quantity_unit=summary.quantity_unit,
+        requested_quantity=_amount(summary.requested_quantity),
+        confirmed_filled_quantity=_amount(summary.confirmed_filled_quantity),
+        remaining_quantity=_amount(summary.remaining_quantity),
+        completion_fraction=_amount(summary.completion_fraction),
+        weighted_average_price=_amount(summary.weighted_average_price),
+        fees=tuple(
+            ToolFee(asset=fee.asset, amount=str(fee.amount))
+            for fee in summary.fees[:MAX_TOOL_FEE_ASSETS]
+        ),
+        fees_complete=summary.fees_complete and not omitted,
+        omitted_fee_assets=omitted,
+        child_count=len(summary.children),
+        incomplete_reasons=reasons,
+        audit_sequence=summary.audit_sequence,
+        read_error_type=summary.read_error_type,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,9 +108,11 @@ class ToolQuota:
         return True
 
 
-def reply_of(request_id: str, result: ToolSubmission) -> ToolReply:
+def reply_of(
+    request_id: str, result: ToolSubmission, *, version: Literal[1, 2] = 1
+) -> ToolResponse:
     verdict, report = result.verdict, result.report
-    return ToolReply(
+    reply = ToolReply(
         request_id=request_id,
         error=None,
         risk=None
@@ -81,6 +128,21 @@ def reply_of(request_id: str, result: ToolSubmission) -> ToolReply:
             client_id=report.client_id,
             order_state=report.order_state,
             code=report.code,
+        ),
+    )
+    if version == 1:
+        return reply
+    return ToolReplyV2(
+        request_id=reply.request_id,
+        error=reply.error,
+        risk=reply.risk,
+        execution=ToolExecutionV2(
+            intent_id=report.intent_id,
+            status=ToolExecStatus(report.status.value),
+            client_id=report.client_id,
+            order_state=report.order_state,
+            code=report.code,
+            summary=_summary_of(report.summary),
         ),
     )
 
@@ -104,7 +166,7 @@ class ToolIntake:
     def close(self) -> None:
         self._closed = True
 
-    async def handle(self, request: ToolRequest) -> ToolReply:  # noqa: PLR0911 -- Keep closed LIVE/origin/action/quota/unavailable refusals before dispatch.
+    async def handle(self, request: ToolRequest) -> ToolResponse:  # noqa: PLR0911 -- Keep closed LIVE/origin/action/quota/unavailable refusals before dispatch.
         intent = request.intent
         if intent.book is RiskBook.LIVE:
             return reply_of(
@@ -115,6 +177,7 @@ class ToolIntake:
                         intent.intent_id, ExecStatus.REFUSED, code=RiskCode.LIVE_NOT_AUTHORIZED
                     ),
                 ),
+                version=request.version,
             )
         if intent.book not in (RiskBook.PAPER, RiskBook.SIMULATION):
             return ToolReply(
@@ -168,4 +231,4 @@ class ToolIntake:
                 risk=None,
                 execution=None,
             )
-        return reply_of(request.request_id, result)
+        return reply_of(request.request_id, result, version=request.version)

@@ -5,13 +5,13 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 4dacd28e-6ae5-461e-8ef4-26ff2367b9c7
-  modified: 2026-11-30T12:53:10.279074Z
+  modified: 2026-11-30T13:08:51.721486Z
 ---
 
 Where things are decided (read these, not old memory):
 - Product spec: `docs/spec/master-prompt.md`, amended by `docs/spec/RULES-PRECEDENCE.md` and the user's answers in `docs/spec/readme-answers.md` (every user decision, with date and his words).
 - Working rules: `AGENTS.md`. Current status, owners, PR heads, blockers and exact next steps: `docs/HANDOFF.md` only.
-- Final-train reuse: FINAL-TRAIN-DELTA-DOCS-20261130 in readme-answers/operations makes accompanying prose-only records neutral to product requalification scope. Follow the amended six conditions; retain original evidence identities and recheck failed/affected safety scope on the repaired source.
+- Final-train reuse: FINAL-TRAIN-IMPACT-REUSE-ALL-20261130 supersedes prose-only/Python-only rules for every phase and input type. Recheck failed/actual affected/relevant safety on the repaired source; retain proven unaffected evidence under original identities. Whole rerun needs concrete whole-suite or unsafe-unbounded impact. WORKING-RULES-LEAN-20261130 keeps one concise AGENTS authority and relevant operations only.
 - The dated status log that filled this note until 2026-11-07 (R4-R11 and Phase 4 checkpoints, the 2026-10-15/16 router, design and planning narration) was removed by the 2026-11-07 memory cleanup. Its full text (499,126 bytes) stays in git: `git show 11ce0b8fba:claude-memory/project_ai-trader-desktop.md` (sync-state commit of 2026-11-06 23:50). A full copy of every memory file as it was before the cleanup is in `.cache/memory-archive/2026-11-07/` (mirrored through sync-state). It is historical; never resume work from it.
 
 What the project is (orientation; details and dates are in readme-answers):

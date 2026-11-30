@@ -999,8 +999,9 @@ def _kelly_updated(
     for strategy in sorted({row.strategy_version_id for row in selected}):
         rows = tuple(row for row in selected if row.strategy_version_id == strategy)
         prior = buckets.get(strategy)
-        if prior is not None and prior.trades == len(rows):
-            continue
+        if prior is not None and prior.trades > len(rows):
+            raise NativePaperRecoveryHeldError("PAPER_OUTCOME_COMPLETE_KELLY_HISTORY_REQUIRED")
+        fresh = prior is None or prior.trades < len(rows)
         if prior is None:
             prior = kelly_start(terms, at_utc_ns=rows[0].opened_utc_ns, pooled_cap=pooled)
         buckets[strategy] = kelly_cap(
@@ -1008,7 +1009,9 @@ def _kelly_updated(
             rows,
             terms=terms,
             now_utc_ns=observed.corrected_now_ns,
-            at_closed_equity_high=high,
+            # Current terms may tighten on any observation. Only a new completed
+            # trade may supply the evidence for a larger cap.
+            at_closed_equity_high=high and fresh,
             pooled_cap=pooled,
         )
     return state.model_copy(

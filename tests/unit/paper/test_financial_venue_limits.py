@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -9,18 +10,22 @@ from pathlib import Path
 from tests.unit.paper import DEADLINE, order
 from tests.unit.paper.test_financial_root import FinancialRig, financial_rig, open_position
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.exchange_models import Side
+from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.paper_cash import cash_fraction
 from trader_domain.paper_financial import (
     PaperFinancialCut,
     PaperFinancialPolicy,
+    PaperIntentFinancial,
+    _completed_roundtrips,
+    _engines,
     decode_financial,
     encode_financial,
     policy_hash,
 )
 from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_inputs import NativePaperSource
-from trader_domain.venue_models import OrderRequest
+from trader_domain.venue_models import CancelRequest, OrderRequest, OrderStore
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import VenueId
 
@@ -140,6 +145,156 @@ async def execute_financial_order(f: FinancialRig, request: OrderRequest) -> Non
     await f.r.venue.submit_order(DispatchToken(request.dispatch_key), request, deadline_ns=DEADLINE)
     f.r.inputs.publish()
     await f.r.venue.refresh()
+
+
+async def partial_entry_then_flat(f: FinancialRig) -> tuple[OrderRequest, PaperFinancialCut]:
+    f.r.inputs.asks = ((D(101), D("0.5")),)
+    entry = order(f.r.settings.profiles[0], quantity="1", price="101")
+    await execute_financial_order(f, entry)
+    opened = f.account().capture()
+    assert opened.states[0].engines[0].quantity == D("0.5")
+    partial = order(
+        f.r.settings.profiles[0], serial=2, quantity="0.5", reduce_only=True, side=Side.SELL
+    )
+    await execute_financial_order(f, partial)
+    flat = f.account().capture()
+    core = flat.states[0].engines[0]
+    original = next(row for row in core.orders if row.request.client_id == entry.client_id)
+    assert core.quantity == 0
+    assert original.status is OrderStatus.PARTIALLY_FILLED
+    assert original.request.quantity - original.executed_quantity == D("0.5")
+    assert flat.completed_roundtrips == ()
+    assert flat.realized_closes is not None
+    assert len(flat.realized_closes) == 1
+    assert cash_fraction(flat.realized_closes[0].net_usd_terms) == Fraction("-1.05")
+    assert flat.account.venues[0].realized_day_pnl_usd == D("-1.05")
+    return entry, flat
+
+
+def test_resting_entry_retains_one_parent_across_flat_restart_and_late_remainder_fill(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "completed-resting-remainder") as f:
+            entry, flat = await partial_entry_then_flat(f)
+            saved = encode_financial(flat)
+            f.restart()
+            assert encode_financial(f.account().capture()) == saved
+            f.r.inputs.asks = ((D(100), D("0.5")),)
+            f.r.inputs.publish(new_book=True)
+            await f.r.venue.refresh()
+            late = f.account().capture()
+            assert late.states[0].engines[0].quantity == D("0.5")
+            assert late.completed_roundtrips == ()
+            assert late.account.venues[0].realized_day_pnl_usd == D("-1.05")
+            final = order(
+                f.r.settings.profiles[0], serial=3, quantity="0.5", reduce_only=True, side=Side.SELL
+            )
+            await execute_financial_order(f, final)
+            closed = f.account().capture()
+            assert closed.completed_roundtrips is not None
+            assert len(closed.completed_roundtrips) == 1
+            terminal = closed.completed_roundtrips[0]
+            assert terminal.trade_ref == "trd_" + entry.dispatch_key.intent_id.removeprefix("ti_")
+            assert terminal.quantity == 1
+            assert terminal.peak_quantity == D("0.5")
+            assert tuple(row.dispatch_key for row in terminal.opening_legs) == (
+                entry.dispatch_key,
+                entry.dispatch_key,
+            )
+            assert closed.realized_closes is not None
+            assert len(closed.realized_closes) == 2
+            assert flat.realized_closes is not None
+            assert closed.realized_closes[0].utc_ns == flat.realized_closes[0].utc_ns
+            assert terminal.closed_utc_ns == closed.realized_closes[-1].utc_ns
+            assert cash_fraction(terminal.net_usd_terms) == sum(
+                (cash_fraction(row.net_usd_terms) for row in closed.realized_closes), Fraction(0)
+            )
+            assert (
+                cash_fraction(terminal.net_usd_terms) == Fraction(closed.pools[0].wallet) - 100000
+            )
+            saved = encode_financial(closed)
+            f.restart()
+            assert encode_financial(f.account().capture()) == saved
+            await f.r.venue.submit_order(
+                DispatchToken(final.dispatch_key), final, deadline_ns=DEADLINE
+            )
+            assert encode_financial(f.account().capture()) == saved
+
+    asyncio.run(scenario())
+
+
+def test_canceling_original_remainder_while_flat_finishes_at_actual_terminal_time(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "completed-canceled-remainder") as f:
+            entry, flat = await partial_entry_then_flat(f)
+            f.r.clock.advance_ns(1_000_000)
+            dispatch = DispatchKey(entry.dispatch_key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
+            request = CancelRequest(
+                scope=entry.scope,
+                key=entry.key,
+                dispatch_key=dispatch,
+                client_id=entry.client_id,
+                venue_order_id=None,
+                store=OrderStore.ORDER,
+            )
+            f.source.terms[dispatch] = PaperIntentFinancial(
+                dispatch_key=dispatch, is_fast=False, declared_stop=None
+            )
+            canceled = await f.r.venue.cancel_order(
+                DispatchToken(dispatch), request, deadline_ns=DEADLINE
+            )
+            assert canceled.snapshot is not None
+            assert canceled.snapshot.status is OrderStatus.CANCELED
+            cut = f.account().capture()
+            original = next(
+                row
+                for row in cut.states[0].engines[0].orders
+                if row.request.client_id == entry.client_id
+            )
+            assert cut.completed_roundtrips is not None
+            assert len(cut.completed_roundtrips) == 1
+            terminal = cut.completed_roundtrips[0]
+            assert terminal.quantity == terminal.peak_quantity == D("0.5")
+            assert terminal.closed_utc_ns == original.updated_ns
+            assert flat.realized_closes is not None
+            assert terminal.closed_utc_ns > flat.realized_closes[0].utc_ns
+            assert cut.realized_closes is not None
+            assert cut.realized_closes[0].utc_ns == flat.realized_closes[0].utc_ns
+            assert cash_fraction(terminal.net_usd_terms) == Fraction("-1.05")
+            assert cut.account.venues[0].realized_day_pnl_usd == D("-1.05")
+            saved = encode_financial(cut)
+            f.restart()
+            assert encode_financial(f.account().capture()) == saved
+            await f.r.venue.cancel_order(DispatchToken(dispatch), request, deadline_ns=DEADLINE)
+            assert encode_financial(f.account().capture()) == saved
+
+    asyncio.run(scenario())
+
+
+def test_unknown_original_entry_terminal_evidence_never_becomes_a_completed_trade(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "completed-unknown-remainder") as f:
+            entry, flat = await partial_entry_then_flat(f)
+            observed = _engines(f.policy, flat.states, flat.inputs.utc_ns)
+            core = observed[entry.key]
+            original = next(
+                row for row in core.orders.values() if row.request.client_id == entry.client_id
+            )
+            core.orders[original.order_id] = replace(original, status=OrderStatus.UNKNOWN)
+            assert (
+                _completed_roundtrips(
+                    observed, flat.realized_closes, flat.inputs, flat.transition_sha256
+                )
+                is None
+            )
+            assert encode_financial(f.account().capture()) == encode_financial(flat)
+
+    asyncio.run(scenario())
 
 
 def assert_legacy_completed_peak_bytes(cut: PaperFinancialCut) -> None:

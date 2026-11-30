@@ -1922,6 +1922,65 @@ class _RoundtripWork:
     peak_quantity: Fraction = Fraction(0)
 
 
+@dataclass(frozen=True)
+class _RoundtripHistory:
+    core: VenueCore
+    parents: Mapping[str, str]
+    last_fills: Mapping[str, int]
+
+
+def _roundtrip_history(core: VenueCore, inputs: PaperFinancialInputs) -> _RoundtripHistory | None:
+    parents: dict[str, str] = {}
+    for item in inputs.reservation_ledger.items:
+        binding = item.binding
+        if binding is None or binding.key != core.profile.key or binding.trade_ref is None:
+            continue
+        prior = parents.get(binding.client_order_id)
+        if prior is not None and prior != binding.trade_ref:
+            return None
+        parents[binding.client_order_id] = binding.trade_ref
+    return _RoundtripHistory(
+        core,
+        parents,
+        {fill.order_id: index for index, fill in enumerate(core.fills, 1)},
+    )
+
+
+def _roundtrip_owns_order(history: _RoundtripHistory, work: _RoundtripWork, row: CoreOrder) -> bool:
+    first = work.openings[0]
+    request = row.request
+    return (
+        request.dispatch_key.intent_id == first.dispatch_key.intent_id
+        or any(request.client_id == leg.client_order_id for leg in work.openings)
+        or history.parents.get(request.client_id)
+        == "trd_" + first.dispatch_key.intent_id.removeprefix("ti_")
+    )
+
+
+def _roundtrip_terminal(
+    history: _RoundtripHistory, work: _RoundtripWork, index: int, closed_ns: int
+) -> tuple[bool, int | None]:
+    """Working quantity has no result; actual terminal evidence closes the parent lifecycle."""
+    terminal = {
+        OrderStatus.FILLED,
+        OrderStatus.CANCELED,
+        OrderStatus.REJECTED,
+        OrderStatus.EXPIRED,
+        OrderStatus.EXPIRED_IN_MATCH,
+    }
+    pending, completed_ns = False, closed_ns
+    for row in history.core.orders.values():
+        if row.request.reduce_only or not _roundtrip_owns_order(history, work, row):
+            continue
+        if row.status not in terminal | {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+            return False, None
+        pending = (
+            pending or row.status not in terminal or history.last_fills.get(row.order_id, 0) > index
+        )
+        completed_ns = max(completed_ns, row.updated_ns)
+    return True, None if pending else completed_ns
+
+
 def _roundtrip_opening(
     core: VenueCore, fill: CoreFill, identity: str, opened: Fraction
 ) -> PaperRoundtripOpening:
@@ -1964,11 +2023,12 @@ def _roundtrip_completed(
 
 
 def _instrument_roundtrips(
-    core: VenueCore,
+    history: _RoundtripHistory,
     realized: Mapping[str, PaperRealizedClose],
     context: _CashContext,
 ) -> tuple[PaperCompletedRoundtrip, ...] | None:
     """Reconstruct only from the complete native fill prefix and actual realized partitions."""
+    core = history.core
     work: _RoundtripWork | None = None
     quantity = Fraction(0)
     results: list[PaperCompletedRoundtrip] = []
@@ -1984,14 +2044,27 @@ def _instrument_roundtrips(
                 return None  # legacy/missing attribution never becomes a zero terminal outcome
             work.closes.append(actual)
             if closed == abs(quantity):
-                results.append(
-                    _roundtrip_completed(work, core.profile.key, identity, fill.utc_ns, context)
-                )
-                work = None
+                known, completed_ns = _roundtrip_terminal(history, work, index, fill.utc_ns)
+                if not known:
+                    return None
+                if completed_ns is not None:
+                    results.append(
+                        _roundtrip_completed(
+                            work, core.profile.key, identity, completed_ns, context
+                        )
+                    )
+                    work = None
+                elif abs(signed) > closed:
+                    return None  # a flip cannot silently abandon a still-live old parent
         opened = abs(signed) - closed
         if opened:
             if work is None:
                 work = _RoundtripWork(side, [], [])
+            elif not quantity and (
+                side is not work.direction
+                or not _roundtrip_owns_order(history, work, core.orders[fill.order_id])
+            ):
+                return None
             work.openings.append(_roundtrip_opening(core, fill, identity, opened))
             work.peak_quantity = max(work.peak_quantity, abs(quantity + signed))
         quantity += signed
@@ -2003,21 +2076,24 @@ def _instrument_roundtrips(
 def _completed_roundtrips(
     cores: Mapping[InstrumentKey, VenueCore],
     realized: tuple[PaperRealizedClose, ...] | None,
+    inputs: PaperFinancialInputs,
     root: str,
-    now: int,
 ) -> tuple[PaperCompletedRoundtrip, ...] | None:
     if realized is None:
         return None
     by_id = {row.event_id: row for row in realized}
-    context = _CashContext(root, now, "USD", USD)
+    context = _CashContext(root, inputs.utc_ns, "USD", USD)
     completed: list[PaperCompletedRoundtrip] = []
     for core in cores.values():
-        rows = _instrument_roundtrips(core, by_id, context)
+        history = _roundtrip_history(core, inputs)
+        if history is None:
+            return None
+        rows = _instrument_roundtrips(history, by_id, context)
         if rows is None:
             return None
         completed.extend(rows)
     if len({row.trade_ref for row in completed}) != len(completed):
-        # An old working entry reopening after flat needs an actual new trade lineage.
+        # An unrelated or unproved reuse cannot create a new trade identity.
         return None
     return tuple(sorted(completed, key=lambda row: (row.closed_utc_ns, row.event_id)))
 
@@ -2505,9 +2581,7 @@ def derive_financial(
                 ),
                 "day_start_utc_ns": day,
                 "realized_closes": realized_closes,
-                "completed_roundtrips": _completed_roundtrips(
-                    cores, realized_closes, root, inputs.utc_ns
-                ),
+                "completed_roundtrips": _completed_roundtrips(cores, realized_closes, inputs, root),
             },
             PaperFinancialCut,
         ),

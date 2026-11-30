@@ -862,6 +862,7 @@ class VenueRuntime:
     gap_snapshot_usd: Decimal | None = None
     journal_pairs: int = 0
     journal_writable: bool = True
+    star_writable: bool = True
     fee_sample: Decimal | None = None
     """G6K: the newest percentageFee of an sbox-signed Kraken fill (its own executions read)."""
     p_last: Decimal | None = None
@@ -1919,7 +1920,7 @@ class GuardRuntime:
                     and (symbol not in item.meta or item.meta[symbol].economic is None)
                 )
             ),
-            journal_writable=item.journal_writable,
+            journal_writable=item.journal_writable and item.star_writable,
             kraken_margin_view_age_ms=_age_ms(item.kraken_margin_at_ns, now_ns),
         )
 

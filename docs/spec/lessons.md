@@ -17,6 +17,7 @@ subset in leg A (AGENTS rule 7). No product tests on Windows (lesson 82): AGENTS
   (errno 30) is not a pass.
 - Nested read deadlines (2026-11-25): pass the original active timer through every nested read; never start a fresh
   inner deadline. Borrowed descriptors stay owned by the caller.
+- Venue cash arithmetic (2026-11-30): parsed Decimal fields still inherit the caller's arithmetic context, including unary minus. Five Linux controls caught Inexact in new ledger/order sums; use bounded exact sums and copy_negate, preserving unknown-on-invalid results.
 - Venue history pins (2026-11-29, PR231): a venue property the code refuses on is measured across the whole served
   history (a sample per month, whole months where it varies) before it is pinned, never from one recent window.
 - Dependency integration checks: after a dependency merge, changed config/package/doc inputs count as changed inputs

@@ -7,13 +7,13 @@ Pagination/cash-leg arithmetic adapts CCXT 4.5.94 (MIT; CCXT contributors).
 """
 
 from collections.abc import Mapping
-from decimal import Decimal
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader.adapters.base.gate_read import GateReader, SignedReads
 from trader.adapters.base.pending_reads import PendingVenueReads
 from trader.adapters.base.read_parse import (
     ReadShapeError,
+    exact_sum,
     flag,
     mapping,
     optional_text,
@@ -49,6 +49,9 @@ from trader_domain.venue_models import (
     VenueScope,
 )
 from trader_domain.venues import InstrumentKey, VenueId
+
+if TYPE_CHECKING:
+    from decimal import Decimal
 
 SEGMENT: Final = ContractVenue.KRAKEN_PF
 ACCOUNT_LOG: Final = "/api/history/v3/account-log"
@@ -277,7 +280,7 @@ class KrakenReconReads(PendingVenueReads):
             side=self._side(row),
             order_type=kind[0],
             status=status,
-            quantity=remaining + filled,
+            quantity=exact_sum(remaining, filled),
             executed_quantity=filled,
             price=number(row, "limitPrice") if kind[0] is AlgoType.LIMIT else None,
             average_price=None,
@@ -380,7 +383,7 @@ class KrakenReconReads(PendingVenueReads):
         stamp, row_id = date_ms(row, "date"), natural(row, "id")
         info = required_text(row, "info")
         old, new = number(row, "old_balance"), number(row, "new_balance")
-        change = new - old
+        change = exact_sum(new, old.copy_negate())
         key = None if contract is None else self._key({"tradeable": contract}, None)
         if info in _FLOW_INFO:
             components = (("TRANSFER", change),)
@@ -394,8 +397,8 @@ class KrakenReconReads(PendingVenueReads):
             if funding is not None:
                 parts.append(("FUNDING_FEE", funding))
             if fee is not None:
-                parts.append(("COMMISSION", -fee))
-            if not parts or sum((value for _, value in parts), Decimal(0)) != change:
+                parts.append(("COMMISSION", fee.copy_negate()))
+            if not parts or exact_sum(*(value for _, value in parts)) != change:
                 raise ReadShapeError("account_log_component_balance")
             components = tuple(parts)
         else:

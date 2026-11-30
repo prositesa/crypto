@@ -19,7 +19,7 @@ from typing import Any
 
 BOUND = Path(__file__).resolve().parents[3] / "src" / "trader_safebox" / "data" / "allowlist"
 BOUND_FILE = BOUND / "bybit.json"
-PINNED_SHA256 = "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49"
+PINNED_SHA256 = "5e2ce95fb015ebd680db365756099cefaeafbcdea8f3378fecf5b7699a67cc62"
 PROSE = ("why", "weight_source")
 
 
@@ -129,6 +129,9 @@ PINNED: dict[str, Any] = {
         },
     },
     "row_hosts": {},
+    "read_product_aliases": {
+        "BYBIT_LINEAR_USDC": "BYBIT_LINEAR",
+    },
     "read_prefixes": [
         {
             "host": "api.bybit.com",

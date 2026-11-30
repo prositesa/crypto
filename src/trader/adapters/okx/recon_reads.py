@@ -36,6 +36,7 @@ from trader.adapters.base.read_parse import (
     FillFacts,
     ReadShapeError,
     decimal,
+    exact_sum,
     flag,
     millis,
     optional_text,
@@ -632,7 +633,7 @@ class OkxReconReads(PendingVenueReads):
             and (bill_type == "2" or subtype in {"173", "174"})
         ):
             pnl, fee = required_decimal(row, "pnl"), required_decimal(row, "fee")
-            if pnl + fee != change:
+            if exact_sum(pnl, fee) != change:
                 raise ReadShapeError("bill_component_balance")
             kind = "FUNDING_FEE" if subtype in {"173", "174"} else "REALIZED_PNL"
             components = ((kind, pnl), ("COMMISSION", fee))

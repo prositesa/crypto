@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 4dacd28e-6ae5-461e-8ef4-26ff2367b9c7
-  modified: 2026-11-13T14:56:57.748267Z
+  modified: 2026-11-30T01:11:11.143888Z
 ---
 
 Where things are decided (read these, not old memory):
@@ -15,10 +15,10 @@ Where things are decided (read these, not old memory):
 
 What the project is (orientation; details and dates are in readme-answers):
 - An autonomous multi-AI crypto trader. Started 2026-10-08 in the same folder after the user deleted the first project (UQCO). Repo prositesa/crypto.
-- Product scope (readme-answers 2026-10-23): Binance, Bybit, OKX and Kraken are each built completely with every product they offer (spot, margin, perpetual and dated futures, options), but the bot trades FUTURES only by default. Every other product stays OFF until the user himself switches it on per exchange in the portal (a human switch the AI can never change). The exchanges launch together. Never claim a venue or component is built unless its code is merged; check HANDOFF.
-- Production is Linux only, in containers on the user's MikroTik CCR2116 router (see AGENTS.md); the laptop is only for development, tests, sync and as a browser.
+- Product scope (COIN-M-REMOVED-20261127 / FUTURES-ONLY-BUILD-20261127 in readme-answers): build and trade only USDT- and USDC-margined perpetual futures on Binance, Bybit, OKX and Kraken. Spot, margin, options, dated futures and coin-margined products are out; existing unused code is retired by its owning phase under the approved post-PR216 clean-up. Any return needs a new user decision. This supersedes the 2026-10-23 all-products plan; actual built/merged status is HANDOFF, never inferred from scope.
+- Production and product tests are Linux only (AGENTS.md): native containers on the MikroTik CCR2116 router, or Linux Docker tests on the laptop. Windows is development/build/sync/browser only.
 - The AI "brains" (the user's official subscription CLIs; no AI API keys) make the trading decisions; the Risk Engine vetoes; nothing opens or increases a position without brain authority. The bot adjusts itself inside the user's ceilings (he calls self-adjustment the most important point) and he wants as little intervention as possible («قلل تدخلي»).
-- The user's own acts: GO LIVE (one press) and STOP LIVE, switching a non-futures product on for an exchange, exchange keys (typed only into the program's sealed prompt/safe-box page, never into chat), RouterOS changes, provider sign-ins, purchases, real money. The assistants design, build, test and deploy, but never trade and never see credentials.
+- The user's own acts: GO LIVE (one press) and STOP LIVE, exchange keys (typed only into the portal's sealed/safe-box entry, never into chat), RouterOS changes, provider sign-ins, purchases and real money. Unsupported products have no activation switch under the current build scope. Assistants design, build, run Linux tests and deploy authorized GREEN source; they never see credentials or initiate real trading.
 
 Non-obvious technical lessons (not recorded in AGENTS.md, readme-answers or HANDOFF):
 - Git Bash calling Windows `ssh.exe`: prefix `MSYS_NO_PATHCONV=1` when the remote command starts with a `/path`.

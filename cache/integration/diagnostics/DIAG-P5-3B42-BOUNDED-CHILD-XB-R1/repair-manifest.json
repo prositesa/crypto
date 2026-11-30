@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "state": "BOUND_ORIGINAL_ONE_CASE_PASSIVE_PROBE",
+  "source_expected_head": "3b42bd5d6eb6c25df3eaa22fa373db5fc936a1bf",
+  "selectors": [
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload"
+  ],
+  "observed_selectors": [
+    "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload"
+  ],
+  "original_unobserved_selectors": [],
+  "source_files": [],
+  "source_pins": [
+    {
+      "path": "tests/unit/scaffold/test_bounded_process_contracts.py",
+      "sha256": "b3f59be9b8714f016d48f7a82054fafb6d20e49c9439155cd0d85092f8a26127"
+    },
+    {
+      "path": "tests/unit/scaffold/test_hypothesis.py",
+      "sha256": "a1d9e9d921d4ad5c19c31a0efa5909ce8dd753c57ec2b7ba33e698d33004b4ea"
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    }
+  ],
+  "staging": [
+    {
+      "path": "tests/support/p5_bounded_child_capture.py",
+      "file": "staging/tests/support/p5_bounded_child_capture.py",
+      "sha256": "a548747e3f1ccb623e254225878df2d0799bb1dfd15b5adf9ab59b9198f9b31d"
+    },
+    {
+      "path": "conftest.py",
+      "file": "staging/conftest.py",
+      "sha256": "389b7a8c563142fb32eb31aa61bbd0a7c3b366f3015026668f21f442481e8201"
+    }
+  ],
+  "static_guard": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+    "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+  },
+  "caller_sha256": "16fb9eb2599e2dcf712c235542b849bc0da47ab9573e86d07b40c6764c4f549a",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "qualification": "NONE_DIAGNOSTIC_ONLY"
+}

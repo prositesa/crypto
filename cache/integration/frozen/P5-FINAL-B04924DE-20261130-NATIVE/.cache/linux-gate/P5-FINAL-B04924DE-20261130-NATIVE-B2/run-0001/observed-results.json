@@ -1,0 +1,45 @@
+{
+ "label": "P5-FINAL-B04924DE-20261130-NATIVE-B2",
+ "run": "run-0001",
+ "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "d0c58ee05d8a9c08944059e1ec4f90ebf1e5cf286475b72768ea5691f3608148",
+   "lines": [
+    "E   assert <class 'NoneType'> is bytes",
+    "E    +  where <class 'NoneType'> = type(None)",
+    "E    +    where None = TimeoutExpired(['/data/test-venv/996f67ac3d6cd4eb51d0ca53c5d9b9bc92113e1467204a82bf7576820f074468/bin/python', '-I', '-c', 'import os,subprocess,sys\\nchild=subprocess.Popen([sys.executable,\\'-I\\',\\'-c\\',\"import os,signal\\\\nprint(\\'GRAND\\',os.getpid(),os.getsid(0),os.getpgrp(),flush=True)\\\\nsignal.pause()\\\\n\"])\\nprint(\\'PARENT\\',os.getpid(),os.getsid(0),os.getpgrp(),flush=Tru"
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "7ce6a33173bb07f008eb9f485537c93bec0fa5f2c3548efa9f9a2b4a084fd546",
+   "lines": [
+    "E   AssertionError: assert 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba' == 'sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9'",
+    "E",
+    "E     - sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "E     + sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

@@ -28976,15 +28976,12 @@
       "active_product_jobs": [
         {
           "session": 35416,
-          "label": "P5-FINAL-B04924DE-20261130-X86",
-          "platform": "LinuxDockerX86",
-          "state": "TERMINAL1_REAPED_RED_ONE_TEST"
+          "state": "TERMINAL1_REAPED_X86_RED_ONE_ORACLE"
         },
         {
           "session": 35816,
           "label": "P5-FINAL-B04924DE-20261130-NATIVE",
-          "platform": "nativeARMtest3",
-          "state": "RUNNING_B2_THEN_B3_NO_FINAL_VERDICT"
+          "state": "RUNNING_B3_ONLY; B2terminalRED2; originalsamplerstoppederrorpreserved"
         }
       ],
       "current_state": "P5_OPEN_ONE_ACTUAL_FINAL_TRAIN_RUNNING_SAME_B049_X86_NATIVE_NO_EXTRA_SOURCE_WORK",
@@ -29081,7 +29078,7 @@
       "current_repaired_final_train": {
         "controller": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261130-r2\\final_train.py",
         "controller_sha256": "f01cdce471395dbd9a4210b82dcdf14ef4a92d88b4b3c4d82852636822138aa0",
-        "state": "X86_TERMINAL_RED_ONE_MEASURED_TEST_NATIVE_BATCH_CONTINUES",
+        "state": "ORIGINAL_FINAL_X86_RED1_NATIVE_B2_RED2_B3_RUNNING_SOURCE_REPAIRS_IN_ISOLATED_W",
         "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
         "whole_gate_or_native_launched": true,
         "prior_state_preserved": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep\\state",
@@ -29101,7 +29098,7 @@
           {
             "session": 35816,
             "label": "P5-FINAL-B04924DE-20261130-NATIVE",
-            "state": "RUNNING_B2_THEN_B3"
+            "state": "RUNNING_B3_ONLY; B2terminalRED2; originalsamplerstoppederrorpreserved"
           }
         ],
         "completed_collection_roles": [
@@ -29141,7 +29138,7 @@
           "status": "CLOSED0_SOURCE_REVIEW_ONLY"
         },
         "acceptance_verdict": "RED_X86_NATIVE_PENDING_NO_PHASE_ACCEPTANCE",
-        "last_observed_utc": "2026-11-30T10:18:37.288290+00:00",
+        "last_observed_utc": "2026-11-30T11:06:56.136637+00:00",
         "partial_components": {
           "x86_tools": "All original tools exit0; ruff-check/format/mypy/lint-imports/lock-verify",
           "x86_A": {
@@ -29171,8 +29168,8 @@
           },
           "native_B1_B2_B3": {
             "B1": "GREEN22005",
-            "B2": "RUNNING_LAST58PERCENT_NO_FINAL_VERDICT",
-            "B3": "QUEUED",
+            "B2": "TERMINAL_RED20196PASS2FAIL_20198SELECTED",
+            "B3": "RUNNING_LAST3PERCENT_NO_FINAL_VERDICT",
             "target": "test3_serial"
           },
           "native_B1": {
@@ -29183,6 +29180,19 @@
             "status": "GREEN_BATCH_MEMBER_ONLY",
             "identity": "PROVEN_CLEAN_AND_UNCHANGED",
             "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P5-FINAL-B04924DE-20261130-NATIVE-B1.json"
+          },
+          "native_B2": {
+            "passed": 20196,
+            "failed": 2,
+            "selected": 20198,
+            "stage_seconds": 12869.6,
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "qualification": "BATCH_MEMBER_ONLY",
+            "failed_nodes": [
+              "tests/unit/scaffold/test_bounded_process_contracts.py::test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload",
+              "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest"
+            ],
+            "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/P5-FINAL-B04924DE-20261130-NATIVE-B2.json"
           }
         },
         "actual_collection_counts": {
@@ -29280,6 +29290,15 @@
           "memory_current": 3758030848,
           "original_current_native": "UNTOUCHED; old stopped load/errors/gaps remain UNKNOWN",
           "current_phase_or_runtime_credit": false
+        },
+        "new_bounded_child_failure": {
+          "actual_report": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-bounded-child-repair-20261130/ROOT-ACTUAL-B2-REPORT.json",
+          "sha256": "3a3f66867cbba1c84225f516f440e35f1267a10dff5f6cc0fc8a19606f5be504",
+          "predicate": "type(failure.stdout) is bytes; actualNone",
+          "known_contract": "CPython TimeoutExpired maylegit None when no chunkobserved; helper killpg+second communicate bare re-raises original exception",
+          "cause_status": "STARTUP_OR_READER_TIMING_OR_LATE_DRAIN_DATA_STILL_UNKNOWN; no corruption/memory/importcausationclaimed",
+          "next": "p5_default_contract_repairs prepares ONE passive original-case probe/recipe (x86 first); no guessed5s increase/helper/sourcechange",
+          "current_source_W": "3b42 held; originaltestbodyunchanged"
         }
       }
     },

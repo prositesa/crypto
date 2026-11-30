@@ -840,6 +840,7 @@ class PaperSteps:
     fast: GlobalSteps
     pending: Mapping[VenueId, StepsPending] = field(default_factory=dict)
     b3: Mapping[VenueId, B3Steps] = field(default_factory=dict)
+    fast_by_venue: Mapping[VenueId, GlobalSteps] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not isinstance(self.fast, GlobalSteps):
@@ -857,8 +858,24 @@ class PaperSteps:
                 for venue, value in values.items()
             ):
                 raise ValueError(f"{name} must refer to known venue steps")
-        for name in ("venues", "pending", "b3"):
+        if not isinstance(self.fast_by_venue, Mapping):
+            raise TypeError("fast_by_venue must be a venue mapping")
+        if self.fast_by_venue and set(self.fast_by_venue) != set(self.venues):
+            raise ValueError("fast_by_venue must exactly cover venue steps")
+        for venue, own_fast in self.fast_by_venue.items():
+            _require_type(venue, VenueId, "fast venue key")
+            _require_type(own_fast, GlobalSteps, "fast venue value")
+            _share(own_fast.fast, "fast venue step")
+            if own_fast.last_up_ns is not None:
+                _integer(own_fast.last_up_ns, "fast venue last_up_ns")
+        for name in ("venues", "pending", "b3", "fast_by_venue"):
             object.__setattr__(self, name, MappingProxyType(dict(getattr(self, name))))
+
+    def fast_for_venue(self, venue: VenueId) -> GlobalSteps:
+        """An empty legacy map explicitly retains the former shared PAPER step."""
+        if venue not in self.venues:
+            raise ValueError("fast step requires a known venue")
+        return self.fast_by_venue[venue] if self.fast_by_venue else self.fast
 
 
 def _label(value: object) -> None:
@@ -1051,6 +1068,7 @@ class _PaperVenueCalculation:
     total_budget: Fraction | None
     realized: Fraction | None
     ready: bool
+    fast_step: Decimal
 
 
 def _paper_venue_calculation(
@@ -1104,7 +1122,8 @@ def _paper_venue_calculation(
             raise ValueError("drawdown rest must be a whole count of seconds")
         rest_until = now_ns + int(seconds) * _NS_PER_SECOND
     fast_step = min(
-        Fraction(steps.fast.fast), _ceiling_fraction(ceilings, CeilingKey.FAST_DAILY_LOSS)
+        Fraction(steps.fast_for_venue(account.venue).fast),
+        _ceiling_fraction(ceilings, CeilingKey.FAST_DAILY_LOSS),
     )
     fast_headroom = fast_step * day - amounts.fast_used
     fast_latch = account.fast_latch or fast_headroom <= 0
@@ -1125,6 +1144,7 @@ def _paper_venue_calculation(
         total_budget,
         realized,
         realized is not None and total_hwm_equity is not None,
+        scalar400_exact(fast_step),
     )
 
 
@@ -1228,6 +1248,7 @@ def _paper_venue_facts(
             if calculation.realized is None
             else _paper_wire_money(calculation.realized, up=False, exact=_paper_has_cash(account))
         ),
+        fast_step=calculation.fast_step,
     )
 
 
@@ -1249,6 +1270,8 @@ def _paper_projection(value: object) -> object:
                     record.pop(name)
             if not value.total_latch:
                 record.pop("total_latch")
+        if isinstance(value, PaperSteps) and not value.fast_by_venue:
+            record.pop("fast_by_venue")
         return record
     if isinstance(value, Mapping):
         result: dict[str, object] = {}
@@ -1354,10 +1377,7 @@ def _paper_evaluate(
         fast_used += _paper_grid_fraction(amounts.fast_used, up=True, exact=exact_cash)
         pairs.update((account.venue, position.symbol) for position in account.positions)
         pairs.update((account.venue, entry.symbol) for entry in account.pending_entries)
-    fast_step = min(
-        Fraction(steps.fast.fast), _ceiling_fraction(ceilings, CeilingKey.FAST_DAILY_LOSS)
-    )
-    fast_headroom = fast_step * day_equity - fast_used
+    fast_headroom = sum((row.fast_headroom for row in venue_rows.values()), Fraction(0))
     open_max = _nonnegative(ceilings.values[CeilingKey.OPEN_POSITIONS], "open positions ceiling")
     if open_max.denominator != 1:
         raise ValueError("the open-position ceiling must be a whole number")
@@ -1532,6 +1552,7 @@ class _PaperNativeVenueFacts:
     gap_exposure_usd: Decimal | None = None
     headroom_gap_usd: Decimal | None = None
     realized_day_net_usd: Decimal | None = None
+    fast_step: Decimal | None = None
 
 
 type PaperNativeVenueFacts = _PaperNativeVenueFacts
@@ -1629,6 +1650,7 @@ def _native_paper_venue_facts(
             if calculation.realized is None
             else _paper_wire_money(calculation.realized, up=False, exact=_paper_has_cash(account))
         ),
+        fast_step=calculation.fast_step,
     )
 
 

@@ -29,6 +29,7 @@ Module-scoped inputs are plain frozen data; nothing here evaluates a runtime.
 
 import ast
 from collections.abc import Mapping
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Final
@@ -693,7 +694,7 @@ def test_no_rule_repeats_the_venue_layers_codes_for_a_stale_venue() -> None:
     assert not set(RULE_CODES.values()) & venue_layer
 
 
-def test_fast_positions_are_counted_across_venues() -> None:
+def test_fast_commitments_are_counted_only_on_the_selected_venue() -> None:
     fast = candidate(OKX_ETH.key, "ETH", fast=True)
     one_each = budget(
         uses=(
@@ -702,18 +703,22 @@ def test_fast_positions_are_counted_across_venues() -> None:
             FastUse(venue=VenueId.OKX, trades=0, day_loss_usd=D(0)),  # a row, nothing used
         )
     )
-    assert refusals(fast, fast=one_each) == (
-        AggregateRefusal(AggregateRule.FAST_POSITIONS, (VenueId.BINANCE, VenueId.BYBIT)),
+    assert refusals(fast, fast=one_each) == ()
+    own_full = replace(
+        one_each, uses=(*one_each.uses[:2], FastUse(venue=VenueId.OKX, trades=2, day_loss_usd=D(0)))
     )
-    assert refusals(fast, fast=one_each)[0].code is RiskCode.LIMIT_OPEN_POSITIONS
+    assert refusals(fast, fast=own_full) == (
+        AggregateRefusal(AggregateRule.FAST_POSITIONS, (VenueId.OKX,)),
+    )
+    assert refusals(fast, fast=own_full)[0].code is RiskCode.LIMIT_OPEN_POSITIONS
     one = budget(uses=(FastUse(venue=VenueId.BYBIT, trades=1, day_loss_usd=D(0)),))
     assert refusals(fast, fast=one) == ()
     # A plan entry (not fast) is outside the fast budget.
     assert refusals(candidate(OKX_ETH.key, "ETH"), fast=one_each) == ()
 
 
-def test_the_fast_loss_cap_is_summed_across_venues_at_its_exact_boundary() -> None:
-    """The cap is 2% of 20,000 = 400 USD: 399.99 lets a fast entry through, 400 disarms it."""
+def test_old_summed_fast_money_is_display_data_without_global_stop_authority() -> None:
+    """The selected venue's guard owns its money budget, independently of this old summary."""
     fast = candidate(OKX_ETH.key, "ETH", fast=True)
 
     def split(total: str) -> FastBudget:
@@ -727,10 +732,8 @@ def test_the_fast_loss_cap_is_summed_across_venues_at_its_exact_boundary() -> No
 
     assert split("400").loss_cap_usd == Fraction(400)
     assert refusals(fast, fast=split("399.99")) == ()
-    assert refusals(fast, fast=split("400")) == (
-        AggregateRefusal(AggregateRule.FAST_LOSS, (VenueId.BINANCE, VenueId.OKX)),
-    )
-    assert refusals(fast, fast=split("400"))[0].code is RiskCode.LIMIT_DAILY_LOSS
+    assert refusals(fast, fast=split("400")) == ()
+    assert refusals(fast, fast=split("40000")) == ()
     assert refusals(candidate(OKX_ETH.key, "ETH"), fast=split("400")) == ()
 
 
@@ -773,9 +776,10 @@ def _everything_adverse() -> dict[str, Any]:
 
 def test_every_rule_refuses_a_risk_increasing_intent_in_catalogue_order() -> None:
     found = refusals(candidate(OKX_BTC.key, "BTC", fast=True), **_everything_adverse())
-    assert [item.rule for item in found] == list(AggregateRule)
+    assert [item.rule for item in found] == [
+        rule for rule in AggregateRule if rule is not AggregateRule.FAST_LOSS
+    ]
     assert refusal_codes(found) == (
-        RiskCode.LIMIT_DAILY_LOSS,
         RiskCode.LIMIT_OPEN_POSITIONS,
         RiskCode.POSITION_CONFLICT,
         RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,

@@ -640,6 +640,10 @@ def _codec_data(value: object, annotation: object | None = None) -> bytes:
     _numbers(value)
     expected = type(value) if annotation is None else annotation
     encoded = _codec_typed(value, expected)
+    if expected is PaperFinancialPolicy and isinstance(encoded, dict):
+        steps = encoded.get("steps")
+        if isinstance(steps, dict) and not steps.get("fast_by_venue"):
+            steps.pop("fast_by_venue", None)
     if expected is PaperFinancialCut and isinstance(encoded, dict):
         # Old cuts retain their exact bytes and unknown facts, never a seeded mark.
         if encoded.get("realized_closes") is None:

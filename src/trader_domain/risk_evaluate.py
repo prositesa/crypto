@@ -1680,7 +1680,10 @@ class _GateRun:
             RiskCode.GUARD_BLOCKED,
         )
         if self.policy.fast:
-            self.require(not facts.fast_latch, RiskCode.GUARD_BLOCKED)
+            self.require(
+                facts.fast_step is not None and not facts.fast_latch,
+                RiskCode.GUARD_BLOCKED,
+            )
         if facts.canary.active:
             mode = origin.canary_other_venues
             self.require(

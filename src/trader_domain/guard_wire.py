@@ -527,6 +527,16 @@ class VenueGuardFacts:
     gap_exposure_usd: Decimal | None = None
     headroom_gap_usd: Decimal | None = None
     realized_day_net_usd: Decimal | None = None
+    fast_step: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        step = typing.cast("object", self.fast_step)
+        if step is not None and (
+            not isinstance(step, Decimal)
+            or not step.is_finite()
+            or not 0 < step <= 1
+        ):
+            raise WireError("a known venue FAST step lies in (0, 1]")
 
 
 _VENUE_FINANCIAL_FIELDS: Final = frozenset(
@@ -869,6 +879,11 @@ def _plain(value: object, hint: object, depth: int) -> object:
             name: _plain(getattr(value, name), field_hint, depth + 1)
             for name, field_hint in _hints(typing.cast("type", hint)).items()
             if not (legacy and name in _VENUE_FINANCIAL_FIELDS)
+            and not (
+                isinstance(value, VenueGuardFacts)
+                and name == "fast_step"
+                and value.fast_step is None
+            )
         }
     return _plain_scalar(value, hint)
 
@@ -964,8 +979,12 @@ def _record_from(plain: object, record_type: type, depth: int) -> object:
     if not isinstance(plain, dict):
         raise WireError(f"a {record_type.__name__} is a JSON object")
     hints = _hints(record_type)
-    legacy = record_type is VenueGuardFacts and set(plain) == set(hints) - _VENUE_FINANCIAL_FIELDS
-    if set(plain) != set(hints) and not legacy:
+    financial_fields = set(hints) - {"fast_step"}
+    compatible = record_type is VenueGuardFacts and (
+        set(plain) - {"fast_step"} in (financial_fields, financial_fields - _VENUE_FINANCIAL_FIELDS)
+        and set(plain) <= set(hints)
+    )
+    if set(plain) != set(hints) and not compatible:
         raise WireError(f"the fields of {record_type.__name__} are exactly its schema")
     values = {
         name: _build(plain[name], hint, depth + 1) for name, hint in hints.items() if name in plain

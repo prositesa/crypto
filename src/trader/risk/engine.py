@@ -878,7 +878,7 @@ def _guard_kill(
     if guard is None or not 0 <= now_utc_ns - guard.as_of_ns <= policy.max_guard_age_ns:
         return None
     facts = guard.venues.get(venue_of(intent.venue))
-    if facts is None:
+    if facts is None or (policy.fast and facts.fast_step is None):
         return None
     rest = facts.drawdown_rest_until_ns
     venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
@@ -930,6 +930,7 @@ def _guard_terms(policy: EvaluationPolicy, intent: TradeIntent) -> tuple[object,
                     facts.steps_pending.drawdown,
                     facts.b3_steps.daily_loss,
                     facts.b3_steps.drawdown,
+                    facts.fast_step if policy.fast else None,
                 )
                 for venue, facts in sorted(selected)
             ),
@@ -938,7 +939,7 @@ def _guard_terms(policy: EvaluationPolicy, intent: TradeIntent) -> tuple[object,
 
 
 def _aggregate_governing(
-    aggregate: AggregateContext | None, intent: TradeIntent
+    aggregate: AggregateContext | None, intent: TradeIntent, *, fast: bool = False
 ) -> tuple[object, ...] | None:
     """Recheck governing facts, separately from the immutable complete replay context.
 
@@ -962,11 +963,10 @@ def _aggregate_governing(
         aggregate.manual,
         aggregate.pause_cleared,
         None
-        if aggregate.fast is None
+        if not fast or aggregate.fast is None
         else (
             aggregate.fast.max_trades,
-            aggregate.fast.daily_loss_fraction,
-            tuple(row for row in aggregate.fast.uses if row.venue is own),
+            sum(row.trades for row in aggregate.fast.uses if row.venue is own),
         ),
         # Unknown/restoration state of a connected foreign account still matters to
         # shared exposure calculation; its financial loss stops do not.
@@ -1048,8 +1048,10 @@ def _moved(
     return (
         state is None
         or limits.content_hash != prior.answer.verdict.limit_set_hash
-        or _aggregate_governing(_bound_scope(packet, snapshot), original)
-        != _aggregate_governing(context.payload.aggregate_context(), original)
+        or _aggregate_governing(_bound_scope(packet, snapshot), original, fast=policy.fast)
+        != _aggregate_governing(
+            context.payload.aggregate_context(), original, fast=then_policy.fast
+        )
         or policy.gate_codes != then_policy.gate_codes
         or state.working != then.pre_state.working
         or _kill_state(state) != _kill_state(then.pre_state)

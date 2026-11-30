@@ -337,6 +337,7 @@ def _legacy_venue(sample: wire.VenueGuardFacts) -> wire.VenueGuardFacts:
         gap_exposure_usd=None,
         headroom_gap_usd=None,
         realized_day_net_usd=None,
+        fast_step=None,
     )
 
 
@@ -374,6 +375,41 @@ def test_absent_legacy_financial_facts_remain_unknown(module: types.ModuleType) 
     assert decoded.headroom_total_usd is None
     assert decoded.realized_day_net_usd is None
     assert module.encode(decoded) == data
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_own_fast_step_extends_each_prior_financial_schema_independently(
+    module: types.ModuleType,
+    legacy: bool,
+) -> None:
+    prior = samples.venue_guard_facts(quiet=True)
+    if legacy:
+        prior = _legacy_venue(prior)
+    original = wire.encode(prior)
+    assert b'"fast_step"' not in original
+    decoded = module.decode(module.VenueGuardFacts, original)
+    assert decoded.fast_step is None
+    assert module.encode(decoded) == original
+    current = replace(decoded, fast_step=Decimal(".02"))
+    encoded = module.encode(current)
+    assert b'"fast_step":"0.02"' in encoded
+    assert module.encode(module.decode(module.VenueGuardFacts, encoded)) == encoded
+    assert wire.encode(wire.decode(wire.VenueGuardFacts, encoded)) == encoded
+    assert module.encode(replace(current, fast_step=None)) == original
+
+
+@pytest.mark.parametrize(
+    "value",
+    [Decimal(0), Decimal("-.01"), Decimal("1.01"), Decimal("NaN"), Decimal("Infinity"), 0.02, True],
+)
+def test_known_fast_step_refuses_invalid_or_inexact_values(
+    module: types.ModuleType,
+    value: object,
+) -> None:
+    data = wire.encode(samples.venue_guard_facts(quiet=True))
+    current = module.decode(module.VenueGuardFacts, data)
+    with pytest.raises(module.WireError):
+        module.VenueGuardFacts(**(_fields(current) | {"fast_step": value}))
 
 
 @pytest.mark.parametrize("value", [Decimal(0), Decimal(-1), Decimal("5.00"), Decimal("0.125")])

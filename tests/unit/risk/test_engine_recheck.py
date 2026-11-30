@@ -109,9 +109,12 @@ type Move = Callable[[Rig, TradeIntent, GateAnswer], None]
 # --- helpers ----------------------------------------------------------------------------------
 
 
-def _approved(*, owned_ms: int | None = None) -> tuple[Rig, TradeIntent, GateAnswer]:
+def _approved(
+    *, owned_ms: int | None = None, fast: bool = False
+) -> tuple[Rig, TradeIntent, GateAnswer]:
     """A two-coin SIMULATION book whose first coin's entry is APPROVED and reserved."""
-    rig = _rig(_simulation_world(2), owned_ms=owned_ms)
+    world = _simulation_world(2)
+    rig = _rig(replace(world, policy=replace(world.policy, fast=fast)), owned_ms=owned_ms)
     intent = rig.world.intents[0]
     prior = asyncio.run(rig.engine.evaluate(intent))
     assert prior.verdict.decision in APPROVED
@@ -335,7 +338,7 @@ def _guard_halt(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
 
 def _guard_total_latch(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
     del intent, prior
-    _guard_with(rig, total_latch=True)
+    _policy(rig, guard=_venue_with(rig.world.policy, total_latch=True).guard)
 
 
 def _guard_entry_blocked(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
@@ -388,9 +391,7 @@ def _guard_steps(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
 
 def _fast_step(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
     del intent, prior
-    guard = rig.world.policy.guard
-    assert guard is not None
-    _guard_with(rig, steps=replace(guard.steps, fast=guard.steps.fast / 2))
+    _policy(rig, guard=_fast(rig.world.policy).guard)
 
 
 def _guard_ceiling(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
@@ -449,7 +450,6 @@ MOVES: dict[str, Move] = {
     "ceiling-set": _ceiling_set,
     "guard-ceiling-set": _guard_ceiling,
     "guard-steps": _guard_steps,
-    "guard-fast-step": _fast_step,
     "instrument-state": _instrument_state,
     "instrument-filter": _instrument_filter,
     "symbol-excluded": _symbol_excluded,
@@ -597,9 +597,8 @@ KILL_TERMS: dict[str, PolicyEdit] = {
     "origin-canary-policy": _canary_policy,
     "live-on": _flipped("live_on"),
     "halt": _flipped("halt"),
-    "total-latch": _flipped("total_latch"),
+    "total-latch": _venue_flipped("total_latch"),
     "sbox-unstable": _flipped("sbox_unstable"),
-    "fast-latch-total": _flipped("fast_latch_total"),
     "entry-blocked": _venue_flipped("entry_blocked"),
     "unrestored": _venue_flipped("unrestored"),
     "stale": _venue_flipped("stale"),
@@ -681,9 +680,9 @@ def _b3(**update: Any) -> PolicyEdit:
 
 
 def _fast(policy: EvaluationPolicy) -> EvaluationPolicy:
-    assert policy.guard is not None
-    steps = policy.guard.steps
-    return replace(policy, guard=replace(policy.guard, steps=replace(steps, fast=steps.fast / 2)))
+    step = _venue_facts(policy).fast_step
+    assert step is not None
+    return _venue_with(policy, fast_step=step / 2)
 
 
 def _policy_ceiling(policy: EvaluationPolicy) -> EvaluationPolicy:
@@ -710,20 +709,24 @@ def test_each_ceiling_and_step_term_alone_moves_the_guard_terms(name: str) -> No
     """P4:1776: the ceiling set and every guard step (global, per venue, pending, B3)."""
     world = _simulation_world(1)
     policy, intent = world.policy, world.intents[0]
+    if name == "fast-step":
+        policy = replace(policy, fast=True)
     base = engine_module._guard_terms(policy, intent)
     assert engine_module._guard_terms(STEP_TERMS[name](policy), intent) != base
 
 
+@pytest.mark.parametrize("fast", [False, True])
 @pytest.mark.parametrize("changed", ["total", "fast", "ladder"])
 def test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_approval(
     changed: str,
+    fast: bool,
 ) -> None:
     world = _simulation_world(2)
     guard = world.policy.guard
     assert type(guard) is GuardFacts
     foreign = replace(guard.venues[VenueId.BINANCE])
     guard = replace(guard, venues={**guard.venues, VenueId.BYBIT: foreign})
-    rig = _rig(replace(world, policy=replace(world.policy, guard=guard)))
+    rig = _rig(replace(world, policy=replace(world.policy, guard=guard, fast=fast)))
     intent = rig.world.intents[0]
     prior = asyncio.run(rig.engine.evaluate(intent))
     assert prior.approval is not None
@@ -748,7 +751,11 @@ def test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_appro
             steps=replace(guard.steps, fast=guard.steps.fast / 2),
             venues={
                 **guard.venues,
-                VenueId.BYBIT: replace(foreign, steps=replace(foreign.steps, daily_loss=D(".20"))),
+                VenueId.BYBIT: replace(
+                    foreign,
+                    fast_step=D(".01"),
+                    steps=replace(foreign.steps, daily_loss=D(".20")),
+                ),
             },
         )
     _policy(rig, guard=edited)
@@ -761,6 +768,27 @@ def test_foreign_financial_stop_or_ladder_keeps_the_original_healthy_venue_appro
 def test_the_selected_venue_total_loss_stop_still_revokes_its_own_approval() -> None:
     rig, intent, prior = _approved()
     _policy(rig, guard=_venue_with(rig.world.policy, total_latch=True).guard)
+    answer = _recheck(rig, intent, prior)
+    assert answer.approval is None
+    assert RiskCode.GUARD_BLOCKED in answer.verdict.reason_codes
+
+
+def test_selected_fast_step_rechecks_only_the_actual_fast_entry() -> None:
+    for fast in (False, True):
+        rig, intent, prior = _approved(fast=fast)
+        retained = _evaluation(rig, intent)
+        _fast_step(rig, intent, prior)
+        answer = _recheck(rig, intent, prior)
+        if fast:
+            assert _successor(rig, intent, retained) is not None
+        else:
+            assert answer == prior
+            assert _successor(rig, intent, retained) is None
+
+
+def test_missing_selected_fast_step_revokes_its_fast_approval() -> None:
+    rig, intent, prior = _approved(fast=True)
+    _policy(rig, guard=_venue_with(rig.world.policy, fast_step=None).guard)
     answer = _recheck(rig, intent, prior)
     assert answer.approval is None
     assert RiskCode.GUARD_BLOCKED in answer.verdict.reason_codes

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -10,10 +11,19 @@ from tests.unit.paper import DEADLINE, order
 from tests.unit.paper.test_financial_root import FinancialRig, financial_rig, open_position
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import Side
+from trader_domain.guard_wire import GlobalSteps
 from trader_domain.paper_cash import cash_fraction
-from trader_domain.paper_financial import decode_financial, encode_financial
+from trader_domain.paper_financial import (
+    PaperFinancialPolicy,
+    decode_financial,
+    encode_financial,
+    policy_hash,
+)
+from trader_domain.risk_ceilings import native_paper_guard_facts
+from trader_domain.risk_inputs import NativePaperSource
 from trader_domain.venue_models import OrderRequest
 from trader_domain.venue_ports import DispatchToken
+from trader_domain.venues import VenueId
 
 D = Decimal
 
@@ -246,5 +256,53 @@ def test_actual_flip_completes_old_roundtrip_and_opens_only_exact_residual_linea
             saved = encode_financial(closed)
             f.restart()
             assert encode_financial(f.account().capture()) == saved
+
+    asyncio.run(scenario())
+
+
+def test_original_policy_bytes_keep_legacy_fast_and_native_facts_publish_owned_step(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "owned-fast-policy") as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            legacy = encode_financial(f.policy)
+            body = json.loads(legacy)
+            assert "fast_by_venue" not in body["steps"]
+            body["steps"]["fast_by_venue"] = {}
+            compatible = PaperFinancialPolicy.model_validate_json(
+                canonical_bytes(body), strict=True
+            )
+            assert encode_financial(compatible) == legacy
+            assert policy_hash(compatible) == policy_hash(f.policy)
+            policy = PaperFinancialPolicy.model_validate(
+                f.policy.model_copy(
+                    update={
+                        "steps": replace(
+                            f.policy.steps,
+                            fast_by_venue={
+                                VenueId.BINANCE: GlobalSteps(
+                                    fast=D(".012345678901"), last_up_ns=None
+                                )
+                            },
+                        )
+                    }
+                ),
+                strict=True,
+            )
+            current = encode_financial(policy)
+            assert (
+                json.loads(current)["steps"]["fast_by_venue"]["BINANCE"]["fast"] == "0.012345678901"
+            )
+            assert policy_hash(policy) != policy_hash(f.policy)
+            cut = f.account().capture().model_copy(update={"policy_sha256": policy_hash(policy)})
+            source = NativePaperSource(
+                version=1,
+                cut_json=encode_financial(cut).decode("utf-8"),
+                policy_json=current.decode("utf-8"),
+            )
+            venue = native_paper_guard_facts(source, None).venues[VenueId.BINANCE]
+            assert venue.fast_step == D(".012345678901")
+            assert venue.headroom_fast_usd == D("1234.5678901")
 
     asyncio.run(scenario())

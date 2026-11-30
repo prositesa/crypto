@@ -1008,7 +1008,7 @@ def _fast(case: FamilyCase) -> FamilyCase:
     return (*case[:5], replace(case[5], fast=True))
 
 
-def test_a_fast_entry_needs_room_in_the_fast_budget_across_venues() -> None:
+def test_a_fast_entry_needs_its_own_concurrent_room_without_foreign_financial_stops() -> None:
     case = _fast(world())
     unknown = judged(case, scope(case))
     assert codes(unknown) == (RiskCode.CALC_FAILURE,)
@@ -1018,9 +1018,17 @@ def test_a_fast_entry_needs_room_in_the_fast_budget_across_venues() -> None:
         day_start_equity_usd=D(11_000),
         uses=(FastUse(venue=BYBIT, trades=2, day_loss_usd=D(0)),),
     )
-    assert codes(judged(case, scope(case, fast=full))) == (RiskCode.LIMIT_OPEN_POSITIONS,)
+    foreign = scope(case, fast=full)
+    answer = judged(case, foreign)
+    assert answer.verdict.decision in APPROVED
+    assert verified(case, answer, foreign)
+    own_full = replace(full, uses=(FastUse(venue=BINANCE, trades=2, day_loss_usd=D(0)),))
+    assert codes(judged(case, scope(case, fast=own_full))) == (RiskCode.LIMIT_OPEN_POSITIONS,)
     lost = replace(full, uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(220)),))
-    assert codes(judged(case, scope(case, fast=lost))) == (RiskCode.LIMIT_DAILY_LOSS,)
+    foreign_loss = scope(case, fast=lost)
+    answer = judged(case, foreign_loss)
+    assert answer.verdict.decision in APPROVED
+    assert verified(case, answer, foreign_loss)
     room = replace(full, uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D("219.99")),))
     context = scope(case, fast=room)
     answer = judged(case, context)
@@ -1321,13 +1329,15 @@ def test_the_verifier_refuses_a_locked_coin_and_an_exhausted_fast_budget() -> No
     for refusing in (
         replace(room, fast=None),
         replace(
-            room, fast=replace(budget, uses=(FastUse(venue=BYBIT, trades=2, day_loss_usd=D(0)),))
-        ),
-        replace(
-            room, fast=replace(budget, uses=(FastUse(venue=OKX, trades=0, day_loss_usd=D(220)),))
+            room, fast=replace(budget, uses=(FastUse(venue=BINANCE, trades=2, day_loss_usd=D(0)),))
         ),
     ):
         assert not verified(fast, rebound(fast, approved, refusing, fast[1]), refusing)
+    for venue in (BYBIT, OKX):
+        foreign = replace(
+            room, fast=replace(budget, uses=(FastUse(venue=venue, trades=2, day_loss_usd=D(220)),))
+        )
+        assert verified(fast, rebound(fast, approved, foreign, fast[1]), foreign)
 
 
 # --- the application: the engine binds the scope, one lock per book ----------------------------

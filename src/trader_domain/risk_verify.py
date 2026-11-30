@@ -789,7 +789,7 @@ class _RawGates:
             )
         )
         if self.policy.fast:
-            _require(not facts.fast_latch)
+            _require(facts.fast_step is not None and not facts.fast_latch)
         canaries = [row.canary for row in guard.venues.values()]
         _require(
             origin.canary_source
@@ -1842,8 +1842,7 @@ class _Check:
         """The coin rules of the AGGREGATE layer: the one-bet rule (no position, working entry or
         reservation of the coin on ANOTHER venue, whatever its side), the manual lock (no manual
         trade of his on the coin, or on the instrument with the SYMBOL scope, unless this intent
-        is his own) and the FAST budget across venues (a fast entry needs a known budget with
-        trade and loss room left)."""
+        is his own) and the selected venue's concurrent FAST commitment cap."""
         context = _known(self.aggregate)
         policy = context.policy
         if policy.one_venue_per_underlying:
@@ -1869,10 +1868,8 @@ class _Check:
             )
         if self.policy.fast:
             fast = _known(context.fast)
-            _require(sum(use.trades for use in fast.uses) < fast.max_trades)
             _require(
-                sum((_f(use.day_loss_usd) for use in fast.uses), _ZERO)
-                < _f(fast.daily_loss_fraction) * _f(fast.day_start_equity_usd)
+                sum(use.trades for use in fast.uses if use.venue is self.venue) < fast.max_trades
             )
 
     def _aggregate_book(self, loss: Fraction) -> None:

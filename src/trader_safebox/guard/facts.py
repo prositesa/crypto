@@ -131,9 +131,15 @@ class FactsPublisher:
         f_v = ceilings.f_v[venue]
         a = ceilings.slippage_allowance
         equity = _equity(item)
-        risk_step = steps.step(venue, Ladder.RISK_PER_TRADE)
-        daily_step = steps.step(venue, Ladder.DAILY_LOSS)
-        dd_step = steps.step(venue, Ladder.DRAWDOWN)
+        risk_step = min(
+            steps.step(venue, Ladder.RISK_PER_TRADE), _ceiling(ceilings, CeilingKey.RISK_PER_TRADE)
+        )
+        daily_step = min(
+            steps.step(venue, Ladder.DAILY_LOSS), _ceiling(ceilings, CeilingKey.DAILY_LOSS)
+        )
+        dd_step = min(
+            steps.step(venue, Ladder.DRAWDOWN), _ceiling(ceilings, CeilingKey.DRAWDOWN_FLATTEN)
+        )
         stale_code = freshness_refusal(venue, item.freshness)
         stale = stale_code is not None or not item.fresh
         at_risk = (
@@ -303,7 +309,10 @@ class FactsPublisher:
         )
         used = Fraction(fast_used(day=item.arming_day, held=held))
         used += sum((Fraction(p.w_usd) for p in item.pending if p.arming), Fraction(0))
-        step = Fraction(self._runtime.steps.step(venue, Ladder.FAST))
+        step = min(
+            Fraction(self._runtime.steps.step(venue, Ladder.FAST)),
+            Fraction(_ceiling(self._runtime.ceilings, CeilingKey.FAST_DAILY_LOSS)),
+        )
         return down(step * Fraction(item.day_start_usd) - used)
 
     def publish(self, now_ns: int) -> Published:

@@ -1,0 +1,91 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-CLAUDE-PREP-4F93F6F-T3B",
+ "label": "QUAL-P7-CLAUDE-PREP-4F93F6F-T3B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P7-CLAUDE-PREP-4F93F6F-T3B",
+  "--target",
+  "test3",
+  "--",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/safebox/frozen",
+  "tests/unit/brain/test_account_matrix.py",
+  "tests/unit/brain/test_claude_quota_precedence.py",
+  "tests/unit/deploy/test_brain_spawn_helper.py",
+  "tests/unit/deploy/test_brain_status_cancel_native.py"
+ ],
+ "before": {
+  "utc": "2026-11-30T22:49:05Z",
+  "head": "4f93f6fbd8ac00607ab8f216849eb8889274e7e0",
+  "tree": "42c9e0b6cf6b2cd2ade3b13841d5a9d2fce3e50e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "f36dd91bbde4783e52b3d14337696771da0d5d6f027e6d765ea4373d25506e55"
+ },
+ "after": {
+  "utc": "2026-11-30T22:50:03Z",
+  "head": "4f93f6fbd8ac00607ab8f216849eb8889274e7e0",
+  "tree": "42c9e0b6cf6b2cd2ade3b13841d5a9d2fce3e50e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "f36dd91bbde4783e52b3d14337696771da0d5d6f027e6d765ea4373d25506e55"
+ },
+ "scope": {
+  "base": "ca7f0266a72f212370a1769ef2233c65e132f075",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/safebox/frozen",
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_claude_quota_precedence.py",
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/safebox/frozen",
+    "tests/unit/brain/test_account_matrix.py",
+    "tests/unit/brain/test_claude_quota_precedence.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "required": [
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/safebox/frozen",
+    "tests/unit/brain/test_account_matrix.py",
+    "tests/unit/brain/test_claude_quota_precedence.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "pregate_stdout_sha256": "0e9e1763d6b59b799b01f61b29acd51c062708e198cda73a248dd9b7cd9dfc80",
+   "source_head": "4f93f6fbd8ac00607ab8f216849eb8889274e7e0",
+   "source_tree": "42c9e0b6cf6b2cd2ade3b13841d5a9d2fce3e50e",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-CLAUDE-PREP-4F93F6F-T3B: router pytest-B: strict checks passed; pytest-B {'passed': 532}; .cache/linux-gate/QUAL-P7-CLAUDE-PREP-4F93F6F-T3B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 90908
+}

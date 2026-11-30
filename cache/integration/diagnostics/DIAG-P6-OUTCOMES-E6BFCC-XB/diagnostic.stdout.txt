@@ -1,0 +1,169 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_trade_outcomes.py tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock tests/unit/service/test_native_paper_operating_recovery.py::test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results
+F.F.F.F                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_actual_protective_close_updates_performance_once_across_state_full_and_restart _
+tests/unit/service/test_native_paper_trade_outcomes.py:110: in _wait_cut
+    await subscription.get()
+src/trader/marketdata/events.py:207: in get
+    return await self._feed.get()
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/feeds.py:291: in get
+    await waiter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_paper_trade_outcomes.py:416: in test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_trade_outcomes.py:336: in scenario
+    opened = await _wait_cut(
+tests/unit/service/test_native_paper_trade_outcomes.py:109: in _wait_cut
+    async with asyncio.timeout(remaining / 1_000_000_000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+E   P6_NATIVE_WAIT {"closed_phase": false, "dirty": 290, "events": [263, 263, 0], "gate_open": true, "market_task_done": false, "native_fills": 0, "native_quantity": ["0"], "observed_dirty": 290}
+_ test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed_quantity _
+tests/unit/service/test_native_paper_trade_outcomes.py:569: in test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed_quantity
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_trade_outcomes.py:555: in scenario
+    assert amounts == (Fraction("4.4"), Fraction(6))
+E   assert (Fraction(22, 5), Fraction(33, 5)) == (Fraction(22, 5), Fraction(6, 1))
+E     
+E     At index 1 diff: Fraction(33, 5) != Fraction(6, 1)
+E     
+E     Full diff:
+E       (
+E           Fraction(22, 5),
+E     -     Fraction(6, 1),
+E     ?              ^  ^
+E     +     Fraction(33, 5),
+E     ?              ^^  ^
+E       )
+______ test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock _______
+tests/unit/service/test_native_paper_operating_recovery.py:987: in test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:963: in scenario
+    await f.r.venue.submit_order(
+src/trader/adapters/paper/venue.py:1102: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:1012: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:666: in _persist
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4183: in commit
+    saved = await self.owner.run(apply_job)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4179: in apply_job
+    return apply(writer)
+           ^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4128: in apply
+    saved, known = self._commit_pending(writer, proposed, financial_inputs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3929: in _commit_pending
+    financial_cut = self.financial.propose(self._financial_cut, proposed, financial_inputs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_financial.py:163: in propose
+    return derive_financial(self.policy, previous, transition, inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:2431: in derive_financial
+    venues = tuple(
+             ^^^^^
+src/trader_domain/paper_financial.py:2432: in <genexpr>
+    _venue_account(
+src/trader_domain/paper_financial.py:2198: in _venue_account
+    pending.extend(_pending(core, pool, forecasts, terms))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_financial.py:1270: in _pending
+    PaperPendingEntry(
+<string>:11: in __init__
+    ???
+src/trader_domain/risk_ceilings.py:719: in __post_init__
+    raise ValueError("a pending entry's stop must lie on the loss side of its entry")
+E   ValueError: a pending entry's stop must lie on the loss side of its entry
+_ test_actual_source_configured_daily_ten_percent_latches_native_closed_results _
+tests/unit/service/test_native_paper_operating_recovery.py:1111: in test_actual_source_configured_daily_ten_percent_latches_native_closed_results
+    asyncio.run(calculation())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:1107: in calculation
+    assert selected.day.loss(selected.ledger.nav) < Decimal("0.10")
+E   AssertionError: assert Fraction(32019, 200000) < Decimal('0.10')
+E    +  where Fraction(32019, 200000) = loss(Rational(numerator=167981, denominator=200000))
+E    +    where loss = DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=-32019, denominator=10000), latched=True).loss
+E    +      where DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=-32019, denominator=10000), latched=True) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('16.79810000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=167981, denominator=200000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=-32019, denominator=10000), latched=True), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(Trip(trip_id='trip_df82e810f901928f7e04cbd715f226bedc41493d75370b3658585c91ec3ea832', kind=<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=1800000000040000000, clean_since_ns=None, condition_holds=True, flatten=False, flat_since_ns=None), Trip(trip_id='trip_b6c89daa3bfa659114eb567f5a9d60d4594087eb34670bd65eea6f428a0121d6', kind=<TripKind.DAILY_LOSS: 'DAILY_LOSS'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=1800000000040000000, clean_since_ns=1800000000080000000, condition_holds=False, flatten=False, flat_since_ns=None)), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), realized_seen=('PAPER-REALIZED:PAPERF-USD_M:BTCUSDT-2', 'PAPER-REALIZED:PAPERF-USD_M:BTCUSDT-4'), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1800000000000000000, nav=Rational(numerator=1, denominator=1)), EquityPoint(at_ns=1800000000040000000, nav=Rational(numerator=179, denominator=200)), EquityPoint(at_ns=1800000000080000000, nav=Rational(numerator=167981, denominator=200000))), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=2, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1800000000080000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).day
+E    +    and   Rational(numerator=167981, denominator=200000) = NavLedger(equity=Decimal('16.79810000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=167981, denominator=200000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=False).nav
+E    +      where NavLedger(equity=Decimal('16.79810000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=167981, denominator=200000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('16.79810000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=167981, denominator=200000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=-32019, denominator=10000), latched=True), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(Trip(trip_id='trip_df82e810f901928f7e04cbd715f226bedc41493d75370b3658585c91ec3ea832', kind=<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=1800000000040000000, clean_since_ns=None, condition_holds=True, flatten=False, flat_since_ns=None), Trip(trip_id='trip_b6c89daa3bfa659114eb567f5a9d60d4594087eb34670bd65eea6f428a0121d6', kind=<TripKind.DAILY_LOSS: 'DAILY_LOSS'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=1800000000040000000, clean_since_ns=1800000000080000000, condition_holds=False, flatten=False, flat_since_ns=None)), consecutive_losses=0, malformed_streak=0, outcomes_seen=(), realized_seen=('PAPER-REALIZED:PAPERF-USD_M:BTCUSDT-2', 'PAPER-REALIZED:PAPERF-USD_M:BTCUSDT-4'), last_outcome_key=None, last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=1800000000000000000, nav=Rational(numerator=1, denominator=1)), EquityPoint(at_ns=1800000000040000000, nav=Rational(numerator=179, denominator=200)), EquityPoint(at_ns=1800000000080000000, nav=Rational(numerator=167981, denominator=200000))), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=2, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=1800000000080000000, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).ledger
+E    +  and   Decimal('0.10') = Decimal('0.10')
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+FAILED tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed_quantity
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results
+4 failed, 3 passed in 126.48s (0:02:06)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T22:25:01.993048+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 335220, "steps": {"snapshot": {"exit": 0, "seconds": 90.2, "tail": "{\"files\": 2778, \"directories\": 206, \"skipped\": 0}", "files": 2778, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 128.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart", "kind": "failed", "fingerprint": "54aed4b61ba64ef62afd33dd16480aab752ed343b77b2bc5e1e178e02fcbe229", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   P6_NATIVE_WAIT {\"closed_phase\": false, \"dirty\": 290, \"events\": [263, 263, 0], \"gate_open\": true, \"market_task_done\": false, \"native_fills\": 0, \"native_quantity\": [\"0\"], \"observed_dirty\": 290}"]}, {"id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed_quantity", "kind": "failed", "fingerprint": "d4172735291b4d1d6a719f2ff4bc5d72736ca59bff57e48da07b2b1b35b580ef", "lines": ["E   assert (Fraction(22, 5), Fraction(33, 5)) == (Fraction(22, 5), Fraction(6, 1))", "E", "E     At index 1 diff: Fraction(33, 5) != Fraction(6, 1)", "E", "E     Full diff:", "E       (", "E           Fraction(22, 5),", "E     -     Fraction(6, 1),", "E     ?              ^  ^", "E     +     Fraction(33, 5),", "E     ?              ^^  ^", "E       )"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock", "kind": "failed", "fingerprint": "6227d76a314701cd00fbf1efa71d4c9ca79cc72f70ebb2d884deb8c14d2c36d0", "lines": ["E   ValueError: a pending entry's stop must lie on the loss side of its entry"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results", "kind": "failed", "fingerprint": "e621fdf92fde81012bc6fb2f29cd4caa5737e6f12e92369cd47a35ce8740eb42", "lines": ["E   AssertionError: assert Fraction(32019, 200000) < Decimal('0.10')", "E    +  where Fraction(32019, 200000) = loss(Rational(numerator=167981, denominator=200000))", "E    +    where loss = DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=-32019, denominator=10000), latched=True).loss", "E    +      where DayLedger(day_key=20833, start_nav=Rational(numerator=1, denominator=1), start_equity=Decimal('2E+1'), realized_net=Rational(numerator=-32019, denominator=10000), latched=True) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(e", "E    +    and   Rational(numerator=167981, denominator=200000) = NavLedger(equity=Decimal('16.79810000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=167981, denominator=200000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=Fal", "E    +      where NavLedger(equity=Decimal('16.79810000'), reference_capital=Decimal('20'), units=Rational(numerator=20, denominator=1), nav=Rational(numerator=167981, denominator=200000), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), total_hwm_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>,", "E    +  and   Decimal('0.10') = Decimal('0.10')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+  - failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_partial_then_late_fill_uses_actual_fill_prices_and_only_executed_quantity
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_source_configured_daily_ten_percent_latches_native_closed_results
+RED DIAG-P6-OUTCOMES-E6BFCC-XB: pytest-B: 5 finding(s)

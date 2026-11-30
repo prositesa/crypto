@@ -1,0 +1,45 @@
+{
+  "schema": "data-stack-actual-merge-association-v1",
+  "status": "SOURCE_IDENTICAL_EXCEPT_RECORDED_COORDINATION_DOCS",
+  "qualified_head": "32e3a76f3f3e90476804b7d9544a24c24ac0b92f",
+  "qualified_tree": "6982965f0b59ca3fbbeb7bc146e7f576b5e6f14a",
+  "base": "33269ca419c05d3ff071d5398f088d9817e7536d",
+  "actual_merged_head": "35ba34a4027ccc148de30ad8b96b16645467dacb",
+  "actual_merged_tree": "10e3a966b06895c0df250ae571b7d9e9b1a36e79",
+  "only_different_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "doc_impact": "HANDOFF/decision ledger/mistakes record only; no changed data runtime, settings, dependency, runner, test or payload input. Receipts remain claims about their original exact source, associated by unchanged input bytes.",
+  "legs": [
+    {
+      "label": "QUAL-DATA-STACK-32E3A7-X86-A",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-DATA-STACK-32E3A7-X86-A\\result.json",
+      "result_sha256": "98a4e669bf302c0f607d3a005fc9b718fe00917a4fbcdea0d0629e0d7711583e",
+      "archive_sha256": "a7037e5fffe40d95317a7638e0d4f896d16d921131eb61be5994f928385d86e5"
+    },
+    {
+      "label": "QUAL-DATA-STACK-32E3A7-X86-B",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-DATA-STACK-32E3A7-X86-B\\result.json",
+      "result_sha256": "9bc2f49fdc5444ac839b3e6e6941d4171ec09e4079cefc2186a486fdeb9585c2",
+      "archive_sha256": "de317defef9d4dc7801f6ff5273a50190b447debf048d450c7596521eebbbbee"
+    },
+    {
+      "label": "QUAL-DATA-STACK-32E3A7-NATIVE-A",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-DATA-STACK-32E3A7-NATIVE-A\\result.json",
+      "result_sha256": "abf2ea16f276e30c5d87102be43f068ffd2060df5fdae6a7bbc9515eda7bfbbb",
+      "archive_sha256": "0b60f2d59f1aa18f7d265a3ea18a86f7f0cb29f4c9ff5b6670f8a681893e76b9"
+    },
+    {
+      "label": "QUAL-DATA-STACK-32E3A7-NATIVE-B",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-DATA-STACK-32E3A7-NATIVE-B\\result.json",
+      "result_sha256": "9735d84eb3439b6454290eca413759c20c0fd238c42a6c72c487b31669b7c506",
+      "archive_sha256": "7305d2c974d0871329cae575161aa654794c50ad6ca1ab7e505e55e03c7f7a16"
+    }
+  ],
+  "source_review": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\data-pr-readiness-20261130\\INTEGRATED-SOURCE-REVIEW-32e3a76.json",
+  "source_review_sha256": "e3a26610d6934b522e3441502f5a6e498307e5df48e358a475d1ecc476b1d811",
+  "old_28_legs": "IMPACT-PROPOSAL.json (preserved exact-head audited receipts, not relabeled)",
+  "deployment": "NOT_PROVEN_BY_MERGE"
+}

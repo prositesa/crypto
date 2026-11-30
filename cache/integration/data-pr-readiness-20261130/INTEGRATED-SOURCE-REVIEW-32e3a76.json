@@ -1,0 +1,145 @@
+{
+  "schema": "data-stack-integrated-source-review-v1",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "reviewer": "Codex independent helper /root/capabilities_integrated_review",
+  "head": "32e3a76f3f3e90476804b7d9544a24c24ac0b92f",
+  "tree": "6982965f0b59ca3fbbeb7bc146e7f576b5e6f14a",
+  "base": "33269ca419c05d3ff071d5398f088d9817e7536d",
+  "source_read_method": "git show exact committed head; no WIP reads",
+  "source_association": [
+    {
+      "path": "deploy/router/tape_recorder.py",
+      "final_blob": "a4a2e6bc83a87feea301b65e7e4623ee65901736",
+      "previous_reviewed_head": "adfd5e3289e14caaf4259dc9b19bbd2b0c73c8b5",
+      "previous_blob": "a4a2e6bc83a87feea301b65e7e4623ee65901736",
+      "byte_identical": true
+    },
+    {
+      "path": "scripts/public_deribit_recorder.py",
+      "final_blob": "9b20d58094c564dcc89659c07f5d213898d46d34",
+      "previous_reviewed_head": "6982ed9b2e1396b654c11e6625b9b25c4bbea559",
+      "previous_blob": "9b20d58094c564dcc89659c07f5d213898d46d34",
+      "byte_identical": true
+    },
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "final_blob": "576946d02c252aba3417517917816c17a5a0daca",
+      "previous_reviewed_head": "6982ed9b2e1396b654c11e6625b9b25c4bbea559",
+      "previous_blob": "576946d02c252aba3417517917816c17a5a0daca",
+      "byte_identical": true
+    },
+    {
+      "path": "scripts/public_market_recorder.py",
+      "final_blob": "63628bc373d46b6ea0abb8d7817fb225ff1daa8c",
+      "previous_reviewed_head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+      "previous_blob": "63628bc373d46b6ea0abb8d7817fb225ff1daa8c",
+      "byte_identical": true
+    },
+    {
+      "path": "scripts/public_market_reconcile.py",
+      "final_blob": "25a5aa2e7fe79053230b6b9f4faeff335fa67891",
+      "previous_reviewed_head": "06d860481cc2c82fd8de4e786bdee90603853389",
+      "previous_blob": "25a5aa2e7fe79053230b6b9f4faeff335fa67891",
+      "byte_identical": true
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "final_blob": "e932eae040dc6e16b42a54331bb8ca9ba86fa205",
+      "previous_reviewed_head": "06d860481cc2c82fd8de4e786bdee90603853389",
+      "previous_blob": "e932eae040dc6e16b42a54331bb8ca9ba86fa205",
+      "byte_identical": true
+    },
+    {
+      "path": "deploy/router/live.json",
+      "final_blob": "fb6cd6a651d6edeadd7067a2031d383019a63dc2",
+      "previous_reviewed_head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+      "previous_blob": "fb6cd6a651d6edeadd7067a2031d383019a63dc2",
+      "byte_identical": true
+    }
+  ],
+  "reviewed_merged_interactions": [
+    {
+      "invariant": "combined live and per-venue single writer ownership",
+      "paths": [
+        "scripts/public_market_recorder.py:2250",
+        "scripts/public_market_recorder.py:2261",
+        "scripts/public_market_recorder.py:2275",
+        "scripts/public_market_recorder.py:2367",
+        "deploy/router/start-public-market.sh:321",
+        "deploy/router/start-public-market.sh:351"
+      ],
+      "evidence": "Combined live owns EX .live.lock. Every venue owns SH .live.lock then EX .live-<venue>.lock; startup passes the same DATA/tape/public-market root. Context retains locks through TaskGroup cancellation, executor shutdown and loop close. Retired live is stopped without a replacement; venue supervisors retry while old live still holds EX."
+    },
+    {
+      "invariant": "actual startup argv and final recorder/config consumer",
+      "paths": [
+        "deploy/router/start-public-market.sh:718",
+        "scripts/public_market_recorder.py:2199",
+        "scripts/public_market_recorder.py:2303",
+        "scripts/public_market_recorder.py:2334",
+        "deploy/router/live.json"
+      ],
+      "evidence": "Startup passes live --venue plus --config for every venue and pinned --inventory only to Binance. _cli_problem/_job match those arguments. Bybit off means observed taker buckets, no raw-trades promise; OKX off remains idle. LiveSettings re-read callbacks feed both Bybit pool cap and catalogue rules."
+    },
+    {
+      "invariant": "Bybit pool/catalogue state has one owner despite per-venue process split",
+      "paths": [
+        "scripts/public_market_recorder.py:1368",
+        "scripts/public_market_recorder.py:1472",
+        "scripts/public_market_recorder.py:1540",
+        "scripts/public_market_recorder.py:1753",
+        "scripts/public_market_recorder.py:1988",
+        "scripts/public_market_recorder.py:2224"
+      ],
+      "evidence": "One live-bybit process owns its pool and durable generation assignment; same venue EX lock refuses duplicates. Worker uses current settings callbacks; catalogue changes apply in the pool tick, cap resplit stops affected tasks before publishing new generation. No other started mode writes Bybit observed taker/progress/catalogue paths."
+    },
+    {
+      "invariant": "recorder compaction and reconciliation use compatible partition/lifetime contracts",
+      "paths": [
+        "scripts/public_market_recorder.py:799",
+        "scripts/public_market_recorder.py:843",
+        "scripts/public_market_reconcile.py:1163",
+        "scripts/public_market_reconcile.py:1392",
+        "scripts/public_market_reconcile.py:1775",
+        "scripts/public_market_reconcile.py:1954"
+      ],
+      "evidence": "Compactor only seals closed Binance receive days, verifies/durably publishes before chunk retirement and is joined on shutdown. Reconcile skips open receive day and yesterday with raw chunks; older interrupted compactions are re-indexed with source fingerprint/change checks. Changed/missing inputs pause/re-discover rather than accepting missing bytes. Its output/progress namespace is separate from original live trades."
+    },
+    {
+      "invariant": "shell supervisor/reconcile lock and history-vs-live roots",
+      "paths": [
+        "deploy/router/start-public-market.sh:280",
+        "deploy/router/start-public-market.sh:718",
+        "scripts/public_market_reconcile.py:1954",
+        "scripts/public_market_reconcile.py:2017"
+      ],
+      "evidence": "Supervisor owns per-mode launcher lock; worker invocation closes launcher fd. Reconcile owns its independent nonblocking worker lock in the configured run_dir; startup passes history config/run-dir and explicit DATA tape live/output roots. Reconcile validates run_dir matches config and live/output remain outside history disk."
+    },
+    {
+      "invariant": "L0 copied journal helpers remain independent of combined recorder imports",
+      "paths": [
+        "scripts/public_deribit_recorder.py",
+        "scripts/public_liquidation_recorder.py",
+        "scripts/public_market_recorder.py",
+        "tests/unit/scaffold/test_public_journal_copies.py"
+      ],
+      "evidence": "Final standalone L0 files equal reviewed233; final shared recorder equals reviewed238. Copies no longer import/load public_market_recorder; their per-area writers/locks remain separate. The prior copy-contract review and integrated x86 packet are retained; no duplicated test run was started."
+    }
+  ],
+  "findings": [],
+  "surviving": 0,
+  "qualification_claim": false,
+  "tests_launched_by_reviewer": false,
+  "source_or_git_edits": false,
+  "evidence_reported_by_root": {
+    "x86_B": "GREEN2277",
+    "x86_A": "GREEN556",
+    "native": "PENDING, Root launching serial test2 A/B"
+  },
+  "limits": [
+    "Does not assert native GREEN or approve a different source tree.",
+    "Actual GitHub retarget/merge/tree association and deploy remain Root responsibilities.",
+    "External addon R1/R2/Maker integrated review remains OPEN and outside this DATA source review.",
+    "Future history/report source changes need their own frozen-head impact continuation; this review covers only the seven-PR combined preview."
+  ]
+}

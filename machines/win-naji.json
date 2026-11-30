@@ -181,7 +181,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "35ba34a4027ccc148de30ad8b96b16645467dacb",
+ "commit": "ca7f0266a72f212370a1769ef2233c65e132f075",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -55685,21 +55685,6 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 210,
-   "path": "cache/integration/diagnostics/DIAG-P6-OUTCOMES-E6BFCC-XB/diagnostic.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 38,
-   "path": "cache/integration/diagnostics/DIAG-P6-OUTCOMES-E6BFCC-XB/diagnostic.process.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 15,
-   "path": "cache/integration/diagnostics/DIAG-P6-OUTCOMES-E6BFCC-XB/diagnostic.stdout.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 81,
    "path": "cache/integration/frozen/DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB/.git",
    "reason": "unsafe name"
@@ -56400,9 +56385,169 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 0,
-   "path": "cache/integration/frozen/DIAG-P6-OUTCOMES-XB/.cache/linux-gate/DIAG-P6-OUTCOMES-E6BFCC-XB/run-0001/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 67,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14821,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65453,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/frozen/DIAG-P6-COMPLETION-XB/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 65,
@@ -79965,7 +80110,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2764800,
+   "bytes": 2834432,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
@@ -79985,17 +80130,17 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2625536,
+   "bytes": 2654208,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2060288,
+   "bytes": 2109440,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2617344,
+   "bytes": 2621440,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
@@ -80005,7 +80150,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 3948544,
+   "bytes": 3977216,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
@@ -80025,18 +80170,98 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2506752,
+   "bytes": 2531328,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2957312,
+   "bytes": 2981888,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
   {
    "bytes": 2449408,
    "path": "cache/integration/p6-resume-20261130/mypy-risk/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1556480,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1622016,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2248704,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1404928,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1241088,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1470464,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1282048,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1728512,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1630208,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3055616,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3284992,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1748992,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1536000,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1421312,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1187840,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1122304,
+   "path": "cache/integration/p6-resume-20261130/mypy-root-paper-repairs/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
@@ -95315,7 +95540,7 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 12545,
+   "bytes": 41455,
    "path": "cache/integration/receipts/QUAL-HISTORY-SUMMARY-E89D31-X86-B.stdout.txt",
    "reason": "ChangedWhileReadingError"
   },
@@ -95487,6 +95712,11 @@
   {
    "bytes": 18578,
    "path": "cache/integration/receipts/QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2931,
+   "path": "cache/integration/receipts/QUAL-P7-CLAUDE-PREP-4F93F6F-T3B.stdout.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -96485,8 +96715,18 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 11681,
+   "path": "cache/integration/run-logs/DIAG-EXTERNAL-MAKER-CANCEL-8B00F1-X86-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 6802,
    "path": "cache/integration/run-logs/DIAG-EXTERNAL-MAKER-FIRST-74E8F0-X86-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 9874,
+   "path": "cache/integration/run-logs/DIAG-EXTERNAL-MAKER-OPEN-6BE75A-X86-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -96502,6 +96742,11 @@
   {
    "bytes": 3432,
    "path": "cache/integration/run-logs/DIAG-EXTERNAL-MAKER-SCHEDULE-D8BD33-X86-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 12298,
+   "path": "cache/integration/run-logs/DIAG-EXTERNAL-MAKER-SETTINGS-4FBC58-X86-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -98845,6 +99090,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 10492,
+   "path": "cache/integration/run-logs/DIAG-P6-OUTCOMES-E6BFCC-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 5827,
    "path": "cache/integration/run-logs/DIAG-P6-PAGE64-C46-B3.zip",
    "reason": "excluded suffix"
@@ -98857,6 +99107,11 @@
   {
    "bytes": 5476,
    "path": "cache/integration/run-logs/DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2663,
+   "path": "cache/integration/run-logs/DIAG-P6-PEAK-BCB2AD-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -98905,8 +99160,18 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 41579,
+   "path": "cache/integration/run-logs/DIAG-P6-POSTFULL-DB609A-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 5072,
    "path": "cache/integration/run-logs/DIAG-P6-PREFIX-KIND-6648-X86-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2659,
+   "path": "cache/integration/run-logs/DIAG-P6-PROFILE-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -99237,6 +99502,11 @@
   {
    "bytes": 6255,
    "path": "cache/integration/run-logs/DIAG-P7-P2CAUSE2-7376895-X86-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3963,
+   "path": "cache/integration/run-logs/DIAG-P7-QUOTA-MUTANT-4F93F6F-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -102082,6 +102352,16 @@
   {
    "bytes": 10356,
    "path": "cache/integration/run-logs/QUAL-P7-ACCOUNT-READER-23D09-B-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10480,
+   "path": "cache/integration/run-logs/QUAL-P7-CLAUDE-PREP-4F93F6F-T3B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7945,
+   "path": "cache/integration/run-logs/QUAL-P7-CLAUDE-PREP-4F93F6F-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -280117,7 +280397,6 @@
  ],
  "wip_refs": [
   "sync-wip/win-naji/claude/live-status-storage-20261129",
-  "sync-wip/win-naji/codex/p5-history-summary-closure-20261201",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/codex/p6-risk-human-waits-20261130",
   "sync-wip/win-naji/e18-uid-integration-20261126",
@@ -280129,7 +280408,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "35ba34a4027ccc148de30ad8b96b16645467dacb",
+   "commit": "ca7f0266a72f212370a1769ef2233c65e132f075",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -280153,33 +280432,9 @@
   },
   {
    "branch": "codex/p5-history-summary-closure-20261201",
-   "commit": "e89d31d2263ddf4f5d2e891ce3b85659356c8e66",
-   "dirty": true,
+   "commit": "3fbefdf460a396f273330871755c8a229ebd83b5",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\external-capabilities-20261130\\history-summary-source"
-  },
-  {
-   "branch": "",
-   "commit": "8b00f1bd4ff1740ae147d439f3174b2b075dd299",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\external-capabilities-20261130\\maker-cancel-facts-source"
-  },
-  {
-   "branch": "",
-   "commit": "6be75a79cd42b8588bf1558f59b36cd8a2db80d2",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\external-capabilities-20261130\\maker-open-source"
-  },
-  {
-   "branch": "",
-   "commit": "d8bd330f139056cce7fd7b24d30875222105cf47",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\external-capabilities-20261130\\maker-schedule-source"
-  },
-  {
-   "branch": "",
-   "commit": "4fbc58a2f8eb7c64f4f151e377ac728ee2d04aa8",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\external-capabilities-20261130\\maker-settings-source"
   },
   {
    "branch": "codex/p5-coordination-20261124",
@@ -280399,7 +280654,7 @@
   },
   {
    "branch": "claude/p07-lane",
-   "commit": "d7b610564ecdd500933b8e3b6d1819c9c94bb9c0",
+   "commit": "3be66e1e4befdb8e18280974b6cb48ca86edcd5d",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124"
   },
@@ -280621,6 +280876,12 @@
   },
   {
    "branch": "",
+   "commit": "e6bfcc4a3d77624deb9d52ccfd79a63a57444e25",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-OUTCOMES-XB"
+  },
+  {
+   "branch": "",
    "commit": "bcb2adcda7f19abb355e91eda971d5acff8085be",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PEAK-XB"
@@ -280630,6 +280891,12 @@
    "commit": "db609a983c4cdec6ade4e5572c0f932cf8a2afa2",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-POSTFULL-XB"
+  },
+  {
+   "branch": "",
+   "commit": "67454a7b92ec0b72ae3b71d9d3130bc0fc010b85",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PROFILE-XB"
   },
   {
    "branch": "",
@@ -281173,7 +281440,7 @@
   },
   {
    "branch": "codex/p6-risk-human-waits-20261130",
-   "commit": "bcb2adcda7f19abb355e91eda971d5acff8085be",
+   "commit": "e6bfcc4a3d77624deb9d52ccfd79a63a57444e25",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-risk-human-waits-20261130"
   },

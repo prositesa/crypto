@@ -28544,7 +28544,7 @@
         "B3_first_predicate": "PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE; ORIGINAL_RESERVATION_GUARD_NOT_REACHED"
       },
       "controller_state": "3735_TERMINAL_REAPED_NO_ACTIVE_CHILD",
-      "current_pr_head": "251b83e890849f62934a2b4a573a501c7e55ff34",
+      "current_pr_head": "176807835c22dfd927018139e5deafd0c93e513a",
       "current_src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
       "current_tests_tree": "0fe217d921550d84a284013f26e9d2f92b471fd9",
       "future_closure_publisher": {
@@ -28741,7 +28741,7 @@
           "frozen_absent_verified": true
         }
       },
-      "last_continuity_update_utc": "2026-11-30T01:04:19.385189+00:00",
+      "last_continuity_update_utc": "2026-11-30T02:21:42.247508+00:00",
       "source_review_current_inputs": {
         "path": "R/.cache/p5-final-clock-canary-20261129-prep/integrated-review-current/source-review-inputs-c65ea080.json",
         "sha256": "ae827a7ba6a3514820268de8e82df17ac47b60c2523e9a5d356e36614d41965c",
@@ -28868,11 +28868,11 @@
         "formal_current_scope": {
           "label": "QUAL-P5-FINALFIX-251B-XB-B-R1",
           "session": 64410,
-          "state": "XB_GREEN86_NATIVE_RUNNING",
+          "state": "XB_GREEN86_NATIVE_RED84_1FAIL_1ERROR",
           "head": "251b83e890849f62934a2b4a573a501c7e55ff34",
           "base": "563f288f3144350068edbd5d6b515372048b37db",
           "source": "Clean trackedsource, no temporaryobservers/overlays, tool-selectedallaffectedimporters",
-          "next": "OnceXBgreen, sameformalnativecurrent-scope test3 once; then freeze actualcurrentmain/H andONEwholefinaltrain",
+          "next": "Existing passive transport observer on originalFIRST4scope modules, all actual cases attributed; x86first, thennative test3. No unchanged later4scope replay. Fix measured cause; finalH remainsuninitialized.",
           "x86_result": {
             "label": "QUAL-P5-FINALFIX-251B-XB-B-R1",
             "session64410": "TERMINAL0_REAPED",
@@ -28888,15 +28888,67 @@
           "native": {
             "label": "QUAL-P5-FINALFIX-251B-NATIVE-B-R1",
             "session": 54612,
-            "state": "RUNNING_ORIGINAL_FORMAL_NO_VERDICT",
+            "state": "TERMINAL1_REAPED",
             "target": "test3",
             "head": "251b83e890849f62934a2b4a573a501c7e55ff34",
             "base": "563f288f3144350068edbd5d6b515372048b37db",
             "load_wrapper": "R/.cache/p5-d2d5-native-four-20261130/formal-native-with-original-load.py",
             "load_wrapper_sha256": "7ef6568d037bb81f8649b58a2a3e50e5020df2a5148ed8a96769d21c5f759a1e",
             "load_directory": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-continuity-20261124/native-load-observations/QUAL-P5-FINALFIX-251B-NATIVE-B-R1",
-            "load_scope": "Originalmonitor frombeforequalifier throughactualreturn, separatefolderavoidsconcurrentarchivewrites; no testobservers/overlays; originalqresultneverrewritten"
+            "load_scope": "Originalmonitor frombeforequalifier throughactualreturn, separatefolderavoidsconcurrentarchivewrites; no testobservers/overlays; originalqresultneverrewritten",
+            "outcomes": {
+              "error": 1,
+              "failed": 1,
+              "passed": 84
+            },
+            "seconds_pytest": 3517.91,
+            "seconds_stage": 3522.9,
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "archive_sha256": "9092f581faeabebe148850dd3b8c1d9d8df7ed9a08e0ddb3a660ca1ed30a1a85",
+            "frozen_removed": true,
+            "load_samples": 350,
+            "load_errors": [],
+            "resource_origin": "UNKNOWN; noopSETUPtransport +qualityCALLsocket, equalfdNOTallocationidentity",
+            "summary_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\formal-251b-native-result\\terminal-summary.json",
+            "summary_sha256": "c0321aaa1bfd791cf5f83aaac38494b0d4bd8d2178b382242d2b40ba9b6745dd"
           }
+        },
+        "latest_official_result": {
+          "head": "251b83e890849f62934a2b4a573a501c7e55ff34",
+          "status": "RED_RESOURCE_RETIREMENT",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "error": 1,
+              "failed": 1,
+              "passed": 84
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work",
+                "kind": "error",
+                "fingerprint": "113095bfe09429721c7fbe43df7819b2c568d224584b6e92da8d3c34779ea765",
+                "lines": [
+                  "E   AttributeError: __pydantic_core_schema__",
+                  "E   ResourceWarning: unclosed transport <_SelectorSocketTransport fd=35>",
+                  "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+                "kind": "failed",
+                "fingerprint": "6c32b8381cb924e040cef065726ec356562b59b6629253a44fe6d39a38209bdd",
+                "lines": [
+                  "E   ResourceWarning: unclosed <socket.socket fd=35, family=2, type=1, proto=6, laddr=('127.0.0.1', 50632), raddr=('127.0.0.1', 40097)>",
+                  "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=35, family=2, type=1, proto=6, laddr=('127.0.0.1', 50632), raddr=('127.0.0.1', 40097)>: None"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          },
+          "remaining": "Original allocation/retirement UNKNOWN; no guessed timer/guard change"
         }
       },
       "latest_integrated_review_source_inputs": {
@@ -28908,7 +28960,71 @@
         "finalH": null
       },
       "pr216_description": "Updatedstaleold59a/protection-not-passed text toactualnativePAPER/recoveryandcurrentqualificationpending; draftkept, finalverifiedcountsafterwhole.",
-      "memory_index_rule": "MEMORY.md indexonly: no status/ownershiplinesthere. CurrentstateHANDOFF. Finalclosurefact/technicalnoteonlyinexistingproject_ai-trader-desktop.md ifneeded; memorythroughsync."
+      "memory_index_rule": "MEMORY.md indexonly: no status/ownershiplinesthere. CurrentstateHANDOFF. Finalclosurefact/technicalnoteonlyinexistingproject_ai-trader-desktop.md ifneeded; memorythroughsync.",
+      "owned_cleanup_53ab_20261130": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-b670043-20261129\\owned-retirement-53ab-20261130.json",
+        "sha256": "8ab87d5fcc4a8fdf9e81bc0f68d09376f5ca90e66b4b8b7447517187de99e2ff",
+        "old_frozen_removed": true,
+        "old_repair_removed": true,
+        "preserved_branch": "codex/p5-53ab-native-repair",
+        "old_error_receipt_byte_unchanged": true,
+        "current_native_untouched": true
+      },
+      "last_sync_session7568": {
+        "state": "TERMINAL1_REAPED",
+        "reason": "Official sync held lock; no lock break or second watch",
+        "active_root_sync": false
+      },
+      "active_product_jobs": [
+        {
+          "session": 22029,
+          "label": "DIAG-P5-176807-RESOURCE-PREFIX4-T3-NB-R1",
+          "platform": "nativeARMtest3",
+          "state": "RUNNING"
+        }
+      ],
+      "current_state": "OPEN_CURRENT_FOCUSED_RESOURCE_WARNING_CAUSE_MEASUREMENT",
+      "resource_prefix4_current": {
+        "head": "176807835c22dfd927018139e5deafd0c93e513a",
+        "packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\receiver-prefix-four-r1",
+        "root_adoption": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\receiver-prefix-four-r1\\ROOT-ADOPTION.json",
+        "x86": {
+          "label": "DIAG-P5-176807-RESOURCE-PREFIX4-XB-R1",
+          "session": 63520,
+          "state": "TERMINAL0_REAPED",
+          "tests_passed": 44,
+          "observer_valid": true,
+          "allocations": 2221,
+          "physical_retirements": 2221,
+          "active": 0,
+          "loops_closed": 55,
+          "root_result": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-d2d5-native-four-20261130\\observed-cause\\receiver-prefix-four-r1\\ROOT-XB-RESULT.json",
+          "root_result_sha256": "3f4ad5ac89adb144ee4111de67b965ee1baa6ac8ea38c8d5ad1e7d5d805a80cb"
+        },
+        "native": {
+          "state": "RUNNING_NO_VERDICT",
+          "target": "test3",
+          "label": "DIAG-P5-176807-RESOURCE-PREFIX4-T3-NB-R1",
+          "session": 22029,
+          "caller_sha256": "8343d57458101e893eab94f9ff941db8337ab7c18e45c2c3aef62582293c9045",
+          "manifest_sha256": "e161cc7e0ab10b393c6b866c713dd2519fec68796d7da3fe09d9a390312f7e88"
+        },
+        "tracked_overlays": 0,
+        "original_source_cause": "UNKNOWN; physicalretirement measurementonly"
+      },
+      "last_sync_session63962": {
+        "state": "TERMINAL1_REAPED",
+        "reason": "Sync lock held; preserved; no Root syncactive"
+      },
+      "sync_background_observation": {
+        "owner_pid": 126688,
+        "owner_image": "pythonw.exe",
+        "watch_round": 448,
+        "state_up": 517,
+        "conflicts": 0,
+        "real_round_progress_proven": true,
+        "foreground_syncs": "Refused heldlock; no break/secondwatch/allowdeletions; specificcachefileuploadnotinferred"
+      }
     },
     "pre_b670_stale_root_status_preserved": {
       "next": "Originalfinalwholefullyterminal/archived/ownedfrozenremoved; RootmayedittrackedagainbuthasNOTyet. ChecknormalSync52239 result/currentHANDOFF+precedence/currentoriginmain+PR216. ThreeB3helpers preparingminimumfirstcausewitness; noSourceorbudgetchangesguessed. Adopt6staticREADYtestrepairs withHF/lessons same measuredrepaircommit, preserveP6hunks/otherowners. Then exactrepair-source appropriateofficialqualification and missingcausecapture; strictdeltaALLconditions only, no unapprovedacceptancewaiver or blindwhole rerun. test3ROOTowned/jobsidle, doNOTreleaseuntilphasehandoffexplicit.",

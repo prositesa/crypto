@@ -2313,6 +2313,7 @@ class NativePaperPhysicalCommit:
     writer: object
     publication_id: str
     digest: str
+    source: NativePaperSourceV2 | None
 
     def __init__(
         self,
@@ -2322,6 +2323,7 @@ class NativePaperPhysicalCommit:
         writer: object,
         publication_id: str,
         *,
+        source: NativePaperSourceV2 | None = None,
         seal: object | None = None,
     ) -> None:
         del seal  # Temporary compatibility keyword; grants no authority.
@@ -2351,6 +2353,7 @@ class NativePaperPhysicalCommit:
             ("writer", writer),
             ("publication_id", publication_id),
             ("digest", body_digest(calculation.step)),
+            ("source", source),
         ):
             object.__setattr__(self, name, value)
 
@@ -2361,10 +2364,14 @@ def _issue_native_paper_commit(
     calculation: NativePaperCalculation,
     writer: object,
     publication_id: str,
+    *,
+    source: NativePaperSourceV2 | None = None,
 ) -> NativePaperPhysicalCommit:
     # ONLY PaperRepository._publish_native_decision after the actual original
     # FULL transaction context returns, before fallible replay/observation.
-    return NativePaperPhysicalCommit(work, capture, calculation, writer, publication_id)
+    return NativePaperPhysicalCommit(
+        work, capture, calculation, writer, publication_id, source=source
+    )
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -3595,6 +3602,17 @@ class NativePaperRiskRepository:
         receipt.capture.backend.verify_physical(work, receipt)
         machine = _read_machine_checkpoint(work, receipt.digest)
         after, before = receipt.calculation.after, receipt.capture.before
+        source = receipt.source
+        source_error = None
+        if source is not None and (
+            source.risk_publication_id != machine.publication_id
+            or source.risk_revision != after.books[RiskBook.PAPER].revision
+            or source.risk_audit_head != after.head
+            or source.reservation_ledger != after.books[RiskBook.PAPER].ledger
+        ):
+            # A source failure cannot erase an already committed financial effect.
+            source_error = InvalidCommit("native PAPER post-FULL source coordinates changed")
+            source = None
         with self._publication:
             latest = self._root
             if (
@@ -3616,8 +3634,12 @@ class NativePaperRiskRepository:
             )
             self._root, self._digest = installed, receipt.digest
             self._machine_snapshot = machine
+            if source is not None:
+                self._source = source
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
             work._accounted_coordinate = (receipt.digest, machine.publication_id)  # noqa: SLF001 -- Same accounted FULL.
+        if source_error is not None:
+            raise source_error
 
     def _account_economic_physical(self, receipt: object) -> None:
         """Install only an original Store ECONOMIC FULL, without renewing permission."""

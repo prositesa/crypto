@@ -119,6 +119,7 @@ class ToolExecutionSummary(_Wire):
     weighted_average_price: DisplayDecimal | None
     fees: Annotated[tuple[ToolFee, ...], Field(max_length=MAX_TOOL_FEE_ASSETS)]
     fees_complete: StrictBool
+    fee_convention: Literal["COST_POSITIVE"] = "COST_POSITIVE"
     omitted_fee_assets: Annotated[StrictInt, Field(ge=0)]
     child_count: Annotated[StrictInt, Field(ge=0)]
     incomplete_reasons: tuple[Annotated[StrictStr, Field(max_length=128)], ...]

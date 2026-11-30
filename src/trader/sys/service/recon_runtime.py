@@ -1628,6 +1628,9 @@ class NativeReconRuntime:
         ):
             raise NativeReconHeldError("RECON_REGISTRY_ACCOUNT_BINDING_REFUSED")
         self.account = account
+        for reader in reads.values():
+            if isinstance(reader, OkxReconReads):
+                reader.bind_history_utc_ns(corrected.corrected_utc_ns)
         self.recon = Recon(
             book=book,
             venue_id=venue_id,

@@ -19,3 +19,9 @@ tracking ledger is imported. PAPER's unavailable original target stays unknown,
 fees stay in their actual currencies, and incomplete history is explicit. Maker
 TWAP is still under implementation; this table does not certify any feature or
 authorize LIVE activation.
+
+Execution-report fees use the explicit `COST_POSITIVE` convention (charge positive,
+rebate negative). Only the display projection flips LIVE OKX's native cash-flow
+sign; original Store rows and financial accounting remain unchanged. Local
+PAPER/SIM fills already use costs. TOOL v2 exposes the report using numeric
+strings; v1 response bytes remain unchanged.

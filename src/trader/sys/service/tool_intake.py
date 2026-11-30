@@ -71,6 +71,7 @@ def _summary_of(summary: ExecutionSummary | None) -> ToolExecutionSummary | None
             for fee in summary.fees[:MAX_TOOL_FEE_ASSETS]
         ),
         fees_complete=summary.fees_complete and not omitted,
+        fee_convention=summary.fee_convention,
         omitted_fee_assets=omitted,
         child_count=len(summary.children),
         incomplete_reasons=reasons,

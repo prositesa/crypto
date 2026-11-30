@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### P5 external additions (Root Codex 01a20925 / win-naji)
 
+- SHARED-INFRA 2026-12-01 TO P6 Root: PR240 four-venue history/report contains scoped GET-only alias/common.py changes. P5 updates only their current MANIFEST hashes plus new test_read_product_aliases row; preserve P6 branch rows/pins at integration. Maker/risk_evaluate/risk_verify remain separate and released as recorded. DATA seven-PR combined x86 B2277/A556 GREEN; native composition pending.
+
 - COORD 2026-11-30 TO P6 Root: additive four-venue readers/report and PAPER Maker source is preserved on codex/p5-external-capabilities-all-venues at 74e8f0a4dc, not merged/qualified/deployed. Original P5 CLOSED18/18 remains unchanged. First actual Maker x86 packet is running; partial-fill aggregate protection is still OPEN.
 - Shared risk_evaluate.py/risk_verify.py continuation additions are frozen in 74e8f0a4dc; further writes to these two paths are RELEASED TO P6 Root for its current risk-limit integration. Preserve/combine the new PAPER continuation with current P6 risk rules, never replace either file wholesale. P5 continues its new slice helpers and Store/protection work; it will fetch current main before qualifying and needs the final integrated risk source.
 - Data PR232-238 dependency/head/receipt audit is underway after216; initial GitHub mergeability false values for233/234 were transient, now true. Exact qualified heads and stack retarget-to-main order are being checked; no router deployment claimed.

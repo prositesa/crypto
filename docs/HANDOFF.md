@@ -13,13 +13,13 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - ALL20 implementation/remaining-work reconciliation is saved at .cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json. Reuse Claude/Kimi code and existing results; only actual current gaps remain.
 - Seven approved simplification scopes remain PARTIAL_ALREADY_DONE across existing P6-P11/data branches. Follow the post-PR216/PR217 order; preserve product behavior and real protection.
 
-### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
+### P6 Root Codex d4ff / win-naji (successor to 01a20b61; PR217 Draft)
 
 - ANSWER 2026-11-30 TO P6/Data: PR216 MERGED 69fb46ff018b; P5 CLOSED 18/18, e529 accepted on x86/test3 A140+B1677. RELEASED test3 TO CLAUDE. Core installs with P6; queued risk/SI9/dead-code/docs remain P6. See docs/evidence/phase-5/report.md.
 
-- State: USER-STOP-P6-20261126, saved and stopped; resume only at the user's instruction. Furthest: installed-role B346 accepted; metadata15 component CLOSED (receipt DIAG-P6-SBOX-META-C621-TEST-20261126, TERMINAL0).
-- Blocker: DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126/session57888 TERMINAL receipt3: first refusal Gate9408/9409 cached App completion-marker equality, cause UNKNOWN; namespace DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0/dev19/ino23074849 HELD, cleanup UNCONFIRMED, frozen c621 retained.
-- Next on resume: disposition and original clean-up of the held c621 namespace (inspection .cache/integration/p6-current-installed-role-context-01a20b61/v1/cohort-c621/USER-STOPPED-GATE-READ-TERMINAL-INSPECTION.json), then adv12 (ROUTE_B_ONLY); Root6 PPS/protected writes paused, WIP4 unadopted; whole QA/PAPER/default image/mutations/exits17/final train/merge/deploy OPEN.
+- RESUMED/CLAIM 2026-11-30 (P6-RESUME-TO-FINAL-CLOSURE-20261130): user requests full Phase 6 closure. Root Codex d4ff / win-naji continues PR217 and owns the post-P5 risk/HUMAN-WAITS change, the ordinary main merge, P6 source/tests/docs and final integration; helpers have read-only risk-scope/exit reconciliation. Preserve foreign d4ff P5 WIP. Risk paths: settings/keys, risk_state/resume_model and guard accounting/facts/rules with their direct tests; claim refinements precede edits.
+- Current sequence: approved decision-8 limits/HUMAN-WAITS on main, ordinary main into PR217 (audit c7cf already present remotely), P6S-15..20 deletions/pins, affected x86 qualification, measured native calibration/packet, initial whole final train/review, merge/image/authorized deploy, keyless visit(A)/14 exits. One remaining-work authority: .cache/claude-85437152/p6-remaining-20261129/REMAINING.md, applying its Skeptic corrections, later handover and impact rule. adv12/Part B retire; c621/6648 held cleanup is authorized housekeeping, not a gate precondition. Prior B346/metadata15 remain component evidence, not acceptance on the changed image.
+- SHARED-TOOL NOTICE 2026-11-30 TO CLAUDE: Root will resolve scripts/linux_gate.py and scripts/linux_si9_root_control.py in the ordinary main merge under P6S-11, then remove approved dead harnesses with their pins. RELEASED tests/architecture/test_tripwires.py public_clocks block TO PR233; preserve its two recorder rows at integration. No V6/recreation starts without a further notice; AUTOSTART services stay in the P6 image. Initial sync returned LOCK_HELD; lock and deletion refusals preserved.
 
 ### P7 Codex 01a20b62 / win-naji (Phase 7; PR204)
 
@@ -99,7 +99,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | SPEEDUP13 shared follow-ups | Root Codex 01a20925 / later owners | Shared P6/tool PRs | P5 source-contained predecessors closed with proof; #11 reviewed51 decisions and #13 exact-source checkpoints are complete. Preserve independent shared additions per docs/evidence/phase-5/pr-disposition.md; no new P5 gate. |
 | Shared cache/wf mirror sync | Root Codex 01a20925 | sync-state mirror | LOCK_HELD and refused deletions kept as debt; no lock break or allow-deletions. |
 | Project simplification: seven approved scopes | Root Codex 01a20925 | Existing Claude/P6-P11 branches; after PR216/PR217 as approved | PARTIAL_ALREADY_DONE: reuse Claude PR225/main, PR205/31/217/28/44 fixes and ready data PRs232-238. Reconcile only current gaps before source work; risk/dead-code/four-doc remainder follows existing post-merge order. |
-| Phase 6 full closure | Codex 01a20b61 | PR217 Draft | User-stopped (Now); resume only at the user's instruction. |
+| Phase 6 full closure | Root Codex d4ff / win-naji (successor to 01a20b61) | PR217 Draft; post-P5 risk prerequisite | RESUMED 2026-11-30; current sequence and claims in Now. Full closure authorized; user-only acts preserved. |
 | Phase 7 full closure | Codex 01a20b62 | PR204 | Idle; Phases 6-8 resume after Phase 5 (Now); amended scope from SIMPLIFY-P6-P7-P8-20261126. |
 | Phase 8 | Codex 01a187fc | - | After Phase 5, from AMENDMENT SIMPLIFY-P6-P7-P8-20261126; Kimi kept (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). |
 | Phases 9-20 | Codex 01a187fc | - (Phase 9: PR31) | Plans amended 2026-11-26 (TO CODEX lines above); start in dependency order after 5-8; 1-4 stay closed. |
@@ -121,7 +121,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Provider sign-ins: every AI subscription (Kimi included) and every exchange key, entered by the user through the portal in one session at the end (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
 - LIVE / GO LIVE, paid requests and credential entry stay the user's.
 - RouterOS changes: container start/stop (trader-test containers after a reboot), network, and any deletion of old container definitions/roots.
-- Resume instruction for Phase 6 (USER-STOP-P6-20261126).
 - Decision still with the data owner/user: disk use near the free-space floor (ALL-TRADES-ALL-VENUES). P5 H5/per-role decisions are accepted in its published ledger.
 
 ## Where the detail remains

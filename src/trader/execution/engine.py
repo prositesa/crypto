@@ -340,6 +340,14 @@ class AsyncSettlement(Protocol):
     ) -> OrderState | None: ...
 
 
+@runtime_checkable
+class NestedSliceSettlement(Protocol):
+    """A child loan of the genuine outer primary actor lease, never a fresh entry."""
+
+    def enter_slice(self, engine: "ExecEngine", key: DispatchKey) -> None: ...
+    def leave_slice(self, engine: "ExecEngine", key: DispatchKey) -> None: ...
+
+
 _SYSTEM_PURPOSES: Final = frozenset(
     {
         DispatchPurpose.PROTECT_STOP,
@@ -934,12 +942,17 @@ class ExecEngine:
     ) -> ExecutionReport:
         """Run the original operation in this Task, with actual borrowed-resource ownership."""
         settlement = self._settlement
-        if settlement is not None:
+        nested = settlement if isinstance(settlement, NestedSliceSettlement) else None
+        if nested is not None:
+            nested.enter_slice(self, key)
+        elif settlement is not None:
             settlement.enter_primary(self)
         try:
             return await self._dispatch_slice(approved, key, quantity, deadline_ns=deadline_ns)
         finally:
-            if settlement is not None:
+            if nested is not None:
+                nested.leave_slice(self, key)
+            elif settlement is not None:
                 settlement.leave(self)
 
     async def _dispatch_slice(

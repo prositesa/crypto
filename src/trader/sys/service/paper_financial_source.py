@@ -230,6 +230,7 @@ if TYPE_CHECKING:
     from trader_domain.market_models import HubQuoteStatistics24hRead
     from trader_domain.paper_financial import PaperNativeProjection
     from trader_domain.risk_inputs import NativePaperSourceV2
+    from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
     from trader_domain.venue_models import VenueScope
     from trader_domain.virtual_account import VirtualAccountConfig
@@ -576,6 +577,7 @@ class _EconomicOperation:
     setting: object | None = None
     protection: _ProtectionStage | None = None
     entry_cancel: paper_entry_cancel.EntryCancelStage | None = None
+    slice_context: tuple[DecisionContextV3, GateAnswer] | None = None
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -2694,7 +2696,11 @@ class NativePaperFinancialSource:
             approval = None if held.answer is None else held.answer.approval
         else:
             known = cast("DecisionReceipt", operation.receipt)
-            approval = known.answer.approval
+            approval = (
+                operation.slice_context[1].approval
+                if operation.slice_context is not None
+                else known.answer.approval
+            )
         if (
             approval is None
             or (
@@ -2939,6 +2945,37 @@ class NativePaperFinancialSource:
         )
         if command != request:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_COMMAND_CHANGED")
+        slice_context = None
+        if record.key.slice > 0:
+            from trader.risk.paper_maker_cancel import original_plan  # noqa: PLC0415 -- Original native custody or late module cycle.
+            from trader_domain.risk_slice_evidence import decode_slice_evidence  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+            original_record, plan_text = await self.read_primary_origin(
+                economic.records, record.key, deadline_ns=deadline_ns
+            )
+            wrapper = loads_strict(plan_text.encode("ascii"))
+            if (
+                original_record != record
+                or not isinstance(wrapper, dict)
+                or wrapper.get("format") != "trader.native-paper-slice-plan-origin.v1"
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_SLICE_DURABLE_CONTINUATION_REQUIRED"
+                )
+            _proof, context = decode_slice_evidence(wrapper["continuation_json"])
+            candidate = context.payload.expected_answer.approval
+            plan = original_plan(plan_text)
+            if (
+                candidate is None
+                or canonical_bytes(
+                    loads_strict(TypeAdapter(type(candidate)).dump_json(candidate))
+                ).decode("ascii")
+                != plan["approval_json"]
+                or record.quantity is None
+                or record.quantity > candidate.quantity
+            ):
+                raise NativePaperFinancialUnavailableError("PAPER_SLICE_DURABLE_CANDIDATE_CHANGED")
+            slice_context = (context, context.payload.expected_answer)
         _cutoff, latest_sign = send_window(record, engine.bounds)
         # Capture the caller's actual original bound once, before any admission await.
         deadline = min(deadline_ns, latest_sign)
@@ -3017,6 +3054,7 @@ class NativePaperFinancialSource:
                 read_source,
                 deadline,
                 phase,
+                slice_context=slice_context,
             )
             ready = asyncio.Event()
             task = binding.loop.create_task(self._run_economic(operation, ready))
@@ -4580,6 +4618,37 @@ class NativePaperFinancialSource:
         # 4087 ms here against 1741 ms in the job-scoped restore read). The job has no await.
         paper.owner.call(_in_job_scope(check))
         _bound(self)
+
+    async def read_primary_origin(
+        self, actor: object, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[DispatchRecord, str]:
+        """Read the genuine persisted plan while its original actor Task is current."""
+        from trader.sys.service import paper_order_records as records  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+        origin, binding = _economic_bound(self)
+        economic = binding.economic
+        if economic is None or economic.records is not actor:
+            raise NativePaperFinancialUnavailableError("PAPER_SLICE_ORIGINAL_PLAN_ACTOR_REQUIRED")
+        owner = records._cleanup_owned(actor)
+        engine = records._engine(actor, owner)
+        task, lease = records._task(actor, owner, engine)
+        machine = owner.repository.machine_snapshot()
+        now = origin.clock.monotonic_ns()
+        if now >= deadline_ns:
+            raise TimeoutError("PAPER_SLICE_ORIGINAL_PLAN_DEADLINE")
+        paper = _paper(binding)
+        async with asyncio.timeout((deadline_ns - now) / 1_000_000_000):
+            result = await paper.owner.run(
+                lambda writer: paper._native_primary_origin(writer, key, machine)
+            )
+        if (
+            asyncio.current_task() is not task
+            or owner.state.tasks.get(task) is not lease
+            or owner.repository.machine_snapshot() is not machine
+            or origin.clock.monotonic_ns() >= deadline_ns
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_SLICE_ORIGINAL_PLAN_READ_CHANGED")
+        return result
 
     async def read_system_origin(
         self, actor: object, key: DispatchKey, expected_machine: object, *, deadline_ns: int
@@ -6560,6 +6629,10 @@ def _primary_dispatch_restriction(
     NO_TRADE never blocks a protective stop. The price band is the entry planner's own cap at
     TX1 (check_entry_cap); the order is a LIMIT, so a later move never fills it beyond that limit.
     """
+    if operation.slice_context is not None:
+        context, answer = operation.slice_context
+        current = repository._capture_root()
+        return current_restriction(context, answer, current, commit_moment(current, clock))
     known = cast("DecisionReceipt", operation.receipt)
     if known.answer.verdict.effect is not IntentEffect.RISK_INCREASING:
         return None  # A reducing or protective answer is never restricted here.
@@ -6800,15 +6873,10 @@ def _setting_parent_worker(operation: _EconomicOperation, writer: WriterConnecti
 
 def _economic_known(root: object, record: DispatchRecord) -> DecisionReceipt:
     """Read the original dispatched reservation/retained answer, never caller approval DATA."""
+    from trader.risk.paper_slices import child_binding  # noqa: PLC0415 -- Original native custody or late module cycle.
+
     book = cast("Any", root).books[RiskBook.PAPER]
-    items = tuple(
-        item
-        for item in book.ledger.items
-        if item.binding is not None
-        and item.binding.key == record.instrument
-        and item.binding.client_order_id == record.client_id
-        and item.spec.original.intent_id == record.key.intent_id
-    )
+    items = tuple(item for item in book.ledger.items if child_binding(item, record))
     if len(items) != 1:
         raise NativePaperFinancialUnavailableError(
             "PAPER_ECONOMIC_ORIGINAL_DISPATCHED_HOLD_REQUIRED"

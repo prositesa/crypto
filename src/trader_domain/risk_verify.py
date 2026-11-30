@@ -31,8 +31,9 @@ from trader_domain.contract_family import (
     SessionGroup,
     UnderlyingKind,
 )
-from trader_domain.exchange_models import MarginType, PositionDirection, SymbolStatus
+from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, SymbolStatus
 from trader_domain.exchange_models import Side as OrderSide
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.guard_wire import (
     CeilingKey,
     PermissionState,
@@ -44,6 +45,7 @@ from trader_domain.market_quality import DataState, GlobalState
 from trader_domain.paper_cash import PaperCashAmount
 from trader_domain.paper_config import PaperConfigKeyOrigin, PaperFeeSelection
 from trader_domain.risk_ceilings import PaperNativeGuardFacts
+from trader_domain.risk_continuation import SliceContinuation
 from trader_domain.risk_inputs import (
     BracketBasis,
     BracketSource,
@@ -55,6 +57,7 @@ from trader_domain.risk_inputs import (
     GuardSource,
     InstrumentRiskSpec,
     NativeAccountState,
+    NativePaperSourceV2,
     PaperPoolBalance,
     PaperWorkingEntry,
     PoolBalance,
@@ -72,6 +75,7 @@ from trader_domain.risk_intent import (
     RiskBook,
     TradeIntent,
 )
+from trader_domain.risk_reservations import ReservationEventKind
 from trader_domain.risk_sizing import KellyPhase
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import VerdictDecision
@@ -1313,8 +1317,7 @@ class _Check:
                             quantity=position.quantity,
                             price=self._mark(position.key),
                             stop=_known(_known(self.intent.protection).stop).trigger_price
-                            if self.intent.action is IntentAction.ADD
-                            and position.key == self.spec.key
+                            if self._combines_held() and position.key == self.spec.key
                             else position.stop_price,
                             lever=position.leverage,
                             margin=margin,
@@ -1533,8 +1536,15 @@ class _Check:
             brake *= factor
         return brake
 
+    def _combines_held(self) -> bool:
+        return self.intent.action is IntentAction.ADD
+
+    def _held_entry_relation(self) -> None:
+        held = _known(self.held)
+        _require(held.trade_ref == self.intent.trade_ref and held.direction is self.direction)
+
     def _trade_loss(self, unit_loss: Fraction, phi: Fraction) -> Fraction:
-        if self.intent.action is not IntentAction.ADD:
+        if not self._combines_held():
             return self.q * unit_loss
         quantity, entry = self._guard_geometry()
         slipped = self.declared * (
@@ -2230,13 +2240,11 @@ class _Check:
         self._aggregate_book(loss)
         table = self._table()
         held_q, combined = _ZERO, self.price
-        if intent.action is IntentAction.ADD:
+        if self._combines_held():
             _require(self.held is not None)
             if not (self.held is not None):
                 raise ValueError("missing independently required fact")
-            _require(
-                self.held.trade_ref == intent.trade_ref and self.held.direction is self.direction
-            )
+            self._held_entry_relation()
             _require(approval.target_leverage == self.held.leverage)
             held_q = _f(self.held.quantity)
             old = _f(self.held.entry_price)
@@ -2245,11 +2253,12 @@ class _Check:
                 if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE
                 else (held_q * old + self.q * self.price) / (held_q + self.q)
             )
-            _require(
-                self.side * (self.mark - old) >= 0
-                and self.side * (self.price - old) >= 0
-                and self.side * (self.mark - combined) >= 0
-            )
+            if intent.action is IntentAction.ADD:
+                _require(
+                    self.side * (self.mark - old) >= 0
+                    and self.side * (self.price - old) >= 0
+                    and self.side * (self.mark - combined) >= 0
+                )
         total_q = held_q + self.q
         basis = (
             self._size(spec, total_q, combined)
@@ -2272,7 +2281,7 @@ class _Check:
             )
         )
         wallet_override = None
-        if intent.action is IntentAction.ADD:
+        if self._combines_held():
             held = _known(self.held)
             margin = self._size(spec, self.q, self.price)
             if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
@@ -2280,7 +2289,7 @@ class _Check:
             wallet_override = _f(held.isolated_wallet) + _down(margin / self.leverage)
         _require(self._liquidation(table, total_q, combined, self.leverage, wallet_override))
         self._fences(phi, next_payment)
-        if intent.action is not IntentAction.ADD:
+        if not self._combines_held():
             self._lowest(table, total_q, combined, rows)
 
     def _lowest(
@@ -2527,7 +2536,7 @@ class _Check:
         slip = _f(ceiling.slippage_allowance)
         n = self._size(self.spec, self.q, self.price)
         legs = [(self.q, self.price)]
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             if not (self.held is not None):
                 raise ValueError("missing independently required fact")
             legs.insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))
@@ -2545,7 +2554,7 @@ class _Check:
                     + slip * self.declared
                 )
         w = _up(w)
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             if not (self.held is not None):
                 raise ValueError("missing independently required fact")
             next_payment += _up(self._size(self.spec, _f(self.held.quantity), self.mark) * phi)
@@ -2605,7 +2614,7 @@ class _Check:
         factor = 1 - _f(policy.fence_margin)
         _require(w + next_payment <= _down(r * _f(facts.equity_guard_usd) * factor - reserved))
         increment = fast = w + next_payment
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             existing = next(p for p in facts.positions if p.symbol == self.spec.symbol)
             old_loss = max(_ZERO, -_f(existing.x_pos_usd))
             funding = max(_ZERO, next_payment - _f(existing.f_next_usd))
@@ -2655,7 +2664,7 @@ class _Check:
 
     def _guard_geometry(self) -> tuple[Fraction, Fraction]:
         quantity, price = self.q, self.price
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             held = _known(self.held)
             old_q, old_p = _f(held.quantity), _f(held.entry_price)
             quantity += old_q
@@ -2688,7 +2697,7 @@ class _Check:
         guard, ceiling, bound = self.guard, self.ceiling, self.bound
         reserved_gap = self.reserved_gap
         factor = 1 - _f(policy.fence_margin)
-        if self.management or self.intent.action is IntentAction.ADD:
+        if self.management or self._combines_held():
             _require(self.guard_facts.leverage_in_force.get(self.spec.symbol) == self.leverage)
         self._guard_bound_tier(fee, self.leverage)
         _, price = self._guard_geometry()
@@ -2907,6 +2916,258 @@ class _ProtectionCheck(_Check):
         self._fences(phi, next_payment)
 
 
+class _SliceContinuationCheck(_Check):
+    """A second derivation of a genuine PAPER parent's terminal shares and unsent risk."""
+
+    def __init__(  # noqa: PLR0913 - original approval operands and explicit parent DATA
+        self,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        state: RiskState,
+        derived: DerivedInputs,
+        policy: EvaluationPolicy,
+        answer: GateAnswer,
+        *,
+        continuation: SliceContinuation,
+        aggregate: _AggregateView | None = None,
+    ) -> None:
+        super().__init__(
+            intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate
+        )
+        self._bind_parent(continuation)
+
+    def _bind_parent(  # noqa: PLR0915 - bind the independent raw parent/order/ledger relationship
+        self, continuation: SliceContinuation
+    ) -> None:
+        _require(type(continuation) is SliceContinuation and type(continuation.key) is DispatchKey)
+        key, intent = continuation.key, self.intent
+        _require(
+            intent.book is RiskBook.PAPER
+            and intent.action in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}
+            and intent.order_kind is OrderKind.LIMIT
+            and intent.time_in_force is not None
+            and intent.time_in_force.value == "GTX"
+            and key.intent_id == intent.intent_id
+            and key.purpose is DispatchPurpose.PRIMARY
+            and key.attempt == 0
+            and key.slice > 0
+        )
+        source = self.inputs.native_paper
+        _require(type(source) is NativePaperSourceV2 and source.recheck is None)
+        if not isinstance(source, NativePaperSourceV2):
+            raise TypeError("original native PAPER source required")
+        parent = _known(continuation.prior.approval)
+        parent.verify()
+        _require(
+            continuation.prior.protection_approval is None
+            and not continuation.prior.verdict.dry_run
+            and continuation.prior.verdict.effect is IntentEffect.RISK_INCREASING
+            and continuation.prior.verdict.decision
+            in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+            and parent.verdict_hash == continuation.prior.verdict.verdict_hash
+            and parent.inputs_hash == continuation.prior.verdict.inputs_hash
+            and parent.quantity == continuation.prior.verdict.approved_quantity
+            and parent.reservation_id == continuation.prior.verdict.reservation_id
+            and parent.book is RiskBook.PAPER
+            and parent.intent_id == intent.intent_id
+            and parent.key == intent.instrument_key
+            and parent.order_kind is OrderKind.LIMIT
+            and parent.time_in_force is self.approval.time_in_force
+            and parent.time_in_force.value == "GTX"
+            and parent.quantity_step == self.spec.step
+            and parent.price_tick == self.spec.tick
+            and parent.reservation_id is not None
+            and parent.reservation_id == self.approval.reservation_id
+            and parent.limit_set_hash == self.limits.content_hash
+            and parent.side is self.approval.side
+            and parent.target_leverage == self.approval.target_leverage
+            and parent.entry_price == self.approval.entry_price == intent.entry_price
+            and parent.stop == self.approval.stop
+        )
+        original_items = [
+            item
+            for item in source.evaluation_ledger.items
+            if item.spec.original.reservation_id == parent.reservation_id
+        ]
+        _require(len(original_items) == 1)
+        item = original_items[0]
+        original, binding = item.spec.original, _known(item.binding)
+        _require(not item.conflicts and item.expired_at_ns is None)
+        _require(
+            original.book is RiskBook.PAPER
+            and original.intent_id == intent.intent_id
+            and original.key == intent.instrument_key
+            and original.direction is self.direction
+            and original.quantity == parent.quantity
+            and original.entry_price == parent.entry_price
+            and original.margin_asset == parent.margin_asset
+            and original.stop_price == _known(parent.provenance).declared_stop
+            and original.stop_price == _known(_known(intent.protection).stop).trigger_price
+            and original.valid_until_utc_ns == parent.valid_until_utc_ns
+            and not original.dispatched
+            and binding.book is RiskBook.PAPER
+            and binding.key == original.key
+            and binding.trade_ref == original.trade_ref
+        )
+        _require(
+            not any(
+                event.kind in {ReservationEventKind.END, ReservationEventKind.UNKNOWN}
+                for event in item.events
+            )
+        )
+        _require(
+            all(
+                not other.conflicts
+                and not any(event.kind is ReservationEventKind.UNKNOWN for event in other.events)
+                and (
+                    other.binding is None
+                    or other.expired_at_ns is not None
+                    or (
+                        any(event.kind is ReservationEventKind.TERMINAL for event in other.events)
+                        and (
+                            not any(
+                                event.kind is ReservationEventKind.SLICE for event in other.events
+                            )
+                            or any(event.kind is ReservationEventKind.END for event in other.events)
+                        )
+                    )
+                )
+                for other in source.evaluation_ledger.items
+                if other.spec.original.reservation_id != original.reservation_id
+            )
+        )
+        shares = [event for event in item.events if event.kind is ReservationEventKind.SLICE]
+        _require(len(shares) == key.slice and len(shares) > 0)
+        _require(shares[0].binding == binding)
+        ids = [event.binding.client_order_id for event in shares]
+        _require(len(set(ids)) == len(ids))
+        _require(
+            all(
+                event.binding.client_order_id in ids
+                for event in item.events
+                if event.kind in {ReservationEventKind.FILL, ReservationEventKind.TERMINAL}
+            )
+        )
+        self._reservation_id = _known(parent.reservation_id)
+        self._trade_ref = original.trade_ref
+        consumed, executed = _ZERO, _ZERO
+        cut, _ = source.economic_source.validated_originals()
+        records = [
+            record
+            for state in cut.states
+            for record in state.engines
+            if record.profile.key == original.key
+        ]
+        _require(len(records) == 1)
+        record = records[0]
+        orders = {order.request.client_id: order for order in record.orders}
+        _require(len(orders) == len(record.orders))
+        _require(
+            all(
+                order.request.dispatch_key.intent_id != intent.intent_id
+                or order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+                or order.request.client_id in ids
+                for order in record.orders
+            )
+        )
+        for index, share in enumerate(shares):
+            units = _known(share.units)
+            _require(
+                units > 0
+                and share.binding.book is RiskBook.PAPER
+                and share.binding.key == original.key
+                and share.binding.trade_ref == binding.trade_ref
+            )
+            terminal = [
+                event
+                for event in item.events
+                if event.kind is ReservationEventKind.TERMINAL and event.binding == share.binding
+            ]
+            _require(bool(terminal))
+            terminal_units = _known(terminal[0].units)
+            _require(
+                0 <= terminal_units <= units
+                and all(event.units == terminal_units for event in terminal)
+            )
+            fill_units = sum(
+                (
+                    _known(event.units)
+                    for event in item.events
+                    if event.kind is ReservationEventKind.FILL and event.binding == share.binding
+                ),
+                _ZERO,
+            )
+            _require(0 <= fill_units <= terminal_units)
+            order = orders.get(share.binding.client_order_id)
+            if order is None:
+                _require(terminal_units == 0)
+            else:
+                request = order.request
+                _require(
+                    request.dispatch_key
+                    == DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, index)
+                    and request.key == original.key
+                    and request.scope.book is RiskBook.PAPER
+                    and not request.reduce_only
+                    and request.quantity == units
+                    and request.price == parent.entry_price
+                    and request.tif is not None
+                    and request.tif.value == "GTX"
+                    and request.side.value == parent.side.value
+                    and order.status
+                    in {
+                        OrderStatus.FILLED,
+                        OrderStatus.CANCELED,
+                        OrderStatus.EXPIRED,
+                        OrderStatus.REJECTED,
+                    }
+                    and all(
+                        fill.order_id == order.order_id and fill.quantity > 0
+                        for fill in order.fills
+                    )
+                    and sum((_f(fill.quantity) for fill in order.fills), _ZERO) == terminal_units
+                )
+            consumed += units
+            executed += terminal_units
+        _require(consumed <= _f(original.quantity) and self.q == _f(original.quantity) - consumed)
+        _require(self.q > 0 and _f(record.quantity) == self.side * executed)
+        if executed:
+            held = _known(self.held)
+            _require(
+                _f(held.quantity) == executed
+                and held.direction is self.direction
+                and held.trade_ref == original.trade_ref
+                and held.leverage == parent.target_leverage
+                and held.margin_type is parent.target_margin_type
+                and held.margin_asset == parent.margin_asset
+                and held.stop_price is not None
+                and self.side * (_f(held.stop_price) - _f(parent.stop.trigger_price)) >= 0
+            )
+        else:
+            _require(self.held is None)
+
+    def _combines_held(self) -> bool:
+        return self.held is not None
+
+    def _held_entry_relation(self) -> None:
+        held = _known(self.held)
+        _require(held.trade_ref == self._trade_ref and held.direction is self.direction)
+
+    def _duplicates(self) -> tuple[set[str], set[str]]:
+        entries, reservations = super()._duplicates()
+        reservations.add(self._reservation_id)
+        return entries, reservations
+
+    def _sole_pending(self) -> None:
+        account = _known(self.inputs.account(self.venue))
+        _require(not any(entry.key == self.spec.key for entry in account.working_entries))
+        same = [item for item in self.inputs.reservations if item.key == self.spec.key]
+        _require(
+            len(same) == 1 and same[0].reservation_id == self._reservation_id and same[0].dispatched
+        )
+
+
 class _MinimumCheck(_Check):
     """Independent query context; ordinary executable verification stays default."""
 
@@ -2946,6 +3207,42 @@ def verify_approval(  # noqa: PLR0913 - the six operands, the answer and the AGG
             _Check(
                 intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate
             ).run()
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
+        return False
+    return True
+
+
+def verify_slice_continuation(  # noqa: PLR0913 - same approval operands plus original parent DATA
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet,
+    state: RiskState,
+    derived: DerivedInputs,
+    policy: EvaluationPolicy,
+    answer: GateAnswer,
+    *,
+    continuation: SliceContinuation,
+    aggregate: _AggregateView | None = None,
+) -> bool:
+    """Independently check PAPER's exact unsent parent remainder; no LIVE/dispatch authority."""
+    try:
+        if answer.verdict.effect is not IntentEffect.RISK_INCREASING:
+            return False
+        inputs = inputs.canonical_snapshot()
+        _RawGates(intent, inputs, limits, policy, aggregate).run()
+        report = _known(answer.verdict.gates)
+        _require(report.open and not report.codes and answer.protection_approval is None)
+        _SliceContinuationCheck(
+            intent,
+            inputs,
+            limits,
+            state,
+            derived,
+            policy,
+            answer,
+            continuation=continuation,
+            aggregate=aggregate,
+        ).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True

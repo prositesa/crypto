@@ -27,6 +27,7 @@ from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
+from weakref import WeakKeyDictionary
 
 from pydantic import Field, StrictStr, TypeAdapter
 
@@ -66,6 +67,8 @@ from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_p
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.exec_ids import DispatchKey
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
@@ -112,6 +115,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import RiskState
 from trader_domain.risk_verdict import (
+    ApprovedOrderIntent,
     FeasibilityAnswer,
     GateReport,
     RiskVerdict,
@@ -1056,6 +1060,7 @@ class RiskEngine:
         self._release = release
         self._engine_version = label
         self._audit_failures = 0
+        self._slice_rechecks: WeakKeyDictionary[asyncio.Task[object], object] = WeakKeyDictionary()
 
     @property
     def audit_failures(self) -> int:
@@ -1285,6 +1290,40 @@ class RiskEngine:
                 return reduced
         lease = self._repository.admission(original.book)
         return await self._recheck_admitted(original, prior, receipt, under, lease)
+
+    async def recheck_slice(
+        self, intent: TradeIntent, prior: GateAnswer, *, key: DispatchKey,
+    ) -> GateAnswer:
+        """Fresh PAPER child decision under the same dispatched original reservation."""
+        from trader.risk.slice_recheck import recheck_slice  # noqa: PLC0415 - late native dependency
+
+        return await recheck_slice(self, intent, prior, key=key)
+
+    def slice_candidate(self, intent: TradeIntent, key: DispatchKey) -> GateAnswer:
+        from trader.risk.slice_recheck import slice_candidate  # noqa: PLC0415 - late native dependency
+
+        return slice_candidate(self, intent, key)
+
+    def capture_slice_recheck(self, approved: ApprovedOrderIntent, key: DispatchKey) -> object:
+        from trader.risk.slice_recheck import capture_slice_recheck  # noqa: PLC0415 - late native dependency
+
+        return capture_slice_recheck(self, approved, key)
+
+    def slice_recheck_json(self, capture: object) -> str:
+        from trader.risk.slice_recheck import slice_recheck_json  # noqa: PLC0415 - late native dependency
+
+        return slice_recheck_json(self, capture)
+
+    def check_slice_recheck(
+        self, capture: object, *, repository: object, root: _Root, task: object,
+        now_utc_ns: int, now_mono_ns: int, record: DispatchRecord,
+    ) -> None:
+        from trader.risk.slice_recheck import check_slice_recheck  # noqa: PLC0415 - late native dependency
+
+        check_slice_recheck(
+            self, capture, repository=repository, root=root, task=task,
+            now_utc_ns=now_utc_ns, now_mono_ns=now_mono_ns, record=record,
+        )
 
     async def dry_run(
         self, intent: TradeIntent, *, offline_guard: GuardSelection | None = None

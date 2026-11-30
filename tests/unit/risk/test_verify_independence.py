@@ -452,10 +452,12 @@ def test_verifier_uses_no_risk_calculation_imports() -> None:
     # the native PAPER types; the verifier computes their amounts and guard hash itself)
     permitted = {
         "risk_ceilings": {"PaperNativeGuardFacts"},
+        "risk_continuation": {"SliceContinuation"},
         "risk_evaluate": {"DerivedInputs", "EvaluationPolicy"},
         "risk_inputs": {
             "AccountState",
             "NativeAccountState",
+            "NativePaperSourceV2",
             "PaperPoolBalance",
             "PaperWorkingEntry",
             "CanaryOtherVenues",
@@ -485,6 +487,7 @@ def test_verifier_uses_no_risk_calculation_imports() -> None:
         },
         "risk_limits": {"RiskLimitSet"},
         "risk_ports": {"GateAnswer"},
+        "risk_reservations": {"ReservationEventKind"},
         "risk_sizing": {"KellyPhase"},
         "risk_state": {"RiskState", "StateStatus"},
         "risk_verdict": {"VerdictDecision"},

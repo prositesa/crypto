@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import weakref
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
@@ -26,6 +26,7 @@ from trader.config.keys import (
     EXEC_SETTLE_WINDOW_MS,
     PROTECT_VERIFY_DEADLINE_MS,
 )
+from trader.execution.intake import IntakeResult
 from trader.risk.commit_admission import same_financial_root
 from trader.risk.engine import (
     PaperSettingInputs,
@@ -53,13 +54,14 @@ from trader_domain.venue_models import OrderRequest, VenueScope
 from trader_domain.venues import VenueId, require_binance_segment
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
     from decimal import Decimal
 
     from trader.adapters.paper.venue import PaperVenue
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
     from trader.execution.engine import ExecEngine
-    from trader.execution.intake import IntakeResult, IntentIntake
+    from trader.execution.intake import IntentIntake
     from trader.marketdata.session import MarketHub
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -131,6 +133,10 @@ class _State:
     planned: weakref.WeakKeyDictionary[asyncio.Task[object], _Planned]
     final: weakref.WeakKeyDictionary[asyncio.Task[object], _Final]
     last_mono: int = -1
+    slice_held: weakref.WeakKeyDictionary[asyncio.Task[object], IntakeResult] = field(
+        default_factory=weakref.WeakKeyDictionary
+    )
+    slice_observe: Callable[[int], Awaitable[None]] | None = None
 
 
 class NativePaperPlans:
@@ -245,7 +251,7 @@ class NativePaperPlans:
         ):
             return None
         owner.state.last_mono = now_mono
-        held = _held(owner, approved)
+        held = _held(owner, approved, key)
         if (
             key.purpose is not DispatchPurpose.PRIMARY
             or held is None
@@ -254,7 +260,13 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
-        await observe_before_tx1()
+        if key.slice > 0:
+            observe = owner.state.slice_observe
+            if observe is None:
+                raise NativePaperPlanUnavailableError("PAPER_SLICE_SCOPED_OBSERVATION_REQUIRED")
+            await observe(deadline_ns)
+        else:
+            await observe_before_tx1()
         root, coordinate = owner.repository._root_and_coordinate()
         configuration = owner.repository.paper_configuration(RiskBook.PAPER)
         snapshot = owner.repository.read(RiskBook.PAPER)
@@ -273,7 +285,7 @@ class NativePaperPlans:
             or not _financially_unmoved(owner.repository, root, coordinate)
             or owner.repository.paper_configuration(RiskBook.PAPER) is not configuration
             or configuration._epoch is not configuration_epoch
-            or _held(owner, approved) is not held
+            or _held(owner, approved, key) is not held
             or now_mono < owner.state.last_mono
             or now_mono >= deadline_ns
         ):
@@ -442,11 +454,24 @@ def _check_owners(owner: _Owners) -> None:
     owner.clock_bundle.require_current_metadata()
 
 
-def _held(owner: _Owners, approved: ApprovedOrderIntent) -> IntakeResult | None:
+def _held(
+    owner: _Owners, approved: ApprovedOrderIntent, key: DispatchKey | None = None
+) -> IntakeResult | None:
     record = owner.intake._records.get(approved.intent_id)
     if record is None or record.result is None:
         return None
     held = owner.intake.latest(record.intent)
+    if key is not None and key.slice > 0:
+        task = asyncio.current_task()
+        candidate = owner.risk.slice_candidate(record.intent, key)
+        if task is None or candidate.approval is not approved:
+            return None
+        previous = owner.state.slice_held.get(task)
+        if previous is None or previous.answer is not candidate:
+            previous = IntakeResult(record.intent, answer=candidate)
+            owner.state.slice_held[task] = previous
+        approved.verify()
+        return previous
     if (
         held is not record.result
         or held.intent is not record.intent
@@ -543,7 +568,7 @@ def _build_planned(
     if (
         end < before
         or end >= deadline_ns
-        or _held(owner, approved) is not held
+        or _held(owner, approved, key) is not held
         or configuration.capture() != view
     ):
         return None
@@ -601,7 +626,7 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
         or now >= planned.deadline_ns
         or not _financially_unmoved(owner.repository, planned.root, planned.coordinate)
         or configuration.capture() != planned.configuration
-        or _held(owner, planned.approved) is None
+        or _held(owner, planned.approved, planned.facts.dispatch_key) is None
     ):
         raise NativePaperPlanUnavailableError("PAPER_PLAN_CAPTURE_CHANGED")
 

@@ -982,6 +982,7 @@ class Twap:
     depth: Depth = field(default_factory=Depth)
     waiter: Clocked | None = None
     fills: Any = None
+    maker: tools.MakerSliceSettlement | None = None
     built: Runner | None = None
     ledger: LedgerSlices | None = None
 
@@ -1001,6 +1002,7 @@ class Twap:
             depth=self.depth,
             admission=self.ledger,
             config=CONFIG,
+            maker=self.maker,
         )
         return self.built
 

@@ -32,7 +32,7 @@ from trader.risk.native_paper import (
     _primary_observed_data,
     _primary_query_data,
     decode_paper_step,
-    native_entry_cancel_data,
+    native_cancel_data,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -271,7 +271,7 @@ class PaperRiskEvent(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def origin_bindings(self) -> Self:  # noqa: C901 -- Preserve each original closed schema plus the distinct zero-fill cancel schema.
+    def origin_bindings(self) -> Self:  # noqa: C901, PLR0911, PLR0912 -- Preserve closed existing formats and distinct additive slice/maker origins.
         if self.operation == "GENESIS" and any(
             value is not None
             for value in (self.order_json, self.order_evidence_json, self.plan_origin_json)
@@ -289,6 +289,24 @@ class PaperRiskEvent(BaseModel):
             raise ValueError("PAPER_RISK_ORIGIN_WITHOUT_DISPATCH")
         if self.plan_origin_json is not None:
             origin = loads_strict(_canonical_text(self.plan_origin_json))
+            if (
+                isinstance(origin, dict)
+                and origin.get("format") == "trader.native-paper-slice-plan-origin.v1"
+            ):
+                from trader.risk.paper_maker_cancel import original_plan  # noqa: PLC0415 -- Original native custody or late module cycle.
+                from trader_domain.risk_slice_evidence import decode_slice_evidence  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+                if (
+                    set(origin) != {"format", "plan_origin_json", "continuation_json"}
+                    or any(type(value) is not str for value in origin.values())
+                    or self.operation != "LIFECYCLE"
+                    or self.dispatch_previous_sha256 is not None
+                ):
+                    raise ValueError("PAPER_SLICE_CLOSED_PLAN_ORIGIN_REQUIRED")
+                inner = original_plan(self.plan_origin_json)
+                self._original_plan_models(inner)
+                decode_slice_evidence(origin["continuation_json"])
+                return self
             if (
                 isinstance(origin, dict)
                 and origin.get("format") == "trader.native-setting-origin.v1"
@@ -315,10 +333,10 @@ class PaperRiskEvent(BaseModel):
             ):
                 _native_primary_query_origin(self, origin)
                 return self
-            if (
-                isinstance(origin, dict)
-                and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
-            ):
+            if isinstance(origin, dict) and origin.get("format") in {
+                "trader.native-paper-entry-cancel-origin.v1",
+                "trader.native-paper-maker-cancel-origin.v1",
+            }:
                 _validate_entry_cancel_event(self)
                 return self
             expected = {
@@ -756,16 +774,16 @@ def _entry_cancel_origin(value: PaperRiskEvent) -> bool:
     if value.plan_origin_json is None:
         return False
     origin = loads_strict(value.plan_origin_json.encode("ascii"))
-    return (
-        isinstance(origin, dict)
-        and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
-    )
+    return isinstance(origin, dict) and origin.get("format") in {
+        "trader.native-paper-entry-cancel-origin.v1",
+        "trader.native-paper-maker-cancel-origin.v1",
+    }
 
 
 def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
     if value.plan_origin_json is None:
         raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
-    data, _primary, _initial, _current, _request, record = native_entry_cancel_data(
+    data, _primary, _initial, _current, _request, record = native_cancel_data(
         value.plan_origin_json
     )
     if (
@@ -804,9 +822,7 @@ def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
 def _check_entry_cancel_economic(value: PaperRiskEvent, saved: PaperSaved | None) -> None:
     if value.plan_origin_json is None:
         raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
-    data, _primary, _initial, current, request, _record = native_entry_cancel_data(
-        value.plan_origin_json
-    )
+    data, _primary, _initial, current, request, _record = native_cancel_data(value.plan_origin_json)
     if data["phase"] != "PROTECTION_OUTCOME":
         return
     if saved is None:
@@ -827,7 +843,7 @@ def _check_entry_cancel_economic(value: PaperRiskEvent, saved: PaperSaved | None
         or actual.key != current.key
         or actual.client_id != current.client_id
         or actual.order_id != current.order_id
-        or actual.executed_quantity != 0
+        or actual.executed_quantity != current.cumulative_quantity
         or actual.status.value != "CANCELED"
     ):
         raise AuditIntegrityError("PAPER_ENTRY_CANCEL_SAVED_TARGET_OUTCOME_CHANGED")
@@ -869,7 +885,7 @@ def _next_machine(value: PaperRiskEvent, before: _PaperMachineState) -> _PaperMa
         raise AuditIntegrityError("PAPER_NATIVE_PRIMARY_CREATED_ORDER_REQUIRED")
     cancel_text = value.plan_origin_json
     if cancel_text is not None and _entry_cancel_origin(value):
-        data, primary, _initial, _current, _request, _record = native_entry_cancel_data(cancel_text)
+        data, primary, _initial, _current, _request, _record = native_cancel_data(cancel_text)
         if (
             dispatches.get(primary.key) != data["primary_json"]
             or orders.get(primary.key) != data["current_order_json"]
@@ -1039,12 +1055,12 @@ def _native_system_journal_value(
     is_entry_cancel = False
     if type(origin_json) is str:
         document = loads_strict(origin_json.encode("ascii"))
-        is_entry_cancel = (
-            isinstance(document, dict)
-            and document.get("format") == "trader.native-paper-entry-cancel-origin.v1"
-        )
+        is_entry_cancel = isinstance(document, dict) and document.get("format") in {
+            "trader.native-paper-entry-cancel-origin.v1",
+            "trader.native-paper-maker-cancel-origin.v1",
+        }
         if is_entry_cancel:
-            native_entry_cancel_data(origin_json)
+            native_cancel_data(origin_json)
     if not is_entry_cancel and (
         type(current) is not PaperRiskPublication
         or type(origin_json) is not str
@@ -2734,8 +2750,9 @@ class PaperRiskRepository:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_DISPATCH_REQUIRED")
                 rows = writer.query(
                     "SELECT event_id FROM event_outbox WHERE kind=? "
-                    "AND json_extract(payload_json,'$.operation')='ENTRY' "
-                    "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+                    "AND json_extract(payload_json,'$.operation') IN ('ENTRY','LIFECYCLE') "
+                    "AND json_extract(payload_json,'$.dispatch_previous_sha256') IS NULL "
+                    "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 2",
                     (PAPER_RISK_EVENT_KIND, body),
                 )
                 if len(rows) != 1 or type(rows[0][0]) is not str:
@@ -2744,6 +2761,19 @@ class PaperRiskRepository:
                 value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
                 text = value.plan_origin_json
                 origin = None if text is None else loads_strict(text.encode("ascii"))
+                if (
+                    value.operation == "LIFECYCLE"
+                    and isinstance(origin, dict)
+                    and origin.get("format") == "trader.native-paper-slice-plan-origin.v1"
+                ):
+                    from trader.risk.paper_maker_cancel import original_plan  # noqa: PLC0415 -- Reuse the closed child wrapper's exact original inner plan.
+
+                    if self._risk_graph is None:
+                        raise AuditIntegrityError("PAPER_SLICE_ORIGINAL_PARENT_GRAPH_REQUIRED")
+                    self._risk_graph.check_slice_parent(origin["continuation_json"])
+                    origin = original_plan(text)
+                elif value.operation != "ENTRY":
+                    raise AuditIntegrityError("PAPER_SLICE_EXACT_CHILD_WRAPPER_REQUIRED")
                 if (
                     type(origin) is not dict
                     or origin.get("format") != "trader.native-plan-origin.v1"
@@ -2913,7 +2943,7 @@ class PaperRiskRepository:
                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
                 if _entry_cancel_origin(item):
                     cancel, primary, _initial, _current, _request, _cancel_record = (
-                        native_entry_cancel_data(item.plan_origin_json)
+                        native_cancel_data(item.plan_origin_json)
                     )
                     if primary.key != record.key or primary.scope != record.scope:
                         raise AuditIntegrityError("PAPER_PRIMARY_ENTRY_CANCEL_PREFIX_CHANGED")
@@ -3168,8 +3198,60 @@ class PaperRiskRepository:
             None if value.risk_json is None else value.risk_json.encode("ascii"),
         )
 
+    def _check_slice_child(self, value: PaperRiskEvent) -> None:
+        if not (
+            value.operation == "LIFECYCLE"
+            and value.dispatch_json is not None
+            and value.dispatch_previous_sha256 is None
+        ):
+            return
+        from trader.risk.paper_slices import slice_transition  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+        graph = self._risk_graph
+        record = _dispatch_record_from_json(value.dispatch_json.encode("ascii"))
+        if graph is None or value.risk_json is None or value.risk_codec != "STEP":
+            raise AuditIntegrityError("PAPER_SLICE_ORIGINAL_CHILD_STEP_REQUIRED")
+        transition = slice_transition(graph.ledger(), "CHILD", record)
+        prepared = graph.prepare(value.risk_json.encode("ascii"))
+        if (
+            transition.duplicate
+            or transition.faults
+            or not transition.changed
+            or not prepared.ledger_only
+            or prepared.contexts
+            or prepared.cash_holds
+            or prepared.head != graph.audit_head
+            or prepared.revision != graph.revision + 1
+            or prepared.ledger != transition.ledger
+        ):
+            raise AuditIntegrityError("PAPER_SLICE_ORIGINAL_CHILD_REPLAY_CHANGED")
+        from trader.risk.paper_maker_cancel import original_plan  # noqa: PLC0415 -- Original native custody or late module cycle.
+        from trader_domain.risk_slice_evidence import verify_slice_recheck_json  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+        if value.plan_origin_json is None:
+            raise AuditIntegrityError("PAPER_SLICE_CURRENT_CONTINUATION_REQUIRED")
+        wrapper = loads_strict(value.plan_origin_json.encode("ascii"))
+        if (
+            not isinstance(wrapper, dict)
+            or wrapper.get("format") != "trader.native-paper-slice-plan-origin.v1"
+        ):
+            raise AuditIntegrityError("PAPER_SLICE_CURRENT_CONTINUATION_REQUIRED")
+        plan = original_plan(value.plan_origin_json)
+        graph.check_slice_parent(wrapper["continuation_json"])
+        candidate = TypeAdapter(ApprovedOrderIntent).validate_json(
+            plan["approval_json"], strict=True
+        )
+        if not verify_slice_recheck_json(
+            wrapper["continuation_json"],
+            candidate=candidate,
+            record=record,
+            ledger=graph.ledger(),
+        ):
+            raise AuditIntegrityError("PAPER_SLICE_INDEPENDENT_CONTINUATION_REPLAY_REFUSED")
+
     def _check_risk(self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None) -> None:
         try:
+            self._check_slice_child(value)
             self._check_journal_binding(value, query_served=query_served)
             if value.risk_codec == "ROOT":
                 if self._risk_graph is not None or value.risk_json is None:
@@ -3643,6 +3725,49 @@ class PaperRiskRepository:
         if record.key != key:
             raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_KEY_CHANGED")
         return record, origin
+
+    def primary_origin_pending(
+        self, writer: WriterConnection, key: DispatchKey, current: PaperRiskPublication
+    ) -> tuple[DispatchRecord, str]:
+        """The verified original plan of an existing PAPER child; DATA, never send permission."""
+        self._home(writer)
+        self.check_complete(writer)
+        body = dict(current.machine.dispatches).get(key)
+        if (
+            writer.transaction_active
+            or self._publication is not current
+            or key.purpose is not DispatchPurpose.PRIMARY
+            or body is None
+            or key not in dict(current.machine.orders)
+        ):
+            raise RepositoryConflictError("PAPER_SLICE_ORIGINAL_PRIMARY_REQUIRED")
+        head = self._event(writer, current.event_id)
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? "
+            "AND json_extract(payload_json,'$.dispatch_json')=? "
+            "AND json_extract(payload_json,'$.dispatch_previous_sha256') IS NULL "
+            "ORDER BY seq LIMIT 2",
+            (PAPER_RISK_EVENT_KIND, head.sequence, body),
+        )
+        if len(rows) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_SLICE_UNIQUE_AUDITED_PLAN_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        text = value.plan_origin_json
+        payload = None if text is None else loads_strict(text.encode("ascii"))
+        if (
+            value.operation not in {"ENTRY", "LIFECYCLE"}
+            or value.dispatch_json != body
+            or text is None
+            or type(payload) is not dict
+            or payload.get("format")
+            not in {"trader.native-plan-origin.v1", "trader.native-paper-slice-plan-origin.v1"}
+        ):
+            raise AuditIntegrityError("PAPER_SLICE_ORIGINAL_AUDITED_PLAN_REQUIRED")
+        from trader.risk.paper_maker_cancel import original_plan  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+        value._original_plan_models(original_plan(text))  # noqa: SLF001 -- Original native custody or late module cycle.
+        return DispatchRecord.from_body(loads_strict(body.encode("ascii"))), text
 
     def current_digest(self, writer: WriterConnection) -> str:
         """Bounded original verified graph identity, without a ROOT serialization."""

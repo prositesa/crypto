@@ -297,21 +297,25 @@ def plan_twap(
 ) -> tuple[TwapSlice, ...] | Refusal | None:
     """The TWAP schedule of one approved entry, or None when the ExecEngine sends it whole.
 
-    None: the book is not in exec.twap.books, the entry is not a capped IOC (a FOK is all or
-    nothing, a resting entry is not sliced), or the approved quantity is at most
+    None: the book is not in exec.twap.books, the entry is not a capped IOC or GTX (a FOK is
+    all or nothing), or the approved quantity is at most
     exec.twap.depth_fraction_trigger of the visible depth inside the cap (base quantity, the
     unit exec_plan's twap_schedule slices in). The cap is the planned slice-0 price.
     """
     if type(config) is not ToolConfig:
         raise ToolError("E14_TOOL_CONFIG_REFUSED")
     if approved.book not in config.twap_books or not (
-        approved.order_kind is OrderKind.MARKET or approved.time_in_force is TimeInForce.IOC
+        approved.order_kind is OrderKind.MARKET
+        or approved.time_in_force in {TimeInForce.IOC, TimeInForce.GTX}
     ):
         return None
     planned = plan_dispatch(approved, spec, facts)
     if isinstance(planned, Refusal):
         return planned
-    price = planned.request.price
+    # A post-only limit cannot cross the opposite touch. Its sizing depth is the
+    # opposite touch, while its actual limit remains the explicitly approved price.
+    maker = planned.request.tif is Tif.GTX
+    price = facts.best_opposite if maker else planned.request.price
     if price is None or type(depth) is not tuple:
         return Refusal(RiskCode.CALC_FAILURE)
     inside = tuple(level for level in depth if _inside(approved.side, level[0], price))
@@ -336,6 +340,7 @@ def plan_twap(
         interval_ns=config.interval_ns,
         max_slices=config.max_slices,
         depth_fraction_trigger=config.depth_fraction_trigger,
+        depth_price_limit=price if maker else None,
     )
 
 
@@ -435,7 +440,11 @@ def restore_twap(journal: ExecJournal, approved: ApprovedOrderIntent) -> TwapRun
 
 class SliceGate(Protocol):
     async def recheck(self, approved: ApprovedOrderIntent) -> ApprovedOrderIntent | RiskCode:
-        """RiskGate.recheck before each slice: the current approval, or the refusal."""
+        """RiskGate before each slice: the current approval, or the refusal.
+
+        Legacy IOC rechecks size the whole target. A native maker continuation
+        approval sizes the unsent remainder of its immutable original parent.
+        """
         ...
 
 
@@ -454,6 +463,21 @@ class Waiter(Protocol):
 class SliceFills(Protocol):
     async def settled_fill(self, record: DispatchRecord, *, deadline_ns: int) -> Decimal | None:
         """The slice order's final executed quantity, or None while it is not terminal."""
+        ...
+
+
+class MakerSliceSettlement(Protocol):
+    async def settled_maker_fill(
+        self, record: DispatchRecord, *, handoff_ns: int,
+    ) -> Decimal | None:
+        """Protect partial fills, cancel at the original GTX TTL, then return a final fill.
+
+        The producer reads the child's committed plan origin for its immutable
+        original cancel time and uses original_due + handoff_ns as its terminal
+        deadline. It uses its existing financial owner and durable cancel path and
+        returns None if terminal state or protection cannot be established. A new
+        child cannot start while this child works. There is no retry as a taker.
+        """
         ...
 
 
@@ -678,6 +702,7 @@ class TwapRunner:
         depth: DepthReading,
         admission: SliceLedger,
         config: ToolConfig,
+        maker: MakerSliceSettlement | None = None,
     ) -> None:
         if type(config) is not ToolConfig:
             raise ToolError("E14_TOOL_CONFIG_REFUSED")
@@ -691,6 +716,7 @@ class TwapRunner:
         self._depth = depth
         self._admission = admission
         self._config = config
+        self._maker = maker
 
     def _now(self) -> int:
         value = self._clock.monotonic_ns()
@@ -713,6 +739,10 @@ class TwapRunner:
         that might need slicing is never sent whole on a guess), and so is a stop in force: no
         schedule starts while a gate close, STOP LIVE or a kill trip holds."""
         if not self.applies(approved):
+            return None
+        if approved.time_in_force is TimeInForce.GTX and self._maker is None:
+            # Whole GTX behavior stays available when no durable maker lifecycle
+            # is composed. A terminal-only IOC query cannot manage a resting child.
             return None
         stop = self._control.stop_reason()
         if stop is not None:
@@ -738,7 +768,9 @@ class TwapRunner:
         if isinstance(request, Refusal):
             return request
         refusal = check_entry_cap(request, spec, facts)
-        return request if refusal is None else refusal
+        if refusal is not None:
+            return refusal
+        return request
 
     def reservation(self, approved: ApprovedOrderIntent, first: DispatchRecord) -> SliceReservation:
         return SliceReservation(approved=approved, first=first, port=self._admission)
@@ -840,9 +872,21 @@ class TwapRunner:
             rechecked.book,
             rechecked.key,
             rechecked.side,
-        ) != (current.intent_id, current.book, current.key, current.side):
+            rechecked.order_kind,
+            rechecked.time_in_force,
+        ) != (
+            current.intent_id, current.book, current.key, current.side,
+            current.order_kind, current.time_in_force,
+        ):
             raise ToolError("E14_RECHECK_BINDING_REFUSED")
-        quantity = slice_quantity(run, planned, rechecked.quantity)
+        if current.time_in_force is TimeInForce.GTX:
+            # A genuine fresh maker candidate already sizes the unsent remainder;
+            # subtracting prior wire shares again would halve the budget twice.
+            quantity = max(Decimal(0), min(
+                planned.quantity, rechecked.quantity, run.approved_quantity - run.sent_quantity,
+            ))
+        else:
+            quantity = slice_quantity(run, planned, rechecked.quantity)
         if quantity == 0:
             return replace(run, end=TwapEnd.COMPLETED)
         # A stop that arrived during the recheck still ends the schedule before any send.
@@ -893,7 +937,13 @@ class TwapRunner:
         record = self._journal.record(key)
         if type(record) is not DispatchRecord or record.quantity != quantity:
             return replace(run, end=TwapEnd.UNRESOLVED)
-        filled = await self._fills.settled_fill(record, deadline_ns=self._now() + handoff_ns)
+        if approved.time_in_force is TimeInForce.GTX:
+            maker = self._maker
+            if maker is None:
+                return replace(run, end=TwapEnd.UNRESOLVED)
+            filled = await maker.settled_maker_fill(record, handoff_ns=handoff_ns)
+        else:
+            filled = await self._fills.settled_fill(record, deadline_ns=self._now() + handoff_ns)
         if filled is None or filled < 0 or filled > quantity:
             # Not terminal yet, or a reading no slice order can give: never the next slice.
             return replace(run, end=TwapEnd.UNRESOLVED)

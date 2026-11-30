@@ -23,7 +23,7 @@ from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
     NativePaperSystemPhase,
     _NativePaperSystemInput,
-    native_entry_cancel_data,
+    native_cancel_data,
 )
 from trader.risk.paper_prepared import _runtime_capture
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -61,6 +61,12 @@ class EntryCancelStage:
     operation: _EconomicOperation | None = None
     outcome_data: tuple[str, str, int, str] | None = None
     revoked: bool = False
+
+
+@dataclass(slots=True)
+class MakerCancelStage(EntryCancelStage):
+    maker_plan_json: str = ""
+    reason: str = "TTL"
 
 
 def _order_json(order: OrderRecord | None) -> str:
@@ -111,7 +117,15 @@ def stage_current(
             stage.initial.cumulative_quantity,
         )
         or current.state
-        not in ({OrderState.ACKED, OrderState.CANCELED} if terminal else {OrderState.ACKED})
+        not in (
+            {OrderState.ACKED, OrderState.PARTIALLY_FILLED, OrderState.CANCELED}
+            if terminal and isinstance(stage, MakerCancelStage)
+            else {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
+            if isinstance(stage, MakerCancelStage)
+            else {OrderState.ACKED, OrderState.CANCELED}
+            if terminal
+            else {OrderState.ACKED}
+        )
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_ZERO_FILL_TARGET_CHANGED")
     return stage
@@ -220,6 +234,83 @@ async def _cancel_one(stage: EntryCancelStage) -> None:
             owner.state.entry_cancels.pop(task, None)
 
 
+async def cancel_maker_child(
+    actor: NativePaperOrderRecords,
+    source: NativePaperFinancialSource,
+    primary: DispatchRecord,
+    *,
+    deadline_ns: int,
+) -> None:
+    """Cancel one actual protected maker child through the original SYSTEM owner."""
+    from trader.risk.paper_maker_cancel import maker_cancel_due, original_plan  # noqa: PLC0415 -- Original native custody or late module cycle.
+    from trader_domain.venue_models import OrderRequest, Tif  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+    owner = _owner(actor)
+    actual, text = await source.read_primary_origin(actor, primary.key, deadline_ns=deadline_ns)
+    plan = original_plan(text)
+    planned = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+    initial = actor.order(primary.key)
+    if (
+        actual != primary
+        or primary.scope.book is not RiskBook.PAPER
+        or planned.tif is not Tif.GTX
+        or initial is None
+        or initial.state not in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
+        or initial.order_id is None
+        or initial.cumulative_quantity >= initial.quantity
+    ):
+        raise InvalidCommit("PAPER_MAKER_CANCEL_ACTUAL_WORKING_CHILD_REQUIRED")
+    debts = await source.primary_effect_debts(actor, deadline_ns=deadline_ns)
+    if any(debt.dispatch_key == primary.key for debt in debts):
+        raise InvalidCommit("PAPER_MAKER_PARTIAL_PROTECTION_MUST_COMPLETE_BEFORE_CANCEL")
+    cancel_key = DispatchKey(
+        primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, primary.key.slice
+    )
+    if actor.dispatch_state(cancel_key) is not None:
+        raise InvalidCommit("PAPER_MAKER_CANCEL_ALREADY_COMMITTED_NEEDS_RECONCILIATION")
+    request = CancelRequest(
+        scope=primary.scope,
+        key=primary.instrument,
+        dispatch_key=cancel_key,
+        client_id=primary.client_id,
+        venue_order_id=None,
+        store=OrderStore.ORDER,
+    )
+    due = maker_cancel_due(text, primary)
+    reason = "TTL" if owner.clock.monotonic_ns() >= due else "STOP"
+
+    async def run() -> None:
+        task = asyncio.current_task()
+        if task is None:
+            raise InvalidCommit("PAPER_MAKER_CANCEL_ORIGINAL_TASK_REQUIRED")
+        stage = MakerCancelStage(
+            actor,
+            source,
+            task,
+            primary,
+            initial,
+            request,
+            deadline_ns,
+            maker_plan_json=text,
+            reason=reason,
+        )
+        owner.state.entry_cancels[task] = stage
+        await _cancel_one(stage)
+
+    child = asyncio.create_task(run())
+    try:
+        await asyncio.shield(child)
+    except BaseException as original:
+        # Observer cancellation never abandons a possibly committed cancel or
+        # its terminal QUERY/physical retirement. Keep the original failure.
+        try:
+            await asyncio.shield(child)
+        except BaseException as cleanup:
+            if cleanup is not original:
+                raise original from cleanup
+        raise
+
+
 def capture(
     actor: NativePaperOrderRecords,
     record: DispatchRecord,
@@ -263,21 +354,24 @@ def capture(
     elif phase is not NativePaperSystemPhase.PROTECTION_OUTCOME or deadline_ns is not None:
         raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_PHASE_REQUIRED")
     current = actor.order(stage.primary.key)
-    origin = canonical_bytes(
-        {
-            "format": "trader.native-paper-entry-cancel-origin.v1",
-            "phase": phase.value,
-            "primary_json": canonical_bytes(stage.primary.body()).decode("ascii"),
-            "initial_order_json": _order_json(stage.initial),
-            "current_order_json": _order_json(current),
-            "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
-            "record_json": canonical_bytes(record.body()).decode("ascii"),
-            "outcome_json": _outcome(stage)
-            if phase is NativePaperSystemPhase.PROTECTION_OUTCOME
-            else None,
-        }
-    ).decode("ascii")
-    native_entry_cancel_data(origin)
+    document = {
+        "format": "trader.native-paper-maker-cancel-origin.v1"
+        if isinstance(stage, MakerCancelStage)
+        else "trader.native-paper-entry-cancel-origin.v1",
+        "phase": phase.value,
+        "primary_json": canonical_bytes(stage.primary.body()).decode("ascii"),
+        "initial_order_json": _order_json(stage.initial),
+        "current_order_json": _order_json(current),
+        "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
+        "record_json": canonical_bytes(record.body()).decode("ascii"),
+        "outcome_json": _outcome(stage)
+        if phase is NativePaperSystemPhase.PROTECTION_OUTCOME
+        else None,
+    }
+    if isinstance(stage, MakerCancelStage):
+        document.update(maker_plan_json=stage.maker_plan_json, reason=stage.reason)
+    origin = canonical_bytes(document).decode("ascii")
+    native_cancel_data(origin)
     return _NativePaperSystemInput(
         owner.repository,
         weakref.ref(actor),
@@ -400,7 +494,12 @@ def _outcome(stage: EntryCancelStage) -> str:
     if facts is None:
         raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_VERIFIED_FULL_FACTS_REQUIRED")
     order = stage.actor.order(stage.primary.key)
-    if order is None or order.state is not OrderState.CANCELED or order.cumulative_quantity != 0:
+    if (
+        order is None
+        or order.state is not OrderState.CANCELED
+        or order.cumulative_quantity
+        != (stage.initial.cumulative_quantity if isinstance(stage, MakerCancelStage) else 0)
+    ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_REAL_TERMINAL_QUERY_STILL_OWED")
     # These are historical DATA copied while the original receipt was live.
     # Its registry lifetime is not extended or queried after native retirement.
@@ -498,7 +597,8 @@ def check_core_data(operation: _EconomicOperation, transition: PaperTransition) 
         or actual.order_id != stage.initial.order_id
         or actual.scope != stage.initial.scope
         or actual.key != stage.initial.key
-        or actual.executed_quantity != 0
+        or actual.executed_quantity
+        != (stage.initial.cumulative_quantity if isinstance(stage, MakerCancelStage) else 0)
         or actual.status.value != "CANCELED"
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_CANCELED_TARGET_REQUIRED")

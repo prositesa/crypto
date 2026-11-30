@@ -98,6 +98,11 @@ from trader_domain.risk_ceilings import (
     guard_snapshot_hash,
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
+from trader_domain.risk_continuation import (
+    ContinuationQuantities,
+    SliceContinuation,
+    continuation_quantities,
+)
 from trader_domain.risk_inputs import (
     BracketSource,
     FundingSample,
@@ -1271,6 +1276,9 @@ class _GateRun:
         if not condition:
             self.codes.add(code)
 
+    def early_codes(self) -> tuple[RiskCode, ...]:
+        return _early_codes(self.intent, self.inputs, self.limits, self.state, self.policy)
+
     def fresh(self, at: int | None, maximum: int | None) -> bool:
         return (
             at is not None and maximum is not None and 0 <= self.inputs.now_utc_ns - at <= maximum
@@ -1835,9 +1843,7 @@ class _GateRun:
                 self.codes.add(RiskCode.WITHDRAWAL_PERMISSION_DETECTED)
 
     def run(self) -> GateReport:
-        self.codes.update(
-            _early_codes(self.intent, self.inputs, self.limits, self.state, self.policy)
-        )
+        self.codes.update(self.early_codes())
         if (
             self.policy.paper_fee_selection is not None
             or self.policy.paper_fee_effective_at_utc_ns is not None
@@ -2030,6 +2036,8 @@ def _early_codes(
     limits: RiskLimitSet,
     state: RiskState,
     policy: EvaluationPolicy,
+    *,
+    target_codes: tuple[RiskCode, ...] | None = None,
 ) -> tuple[RiskCode, ...]:
     """Collect the technical, state and explicit gate refusals before sizing anything."""
     codes = list(policy.gate_codes)
@@ -2043,7 +2051,7 @@ def _early_codes(
     if binding is not None:
         codes.append(binding)
     codes.extend(_state_codes(intent, inputs, limits, state, policy))
-    codes.extend(_target_codes(intent, inputs))
+    codes.extend(_target_codes(intent, inputs) if target_codes is None else target_codes)
     codes.extend(_geometry_codes(intent, inputs, limits, policy))
     return catalogue_order(set(codes))
 
@@ -2236,6 +2244,14 @@ class _EntryCase:
 
     minimum_query: bool = False
 
+    def _combines_held(self) -> bool:
+        return self.intent.action is IntentAction.ADD
+
+    def _exposure_rows(
+        self, inputs: RiskInputs, native_scope: RiskScope | None,
+    ) -> tuple[Exposure, ...]:
+        return book_exposures(inputs, self.policy.book_terms, native_scope=native_scope)
+
     def __init__(  # noqa: PLR0913 - the six operands, the gates and the AGGREGATE scope
         self,
         intent: TradeIntent,
@@ -2262,7 +2278,7 @@ class _EntryCase:
         self.risk_quantity = _down(
             Fraction(self.fraction) * Fraction(self.base) / Fraction(self.loss_unit), self.step
         )
-        if intent.action is IntentAction.ADD:
+        if self._combines_held():
             self.risk_quantity = self._add_risk_quantity()
         self.request_quantity = self.risk_quantity
         if self.management:
@@ -2408,10 +2424,10 @@ class _EntryCase:
         )
         _require(self.base > 0)
         native_scope = None if self.aggregate is not None else state.scope
-        exposures = book_exposures(inputs, policy.book_terms, native_scope=native_scope)
+        exposures = self._exposure_rows(inputs, native_scope)
         self.all_exposures = tuple(row for row in exposures if state.scope.covers(row.venue))
         post_add_risk = None
-        if intent.action is IntentAction.ADD:
+        if self._combines_held():
             post_accounts = tuple(
                 account.model_copy(
                     update={
@@ -2425,10 +2441,9 @@ class _EntryCase:
                 )
                 for account in inputs.accounts
             )
-            post_rows = book_exposures(
+            post_rows = self._exposure_rows(
                 inputs.model_copy(update={"accounts": post_accounts}),
-                policy.book_terms,
-                native_scope=native_scope,
+                native_scope,
             )
             post_add_risk = next(
                 (
@@ -2654,7 +2669,7 @@ class _EntryCase:
         return _down(max(Fraction(0), gain) / -cost, self.step)
 
     def _trade_loss(self, quantity: Decimal) -> Decimal:
-        if self.intent.action is not IntentAction.ADD:
+        if not self._combines_held():
             return _up(Fraction(quantity) * Fraction(self.loss_unit))
         old_move, new_move, old_cost, new_cost = self._add_risk_terms()
         count = Fraction(quantity)
@@ -3292,7 +3307,7 @@ class _EntryCase:
         total, entry = quantity, self.price
         if self.management:
             entry = _present(self.held).entry_price
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             if not (self.held is not None):
                 raise _RefusedError(RiskCode.CALC_FAILURE)
             total = _exact(Fraction(quantity) + Fraction(self.held.quantity))
@@ -3324,7 +3339,7 @@ class _EntryCase:
         wallet = notional / leverage
         if self.spec.is_inverse:
             wallet /= Fraction(entry)
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             added_margin = Fraction(quantity) * Fraction(self.unit_notional) / leverage
             if self.spec.is_inverse:
                 added_margin /= Fraction(self.price)
@@ -3418,7 +3433,7 @@ class _EntryCase:
                 RiskCode.LIMIT_LEVERAGE,
             )
             legs[0] = replace(legs[0], entry_price=held.entry_price)
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             if not (self.held is not None):
                 raise _RefusedError(RiskCode.CALC_FAILURE)
             _require(
@@ -3443,7 +3458,7 @@ class _EntryCase:
             else Fraction(self.mark) * Fraction(self.scale)
         )
         next_payment = _up(funding_notional * self.phi)
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             if not (self.held is not None):
                 raise _RefusedError(RiskCode.CALC_FAILURE)
             held_notional = Fraction(self.held.quantity) * (
@@ -3491,7 +3506,7 @@ class _EntryCase:
         _require(checked.allowed, RiskCode.LIMIT_RISK_PER_TRADE)
         increment = Fraction(checked.loss_usd) + Fraction(next_payment)
         fast_charge = increment
-        if self.intent.action is IntentAction.ADD or self.management:
+        if self._combines_held() or self.management:
             existing = next((p for p in self.facts.positions if p.symbol == self.spec.symbol), None)
             old = _present(existing)
             # With fixed U_pool, its max(0, U_pool + sum A) charge is 1-Lipschitz.
@@ -3561,7 +3576,7 @@ class _EntryCase:
 
     def _fence_leverage(self, quantity: Decimal, leverage: int) -> None:
         reference, total_quantity = self.price, quantity
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             held = _present(self.held)
             total_quantity = _exact(Fraction(held.quantity) + Fraction(quantity))
             reference = combined_entry(
@@ -3694,7 +3709,7 @@ class _EntryCase:
         levels = range(1, top + 1)
         if self.management:
             return self._management_size(top)
-        if self.intent.action is IntentAction.ADD:
+        if self._combines_held():
             held = _present(self.held)
             _require(held.leverage <= top, RiskCode.LIMIT_LEVERAGE)
             levels = range(held.leverage, held.leverage + 1)
@@ -3922,28 +3937,29 @@ class _EntryCase:
             ),
         ).sealed()
         result = GateAnswer(verdict=verdict, approval=approval)
+        _require(self._verify_candidate(internal_policy, result))
+        if policy.dry_run:
+            public = verdict.model_copy(update={"dry_run": True, "reservation_id": None})
+            return GateAnswer(verdict=public, approval=None)
+        return result
+
+    def _verify_candidate(self, policy: EvaluationPolicy, result: GateAnswer) -> bool:
         from trader_domain.risk_verify import (  # noqa: PLC0415
             verify_approval,
             verify_minimum_approval,
         )
 
         verify = verify_minimum_approval if self.minimum_query else verify_approval
-        _require(
-            verify(
-                intent,
-                self.inputs,
-                self.limits,
-                self.state,
-                self.derived,
-                internal_policy,
-                result,
-                aggregate=self.aggregate,
-            )
+        return verify(
+            self.intent,
+            self.inputs,
+            self.limits,
+            self.state,
+            self.derived,
+            policy,
+            result,
+            aggregate=self.aggregate,
         )
-        if policy.dry_run:
-            public = verdict.model_copy(update={"dry_run": True, "reservation_id": None})
-            return GateAnswer(verdict=public, approval=None)
-        return result
 
     def _protection_answer(self, sized: _Sized) -> GateAnswer:
         """A management payload cannot become a new entry, position or reservation."""
@@ -4060,6 +4076,122 @@ class _MinimumEntryCase(_EntryCase):
     """Private fixed-quantity query context; the ordinary context remains default."""
 
     minimum_query = True
+
+
+class _ContinuationGateRun(_GateRun):
+    """The proven parent's own target is a continuation, never an unrelated entry."""
+
+    def early_codes(self) -> tuple[RiskCode, ...]:
+        # The complete raw continuation proof ran before constructing this case.
+        # State, geometry, expiry and all other ordinary gates remain unchanged.
+        return _early_codes(
+            self.intent, self.inputs, self.limits, self.state, self.policy, target_codes=(),
+        )
+
+
+class _ContinuationEntryCase(_EntryCase):
+    def __init__(  # noqa: PLR0913 - complete original operands plus explicit continuation proof
+        self,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        state: RiskState,
+        derived: DerivedInputs,
+        policy: EvaluationPolicy,
+        gates: GateReport,
+        *,
+        aggregate: AggregateContext | None = None,
+        continuation: SliceContinuation,
+        quantities: ContinuationQuantities,
+    ) -> None:
+        self.continuation, self.quantities = continuation, quantities
+        super().__init__(intent, inputs, limits, state, derived, policy, gates, aggregate=aggregate)
+        remaining = _exact(quantities.unsent_quantity)
+        self.risk_quantity = min(self.risk_quantity, remaining)
+        self.request_quantity = remaining
+
+    def _combines_held(self) -> bool:
+        return self.held is not None
+
+    def _exposure_rows(
+        self, inputs: RiskInputs, native_scope: RiskScope | None,
+    ) -> tuple[Exposure, ...]:
+        rows = super()._exposure_rows(inputs, native_scope)
+        # Keep the genuine source row. In this calculation the unsent candidate
+        # replaces only this proven own reservation; its actual position stays.
+        return tuple(row for row in rows if not (
+            row.kind is ExposureKind.RESERVATION and row.key == self.intent.instrument_key
+        ))
+
+    def _verify_candidate(self, policy: EvaluationPolicy, result: GateAnswer) -> bool:
+        from trader_domain.risk_verify import verify_slice_continuation  # noqa: PLC0415
+
+        return verify_slice_continuation(
+            self.intent, self.inputs, self.limits, self.state, self.derived, policy, result,
+            continuation=self.continuation, aggregate=self.aggregate,
+        )
+
+
+def evaluate_slice_continuation(  # noqa: PLR0913 - the original six risk operands and scope
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+    *,
+    continuation: SliceContinuation,
+    aggregate: AggregateContext | None = None,
+) -> GateAnswer:
+    """Fresh PAPER child approval inside the original open reservation, never LIVE.
+
+    The entire unsent remainder must fit current risk. No original deadline is
+    extended: the original intent TTL still applies, while the newly verified
+    child approval has its own ordinary short validity. The application retains
+    the immutable parent receipt and commits the child through its native owner.
+    """
+    gates = GateReport(codes=(RiskCode.CALC_FAILURE,), notes=("CONTINUATION_INVALID",))
+    try:
+        inputs = inputs.canonical_snapshot()
+        quantities = continuation_quantities(intent, inputs, continuation)
+        limits, state, derived, policy = (
+            _present(limits), _present(state), _present(derived), _present(policy),
+        )
+        policy = replace(policy, dry_run=False, reservation_id=quantities.reservation_id)
+        gates = _ContinuationGateRun(intent, inputs, limits, state, policy, aggregate).run()
+        if not gates.open:
+            return GateAnswer(verdict=_verdict(
+                intent, inputs, limits, effect=IntentEffect.RISK_INCREASING,
+                codes=gates.codes, policy=policy, derived=derived, aggregate=aggregate, gates=gates,
+            ), approval=None)
+        case = _ContinuationEntryCase(
+            intent, inputs, limits, state, derived, policy, gates, aggregate=aggregate,
+            continuation=continuation, quantities=quantities,
+        )
+        sized = case.search()
+        _require(Fraction(sized.quantity) == quantities.unsent_quantity,
+                 sized.binding or RiskCode.LIMIT_RISK_PER_TRADE)
+        result = case.answer(sized)
+        parent, child = _present(continuation.prior.approval), _present(result.approval)
+        _require(
+            child.target_leverage == parent.target_leverage
+            and child.entry_price == parent.entry_price
+            and child.time_in_force is parent.time_in_force
+            and child.stop == parent.stop and child.reservation_id == parent.reservation_id,
+            RiskCode.POSITION_CONFLICT,
+        )
+    except (_RefusedError, BookError, StatsError, AggregateError) as error:
+        return GateAnswer(verdict=_verdict(
+            intent, inputs, limits, effect=IntentEffect.RISK_INCREASING, codes=(error.code,),
+            policy=policy, derived=derived, aggregate=aggregate, gates=gates,
+        ), approval=None)
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
+        return GateAnswer(verdict=_verdict(
+            intent, inputs, limits, effect=IntentEffect.RISK_INCREASING,
+            codes=(RiskCode.CALC_FAILURE,), policy=policy, gates=gates,
+        ), approval=None)
+    else:
+        return result
 
 
 def _entry(  # noqa: PLR0913 - the six operands, the gates and the AGGREGATE scope (MV14b)

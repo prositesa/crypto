@@ -26,8 +26,9 @@ Copyright (c) 2017-present CCXT contributors), with native models and stricter
 completion checks. No external signer or key holder is installed.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from decimal import Decimal
+from types import MethodType
 from typing import Final
 
 from trader.adapters.base.gate_read import GateReader, SignedReads, not_built
@@ -50,7 +51,7 @@ from trader.adapters.base.read_parse import (
 from trader.adapters.okx.outcomes import HTTP_OK, classify_okx_read
 from trader.adapters.okx.trade_endpoints import WRITE_TABLE
 from trader_domain.canonical_json import CanonicalJsonError, loads_strict
-from trader_domain.clock import Clock
+from trader_domain.clock import Clock, ClockOffsetUnavailableError
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
@@ -80,6 +81,9 @@ ALGOS_PENDING: Final = "/api/v5/trade/orders-algo-pending"
 FILLS: Final = "/api/v5/trade/fills"
 FILLS_HISTORY: Final = "/api/v5/trade/fills-history"
 ORDERS_HISTORY: Final = "/api/v5/trade/orders-history-archive"
+ORDERS_RECENT_HISTORY: Final = "/api/v5/trade/orders-history"
+UNFILLED_CANCEL_RETENTION_MS: Final = 2 * 60 * 60 * 1000
+"""OKX's documented retention, not a configurable request/functional-wait timeout."""
 ALGOS_HISTORY: Final = "/api/v5/trade/orders-algo-history"
 BILLS_HISTORY: Final = "/api/v5/account/bills-archive"
 POSITIONS: Final = "/api/v5/account/positions"
@@ -149,6 +153,10 @@ def classify_okx_answer(http_status: int, body: str) -> ClassifiedOutcome:
 
 def _shape() -> ClassifiedOutcome:
     return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_SHAPE)
+
+
+def _history_unproved() -> ClassifiedOutcome:
+    return ClassifiedOutcome(OutcomeClass.INDETERMINATE, "read:okx_history_retention_unproved")
 
 
 def _window(start_ms: object, end_ms: object) -> bool:
@@ -228,12 +236,20 @@ class OkxReconReads(PendingVenueReads):
     """The signed reads of one OKX swap account; the service composes the reader."""
 
     def __init__(
-        self, scope: VenueScope, reader: GateReader | None, *, clock: Clock | None = None
+        self,
+        scope: VenueScope,
+        reader: GateReader | None,
+        *,
+        clock: Clock | None = None,
+        history_utc_ns: Callable[[], int | None] | None = None,
     ) -> None:
         if scope != VenueScope(book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=SEGMENT):
             raise ValueError("the LIVE OKX swap scope is required (signed reads)")
         self._scope = scope
         self._clock = clock
+        # Actual corrected exchange UTC producer. The raw deadline/store Clock
+        # alone cannot prove venue retention, even when its host UTC is skewed.
+        self._history_utc_ns = history_utc_ns
         self._reads = SignedReads(
             reader, venue=VenueId.OKX, segment=SEGMENT.value, classify=classify_okx_answer
         )
@@ -241,6 +257,23 @@ class OkxReconReads(PendingVenueReads):
     @property
     def scope(self) -> VenueScope:
         return self._scope
+
+    def bind_history_utc_ns(self, callback: Callable[[], int | None]) -> None:
+        """Bind the actual corrected UTC producer at startup; never replace one."""
+        if not callable(callback):
+            raise TypeError("a corrected exchange UTC callback is required")
+        current = self._history_utc_ns
+        if current is None:
+            self._history_utc_ns = callback
+            return
+        same_bound_method = (
+            isinstance(current, MethodType)
+            and isinstance(callback, MethodType)
+            and current.__self__ is callback.__self__
+            and current.__func__ is callback.__func__
+        )
+        if current is not callback and not same_bound_method:
+            raise ValueError("the corrected exchange UTC producer is already bound")
 
     def _base(self, key: InstrumentKey | None) -> dict[str, str]:
         if key is not None and key != InstrumentKey(SEGMENT, key.symbol):
@@ -547,28 +580,67 @@ class OkxReconReads(PendingVenueReads):
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 
-    async def orders_since(
+    async def orders_since(  # noqa: PLR0911 - explicit missing/failure/retention outcomes
         self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
     ) -> VenueResult[tuple[VenueOrder, ...]]:
-        """Read the native archive, then select actual update times (not creation times)."""
+        """Join recent/archive stores without certifying expired zero-fill cancellations.
+
+        The archive omits canceled orders with no fills. The recent store retains
+        them for two hours only, so even an empty joined result proves coverage
+        only inside that retention at actual read completion. begin/end filter
+        creation time; select requested update times here instead.
+        """
         if not _window(since_ms, until_ms):
             return VenueResult(
                 ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:window_refused"), None
             )
+        if self._history_utc_ns is None:
+            return VenueResult(_history_unproved(), None)
         try:
+            read_now = self._history_now_ms()
+            end = read_now if until_ms is None else until_ms
+            if (
+                since_ms > read_now
+                or end > read_now
+                or read_now - since_ms >= UNFILLED_CANCEL_RETENTION_MS
+            ):
+                return VenueResult(_history_unproved(), None)
             params = self._base(key)
-            outcome, found = await self._list(ORDERS_HISTORY, params, "ordId", deadline_ns)
-            if found is None:
-                return VenueResult(outcome, None)
-            selected = [
-                row
-                for row in found
-                if required_millis(row, "uTime") >= since_ms
-                and (until_ms is None or required_millis(row, "uTime") <= until_ms)
-            ]
-            return VenueResult(outcome, tuple(self._order(row, key) for row in selected))
+            joined: dict[str, VenueOrder] = {}
+            outcome = _shape()
+            for path in (ORDERS_RECENT_HISTORY, ORDERS_HISTORY):
+                outcome, found = await self._list(path, params, "ordId", deadline_ns)
+                if found is None:
+                    return VenueResult(outcome, None)
+                for row in found:
+                    required_millis(row, "uTime")
+                    order = self._order(row, key)
+                    previous = joined.get(order.order_id)
+                    if previous is not None and previous != order:
+                        return VenueResult(_shape(), None)
+                    joined[order.order_id] = order
+            if self._history_now_ms() - since_ms >= UNFILLED_CANCEL_RETENTION_MS:
+                return VenueResult(_history_unproved(), None)
+            selected = tuple(
+                order
+                for order in joined.values()
+                if order.update_time_ms is not None and since_ms <= order.update_time_ms <= end
+            )
+            return VenueResult(outcome, selected)
+        except ClockOffsetUnavailableError:
+            return VenueResult(_history_unproved(), None)
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
+
+    def _history_now_ms(self) -> int:
+        if self._history_utc_ns is None:
+            raise ReadShapeError("history_retention_clock_missing")
+        now = self._history_utc_ns()
+        if now is None:
+            raise ClockOffsetUnavailableError("history retention needs corrected exchange UTC")
+        if type(now) is not int or now < 0:
+            raise ReadShapeError("history_retention_clock_invalid")
+        return now // 1_000_000
 
     async def algos_since(  # noqa: PLR0911 - each missing native history fact fails the full read
         self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int

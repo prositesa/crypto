@@ -91,6 +91,7 @@ def test_v2_transports_native_totals_and_actual_fee_assets_for_every_venue(
         ("USDC", "-0.01"),
     ]
     assert summary.child_count == 1
+    assert summary.fee_convention == "COST_POSITIVE"
     assert summary.audit_sequence == 7
 
 

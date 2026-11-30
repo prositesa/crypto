@@ -361,7 +361,7 @@ def _executable_context(
 
     if unit.context is None or not unit.records:
         raise PaperConfigurationUnavailable("native executable original context unavailable")
-    if work._kind is NativePaperWorkKind.ENTRY:
+    if work._kind in {NativePaperWorkKind.ENTRY, NativePaperWorkKind.SLICE}:
         return bound_decision_context(unit.context)
     return _replayed_context(unit.context, unit.records[-1], unit.answer)
 
@@ -1704,7 +1704,10 @@ class NativePaperConfigurationOwner:
             or (not same_financial_root(observed.root, work._before))
             or (observed.epoch is not self._epoch)
             or (SystemClock.monotonic_ns(clock) >= observed.deadline_ns)
-            or (work._kind is NativePaperWorkKind.ENTRY and observed.coordinate != work._coordinate)
+            or (
+                work._kind in {NativePaperWorkKind.ENTRY, NativePaperWorkKind.SLICE}
+                and observed.coordinate != work._coordinate
+            )
         ):
             raise PaperConfigurationUnavailable("native executable configuration read unavailable")
         unit = work.unit()

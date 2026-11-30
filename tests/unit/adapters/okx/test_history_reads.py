@@ -18,9 +18,12 @@ from trader.adapters.okx.recon_reads import (
     FILLS_HISTORY,
     HISTORY_STATES,
     ORDERS_HISTORY,
+    ORDERS_RECENT_HISTORY,
+    UNFILLED_CANCEL_RETENTION_MS,
     OkxReconReads,
 )
 from trader.recon.recovery import IncomeClass, classify_income
+from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer
 from trader_domain.outcomes import OutcomeClass
@@ -124,7 +127,8 @@ def algo(kind: str, state: str, **changes: object) -> dict[str, object]:
 
 
 def reads(reader: Reader | None) -> OkxReconReads:
-    return OkxReconReads(scope(OKX), reader)
+    clock = ManualClock(END * 1_000_000)
+    return OkxReconReads(scope(OKX), reader, clock=clock, history_utc_ns=clock.now_utc_ns)
 
 
 def test_bill_components_conserve_cash_and_keep_signed_rebate_and_funding() -> None:
@@ -227,7 +231,7 @@ def test_older_fills_page_bill_ids_but_filter_actual_fill_time() -> None:
 
 def test_normal_history_and_algo_history_are_distinct_native_stores() -> None:
     def handler(request: ReadRequest) -> object:
-        if request.target == ORDERS_HISTORY:
+        if request.target in {ORDERS_HISTORY, ORDERS_RECENT_HISTORY}:
             return okx_data([order()])
         assert request.target == ALGOS_HISTORY
         return okx_data([algo(request.params["ordType"], request.params["state"])])
@@ -256,6 +260,132 @@ def test_normal_history_and_algo_history_are_distinct_native_stores() -> None:
         if request.target == ALGOS_HISTORY
     )
     assert set(reader.deadlines) == {DEADLINE}
+
+
+def test_recent_zero_fill_cancellation_is_not_lost_from_the_archive_join() -> None:
+    canceled = order("cancel", state="canceled", accFillSz="0", cTime="1", uTime=str(START + 1))
+    reader = Reader(
+        lambda request: okx_data([canceled] if request.target == ORDERS_RECENT_HISTORY else [])
+    )
+    result = asyncio.run(
+        reads(reader).orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE)
+    )
+    assert result.snapshot is not None
+    assert len(result.snapshot) == 1
+    assert result.snapshot[0].status is OrderStatus.CANCELED
+    assert result.snapshot[0].executed_quantity == 0
+    assert [request.target for request in reader.calls] == [ORDERS_RECENT_HISTORY, ORDERS_HISTORY]
+    assert reader.deadlines == [DEADLINE, DEADLINE]
+    assert all(
+        "begin" not in request.params and "end" not in request.params for request in reader.calls
+    )
+
+
+@pytest.mark.parametrize("conflicting", [False, True])
+def test_joined_history_deduplicates_overlap_but_never_conflicting_order_facts(
+    *, conflicting: bool
+) -> None:
+    recent = order()
+    archive = order(sz="3") if conflicting else order()
+    reader = Reader(
+        lambda request: okx_data([recent if request.target == ORDERS_RECENT_HISTORY else archive])
+    )
+    result = asyncio.run(
+        reads(reader).orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE)
+    )
+    if conflicting:
+        assert result.snapshot is None
+        assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    else:
+        assert result.snapshot is not None
+        assert len(result.snapshot) == 1
+
+
+@pytest.mark.parametrize(
+    ("now_ms", "since_ms", "until_ms"),
+    [
+        (END + UNFILLED_CANCEL_RETENTION_MS, START, END),
+        (END, END - UNFILLED_CANCEL_RETENTION_MS, END),
+        (END, START, END + 1),
+        (END, END + 1, None),
+    ],
+)
+def test_an_old_or_future_window_is_not_certified_even_when_the_archive_is_empty(
+    now_ms: int, since_ms: int, until_ms: int | None
+) -> None:
+    reader = Reader(lambda _request: okx_data([]))
+    clock = ManualClock(now_ms * 1_000_000)
+    face = OkxReconReads(scope(OKX), reader, clock=clock, history_utc_ns=clock.now_utc_ns)
+    result = asyncio.run(
+        face.orders_since(key(OKX), since_ms, until_ms=until_ms, deadline_ns=DEADLINE)
+    )
+    assert result.snapshot is None
+    assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert reader.calls == []
+
+
+def test_raw_host_clock_does_not_stand_in_for_corrected_exchange_retention_time() -> None:
+    reader = Reader(lambda _request: okx_data([]))
+    raw = ManualClock((END - 60_000) * 1_000_000)
+    missing = OkxReconReads(scope(OKX), reader, clock=raw)
+    result = asyncio.run(missing.orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE))
+    assert result.snapshot is None
+    assert reader.calls == []
+    corrected = ManualClock(END * 1_000_000)
+    available = OkxReconReads(scope(OKX), reader, clock=raw, history_utc_ns=corrected.now_utc_ns)
+    result = asyncio.run(
+        available.orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE)
+    )
+    assert result.snapshot == ()
+
+
+def test_startup_binding_accepts_the_same_corrected_producer_and_rejects_replacement() -> None:
+    reader = Reader(lambda _request: okx_data([]))
+    clock = ManualClock(END * 1_000_000)
+    face = OkxReconReads(scope(OKX), reader, clock=clock)
+    face.bind_history_utc_ns(clock.now_utc_ns)
+    face.bind_history_utc_ns(clock.now_utc_ns)
+    with pytest.raises(ValueError, match="already bound"):
+        face.bind_history_utc_ns(ManualClock(END * 1_000_000).now_utc_ns)
+    result = asyncio.run(face.orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE))
+    assert result.snapshot == ()
+
+
+def test_unavailable_corrected_exchange_time_does_not_certify_empty_history() -> None:
+    reader = Reader(lambda _request: okx_data([]))
+    face = OkxReconReads(scope(OKX), reader, history_utc_ns=lambda: None)
+    result = asyncio.run(face.orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE))
+    assert result.snapshot is None
+    assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert reader.calls == []
+
+
+def test_retention_is_rechecked_after_all_pages_with_the_same_original_deadline() -> None:
+    clock = ManualClock(END * 1_000_000)
+
+    def handler(request: ReadRequest) -> object:
+        if request.target == ORDERS_HISTORY:
+            clock.advance_ns(UNFILLED_CANCEL_RETENTION_MS * 1_000_000)
+        return okx_data([])
+
+    reader = Reader(handler)
+    face = OkxReconReads(scope(OKX), reader, clock=clock, history_utc_ns=clock.now_utc_ns)
+    result = asyncio.run(face.orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE))
+    assert result.snapshot is None
+    assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert reader.deadlines == [DEADLINE, DEADLINE]
+
+
+@pytest.mark.parametrize("failed", [ORDERS_RECENT_HISTORY, ORDERS_HISTORY])
+def test_one_failed_normal_history_store_never_returns_a_partial_success(failed: str) -> None:
+    reader = Reader(
+        lambda request: okx_data([], code="50013") if request.target == failed else okx_data([])
+    )
+    result = asyncio.run(
+        reads(reader).orders_since(key(OKX), START, until_ms=END, deadline_ns=DEADLINE)
+    )
+    assert result.snapshot is None
+    assert result.outcome.outcome_class is OutcomeClass.RETRYABLE_FAILURE
 
 
 def test_one_failed_algo_partition_invalidates_the_whole_history() -> None:

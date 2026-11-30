@@ -12,15 +12,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from trader_domain.contract_family import QuantityUnit, quantity_unit_of
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from trader.store.repos.execution_summary import ExecutionRows, ExecutionSummaryRepository
     from trader.store.repos.models import OrderRow, PaperOrderRow
-    from trader_domain.risk_intent import RiskBook
-    from trader_domain.venues import InstrumentKey
 
 _DISPLAY_CONTEXT = Context(prec=34, rounding=ROUND_HALF_EVEN)
 _UNRESOLVED = frozenset({"SENT", "UNKNOWN", "ACCEPTED_PENDING"})
@@ -67,22 +67,39 @@ class ExecutionSummary:
     incomplete_reasons: tuple[str, ...]
     audit_sequence: int | None
     read_error_type: str | None = None
+    fee_convention: Literal["COST_POSITIVE"] = "COST_POSITIVE"
 
 
 class ExecutionSummarySource(Protocol):
     async def read_summary(
-        self, intent_id: str, book: RiskBook, key: InstrumentKey,
+        self,
+        intent_id: str,
+        book: RiskBook,
+        key: InstrumentKey,
     ) -> ExecutionSummary: ...
 
 
 def unavailable_summary(
-    intent_id: str, book: RiskBook, key: InstrumentKey, error_type: str,
+    intent_id: str,
+    book: RiskBook,
+    key: InstrumentKey,
+    error_type: str,
 ) -> ExecutionSummary:
     return ExecutionSummary(
-        intent_id=intent_id, book=book, key=key, quantity_unit=quantity_unit_of(key.segment),
-        requested_quantity=None, confirmed_filled_quantity=None, remaining_quantity=None,
-        completion_fraction=None, weighted_average_price=None, fees=(), fees_complete=False,
-        children=(), incomplete_reasons=("SUMMARY_UNAVAILABLE",), audit_sequence=None,
+        intent_id=intent_id,
+        book=book,
+        key=key,
+        quantity_unit=quantity_unit_of(key.segment),
+        requested_quantity=None,
+        confirmed_filled_quantity=None,
+        remaining_quantity=None,
+        completion_fraction=None,
+        weighted_average_price=None,
+        fees=(),
+        fees_complete=False,
+        children=(),
+        incomplete_reasons=("SUMMARY_UNAVAILABLE",),
+        audit_sequence=None,
         read_error_type=error_type,
     )
 
@@ -99,7 +116,7 @@ def _exact(value: Fraction) -> Decimal:
     if denominator != 1:
         raise ValueError("EXECUTION_SUMMARY_NONTERMINATING_AMOUNT")
     scale = max(twos, fives)
-    integer = value.numerator * (10 ** scale // value.denominator)
+    integer = value.numerator * (10**scale // value.denominator)
     digits = tuple(int(char) for char in str(abs(integer)))
     return Decimal((int(integer < 0), digits, -scale))
 
@@ -109,15 +126,30 @@ def _quotient(value: Fraction) -> Decimal:
         return Decimal(value.numerator) / Decimal(value.denominator)
 
 
-def _order_index(rows: ExecutionRows) -> tuple[
-    dict[str, OrderRow | PaperOrderRow], dict[str, list[OrderRow | PaperOrderRow]],
+def _order_index(
+    rows: ExecutionRows,
+) -> tuple[
+    dict[str, OrderRow | PaperOrderRow],
+    dict[str, list[OrderRow | PaperOrderRow]],
 ]:
     by_client: dict[str, OrderRow | PaperOrderRow] = {}
     by_order: dict[str, list[OrderRow | PaperOrderRow]] = {}
     for order in rows.orders:
-        if (order.intent_id, order.book, order.venue_id, order.venue, order.symbol,
-                order.purpose) != (rows.intent_id, rows.book, rows.key.venue,
-                                   rows.key.segment, rows.key.symbol, "PRIMARY"):
+        if (
+            order.intent_id,
+            order.book,
+            order.venue_id,
+            order.venue,
+            order.symbol,
+            order.purpose,
+        ) != (
+            rows.intent_id,
+            rows.book,
+            rows.key.venue,
+            rows.key.segment,
+            rows.key.symbol,
+            "PRIMARY",
+        ):
             raise ValueError("EXECUTION_SUMMARY_FOREIGN_CHILD_SCOPE")
         by_client[order.client_id] = order
         if order.order_id is not None:
@@ -136,7 +168,8 @@ class _FillTotals:
 
 
 def _fill_child(
-    client_id: str | None, order_id: str,
+    client_id: str | None,
+    order_id: str,
     indices: tuple[dict[str, OrderRow | PaperOrderRow], dict[str, list[OrderRow | PaperOrderRow]]],
 ) -> OrderRow | PaperOrderRow | None:
     by_client, by_order = indices
@@ -157,7 +190,10 @@ def _fill_totals(rows: ExecutionRows) -> _FillTotals:
     identities: set[tuple[object, ...]] = set()
     for fill in rows.fills:
         if (fill.book, fill.venue_id, fill.venue, fill.symbol) != (
-            rows.book, rows.key.venue, rows.key.segment, rows.key.symbol,
+            rows.book,
+            rows.key.venue,
+            rows.key.segment,
+            rows.key.symbol,
         ):
             raise ValueError("EXECUTION_SUMMARY_FOREIGN_FILL_SCOPE")
         identity = (fill.venue_id, fill.venue, fill.symbol, fill.trade_id)
@@ -183,7 +219,12 @@ def _fill_totals(rows: ExecutionRows) -> _FillTotals:
             totals.fee_complete = False
         else:
             asset = fill.commission_asset
-            totals.fees[asset] = totals.fees.get(asset, Fraction(0)) + Fraction(fill.commission)
+            cost = Fraction(fill.commission)
+            # LIVE OKX persists the API's cash-flow sign (charge negative).
+            # The other LIVE venues and the local PAPER/SIM matcher store costs.
+            if rows.book is RiskBook.LIVE and rows.key.venue is VenueId.OKX:
+                cost = -cost
+            totals.fees[asset] = totals.fees.get(asset, Fraction(0)) + cost
     return totals
 
 
@@ -191,9 +232,13 @@ def _requested_quantity(rows: ExecutionRows) -> Decimal | None:
     if len(rows.reservations) != 1:
         return None
     reservation = rows.reservations[0]
-    if (reservation.intent_id, reservation.book, reservation.venue_id, reservation.venue,
-            reservation.symbol) != (rows.intent_id, rows.book, rows.key.venue,
-                                    rows.key.segment, rows.key.symbol):
+    if (
+        reservation.intent_id,
+        reservation.book,
+        reservation.venue_id,
+        reservation.venue,
+        reservation.symbol,
+    ) != (rows.intent_id, rows.book, rows.key.venue, rows.key.segment, rows.key.symbol):
         raise ValueError("EXECUTION_SUMMARY_FOREIGN_RESERVATION_SCOPE")
     return reservation.quantity if reservation.quantity > 0 else None
 
@@ -212,10 +257,17 @@ def summarize(rows: ExecutionRows) -> ExecutionSummary:
             fee_complete = False
         if order.state in _UNRESOLVED:
             issues.add("ORDER_OUTCOME_UNRESOLVED")
-        children.append(ChildExecutionSummary(
-            order.client_id, order.order_id, order.state, order.qty, order.cum_qty,
-            observed, complete,
-        ))
+        children.append(
+            ChildExecutionSummary(
+                order.client_id,
+                order.order_id,
+                order.state,
+                order.qty,
+                order.cum_qty,
+                observed,
+                complete,
+            )
+        )
     requested = _requested_quantity(rows)
     if requested is None:
         issues.add("MISSING_OR_AMBIGUOUS_APPROVED_QUANTITY")
@@ -231,14 +283,25 @@ def summarize(rows: ExecutionRows) -> ExecutionSummary:
             remaining = _exact(Fraction(requested) - quantity)
             completion = _quotient(quantity / Fraction(requested))
     fill_issues = quantity_issues - {
-        "MISSING_OR_AMBIGUOUS_APPROVED_QUANTITY", "ORDER_OUTCOME_UNRESOLVED",
+        "MISSING_OR_AMBIGUOUS_APPROVED_QUANTITY",
+        "ORDER_OUTCOME_UNRESOLVED",
     }
     average = _quotient(notional / quantity) if quantity > 0 and not fill_issues else None
     return ExecutionSummary(
-        rows.intent_id, rows.book, rows.key, quantity_unit_of(rows.key.segment),
-        requested, confirmed, remaining, completion, average,
+        rows.intent_id,
+        rows.book,
+        rows.key,
+        quantity_unit_of(rows.key.segment),
+        requested,
+        confirmed,
+        remaining,
+        completion,
+        average,
         tuple(FeeTotal(asset, _exact(amount)) for asset, amount in sorted(fees.items())),
-        fee_complete, tuple(children), tuple(sorted(issues)), rows.audit_sequence,
+        fee_complete,
+        tuple(children),
+        tuple(sorted(issues)),
+        rows.audit_sequence,
     )
 
 
@@ -249,6 +312,9 @@ class NativeExecutionSummaries:
         self._repository = repository
 
     async def read_summary(
-        self, intent_id: str, book: RiskBook, key: InstrumentKey,
+        self,
+        intent_id: str,
+        book: RiskBook,
+        key: InstrumentKey,
     ) -> ExecutionSummary:
         return summarize(await self._repository.read(intent_id, book, key))

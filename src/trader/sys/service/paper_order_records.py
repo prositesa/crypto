@@ -65,6 +65,7 @@ if TYPE_CHECKING:
 
 @dataclass(slots=True)
 class _ActorState:
+    slices: dict[asyncio.Task[object], DispatchKey] = field(default_factory=dict)
     entry_cancels: dict[asyncio.Task[object], paper_entry_cancel.EntryCancelStage] = field(
         default_factory=dict
     )
@@ -174,6 +175,62 @@ class NativePaperOrderRecords:
         owner.state.plans, owner.state.scope = publication.plans, planned.scope
         owner.state.boot_id = engine._boot_id
         owner.state.engine = weakref.ref(engine)
+        prior = owner.repository._slice_actor
+        if prior is not None and prior() is not None:
+            raise InvalidCommit("PAPER_SLICE_SINGLE_ORIGINAL_ACTOR_REQUIRED")
+        owner.repository._slice_actor = weakref.ref(self)
+
+    def check_slice_input(self, value: object, *, caller: bool, current: bool) -> None:
+        """Validate this actual actor's registered Task, engine, row and predecessor."""
+        from trader.risk.paper_maker_cancel import original_plan  # noqa: PLC0415 -- Original native custody or late module cycle.
+        from trader.risk.paper_slices import PaperSliceInput  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+        owner = _cleanup_owned(self)
+        engine = _engine(self, owner)
+        if type(value) is not PaperSliceInput:
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_CAPTURE_REQUIRED")
+        lease = owner.state.tasks.get(value.task)
+        if (
+            value.actor is not self
+            or value.repository is not owner.repository
+            or lease is None
+            or lease is not value.lease
+            or lease.engine() is not engine
+            or (caller and asyncio.current_task() is not value.task)
+            or owner.clock.monotonic_ns() >= value.deadline_ns
+            or lease.system
+            or value.record.key.purpose is not DispatchPurpose.PRIMARY
+            or value.record.scope != owner.state.scope
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_ACTOR_TASK_REQUIRED")
+        if current and (
+            not same_financial_root(owner.repository._capture_root(), value.root)
+            or owner.repository.machine_snapshot() is not value.machine
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_PREDECESSOR_CHANGED")
+        if value.action == "CHILD":
+            if (
+                lease.recovery
+                or owner.state.slices.get(value.task) != value.record.key
+                or (current and self.record(value.record.key) is not None)
+                or value.plan_origin_json is None
+                or value.known is None
+                or value.order is None
+                or value.risk is None
+                or value.recheck is None
+            ):
+                raise InvalidCommit("PAPER_SLICE_ORIGINAL_PLANNED_CHILD_REQUIRED")
+            payload = original_plan(value.plan_origin_json)
+            if payload.get("record_json") != canonical_bytes(value.record.body()).decode("ascii"):
+                raise InvalidCommit("PAPER_SLICE_ORIGINAL_PLAN_CHANGED")
+        elif self.record(value.record.key) != value.record:
+            raise InvalidCommit("PAPER_SLICE_ACTUAL_AUDITED_CHILD_REQUIRED")
+        if value.action == "OPEN" and (
+            lease.recovery
+            or self.dispatch_state(value.record.key) != "CREATED"
+            or dict(lease.entries).get(value.record.key) != canonical_bytes(value.record.body())
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_FIRST_TX1_REQUIRED")
 
     def check_available(self) -> None:
         owner = _owned(self)
@@ -184,6 +241,49 @@ class NativePaperOrderRecords:
         if _engine(self, owner) is not engine:
             raise InvalidCommit("PAPER_RECORDS_ORIGINAL_ENGINE_REQUIRED")
         _enter_task(owner, engine, recovery=False)
+
+    def enter_slice(self, engine: ExecEngine, key: DispatchKey) -> None:
+        """Borrow the submitting Task's real lease for one child, never a new admission."""
+        owner = _owned(self)
+        task, lease = _task(self, owner, engine)
+        if type(key) is not DispatchKey:
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_KEY_REQUIRED")
+        first = self.record(DispatchKey(key.intent_id, DispatchPurpose.PRIMARY, 0, 0))
+        snapshot = owner.repository.read(RiskBook.PAPER)
+        schedules = (
+            ()
+            if snapshot is None
+            else tuple(
+                schedule_view(item)
+                for item in snapshot.ledger.items
+                if item.spec.original.intent_id == key.intent_id and item.binding is not None
+            )
+        )
+        if (
+            type(key) is not DispatchKey
+            or key.purpose is not DispatchPurpose.PRIMARY
+            or key.attempt != 0
+            or key.slice <= 0
+            or lease.recovery
+            or lease.system
+            or task in owner.state.slices
+            or key.intent_id not in engine._reservations
+            or first is None
+            or dict(lease.entries).get(first.key) != canonical_bytes(first.body())
+            or len(schedules) != 1
+            or schedules[0] is None
+            or schedules[0].ended
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_OPEN_PARENT_REQUIRED")
+        owner.state.slices[task] = key
+
+    def leave_slice(self, engine: ExecEngine, key: DispatchKey) -> None:
+        """Return only the child borrowing; the outer submit still owns its lease."""
+        owner = _retiring_owned(self)
+        task, _lease = _task(self, owner, engine)
+        if owner.state.slices.get(task) != key:
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_BORROWING_REQUIRED")
+        del owner.state.slices[task]
 
     async def begin_settings(
         self, intent: TradeIntent, *, deadline_ns: int
@@ -530,8 +630,18 @@ class NativePaperOrderRecords:
     async def finish_recovery_async(self, engine: ExecEngine) -> None:
         owner = _cleanup_owned(self)
         _task_value, lease = _task(self, owner, engine)
-        if not lease.recovery or engine._twap is not None:
+        if not lease.recovery:
             raise InvalidCommit("PAPER_RECORDS_SCOPED_NATIVE_SCHEDULE_OWNER_REQUIRED")
+        if engine._twap is not None:
+            from trader.sys.service.paper_twap import NativePaperSlices  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+            admission = engine._twap._admission
+            if (
+                type(admission) is not NativePaperSlices
+                or admission._execution._records is not self
+            ):
+                raise InvalidCommit("PAPER_RECORDS_SCOPED_NATIVE_SCHEDULE_OWNER_REQUIRED")
+            await admission.recover_open_async()
         book = owner.repository.read(RiskBook.PAPER)
         scope = owner.state.scope
         if book is None or scope is None:
@@ -541,8 +651,8 @@ class NativePaperOrderRecords:
                 schedule = schedule_view(item)
                 if schedule is not None and not schedule.ended:
                     raise InvalidCommit("PAPER_RECORDS_SCOPED_NATIVE_SCHEDULE_OWNER_REQUIRED")
-        # No open owned schedule exists: the original scoped O2 scan completed.
-        # This does not manufacture END, retry SENT or release unknown debt.
+        # Original scoped O2 scan and actual same-ledger END completed. SENT
+        # children retain their shares and await original reconciliation.
 
     def commit(self, admitted: object, record: DispatchRecord) -> RiskCode | None:
         del admitted, record

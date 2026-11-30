@@ -456,6 +456,11 @@ class NativePaperRuntime:
             bound = work._capture.read_deadline_ns  # noqa: SLF001
             if bound is not None:
                 deadline = min(deadline, bound)
+        elif type(work) is NativePaperWork and work._kind is NativePaperWorkKind.SLICE:  # noqa: SLF001 -- Original native custody or late module cycle.
+            bound = work._capture.slice  # noqa: SLF001 -- Original native custody or late module cycle.
+            if bound is None:
+                raise RuntimeError("PAPER_SLICE_ORIGINAL_HORIZON_REQUIRED")
+            deadline = min(deadline, bound.deadline_ns)
         elif (
             type(work) is NativePaperWork
             and work._kind is NativePaperWorkKind.STATE  # noqa: SLF001 -- Same registered report window.

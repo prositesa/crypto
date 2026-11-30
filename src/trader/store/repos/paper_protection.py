@@ -395,10 +395,16 @@ def _fold_protection_history(
     document = loads_strict(value.plan_origin_json.encode("ascii"))
     if type(document) is not dict:
         return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-    if document.get("format") == "trader.native-plan-origin.v1":
-        if state.plan is not None and state.plan != value.plan_origin_json:
+    if document.get("format") in {
+        "trader.native-plan-origin.v1",
+        "trader.native-paper-slice-plan-origin.v1",
+    }:
+        text = value.plan_origin_json
+        if document.get("format") == "trader.native-paper-slice-plan-origin.v1":
+            text = document["plan_origin_json"]
+        if state.plan is not None and state.plan != text:
             return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
-        return replace(state, plan=value.plan_origin_json)
+        return replace(state, plan=text)
     if document.get("format") == "trader.native-paper-primary-observed.v1":
         origin = _native_primary_observed_origin(value, document)
         if state.first is None and loads_strict(origin["fill_ids_json"].encode("ascii")):
@@ -466,10 +472,16 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
             document = loads_strict(prior.plan_origin_json.encode("ascii"))
             if type(document) is not dict:
                 raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-            if document.get("format") == "trader.native-plan-origin.v1":
-                if plan is not None and plan != prior.plan_origin_json:
+            if document.get("format") in {
+                "trader.native-plan-origin.v1",
+                "trader.native-paper-slice-plan-origin.v1",
+            }:
+                text = prior.plan_origin_json
+                if document.get("format") == "trader.native-paper-slice-plan-origin.v1":
+                    text = document["plan_origin_json"]
+                if plan is not None and plan != text:
                     raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
-                plan = prior.plan_origin_json
+                plan = text
             elif document.get("format") == "trader.native-paper-primary-observed.v1":
                 origin = _native_primary_observed_origin(prior, document)
                 if first is None and loads_strict(origin["fill_ids_json"].encode("ascii")):

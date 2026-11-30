@@ -95,6 +95,7 @@ from trader.risk.native_paper import (
     prepare_native_paper_journal,
     prepare_native_paper_observed,
     prepare_native_paper_query,
+    prepare_native_paper_slice,
     prepare_native_paper_states,
     prepare_native_paper_system,
 )
@@ -1254,6 +1255,35 @@ class PaperRepository:
             raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CAPTURE_CHANGED")
         return result
 
+    def _native_primary_origin(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+    ) -> tuple[DispatchRecord, str]:
+        """Read the persisted child plan through the same verified original Writer."""
+        self._home(writer)
+        if (
+            writer.transaction_active
+            or type(expected_machine) is not native_paper_machine_snapshot_type()
+        ):
+            raise RepositoryError("PAPER_SLICE_COMMITTED_MACHINE_REQUIRED")
+        before = self._fingerprint(writer)
+        self._sync(writer, self._financial_scopes)
+        journal, publication = self._risk, self._risk_publication
+        if journal is None or publication is None:
+            raise RepositoryConflictError("PAPER_SLICE_ORIGINAL_PUBLICATION_REQUIRED")
+        if (
+            self._capture_machine_pending(writer, journal.current_digest(writer))
+            != expected_machine
+        ):
+            raise RepositoryConflictError("PAPER_SLICE_ORIGINAL_MACHINE_CHANGED")
+        result = journal.primary_origin_pending(writer, key, publication)
+        if self._fingerprint(writer) != before:
+            self._trust = None
+            raise RepositoryConflictError("PAPER_SLICE_PLAN_READ_CHANGED")
+        return result
+
     def _capture_machine_pending(
         self,
         writer: WriterConnection,
@@ -2240,7 +2270,12 @@ class PaperRepository:
             if financial is None:
                 raise RepositoryError("PAPER_NATIVE_INITIAL_FINANCIAL_OWNER_REQUIRED")
             initial_ports = _native_flat_source_ports(financial.source, financial.policy)
-        executable = work._kind is NativePaperWorkKind.ENTRY
+        slice_input = work._capture.slice
+        executable = work._kind is NativePaperWorkKind.ENTRY or (
+            work._kind is NativePaperWorkKind.SLICE
+            and slice_input is not None
+            and slice_input.action == "CHILD"
+        )
         if work._kind is NativePaperWorkKind.DECISION:
             unit = work.unit()
             if type(unit) is not PreparedDecision:
@@ -2318,11 +2353,15 @@ class PaperRepository:
                 return stale()
             admission: tuple[DecisionContextV3, GateAnswer] | None = None
             entry_admission: tuple[DecisionContextV3 | None, GateAnswer] | None = None
-            if work._kind is NativePaperWorkKind.EXPIRY:
+            if work._kind is NativePaperWorkKind.SLICE:
+                calculated: NativePaperCalculation = prepare_native_paper_slice(
+                    work._before, slice_input, parent=work._owner._digest
+                )
+            elif work._kind is NativePaperWorkKind.EXPIRY:
                 expiry = work._capture.expiry
                 if expiry is None:
                     raise RepositoryError("PAPER_NATIVE_ISSUED_EXPIRY_REQUIRED")
-                calculated: NativePaperCalculation = prepare_native_paper_expiry(
+                calculated = prepare_native_paper_expiry(
                     work._before,
                     expiry.now_utc_ns,
                     parent=work._owner._digest,
@@ -2396,7 +2435,12 @@ class PaperRepository:
                         "ENTRY"
                         if work._kind is NativePaperWorkKind.ENTRY
                         else "LIFECYCLE"
-                        if work._kind in (NativePaperWorkKind.EXPIRY, NativePaperWorkKind.STATE)
+                        if work._kind
+                        in (
+                            NativePaperWorkKind.EXPIRY,
+                            NativePaperWorkKind.STATE,
+                            NativePaperWorkKind.SLICE,
+                        )
                         else "RISK"
                     ),
                     parent_publication_id=current.event_id,
@@ -2412,6 +2456,10 @@ class PaperRepository:
                     dispatch_json=(
                         canonical_bytes(work.entry(caller=False).data.record.body()).decode("ascii")
                         if work._kind is NativePaperWorkKind.ENTRY
+                        else canonical_bytes(slice_input.record.body()).decode("ascii")
+                        if work._kind is NativePaperWorkKind.SLICE
+                        and slice_input is not None
+                        and slice_input.action == "CHILD"
                         else None
                     ),
                     effects={},
@@ -2425,12 +2473,22 @@ class PaperRepository:
                             )
                         ).decode("ascii")
                         if work._kind is NativePaperWorkKind.ENTRY
+                        else canonical_bytes(
+                            loads_strict(TypeAdapter(OrderRecord).dump_json(slice_input.order))
+                        ).decode("ascii")
+                        if work._kind is NativePaperWorkKind.SLICE
+                        and slice_input is not None
+                        and slice_input.action == "CHILD"
                         else None
                     ),
                     order_evidence_json=None,
                     plan_origin_json=(
                         work.entry(caller=False).data.origin.decode("ascii")
                         if work._kind is NativePaperWorkKind.ENTRY
+                        else slice_input.plan_origin_json
+                        if work._kind is NativePaperWorkKind.SLICE
+                        and slice_input is not None
+                        and slice_input.action == "CHILD"
                         else None
                     ),
                 )
@@ -2475,7 +2533,11 @@ class PaperRepository:
                                 "PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED"
                             )
                         publish_cut = cut
-                        if work._kind is NativePaperWorkKind.EXPIRY:
+                        if work._kind is NativePaperWorkKind.EXPIRY or (
+                            work._kind is NativePaperWorkKind.SLICE
+                            and slice_input is not None
+                            and slice_input.action in {"RELEASE", "END"}
+                        ):
                             # EXPIRY-REPUBLISHES-ECONOMIC-20261122: the expired never-sent
                             # reservation leaves the saved cut in this same FULL unit.
                             retired, economic, publish_cut, _own = (

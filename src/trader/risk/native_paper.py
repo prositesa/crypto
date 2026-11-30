@@ -99,6 +99,14 @@ from trader.risk.paper_config import (
     NativePaperConfigurationResult,
     NativePaperConfigurationWork,
 )
+from trader.risk.paper_maker_cancel import MAKER_CANCEL_FORMAT, native_maker_cancel_data
+from trader.risk.paper_slices import (
+    PaperSliceInput,
+    check_slice_input,
+    child_binding,
+    child_filled_units,
+    slice_transition,
+)
 from trader.risk.prepared import EntryCommitted
 from trader.risk.presend_recheck import one_committed_presend_recheck
 from trader.risk.replay_scope import _snapshot_replay_scope
@@ -425,6 +433,22 @@ class PaperRiskGraph:
     def ledger(self) -> "ReservationLedger":  # noqa: UP037 -- Preserve the original graph annotation AST.
         return self._head.ledger
 
+    def check_slice_parent(self, evidence_json: str) -> None:
+        """Bind a child's calculation to its actual durable parent decision receipt."""
+        from trader_domain.risk_slice_evidence import decode_slice_evidence  # noqa: PLC0415 -- Lower calculation codecs load after native graph construction.
+
+        evidence, context = decode_slice_evidence(evidence_json)
+        matches = tuple(
+            receipt
+            for receipt in self._head.receipts.values()
+            if receipt.answer == evidence.parent_answer
+            and receipt.records
+            and receipt.records[-1].to_json() == evidence.parent_record_json
+            and receipt.request.intent == context.payload.decision.intent
+        )
+        if len(matches) != 1:
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_DURABLE_PARENT_REQUIRED")
+
     def prepare(self, data: bytes) -> PreparedStep:
         step = decode_paper_step(data)
         head = self._head
@@ -620,6 +644,55 @@ def prepare_native_paper_expiry(
     if not transition.changed:
         return PaperExpiryCalculation(base, None, None, None)
     expected = MemoryRiskRepository._current(base, RiskBook.PAPER)  # noqa: SLF001 -- Original lifecycle math.
+    after, result = _lifecycle_unit(base, expected, transition)
+    return PaperExpiryCalculation(base, after, result, encode_paper_step(base, after, parent))
+
+
+def prepare_native_paper_slice(
+    base: _Root, captured: object, *, parent: str
+) -> PaperExpiryCalculation:
+    """Reuse the existing lifecycle STEP codec for one real schedule operation."""
+    if type(captured) is not PaperSliceInput or captured.root is not base:
+        raise InvalidCommit("PAPER_SLICE_ORIGINAL_CALCULATION_INPUT_REQUIRED")
+    check_slice_input(captured, caller=False)
+    if captured.action == "CHILD":
+        from trader.risk.engine import RiskEngine  # noqa: PLC0415 -- Original native custody or late module cycle.
+        from trader.risk.inputs import RepositoryClock  # noqa: PLC0415 -- Original native custody or late module cycle.
+
+        if type(captured.risk) is not RiskEngine:
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_RISK_ENGINE_REQUIRED")
+        corrected = RepositoryClock(captured.repository).now_utc_ns()
+        if corrected is None:
+            raise InvalidCommit("PAPER_SLICE_CURRENT_CORRECTED_TIME_REQUIRED")
+        captured.risk.check_slice_recheck(
+            captured.recheck,
+            repository=captured.repository,
+            root=captured.repository._capture_root(),  # noqa: SLF001 -- Original native custody or late module cycle.
+            task=captured.task,
+            now_utc_ns=corrected,
+            now_mono_ns=captured.repository._store._clock.monotonic_ns(),  # noqa: SLF001 -- Original native custody or late module cycle.
+            record=captured.record,
+        )
+    order_json = dict(captured.machine.orders).get(captured.record.key)
+    order = (
+        None
+        if order_json is None
+        else TypeAdapter(OrderRecord).validate_json(order_json, strict=True)
+    )
+    transition = slice_transition(
+        _paper_root_book(base).ledger,
+        captured.action,
+        captured.record,
+        order=order,
+        filled=captured.filled,
+    )
+    if transition.faults:
+        raise InvalidCommit("PAPER_SLICE_ORIGINAL_RESERVATION_CONFLICT")
+    if transition.duplicate:
+        return PaperExpiryCalculation(base, None, None, None)
+    if not transition.changed:
+        raise InvalidCommit("PAPER_SLICE_ORIGINAL_LIFECYCLE_REQUIRED")
+    expected = MemoryRiskRepository._current(base, RiskBook.PAPER)  # noqa: SLF001 -- Original native custody or late module cycle.
     after, result = _lifecycle_unit(base, expected, transition)
     return PaperExpiryCalculation(base, after, result, encode_paper_step(base, after, parent))
 
@@ -1460,13 +1533,21 @@ def native_entry_cancel_data(
     return value, primary, initial, current, request, record
 
 
+def native_cancel_data(
+    text: str,
+) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
+    """Dispatch distinct closed origins; legacy zero-fill v1 keeps its exact validator."""
+    value = loads_strict(text.encode("ascii"))
+    if isinstance(value, dict) and value.get("format") == MAKER_CANCEL_FORMAT:
+        return native_maker_cancel_data(text)
+    return native_entry_cancel_data(text)
+
+
 def _prepare_entry_cancel_system(
     captured: _NativePaperSystemInput,
     machine: NativePaperMachineSnapshot,
 ) -> PaperSystemCalculation:
-    data, primary, _initial, current, _request, record = native_entry_cancel_data(
-        captured.origin_json
-    )
+    data, primary, _initial, current, _request, record = native_cancel_data(captured.origin_json)
     if (
         record != captured.record
         or data["phase"] != captured.phase.value
@@ -1582,16 +1663,15 @@ def _paper_terminal_event(
         for item in ledger.items
         if item.spec.original.intent_id == record.key.intent_id
         and item.spec.original.key == order.key
-        and item.spec.original.quantity == Fraction(order.quantity)
-        and item.binding is not None
-        and item.binding.book is RiskBook.PAPER
-        and item.binding.key == order.key
-        and item.binding.client_order_id == order.client_id
+        and record.quantity == order.quantity
+        and child_binding(item, record)
     )
     if len(matches) != 1:
         raise InvalidCommit("native PAPER unique original reservation required")
     item = matches[0]
-    if item.conflicts or item.known_filled_units != Fraction(order.cumulative_quantity):
+    if item.conflicts or child_filled_units(item, order.client_id) != Fraction(
+        order.cumulative_quantity
+    ):
         raise InvalidCommit("native PAPER O2 requires unique original fills")
     return item.spec.original.reservation_id, ReservationEvent(
         ReservationEventKind.TERMINAL,
@@ -1846,7 +1926,7 @@ def _primary_query_lifecycle(
         raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_NOTE_REQUIRED")
     changed, effects = apply_evidence(previous, evidence)
     item = cast("Any", _primary_reservation(ledger, record, previous))
-    if item.known_filled_units != Fraction(previous.cumulative_quantity):
+    if child_filled_units(item, previous.client_id) != Fraction(previous.cumulative_quantity):
         raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_UNIQUE_FILL_PREFIX_REQUIRED")
     fills = _primary_query_fills(record, previous, changed, evidence, served)
     if origin["fills_json"] != _primary_query_fill_json(fills):
@@ -1956,12 +2036,9 @@ def _primary_reservation(
         if (
             item.spec.original.intent_id == record.key.intent_id
             and item.spec.original.key == order.key
-            and item.spec.original.quantity == Fraction(order.quantity)
-            and item.binding is not None
-            and item.binding.book is RiskBook.PAPER
-            and item.binding.key == order.key
-            and item.binding.client_order_id == order.client_id
-            and item.binding.trade_ref == item.spec.original.trade_ref
+            and record.quantity == order.quantity
+            and record.client_id == order.client_id
+            and child_binding(item, record)
         )
     )
     if len(matches) != 1 or matches[0].conflicts:
@@ -1981,7 +2058,7 @@ def _primary_observed_lifecycle(
         raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_NOTE_REQUIRED")
     changed, effects = apply_evidence(previous, evidence)
     item = cast("Any", _primary_reservation(ledger, record, previous))
-    if item.known_filled_units != Fraction(previous.cumulative_quantity):
+    if child_filled_units(item, previous.client_id) != Fraction(previous.cumulative_quantity):
         raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_UNIQUE_FILL_PREFIX_REQUIRED")
     event = evidence.event
     if type(event) is not OrderEvent:
@@ -2765,6 +2842,7 @@ class NativePaperWorkKind(Enum):
     ENTRY = "ENTRY"
     JOURNAL = "JOURNAL"
     SYSTEM = "SYSTEM"
+    SLICE = "SLICE"
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -2805,6 +2883,7 @@ class _WorkCapture:
     operating_state: object | None = None
     operating_deadline_ns: int | None = None
     operating_execution: tuple[object, ...] | None = None
+    slice: PaperSliceInput | None = None
 
     @property
     def registry(self) -> dict[NativePaperWork, _WorkCapture]:
@@ -2986,7 +3065,7 @@ def _operating_runtime_operations() -> tuple[object, ...]:
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
-    def __init__(  # noqa: PLR0913, PLR0915 -- Keep original atomic work capture; distinct SYSTEM retains its physical owners.
+    def __init__(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Keep atomic original work capture with explicit closed SYSTEM/SLICE variants.
         self,
         owner: NativePaperRiskRepository,
         expected: AdmissionStamp,
@@ -3001,6 +3080,7 @@ class NativePaperWork:
         read_deadline_ns: int | None = None,
         operating_state: object | None = None,
         operating_deadline_ns: int | None = None,
+        slice_input: PaperSliceInput | None = None,
     ) -> None:
         del seal  # Temporary compatibility keyword; grants no authority.
         task = asyncio.current_task()
@@ -3096,12 +3176,35 @@ class NativePaperWork:
                 raise InvalidCommit("PAPER_SYSTEM_SAME_ORIGINAL_WORK_REQUIRED")
             system_owners = (actor, engine, captured_system.lease)
             before = captured_system.root
+        if slice_input is not None:
+            if type(slice_input) is not PaperSliceInput or any(
+                value is not None
+                for value in (
+                    unit,
+                    expiry,
+                    initial_state,
+                    entry,
+                    journal,
+                    system,
+                    read_deadline_ns,
+                    operating_state,
+                    operating_deadline_ns,
+                )
+            ):
+                raise InvalidCommit("PAPER_SLICE_DISTINCT_ACTUAL_WORK_REQUIRED")
+            check_slice_input(slice_input, caller=True)
+            if slice_input.repository is not owner or not same_financial_root(
+                slice_input.root, before
+            ):
+                raise InvalidCommit("PAPER_SLICE_SAME_ORIGINAL_WORK_REQUIRED")
         self._system, self._system_owners = system, system_owners
         self._journal_owners = journal_owners
         self._journal = journal
         self._entry = entry
         self._kind = (
-            NativePaperWorkKind.SYSTEM
+            NativePaperWorkKind.SLICE
+            if slice_input is not None
+            else NativePaperWorkKind.SYSTEM
             if system is not None
             else NativePaperWorkKind.JOURNAL
             if journal is not None
@@ -3187,6 +3290,7 @@ class NativePaperWork:
             system_owners=system_owners,
             read_deadline_ns=read_deadline_ns,
             deadline_ns=None,
+            slice=slice_input,
         )
 
     def arm(self, publisher: NativePaperPublisher, deadline_ns: int) -> None:
@@ -3276,6 +3380,11 @@ class NativePaperWork:
         )
 
     def unit(self) -> PreparedDecision | DecisionReceipt:
+        if self._kind is NativePaperWorkKind.SLICE:
+            value = self._capture.slice
+            if type(value) is not PaperSliceInput or value.known is None:
+                raise InvalidCommit("PAPER_SLICE_ORIGINAL_KNOWN_DECISION_REQUIRED")
+            return value.known
         if self._kind is NativePaperWorkKind.ENTRY:
             return self.entry(caller=False).capture.known
         if self._unit_json is None:
@@ -3300,6 +3409,10 @@ class NativePaperWork:
         if self._kind is NativePaperWorkKind.SYSTEM:
             _check_native_paper_system(
                 self._capture.system, caller=caller, current=self._accounted_root is None
+            )
+        if self._kind is NativePaperWorkKind.SLICE:
+            check_slice_input(
+                self._capture.slice, caller=caller, current=self._accounted_root is None
             )
         owner = self._owner
         owner._store.check_metadata()  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -3386,6 +3499,7 @@ class NativePaperRiskRepository:
     def __init__(self, store: NativePaperBackend, *, clock_config: OwnedClockConfig) -> None:
         if type(store) is not NativePaperBackend:
             raise InvalidCommit("actual native PAPER backend required")
+        self._slice_actor: ReferenceType[object] | None = None
         configured = _copy_clock_config(clock_config)
         store.check_metadata()
         if configured.clock is not store._clock:  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -4206,6 +4320,46 @@ class NativePaperRiskRepository:
             raise
         else:
             return result.result
+
+    async def commit_slice_async(self, captured: object) -> None:
+        """Publish an original actor's schedule through this paper.db FULL owner."""
+        publisher = self._publisher
+        if (
+            type(captured) is not PaperSliceInput
+            or captured.repository is not self
+            or self._closed
+            or self._works
+            or type(publisher) is not NativePaperPublisher
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_FULL_PUBLISHER_REQUIRED")
+        check_slice_input(captured, caller=True)
+        work = NativePaperWork(
+            self, self._current(captured.root, RiskBook.PAPER), None, slice_input=captured
+        )
+        self._works[work] = work._capture  # noqa: SLF001 -- Original native custody or late module cycle.
+        try:
+            result = await publisher._publish(work)  # noqa: SLF001 -- Original native custody or late module cycle.
+            self._store._returned(work, result)  # noqa: SLF001 -- Original native custody or late module cycle.
+            work.check(caller=True)
+            self._store._current(work)  # noqa: SLF001 -- Original native custody or late module cycle.
+            if type(result) is not PaperExpiryCalculation or result.before is not captured.root:
+                raise InvalidCommit("PAPER_SLICE_ORIGINAL_CALCULATION_REQUIRED")  # noqa: TRY301 -- Original native custody or late module cycle.
+            if result.after is not None:
+                receipt = work._physical_commit  # noqa: SLF001 -- Original native custody or late module cycle.
+                if (
+                    type(receipt) is not NativePaperPhysicalCommit
+                    or receipt.calculation is not result
+                    or work._accounted_root is None  # noqa: SLF001 -- Original native custody or late module cycle.
+                    or self._digest != receipt.digest
+                ):
+                    raise InvalidCommit("PAPER_SLICE_ACTUAL_FULL_ACCOUNTING_REQUIRED")  # noqa: TRY301 -- Original native custody or late module cycle.
+                receipt.capture.backend.verify_physical(work, receipt)
+            work._consumed = True  # noqa: SLF001 -- Original native custody or late module cycle.
+            self._store._retire(work, work._physical_commit)  # noqa: SLF001 -- Original native custody or late module cycle.
+            del self._works[work]
+        except BaseException:
+            self._closed = True
+            raise
 
     async def expire_due_async(self, book: RiskBook) -> LifecycleApplied | None:
         """Expire only from one actual owner-issued corrected-clock observation."""

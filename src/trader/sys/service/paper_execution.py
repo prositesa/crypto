@@ -43,6 +43,7 @@ from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
 from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.paper_settings import NativePaperSettings
+from trader.sys.service.paper_twap import NativePaperTwap
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchPurpose
@@ -274,6 +275,7 @@ class NativePaperExecution:
         paper_repository = runtime._paper  # noqa: SLF001 -- The original paper.db publisher, never the Core writer.
         if paper_repository is None:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_REPORT_STORE_REQUIRED")
+        self._twap = NativePaperTwap(self)
         self._engine = ExecEngine(
             clock=parts.clock,
             journal=self._records,
@@ -294,6 +296,7 @@ class NativePaperExecution:
             summaries=NativeExecutionSummaries(
                 ExecutionSummaryRepository(paper_repository.owner, timeout_ms=report_wait)
             ),
+            twap=self._twap.runner,
         )
         self._engine.bind_order_machine(self._records)
         self._records.bind_engine(self._engine)
@@ -471,6 +474,7 @@ class NativePaperExecution:
                 continue
             self._dirty += 1
             self._wake.set()
+            self._twap.wake.set()
 
     async def _market_events(self) -> None:
         while not self._is_closed():
@@ -531,6 +535,14 @@ class NativePaperExecution:
         now = RepositoryClock(repository).now_utc_ns()
         if not observation_current(self._last_market, now, self._facts_max_age_ns, unmoved=unmoved):
             await self._observe_market(deadline_ns)
+
+    async def _observe_stage(self, deadline_ns: int, *, unless_current: bool = False) -> None:
+        """Serialize physical observation stages, never a schedule's wait or venue I/O."""
+        async with self._lock:
+            if unless_current:
+                await self._observe_market_unless_current(deadline_ns)
+            else:
+                await self._observe_market(deadline_ns)
 
     def _admit(self, intent: TradeIntent, deadline_ns: int) -> None:
         self._current()
@@ -599,27 +611,42 @@ class NativePaperExecution:
     async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
         from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
 
+        maker = False
+        report = None
         async with self._lock:
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
-            # FRESH-FACTS-AT-RECHECK-20261121: every read the risk engine must take again (a
-            # retry after a Stale commit, the recheck loop) first runs this same production
-            # observation, taken afresh. OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan reuses
-            # the recheck's observation while its facts are within their limits.
+            # Preserve the accepted serialized ordinary-entry path. The actual
+            # committed approval, configured book and native maker policy decide
+            # whether this operation needs the separate resting-schedule lifetime.
             with retry_observation(
                 partial(self._observe_market, deadline_ns),
                 before_tx1=partial(self._observe_market_unless_current, deadline_ns),
             ):
                 await self._intake.evaluate(intent, self._occupancy.occupied(intent))
-                # The engine rechecks the answer against the CURRENT state, so it gets a fresh
-                # market observation (the same production step), not the facts of the
-                # start-of-submit observation; every limit is unchanged.
                 await self._observe_market(deadline_ns)
+                held = self._intake.latest(intent)
+                approval = None if held is None or held.answer is None else held.answer.approval
+                maker = approval is not None and self._twap.runner.applies(approval)
+                if not maker:
+                    report = await self._engine.submit(
+                        intent, deadline_ns=deadline_ns, include_summary=False
+                    )
+        if maker:
+            with retry_observation(
+                partial(self._observe_stage, deadline_ns),
+                before_tx1=partial(self._observe_stage, deadline_ns, unless_current=True),
+            ):
+                # The original actor retains this Task; physical observation
+                # stages own the service lock, while maker wait/cancel I/O leaves
+                # market delivery, stop and immediate protection responsive.
                 report = await self._engine.submit(
                     intent, deadline_ns=deadline_ns, include_summary=False
                 )
-                final = self._intake.latest(intent)
-                verdict = None if final is None or final.answer is None else final.answer.verdict
+        if report is None:
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ACTUAL_SUBMIT_RESULT_REQUIRED")
+        final = self._intake.latest(intent)
+        verdict = None if final is None or final.answer is None else final.answer.verdict
         report = await self._engine.attach_execution_summary(
             report, intent.book, InstrumentKey(intent.venue, intent.symbol)
         )
@@ -694,6 +721,7 @@ class NativePaperExecution:
         # This Task is the one retirement Task (self._closing); it never joins itself.
         retirement = asyncio.current_task()
         self._wake.set()
+        self._twap.wake.set()
         if self._subscription is not None:
             self._subscription.close()
         tasks = tuple(

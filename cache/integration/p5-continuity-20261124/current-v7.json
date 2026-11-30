@@ -28978,13 +28978,13 @@
           "session": 35416,
           "label": "P5-FINAL-B04924DE-20261130-X86",
           "platform": "LinuxDockerX86",
-          "state": "RUNNING_NO_VERDICT"
+          "state": "TERMINAL1_REAPED_RED_ONE_TEST"
         },
         {
           "session": 35816,
           "label": "P5-FINAL-B04924DE-20261130-NATIVE",
           "platform": "nativeARMtest3",
-          "state": "RUNNING_NO_VERDICT_A_THEN_B1_B2_B3_SERIAL"
+          "state": "RUNNING_B2_THEN_B3_NO_FINAL_VERDICT"
         }
       ],
       "current_state": "P5_OPEN_ONE_ACTUAL_FINAL_TRAIN_RUNNING_SAME_B049_X86_NATIVE_NO_EXTRA_SOURCE_WORK",
@@ -29081,7 +29081,7 @@
       "current_repaired_final_train": {
         "controller": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261130-r2\\final_train.py",
         "controller_sha256": "f01cdce471395dbd9a4210b82dcdf14ef4a92d88b4b3c4d82852636822138aa0",
-        "state": "ONE_FINAL_TRAIN_X86_AND_NATIVE_DISPATCHED",
+        "state": "X86_TERMINAL_RED_ONE_MEASURED_TEST_NATIVE_BATCH_CONTINUES",
         "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
         "whole_gate_or_native_launched": true,
         "prior_state_preserved": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-clock-canary-20261129-prep\\state",
@@ -29097,7 +29097,13 @@
         },
         "prepare_session50728": "TERMINAL0_REAPED",
         "collection_session29225": "TERMINAL1_REAPED",
-        "current_product_jobs": [],
+        "current_product_jobs": [
+          {
+            "session": 35816,
+            "label": "P5-FINAL-B04924DE-20261130-NATIVE",
+            "state": "RUNNING_B2_THEN_B3"
+          }
+        ],
         "completed_collection_roles": [
           "AD",
           "AA"
@@ -29106,7 +29112,7 @@
           "BD",
           "BA"
         ],
-        "whole_or_native_acceptance_launched": false,
+        "whole_or_native_acceptance_launched": true,
         "cache_cause": {
           "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-host-artifact-cause-20261130/actual-host-read.json",
           "sha256": "db751119b547251358c67c045a457cdc6bfc2d2b3967e89b46606af2dc864dcc",
@@ -29134,8 +29140,8 @@
           "sha256": "a87d0c3eacc463ba8ede8efacf771a707b6658f3290b470e45f7c172801d346b",
           "status": "CLOSED0_SOURCE_REVIEW_ONLY"
         },
-        "acceptance_verdict": "PENDING_ACTUAL_RUNS",
-        "last_observed_utc": "2026-11-30T07:26:08Z",
+        "acceptance_verdict": "RED_X86_NATIVE_PENDING_NO_PHASE_ACCEPTANCE",
+        "last_observed_utc": "2026-11-30T08:12:26.077797+00:00",
         "partial_components": {
           "x86_tools": "All original tools exit0; ruff-check/format/mypy/lint-imports/lock-verify",
           "x86_A": {
@@ -29143,7 +29149,17 @@
             "stage_seconds": 386.7,
             "status": "GREEN_COMPONENT_NOT_PHASE_ACCEPTANCE"
           },
-          "x86_B": "RUNNING_NO_FINAL_VERDICT; last measured own container CPU100percent/memory2.224GiB of4GiB",
+          "x86_B": {
+            "state": "RED_TERMINAL1_REAPED",
+            "passed": 59382,
+            "failed": 1,
+            "skipped": 1,
+            "failed_nodeid": "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest",
+            "cause": "Old test equates pinned FROM image with actual resolver runtime image; approved PR188 already separates exact identities. Manifest truthful; source Tool/deps unchanged.",
+            "archive_sha256": "05bfc63a7e31abf77d96835e4c66539c857295b128aa7b6f29f6c7012e79a4db",
+            "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+            "worktree_removed": true
+          },
           "native_A": {
             "passed": 2030,
             "failed": 0,
@@ -29155,7 +29171,7 @@
           },
           "native_B1_B2_B3": {
             "B1": "GREEN22005",
-            "B2": "RUNNING_13PERCENT_NO_FINAL_VERDICT",
+            "B2": "RUNNING_LAST47PERCENT_NO_FINAL_VERDICT",
             "B3": "QUEUED",
             "target": "test3_serial"
           },
@@ -29180,6 +29196,14 @@
         "latest_user_status_answer": {
           "utc": "2026-11-30T06:38:00Z",
           "answer": "P5notclosed. A2030passbothplatforms; XB_B/nativeB1 ongoing plusB2/B3. About8h remaining based on prior completed native durations, conditional on GREEN; then merge/publication."
+        },
+        "pending_test_repair": {
+          "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-gate-target-repair-20261130/candidate-v1/DELIVERY.json",
+          "sha256": "3c1aa9929066a9ee43700b7f99553fc9759a2d043a9f3e04795836f27a645fa2",
+          "state": "CACHE_ONLY_NOT_ADOPTED",
+          "scope": "one ordinary test function exact approved PR188 body; other90 definitions/Tool/deps/product held",
+          "linux_validation": "UNRUN",
+          "strict_delta": "PENDING_ALL_NATIVE_TERMINALS_AND_INDEPENDENT_POLICY_REVIEW; NO_WAIVER"
         }
       }
     },

@@ -17,12 +17,22 @@
   "tracked_files": 2763,
   "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-30T08:02:10Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
  "scope": null,
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-FINAL-B04924DE-20261130-X86: 1 strict finding(s); pytest-A {'passed': 2030}; pytest-B {'failed': 1, 'passed': 59382, 'skipped': 1}; .cache/linux-gate/P5-FINAL-B04924DE-20261130-X86/run-0001"
+ ],
  "worktree_lock": "locked",
  "child_pid": 625068
 }

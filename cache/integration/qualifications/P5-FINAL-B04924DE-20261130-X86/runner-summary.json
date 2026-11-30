@@ -1,0 +1,98 @@
+{
+ "label": "P5-FINAL-B04924DE-20261130-X86",
+ "run": "run-0001",
+ "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+ "image": {
+  "tag": "trader-linux-test:fdb408989ec3",
+  "id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce"
+ },
+ "locks": {
+  "requirements.lock": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+  "requirements-dev.lock": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "schedule": "serial",
+ "job_order": [
+  "tools",
+  "pytest-A",
+  "pytest-B"
+ ],
+ "selections": {
+  "A": [
+   "tests/architecture",
+   "tests/unit/config/test_static_rules.py",
+   "tests/unit/config/test_bootstrap.py",
+   "tests/unit/ctl/test_entry.py",
+   "tests/unit/ctl/test_market_entry.py",
+   "tests/unit/store/test_database_names.py",
+   "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+   "tests/unit/scanner/test_scanner_goldens.py"
+  ],
+  "B": []
+ },
+ "floors": {
+  "A": 1850,
+  "B": 15800
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-30T04:24:21.449894+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 402624,
+   "durations": {
+    "snapshot": 83.8,
+    "install": 2.3,
+    "ruff-check": 0.4,
+    "ruff-format": 0.2,
+    "mypy": 9.4,
+    "lint-imports": 2.3,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-30T04:26:02.497823+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 414712,
+   "durations": {
+    "snapshot": 25.5,
+    "install": 1.7,
+    "pytest-A": 386.7
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-30T04:33:57.267168+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 2131028,
+   "durations": {
+    "snapshot": 25.0,
+    "install": 0.9,
+    "pytest-B": 12464.5
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "passed": 2030
+  },
+  "pytest-B": {
+   "failed": 1,
+   "passed": 59382,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg B: tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest"
+ ],
+ "notes": []
+}

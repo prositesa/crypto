@@ -2,3 +2,5 @@ gate P5-FINAL-B04924DE-20261130-X86: image trader-linux-test:fdb408989ec3, logs 
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg B: tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest
+RED P5-FINAL-B04924DE-20261130-X86: 1 strict finding(s); pytest-A {'passed': 2030}; pytest-B {'failed': 1, 'passed': 59382, 'skipped': 1}; .cache/linux-gate/P5-FINAL-B04924DE-20261130-X86/run-0001

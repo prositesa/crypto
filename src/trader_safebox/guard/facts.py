@@ -212,6 +212,10 @@ class FactsPublisher:
             daily_latch=latches is not None and latches.daily_until_ns is not None,
             drawdown_rest_until_ns=None if latches is None else latches.drawdown_until_ns,
             fast_latch=latches is not None and latches.fast_until_ns is not None,
+            fast_step=min(
+                runtime.steps.step(venue, Ladder.FAST),
+                _ceiling(ceilings, CeilingKey.FAST_DAILY_LOSS),
+            ),
             headroom_fast_usd=self._fast_room(venue, item, now),
             withdrawal_permission=item.permission,
             permission_read_at_ns=runtime.permissions.read_at_ns(venue),

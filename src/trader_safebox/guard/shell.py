@@ -96,7 +96,7 @@ from trader_safebox.guard.facts import FactsPublisher, Published
 from trader_safebox.guard.latches import LatchMachine
 from trader_safebox.guard.leverage import LeverageBook
 from trader_safebox.guard.market import MarketBook, MarketThread
-from trader_safebox.guard.money import Side, down
+from trader_safebox.guard.money import Side, down, exact_decimal
 from trader_safebox.guard.rules import Lane, Pending, Role
 from trader_safebox.guard.staleness import CorrectedClock
 from trader_safebox.guard.steps import LadderState
@@ -305,6 +305,7 @@ def _native_amount(row: Mapping[str, object], key: str) -> Fraction:
 
 def _economic_identity(
     events: tuple[ClosedFill | Funding | SessionSettlement, ...],
+    origin: tuple[str, ...] = (),
 ) -> SourceIdentity:
     if not events:
         raise AllocationHoldError("EMPTY_NATIVE_BOOKING")
@@ -312,10 +313,20 @@ def _economic_identity(
     if any(part.instrument.venue is not event.instrument.venue for part in events):
         raise AllocationHoldError("NATIVE_BOOKING_SCOPE_CHANGED")
     if len(events) == 1:
-        return SourceIdentity(stream=event.stream, source_id=event.source_id, sha256=event.digest)
+        digest = event.digest
+        if origin:
+            digest = hashlib.sha256(
+                json.dumps([origin, digest], separators=(",", ":")).encode("ascii")
+            ).hexdigest()
+        return SourceIdentity(stream=event.stream, source_id=event.source_id, sha256=digest)
     if any(part.source_id != event.source_id for part in events):
         raise AllocationHoldError("NATIVE_BOOKING_ID_CHANGED")
-    digest = hashlib.sha256("".join(part.digest for part in events).encode("ascii")).hexdigest()
+    packet = (
+        json.dumps([origin, [part.digest for part in events]], separators=(",", ":"))
+        if origin
+        else "".join(part.digest for part in events)
+    )
+    digest = hashlib.sha256(packet.encode("ascii")).hexdigest()
     return SourceIdentity(
         stream="NATIVE_COMPONENT_BOOKING", source_id=event.source_id, sha256=digest
     )
@@ -350,6 +361,113 @@ class NativeFlow:
     source: SourceIdentity
     at_ns: int
     amount: Fraction
+
+
+@dataclass(frozen=True, slots=True)
+class NativeBooking:
+    events: tuple[ClosedFill | Funding | SessionSettlement, ...]
+    origin: tuple[str, ...] = ()
+    source_packet: SourceIdentity | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NativeCashWindow:
+    total: Fraction
+    flows: tuple[NativeFlow, ...]
+    costs: tuple[dict[str, object], ...]
+    bybit_trades: Mapping[tuple[str, str], dict[str, object]]
+
+
+def _cash_binance(row: Mapping[str, object]) -> tuple[Fraction, str]:
+    if row.get("asset") not in {"USDT", "USDC"}:
+        raise AllocationHoldError("NATIVE_CASH_USD_QUOTE_REQUIRED")
+    kind = row.get("incomeType")
+    if kind not in {"REALIZED_PNL", "COMMISSION", "FUNDING_FEE", "TRANSFER"}:
+        raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
+    return _native_amount(row, "income"), (
+        "flow" if kind == "TRANSFER" else "cost" if kind == "FUNDING_FEE" else "trade"
+    )
+
+
+def _cash_bybit(row: Mapping[str, object]) -> tuple[Fraction, str]:
+    if row.get("currency") not in {"USDT", "USDC"}:
+        raise AllocationHoldError("NATIVE_CASH_USD_QUOTE_REQUIRED")
+    kind = row.get("type")
+    change = _native_amount(row, "change")
+    if kind in {"TRANSFER_IN", "TRANSFER_OUT"}:
+        return change, "flow"
+    if kind not in {"TRADE", "SETTLEMENT"} or row.get("category") != "linear":
+        raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
+    if "funding" not in row:
+        raise ViewError("Bybit native cash row lacks its funding component")
+    funding = (
+        Fraction(0) if row["funding"] == "" and kind == "TRADE" else _native_amount(row, "funding")
+    )
+    if change != _native_amount(row, "cashFlow") + funding - _native_amount(row, "fee"):
+        raise AllocationHoldError("BYBIT_NATIVE_CASH_COMPONENTS_MISMATCH")
+    if row.get("bonusChange") not in (None, "") and _native_amount(row, "bonusChange"):
+        raise AllocationHoldError("BYBIT_NATIVE_BONUS_ALLOCATION_REQUIRED")
+    return change, "cost" if kind == "SETTLEMENT" else "trade"
+
+
+def _cash_okx(row: Mapping[str, object]) -> tuple[Fraction, str]:
+    if row.get("ccy") not in {"USDT", "USDC"}:
+        raise AllocationHoldError("NATIVE_CASH_USD_QUOTE_REQUIRED")
+    subtype = str(row.get("subType"))
+    amount = _native_amount(row, "balChg")
+    if str(row.get("type")) == "1" and subtype in {"11", "12"}:
+        return amount, "flow"
+    if row.get("instType") != "SWAP":
+        raise AllocationHoldError("NATIVE_CASH_PRODUCT_UNKNOWN")
+    if subtype in {"173", "174"}:
+        if amount != _native_amount(row, "pnl"):
+            raise AllocationHoldError("OKX_NATIVE_FUNDING_COMPONENTS_MISMATCH")
+        return amount, "cost"
+    if subtype not in {"3", "4", "5", "6", "100", "101", "102", "103"}:
+        raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
+    if amount != _native_amount(row, "pnl") + _native_amount(row, "fee"):
+        raise AllocationHoldError("OKX_NATIVE_TRADE_COMPONENTS_MISMATCH")
+    return amount, "trade"
+
+
+def _cash_kraken(row: Mapping[str, object]) -> tuple[Fraction, str]:
+    if row.get("margin_account") != "flex":
+        return Fraction(0), "outside"  # only flex funds the approved perpetual venue
+    amount = _native_amount(row, "new_balance") - _native_amount(row, "old_balance")
+    asset, kind = _native_text(row, "asset"), row.get("info")
+    if asset.startswith("PF_"):
+        return Fraction(0), "position"  # a native position delta is not cash
+    if asset != "USD":
+        raise AllocationHoldError("KRAKEN_NATIVE_FLOW_USD_QUOTE_REQUIRED")
+    if kind in {
+        "deposit",
+        "withdrawal",
+        "transfer",
+        "admin transfer",
+        "subaccount transfer",
+        "cross-exchange transfer",
+    }:
+        return amount, "flow"
+    if kind == "funding rate change":
+        if amount != _native_amount(row, "realized_funding"):
+            raise AllocationHoldError("KRAKEN_NATIVE_FUNDING_COMPONENTS_MISMATCH")
+        return amount, "funding"
+    if kind not in {
+        "futures trade",
+        "settlement",
+        "futures partial liquidation",
+        "futures liquidation",
+    }:
+        raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
+    expected = (
+        _native_amount(row, "realized_pnl")
+        + _native_amount(row, "realized_funding")
+        - _native_amount(row, "fee")
+        - _native_amount(row, "liquidation_fee")
+    )
+    if amount != expected:
+        raise AllocationHoldError("KRAKEN_NATIVE_TRADE_COMPONENTS_MISMATCH")
+    return amount, "trade"
 
 
 class GuardReader(Protocol):
@@ -1047,12 +1165,10 @@ class GuardShell:
         self, instrument: EconomicInstrument, client_id: str, signed_qty: Fraction
     ) -> bool:
         """An original entry is durably known; a reducer inherits only actual own carry."""
-        store, journal = self.economic_store, self.ownership
-        if store is None or journal is None or not client_id:
+        store = self.economic_store
+        if store is None:
             raise AllocationHoldError("NATIVE_FILL_OWNERSHIP_MISSING")
-        key = WriteKey(instrument.venue.value, instrument.segment, instrument.symbol, client_id)
-        if not journal.may_be_live(key):
-            raise AllocationHoldError("NATIVE_FILL_NOT_JOURNAL_OWNED")
+        self._economic_owned(instrument, client_id)
         original = store.entry_arming(
             instrument.venue, instrument.segment, instrument.symbol, client_id
         )
@@ -1070,11 +1186,29 @@ class GuardShell:
                 return prior.arming
         raise AllocationHoldError("ORIGINAL_ENTRY_LINEAGE_MISSING")
 
-    def _economic_fill(self, venue: Venue, row: Mapping[str, object], client_id: str) -> ClosedFill:
+    def _economic_owned(self, instrument: EconomicInstrument, client_id: str) -> None:
+        journal = self.ownership
+        key = WriteKey(instrument.venue.value, instrument.segment, instrument.symbol, client_id)
+        if journal is None or not client_id or not journal.may_be_live(key):
+            raise AllocationHoldError("NATIVE_FILL_NOT_JOURNAL_OWNED")
+
+    def _economic_fill(
+        self,
+        venue: Venue,
+        row: Mapping[str, object],
+        client_id: str,
+        transaction: Mapping[str, object] | None = None,
+    ) -> NativeBooking:
         symbol = row.get("instId") if venue is Venue.OKX else row.get("symbol")
         if type(symbol) is not str:
             raise AllocationHoldError("NATIVE_FILL_SYMBOL_MISSING")
         instrument = self._economic_instrument(venue, symbol)
+        self._economic_owned(instrument, client_id)
+        origin = (
+            symbol,
+            _native_text(row, "ordId" if venue is Venue.OKX else "orderId"),
+            client_id,
+        )
         parsed = normalize_fill(
             venue,
             row,
@@ -1083,25 +1217,67 @@ class GuardShell:
             arming=False,
             client_id=client_id,
         )
-        known = self._economic_known_group((parsed,))
+        if venue is Venue.BYBIT:
+            if transaction is None:
+                raise AllocationHoldError("BYBIT_NATIVE_EXECUTION_CASH_JOIN_REQUIRED")
+            parsed = self._economic_bybit_trade(parsed, row, transaction, client_id)
+        known = self._economic_known_group((parsed,), origin)
         if known is not None:
-            restored = known[0]
-            if not isinstance(restored, ClosedFill):
-                raise AllocationHoldError("COMPLETED_NATIVE_FILL_KIND_CHANGED")
-            return restored
-        return replace(
+            return NativeBooking(known, origin)
+        filled = replace(
             parsed,
             arming=self._economic_lineage(instrument, client_id, parsed.signed_qty),
         )
+        return NativeBooking((filled,), origin)
+
+    def _economic_bybit_trade(
+        self,
+        fill: ClosedFill,
+        row: Mapping[str, object],
+        cash: Mapping[str, object],
+        client_id: str,
+    ) -> ClosedFill:
+        instrument = fill.instrument
+        matching = (
+            cash.get("type") == "TRADE"
+            and cash.get("category") == "linear"
+            and cash.get("symbol") == instrument.symbol
+            and _native_text(cash, "tradeId") == _native_text(row, "execId")
+            and _native_text(cash, "orderId") == _native_text(row, "orderId")
+            and cash.get("orderLinkId") in ("", client_id)
+            and str(cash.get("side")).upper() == str(row.get("side")).upper()
+            and cash.get("currency") == instrument.settle_asset
+            and _native_amount(cash, "qty") * instrument.quantity_multiplier == abs(fill.signed_qty)
+            and _native_amount(cash, "tradePrice") == fill.price
+            and -_native_amount(cash, "fee") == fill.fee
+        )
+        if not matching:
+            raise AllocationHoldError("BYBIT_NATIVE_EXECUTION_CASH_JOIN_MISMATCH")
+        if "funding" not in cash:
+            raise ViewError("Bybit native trade lacks its funding component")
+        if cash["funding"] != "" and _native_amount(cash, "funding"):
+            raise AllocationHoldError("BYBIT_TRADE_FUNDING_ALLOCATION_REQUIRED")
+        if cash.get("extraFees") not in (None, "", []) or cash.get("transSubType") not in (
+            None,
+            "",
+        ):
+            raise AllocationHoldError("BYBIT_TRADE_EXTRA_COMPONENTS_REQUIRED")
+        gross = _native_amount(cash, "cashFlow")
+        if _native_amount(cash, "change") != gross + fill.fee:
+            raise AllocationHoldError("BYBIT_NATIVE_TRADE_CASH_COMPONENTS_MISMATCH")
+        after = _native_amount(cash, "size") * instrument.quantity_multiplier
+        return replace(fill, gross_realized_pnl=gross, position_before=after - fill.signed_qty)
 
     def _economic_known_group(
-        self, events: tuple[ClosedFill | Funding | SessionSettlement, ...]
+        self,
+        events: tuple[ClosedFill | Funding | SessionSettlement, ...],
+        origin: tuple[str, ...] = (),
     ) -> tuple[ClosedFill | Funding | SessionSettlement, ...] | None:
         """An overlap keeps proven original arming, even after its carry is fully closed."""
         store = self.economic_store
         if store is None:
             raise AllocationHoldError("ECONOMIC_OWNER_MISSING")
-        identity = _economic_identity(events)
+        identity = _economic_identity(events, origin)
         digest = store.source_digest(
             events[0].instrument.venue, identity.stream, identity.source_id
         )
@@ -1112,7 +1288,7 @@ class GuardShell:
                 replace(part, arming=arming) if isinstance(part, ClosedFill) else part
                 for part in events
             )
-            if _economic_identity(candidate).sha256 == digest:
+            if _economic_identity(candidate, origin).sha256 == digest:
                 return candidate
         raise AllocationHoldError("COMPLETED_NATIVE_SOURCE_CHANGED")
 
@@ -1375,6 +1551,114 @@ class GuardShell:
             value,
         )
 
+    def _economic_cash_window(
+        self, venue: Venue, since_ms: int, until_ms: int, owners: Mapping[str, str]
+    ) -> NativeCashWindow:
+        parser = {
+            Venue.BINANCE: _cash_binance,
+            Venue.BYBIT: _cash_bybit,
+            Venue.OKX: _cash_okx,
+            Venue.KRAKEN: _cash_kraken,
+        }[venue]
+        stamp = {
+            Venue.BINANCE: "time",
+            Venue.BYBIT: "transactionTime",
+            Venue.OKX: "ts",
+            Venue.KRAKEN: "date",
+        }[venue]
+        total = Fraction(0)
+        flows: list[NativeFlow] = []
+        costs: list[dict[str, object]] = []
+        trades: dict[tuple[str, str], dict[str, object]] = {}
+        for row in self._economic_cash_rows(venue, since_ms, until_ms):
+            if not since_ms <= _native_ms(row, stamp) <= until_ms:
+                raise ViewError("native posted cash is outside its requested window")
+            amount, kind = parser(row)
+            if kind in {"outside", "position"}:
+                continue
+            total += amount
+            if kind == "flow":
+                flow = self._economic_flow(venue, row)
+                if flow is None:
+                    raise AllocationHoldError("NATIVE_FLOW_CLASSIFICATION_REQUIRED")
+                flows.append(flow)
+            elif kind == "cost":
+                symbol = _native_text(row, "instId" if venue is Venue.OKX else "symbol")
+                self._economic_instrument(venue, symbol)
+                costs.append(row)
+            elif kind == "trade":
+                self._economic_cash_trade(venue, row, owners, trades)
+        return NativeCashWindow(total, tuple(flows), tuple(costs), MappingProxyType(trades))
+
+    def _economic_cash_trade(
+        self,
+        venue: Venue,
+        row: dict[str, object],
+        owners: Mapping[str, str],
+        trades: dict[tuple[str, str], dict[str, object]],
+    ) -> None:
+        if venue is Venue.KRAKEN:
+            execution = row.get("execution")
+            if type(execution) is str and execution:
+                client = owners.get(execution)
+                if client is None:
+                    raise AllocationHoldError("KRAKEN_CASH_EXECUTION_ORDER_JOIN_MISSING")
+                contract = _native_text(row, "contract")
+                self._economic_owned(self._economic_instrument(venue, contract), client)
+            elif row.get("info") != "settlement":
+                raise AllocationHoldError("KRAKEN_CASH_EXECUTION_ORDER_JOIN_MISSING")
+            return
+        symbol = _native_text(row, "instId" if venue is Venue.OKX else "symbol")
+        instrument = self._economic_instrument(venue, symbol)
+        if venue is Venue.BYBIT:
+            key = symbol, _native_text(row, "tradeId")
+            if key in trades and trades[key] != row:
+                raise ViewError("Bybit native trade cash identity changed")
+            self._economic_owned(instrument, self._economic_client(venue, row))
+            trades[key] = row
+
+    def _economic_window_cash(
+        self, venue: Venue, rows: list[tuple[int, str, dict[str, object]]], cash: NativeCashWindow
+    ) -> None:
+        """Independently posted cash must account for actual native fills, costs and flows."""
+        expected = sum((flow.amount for flow in cash.flows), Fraction(0))
+        bybit_seen: set[tuple[str, str]] = set()
+        for _at, kind, row in rows:
+            if kind != "fill":
+                continue
+            if venue is Venue.BINANCE:
+                expected += _native_amount(row, "realizedPnl") - _native_amount(row, "commission")
+            elif venue is Venue.BYBIT:
+                key = _native_text(row, "symbol"), _native_text(row, "execId")
+                transaction = cash.bybit_trades.get(key)
+                if transaction is None:
+                    raise AllocationHoldError("BYBIT_NATIVE_EXECUTION_CASH_JOIN_REQUIRED")
+                expected += _native_amount(transaction, "cashFlow") - _native_amount(row, "execFee")
+                bybit_seen.add(key)
+            elif venue is Venue.OKX:
+                expected += _native_amount(row, "fillPnl") + _native_amount(row, "fee")
+            else:
+                event = row.get("event")
+                position = event.get("PositionUpdate") if isinstance(event, dict) else None
+                if not isinstance(position, dict):
+                    raise ViewError("Kraken native cash lacks its position update")
+                expected += (
+                    _native_amount(position, "realizedPnL")
+                    + _native_amount(position, "realizedFunding")
+                    - _native_amount(position, "fee")
+                )
+        if venue is Venue.BYBIT and bybit_seen != set(cash.bybit_trades):
+            raise AllocationHoldError("BYBIT_NATIVE_TRADE_EXECUTION_PREFIX_INCOMPLETE")
+        for row in cash.costs:
+            amount, _kind = {
+                Venue.BINANCE: _cash_binance,
+                Venue.BYBIT: _cash_bybit,
+                Venue.OKX: _cash_okx,
+            }[venue](row)
+            expected += amount
+        if expected != cash.total:
+            raise AllocationHoldError("NATIVE_POSTED_CASH_PREFIX_MISMATCH")
+
     def _economic_client(self, venue: Venue, row: Mapping[str, object]) -> str:
         field = {Venue.BYBIT: "orderLinkId", Venue.OKX: "clOrdId"}.get(venue)
         if field is not None and type(row.get(field)) is str and row[field]:
@@ -1452,7 +1736,7 @@ class GuardShell:
 
     def _economic_kraken_group(
         self, wrapper: Mapping[str, object], owners: Mapping[str, str]
-    ) -> tuple[ClosedFill | Funding | SessionSettlement, ...]:
+    ) -> NativeBooking:
         event = wrapper.get("event")
         row = event.get("PositionUpdate") if isinstance(event, dict) else None
         if not isinstance(row, dict):
@@ -1460,10 +1744,13 @@ class GuardShell:
         instrument = self._economic_instrument(Venue.KRAKEN, _native_text(row, "tradeable"))
         client: str | None = None
         delta = Fraction(0)
+        origin: tuple[str, ...] = ()
         if row.get("updateReason") == "trade":
             client = owners.get(_native_text(row, "executionUid"))
             if client is None:
                 raise AllocationHoldError("KRAKEN_EXECUTION_ORDER_JOIN_MISSING")
+            self._economic_owned(instrument, client)
+            origin = (instrument.symbol, _native_text(row, "executionUid"), client)
             delta = (
                 _native_amount(row, "newPosition") - _native_amount(row, "oldPosition")
             ) * instrument.quantity_multiplier
@@ -1475,16 +1762,16 @@ class GuardShell:
             arming=False,
             client_id=client,
         )
-        known = self._economic_known_group(events)
+        known = self._economic_known_group(events, origin)
         if known is not None:
-            return known
+            return NativeBooking(known, origin)
         if client is not None:
             arming = self._economic_lineage(instrument, client, delta)
             events = tuple(
                 replace(part, arming=arming) if isinstance(part, ClosedFill) else part
                 for part in events
             )
-        return events
+        return NativeBooking(events, origin)
 
     def _economic_bybit_settlement(self, row: Mapping[str, object]) -> SessionSettlement:
         symbol = _native_text(row, "symbol")
@@ -1535,6 +1822,48 @@ class GuardShell:
                 return None  # native fill carries gross close result plus its signed fee
             raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
         return normalize_funding(venue, row, instrument=instrument, usd_price=Fraction(1))
+
+    def _economic_cost_booking(self, venue: Venue, row: Mapping[str, object]) -> NativeBooking:
+        """Keep original session-basis proof when an old posted cost is replayed after new fills."""
+        fields = {
+            Venue.BINANCE: ("tranId", "time", "symbol", "asset", "incomeType", "income"),
+            Venue.BYBIT: (
+                "id",
+                "transactionTime",
+                "symbol",
+                "currency",
+                "type",
+                "category",
+                "size",
+                "cashFlow",
+                "funding",
+                "fee",
+                "change",
+            ),
+            Venue.OKX: ("billId", "ts", "instId", "ccy", "type", "subType", "pnl", "fee", "balChg"),
+        }[venue]
+        if any(name not in row for name in fields):
+            raise AllocationHoldError("NATIVE_POSTED_COST_FIELDS_MISSING")
+        digest = hashlib.sha256(
+            json.dumps(
+                [venue.value, [(name, row[name]) for name in fields]],
+                separators=(",", ":"),
+                ensure_ascii=True,
+                default=str,
+            ).encode("ascii")
+        ).hexdigest()
+        identity = SourceIdentity(
+            stream=f"{venue.value}_POSTED_COST_INPUT",
+            source_id=_native_text(row, fields[0]),
+            sha256=digest,
+        )
+        store = self.economic_store
+        if store is None:
+            raise AllocationHoldError("ECONOMIC_OWNER_MISSING")
+        if store.seen(venue, identity):
+            return NativeBooking(())
+        cost = self._economic_cost(venue, row)
+        return NativeBooking(() if cost is None else (cost,), source_packet=identity)
 
     def _economic_symbols(self, venue: Venue, state: AllocatorState) -> list[str]:
         journal = self.ownership
@@ -1609,8 +1938,11 @@ class GuardShell:
             until = min(until, start + 7 * DAY_NS // NS_PER_MS - 1)
             try:
                 self._economic_window(venue, start, until)
-            except (AllocationHoldError, ViewError):
-                self._record("VENUE_ECONOMIC_HISTORY_HOLD", venue)
+            except (AllocationHoldError, ViewError) as error:
+                if self.events is not None:
+                    self.events.record(
+                        "VENUE_ECONOMIC_HISTORY_HOLD", {"venue": venue.value, "reason": str(error)}
+                    )
 
     def _economic_window(self, venue: Venue, start: int, until: int) -> None:
         previous = self._economic_snapshots[venue]
@@ -1619,29 +1951,91 @@ class GuardShell:
         state = decode_state(dict(previous.allocator))
         rows: list[tuple[int, str, dict[str, object]]] = []
         owners: dict[str, str] = {}
+        cash: NativeCashWindow | None = None
         while True:
             try:
                 rows, owners = self._economic_history_rows(venue, state, start, until)
+                cash = self._economic_cash_window(venue, start, until, owners)
+                self._economic_window_cash(venue, rows, cash)
                 break
             except AllocationHoldError as error:
                 if str(error) != "NATIVE_HISTORY_WINDOW_FULL" or until <= start:
                     raise
                 until = start + (until - start) // 2
+        if cash is None:
+            raise AllocationHoldError("NATIVE_POSTED_CASH_PREFIX_INCOMPLETE")
+        stamp = {Venue.BINANCE: "time", Venue.BYBIT: "transactionTime", Venue.OKX: "ts"}.get(venue)
+        if stamp is not None:
+            rows.extend((_native_ms(row, stamp), "cost", row) for row in cash.costs)
+            rows.sort(key=lambda row: (row[0], row[1]))
         for _at, kind, row in rows:
             if self._stop.is_set():
                 raise AllocationHoldError("NATIVE_HISTORY_CANCELLED")
             if venue is Venue.KRAKEN:
-                events = self._economic_kraken_group(row, owners)
+                booking = self._economic_kraken_group(row, owners)
             elif kind == "fill":
-                events = (self._economic_fill(venue, row, self._economic_client(venue, row)),)
+                transaction = (
+                    cash.bybit_trades.get(
+                        (_native_text(row, "symbol"), _native_text(row, "execId"))
+                    )
+                    if venue is Venue.BYBIT
+                    else None
+                )
+                booking = self._economic_fill(
+                    venue, row, self._economic_client(venue, row), transaction
+                )
             else:
-                cost = self._economic_cost(venue, row)
-                events = () if cost is None else (cost,)
-            if events:
-                self._apply_economic_group(events, self._economic_snapshots[venue].cursors)
-        # This checkpoint already retains completed native fills, but account-wide cash
-        # classifications/flow reconciliation must be complete before its source hold clears.
-        raise AllocationHoldError("NATIVE_CASH_COMPLETENESS_REQUIRED")
+                booking = self._economic_cost_booking(venue, row)
+            if booking.events:
+                self._apply_economic_group(
+                    booking.events,
+                    self._economic_snapshots[venue].cursors,
+                    origin=booking.origin,
+                    source_packet=booking.source_packet,
+                )
+        self._economic_apply_flows(venue, cash.flows)
+        self._economic_complete(venue, until * NS_PER_MS)
+
+    def _economic_apply_flows(self, venue: Venue, flows: tuple[NativeFlow, ...]) -> None:
+        store = self.economic_store
+        if store is None:
+            raise AllocationHoldError("ECONOMIC_OWNER_MISSING")
+        pending = tuple(flow for flow in flows if not store.seen(venue, flow.source))
+        if not pending:
+            return
+        previous = self._economic_snapshots[venue]
+        amount = exact_decimal(sum((flow.amount for flow in pending), Fraction(0)))
+        with self.runtime.locked():
+            item = self.runtime.venues[venue]
+            if item.nav is None:
+                raise AllocationHoldError("ECONOMIC_CHECKPOINT_MISSING")
+            updated = item.nav.flow(amount, item.equity_basis() - amount)
+            day_start = None if item.day_start_usd is None else item.day_start_usd + amount
+            reference = None if item.reference_usd is None else item.reference_usd + amount
+            control = control_of(item, self.runtime.latches, self.runtime.steps)
+            control["nav"] = {
+                "units": str(updated.units),
+                "hwm_nav": str(updated.hwm_nav),
+                "total_hwm_nav": str(updated.total_hwm_nav),
+            }
+            control["day_start_usd"] = None if day_start is None else str(day_start)
+            control["reference_usd"] = None if reference is None else str(reference)
+            control["source_pending"] = True
+            control["day_complete"] = False
+        committed = store.commit(
+            venue,
+            expected_revision=previous.revision,
+            control=control,
+            allocator=previous.allocator,
+            cursors=previous.cursors,
+            events=tuple(flow.source for flow in pending),
+        )
+        with self.runtime.locked():
+            self._economic_snapshots[venue] = committed
+            item.nav, item.day_start_usd, item.reference_usd = updated, day_start, reference
+            item.economic_source_pending = True
+            item.realized_day_net_usd = None
+            item.mark_economic()
 
     def _economic_complete(self, venue: Venue, through_ns: int) -> None:
         store = self.economic_store
@@ -1829,9 +2223,12 @@ class GuardShell:
         self,
         events: tuple[ClosedFill | Funding | SessionSettlement, ...],
         cursors: Mapping[str, object],
+        *,
+        origin: tuple[str, ...] = (),
+        source_packet: SourceIdentity | None = None,
     ) -> None:
         """One native booking and all its components share the same FULL transaction."""
-        identity = _economic_identity(events)
+        identity = _economic_identity(events, origin)
         store = self.economic_store
         event = events[0]
         venue = event.instrument.venue
@@ -1867,6 +2264,7 @@ class GuardShell:
             allocator=encode_state(state),
             cursors=cursors,
             event=identity,
+            events=() if source_packet is None else (source_packet,),
             closes=closes,
             fast_cash=fast,
         )

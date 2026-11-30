@@ -155,6 +155,27 @@ def test_default_thresholds_and_fast_progression_are_independent_per_venue() -> 
     assert reset.step(BY, Ladder.FAST) == D("0.04")
 
 
+def test_actual_facts_publish_own_fast_step_and_human_clamp_without_foreign_reset() -> None:
+    rig = support.rig(BN, BY)
+    runtime = rig.runtime
+    runtime.steps = gs.steps_at((BN, BY), fast="0.04")
+    values = {**runtime.ceilings.values, CeilingKey.FAST_DAILY_LOSS: D("0.03")}
+    runtime.ceilings = replace(runtime.ceilings, values=MappingProxyType(values))
+    before = rig.publish().facts
+    assert before.venues[BN].fast_step == D("0.03")
+    assert before.venues[BN].headroom_fast_usd == D(6)
+    runtime.steps = runtime.steps.reset(StopScope.FAST, BY, {}, rig.clock.now_ns)
+    foreign_reset = rig.publish().facts
+    assert foreign_reset.venues[BN].fast_step == D("0.03")
+    assert foreign_reset.venues[BN].headroom_fast_usd == D(6)
+    assert foreign_reset.venues[BY].fast_step == D("0.02")
+    assert foreign_reset.venues[BY].headroom_fast_usd == D(4)
+    runtime.steps = runtime.steps.reset(StopScope.FAST, BN, {}, rig.clock.now_ns)
+    own_reset = rig.publish().facts
+    assert own_reset.venues[BN].fast_step == D("0.02")
+    assert own_reset.venues[BN].headroom_fast_usd == D(4)
+
+
 def test_realized_history_requires_complete_owned_rows_and_preserves_newer_exits() -> None:
     rig = support.rig()
     item = rig.runtime.venues[BN]

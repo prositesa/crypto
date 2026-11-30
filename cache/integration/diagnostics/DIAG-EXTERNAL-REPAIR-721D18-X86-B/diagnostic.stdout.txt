@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/adapters/bybit/test_recon_income.py tests/unit/adapters/okx/test_history_reads.py tests/unit/adapters/kraken/test_history_reads.py tests/safebox/test_read_product_aliases.py tests/safebox/test_request_builders.py tests/safebox/test_deny_entry_casefold.py tests/safebox/frozen/test_gate_properties.py tests/safebox/frozen/test_allowlist_pins_bybit.py
+........................................................................ [ 15%]
+................F....................................................... [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 60%]
+........................................................................ [ 75%]
+........................................................................ [ 90%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+________ test_an_exact_non_get_read_does_not_apply_get_product_aliases _________
+tests/safebox/test_read_product_aliases.py:84: in test_an_exact_non_get_read_does_not_apply_get_product_aliases
+    _table(document).build_read(SEGMENT, "BY-R-QUERY-API", USDC)
+    ^^^^^^^^^^^^^^^^
+tests/safebox/test_read_product_aliases.py:31: in _table
+    return AllowList.from_document(Venue.BYBIT, document, table(Venue.BYBIT).encoder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/venues/common.py:873: in from_document
+    return cls(
+<string>:15: in __init__
+    ???
+src/trader_safebox/venues/common.py:904: in __post_init__
+    raise AllowlistDataError(f"{row.id} is refused by name: {entry.why}")
+E   trader_safebox.venues.common.AllowlistDataError: BY-R-QUERY-API is refused by name: 4.6: Bybit /v5/user/* writes (update-api can change key permissions)
+=========================== short test summary info ============================
+FAILED tests/safebox/test_read_product_aliases.py::test_an_exact_non_get_read_does_not_apply_get_product_aliases
+1 failed, 474 passed in 3.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T19:37:09.428435+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 116768, "steps": {"snapshot": {"exit": 0, "seconds": 83.0, "tail": "{\"files\": 2783, \"directories\": 207, \"skipped\": 0}", "files": 2783, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 474}, "deselected": 0, "failures": [{"id": "tests/safebox/test_read_product_aliases.py::test_an_exact_non_get_read_does_not_apply_get_product_aliases", "kind": "failed", "fingerprint": "274ba5237b0da0e1b3a07632e6866c02fa7088b01fa88dae835158355609af8b", "lines": ["E   trader_safebox.venues.common.AllowlistDataError: BY-R-QUERY-API is refused by name: 4.6: Bybit /v5/user/* writes (update-api can change key permissions)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/test_read_product_aliases.py::test_an_exact_non_get_read_does_not_apply_get_product_aliases
+RED DIAG-EXTERNAL-REPAIR-721D18-X86-B: pytest-B: 2 finding(s)

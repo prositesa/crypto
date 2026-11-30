@@ -5,7 +5,7 @@ bases: only their changes enter the pool, never repeated starting capital.
 Inputs are explicit observations. Native AccountState/Engine wiring is separate.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, localcontext
@@ -422,6 +422,7 @@ class PaperCompletedRoundtrip(_Frozen):
     opened_utc_ns: StrictInt = Field(ge=0)
     closed_utc_ns: StrictInt = Field(ge=0)
     net_usd_terms: PaperCashAmount
+    peak_quantity: Positive | None = None
 
     @model_validator(mode="after")
     def original(self) -> Self:
@@ -440,6 +441,7 @@ class PaperCompletedRoundtrip(_Frozen):
             or self.trade_ref != "trd_" + first.dispatch_key.intent_id.removeprefix("ti_")
             or len({row.fill_id for row in self.opening_legs}) != len(self.opening_legs)
             or len(set(self.realized_event_ids)) != len(self.realized_event_ids)
+            or (self.peak_quantity is not None and self.peak_quantity > self.quantity)
         ):
             raise FinancialError("PAPER_COMPLETED_ROUNDTRIP_IDENTITY_CHANGED")
         if self.net_usd_terms.unit != "USD" or self.net_usd_terms.dimensions != USD:
@@ -636,6 +638,12 @@ def _codec_typed(value: object, annotation: object) -> object:
     raise FinancialError("PAPER_FINANCIAL_UNSUPPORTED_PROXY_CODEC_SHAPE")
 
 
+def _omit_unknown_roundtrip_peaks(rows: Sequence[dict[str, object]]) -> None:
+    for completed in rows:
+        if completed.get("peak_quantity") is None:
+            completed.pop("peak_quantity", None)
+
+
 def _codec_data(value: object, annotation: object | None = None) -> bytes:
     _numbers(value)
     expected = type(value) if annotation is None else annotation
@@ -650,6 +658,7 @@ def _codec_data(value: object, annotation: object | None = None) -> bytes:
             encoded.pop("realized_closes", None)
         if encoded.get("completed_roundtrips") is None:
             encoded.pop("completed_roundtrips", None)
+        _omit_unknown_roundtrip_peaks(encoded.get("completed_roundtrips", ()))
         graph = encoded.get("account_graph")
         if isinstance(graph, dict):
             for venue in graph["venues"]:
@@ -1910,6 +1919,7 @@ class _RoundtripWork:
     direction: Side
     openings: list[PaperRoundtripOpening]
     closes: list[PaperRealizedClose]
+    peak_quantity: Fraction = Fraction(0)
 
 
 def _roundtrip_opening(
@@ -1940,6 +1950,7 @@ def _roundtrip_completed(
         key=key,
         direction=work.direction,
         quantity=_exact(sum((Fraction(row.quantity) for row in work.openings), Fraction(0))),
+        peak_quantity=_exact(work.peak_quantity),
         opening_legs=tuple(work.openings),
         closing_fill_id=closing_fill_id,
         realized_event_ids=tuple(row.event_id for row in work.closes),
@@ -1982,6 +1993,7 @@ def _instrument_roundtrips(
             if work is None:
                 work = _RoundtripWork(side, [], [])
             work.openings.append(_roundtrip_opening(core, fill, identity, opened))
+            work.peak_quantity = max(work.peak_quantity, abs(quantity + signed))
         quantity += signed
     if quantity != Fraction(core.quantity):
         return None

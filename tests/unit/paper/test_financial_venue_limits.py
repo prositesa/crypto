@@ -12,6 +12,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import Side
 from trader_domain.paper_cash import cash_fraction
 from trader_domain.paper_financial import (
+    PaperFinancialCut,
     PaperFinancialPolicy,
     decode_financial,
     encode_financial,
@@ -141,6 +142,66 @@ async def execute_financial_order(f: FinancialRig, request: OrderRequest) -> Non
     await f.r.venue.refresh()
 
 
+def assert_legacy_completed_peak_bytes(cut: PaperFinancialCut) -> None:
+    body = json.loads(encode_financial(cut))
+    body["completed_roundtrips"][0].pop("peak_quantity")
+    original = canonical_bytes(body)
+    legacy = decode_financial(original)
+    assert legacy.completed_roundtrips is not None
+    assert legacy.completed_roundtrips[0].peak_quantity is None
+    assert legacy.completed_roundtrips[0].quantity == D("1.75")
+    assert encode_financial(legacy) == original
+
+
+def test_completed_peak_holding_is_independent_of_cumulative_reopening_quantity(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "completed-peak") as f:
+            first = await open_position(f)
+            partial = order(
+                f.r.settings.profiles[0],
+                serial=2,
+                quantity="0.75",
+                reduce_only=True,
+                side=Side.SELL,
+            )
+            await execute_financial_order(f, partial)
+            assert f.account().capture().states[0].engines[0].quantity == D("0.25")
+            assert f.account().capture().completed_roundtrips == ()
+            f.restart()
+            f.r.inputs.publish(new_book=True)
+            await f.r.venue.refresh()
+            added = order(f.r.settings.profiles[0], serial=3, quantity="0.75")
+            await execute_financial_order(f, added)
+            assert f.account().capture().states[0].engines[0].quantity == 1
+            assert f.account().capture().completed_roundtrips == ()
+            final = order(
+                f.r.settings.profiles[0], serial=4, quantity="1", reduce_only=True, side=Side.SELL
+            )
+            await execute_financial_order(f, final)
+            cut = f.account().capture()
+            assert cut.completed_roundtrips is not None
+            assert len(cut.completed_roundtrips) == 1
+            terminal = cut.completed_roundtrips[0]
+            assert terminal.quantity == D("1.75")
+            assert terminal.peak_quantity == 1
+            assert tuple(row.quantity for row in terminal.opening_legs) == (D(1), D("0.75"))
+            assert terminal.opening_legs[0].dispatch_key == first.dispatch_key
+            assert terminal.opening_legs[1].dispatch_key == added.dispatch_key
+            assert cash_fraction(terminal.net_usd_terms) == Fraction("-3.675")
+            saved = encode_financial(cut)
+            f.restart()
+            assert encode_financial(f.account().capture()) == saved
+            await f.r.venue.submit_order(
+                DispatchToken(final.dispatch_key), final, deadline_ns=DEADLINE
+            )
+            assert encode_financial(f.account().capture()) == saved
+            assert_legacy_completed_peak_bytes(cut)
+
+    asyncio.run(scenario())
+
+
 def test_completed_actual_added_roundtrip_retains_all_opening_receipt_joins_after_restart(
     tmp_path: Path,
 ) -> None:
@@ -176,6 +237,7 @@ def test_completed_actual_added_roundtrip_retains_all_opening_receipt_joins_afte
             assert completed.key == first.key
             assert completed.direction is Side.BUY
             assert completed.quantity == D("1.5")
+            assert completed.peak_quantity == D("1.5")
             assert tuple(row.dispatch_key for row in completed.opening_legs) == (
                 first.dispatch_key,
                 added.dispatch_key,
@@ -220,6 +282,7 @@ def test_actual_flip_completes_old_roundtrip_and_opens_only_exact_residual_linea
             old = cut.completed_roundtrips[0]
             assert old.direction is Side.BUY
             assert old.quantity == 1
+            assert old.peak_quantity == 1
             assert cash_fraction(old.net_usd_terms) == Fraction("-2.2")
             assert cut.states[0].engines[0].quantity == D("-0.4")
             assert cut.instruments[0].open_cost_terms is not None
@@ -235,6 +298,7 @@ def test_actual_flip_completes_old_roundtrip_and_opens_only_exact_residual_linea
             new = closed.completed_roundtrips[-1]
             assert new.direction is Side.SELL
             assert new.quantity == D("0.4")
+            assert new.peak_quantity == D("0.4")
             assert len(new.opening_legs) == 1
             assert new.opening_legs[0].dispatch_key == flipped.dispatch_key
             assert new.opening_legs[0].client_order_id == flipped.client_id

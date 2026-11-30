@@ -43,6 +43,8 @@ if TYPE_CHECKING:
     from trader_domain.exec_plan import PlanFacts, Refusal, TwapSlice
     from trader_domain.risk_inputs import InstrumentRiskSpec, NativePaperSourceV2
     from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
+    from trader_domain.venue_ports import DispatchToken
 
 
 @contextmanager
@@ -75,7 +77,10 @@ def _maker_configuration(monkeypatch: pytest.MonkeyPatch, *, ttl_s: int = 1) -> 
 
 
 def _maker_intent(owner: NativePaperExecution) -> TradeIntent:
-    intent = cases._actual_new_intent(owner, risk_fraction="0.0003")
+    # The original judge measured 0.001 at 0.0003; visible share 0.0010606
+    # correctly sent that whole. This fixture requests two lots under the
+    # unchanged real limits, so it actually reaches schedule OPEN/child TX1.
+    intent = cases._actual_new_intent(owner, risk_fraction="0.0006")
     value = loads_strict(canonical_bytes(intent.model_dump(mode="json")))
     value["time_in_force"] = "GTX"
     return TradeIntent.model_validate_json(canonical_bytes(value), strict=True)
@@ -88,6 +93,7 @@ def _source_facts(owner: NativePaperExecution) -> dict[str, object]:
         "publisher_type": type(repository._publisher).__name__,
         "active_work": [work._kind.value for work in repository._works],
         "observation_error": owner.observation_error,
+        "observation_error_detail": None if owner._last_error is None else str(owner._last_error),
     }
 
 
@@ -98,8 +104,11 @@ def _observe_native_execution(
     """Observe original calls without substituting a plan, source or outcome."""
     schedules: list[dict[str, object]] = []
     captures: list[dict[str, object]] = []
+    writes: list[dict[str, object]] = []
     schedule = owner._twap.runner.schedule
     capture = owner._repository.capture_source_async
+    venue = owner._plans._owned().venue
+    submit_order = venue.submit_order
 
     async def observed_schedule(
         approved: ApprovedOrderIntent,
@@ -141,9 +150,29 @@ def _observe_native_execution(
             error.add_note("NATIVE-MAKER-SOURCE-FACTS " + repr(failure))
             raise
 
+    async def observed_submit(
+        token: DispatchToken,
+        request: OrderRequest,
+        *,
+        deadline_ns: int,
+    ) -> VenueResult[VenueOrder]:
+        before = _source_facts(owner)
+        try:
+            return await submit_order(token, request, deadline_ns=deadline_ns)
+        except BaseException as error:
+            failure = {
+                "before": before,
+                "after": _source_facts(owner),
+                "error": type(error).__name__ + ":" + str(error),
+            }
+            writes.append(failure)
+            error.add_note("NATIVE-MAKER-WRITE-FACTS " + repr(failure))
+            raise
+
     patch.setattr(owner._twap.runner, "schedule", observed_schedule)
     patch.setattr(owner._repository, "capture_source_async", observed_capture)
-    return {"schedules": schedules, "capture_failures": captures}
+    patch.setattr(venue, "submit_order", observed_submit)
+    return {"schedules": schedules, "capture_failures": captures, "write_failures": writes}
 
 
 def _native_diagnostic(

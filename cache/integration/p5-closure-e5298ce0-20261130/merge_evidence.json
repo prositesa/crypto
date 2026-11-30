@@ -1,0 +1,45 @@
+{
+  "schema": "p5-exact-tree-ordinary-merge-facts-v1",
+  "merge_commit": "69fb46ff018bab8633c30f0655b872ad8afbe1c3",
+  "qualified_head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+  "qualified_tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+  "freeze_base": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "qualified_main": "ce1888788e8f198e66987ec127ead20683fdd45e",
+  "git_results": {
+    "merge_parents": {
+      "args": [
+        "show",
+        "-s",
+        "--format=%P",
+        "69fb46ff018bab8633c30f0655b872ad8afbe1c3"
+      ],
+      "exit": 0,
+      "stdout": "ce1888788e8f198e66987ec127ead20683fdd45e e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685\n",
+      "stderr": ""
+    },
+    "merge_tree": {
+      "args": [
+        "rev-parse",
+        "69fb46ff018bab8633c30f0655b872ad8afbe1c3^{tree}"
+      ],
+      "exit": 0,
+      "stdout": "32c6f1a6076841b840b17a58a66f9324733270bb\n",
+      "stderr": ""
+    },
+    "main_in_qualified_head": {
+      "args": [
+        "merge-base",
+        "--is-ancestor",
+        "ce1888788e8f198e66987ec127ead20683fdd45e",
+        "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "root_review_facts": [
+    "Observed GitHub MERGED on exact qualified head H after official DELTA_COMPOSED_GREEN and source C0.",
+    "Ordinary M has exactly bound MAIN then H parents and its tree equals qualified H; original whole/delta evidence remains at its original source."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-CLOSURE-69FB46FF-20261130-LINUX-API",
+ "label": "P5-CLOSURE-69FB46FF-20261130-LINUX-API",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "P5-CLOSURE-69FB46FF-20261130-LINUX-API",
+  "--",
+  "python",
+  "-c",
+  "import dataclasses\nimport json\nimport platform\nimport sys\n\nfrom trader.config.phase_gate import evaluate_phase_exit\n\n# Supplied from Root's actual evidence-backed18-row closure candidate.\n# No synthetic dict.fromkeys(..., True), bool coercion or missing-name default.\nresults = json.loads(sys.argv[1])\nverdict = evaluate_phase_exit(5, results)\nprint(\"PHASE5_EXIT_RESULT \" + json.dumps({\n    \"inputs\": results,\n    \"verdict\": dataclasses.asdict(verdict),\n    \"runtime\": {\"python\": platform.python_version(), \"system\": platform.system(), \"machine\": platform.machine()},\n}, sort_keys=True))\nraise SystemExit(0 if verdict.passed else 1)\n",
+  "{\"duplicate_orders\":true,\"unprotected_after_recovery\":true,\"live_writes_enabled\":true,\"required_sim_contracts\":true,\"categorical_gate_refusals\":true,\"p_file_limits\":true,\"router_arm64_green\":true,\"container_checks_green\":true,\"hardening_h1_pass\":true,\"hardening_h2_pass\":true,\"hardening_h3_pass\":true,\"hardening_h4_pass\":true,\"hardening_h5_pass\":true,\"verifier_v_pass\":true,\"user_acceptance_checks\":true,\"regression_green\":true,\"docs_updated\":true,\"user_approval\":true}"
+ ],
+ "before": {
+  "utc": "2026-11-30T16:31:34Z",
+  "head": "69fb46ff018bab8633c30f0655b872ad8afbe1c3",
+  "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "28b56e0a5a750d9f5d7344a6924058ca7e5a2773a1def88855ac41b775ceb5b1"
+ },
+ "after": {
+  "utc": "2026-11-30T16:33:32Z",
+  "head": "69fb46ff018bab8633c30f0655b872ad8afbe1c3",
+  "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "28b56e0a5a750d9f5d7344a6924058ca7e5a2773a1def88855ac41b775ceb5b1"
+ },
+ "scope": null,
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P5-CLOSURE-69FB46FF-20261130-LINUX-API: run"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 428832
+}

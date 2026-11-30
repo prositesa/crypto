@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+PHASE5_EXIT_RESULT {"inputs": {"categorical_gate_refusals": true, "container_checks_green": true, "docs_updated": true, "duplicate_orders": true, "hardening_h1_pass": true, "hardening_h2_pass": true, "hardening_h3_pass": true, "hardening_h4_pass": true, "hardening_h5_pass": true, "live_writes_enabled": true, "p_file_limits": true, "regression_green": true, "required_sim_contracts": true, "router_arm64_green": true, "unprotected_after_recovery": true, "user_acceptance_checks": true, "user_approval": true, "verifier_v_pass": true}, "runtime": {"machine": "x86_64", "python": "3.14.8", "system": "Linux"}, "verdict": {"failed": [], "missing": [], "passed": true, "phase": 5, "unexpected": []}}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-30T16:31:54.297647+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55512, "steps": {"snapshot": {"exit": 0, "seconds": 93.5, "tail": "{\"files\": 2764, \"directories\": 206, \"skipped\": 0}", "files": 2764, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "run": {"exit": 0, "seconds": 0.7, "tail": ""}}}
+GREEN P5-CLOSURE-69FB46FF-20261130-LINUX-API: run

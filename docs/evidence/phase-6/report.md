@@ -1,7 +1,8 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: **OPEN**. Owner: Codex01a20b61 / win-naji (Phases 6-8 stopped on 2026-11-26; the
-Phase 6 code resumes after Phase 5 closes, CLOSE-IN-ORDER-5-THEN-6-20261119). This report states
+Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex d4ff / win-naji, successor to
+Codex01a20b61. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
+through final closure (P6-RESUME-TO-FINAL-CLOSURE-20261130). This report states
 only the current position; git history keeps every earlier dated entry. A component pass, a
 diagnostic or a merge is never whole-phase acceptance: each exit needs its own evidence on the
 final source, and the phase closes only through the final train of AMENDMENT
@@ -17,9 +18,9 @@ result names are in `exit-checks-proposed.md`.
 
 | Exit | Requirement | Current disposition and evidence |
 |---|---|---|
-| P6-01 | الاعتماد على مسار Phase5 الكامل والتشغيل الافتراضي | OPEN. Depends on the accepted whole Phase 5 path (start, one PAPER order, durable result, restart, recovery), which is not accepted yet. |
+| P6-01 | الاعتماد على مسار Phase5 الكامل والتشغيل الافتراضي | OPEN. P5 CLOSED18/18 at PR216/69fb46ff018b, product e529 accepted x86/test3 A140+B1677. P6S-34 still requires the same P5S-39 E2E nodes to pass natively on the final P6 head. |
 | P6-02 | المتطلب العام203 وتمكين حاويات الاختبار206 | SOURCE RECONCILIATION CLOSED: the delivered PR203/206 ancestors were verified at d134/e5c31 and are inherited unchanged. |
-| P6-03 | Core/Market SchemaFact الأصلي وربط retained startup | OPEN. Current VERSION source still reports missing schema exports; the reviewed proposal `.cache/integration/p6-schema-export-01a20b61/READY.json` is not adopted. |
+| P6-03 | Core/Market SchemaFact الأصلي وربط retained startup | OPEN acceptance; producer 30b9211b9b is adopted on main through P5. Do not reapply the historical READY.json. Reconcile its actual startup consumers and prove the native release observation with P6-07 in P6S-27. |
 | P6-04 | بوابة مبكرة حقيقية: HTTP/HTTPS، pairing، CSRF/revoke، health/private reads | OPEN. Mechanism evidence below (native942c, source98632 A/B); the 2026-11-27 audit changes need requalification. |
 | P6-05 | market SSE +واجهة Trade READ-ONLY وبيانات24h | OPEN. native942c covered SSE/24h reads; the market-pagination fix passed at component level only. The Trade page now shows perpetual groups only (COIN-M-REMOVED-20261127, FUTURES-ONLY-BUILD-20261127). |
 | P6-06 | آليات المزوّد: HUMAN TEST، automatic canary/debt، current STATUS/private projection | OPEN. Account-free mechanism evidence and mutation kills below. Real sign-ins, captures and real-account canaries are deferred to the Phase 7/8 acceptance session (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113), never Phase 6 evidence. |
@@ -66,17 +67,30 @@ and the empty hooks kept for PR216-owned pins and callers are listed under "Open
 
 ## Open work
 
-- The whole Phase 5 path and its PAPER durable cover-or-flat requirement (P5-owned).
+- First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
+  into PR217 with the existing audit fixes; Codex owns this under P6-ALL-TO-CODEX-20261129,
+  without a Claude ACK. Preserve current main source and only the required P6 hunks.
+- PR239 checkpoint69a843812a: DIAG-P6-VENUE-69A843-XB PASS1239/RED2, measured failures only
+  legacy canonical-wire byte compatibility; repair f571d56a0c has DIAG-P6-WIRE-F571D5-XB
+  GREEN282 including those failures. Both terminal archives have byte readback; these are
+  diagnostics, not qualification. Actual guard history/durable boot state and native Source/FULL
+  observation wiring remain OPEN; integrated independent source review is OPEN.
+- Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
-- Schema exports (P6-03), native release observation (P6-07), IMAGE/init/slot and H3 native (P6-08).
+- Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and
+  H3 native (P6-08), with AUTOSTART recording/history services preserved in the final image.
 - The canary/schedule projection measurement at projected 90/365-day journals (P6-BRAIN/B6/CANARY).
 - The single-row state of the remaining external-component projects (P6-09).
 - The final train, integrated review, verified merge, release, deployment and shared memory (P6-10, P6-11).
-- Disposition and original clean-up of the native namespaces still held on the Phase 6 test
-  target, none recorded as released: c621 (DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126, dev19/ino23074849,
-  cleanup UNCONFIRMED, frozen c621 retained; the first step on resume per HANDOFF), 6648
-  (DIAG-P6-CORE-PORTAL-6648-TEST-20261125, run e694/dev19/ino23074372, `ROOT_ROLE_CLEANUP_UNCONFIRMED`)
-  and native 81dd (`ROOT_ROLE_CLEANUP_UNCONFIRMED`, archive e4bf5954; test2 held).
+- Initial read-only test inventory is complete: only .runner.lock in /data/test-runs, so historical
+  c621/6648 directories are absent; no cleanup or lock break was performed. Evidence:
+  .cache/integration/p6-resume-20261130/TEST-INITIAL-INVENTORY.json. Retained frozen-source/log
+  housekeeping still needs ownership/archive checks; it is not a test precondition. Native81dd
+  belongs to P7/test2 and is preserved outside P6 cleanup. adv12/PartB retire under the approved
+  simplification; do not resume their historical harnesses.
+- User-only V0 is complete: product /data/vault ABSENT and vps env names only AUTHORIZED_KEY
+  (.cache/integration/p6-resume-20261130/V0-OBSERVATION.json). Follow the keyless route without a
+  legacy vault import. The real RouterOS kit and keyless visit(A) still remain before closure.
 - P6C-8 (the undrained security-event backlog in `src/trader_dash/security.py`) and P6C-9 (the
   route-less `PortalSecurity.revoke_device`) wait for P17 FN2 / FN2-SEC (SECURITY_EVENT on refusal,
   a device list with revoke).

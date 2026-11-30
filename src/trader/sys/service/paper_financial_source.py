@@ -7023,17 +7023,49 @@ def _opening_initial_risk(
     return risk
 
 
+def _initial_entry_share(
+    row: PaperCompletedRoundtrip, approved_fraction: Decimal | None, approved_quantity: Decimal
+) -> Fraction:
+    """RK-54 retains the original NEW plan's actually filled share, including costs.
+
+    Later fills of that same original dispatch count; ADD plans never replace the
+    trade's entry equity or its initial planned fraction. Unfilled risk is absent.
+    """
+    if approved_fraction is None or approved_fraction <= 0 or approved_quantity <= 0:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_POSITIVE_ORIGINAL_ENTRY_RISK_REQUIRED"
+        )
+    initial = row.opening_legs[0].dispatch_key
+    filled = sum(
+        (Fraction(leg.quantity) for leg in row.opening_legs if leg.dispatch_key == initial),
+        Fraction(0),
+    )
+    if not 0 < filled <= Fraction(approved_quantity):
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_EXECUTED_OPENING_EXCEEDS_ORIGINAL_APPROVAL"
+        )
+    return Fraction(approved_fraction) * filled / Fraction(approved_quantity)
+
+
 def _completed_outcome(
-    row: PaperCompletedRoundtrip, initial_risk: Fraction, entry_base: Decimal, strategy: str
+    row: PaperCompletedRoundtrip,
+    initial_risk: Fraction,
+    entry_risk_fraction: Fraction,
+    strategy: str,
 ) -> TradeOutcome:
     """Materialize joined calculation DATA; only the existing Source/FULL publishes it."""
     if row.peak_quantity is None:
         raise paper_recovery.NativePaperRecoveryHeldError(
             "PAPER_OUTCOME_ORIGINAL_PEAK_HOLDING_REQUIRED"
         )
-    if initial_risk <= 0 or entry_base <= 0:
+    if initial_risk <= 0:
         raise paper_recovery.NativePaperRecoveryHeldError(
             "PAPER_OUTCOME_POSITIVE_INITIAL_STOP_RISK_REQUIRED"
+        )
+    share = _on_grid(entry_risk_fraction, RATIO_QUANTUM)
+    if share <= 0:
+        raise paper_recovery.NativePaperRecoveryHeldError(
+            "PAPER_OUTCOME_POSITIVE_ORIGINAL_ENTRY_RISK_REQUIRED"
         )
     net = cash_scalar(row.net_usd_terms)
     return TradeOutcome(
@@ -7044,7 +7076,7 @@ def _completed_outcome(
         venue=row.key.segment,
         direction=PositionDirection.LONG if row.direction is Side.BUY else PositionDirection.SHORT,
         quantity=row.peak_quantity,
-        risk_fraction=-_on_grid(-initial_risk / Fraction(entry_base), RATIO_QUANTUM),
+        risk_fraction=share,
         r_net=_on_grid(Fraction(net) / initial_risk, RATIO_QUANTUM),
         pnl_net=net,
         opened_utc_ns=row.opened_utc_ns,
@@ -7071,7 +7103,7 @@ def _completed_trade_outcomes(
     outcomes = []
     for row in sorted(completed, key=lambda item: (item.closed_utc_ns, item.trade_ref)):
         planned = Fraction(0)
-        first_base: Decimal | None = None
+        entry_share: Fraction | None = None
         strategy: str | None = None
         for leg in row.opening_legs:
             raw = dispatches.get(leg.dispatch_key)
@@ -7108,6 +7140,7 @@ def _completed_trade_outcomes(
                 or original.payload.expected_answer != known.answer
                 or intent.instrument_key != row.key
                 or intent.trade_ref not in {NEW_TRADE, row.trade_ref}
+                or (entry_share is None and intent.trade_ref != NEW_TRADE)
                 or approval.side is not row.direction
                 or approval.quantity != verdict.approved_quantity
                 or data.inputs.now_utc_ns > leg.utc_ns
@@ -7134,8 +7167,10 @@ def _completed_trade_outcomes(
                 raise paper_recovery.NativePaperRecoveryHeldError(
                     "PAPER_OUTCOME_POSITIVE_ORIGINAL_RISK_REQUIRED"
                 )
-            if first_base is None:
-                first_base = base
+            if entry_share is None:
+                entry_share = _initial_entry_share(
+                    row, verdict.max_loss_fraction, approval.quantity
+                )
             quantity = Fraction(leg.quantity)
             dispatched[record.key] = dispatched.get(record.key, Fraction(0)) + quantity
             admitted[approval.approval_hash] = (
@@ -7148,11 +7183,11 @@ def _completed_trade_outcomes(
                     "PAPER_OUTCOME_EXECUTED_OPENING_EXCEEDS_ORIGINAL_APPROVAL"
                 )
             planned += _opening_initial_risk(financial, row, leg, spec, approval.stop.trigger_price)
-        if first_base is None or strategy is None or planned <= 0:
+        if entry_share is None or strategy is None or planned <= 0:
             raise paper_recovery.NativePaperRecoveryHeldError(
                 "PAPER_OUTCOME_POSITIVE_ORIGINAL_RISK_REQUIRED"
             )
-        outcomes.append(_completed_outcome(row, planned, first_base, strategy))
+        outcomes.append(_completed_outcome(row, planned, entry_share, strategy))
     return tuple(outcomes)
 
 

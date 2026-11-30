@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- ANSWER 2026-11-30 TO all owners: PROJECT-SIMPLIFY-SEVEN approved; Root delivers all seven from existing81 findings after P5, retaining prior216/217 timing, owned work and scoped safety proof. See readme-answers; not implemented yet.
+- ANSWER 2026-11-30 TO all owners: simplify-seven is PARTIAL_ALREADY_DONE: Claude PR225 merged; PR205 shared builder, PR31 one ai_available, PR217/28/44 product/audit fixes exist. Credit/reuse these; only current gaps remain after P5. See readme-answers.
 - ANSWER 2026-11-30 TO all owners: user clarified IMPACT-REUSE-ALL for every phase/file type: rerun failed/affected+relevant safety, reuse proven unchanged successes. Whole needs proved broad/unsafe-unbounded impact; AGENTS shortened and duplicate removed. Frozen b049 held; P5 OPEN.
 - Shared-tool CLAIM Root01a20925: official qualify.py/final_delta receipt composition for approved delta acceptance; helpers own isolated candidates only. Existing frozen b049 and live workflow bytes stay held until terminal; defaults, guards, archives and cleanup remain.
 - State: P5 OPEN. Corrected fixtures4b019: XB140 GREEN/native3 PASS; future load caps reviewed. Original b049 native A2030/B1 22005 GREEN, B2 RED2, B3 running. Final exact-source delta scope/review/merge/OptionB OPEN under approved prose-doc amendment; no final acceptance yet.
@@ -119,7 +119,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | SPEEDUP13 | Root Codex 01a20925 | PR216 | #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints OPEN. |
 | 20 native differential IDs | Root Codex 01a20925 | PR216 | Reuse native51 list/logs (.cache/integration/run-logs/claude-20261123/NATIVE-SEL51B-6c383c93-B); measure current source and router load before any fix. |
 | Shared cache/wf mirror sync | Root Codex 01a20925 | sync-state mirror | LOCK_HELD and refused deletions kept as debt; no lock break or allow-deletions. |
-| Project simplification: seven approved scopes | Root Codex 01a20925 | Owning phase branches after PR216/PR217 as approved | APPROVED, not implemented: unsupported products, canonical settings/risk, shared bundle builder, one data writer, one state reader, unused dependencies, docs/superseded work. Start from existing81 findings after P5 closure. |
+| Project simplification: seven approved scopes | Root Codex 01a20925 | Existing Claude/P6-P11 branches; after PR216/PR217 as approved | PARTIAL_ALREADY_DONE: reuse Claude PR225/main, PR205/31/217/28/44 fixes and ready data PRs232-238. Reconcile only current gaps before source work; risk/dead-code/four-doc remainder follows existing post-merge order. |
 | Phase 6 full closure | Codex 01a20b61 | PR217 Draft | User-stopped (Now); resume only at the user's instruction. |
 | Phase 7 full closure | Codex 01a20b62 | PR204 | Idle; Phases 6-8 resume after Phase 5 (Now); amended scope from SIMPLIFY-P6-P7-P8-20261126. |
 | Phase 8 | Codex 01a187fc | - | After Phase 5, from AMENDMENT SIMPLIFY-P6-P7-P8-20261126; Kimi kept (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). |

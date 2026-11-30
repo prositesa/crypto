@@ -50,7 +50,11 @@ class ExecutionSummaryRepository:
     """
 
     def __init__(
-        self, owner: WriterThread, *, timeout_ms: int, max_rows: int = 10_000,
+        self,
+        owner: WriterThread,
+        *,
+        timeout_ms: int,
+        max_rows: int = 10_000,
         paper_owner: WriterThread | None = None,
     ) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
@@ -75,8 +79,13 @@ class ExecutionSummaryRepository:
         )
 
     def _read(
-        self, reader: ReaderConnection, check: Callable[[], None], intent_id: str,
-        book: RiskBook, key: InstrumentKey, clock: Clock,
+        self,
+        reader: ReaderConnection,
+        check: Callable[[], None],
+        intent_id: str,
+        book: RiskBook,
+        key: InstrumentKey,
+        clock: Clock,
     ) -> ExecutionRows:
         scope = (intent_id, book.value, key.venue.value, key.segment.value, key.symbol)
         paper = book is not RiskBook.LIVE
@@ -118,9 +127,14 @@ class ExecutionSummaryRepository:
         # PAPER's financial history is owned by paper.db. Never join a separate
         # core.db reservation cut into this snapshot or guess a target by adding
         # child quantities (replacement/retry children may overlap).
-        reservation_ids = [] if paper else reader.query(
-            "SELECT reservation_id FROM risk_reservation WHERE intent_id=? AND book=? "
-            "AND venue_id=? AND venue=? AND symbol=? ORDER BY reservation_id LIMIT 2", scope,
+        reservation_ids = (
+            []
+            if paper
+            else reader.query(
+                "SELECT reservation_id FROM risk_reservation WHERE intent_id=? AND book=? "
+                "AND venue_id=? AND venue=? AND symbol=? ORDER BY reservation_id LIMIT 2",
+                scope,
+            )
         )
         if len(order_ids) > self._max_rows or len(fill_ids) > self._max_rows:
             raise RepositoryError("EXECUTION_SUMMARY_ROW_LIMIT_EXCEEDED")
@@ -149,5 +163,6 @@ class ExecutionSummaryRepository:
         audit_sequence = reader.query("SELECT COALESCE(MAX(seq),0) FROM audit_log")[0][0]
         if type(audit_sequence) is not int:
             raise RepositoryError("EXECUTION_SUMMARY_AUDIT_SEQUENCE_REQUIRED")
-        return ExecutionRows(intent_id, book, key, tuple(orders), tuple(fills),
-                             tuple(reservations), audit_sequence)
+        return ExecutionRows(
+            intent_id, book, key, tuple(orders), tuple(fills), tuple(reservations), audit_sequence
+        )

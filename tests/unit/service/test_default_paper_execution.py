@@ -642,7 +642,9 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
             original_read = NativeExecutionSummaries.read_summary
 
             async def observe_summary(
-                source: NativeExecutionSummaries, intent_id: str, book: RiskBook,
+                source: NativeExecutionSummaries,
+                intent_id: str,
+                book: RiskBook,
                 key: InstrumentKey,
             ) -> ExecutionSummary:
                 assert not owner._lock.locked()

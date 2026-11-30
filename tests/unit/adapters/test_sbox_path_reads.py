@@ -107,7 +107,10 @@ def test_scoped_requests_use_the_existing_safebox_allowlist_and_connection(
 
 def test_cursor_and_multi_asset_values_remain_query_values() -> None:
     request = ReadRequest(
-        "scope.2", VenueId.BYBIT, "BYBIT_LINEAR", "/v5/account/wallet-balance",
+        "scope.2",
+        VenueId.BYBIT,
+        "BYBIT_LINEAR",
+        "/v5/account/wallet-balance",
         {"coin": "USDT,USDC", "cursor": "abc+/=opaque"},
     )
     outer = loads_strict(read_request_body(request))

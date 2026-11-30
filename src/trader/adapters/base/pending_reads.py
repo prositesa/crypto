@@ -99,12 +99,8 @@ class PendingVenueReads:
     ) -> VenueResult[VenueConfig]:
         return _pending(key, deadline_ns)
 
-    async def brackets(
-        self, key: InstrumentKey, *, deadline_ns: int
-    ) -> VenueResult[BracketTable]:
+    async def brackets(self, key: InstrumentKey, *, deadline_ns: int) -> VenueResult[BracketTable]:
         return _pending(key, deadline_ns)
 
-    async def commission(
-        self, key: InstrumentKey, *, deadline_ns: int
-    ) -> VenueResult[VenueConfig]:
+    async def commission(self, key: InstrumentKey, *, deadline_ns: int) -> VenueResult[VenueConfig]:
         return _pending(key, deadline_ns)

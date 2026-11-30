@@ -670,7 +670,11 @@ class ExecEngine:
         return rows[0]
 
     async def submit(
-        self, intent: TradeIntent, *, deadline_ns: int, include_summary: bool = True,
+        self,
+        intent: TradeIntent,
+        *,
+        deadline_ns: int,
+        include_summary: bool = True,
     ) -> ExecutionReport:
         """Run the original operation in this Task, with actual borrowed-resource ownership."""
         settlement = self._settlement
@@ -690,7 +694,10 @@ class ExecEngine:
         )
 
     async def attach_execution_summary(
-        self, report: ExecutionReport, book: RiskBook, key: InstrumentKey,
+        self,
+        report: ExecutionReport,
+        book: RiskBook,
+        key: InstrumentKey,
     ) -> ExecutionReport:
         """Report after an outer service releases its own operation lock."""
         if self._summaries is None:
@@ -699,7 +706,10 @@ class ExecEngine:
         return replace(report, summary=summary)
 
     async def read_execution_summary(
-        self, intent_id: str, book: RiskBook, key: InstrumentKey,
+        self,
+        intent_id: str,
+        book: RiskBook,
+        key: InstrumentKey,
     ) -> ExecutionSummary:
         """Refresh display totals without resubmitting an order or changing status.
 

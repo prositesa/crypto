@@ -198,13 +198,15 @@ def _observe_native_execution(
 
 def _native_diagnostic(
     owner: NativePaperExecution,
-    report: ExecutionReport,
+    report: ExecutionReport | None,
     observed: dict[str, object],
 ) -> dict[str, object]:
     snapshot = owner._repository.read(RiskBook.PAPER)
     machine = owner._repository._machine_snapshot
     return {
-        "report": {
+        "report": None
+        if report is None
+        else {
             "status": report.status.value,
             "code": None if report.code is None else report.code.value,
             "order_state": None if report.order_state is None else report.order_state.value,
@@ -213,7 +215,13 @@ def _native_diagnostic(
         "orders": []
         if machine is None
         else [
-            {"key": str(key), "state": str(order.state), "quantity": str(order.quantity)}
+            {
+                "key": str(key),
+                "state": str(order.state),
+                "quantity": str(order.quantity),
+                "order_id_present": order.order_id is not None,
+                "cumulative_quantity": str(order.cumulative_quantity),
+            }
             for key, text in machine.orders
             for order in (TypeAdapter(OrderRecord).validate_json(text, strict=True),)
         ],
@@ -285,7 +293,13 @@ async def _bounded_submit(
             )
         )
         await _abort_owned_submission(owner, submission, before, failure)
-    return await submission
+    try:
+        return await submission
+    except BaseException as error:
+        error.add_note(
+            "NATIVE-MAKER-FAILED-STATE " + repr(_native_diagnostic(owner, None, observed))
+        )
+        raise
 
 
 def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files(  # noqa: PLR0915 -- One actual native FULL and same-files reopen lifecycle.
@@ -531,6 +545,10 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                             if (view := schedule_view(item)) is not None
                         )
                     except BaseException as failure:
+                        failure.add_note(
+                            "NATIVE-MAKER-FAILED-STATE "
+                            + repr(_native_diagnostic(owner, None, observed))
+                        )
                         primary = failure
                         raise
                     finally:

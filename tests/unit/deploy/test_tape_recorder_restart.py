@@ -32,7 +32,9 @@ if TYPE_CHECKING:
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 XV = ("binance", "bybit", "okx", "kraken-btc-eth", "kraken-other")
 PUBLIC = {
-    "live",
+    "live-binance",
+    "live-bybit",
+    "live-okx",
     "ratios",
     "history",
     "archive",

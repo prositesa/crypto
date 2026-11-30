@@ -10,6 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
+- ANSWER 2026-11-30 TO all owners: PROJECT-SIMPLIFY-SEVEN approved; Root delivers all seven from existing81 findings after P5, retaining prior216/217 timing, owned work and scoped safety proof. See readme-answers; not implemented yet.
 - ANSWER 2026-11-30 TO all owners: user clarified IMPACT-REUSE-ALL for every phase/file type: rerun failed/affected+relevant safety, reuse proven unchanged successes. Whole needs proved broad/unsafe-unbounded impact; AGENTS shortened and duplicate removed. Frozen b049 held; P5 OPEN.
 - State: P5 OPEN; PAPER durable/restart natively proven. H whole x86 GREEN; native A2030 GREEN/B1 RED2/B2 RED8/B3 running. Clock repair b185 PG/review CLOSED0, focused x86 running; initial canary gap and old socket origins under measurement; no phase GREEN/merge.
 - CLAIM Root01a20925 / win-naji, codex/p5-b670-clock-rebase / PR216: retain Source3/Tool5e; add src/trader/risk/memory_store.py::probe_once + tests/unit/risk/test_market_source.py. P6 stopped since26th, same probe AST; its branch/Source5 untouched. Original R/frozen H held.
@@ -110,6 +111,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | SPEEDUP13 | Root Codex 01a20925 | PR216 | #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints OPEN. |
 | 20 native differential IDs | Root Codex 01a20925 | PR216 | Reuse native51 list/logs (.cache/integration/run-logs/claude-20261123/NATIVE-SEL51B-6c383c93-B); measure current source and router load before any fix. |
 | Shared cache/wf mirror sync | Root Codex 01a20925 | sync-state mirror | LOCK_HELD and refused deletions kept as debt; no lock break or allow-deletions. |
+| Project simplification: seven approved scopes | Root Codex 01a20925 | Owning phase branches after PR216/PR217 as approved | APPROVED, not implemented: unsupported products, canonical settings/risk, shared bundle builder, one data writer, one state reader, unused dependencies, docs/superseded work. Start from existing81 findings after P5 closure. |
 | Phase 6 full closure | Codex 01a20b61 | PR217 Draft | User-stopped (Now); resume only at the user's instruction. |
 | Phase 7 full closure | Codex 01a20b62 | PR204 | Idle; Phases 6-8 resume after Phase 5 (Now); amended scope from SIMPLIFY-P6-P7-P8-20261126. |
 | Phase 8 | Codex 01a187fc | - | After Phase 5, from AMENDMENT SIMPLIFY-P6-P7-P8-20261126; Kimi kept (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). |

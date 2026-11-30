@@ -22,10 +22,10 @@ tradeMode is never evidence. Missing, classic and portfolio modes fail the posit
 
 The trailing stop is position-level (``position/trading-stop`` carries no orderLinkId), so a query
 by our TRL client id is answered from ``position/list`` (``trailingStop`` set on the one-way
-position). ``position/list`` and the private position topic carry only that distance; the
-activation price exists only on the ``position/trading-stop`` request, whose answer is empty, so
-it is never read: the read trailing row has no trigger price, and the activation price is core's
-own journalled request (B3). ``orders_since``/``algos_since`` read ``order/history`` in windows of
+position). ``position/list`` and the private position topic carry only that distance and never
+the activation price, so neither is read for it (the ``position/trading-stop`` answer is empty):
+the read trailing row has no trigger price, and the activation price is core's own journalled
+request (B3). ``orders_since``/``algos_since`` read ``order/history`` in windows of
 at most 7 days.
 
 Not built here (NOT_SENT ``read:not_built``): the transaction log (funding, type SETTLEMENT), the

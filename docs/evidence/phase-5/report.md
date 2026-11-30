@@ -1,127 +1,25 @@
 # Phase 5: execution, durable PAPER and recovery
 
-Status: **OPEN**. Owner: Root Codex01a20925 / win-naji; PR216.
-This report records verified components and the remaining final acceptance.
-It replaces the obsolete progress narrative; earlier reports remain in Git history.
+Status: **CLOSED**. Acceptance kind: **FINAL_DELTA**.
+Composition status: **DELTA_COMPOSED_GREEN_ON_H**.
+The authority is `exit-evidence.json`; `phase-exit.json` preserves actual receipts, source associations and Root's18 decisions with their Linux API echo.
+
+## Final measured facts
+
+Accepted repaired head: `e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685`; tree `32c6f1a6076841b840b17a58a66f9324733270bb`.
+Observed ordinary merge: `69fb46ff018bab8633c30f0655b872ad8afbe1c3`; M tree equals repaired H tree.
+Original complete whole source: `b04924de05787c96db7b94565ed55d3b196ded7f`; its actual statuses, counts, receipts and RED/UNKNOWN remain original.
+Original whole statuses: `{"native": "ERROR_PRESERVED", "x86": "RED"}`.
+Original whole counts: `{"native": {"A": {"passed": 2030}, "B1": {"passed": 22005}, "B2": {"failed": 2, "passed": 20196}, "B3": {"failed": 1, "passed": 16852}}, "x86": {"A": {"passed": 2030}, "B": {"failed": 1, "passed": 59382, "skipped": 1}}}`.
+Actual current-H delta counts: `{"native_A": {"passed": 140}, "native_B": {"passed": 1677}, "x86_A": {"passed": 140}, "x86_B": {"passed": 1677}}`.
+The shared validator checked actual current failed/new/transitive-affected and relevant safety coverage, B/required A on x86 and the dedicated router, whole-tree tools, source review and unaffected-source association. This is no synthetic whole or BATCH_GREEN run on H.
+Composition proof digest: `3929223c2067a0a131bef33b4096b1bb3a89bbb265f65c0d71c8a33ba4711913`; shared validator digest: `c5ba84eff4ae0db1fc06f92c42805d56e51b122ebbb54b41cbb6eb24371b9012`.
+Current integrated source association: `ba5400d9ba87a1bf57cbed6b7625407ce06394303eca5cb87d45e2aca6ee9314`, src `b0841f74c0fd95d028bb2899ec49f6c498122791`.
+Unresolved historical observations are copied unchanged as `unresolved_observations`, not converted to PASS: `[{"acceptance_impact": "Original monitor stopped at sample1834 SSH banner timeout; later host-load samples are missing, not backfilled. Retain original controller error and actual complete test results separately. No continuous-load claim or speed/timer-change acceptance is inferred. Unchanged functional safety test outcomes retain their native source; affected delta native work records fresh real load using the measured60/100/110s host caps.", "reference": {"path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B04924DE-20261130-NATIVE\\native-load\\terminal.json", "sha256": "ba8e5bd42c1c7879e67fcb0bba92f72561bba9c63020676bae68ee42e1d6aa90"}, "status": "UNKNOWN"}, {"acceptance_impact": "The original native_B3 compound market-quality guard refusal is measured at first startup, but original operands/deeper scheduling cause remain UNKNOWN. No source defect/repair claim, historical resolution, DIAG-to-acceptance conversion, or failed-result reuse. Existing validator requires this failed owning file in current x86/test3 B; only actual clean qualifying GREEN reports can establish current acceptance.", "reference": {"path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\baseline-terminal-r1\\finalization-r1\\OUTAGE-MEASURED-BOUNDARY.json", "sha256": "9ab2df953183c8fbf3260865e69e05bd1afec146c0d6667f4e7603d90d72a2eb"}, "status": "UNKNOWN"}]`. Root's distinct row decisions determine their acceptance impact.
 
 ## Implemented path
 
-The default service starts PAPER, creates one original PRIMARY intent, obtains the
-existing risk reservation and executes through the same owned execution interfaces.
-The original order, fills, money, protection and audit are committed durably.
-Physical restart recovers the same files and original order identity through QUERY;
-a possible earlier send never becomes permission to submit a replacement order.
-
-Native execution retains its original Source/Store/Writer lifetimes across awaits.
-A terminal order state is distinguished from completion of its producer's durable
-QUERY/FULL work. Cancellation joins that original owner under the existing deadline.
-Public market and funding facts retain their original freshness and lineage checks.
-PAPER has local execution evidence; LIVE retains its independent real account checks.
-
-The implementation remains under `src/trader/execution`, `src/trader/risk`,
-`src/trader/store/repos` and `src/trader/sys/service`; PAPER uses the existing
-`src/trader/adapters/paper` engine. No second financial ledger or live executor
-was adopted from an external framework.
-
-## Retained protection repair
-
-Source checkpoint: `466e708cbec6d515b75c516a52e05a327ce11c9e`.
-The complete original initial protection operation took **17.181013392 seconds**
-on test3, including both FULL checkpoints and original producer retirement.
-The bounded calibration used a single isolated PAPER setting of90 seconds;
-its pass is calibration evidence, not acceptance of the previous10-second default.
-There were28 actual load samples on16 CPUs, host load1 between0.63 and2.19.
-Twice the completed work, rounded upward5 seconds, selects **35000 ms**.
-Market/funding freshness, order TTL, UTC checks, financial limits and FULL remain.
-The independent6-second SYSTEM operations completed within their original bound.
-
-The real old10/new35 cold-start control first refused at
-`PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED`: the all-settings fingerprint also
-changed the policy and seed identifiers. Compatibility accepts only that precise
-absent-row/default-version transition with every other setting, version and seed
-origin unchanged. The original complete financial comparison still applies and
-returns the stored policy without rewriting financial history.
-
-Approved orders retain the interval in their original durable plan, including an
-old resting order filled after upgrade. First-fill times and original deadlines
-are preserved; the new default never retrospectively extends an old order.
-
-Integrated source review: CLOSED0, no open findings, on all12 joined file pins.
-Review: `.cache/p5-closure-20261123/review/phase5-protection-verify-default-r1-integrated-source-review.json`.
-Linux AFTER controls: **42 passed,0 failed**,199.13 seconds, source466e708c.
-They include real SENT/OUTCOME SIGKILL recovery, the old-default upgrade, nonflat
-recovery, fill protection and strict rejection of other financial/config changes.
-Receipt: `DIAG-P5-PROTECT-UPGRADE-466E70-XB-R1`; owned freeze removed.
-Actual35 native critical packet: **16 passed,2 failed** on source466e708c,
-including nonflat recovery and the old-default upgrade;108 load samples had no
-errors. A bounded passive packet then passed CP4 OUTCOME and measured the remaining
-quality refusal: guard facts age10.989716013s exceeded their unchanged10s bound.
-The fixture now includes production MARKET before its positive decision.
-The three original controls passed on Linux62d6. Native quality/invalidate passed;
-probe alone reached APPROVED then returned Stale at commit. Linux reproduced the
-same failure: original GLOBAL_NO_TRADE with61/61 breadth feeds stale while its
-fixture had paused DATA. Resuming after that synthetic pause then consumed the real canary clear hold: the
-original account/guard aged62.686669680s beyond10s and the intent expired. Probe now
-keeps production MARKET and the existing per-collect quote/funding/depth producers
-live throughout; only its synthetic quiet preparation is skipped. No timestamp,
-real age limit, clock/CAS or FULL oracle changed. Original probe passed on Linux
-and test3 at82c317 (native49.86s,12 load samples/errors0), without a temporary observer.
-Quality/invalidate retain their native2 passes at62d6; their specialized ASTs are
-exactly held by the probe-only repair. These are focused components, not whole
-acceptance or relabelling of the original RED job. CP4 success
-is retained; its earlier intermittent market refusal is not falsely called repaired.
-An error-only traceback witness preserves that future original predicate.
-
-## Current integration result
-
-Current checked head: `251b83e890849f62934a2b4a573a501c7e55ff34`;
-product source tree: `b0841f74c0fd95d028bb2899ec49f6c498122791`.
-Official affected-scope qualification passed **86 tests on x86**. The same eight
-paths on test3 completed **84 passed,1 failed,1 error** in3517.91 seconds.
-Both frozen sources stayed clean and unchanged; the official workflow archived
-their logs and removed their owned frozen worktrees. The native load observer
-recorded350 samples with0 errors from before qualification through its return.
-
-The remaining failure class is resource retirement: an unclosed TCP transport
-was collected at the setup of the noop-expiry test, and an unclosed loopback
-socket was collected during the quality case. Their allocation and original
-owner are **UNKNOWN**; an equal file descriptor does not establish identity.
-The reports name no functional assertion failure, but a hook warning can mask
-an earlier exception, so the quality body's success is not inferred.
-The original rollback, probe, observed-reception, QUERY and Store cases passed.
-Receipt: `QUAL-P5-FINALFIX-251B-NATIVE-B-R1`; x86 counterpart:
-`QUAL-P5-FINALFIX-251B-XB-B-R1`. These are focused results, not phase acceptance.
-
-One evidence-linked remaining list is in
-`exit-evidence.json` → `current_closure_result.next`: measure the original
-contiguous prefix's transport birth and physical retirement, repair only the
-proven cause and verify its affected scope; then the one final train, exact-head
-review association, ordinary merge and closure publication. Existing GREEN
-components and unchanged mutation evidence are retained.
-
-## Retained dependency repair
-
-The carrier now adopts13 exact files from approved PR188 head
-`8119dbe877d38fed758b2d083db196b6a8bbb43e`: AnyIO4.15.1 becomes4.16.0 with the
-already approved pure-wheel hash. The other56 package versions/hashes, standalone
-SafeBox lock, product source tree and Tool5e remain unchanged. The existing
-native resolution, release-age records and real peer-EOF controls are reused;
-their earlier results do not qualify this new composition.
-
-The native prefix identified allocation10901 in the original debt testcase:
-its owning loop generation40 closed with that stream still present, without an
-observed close or physical retirement. The next noop setup finalized the same
-transport. Across the run there were2381 allocations and2380 physical retirements;
-observer errors/overflow were0. The precise original HTTP request is not inferred.
-AnyIO4.16 includes the upstream connected-stream cancellation cleanup for the
-source gap present in4.15.1. Existing caller-cancellation and deadline guards stay.
-
-Two other failures in this diagnostic are separate: the committed-settings case
-refused its initial Phase3 match, and rollback's initial preparation exhausted its
-original90-second wait with shown MD-52 breadth failure. Both passed the earlier
-uninstrumented native qualification. Their raw initial predicates require narrow
-measurement on the dependency composition; no new budget or fabricated health
-has been introduced. Current checks and the required final train remain OPEN.
+Actual PAPER start/order/durable FULL/restart/recovery evidence is retained through validated source association. Real protection, money, freshness, deadlines, ownership, isolation and no-second-send guards remain binding. Retained thorough/mutation facts keep their own original inputs and source; publication creates no test or mutation credit.
 
 ## Accepted scope decisions
 
@@ -142,9 +40,10 @@ exchange history and manage the position under normal risk limits. New entries
 remain blocked until coherence is restored; no manual-prefix ownership shortcut
 was approved.
 
-Installed-image C3/C4 checks, the private-stream join and U13 router measurements
-belong to Phase6, with installed checks before any key entry. Their owner and
-acceptance conditions remain explicit; Phase5 claims none of their completion.
+Installed-image C3/C4 checks and the private-stream join belong to Phase6,
+with installed checks before any key entry. U13 power-restore belongs to Phase20
+DR1 and container RTT to the GO LIVE package; native test3 fsync/S2 clock facts
+are retained. Phase5 claims none of the transferred work completed.
 
 Deployment is approved OptionB: merge plus required native GREEN closes Phase5;
 Core installs once with the Phase6 image. Phase5 performs no production reimage,
@@ -159,7 +58,7 @@ checks remain refusing. Unused products do not become new Phase5 features.
 ## Exit rows
 
 The machine-readable authority is `exit-evidence.json`, with exactly18 exit rows.
-The rows below remain formally OPEN until the final train and publication finish.
+All18 rows are accepted from Root's explicit evidence decisions and matching Linux API echo after validated whole-plus-delta composition.
 No component count or source review alone sets phase acceptance.
 
 | Exit key | Retained proof and final obligation |
@@ -170,16 +69,16 @@ No component count or source review alone sets phase acceptance.
 | required_sim_contracts | Existing same-engine SIM/PAPER contracts; final suite. |
 | categorical_gate_refusals | Original conformance/classifier/no-retry controls; final suite. |
 | p_file_limits | All property laws/examples retained;3-second target removed by decision. |
-| router_arm64_green | One final fullB plus encoding/file-I/O A subset on test3. |
+| router_arm64_green | Validated original native whole plus exact-H failed/new/affected/relevant-safety delta, with original identities retained. |
 | container_checks_green | P5 real-UID/tool/Core evidence retained; installed checks belong to P6. |
 | hardening_h1_pass | Original hardening/financial cases and approved mutations. |
 | hardening_h2_pass | Original real-child kill/recovery evidence and final scope. |
 | hardening_h3_pass | Existing keyed/OS/egress evidence; retain original G06 limits. |
 | hardening_h4_pass | Measured D1-D7 repairs and their unchanged controls. |
 | hardening_h5_pass | Known mutations plus approved current coverage for50 undefined roles. |
-| verifier_v_pass | The same single final whole workflow, not a second campaign. |
+| verifier_v_pass | Shared validator joins original whole and current delta receipts/collections/tools/review; no relabelled whole run on H. |
 | user_acceptance_checks | Default E2E/STOP/status/recon and GO LIVE lock evidence. |
-| regression_green | The same final exact-source whole x86/native train. |
+| regression_green | DELTA_COMPOSED_GREEN_ON_H from actual repaired-head delta and proven unaffected original whole successes. |
 | docs_updated | Final report, result ledger, HANDOFF and canonical memory. |
 | user_approval | Existing delegated approval, recorded only after actual acceptance. |
 
@@ -202,42 +101,39 @@ The consumed Cryptofeed market-data comparison is a prerequisite, not a new engi
 | NautilusTrader | REFERENCE_ONLY: completed event/order-state/differential reference disposition; no Rust or second live engine. |
 | Cryptofeed prerequisite | REFERENCE_ONLY: consumed feed/book/gap/resync impact comparison; existing native data ownership retained. |
 
-Pinned licenses and useful comparison evidence are in the existing canonical
-`phase-exit-audit-20261126/root-component-evidence.json` and its linked artifacts.
+Reference dispositions are recorded in `exit-evidence.json` and `phase-exit.json`.
+Original comparison CACHE references are historical source identifiers; removed
+phase CACHE paths are not promised as retrievable artifacts.
 CCXT MIT, Hummingbot Apache-2.0 and NautilusTrader LGPL scope were assessed before
 any incorporation; reference-only does not imply code copying or redistribution.
 The CCXT5/Nautilus15 pre-LIVE readiness debts remain with their actual later owners.
 There is no claim that all17 projects were installed or their later phases closed.
 
-## Final acceptance and publication
+## Carried obligations and publication
 
-The current required final train is **PENDING** behind the resource-retirement
-cause above. The earlier b670 whole x86 was GREEN, but its native train remained
-RED with11 unique failures. Those historical results and the earlier0e56 train
-stay distinct; none qualifies a different source. Current main
-`1cf091f8f5727b22d369a8af1c2dacef51e29e1a` is included in the checked carrier.
-After the measured resource repair, fetch current main and freeze the exact
-clean composition; no final head or expected collection count is assigned yet.
-Retain one GREEN full pre-gate, then run one whole x86 gate and the native A subset
-plus three serial B shards on test3, each below6 hours. The shared qualifier owns
-collection identity, receipts, exact-source join, byte-verified archive and cleanup.
-No test3 slot is yielded between final shards. Other phases keep their own targets.
+PR41 persistence growth and the section17 UNVERIFIED facts remain carried obligations; neither is silently completed or made a new P5 blocking feature by this text.
 
-Merge only after required whole/native GREEN and the integrated final review,
-using ordinary merge with exact-head matching. Verify the merged source tree.
-Record the actual pure `evaluate_phase_exit(5, results)`18-boolean verdict only
-when every row has its required evidence; it writes no runtime database or LIVE grant.
-Then publish the final source/result association, delegated closure approval,
-OptionB release, HANDOFF answer/lease releases and canonical memory; sync.
-Source remains OPEN until those acts finish. Production history and test3 ownership
-are preserved; only verified owned temporary work is removed.
+Installed-image C3/C4, installed SI9/CSB1/2/3/10/G06, Gate egress/campaign counts, CP-SBX/default relayed-user-stream composition and the lost-filled/no-stop total-primary-loss regression remain with P6 before keys/LIVE. The latter remains a strict automatic-recovery GO LIVE blocker; current P5 entry/money/protection guards are unchanged.
 
-Carried obligations remain explicit: PR41 persistence growth and section17
-UNVERIFIED facts; the existing CCXT5/Nautilus15 before-LIVE debts with their
-actual later owners; and the approved SI9/P6, PAPER replay/P13 and U13/P20 or
-GO LIVE transfers. These are carried debts, not new Phase5 blocking features
-or claims of completion. P5 keeps durable INCOMPLETE/exclusion, actual money,
-FULL, ownership, protection, isolation and deadline guards. Core installs once
-with the Phase6 image under approved OptionB; no production-data writes.
-All other PRs stay OPEN by the user decision; containment/successor evidence
-is retained without automatic closing. PR216 ordinary merge remains authorized.
+Historical PAPER outage catch-up belongs to P13; durable INCOMPLETE/unknown exclusion is P5. Lab/learning must exclude these results before first ingestion. No current training runtime is claimed.
+
+U13 power-restore-to-RUNNING belongs to P20 DR1, container RTT to the GO LIVE package; native test3 NVMe fsync and S2 clock facts are retained. No production-data write or extra U13 campaign is authorized.
+
+CCXT5/Nautilus15 pre-LIVE readiness debts remain with their actual allocated later owners. Four report rows are REFERENCE_ONLY:3 P5-owned comparisons plus the consumed Cryptofeed prerequisite,0 runtime adoption; the13 other projects remain with their own phases. This count does not create a fourth owning implementation.
+
+RISK-LIMITS-USER-20261127 and TOTAL-LOSS-PER-VENUE-HWM-20261127 are Codex follow-ups immediately after PR216 under P6-ALL-TO-CODEX-20261129, without waiting for PR217. No P5 numeric-risk change.
+
+Phase5 release uses approved OptionB: ordinary exact-head merge plus native GREEN; Core installs once with the P6 image. LIVE, provider/key entry and RouterOS remain user-only.
+
+The user keeps all other PRs OPEN. Retain containment/successor evidence but do not close superseded PRs automatically; only PR216 ordinary exact-head merge is authorized here.
+
+OptionB: observed ordinary merge plus validated native composition; Core installs with P6. This publisher performs no PR closure; Root separately handles proven-contained P5 PRs. No LIVE grant or production install.
+CACHE references are historical evidence identifiers and may be removed after closure; tracked source identities, results and digests remain. Root publishes later documentation C, owns memory/HANDOFF/lease release/cleanup/sync, and closes no other PR. This serializer performs no Git publication, LIVE grant, runtime phase write, credential action, production reimage or RouterOS action.
+Actual Root-reviewed documentation/finalization facts:
+
+- The existing eighteen-row ledger, retained groups, four reference-only component dispositions, thorough/mutation sources and approved carried-debt text are preserved as publication baselines.
+- Root verified current H/M baseline document bytes and accepted scopes, prepared this distinct18-row finalization package, recorded the observed merge immediately in current-main HANDOFF and updated canonical memory. All qualifying freezes/load sidecars are retired/cleaned. Publication commit and final shared-cache cleanup remain separate finalization acts.
+
+## Predecessor cleanup and publication-only clarification
+
+See [PR disposition](pr-disposition.md) for observed merged/closed predecessors and preserved shared work. This publication also adopts PR169's original module-docstring clarification; executable AST and actual runtime consumers are unchanged. Qualification remains on H and exact-tree M; no test receipt is retagged as this later publication commit.

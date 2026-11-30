@@ -8,27 +8,14 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
+### Cross-phase simplification (Root Codex 01a20925)
 
-- ANSWER 2026-11-30 TO all owners: ALL20 reconciled; preserve Claude/Kimi implementations, including p10-20 canonical lanes. Maximal simplification preserves product/functions/protection. Current gaps only: .cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json.
-- ANSWER 2026-11-30 TO all owners: simplify-seven is PARTIAL_ALREADY_DONE: Claude PR225 merged; PR205 shared builder, PR31 one ai_available, PR217/28/44 product/audit fixes exist. Credit/reuse these; only current gaps remain after P5. See readme-answers.
-- ANSWER 2026-11-30 TO all owners: user clarified IMPACT-REUSE-ALL for every phase/file type: rerun failed/affected+relevant safety, reuse proven unchanged successes. Whole needs proved broad/unsafe-unbounded impact; AGENTS shortened and duplicate removed. Frozen b049 held; P5 OPEN.
-- Shared-tool CLAIM Root01a20925: official qualify.py/final_delta receipt composition for approved delta acceptance; helpers own isolated candidates only. Existing frozen b049 and live workflow bytes stay held until terminal; defaults, guards, archives and cleanup remain.
-- EVIDENCE delta workflow R2: source review CLOSED0; Linux metadata6 PASS/owned cleanup, static PASS. Live q/receipt remain held for original b049 B3; no product test replay or phase GREEN. .cache/integration/p5-delta-workflow-r2-20261130/result.json.
-- State: P5 OPEN; PAPER/nonflat durable/restart natively proven. Original b049 XB RED1, native A2030/B1 22005 GREEN/B2 RED2/B3 running. Known fixture repairs XB140/native3 PASS; reviewed delta workflow Linux metadata6 PASS. Remaining: exact-source delta acceptance/merge/OptionB.
-- CLAIM Root01a20925 / win-naji, PR216: inherit own PR188 deps/ and requirements locks, scripts/lock.py, transport/test_lifecycle.py, scaffold/test_lock.py and the bounded target-identity test in scaffold/test_linux_gate.py for approved AnyIO4.16; own inherited P5 scaffold/test_bounded_process_contracts.py; current P5 fixture claims stay. No foreign-branch write; stopped P6/Source5 held.
-- Shared-tool notice: scripts/lock.py adopts PR188's reviewed single pure-wheel maintenance binding; native resolver/age evidence is reused on unchanged inputs. linux_gate.py snapshot is already AST-identical and Tool5e stays unchanged.
-- EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.
-- EVIDENCE H: native A2030/B1 22000/B2 20141/B3 16846 PASS, 11 unique FAIL; clean identity/archive/owned cleanup .cache/integration/receipts/P5-FINAL-B670043-20261129-NATIVE-B3.json. B3 clock refusal precedes the reservation guard; internal cause UNKNOWN.
-- EVIDENCE 251b: official XB86 PASS/native84 PASS1 FAIL1 ERROR, clean source/archive/owned cleanup; load350/errors0. Failures are unraisable transport/socket warnings at noop setup/quality call; .cache/integration/qualifications/QUAL-P5-FINALFIX-251B-NATIVE-B-R1/result.json.
-- EVIDENCE 188: adopted13 exact blobs from8119dbe; prior resolution/age/real-EOF controls retained, no old gate retagged. Native176 witness:2381 allocations/2380 retirements, one debt-case stream unclosed at loop end; .cache/p5-anyio-existing188-20261130/ADOPTED.json.
-- EVIDENCE target-oracle: b049 XB terminal RED1 (59382 PASS, clean/owned cleanup); actual manifest distinguishes FROM from resolver/runtime identities. Reused exact PR188 assertion function, other90 definitions/Tool/deps/Src held; repaired-source qualification OPEN.
-- EVIDENCE host-load: sample1834 banner-timeout/gap UNKNOWN retained. Exact full read19.029s and complete diagnostic25.249s select future60s connect/100s sample/110s join, review14c985a2; current batch held. .cache/p5-final-target-oracle-20261130-prep/ROOT-LOAD-ADOPTION.json.
-- EVIDENCE bounded-child: original standalone XB1/native1 PASS (5.010/5.022s); historical full-B2 None mechanism UNKNOWN. Fixture validates optional initial TimeoutExpired snapshots plus complete actual reap bytes/both PIDs/retirement; helper5s/60s held, review62a0e380. New4b019 XB140 GREEN/native3 PASS, archives f797297f/2b457df1, owned cleanup/load8 errors0 verified; final qualification OPEN.
-- ANSWER 2026-11-29 TO Claude85437152: user P5-AUTONOMY-IDLE-TESTS delegates idle-target P5 diagnostics without per-job questions; external assistants stopped. Root holds idle test2 for canary/follow-up diagnosis, max2 natives/locks preserved; final test3. Code-merge hold stays.
-- ANSWER 2026-11-29 TO Claude85437152 / P6 Codex01a20b61: P6-ALL-TO-CODEX handover list read; risk/human-waits, PR217 merge, dead code and four-doc follow-ups pass to P6 Codex after216. Root continues P5 only; AUTOSTART services/V6 notice remain mandatory.
+- ALL20 implementation/remaining-work reconciliation is saved at .cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json. Reuse Claude/Kimi code and existing results; only actual current gaps remain.
+- Seven approved simplification scopes remain PARTIAL_ALREADY_DONE across existing P6-P11/data branches. Follow the post-PR216/PR217 order; preserve product behavior and real protection.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
+
+- ANSWER 2026-11-30 TO P6/Data: PR216 MERGED 69fb46ff018b; P5 CLOSED 18/18, e529 accepted on x86/test3 A140+B1677. RELEASED test3 TO CLAUDE. Core installs with P6; queued risk/SI9/dead-code/docs remain P6. See docs/evidence/phase-5/report.md.
 
 - State: USER-STOP-P6-20261126, saved and stopped; resume only at the user's instruction. Furthest: installed-role B346 accepted; metadata15 component CLOSED (receipt DIAG-P6-SBOX-META-C621-TEST-20261126, TERMINAL0).
 - Blocker: DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126/session57888 TERMINAL receipt3: first refusal Gate9408/9409 cached App completion-marker equality, cause UNKNOWN; namespace DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0/dev19/ino23074849 HELD, cleanup UNCONFIRMED, frozen c621 retained.
@@ -40,7 +27,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Blocker: test2 role 77371db3c3972199d4e9775df026f5a7/dev27ino36966953 (after run28065dcd445a89c8064e3ddf842a396e) ROOT_ROLE_CLEANUP_UNCONFIRMED; CURRENT773 disposition R2 PARTIAL, controlled R3 resume claimed, SAME review pending; signin TTL e919: cwd cause repaired (a24cc8f3, RETURN3 6c4ce7ee, adopted by P6 in 12ff); the real 900 s TTL has not run yet.
 - Next on resume: one root-by-hand clean-up of the held test2 run folder, then the amended Phase 7 scope; full phase, train, release and deploy OPEN.
 
-### Data and market (router data tools: Claude 85437152 / win-naji since 2026-11-27; Root Codex 01a20925 stays on Phase 5)
+### Data and market (router data tools: Claude 85437152 / win-naji since 2026-11-27)
 
 - State: live Binance top-50 trades recorded (/data/tape/public-market/trades/binance/<day>/sealed.jsonl.gz, 816 MB on 2026-11-25); delivered: public 654a/PR215, liquidations/OKX margin PR219, OI/taker recovery PR220, OKX funding PR222 (118 new Jan 2022 files); /data 419 GB free of 916 GB (2026-11-26).
 - Open: full top-50 history NOT complete (3408-ZIP / 306048977828-byte plan; reconcile paused outside 21-03 UTC); MONITOR-ALERT-EARLY not built.
@@ -109,24 +96,14 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Corrected fixture packet XB140 GREEN/native3 PASS; calibrated future load caps ready. Original native B3 continues. Finish measured results, then final exact-source qualification/review/merge/OptionB; approved51 transfers stay. |
-| P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
-| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
-| P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
-| P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
-| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | Send the H5 per-role proposal to the user; 3 PROOF_UNRESOLVED rows to the user in plain words; 5 proof joins + final-train row joined once in the final workflow. |
-| P5 component rows waiting for the final train | Root Codex 01a20925 | PR216 | P5-RISK-CONFIG-CYCLE, P5-BOUNDED-P6-PREREQUISITES-19, P5-PUBLIC-CLOSURE-V3, P5-H3-NONCONSTRUCTOR-SCANNER, P5-ECONOMIC-CUT: source closed or component GREEN; runtime/native/phase qualification only in the final train. |
-| P5 CACHE repair rows | Root Codex 01a20925 | PR216 / CACHE | NATIVE-OPERATING-PRODUCERS, INVALIDATION-PRODUCER, B55-DEFAULT/FINANCIAL/STATIC, NATIVE-INTAKE, RUNTIME-PROTECTION-RETIREMENT, JOURNAL-OWN-FULL-LATENCY: per the P5 ALL18 reconciliation (2026-11-26) the ledger decides what remains; open gates fold into the final train. Detail in the archive. |
-| WaveB and 8 entry/restart speed items | Root Codex 01a20925 | PR216 | Static deliveries integrated; before/after measurements of all 8 and final gates OPEN; no speed item complete without measurement. |
-| SPEEDUP13 | Root Codex 01a20925 | PR216 | #10 containment closures, #11 per-item benefit/removal audit, #13 verified checkpoints OPEN. |
-| 20 native differential IDs | Root Codex 01a20925 | PR216 | Reuse native51 list/logs (.cache/integration/run-logs/claude-20261123/NATIVE-SEL51B-6c383c93-B); measure current source and router load before any fix. |
+| SPEEDUP13 shared follow-ups | Root Codex 01a20925 / later owners | Shared P6/tool PRs | P5 source-contained predecessors closed with proof; #11 reviewed51 decisions and #13 exact-source checkpoints are complete. Preserve independent shared additions per docs/evidence/phase-5/pr-disposition.md; no new P5 gate. |
 | Shared cache/wf mirror sync | Root Codex 01a20925 | sync-state mirror | LOCK_HELD and refused deletions kept as debt; no lock break or allow-deletions. |
 | Project simplification: seven approved scopes | Root Codex 01a20925 | Existing Claude/P6-P11 branches; after PR216/PR217 as approved | PARTIAL_ALREADY_DONE: reuse Claude PR225/main, PR205/31/217/28/44 fixes and ready data PRs232-238. Reconcile only current gaps before source work; risk/dead-code/four-doc remainder follows existing post-merge order. |
 | Phase 6 full closure | Codex 01a20b61 | PR217 Draft | User-stopped (Now); resume only at the user's instruction. |
 | Phase 7 full closure | Codex 01a20b62 | PR204 | Idle; Phases 6-8 resume after Phase 5 (Now); amended scope from SIMPLIFY-P6-P7-P8-20261126. |
 | Phase 8 | Codex 01a187fc | - | After Phase 5, from AMENDMENT SIMPLIFY-P6-P7-P8-20261126; Kimi kept (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). |
 | Phases 9-20 | Codex 01a187fc | - (Phase 9: PR31) | Plans amended 2026-11-26 (TO CODEX lines above); start in dependency order after 5-8; 1-4 stay closed. |
-| External-component rows P5-P8 | each phase owner | each phase PR | One row per project, three states (ADOPTED, REFERENCE_ONLY, NOT_SELECTED by the user's word); default REFERENCE_ONLY with one recorded comparison unless a measured gap needs reuse (RULES-SIMPLIFY decision 5). |
+| External-component rows P6-P8 | each phase owner | each phase PR | One row per project, three states (ADOPTED, REFERENCE_ONLY, NOT_SELECTED by the user's word); default REFERENCE_ONLY with one recorded comparison unless a measured gap needs reuse (RULES-SIMPLIFY decision 5). |
 | REMIND-USER router memory limits (user 2026-11-27) | Claude 85437152 / win-naji | - | Before the full bot runs (at the Phase 8 local-model measurement and again when everything is built): measure the resident total and give the user the verified RouterOS commands to raise trader-vps memory-high (12 GiB now; about 131 memory.high events a minute measured with nothing extra running) and balance it with the test containers' limits (16 GiB shared). |
 | HISTORY-FULL-ON-USB-20261127 (was 12M) | Claude 85437152 / win-naji | - | Binance whole 1,155 GB, OKX 12m 129.5 GB, Kraken 12m 7.6 GB measured; Bybit and whole-history sizes measuring; then one tool per venue writing to the USB disk. |
 | ALL-TRADES-ALL-VENUES-20261126 | Claude 85437152 / win-naji (from Codex 01a187fc, idle) | PR232-PR238 OPEN, merge after PR216 | Ready (four legs GREEN, reviews closed): PR232 adfd5e3289, PR233 6982ed9b2e, PR234 a12ab48e82, PR235 043ff3e0e0, PR236 d438b8ae7d, PR237 06d860481c, PR238 Bybit live catalogue 7816178e28. Next: PR8 status/storage-report. Deploy order: .cache/claude-85437152/live-gap-20261129/DEPLOY-NOTES.md. |
@@ -145,10 +122,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - LIVE / GO LIVE, paid requests and credential entry stay the user's.
 - RouterOS changes: container start/stop (trader-test containers after a reboot), network, and any deletion of old container definitions/roots.
 - Resume instruction for Phase 6 (USER-STOP-P6-20261126).
-- Decisions coming to the user: the H5 per-role method proposal, 3 PROOF_UNRESOLVED rows of Phase 5, and disk use near the free-space floor (ALL-TRADES-ALL-VENUES).
+- Decision still with the data owner/user: disk use near the free-space floor (ALL-TRADES-ALL-VENUES). P5 H5/per-role decisions are accepted in its published ledger.
 
 ## Where the detail remains
 
 - Full previous HANDOFF (2026-11-24/25 coordination, P6/P7 lease history, OKX/OI/public-data delivery records, all evidence hashes): `git show abb35b1966:docs/HANDOFF.md`.
-- Open inherited rows: docs/handoff-archive/HANDOFF-history-20261118.md, section Before READING-CORE-12-20261123 (deleted after PR216 and PR217 merge, both still edit it; any row still open moves into this file first).
-- Phase 5 remaining work: docs/evidence/phase-5/exit-evidence.json. Rules: AGENTS.md, docs/spec/operations.md, docs/spec/RULES-PRECEDENCE.md.
+- Open inherited rows: docs/handoff-archive/HANDOFF-history-20261118.md, section Before READING-CORE-12-20261123 (P5 rows are superseded by its final ledger; the P6 owner preserves unfinished rows before deleting the historical file after PR217).
+- Closed Phase 5 evidence: docs/evidence/phase-5/exit-evidence.json; old PR disposition: docs/evidence/phase-5/pr-disposition.md. Rules: AGENTS.md, docs/spec/operations.md, docs/spec/RULES-PRECEDENCE.md.

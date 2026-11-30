@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from decimal import Decimal
+from types import MappingProxyType
 
 import pytest
 
@@ -13,7 +14,7 @@ from trader_safebox.guard.latches import Fired, LatchKind, LatchMachine, VenueCo
 from trader_safebox.guard.nav import NavLedger
 from trader_safebox.guard.steps import StopScope
 from trader_safebox.guard.view import DAY_NS, RealizedClose, ViewError
-from trader_safebox.wire import Ladder, Venue
+from trader_safebox.wire import CeilingKey, Ladder, Venue
 
 D = Decimal
 BN = Venue.BINANCE
@@ -61,6 +62,9 @@ def test_total_high_survives_drawdown_rebase_and_adjusts_only_by_flows() -> None
     assert deposited.total_hwm_equity() == D(400)
     assert deposited.drawdown(D(300)) == D(0)
     assert deposited.resume_total(D(300)).total_hwm_equity() == D(300)
+    total_resumed = high.resume_total(D(150))
+    assert total_resumed.total_hwm_equity() == D(150)
+    assert total_resumed.hwm_equity() == D(200)
 
 
 def test_daily_budget_uses_closed_net_and_cannot_be_offset_by_open_profit() -> None:
@@ -68,6 +72,30 @@ def test_daily_budget_uses_closed_net_and_cannot_be_offset_by_open_profit() -> N
     assert daily_headroom(step=D("0.20"), day_start=D(100), realized_net=D(0)) == D(20)
     rich_open = replace(gs.venue(equity="1000"), day_start_usd=D(100), realized_day_net_usd=D(-21))
     assert gs.run(gs.entry(size="0.01"), gs.view(rich_open)).code is GuardCode.HEADROOM_DAILY
+
+
+def test_a_tighter_human_daily_limit_stays_latched_after_same_day_recovery() -> None:
+    rig = support.rig()
+    runtime, item = rig.runtime, rig.runtime.venues[BN]
+    values = {**runtime.ceilings.values, CeilingKey.DAILY_LOSS: D("0.10")}
+    runtime.ceilings = replace(runtime.ceilings, values=MappingProxyType(values))
+    item.record_realized_close(
+        RealizedClose(row_id="loss", closed_ns=rig.clock.now_ns, net_usd=D(-20))
+    )
+    rig.fakes[BN].balance = D(180)
+    rig.read_all()
+    breached = rig.publish().facts.venues[BN]
+    assert breached.headroom_daily_usd == D(0)
+    assert breached.daily_latch
+    item.record_realized_close(
+        RealizedClose(row_id="profit", closed_ns=rig.clock.now_ns, net_usd=D(2))
+    )
+    rig.fakes[BN].balance = D(182)
+    rig.read_all()
+    recovered = rig.publish().facts.venues[BN]
+    assert recovered.headroom_daily_usd == D(2)
+    assert recovered.daily_latch
+    assert recovered.entry_blocked
 
 
 def test_total_loss_blocks_only_its_venue_and_never_requests_a_flatten() -> None:
@@ -146,6 +174,18 @@ def test_realized_history_requires_complete_owned_rows_and_preserves_newer_exits
     with pytest.raises(ViewError, match="identity changed"):
         item.record_realized_close(replace(newer, net_usd=D(100)))
     assert item.realized_day_net_usd == D(-12)
+
+
+def test_closed_history_does_not_replace_fast_costs_of_positions_still_open() -> None:
+    rig = support.rig()
+    item = rig.runtime.venues[BN]
+    before = replace(item.arming_day, fees_usd=D(5), funding_usd=D(-2))
+    item.arming_day = before
+    item.record_realized_close(
+        RealizedClose(row_id="closed-default", closed_ns=rig.clock.now_ns, net_usd=D(3))
+    )
+    assert item.realized_day_net_usd == D(3)
+    assert item.arming_day == before
 
 
 def test_facts_publish_selected_totals_and_unknown_daily_history_refuses_entries() -> None:

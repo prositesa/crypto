@@ -22,7 +22,6 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 import websockets
 from scripts import public_liquidation_recorder as liquidation
-from scripts import public_market_recorder as shared
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
@@ -379,7 +378,7 @@ def test_real_socket_retains_malformed_bytes_then_durably_records_valid_liquidat
 
     async def exercise() -> None:
         observed = asyncio.Event()
-        buffer = liquidation.Buffer(shared.Journal(tmp_path))
+        buffer = liquidation.Buffer(liquidation.Journal(tmp_path))
 
         async def emit(area: str, row: dict[str, Any]) -> None:
             await buffer.emit(area, row)
@@ -520,7 +519,7 @@ def test_actual_disconnect_reconnect_records_gap_and_new_payload_without_erasing
     room(monkeypatch)
 
     async def exercise() -> None:
-        buffer = liquidation.Buffer(shared.Journal(tmp_path))
+        buffer = liquidation.Buffer(liquidation.Journal(tmp_path))
         done = asyncio.Event()
         connections = 0
         valid = 0
@@ -587,7 +586,7 @@ def test_okx_session_subscribes_swaps_only_and_never_records_other_products(
     spec = liquidation.Subscription("okx", "all")
 
     async def exercise() -> None:
-        buffer = liquidation.Buffer(shared.Journal(tmp_path))
+        buffer = liquidation.Buffer(liquidation.Journal(tmp_path))
         done = asyncio.Event()
 
         async def emit(area: str, row: dict[str, Any]) -> None:
@@ -750,7 +749,7 @@ def test_failed_bybit_catalogue_refresh_keeps_same_healthy_socket_recording(
                     HTTP(),
                     connector(server),
                     emit,
-                    liquidation.Clock(shared.now_ms, shared.monotonic_s),
+                    liquidation.Clock(liquidation.now_ms, liquidation.monotonic_s),
                 )
             )
             try:
@@ -874,7 +873,7 @@ def test_bybit_manager_cancel_during_changed_catalogue_retirement_joins_close_wi
                     ChangedCatalogue(),
                     retirement_connection(port, close_entered, close_release, close_joined),
                     emit,
-                    liquidation.Clock(shared.now_ms, shared.monotonic_s),
+                    liquidation.Clock(liquidation.now_ms, liquidation.monotonic_s),
                 )
             )
             replacement: asyncio.Task[bool] | None = None
@@ -919,7 +918,7 @@ def test_lost_ack_retries_same_multi_area_batch_and_later_arrival_is_not_dropped
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     room(monkeypatch)
-    journal = shared.Journal(tmp_path)
+    journal = liquidation.Journal(tmp_path)
 
     class LostAck:
         failed = False
@@ -956,7 +955,7 @@ def test_reserve_failure_and_existing_corruption_preserve_user_data_and_pending_
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     room(monkeypatch)
-    journal = shared.Journal(tmp_path)
+    journal = liquidation.Journal(tmp_path)
     sentinel = tmp_path / "user-history.zip"
     sentinel.write_bytes(b"retained user history")
 
@@ -990,7 +989,7 @@ def test_backpressure_waits_for_real_publication_and_oversized_row_is_refused(
     async def exercise() -> None:
         row = {"ts": STAMP, "data": "bounded"}
         size = len(json.dumps(row, separators=(",", ":")).encode("utf-8"))
-        buffer = liquidation.Buffer(shared.Journal(tmp_path), limit=size)
+        buffer = liquidation.Buffer(liquidation.Journal(tmp_path), limit=size)
         await buffer.emit("liquidations/bybit/linear", row)
         entered = asyncio.Event()
 
@@ -1045,7 +1044,7 @@ def test_cancelled_flush_joins_actual_writer_then_retry_keeps_exactly_one_artifa
 ) -> None:
     room(monkeypatch)
     entered, release, finished = threading.Event(), threading.Event(), threading.Event()
-    journal = shared.Journal(tmp_path)
+    journal = liquidation.Journal(tmp_path)
     calls: list[str] = []
 
     class BlockedWriter:
@@ -1120,7 +1119,7 @@ def test_cancelled_http_call_joins_its_real_thread_before_owner_returns(fail_io:
 
     async def exercise() -> None:
         client = liquidation.PublicHTTP(
-            liquidation.Clock(shared.now_ms, shared.monotonic_s), request
+            liquidation.Clock(liquidation.now_ms, liquidation.monotonic_s), request
         )
         task = asyncio.create_task(client.get("linear", "cursor with space"))
         terminal: BaseException | None = None
@@ -1171,7 +1170,7 @@ def test_run_stop_closes_both_transports_and_keeps_actual_durable_payloads(
     room(monkeypatch)
 
     async def exercise() -> None:
-        journal = shared.Journal(tmp_path)
+        journal = liquidation.Journal(tmp_path)
         stored = asyncio.Event()
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
@@ -1233,7 +1232,7 @@ def test_run_stop_closes_both_transports_and_keeps_actual_durable_payloads(
 def test_real_flock_rejects_duplicate_recorder_without_claiming_other_workers(
     tmp_path: Path,
 ) -> None:
-    shared.Journal(tmp_path)
+    liquidation.Journal(tmp_path)
     with liquidation.lock(tmp_path), pytest.raises(BlockingIOError), liquidation.lock(tmp_path):
         pytest.fail("duplicate liquidation owner admitted")
     with liquidation.lock(tmp_path):
@@ -1242,15 +1241,16 @@ def test_real_flock_rejects_duplicate_recorder_without_claiming_other_workers(
     assert not (tmp_path / ".deribit-options.lock").exists()
 
 
-def test_isolated_installed_cli_loads_actual_sibling_and_owns_durable_output_until_stop(
+def test_isolated_installed_cli_without_sibling_owns_durable_output_until_stop(
     tmp_path: Path,
 ) -> None:
+    # LIVE-DESIGN 11 (L0): the installed worker runs alone, without public_market_recorder.py.
     installed = tmp_path / "installed"
     installed.mkdir()
-    for module in (liquidation, shared):
-        module_file = module.__file__
-        assert module_file is not None
-        shutil.copyfile(module_file, installed / Path(module_file).name)
+    module_file = liquidation.__file__
+    assert module_file is not None
+    shutil.copyfile(module_file, installed / Path(module_file).name)
+    assert [path.name for path in installed.iterdir()] == ["public_liquidation_recorder.py"]
     root = tmp_path / "new-parent" / "capture"
     program = r"""
 import importlib.util,os,sys

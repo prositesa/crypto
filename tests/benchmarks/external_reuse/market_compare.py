@@ -20,12 +20,11 @@ import sys
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 from trader.adapters.bybit.stream_codec import BybitBookEvent, decode_frame as decode_bybit
 from trader.adapters.okx.stream_codec import OkxDataEvent, decode_frame as decode_okx
-from trader_domain.order_book import DepthDelta, DepthSnapshot, LocalOrderBook
+from trader_domain.order_book import ApplyOutcome, DepthDelta, DepthSnapshot, LocalOrderBook
 from trader_domain.ws_book import (
     BybitBookSync,
     KrakenBookFrame,
@@ -136,11 +135,15 @@ def _oracle_top(venue: str, rows: list[dict[str, Any]]) -> str:
 def _source_rows() -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
     bybit_path = FIXTURES / "ws_book" / "bybit_orderbook50_btcusdt.json"
     okx_path = FIXTURES / "ws_book" / "okx_books_btc.json"
-    kraken_path = FIXTURES / "ws_book" / "kraken" / "sol_sample.json"
+    full_kraken_path = Path(__file__).with_name("market") / "kraken_full_pf_solusd.json"
+    kraken_path = full_kraken_path if full_kraken_path.exists() else FIXTURES / "ws_book" / "kraken" / "sol_sample.json"
     binance_path = FIXTURES / "ob_btcusdt_straddle.json"
     bybit = _read_capture(bybit_path)
     okx = _read_capture(okx_path)
-    kraken_all = json.loads(kraken_path.read_text(encoding="utf-8"))["frames"]
+    kraken_capture = json.loads(kraken_path.read_text(encoding="utf-8"))
+    if kraken_path == full_kraken_path and (kraken_capture.get("status") != "COMPLETE" or kraken_capture.get("trimmed") is not False):
+        raise ValueError("full Kraken capture is not marked complete and untrimmed")
+    kraken_all = kraken_capture["frames"]
     kraken: list[dict[str, Any]] = []
     for row in kraken_all:
         if row.get("feed") not in {"book_snapshot", "book"}:
@@ -188,7 +191,7 @@ def build_scenarios() -> tuple[list[Scenario], list[dict[str, Any]]]:
             raise ValueError(f"{venue}: at least a snapshot and three continuous deltas required")
         events = tuple(Event("snapshot" if _snapshot_kind(venue, row) else "delta", _encoded(row)) for row in rows)
         note = "captured prefix"
-        if venue == "kraken":
+        if venue == "kraken" and not (Path(__file__).with_name("market") / "kraken_full_pf_solusd.json").exists():
             note = "recorded SOL prices on an explicitly trimmed 25-level subset; no full-book claim"
         last_sequence, last_ms = _tail_metadata(venue, rows[-1])
         scenarios.append(Scenario(venue, "normal_capture", events, len(events) - 1, True, _oracle_top(venue, rows), expected_event_ms=last_ms, fixture_note=note, expected_sequence=last_sequence))
@@ -243,9 +246,12 @@ class NativeBook:
         self.error: str | None = None
         self.emitted = 0
         self.last_ms: int | None = None
+        self.forward_eligible = False
 
     async def consume(self, event: Event) -> None:
         self.error = None
+        self.forward_eligible = False
+        previous_ms = self.last_ms
         try:
             if self.venue == "bybit":
                 decoded = decode_bybit(event.raw)
@@ -280,8 +286,13 @@ class NativeBook:
                 self.last_ms = row["E"]
             if isinstance(result, Resync):
                 self.error = str(result.reason)
+            elif result is ApplyOutcome.IGNORED_OLD:
+                # The native guard retained its last valid book. Do not replay the
+                # rejected stale delta into the downstream provider in the hybrid.
+                self.last_ms = previous_ms
             else:
                 self.emitted += 1
+                self.forward_eligible = True
         except (ValueError, KeyError, TypeError, ArithmeticError) as error:
             self.error = type(error).__name__
             self.sync.reset()
@@ -301,6 +312,20 @@ class NativeBook:
 
     async def close(self) -> None:
         return None
+
+
+class OfflineConnection:
+    """Public subscribe transport boundary: preserve writes, open no socket."""
+
+    address = "wss://fixture.invalid/public/linear"
+    uuid = "offline-fixture"
+
+    def __init__(self) -> None:
+        self.subscription: dict[str, list[str]] = {}
+        self.writes: list[str] = []
+
+    async def write(self, message: str) -> None:
+        self.writes.append(message)
 
 
 class CryptofeedBook:
@@ -327,11 +352,17 @@ class CryptofeedBook:
 
         # A nonempty explicit dictionary prevents reading external user config files.
         self.feed = cls(config={"ignore_invalid_instruments": False}, callbacks={L2_BOOK: capture}, max_depth=0, cross_check=True)
-        self.connection = SimpleNamespace(address="wss://fixture.invalid/public/linear", uuid="offline-fixture", subscription={})
+        self.connection = OfflineConnection()
+        self.initialized = False
 
     async def consume(self, event: Event) -> None:
         self.error = None
         try:
+            if self.venue == "kraken" and not self.initialized:
+                # Kraken initializes seq_no in its real public subscribe lifecycle,
+                # not in its constructor. The offline transport records writes.
+                await self.feed.subscribe(self.connection)
+                self.initialized = True
             if self.venue == "binance":
                 row = json.loads(event.raw)
                 if event.kind == "snapshot":
@@ -372,7 +403,7 @@ class HybridBook:
 
     async def consume(self, event: Event) -> None:
         await self.native.consume(event)
-        if self.native.state()["available"]:
+        if self.native.state()["available"] and self.native.forward_eligible:
             await self.upstream.consume(event)
 
     def state(self) -> dict[str, Any]:
@@ -481,7 +512,11 @@ def run_comparison(*, samples: int = 9, loops: int = 100, provider: str = "all")
         "scope": "offline book/codec seams, not exchange transport, full MarketSynchroniser, durable FULL or phase acceptance",
         "oracle_coverage": "TOP5_REPLAY_NOT_FULL_BOOK: top five normalized price/quantity levels plus known final sequence/event timestamp, not an all-level/full-depth equivalence proof",
         "hybrid": "existing native synchroniser and input validation guard plus real upstream producer; no native-code deletion claimed",
-        "kraken_limit": "SOL snapshot was already trimmed to 25 levels by its original collector; subset replay only, not full exchange book",
+        "kraken_limit": (
+            "fresh untrimmed public SOL snapshot and continuous deltas; book/codec seam only"
+            if (Path(__file__).with_name("market") / "kraken_full_pf_solusd.json").exists()
+            else "SOL snapshot was already trimmed to 25 levels by its original collector; subset replay only, not full exchange book"
+        ),
         "workload": {
             "fixture_hashes": evidence,
             "mutations": str(Path(__file__).with_name("market") / "workload.json"),
@@ -508,15 +543,83 @@ def run_comparison(*, samples: int = 9, loops: int = 100, provider: str = "all")
     }
 
 
+async def capture_kraken(target: Path, *, delta_count: int = 16, timeout_seconds: float = 30.0) -> dict[str, Any]:
+    """Capture one untrimmed public futures book; no account, key or order API."""
+    from websockets.asyncio.client import connect
+    from websockets.exceptions import WebSocketException
+
+    if target.exists():
+        raise FileExistsError("preserve the existing capture; select a new owned target")
+    if delta_count < 3 or timeout_seconds <= 0 or timeout_seconds > 30:
+        raise ValueError("at least three deltas and a positive deadline at most 30 seconds required")
+    source_url = "wss://futures.kraken.com/ws/v1"
+    product = "PF_SOLUSD"
+    rows: list[dict[str, Any]] = []
+    raw_frames: list[str] = []
+    error_name: str | None = None
+    deltas = 0
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            async with connect(source_url, open_timeout=min(10.0, timeout_seconds), ping_interval=20, ping_timeout=10, max_size=16 * 1024 * 1024) as connection:
+                await connection.send(_encoded({"event": "subscribe", "feed": "book", "product_ids": [product]}))
+                while deltas < delta_count:
+                    message = await connection.recv()
+                    text = message.decode("utf-8") if isinstance(message, bytes) else message
+                    row = json.loads(text, parse_float=Decimal)
+                    if row.get("feed") not in {"book_snapshot", "book"} or row.get("product_id") != product:
+                        continue
+                    if row["feed"] == "book_snapshot":
+                        if rows:
+                            raise ValueError("unexpected replacement snapshot during a single capture")
+                        if "_trimmed_to_25_levels_from" in row or not row.get("bids") or not row.get("asks"):
+                            raise ValueError("snapshot is empty or marked trimmed")
+                    else:
+                        if not rows:
+                            raise ValueError("delta arrived before the initial full snapshot")
+                        if row["seq"] != rows[-1]["seq"] + 1:
+                            raise ValueError("sequence gap during public capture")
+                        deltas += 1
+                    rows.append(row)
+                    raw_frames.append(text)
+    except (TimeoutError, OSError, ValueError, WebSocketException) as error:
+        error_name = type(error).__name__
+    document = {
+        "schema": "p5-full-public-kraken-book-capture-v1",
+        "source_url": source_url,
+        "product_id": product,
+        "status": "COMPLETE" if error_name is None and deltas == delta_count else "INCOMPLETE",
+        "trimmed": False,
+        "format_note": "No level was removed. JSON decimal numbers converted directly to strings without a binary-float roundtrip; original wire frames are retained separately.",
+        "snapshot_levels": None if not rows else [len(rows[0]["bids"]), len(rows[0]["asks"])],
+        "delta_count": deltas,
+        "deadline_seconds": timeout_seconds,
+        "error": error_name,
+        "raw_wire_sha256": hashlib.sha256("\n".join(raw_frames).encode("utf-8")).hexdigest(),
+        "raw_wire_frames": raw_frames,
+        "frames": rows,
+    }
+    target.parent.mkdir(parents=True, exist_ok=True)
+    destination = target if document["status"] == "COMPLETE" else target.with_name(target.name + ".partial.json")
+    destination.write_text(json.dumps(document, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    return {"status": document["status"], "path": str(destination), "snapshot_levels": document["snapshot_levels"], "delta_count": deltas, "error": error_name}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--capture-kraken", type=Path)
     parser.add_argument("--samples", type=int, default=9)
     parser.add_argument("--loops", type=int, default=100)
     parser.add_argument("--provider", choices=("all", *PROVIDERS), default="all")
     args = parser.parse_args()
     if platform.system() != "Linux":
         raise SystemExit("This product benchmark runs on Linux only")
+    if args.capture_kraken is not None:
+        result = asyncio.run(capture_kraken(args.capture_kraken))
+        print(json.dumps(result))
+        return 0 if result["status"] == "COMPLETE" else 2
+    if args.output is None:
+        parser.error("--output is required for comparison")
     if args.samples < 3 or args.loops < 1:
         raise SystemExit("at least three samples and positive loops are required")
     result = run_comparison(samples=args.samples, loops=args.loops, provider=args.provider)

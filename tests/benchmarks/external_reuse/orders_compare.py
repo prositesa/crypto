@@ -13,9 +13,10 @@ import importlib.metadata
 import json
 import os
 import platform
-import subprocess
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -159,6 +160,7 @@ class NautilusModel:
         from nautilus_trader.model.orders import LimitOrder
 
         self.fixture, self.enums, self.events = fixture, enums, events
+        self.diagnostics: list[dict[str, Any]] = []
         self.ids, self.obj, self.uuid, self.currency = identifiers, objects, UUID4, currencies.USDT
         self.common = {
             "trader_id": identifiers.TraderId("TRADER-001"),
@@ -205,13 +207,22 @@ class NautilusModel:
                 liquidity_side=self.enums.LiquiditySide.TAKER)
         else:
             raise Unsupported("Unmapped Nautilus event: " + kind)
+        before_duplicate = self.snapshot() if event.get("duplicate") else None
         try:
             self.order.apply(observed)
         except Exception as exc:
-            # Do not filter input ourselves. An explicit duplicate rejection by
-            # the actual model is acceptable only if the state assertions hold.
-            if not (event.get("duplicate") and "duplicate" in str(exc).lower()):
+            # Actual 1.231.0 rejects an already recorded TradeId with KeyError.
+            # Classify only after calling it, verifying the ID was known and the
+            # complete observed state did not change. This adapter cost is timed.
+            known = before_duplicate is not None and event.get("trade_id") in (
+                before_duplicate.get("trade_ids") or [])
+            if not (known and isinstance(exc, (KeyError, ValueError))
+                    and self.snapshot() == before_duplicate):
                 raise
+            self.diagnostics.append({"kind": "SAFE_DUPLICATE_REJECTION",
+                                     "trade_id": event["trade_id"],
+                                     "exception_type": type(exc).__name__, "message": str(exc),
+                                     "actual_model_was_called": True, "state_unchanged": True})
 
     def snapshot(self) -> dict[str, Any]:
         trades = getattr(self.order, "trade_ids", None)
@@ -254,7 +265,8 @@ def run_case(driver: type, fixture: dict[str, Any], case: dict[str, Any], *,
     result = model.snapshot() if verify else model.common_snapshot()
     if verify and result["trade_ids"] is not None:
         assert result["trade_ids"] == sorted(case["expected_trade_ids"]), result
-    return {"final": result, "snapshots": snapshots}
+    return {"final": result, "snapshots": snapshots,
+            "model_diagnostics": getattr(model, "diagnostics", [])}
 
 
 def oms_event(rig: Any) -> Any:
@@ -316,6 +328,8 @@ def oms_worker(mode: str, folder: Path) -> None:
 
 
 def native_oms_probe(timeout: float) -> dict[str, Any]:
+    from tests.benchmarks.external_reuse.common import run_child
+
     result: dict[str, Any] = {
         "boundary": "actual native OMS+Store+reservation+journal/outbox component; not whole Core/PAPER or financial publication",
         "fault": "exit immediately after acknowledged FULL partial-fill commit; fresh process reopens then replays identical fill",
@@ -324,17 +338,175 @@ def native_oms_probe(timeout: float) -> dict[str, Any]:
     try:
         with tempfile.TemporaryDirectory(prefix="external-orders-oms-") as path:
             for mode in ("commit-exit", "reopen"):
-                child = subprocess.run(
+                log = Path(path) / (mode + ".log")
+                child = run_child(
                     [sys.executable, str(Path(__file__).resolve()), "--oms-worker", mode,
-                     "--workdir", path], capture_output=True, text=True, encoding="utf-8",
-                    errors="strict", timeout=timeout, check=False, start_new_session=True)
-                if child.returncode:
-                    raise RuntimeError(f"{mode}: exit={child.returncode}; {child.stderr[-6000:]}")
+                     "--workdir", path], log=log, timeout=timeout)
+                output = log.read_text(encoding="utf-8", errors="replace")
+                if child["exit"] or child["timed_out"]:
+                    raise RuntimeError(f"{mode}: {child}; {output[-6000:]}")
                 if mode == "reopen":
-                    result["recovered"] = json.loads(child.stdout.strip().splitlines()[-1])
+                    result["recovered"] = json.loads(output.strip().splitlines()[-1])
         result["status"] = "PASS"
     except Exception as exc:
         result.update(status="HARNESS_OR_COMPONENT_ERROR", error=f"{type(exc).__name__}: {exc}")
+    return result
+
+
+def public_json(url: str) -> dict[str, Any]:
+    """Read bounded public package metadata; no auth or provider configuration."""
+    request = urllib.request.Request(url, headers={"User-Agent": "external-order-comparison/1"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        if urllib.parse.urlsplit(response.url).hostname != "pypi.org":
+            raise ValueError("Public package metadata redirected outside PyPI")
+        raw = response.read(16 * 1024 * 1024 + 1)
+    if len(raw) > 16 * 1024 * 1024:
+        raise ValueError("Package metadata exceeded its bounded size")
+    return json.loads(raw)
+
+
+def public_wheel(metadata: dict[str, Any], *, name: str, repository: str,
+                 python_tag: str) -> dict[str, Any]:
+    info = metadata["info"]
+    if info["name"].lower().replace("_", "-") != name:
+        raise ValueError("Unexpected PyPI project identity")
+    project_links = list((info.get("project_urls") or {}).values()) + [info.get("home_page") or ""]
+    if not any(link.rstrip("/") == repository for link in project_links):
+        raise ValueError("Expected official repository missing from PyPI project links")
+    arch = {"x86_64": "x86_64", "aarch64": "aarch64"}.get(platform.machine())
+    if arch is None:
+        raise Unsupported("Bootstrap wheel selection supports Linux x86_64/aarch64 only")
+    choices = [item for item in metadata["urls"] if item["packagetype"] == "bdist_wheel"
+               and python_tag in item["filename"] and "manylinux" in item["filename"]
+               and arch in item["filename"] and not item.get("yanked")]
+    if not choices:
+        raise Unsupported(f"No official {name} {python_tag} Linux {arch} wheel")
+    selected = sorted(choices, key=lambda item: item["filename"])[0]
+    url = urllib.parse.urlsplit(selected["url"])
+    checksum = selected["digests"]["sha256"]
+    if (url.scheme != "https" or url.hostname != "files.pythonhosted.org"
+            or Path(selected["filename"]).name != selected["filename"]
+            or len(checksum) != 64 or any(c not in "0123456789abcdef" for c in checksum)):
+        raise ValueError("Invalid public wheel URL, filename or SHA256")
+    return {"name": name, "version": info["version"], "filename": selected["filename"],
+            "url": selected["url"], "sha256": checksum, "official_repository": repository,
+            "metadata_requires_python": info.get("requires_python")}
+
+
+def bootstrap_py313(args: argparse.Namespace) -> dict[str, Any]:
+    """Install a real compatible interpreter/packages only inside owned /scratch."""
+    from tests.benchmarks.external_reuse.common import run_child
+
+    result: dict[str, Any] = {
+        "schema": "external-orders-py313-bootstrap-v1",
+        "qualification_label": "COMPATIBILITY_DIAGNOSTIC_NOT_DEPLOYMENT",
+        "reason": "Official Hummingbot 20261118 has cp313 wheels but no cp314 wheel; both compared arms must use the same actual interpreter.",
+        "status": "SETUP_INCOMPLETE", "steps": [], "wheel_hash_manifest": [],
+        "restrictions": {"source_builds": False, "forced_abi": False,
+                         "host_installs": False, "production_runtime_qualification": False},
+    }
+    if not Path("/scratch").is_dir():
+        return {**result, "status": "UNSUPPORTED", "reason": "Official Linux /scratch workspace is required"}
+    try:
+        with tempfile.TemporaryDirectory(prefix="orders-py313-", dir="/scratch") as temporary:
+            root = Path(temporary)
+            for relative in ("home", "tmp", "uvsite", "childsite", "python", "logs"):
+                (root / relative).mkdir()
+            env = {
+                "PATH": os.defpath, "LANG": "C.UTF-8", "PYTHONUTF8": "1",
+                "HOME": str(root / "home"), "TMPDIR": str(root / "tmp"),
+                "PIP_CONFIG_FILE": os.devnull, "PIP_NO_INPUT": "1",
+                "PIP_CACHE_DIR": str(root / "pip-cache"),
+                "UV_CACHE_DIR": str(root / "uv-cache"),
+                "UV_PYTHON_INSTALL_DIR": str(root / "python"),
+                "UV_PYTHON_BIN_DIR": str(root / "python-bin"),
+                "UV_NO_PROGRESS": "1", "UV_NO_CONFIG": "1", "UV_NO_PROJECT": "1",
+                "UV_NATIVE_TLS": "true", "UV_PYTHON_DOWNLOADS": "automatic",
+            }
+
+            def step(name: str, command: list[str], child_env: dict[str, str] = env) -> Path:
+                log = root / "logs" / (name + ".log")
+                outcome = run_child(command, log=log, timeout=args.bootstrap_timeout, env=child_env)
+                result["steps"].append({"name": name, **outcome,
+                                         "log": log.read_text(encoding="utf-8", errors="replace")})
+                if outcome["exit"] or outcome["timed_out"]:
+                    raise RuntimeError(f"Bootstrap stage {name} did not complete successfully")
+                return log
+
+            uv = public_wheel(public_json("https://pypi.org/pypi/uv/json"), name="uv",
+                              repository="https://github.com/astral-sh/uv", python_tag="py3-none")
+            result["wheel_hash_manifest"].append(uv)
+            target = root / uv["filename"]
+            digest = hashlib.sha256()
+            total = 0
+            with urllib.request.urlopen(uv["url"], timeout=30) as response, target.open("wb") as handle:
+                if urllib.parse.urlsplit(response.url).hostname != "files.pythonhosted.org":
+                    raise ValueError("Wheel download redirected outside Python package hosting")
+                while chunk := response.read(1024 * 1024):
+                    total += len(chunk)
+                    if total > 128 * 1024 * 1024:
+                        raise ValueError("Bootstrap wheel exceeded bounded size")
+                    digest.update(chunk)
+                    handle.write(chunk)
+            if digest.hexdigest() != uv["sha256"]:
+                raise ValueError("Official uv wheel SHA256 mismatch")
+            uv["download_sha256_verified"] = True
+            step("install-uv", [sys.executable, "-m", "pip", "install", "--no-index",
+                                "--no-deps", "--disable-pip-version-check", "--target",
+                                str(root / "uvsite"), str(target)])
+            uv_binary = root / "uvsite" / "uv" / "uv"
+            if not uv_binary.is_file():
+                raise Unsupported("Installed official uv wheel has no expected Linux executable")
+            prefix = [str(uv_binary), "--no-config"]
+            step("install-python-313", [*prefix, "python", "install", "3.13"])
+            found = step("find-python-313", [*prefix, "python", "find", "--managed-python",
+                                             "--no-project", "3.13"])
+            interpreter = Path(found.read_text(encoding="utf-8").strip())
+            if not interpreter.resolve().is_relative_to((root / "python").resolve()):
+                raise ValueError("Managed interpreter escaped the owned bootstrap directory")
+            probe = "import sys,json,platform; print(json.dumps({'version':platform.python_version(),'executable':sys.executable,'abi':sys.implementation.cache_tag})); assert sys.version_info[:2]==(3,13)"
+            compile(probe, "<owned-interpreter-probe>", "exec")
+            identified = step("identify-python-313", [str(interpreter), "-I", "-c", probe])
+            result["interpreter"] = json.loads(identified.read_text(encoding="utf-8"))
+            result["interpreter"]["executable_sha256"] = hashlib.sha256(interpreter.resolve().read_bytes()).hexdigest()
+            hb = public_wheel(public_json("https://pypi.org/pypi/hummingbot/20261118/json"),
+                              name="hummingbot", repository="https://github.com/hummingbot/hummingbot",
+                              python_tag="cp313-cp313")
+            result["wheel_hash_manifest"].append(hb)
+            requirements = root / "requirements.in"
+            requirements.write_text(
+                f"hummingbot @ {hb['url']}#sha256={hb['sha256']}\n"
+                "pydantic==2.13.5\nSQLAlchemy==2.1.3\npytest==9.1.1\n", encoding="utf-8")
+            lock = root / "requirements.lock"
+            step("resolve-binary-only", [*prefix, "pip", "compile", "--python", str(interpreter),
+                                         "--only-binary", ":all:", "--generate-hashes",
+                                         "--output-file", str(lock), str(requirements)])
+            result["resolved_hashed_requirements"] = lock.read_text(encoding="utf-8")
+            result["resolved_hashed_requirements_sha256"] = hashlib.sha256(lock.read_bytes()).hexdigest()
+            result["hash_manifest_scope"] = "uv wheel bytes are directly verified; HB direct URL pins its wheel SHA256; every installed requirement must satisfy the generated hash lock. Lock hashes are the admitted set, not a claim that every listed wheel was downloaded."
+            step("install-binary-only", [*prefix, "pip", "install", "--python", str(interpreter),
+                                         "--target", str(root / "childsite"), "--only-binary", ":all:",
+                                         "--require-hashes", "--requirements", str(lock)])
+            hb["hash_enforced_by_successful_uv_install"] = True
+            # Metadata reading does not import any extension built for 3.13 into 3.14.
+            result["installed_distributions"] = sorted(
+                ({"name": dist.metadata["Name"], "version": dist.version}
+                 for dist in importlib.metadata.distributions(path=[str(root / "childsite")])),
+                key=lambda item: item["name"].lower())
+            child_env = {**env, "PYTHONPATH": os.pathsep.join(
+                [str(root / "childsite"), str(REPO), str(REPO / "src")])}
+            child_report = root / "child-report.json"
+            step("compare-same-python-313", [str(interpreter), str(Path(__file__).resolve()),
+                                              "--output", str(child_report), "--samples", str(args.samples),
+                                              "--loops", str(args.loops), "--warmup", str(args.warmup)],
+                 child_env)
+            result["report"] = json.loads(child_report.read_text(encoding="utf-8"))
+            result["status"] = result["report"]["status"]
+            result["same_interpreter_for_both_arms"] = True
+    except Unsupported as exc:
+        result.update(status="UNSUPPORTED", error=str(exc))
+    except Exception as exc:
+        result.update(status="SETUP_OR_DRIVER_ERROR", error=f"{type(exc).__name__}: {exc}")
     return result
 
 
@@ -347,17 +519,27 @@ def main() -> int:
     parser.add_argument("--warmup", type=int, default=10)
     parser.add_argument("--native-oms-probe", action="store_true")
     parser.add_argument("--worker-timeout", type=float, default=120)
+    parser.add_argument("--bootstrap-py313", action="store_true")
+    parser.add_argument("--bootstrap-timeout", type=float, default=600)
     parser.add_argument("--oms-worker", choices=["commit-exit", "reopen"])
     parser.add_argument("--workdir", type=Path)
     args = parser.parse_args()
     if sys.platform != "linux":
         raise SystemExit("Linux only; Windows is not a product-test or benchmark host")
-    if args.samples < 3 or args.loops < 1 or args.warmup < 0 or args.worker_timeout <= 0:
+    if args.samples < 3 or args.loops < 1 or args.warmup < 0 or min(args.worker_timeout, args.bootstrap_timeout) <= 0:
         parser.error("samples >=3, positive loops/worker-timeout, nonnegative warmup required")
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     if str(REPO / "src") not in sys.path:
         sys.path.insert(0, str(REPO / "src"))
+    if args.bootstrap_py313:
+        result = bootstrap_py313(args)
+        encoded = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(encoded, encoding="utf-8")
+        print(encoded)
+        return 0
     if args.oms_worker:
         if args.workdir is None:
             parser.error("--oms-worker requires --workdir")
@@ -390,6 +572,8 @@ def main() -> int:
         except importlib.metadata.PackageNotFoundError:
             entry["installed_version"] = "source-checkout" if name == "native" else None
         report["providers"][name] = entry
+        if name == "nautilus":
+            entry["thin_adapter"] = "Actual model.apply is called; verified known-ID duplicate rejection is classified only after checking the complete state remained unchanged. Its observation/exception handling cost is timed; this is not a raw-kernel result."
         try:
             actual = driver(fixture)
             entry["actual_order_type"] = type(actual.order).__module__ + "." + type(actual.order).__qualname__

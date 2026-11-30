@@ -34,12 +34,14 @@ def main() -> int:
     parser.add_argument("--samples", type=int, default=9)
     parser.add_argument("--loops", type=int, default=100)
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--hb-compat", action="store_true")
     args = parser.parse_args()
     directory = Path(args.root)
     directory.mkdir(parents=True, exist_ok=True)
-    chosen = COMPONENTS if args.only == "all" else {args.only: COMPONENTS[args.only]}
+    chosen = {"orders": COMPONENTS["orders"]} if args.hb_compat else (
+        COMPONENTS if args.only == "all" else {args.only: COMPONENTS[args.only]})
     packages = list(dict.fromkeys(name for _, names in chosen.values() for name in names))
-    setup = prepare(directory / "packages", packages)
+    setup = {} if args.hb_compat else prepare(directory / "packages", packages)
     result: dict[str, Any] = {
         "kind": "DIAGNOSTIC_COMPARISON_NOT_PHASE_ACCEPTANCE",
         "platform": platform.platform(),
@@ -57,10 +59,12 @@ def main() -> int:
     if not args.prepare_only:
         for name, (script, dependencies) in chosen.items():
             paths = [row["target"] for dependency in dependencies
-                     if (row := setup[dependency]).get("status") == "INSTALLED"]
+                     if (row := setup.get(dependency, {})).get("status") == "INSTALLED"]
             output = directory / f"{name}.json"
             command = [sys.executable, str(HERE / script), "--output", str(output),
                        "--samples", str(args.samples), "--loops", str(args.loops)]
+            if args.hb_compat:
+                command += ["--bootstrap-py313"]
             env = {
                 **os.environ,
                 "PYTHONPATH": os.pathsep.join([*paths, str(ROOT), str(ROOT / "src"), str(HERE)]),

@@ -25,8 +25,9 @@
   "control_gate": "every venue/provider must pass normal_capture before any fault result can be PASS; only PASS arms are eligible for performance comparison",
   "boundaries": [
     "Binance: snapshot parse/install and update seam; no REST fetch/scheduling claim",
-    "Kraken: recorded SOL data is already a trimmed subset; no full-book replay claim",
+    "Kraken: use complete untrimmed market/kraken_full_pf_solusd.json if present; otherwise the old SOL sample is explicitly a trimmed subset and cannot qualify a full-book control",
     "cold reconstruction is in-memory provider recovery, not durable FULL journal or real power-cut acceptance",
-    "the hybrid retains the current native synchroniser; successful guarding does not demonstrate code deletion"
+    "the hybrid retains the current native synchroniser; successful guarding does not demonstrate code deletion",
+    "the hybrid forwards only frames actually accepted by the native guard; ignored stale Binance frames do not reach the downstream producer"
   ]
 }

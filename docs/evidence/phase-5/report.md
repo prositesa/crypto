@@ -23,7 +23,7 @@ The implementation remains under `src/trader/execution`, `src/trader/risk`,
 `src/trader/adapters/paper` engine. No second financial ledger or live executor
 was adopted from an external framework.
 
-## Current measured repair
+## Retained protection repair
 
 Source checkpoint: `466e708cbec6d515b75c516a52e05a327ce11c9e`.
 The complete original initial protection operation took **17.181013392 seconds**
@@ -72,6 +72,33 @@ acceptance or relabelling of the original RED job. CP4 success
 is retained; its earlier intermittent market refusal is not falsely called repaired.
 An error-only traceback witness preserves that future original predicate.
 
+## Current integration result
+
+Current checked head: `251b83e890849f62934a2b4a573a501c7e55ff34`;
+product source tree: `b0841f74c0fd95d028bb2899ec49f6c498122791`.
+Official affected-scope qualification passed **86 tests on x86**. The same eight
+paths on test3 completed **84 passed,1 failed,1 error** in3517.91 seconds.
+Both frozen sources stayed clean and unchanged; the official workflow archived
+their logs and removed their owned frozen worktrees. The native load observer
+recorded350 samples with0 errors from before qualification through its return.
+
+The remaining failure class is resource retirement: an unclosed TCP transport
+was collected at the setup of the noop-expiry test, and an unclosed loopback
+socket was collected during the quality case. Their allocation and original
+owner are **UNKNOWN**; an equal file descriptor does not establish identity.
+The reports name no functional assertion failure, but a hook warning can mask
+an earlier exception, so the quality body's success is not inferred.
+The original rollback, probe, observed-reception, QUERY and Store cases passed.
+Receipt: `QUAL-P5-FINALFIX-251B-NATIVE-B-R1`; x86 counterpart:
+`QUAL-P5-FINALFIX-251B-XB-B-R1`. These are focused results, not phase acceptance.
+
+One evidence-linked remaining list is in
+`exit-evidence.json` → `current_closure_result.next`: measure the original
+contiguous prefix's transport birth and physical retirement, repair only the
+proven cause and verify its affected scope; then the one final train, exact-head
+review association, ordinary merge and closure publication. Existing GREEN
+components and unchanged mutation evidence are retained.
+
 ## Accepted scope decisions
 
 The51-item SIMPLIFY-P5-CLOSURE-20261127 amendment is authoritative.
@@ -99,7 +126,8 @@ Deployment is approved OptionB: merge plus required native GREEN closes Phase5;
 Core installs once with the Phase6 image. Phase5 performs no production reimage,
 production tests, LIVE activation, credential entry or RouterOS change.
 
-Claude owns the approved post-PR216 risk-limit and one-writer dead-code changes.
+Codex owns the approved post-PR216 risk-limit and one-writer dead-code changes
+under P6-ALL-TO-CODEX-20261129.
 Those later changes are neither reverted nor silently implemented here.
 USDT/USDC-margined crypto perpetuals are the approved product scope; COIN-M
 checks remain refusing. Unused products do not become new Phase5 features.
@@ -159,14 +187,13 @@ There is no claim that all17 projects were installed or their later phases close
 
 ## Final acceptance and publication
 
-The current required final train is **PENDING**. The older0e56 train remains RED:
-native A2030 passed; B recorded58494 passes and34 failures. The old whole x86
-clock-fixture failure and measured native causes are retained with their repairs.
-They are never relabelled GREEN or presented as acceptance of a different source.
-
-The actual35 critical cases and final probe correction passed natively. The carrier
-joins current main c61d56/PR229 before freezing, so no stale tree is used.
-Freeze that exact clean carrier.
+The current required final train is **PENDING** behind the resource-retirement
+cause above. The earlier b670 whole x86 was GREEN, but its native train remained
+RED with11 unique failures. Those historical results and the earlier0e56 train
+stay distinct; none qualifies a different source. Current main
+`1cf091f8f5727b22d369a8af1c2dacef51e29e1a` is included in the checked carrier.
+After the measured resource repair, fetch current main and freeze the exact
+clean composition; no final head or expected collection count is assigned yet.
 Retain one GREEN full pre-gate, then run one whole x86 gate and the native A subset
 plus three serial B shards on test3, each below6 hours. The shared qualifier owns
 collection identity, receipts, exact-source join, byte-verified archive and cleanup.

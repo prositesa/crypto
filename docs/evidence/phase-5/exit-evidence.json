@@ -228,8 +228,8 @@
     "native_fullB_encodingA_count": 1,
     "independent_integrated_review_count": 1,
     "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "whole_x86_status": "486_A_RED2_FIXTURE_REPAIR_GREEN288; OLD_B_INTENTIONALLY_INCOMPLETE; CORRECTED_WHOLE_REQUIRED",
-    "native_fullB_encodingA_status": "NEVER_LAUNCHED; ACTUAL_TRACKED_HELPER_SCOPE_REFUSAL_REPAIRED_IN_REVIEWED_WORKFLOW; NEW_HEAD_REQUIRED",
+    "whole_x86_status": "NEW_FINAL_TRAIN_PENDING; historical b670 whole GREEN remains on its own source",
+    "native_fullB_encodingA_status": "NEW_FINAL_TRAIN_PENDING; historical b670 RED and current251 focused RED remain distinct",
     "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING",
     "current_collection_metadata_repair": {
       "measured_source": "fd2315b6dc08a5ce2da131235e9f819fcd869880",
@@ -530,6 +530,67 @@
       "src_tree": "8bec4426ad976acb55da28ff94bfe98addd702c8",
       "current_test_only_repair": "Reassociate by exact entire src tree equality; no repeat source review or runtime credit",
       "scope": "18 changed src paths covered by prior exact C0, all15 Claude production paths held, risk decisions and 11unchanged final-caller functions held; sampler original error/stop/join/archive ordering reviewed"
+    },
+    "current_focused_qualification": {
+      "head": "251b83e890849f62934a2b4a573a501c7e55ff34",
+      "tree": "53977a6dde0f993ce43f5344769b40d83f180857",
+      "src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+      "status": "XB_GREEN86_NATIVE_RED_RESOURCE_RETIREMENT",
+      "x86": {
+        "label": "QUAL-P5-FINALFIX-251B-XB-B-R1",
+        "passed": 86,
+        "failed": 0,
+        "archive_sha256": "40b6e202560997ab9759701dd9e5c932a6d4c2c7a24491013f7350c724b546f0",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": true
+      },
+      "native": {
+        "label": "QUAL-P5-FINALFIX-251B-NATIVE-B-R1",
+        "outcomes": {
+          "error": 1,
+          "failed": 1,
+          "passed": 84
+        },
+        "pytest_seconds": 3517.91,
+        "stage_seconds": 3522.9,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work",
+            "kind": "error",
+            "fingerprint": "113095bfe09429721c7fbe43df7819b2c568d224584b6e92da8d3c34779ea765",
+            "lines": [
+              "E   AttributeError: __pydantic_core_schema__",
+              "E   ResourceWarning: unclosed transport <_SelectorSocketTransport fd=35>",
+              "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+            "kind": "failed",
+            "fingerprint": "6c32b8381cb924e040cef065726ec356562b59b6629253a44fe6d39a38209bdd",
+            "lines": [
+              "E   ResourceWarning: unclosed <socket.socket fd=35, family=2, type=1, proto=6, laddr=('127.0.0.1', 50632), raddr=('127.0.0.1', 40097)>",
+              "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=35, family=2, type=1, proto=6, laddr=('127.0.0.1', 50632), raddr=('127.0.0.1', 40097)>: None"
+            ]
+          }
+        ],
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "archive_sha256": "9092f581faeabebe148850dd3b8c1d9d8df7ed9a08e0ddb3a660ca1ed30a1a85",
+        "owned_frozen_removed": true,
+        "receipt": ".cache/integration/qualifications/QUAL-P5-FINALFIX-251B-NATIVE-B-R1/result.json",
+        "load_samples": 350,
+        "load_errors": [],
+        "load_terminal_sha256": "049e4c1cce22ac4ad552bd1dfc86caed598a6b8d71a766cbede7a94163c2515d"
+      },
+      "first_measured_class": "Unclosed transport warning at noop SETUP and loopback socket finalization warning during quality CALL. Allocation and original owner UNKNOWN; equal fd35 is not allocation identity. Pydantic schema fallback/candle validation are collection sites, not proven causes.",
+      "functional_limit": "84 tests passed. Quality functional success is not inferred because a hook warning can mask an earlier exception. No timeout, financial guard or original report is changed.",
+      "retained_review": {
+        "path": ".cache/p5-final-clock-canary-20261129-prep/integrated-review-current/source-review-inputs-a6a364dd.json",
+        "sha256": "2e292483f4ce278359bc28d4f0010149ec4dedb16b746d11355debfa558ab54e",
+        "findings": 0,
+        "scope": "SOURCE_ONLY_FINAL_HEAD_NOT_YET_BOUND"
+      },
+      "phase_acceptance": false
     }
   },
   "component_obligations": {
@@ -568,7 +629,8 @@
       "sha256": "a56abcbfda1304c1f7bae9fb8fa7277e228f0681e23df0faadce8d7db167ac7c",
       "status": "CLOSED0_SOURCE_REVIEW_ONLY"
     },
-    "whole_acceptance": "OPEN"
+    "whole_acceptance": "OPEN_CURRENT_FOCUSED_NATIVE_RESOURCE_RETIREMENT_FAILURE",
+    "latest_reviewed_src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791"
   },
   "historical_source_rule": "Version-specific source paths+hashes remain in immutable head-bound receipts/associations. This shared ledger links those artifacts by whole-file hash; it never relabels a historical source hash as current or pins unmerged branch files onto main.",
   "historical_source_associations": [
@@ -977,7 +1039,7 @@
     "phase_closed": false,
     "user_decision_pending": false,
     "seconds": 46.56,
-    "next": "Verify debt-read existing-scope repair and independent integrated Source review; identify actual missing-setting-receipt producer/replay branch; complete native outage calibration (active23290); verify RC20 changed batch when reached; then final exact-source qualification/merge/OptionB closure.",
+    "next": "Measure the original contiguous prefix transport birth/physical retirement; repair only the proven resource cause and verify affected scope. Then ONE current-main frozen whole x86/native train, final-head integrated review association, ordinary exact-head PR216 merge and closure publication. Reuse unchanged GREEN; no separate mutation/evidence-join/second-verification campaign.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
@@ -1069,9 +1131,79 @@
       }
     },
     "current_measured_timing_repair": "MEASURED_SOURCE_REPAIR_STATIC_GREEN; ACTUAL_DEFAULT_AND_DEADLINE_X86_GREEN16; INTEGRATED_SOURCE_REVIEW_CLOSED0",
-    "status": "OPEN_ORIGINAL_FINAL_TRAIN_RED; TEST_ONLY_REPAIRS_FUNCTIONAL9_AND_REPORT7_DIAGNOSTIC_PASS",
+    "status": "OPEN_CURRENT_FOCUSED_NATIVE_RESOURCE_RETIREMENT_FAILURE",
     "current_posttrain_repair": "current_test_contract_repair",
-    "retained_earlier_component_fields": "The earlier source_parent, terminal_component, runtime and nested component facts in this object retain historical evidence, not current phase closure."
+    "retained_earlier_component_fields": "The earlier source_parent, terminal_component, runtime and nested component facts in this object retain historical evidence, not current phase closure.",
+    "current_qualification_251b": {
+      "head": "251b83e890849f62934a2b4a573a501c7e55ff34",
+      "tree": "53977a6dde0f993ce43f5344769b40d83f180857",
+      "src_tree": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+      "status": "XB_GREEN86_NATIVE_RED_RESOURCE_RETIREMENT",
+      "x86": {
+        "label": "QUAL-P5-FINALFIX-251B-XB-B-R1",
+        "passed": 86,
+        "failed": 0,
+        "archive_sha256": "40b6e202560997ab9759701dd9e5c932a6d4c2c7a24491013f7350c724b546f0",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": true
+      },
+      "native": {
+        "label": "QUAL-P5-FINALFIX-251B-NATIVE-B-R1",
+        "outcomes": {
+          "error": 1,
+          "failed": 1,
+          "passed": 84
+        },
+        "pytest_seconds": 3517.91,
+        "stage_seconds": 3522.9,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work",
+            "kind": "error",
+            "fingerprint": "113095bfe09429721c7fbe43df7819b2c568d224584b6e92da8d3c34779ea765",
+            "lines": [
+              "E   AttributeError: __pydantic_core_schema__",
+              "E   ResourceWarning: unclosed transport <_SelectorSocketTransport fd=35>",
+              "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+            "kind": "failed",
+            "fingerprint": "6c32b8381cb924e040cef065726ec356562b59b6629253a44fe6d39a38209bdd",
+            "lines": [
+              "E   ResourceWarning: unclosed <socket.socket fd=35, family=2, type=1, proto=6, laddr=('127.0.0.1', 50632), raddr=('127.0.0.1', 40097)>",
+              "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=35, family=2, type=1, proto=6, laddr=('127.0.0.1', 50632), raddr=('127.0.0.1', 40097)>: None"
+            ]
+          }
+        ],
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "archive_sha256": "9092f581faeabebe148850dd3b8c1d9d8df7ed9a08e0ddb3a660ca1ed30a1a85",
+        "owned_frozen_removed": true,
+        "receipt": ".cache/integration/qualifications/QUAL-P5-FINALFIX-251B-NATIVE-B-R1/result.json",
+        "load_samples": 350,
+        "load_errors": [],
+        "load_terminal_sha256": "049e4c1cce22ac4ad552bd1dfc86caed598a6b8d71a766cbede7a94163c2515d"
+      },
+      "first_measured_class": "Unclosed transport warning at noop SETUP and loopback socket finalization warning during quality CALL. Allocation and original owner UNKNOWN; equal fd35 is not allocation identity. Pydantic schema fallback/candle validation are collection sites, not proven causes.",
+      "functional_limit": "84 tests passed. Quality functional success is not inferred because a hook warning can mask an earlier exception. No timeout, financial guard or original report is changed.",
+      "retained_review": {
+        "path": ".cache/p5-final-clock-canary-20261129-prep/integrated-review-current/source-review-inputs-a6a364dd.json",
+        "sha256": "2e292483f4ce278359bc28d4f0010149ec4dedb16b746d11355debfa558ab54e",
+        "findings": 0,
+        "scope": "SOURCE_ONLY_FINAL_HEAD_NOT_YET_BOUND"
+      },
+      "phase_acceptance": false
+    },
+    "owned_worktree_retirement_53ab": {
+      "old_frozen_removed": true,
+      "old_repair_worktree_removed": true,
+      "preserved_branch": "codex/p5-53ab-native-repair",
+      "contained_head": "d178293f433356aee5f808d8dff58b030bbaaa57",
+      "original_ERROR_INFRA_receipt_unchanged": true,
+      "receipt": ".cache/p5-final-b670043-20261129/owned-retirement-53ab-20261130.json",
+      "sha256": "8ab87d5fcc4a8fdf9e81bc0f68d09376f5ca90e66b4b8b7447517187de99e2ff"
+    }
   },
   "current_native_focused": {
     "head": "a3a997cbb9a1c9865949e3f9f52bc3799eba73bb",
@@ -1773,7 +1905,7 @@
     "Historical PAPER outage catch-up belongs to P13; durable INCOMPLETE/unknown exclusion is P5. Lab/learning must exclude these results before first ingestion. No current training runtime is claimed.",
     "U13 power-restore-to-RUNNING belongs to P20 DR1, container RTT to the GO LIVE package; native test3 NVMe fsync and S2 clock facts are retained. No production-data write or extra U13 campaign is authorized.",
     "CCXT5/Nautilus15 pre-LIVE readiness debts remain with their actual allocated later owners. Four report rows are REFERENCE_ONLY:3 P5-owned comparisons plus the consumed Cryptofeed prerequisite,0 runtime adoption; the13 other projects remain with their own phases. This count does not create a fourth owning implementation.",
-    "RISK-LIMITS-USER-20261127 and TOTAL-LOSS-PER-VENUE-HWM-20261127 are Claude follow-ups immediately after PR216, without waiting for PR217. No P5 numeric-risk change.",
+    "RISK-LIMITS-USER-20261127 and TOTAL-LOSS-PER-VENUE-HWM-20261127 are Codex follow-ups immediately after PR216 under P6-ALL-TO-CODEX-20261129, without waiting for PR217. No P5 numeric-risk change.",
     "Phase5 release uses approved OptionB: ordinary exact-head merge plus native GREEN; Core installs once with the P6 image. LIVE, provider/key entry and RouterOS remain user-only.",
     "The user keeps all other PRs OPEN. Retain containment/successor evidence but do not close superseded PRs automatically; only PR216 ordinary exact-head merge is authorized here."
   ]

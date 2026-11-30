@@ -20,14 +20,16 @@ from trader.config.keys import (
     EXEC_TWAP_INTERVAL_S,
     EXEC_TWAP_MAX_SLICES,
 )
+from trader.execution.settings_writes import SettingsVerdict
 from trader.store import core_database_settings
 from trader.store.repos.paper_risk import PaperRiskEvent
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_reservations import schedule_view
+from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -273,12 +275,14 @@ async def _bounded_submit(
     owner: NativePaperExecution,
     intent: TradeIntent,
     observed: dict[str, object],
+    *,
+    deadline_ns: int,
 ) -> ExecutionReport:
     before = frozenset(owner._requests)
     submission = asyncio.create_task(
         service.submit(
             intent,
-            deadline_ns=owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+            deadline_ns=deadline_ns,
         )
     )
     done, _pending = await asyncio.wait((submission,), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
@@ -302,6 +306,23 @@ async def _bounded_submit(
         raise
 
 
+async def _prepare_maker_settings(
+    service: NativePaperService,
+    owner: NativePaperExecution,
+    intent: TradeIntent,
+    *,
+    deadline_ns: int,
+) -> None:
+    """Use the existing native SYSTEM owner; never seed a synthetic allocation."""
+    outcome = await service.prepare_settings(intent, deadline_ns=deadline_ns)
+    assert outcome.verdict is SettingsVerdict.READY, outcome
+    assert outcome.writes == (WriteOperation.LEVERAGE,), outcome
+    assert outcome.leverage is not None
+    key = DispatchKey(intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+    assert owner._records.dispatch_state(key) == "OUTCOME"
+    assert owner._records.order(key) is None
+
+
 def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files(  # noqa: PLR0915 -- One actual native FULL and same-files reopen lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -315,8 +336,12 @@ def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
             ) as (service, owner):
                 await service.start_execution()
                 intent = _maker_intent(owner)
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                await _prepare_maker_settings(service, owner, intent, deadline_ns=deadline)
                 observed = _observe_native_execution(owner, monkeypatch)
-                report = await _bounded_submit(service, owner, intent, observed)
+                report = await _bounded_submit(
+                    service, owner, intent, observed, deadline_ns=deadline
+                )
                 assert report.code is None, _native_diagnostic(owner, report, observed)
                 primary = [
                     key
@@ -492,6 +517,9 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                 tmp_path, monkeypatch, declared=True, healthy_brain=True
             ) as (service, owner):
                 await service.start_execution()
+                intent = _maker_intent(owner)
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                await _prepare_maker_settings(service, owner, intent, deadline_ns=deadline)
                 resting = asyncio.Event()
                 original_wait = asyncio.Event.wait
 
@@ -507,9 +535,8 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                     before = frozenset(owner._requests)
                     submission = asyncio.create_task(
                         service.submit(
-                            _maker_intent(owner),
-                            deadline_ns=owner._clock.monotonic_ns()
-                            + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                            intent,
+                            deadline_ns=deadline,
                         )
                     )
                     primary: BaseException | None = None

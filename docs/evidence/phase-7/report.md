@@ -1,7 +1,7 @@
 # Phase 7: Claude provider — acceptance report
 
-Status: **OPEN**. Owner and state: docs/HANDOFF.md (Phase 7 is idle until Phases 5 and 6 close
-in order, CLOSE-IN-ORDER-5-THEN-6-20261119). Plan: [closure-plan.md](closure-plan.md).
+Status **OPEN**, resumed under P7-RESUME-TEST3-20261201 with trader-test3 for native tests.
+Owner and state are in docs/HANDOFF.md. Remaining work is in [closure-plan.md](closure-plan.md).
 This report records bounded deliveries, current evidence pointers and the open items.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
@@ -135,15 +135,11 @@ only for its exact source and input scope.
 | OpenMausBot scoped reference | COMPLETED, REFERENCE_ONLY | `6680ffb9fb` | [openmausbot-reference.md](openmausbot-reference.md); `continuation-20261124/openmausbot-final-disposition/disposition-6680.json`, sha256 `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553` | reference and comparison only |
 | Native sign-in TTL attempts on test2 (DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125, then a24/e134) | both INFRA/UNQUALIFIED: in the first, attestd's report byte at fixture 3829 was not `L`; in the second, the final attester wait returned nonzero; neither cause was recorded; the runner and the real TTL never started | `7376895` | archive `9e6b1bfa`, result `d02689b0` | the cause is measured in the next normal run; the TTL proof follows P7-CLOSURE/EXIT-TTL900 |
 
-Owed on the audited head (P7-CLOSURE/EXIT-MUTATIONS: a recorded kill is rerun when its killing
-test changes): one x86 leg-B run of `tests/unit/brain/test_claude_quota_precedence.py`
-(`test_rejected_quota_preserves_a_valid_answer`) and one rerun of mutant `87b6711de6` on x86
-leg B against it, each with a source receipt on the exact new head.
+The x86 B quota baseline passed on `735547fe63` in QUAL-AUDIT-P7-735547-B. Recheck the
+precedence mutant against the changed killing test (P7-CLOSURE/EXIT-MUTATIONS).
 
-test2 run folder: the branch's last record (2026-11-25) states that the namespace-only removal
-confirmed the held namespace absent, while main's HANDOFF still names the held folder as the
-blocker. One read-only check settles which is true; if it is still present, the root-by-hand
-clean-up of P7-CLOSURE/TEST2-DISPOSITION applies.
+CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
+(cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.
 
 ## Required before complete Phase 7 acceptance
 
@@ -159,7 +155,7 @@ clean-up of P7-CLOSURE/TEST2-DISPOSITION applies.
   and rollout runbook"); the Gemini PREDICTION record and tile belong to Phase 8 acceptance.
 - Official sign-in, account check and first canary in the single portal session
   (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113, BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
-- Prior Phase 5 and 6 acceptance; the final train (ONE x86 whole gate plus ONE test2 router A/B
+- Prior Phase 5 and 6 acceptance; the final train (ONE x86 whole gate plus ONE test3 router A/B
   run), ONE integrated review, verified exact-head merge, official release and deploy, the exit
   names shown at closure (exit-checks-proposed.md) and the user's phase approval.
 

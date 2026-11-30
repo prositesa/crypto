@@ -370,12 +370,12 @@ the older B12 text. Decisions are named by their id or title in docs/spec/readme
   and no Windows run is evidence. Development checks run in the laptop's Linux Docker legs,
   target checks in the router's test containers; Windows only orchestrates.
 - Test capacity (ROUTER-THREE-CONTAINER-CAPACITY-20261124): Phase 7 runs one native job at a time
-  on its dedicated trader-test2 through the closed selector
-  `scripts/linux_gate.py router-pytest --target test2 --leg A|B --label <label> -- <tests>`,
+  on its dedicated trader-test3 through the closed selector
+  `scripts/linux_gate.py router-pytest --target test3 --leg A|B --label <label> -- <tests>`,
   beside the other phases' own containers. Never trader-vps, never another phase's target.
 - Checks (rows P7-CLOSURE/ITEM7-GATES and P7-CLOSURE/PER-PACKET-PROCESS): per change the pre-gate
   plus its import-graph focused legs with a source receipt; in the final train ONE x86 whole gate
-  plus ONE router A/B run on test2, started on the same frozen commit; ONE integrated review
+  plus ONE router A/B run on test3, started on the same frozen commit; ONE integrated review
   before merge.
 - Live source of the shared release and installer code: open PR217
   (`codex/p6-phase-join-01a20b61`, Phase 6 owner) carries `deploy/router/brain_cli_install.py`
@@ -391,7 +391,7 @@ the older B12 text. Decisions are named by their id or title in docs/spec/readme
    then with its vault key (the brain is proven never to see it), the brain from a fake CLI bundle,
    portal sign-in with a fake login, one cycle with fake runners, stop/start within budget and
    brain-only rollback.
-2. Then a native trial of the derived image on trader-test2, with VmHWM and router load measured.
+2. Then a native trial of the derived image on trader-test3, with VmHWM and router load measured.
 3. Memory (row P6-BRAIN/B12/MEMORY): measured natively, first on the test container, then on the
    real containers at rollout. memory-high and memory-max come from that measurement under MX-2,
    not from the plan's BR5/BR6 literals.

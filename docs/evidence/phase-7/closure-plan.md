@@ -1,9 +1,8 @@
 # Phase 7 plan (current pointer)
 
-Status: Phase 7 code work is stopped until Phases 5 and 6 close in order
-(CLOSE-IN-ORDER-5-THEN-6-20261119; readme-answers PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126,
-which records that Codex stopped Phases 6-8 on 2026-11-26). Owner and state: docs/HANDOFF.md.
-This file only points at the plan; it does not restate it.
+Phase 7 resumed on PR204 under P7-RESUME-TEST3-20261201. Use trader-test3 (`--target test3`)
+for native tests. Phase 6 acceptance is required at formal exit. Owner and state are in
+docs/HANDOFF.md.
 
 The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-state):
 
@@ -23,23 +22,19 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
 
-## Remaining, after Phases 5 and 6 close
+## Remaining
 
-1. test2 held run folder (P7-CLOSURE/TEST2-DISPOSITION, P7-BRAIN/CP-TEST2-DISPOSITION): one
-   read-only check first, because the lane's last record (2026-11-25) reports the namespace
-   removed while main's HANDOFF still names it as the blocker. If it is still present: copy its
-   logs and receipt compactly into the canonical .cache, release the HANDOFF hold, then one
-   root-by-hand removal; CURRENT773-DURABILITY-01 is closed as not applicable. If it cannot be
-   removed, the user restarts trader-test2 (his RouterOS act). The original attestd failure at
-   fixture 3829 is diagnosed by measurement in the next normal run.
+1. Qualify the retirement of the unused Claude prep implementation, preserving the metadata
+   cases at the actual helper and shipped profile. CURRENT773 and DAB7 on test2 are retired
+   (report.md). Capture the attestd terminal result during the next composed run.
 2. Phase 6 owner, on PR217: one bundle format, one builder and one verifier/installer for every
    provider (P6-BRAIN/B10/CLI-BUNDLES), including the rest of P7-S1/S2 in the installer (no
    inode ledger, no post-rename re-measure), and the P7-S3 root install lifecycle
    (shared-runtime-integration.md).
 3. P7-CLOSURE/ITEM5-CHAIN: the Phase 6 runner/attestd/spawn-helper chain and B7/B8/B9 plus the
-   early portal; the Claude parts follow the P7-BRAIN/B6-* rows (retire providers/claude/prep.py,
-   the per-call env rebuild and the duplicated AR-B-11 module list); S01-S26 end to end.
-4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test2 (baseline,
+   early portal; the Claude parts follow the P7-BRAIN/B6-* rows, including the per-call env
+   rebuild and duplicate AR-B-11 module list retirement. Prove S01-S26 end to end.
+4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test3 (baseline,
    install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
    with a receipt on that head.
 5. P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900: expiry proven with the injected deadline, the
@@ -51,7 +46,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 8. Mutations: each mutant once on x86 leg B, recorded kills reused (P7-CLOSURE/EXIT-MUTATIONS,
    P7-BRAIN/B5-MUTATIONS, P7-BRAIN/B6-MUTATIONS). P7 requalifies once wave B removes the
    self-tamper fences (P7-BRAIN/CP-HYG8-DEBT).
-9. Final train: ONE x86 whole gate plus ONE test2 router A/B run on the same frozen commit, ONE
+9. Final train: ONE x86 whole gate plus ONE test3 router A/B run on the same frozen commit, ONE
    integrated review, verified merge, release and deploy; the exit names of
    exit-checks-proposed.md shown at closure (EXIT-NAMES-P7-P8-20261113); the single portal
    sign-in session (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).

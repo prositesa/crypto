@@ -1127,8 +1127,9 @@ def test_worker_uid_is_acknowledged_before_a_root_worker_can_continue() -> None:
                 os.waitpid(pid, 0)
 
 
+@pytest.mark.parametrize("auth_mode", [0o400, 0o600])
 def test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, auth_mode: int
 ) -> None:
     monkeypatch.setattr(helper, "_ancestor_refusal", lambda _path: None)
     home = tmp_path / "home"
@@ -1137,15 +1138,19 @@ def test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink(
     private.mkdir(mode=0o700)
     auth = private / ".credentials.json"
     auth.write_bytes(b"fixture")
-    auth.chmod(0o600)
+    auth.chmod(auth_mode)
     entries = (
         helper.AccountEntry("dir", ".claude", frozenset({0o700})),
         helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
     )
     assert helper._account_refusal(home, entries, os.geteuid()) is None
+    private.chmod(0o710)
+    assert helper._account_refusal(home, entries, os.geteuid()) == "account_dir_mode"
+    private.chmod(0o700)
     auth.chmod(0o644)
     assert helper._account_refusal(home, entries, os.geteuid()) == "auth_mode"
     auth.unlink()
+    assert helper._account_refusal(home, entries, os.geteuid()) == "auth_missing"
     auth.symlink_to(private / ".credentials.json")
     assert helper._account_refusal(home, entries, os.geteuid()) == "auth_symlink"
 

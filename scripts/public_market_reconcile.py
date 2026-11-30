@@ -9,7 +9,7 @@ arrivals. Futures CSV fields/milliseconds: binance/binance-public-data README.
 History disk (HISTORY-DESIGN.md 5; decisions HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127):
 
     python -I public_market_reconcile.py loop --config C --run-dir R --live-root L
-        [--output-root O (default L)] [--inventory I] [--poll-seconds N] [--max-jobs N]
+        [--output-root O (default L)] [--poll-seconds N] [--max-jobs N (default 1000)]
         [--poll-once]
     python -I public_market_reconcile.py check --config C [--run-dir R]
 
@@ -24,9 +24,15 @@ root: an archive is used only when it carries a sealed public-history mark (owne
 public-market-history-v1) of the plan row's exact version or reconcile's own sealed source mark in
 the output root; otherwise (also a mark of another version, a re-published archive) that one job is
 RETRY_PENDING, "awaiting owner verification". The catalogue is the format-2 aggTrades plan of
-public_market_history.py (owner public-market-history-plan-v2: rows digest and totals checked),
-filtered to the symbols of the live inventory (any non-empty list of unique symbols); a symbol the
-plan blocks (an unresolved ZIP) supplies no coverage. The worker lock is
+public_market_history.py (owner public-market-history-plan-v2: rows digest and totals checked):
+the rows of the plan symbols it does not block; a symbol the plan blocks (an unresolved ZIP, an
+unknown contract type, a refused listing) supplies no coverage. The live symbols are those of the
+live files, any number of them (LIVE-DESIGN 9.1; no symbol list file is read): a settled live
+(symbol, business day) becomes a job only when the plan has its daily or monthly row; the others
+are counted in progress/reconciliation.json as unplanned or blocked (a total and the newest 50
+days), never refused, never WAITING_ARCHIVE or attention, and become jobs once the plan lists
+them. --max-jobs bounds the reconcile jobs of one poll whatever the number of symbols; the
+report lists at most 50 of them. The worker lock is
 <run_dir>/reconcile.worker.lock; the scheduler lock and index stay with the outputs. --run-dir,
 when given, must be the config's run_dir exactly (history_move reads only that one): another
 value exits 2 before anything is created. check is read-only and creates nothing.
@@ -55,7 +61,7 @@ import threading
 import time
 import zipfile
 import zlib
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, TypeGuard, cast
@@ -87,7 +93,13 @@ SPARK_PART = re.compile(r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}
 PLAN_PATH = ("manifests", "public-history", "aggTrades-plan.json")
 PLAN_ROW_KEYS = frozenset({"key", "size", "modified", "etag"})
 CONFIG = "/data/recorder/history.json"
-INVENTORY = "/data/recorder/market-symbols.json"
+# Reconcile jobs per poll by default (LIVE-DESIGN 9.1), whatever the number of live symbols.
+DEFAULT_MAX_JOBS = 1000
+# Rows of each report list (attention, processed jobs, a refused poll's live-file errors) and
+# days of its uncovered counts: the size the report had with the pinned fifty symbols, kept
+# apart from the job budget. Every poll prints and republishes the report.
+REPORT_ROWS = 50
+UNCOVERED = ("unplanned", "blocked")
 WORKER_LOCK = "reconcile.worker.lock"
 RUN_DIR_MODE = 0o700
 # The live-file read barrier waits for the filesystem's next ctime tick without reading a clock:
@@ -1134,8 +1146,7 @@ class LoopConfig:
     live_root: Path
     archive_root: Path
     output_root: Path
-    symbols: tuple[str, ...]
-    max_jobs: int = 0  # 0: one job per inventory symbol and poll
+    max_jobs: int = DEFAULT_MAX_JOBS  # reconcile jobs per poll, 1..MAX_FILES
 
 
 def night(stamp: int) -> bool:
@@ -1197,7 +1208,9 @@ def receive_day_files(files: list[Path], paths: list[Path]) -> None:
             raise RefusedError("live file inventory exceeds bounded job size")
 
 
-def dated_archive(row: Archive, symbols: tuple[str, ...]) -> tuple[str, str, str] | None:
+def dated_archive(row: Archive) -> tuple[str, str, str] | None:
+    """The (symbol, period, date) a catalogue row covers, or None for an undated artifact; the
+    catalogue holds only plan rows, so any symbol of them is accepted (LIVE-DESIGN 9.1)."""
     parts = row.key.split("/")
     if (
         len(parts) != CSV_FIELDS
@@ -1206,8 +1219,8 @@ def dated_archive(row: Archive, symbols: tuple[str, ...]) -> tuple[str, str, str
     ):
         raise RefusedError("archive catalogue outside USD-M aggTrades")
     period, symbol, filename = parts[3], parts[5], parts[6]
-    if symbol not in symbols or period not in {"daily", "monthly"}:
-        raise RefusedError("archive catalogue outside the live inventory")
+    if period not in {"daily", "monthly"}:
+        raise RefusedError("archive catalogue outside the daily and monthly periods")
     if SPARK_PART.fullmatch(filename):
         return None
     if period == "daily" and re.fullmatch(
@@ -1234,6 +1247,10 @@ class Scheduler:
     A changed source is decoded once per poll, shared by every affected symbol/day.
     Unchanged polls read metadata only. Removed recorder chunks retire derived
     cache rows after rediscovery; no original file is ever unlinked by this worker.
+    Jobs exist only for groups the plan covers; the table uncovered holds the other
+    settled groups (unplanned or blocked) for the report, with no job row.
+    archives returns the plan's usable rows; blocked, called right after it, the
+    symbols the same plan blocks (empty by default).
     """
 
     def __init__(
@@ -1244,18 +1261,12 @@ class Scheduler:
         clock: Callable[[], int],
         check: Callable[[], None] = continue_job,
         disk: Callable[[], str] = lambda: "",
+        blocked: Callable[[], frozenset[str]] = frozenset,
     ) -> None:
-        if not config.max_jobs:
-            config = replace(config, max_jobs=len(config.symbols))
-        if (
-            not config.symbols
-            or len(set(config.symbols)) != len(config.symbols)
-            or any(SYMBOL.fullmatch(symbol) is None for symbol in config.symbols)
-            or config.max_jobs <= 0
-            or config.max_jobs > MAX_FILES
-        ):
-            raise RefusedError("bounded scheduler and a non-empty unique valid inventory required")
+        if type(config.max_jobs) is not int or not 0 < config.max_jobs <= MAX_FILES:
+            raise RefusedError("bounded scheduler required: 1 <= max_jobs <= MAX_FILES")
         self.config, self.archives, self.clock, self.external_check = config, archives, clock, check
+        self.blocked = blocked
         # The read-only history guard ("" when the archive root may be read).
         self.disk = disk
         self.root = config.output_root / "reconciliation"
@@ -1293,6 +1304,11 @@ class Scheduler:
                 "CREATE TABLE IF NOT EXISTS jobs(symbol TEXT,day TEXT,input TEXT,"
                 "status TEXT,receipt TEXT,error TEXT,PRIMARY KEY(symbol,day))"
             )
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS uncovered(symbol TEXT,day TEXT,"
+                "reason TEXT NOT NULL,PRIMARY KEY(symbol,day))"
+            )
+            self.db.execute("CREATE INDEX IF NOT EXISTS uncovered_days ON uncovered(reason,day)")
             self.db.execute("CREATE TEMP TABLE current_files(path TEXT PRIMARY KEY)")
             self.db.commit()
             fsync_dir(self.root)
@@ -1351,9 +1367,8 @@ class Scheduler:
                 if index % CAPACITY_ROWS == 0:
                     self._check()
                 plain.update(body)
+                # Any symbol of the SYMBOL grammar (live_record checks it): coverage is the plan's.
                 symbol, trade, receive = live_record(body)
-                if symbol not in self.config.symbols:
-                    raise RefusedError("live payload outside the live inventory")
                 day = utc_day(uint(trade[5]))
                 groups[symbol, day] = groups.get((symbol, day), 0) + 1
                 scratch.execute(
@@ -1428,21 +1443,103 @@ class Scheduler:
             "DELETE FROM jobs WHERE NOT EXISTS(SELECT 1 FROM members m "
             "WHERE m.symbol=jobs.symbol AND m.day=jobs.day)"
         )
+        self.db.execute(
+            "DELETE FROM uncovered WHERE NOT EXISTS(SELECT 1 FROM members m "
+            "WHERE m.symbol=uncovered.symbol AND m.day=uncovered.day)"
+        )
         self.db.commit()
         return decoded, changed, settled
 
-    def _catalogue(self) -> tuple[dict[tuple[str, str, str], Archive], int]:
+    def _catalogue(self) -> tuple[dict[tuple[str, str, str], Archive], int, frozenset[str]]:
         rows: dict[tuple[str, str, str], Archive] = {}
         undated = 0
-        for row in self.archives():
-            key = dated_archive(row, self.config.symbols)
+        entries = self.archives()
+        blocked = frozenset(self.blocked())  # the symbols the plan of these rows blocks
+        for row in entries:
+            key = dated_archive(row)
             if key is None:
                 undated += 1
             elif key in rows:
                 raise RefusedError("duplicate dated archive catalogue entry")
             else:
                 rows[key] = row
-        return rows, undated
+        return rows, undated, blocked
+
+    def _covered(
+        self,
+        catalogue: dict[tuple[str, str, str], Archive],
+        blocked: frozenset[str],
+        settled: str,
+    ) -> list[tuple[str, str]]:
+        """The settled live groups the plan covers, in job order; each other settled group is
+        recorded as unplanned (no daily or monthly plan row for its day) or blocked (the plan
+        blocks its symbol) and has no job row (LIVE-DESIGN 9.1)."""
+        covered: list[tuple[str, str]] = []
+        groups = self.db.execute(
+            "SELECT DISTINCT symbol,day FROM members ORDER BY day,symbol"
+        ).fetchall()
+        for symbol, day in groups:
+            # Trades of day D received after midnight sit in receive day D+1, so D is
+            # reconciled once, after receive day D+1 has settled (closed and sealed).
+            if (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat() >= settled:
+                continue
+            self._check()
+            reason = self._coverage(symbol, day, catalogue, blocked)
+            self._record_coverage(symbol, day, reason)
+            if not reason:
+                covered.append((symbol, day))
+        return covered
+
+    @staticmethod
+    def _coverage(
+        symbol: str,
+        day: str,
+        catalogue: dict[tuple[str, str, str], Archive],
+        blocked: frozenset[str],
+    ) -> str:
+        """The empty reason when the plan covers the group, else why not (one of UNCOVERED)."""
+        if symbol in blocked:
+            return "blocked"
+        keys = ((symbol, "daily", day), (symbol, "monthly", day[:7]))
+        return "" if any(key in catalogue for key in keys) else "unplanned"
+
+    def _record_coverage(self, symbol: str, day: str, reason: str) -> None:
+        """Keep the uncovered row of one group ("" when the plan covers it). An uncovered group
+        has no job row: its DELETE runs even when the stored reason is unchanged (normally a
+        no-op), so a row an older release left in the same index never stays, a job never
+        outlives its plan row and a group the plan lists later starts as a new job."""
+        old = self.db.execute(
+            "SELECT reason FROM uncovered WHERE symbol=? AND day=?", (symbol, day)
+        ).fetchone()
+        stored = old[0] if old else ""
+        if reason:
+            self.db.execute("DELETE FROM jobs WHERE symbol=? AND day=?", (symbol, day))
+            if stored != reason:
+                self.db.execute(
+                    "INSERT OR REPLACE INTO uncovered VALUES(?,?,?)", (symbol, day, reason)
+                )
+        elif stored:
+            self.db.execute("DELETE FROM uncovered WHERE symbol=? AND day=?", (symbol, day))
+        self.db.commit()  # no open transaction is left behind (a no-op when nothing changed)
+
+    def _uncovered_report(self) -> dict[str, dict[str, Any]]:
+        """Per reason: the number of uncovered live groups, their per-day counts for the newest
+        REPORT_ROWS business days and how many older days the total also holds; the index
+        keeps every group."""
+        report: dict[str, dict[str, Any]] = {}
+        for reason in UNCOVERED:
+            total, days = self.db.execute(
+                "SELECT count(*),count(DISTINCT day) FROM uncovered WHERE reason=?", (reason,)
+            ).fetchone()
+            newest = dict(
+                self.db.execute(
+                    "SELECT day,count(*) FROM uncovered WHERE reason=? "
+                    "GROUP BY day ORDER BY day DESC LIMIT ?",
+                    (reason, REPORT_ROWS),
+                ).fetchall()
+            )
+            report[reason] = {"total": total, "days": newest, "older_days": days - len(newest)}
+        return report
 
     def _source(
         self,
@@ -1544,17 +1641,11 @@ class Scheduler:
         scratch: sqlite3.Connection,
         decoded: set[str],
         catalogue: dict[tuple[str, str, str], Archive],
-        settled: str,
+        groups: list[tuple[str, str]],
     ) -> list[dict[str, Any]]:
+        """The jobs of the covered settled groups (_covered), at most max_jobs reconciled."""
         processed: list[dict[str, Any]] = []
-        groups = self.db.execute(
-            "SELECT DISTINCT symbol,day FROM members ORDER BY day,symbol"
-        ).fetchall()
         for symbol, day in groups:
-            # Trades of day D received after midnight sit in receive day D+1, so D is
-            # reconciled once, after receive day D+1 has settled (closed and sealed).
-            if (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat() >= settled:
-                continue
             self._check()
             snapshots = self._snapshots(symbol, day)
             selected = self._source(symbol, day, catalogue)
@@ -1687,7 +1778,7 @@ class Scheduler:
         undated = 0
         try:
             self._check()
-            catalogue, undated = self._catalogue()
+            catalogue, undated, blocked = self._catalogue()
             with (
                 tempfile.TemporaryDirectory(dir=self.root, prefix=".poll-") as temporary,
                 contextlib.closing(sqlite3.connect(Path(temporary) / "records.sqlite")) as scratch,
@@ -1701,11 +1792,12 @@ class Scheduler:
                 decoded, changed, settled = self._refresh(scratch)
                 errors = self.db.execute(
                     "SELECT path,error FROM files WHERE error!='' ORDER BY path LIMIT ?",
-                    (self.config.max_jobs,),
+                    (REPORT_ROWS,),
                 ).fetchall()
                 if errors:
                     raise RefusedError(f"live input index refused: {errors}")  # noqa: TRY301 -- Persist a visible poll refusal; unchanged invalid sources remain cached.
-                processed = self._run_jobs(scratch, decoded, catalogue, settled)
+                groups = self._covered(catalogue, blocked, settled)
+                processed = self._run_jobs(scratch, decoded, catalogue, groups)
             status, error = "OK", ""
         except PausedError as exc:
             status, error = "PAUSED", str(exc)
@@ -1728,7 +1820,7 @@ class Scheduler:
                 "SELECT symbol,day,status,receipt,error FROM jobs "
                 "WHERE status IN ('MISMATCH','REVIEW_REQUIRED','REFUSED','RETRY_PENDING') "
                 "ORDER BY day,symbol LIMIT ?",
-                (self.config.max_jobs,),
+                (REPORT_ROWS,),
             )
         ]
         if status == "OK" and attention:
@@ -1744,9 +1836,12 @@ class Scheduler:
             "changed_files": changed,
             "indexed_files": self.db.execute("SELECT count(*) FROM files").fetchone()[0],
             "unpartitioned_archives": undated,
-            "processed": processed,
+            "processed": processed[:REPORT_ROWS],
+            "processed_more": len(processed[REPORT_ROWS:]),
             "job_counts": counts,
             "attention": attention,
+            # Settled live groups without a job (LIVE-DESIGN 9.1), bounded per reason.
+            **self._uncovered_report(),
         }
         try:
             publish(
@@ -1757,23 +1852,6 @@ class Scheduler:
         except RefusedError as exc:
             report["status_publication_error"] = str(exc)
         return report
-
-
-def inventory(path: Path) -> tuple[tuple[str, ...], str]:
-    """The live inventory: any non-empty list of unique valid symbols, and its raw digest."""
-    body = path.read_bytes()
-    try:
-        symbols = obj(json.loads(body)).get("symbols")
-    except ValueError as exc:
-        raise RefusedError(f"inventory is not JSON: {exc}") from exc
-    if (
-        not isinstance(symbols, list)
-        or not symbols
-        or any(not isinstance(item, str) or SYMBOL.fullmatch(item) is None for item in symbols)
-        or len(set(symbols)) != len(symbols)
-    ):
-        raise RefusedError("inventory must list unique valid symbols")
-    return tuple(symbols), hashlib.sha256(body).hexdigest()
 
 
 def digest_of(value: object) -> str:
@@ -1797,11 +1875,23 @@ def plan_symbol(key: object) -> str:
     return parts[5]
 
 
-def plan_catalogue(plan: dict[str, Any], symbols: tuple[str, ...]) -> list[Archive]:
-    """The rows of the format-2 plan (digest and totals checked) for the live inventory's
-    symbols; a symbol the plan blocks (it names every symbol with unresolved ZIP coverage)
-    supplies no row. Unresolved keys are never parsed: a noncanonical key of another depth
-    must not refuse the whole catalogue."""
+def plan_symbols(plan: dict[str, Any]) -> frozenset[str]:
+    """The plan's symbols: unique names of the SYMBOL grammar (public_market_history's rule)."""
+    symbols = plan.get("symbols")
+    if (
+        not isinstance(symbols, list)
+        or any(not isinstance(name, str) or SYMBOL.fullmatch(name) is None for name in symbols)
+        or len(set(symbols)) != len(symbols)
+    ):
+        raise RefusedError("plan symbols must be unique valid names")
+    return frozenset(symbols)
+
+
+def plan_catalogue(plan: dict[str, Any]) -> tuple[list[Archive], frozenset[str]]:
+    """The rows of the format-2 plan (digest and totals checked) of the plan symbols it does
+    not block, and the symbols it blocks (unresolved ZIP coverage, an unknown contract type, a
+    refused listing): they supply no row. Unresolved keys are never parsed: a noncanonical key
+    of another depth must not refuse the whole catalogue."""
     if plan.get("owner") != PLAN_OWNER or plan.get("format") != PLAN_FORMAT:
         raise PausedError("awaiting the format-2 aggTrades plan of public_market_history")
     rows, unresolved, blocked = plan.get("rows"), plan.get("unresolved"), plan.get("blocked")
@@ -1816,8 +1906,9 @@ def plan_catalogue(plan: dict[str, Any], symbols: tuple[str, ...]) -> list[Archi
         row.size for row in parsed
     ):
         raise RefusedError("archive plan totals differ")
-    wanted = frozenset(symbols) - set(blocked)
-    return [row for row in parsed if plan_symbol(row.key) in wanted]
+    barred = frozenset(blocked)
+    wanted = plan_symbols(plan) - barred
+    return [row for row in parsed if plan_symbol(row.key) in wanted], barred
 
 
 def read_plan(path: Path) -> dict[str, Any]:
@@ -1830,24 +1921,25 @@ def read_plan(path: Path) -> dict[str, Any]:
 
 
 def catalogue_reader(
-    plan_path: Path, inventory_path: Path, symbols: tuple[str, ...], inventory_sha: str
-) -> Callable[[], list[Archive]]:
-    """The plan catalogue, read again whenever the plan or the inventory file changes."""
-    cache_key: tuple[list[int], list[int]] | None = None
-    cached: list[Archive] = []
+    plan_path: Path,
+) -> tuple[Callable[[], list[Archive]], Callable[[], frozenset[str]]]:
+    """The plan catalogue, read again whenever the plan file's fingerprint changes, and the
+    symbols that plan blocks: blocked() reads nothing and answers for the last catalogue()."""
+    cache_key: list[int] | None = None
+    cached: tuple[list[Archive], frozenset[str]] = ([], frozenset())
 
     def catalogue() -> list[Archive]:
         nonlocal cache_key, cached
-        current = fingerprint(inventory_path), fingerprint(plan_path)
+        current = fingerprint(plan_path)
         if current != cache_key:
-            current_symbols, current_sha = inventory(inventory_path)
-            if current_symbols != symbols or current_sha != inventory_sha:
-                raise RefusedError("live inventory changed; restart with its actual catalogue")
-            cached = plan_catalogue(read_plan(plan_path), symbols)
+            cached = plan_catalogue(read_plan(plan_path))
             cache_key = current
-        return cached
+        return cached[0]
 
-    return catalogue
+    def blocked() -> frozenset[str]:
+        return cached[1]
+
+    return catalogue, blocked
 
 
 def outside_history(path: Path, cfg: dict[str, Any]) -> bool:
@@ -1862,10 +1954,7 @@ def emit(report: dict[str, Any]) -> None:
 def loop_cli(args: argparse.Namespace, cfg: dict[str, Any], run_dir: Path) -> int:
     """The worker lock (run dir) first, then poll; a refused guard publishes nothing."""
     archive_root = Path(cfg["root"])
-    symbols, inventory_sha = inventory(args.inventory)
-    catalogue = catalogue_reader(
-        archive_root.joinpath(*PLAN_PATH), args.inventory, symbols, inventory_sha
-    )
+    catalogue, blocked = catalogue_reader(archive_root.joinpath(*PLAN_PATH))
 
     def disk() -> str:
         return history_guard(cfg, need_receipt=True)
@@ -1886,11 +1975,16 @@ def loop_cli(args: argparse.Namespace, cfg: dict[str, Any], run_dir: Path) -> in
         except BlockingIOError:
             print(f"another reconcile worker holds {run_dir / WORKER_LOCK}", file=sys.stderr)
             return 1
-        config = LoopConfig(
-            args.live_root, archive_root, args.output_root, symbols, args.max_jobs or 0
-        )
+        config = LoopConfig(args.live_root, archive_root, args.output_root, args.max_jobs)
         with contextlib.closing(
-            Scheduler(config, archives=catalogue, clock=utc_ms, check=checkpoint, disk=disk)
+            Scheduler(
+                config,
+                archives=catalogue,
+                blocked=blocked,
+                clock=utc_ms,
+                check=checkpoint,
+                disk=disk,
+            )
         ) as scheduler:
             last = ""
             while not STOP.is_set():
@@ -1931,9 +2025,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--live-root", type=Path)
     parser.add_argument("--output-root", type=Path, help="default: --live-root")
-    parser.add_argument("--inventory", type=Path, default=Path(INVENTORY))
     parser.add_argument("--poll-seconds", type=int, default=DEFAULT_POLL_SECONDS)
-    parser.add_argument("--max-jobs", type=int, help="default: the number of inventory symbols")
+    parser.add_argument(
+        "--max-jobs",
+        type=int,
+        default=DEFAULT_MAX_JOBS,
+        help=f"reconcile jobs per poll, 1 to {MAX_FILES} (default {DEFAULT_MAX_JOBS})",
+    )
     parser.add_argument("--poll-once", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -1947,8 +2045,10 @@ def main(argv: list[str] | None = None) -> int:
     run_dir = Path(cfg["run_dir"])
     if args.command == "check":
         return check(args.config, run_dir, cfg)
-    if args.live_root is None or args.poll_seconds <= 0 or (args.max_jobs or 1) <= 0:
-        parser.error("loop requires --live-root, a positive --poll-seconds and --max-jobs")
+    if args.live_root is None or args.poll_seconds <= 0 or not 0 < args.max_jobs <= MAX_FILES:
+        parser.error(
+            f"loop requires --live-root, a positive --poll-seconds and --max-jobs 1 to {MAX_FILES}"
+        )
     args.output_root = args.output_root or args.live_root
     if not (outside_history(args.live_root, cfg) and outside_history(args.output_root, cfg)):
         print("live and output roots must be outside the history disk", file=sys.stderr)

@@ -720,10 +720,11 @@ launch_worker() {
     # In that case this child inherits stopping=1 and must not exec a new worker.
     [ "$stopping" = 0 ] || return 0
     if [ "$mode" = reconcile ]; then
-        # The history root comes from the config; outputs and the inventory stay on the tape.
+        # The history root comes from the config; outputs stay on the tape. Reconcile reads no
+        # symbol list: coverage comes from the history plan (LIVE-DESIGN 9.1).
         exec "$PY" -I "$RECORDER/public_market_reconcile.py" loop --config "$CONFIG" \
             --run-dir "$RUN" --live-root "$DATA/tape/public-market" \
-            --output-root "$DATA/tape/public-market" --inventory "$INVENTORY"
+            --output-root "$DATA/tape/public-market"
     elif [ "$mode" = deribit ]; then
         exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
     elif [ "$mode" = liquidations ]; then

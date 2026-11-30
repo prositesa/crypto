@@ -1,0 +1,73 @@
+{
+  "kind": "SOURCE_COMPARISON_AND_RECOMMENDATIONS_ONLY",
+  "date": "2026-11-30",
+  "user_constraint": "Detailed report before implementation; no adoption authorized by this report",
+  "local_head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+  "origin_main_equal_at_fetch": true,
+  "phase5_remains_closed": true,
+  "upstream_pins": {
+    "ccxt_v4.5.94": "b5c816c9e3e4aadb089584fc02080b96a52cf15a",
+    "hummingbot_master": "3351adad0a09f6a57a202219d3e52fe794672421",
+    "nautilus_develop": "8fa9a6babaaae1be19c7ffa9b2272bfc8b174559",
+    "cryptofeed_3.0.6": "773fc37894706d9bb7c708c4f46a30f83aba3ad5",
+    "order_book_1.2.1": "86ecb88190cab159ecb127366400a7f083fa5e77"
+  },
+  "evidence": [
+    "ccxt/REPORT.md",
+    "order-engines/FINDINGS.json",
+    "cryptofeed/REPORT.md"
+  ],
+  "decisions": [
+    {
+      "candidate": "CCXT public OHLCV for future research/backtest readers",
+      "recommendation": "Highest-priority bounded runtime experiment when that reader is needed; not a direct replacement for current live parsers",
+      "benefit_kind": "Avoid writing additional per-venue readers and upstream API maintenance",
+      "missing_contracts": ["OKX confirmed and multiple volume units", "Binance taker/quote/count fields", "Native closed-bar and page-bound validation"],
+      "proven_current_net_runtime_deletion_lines": 0
+    },
+    {
+      "candidate": "CCXT error tables as attributed build-time data",
+      "recommendation": "Secondary maintenance candidate only if the small generator/loader proves cheaper than the existing tables; do not add a large pipeline for 32 physical lines",
+      "local_table_physical_lines": 32,
+      "critical_overlay": "Preserve native WRITE UNKNOWN/SENT, duplicate-client-ID query and risk semantics",
+      "proven_current_net_runtime_deletion_lines": 0
+    },
+    {
+      "candidate": "Hummingbot ClientOrderTracker/InFlightOrder runtime",
+      "recommendation": "Do not replace native OMS; event tracking does not replace our atomic fill/order/reservation/journal/outbox publication",
+      "practical_asset": "Attributed Apache-2.0 input/assertion packets for future connectors or PAPER simulator; do not duplicate P5 cases already present",
+      "proven_current_net_runtime_deletion_lines": 0
+    },
+    {
+      "candidate": "Nautilus order/reconciliation runtime",
+      "recommendation": "Do not adopt as a drop-in; different terminal/evidence semantics retain most of the native bridge",
+      "practical_asset": "Specific no-synthetic-fill and still-working-order reconciliation vectors for future P6 recovery tests, after a compatible license disposition",
+      "proven_current_net_runtime_deletion_lines": 0
+    },
+    {
+      "candidate": "Cryptofeed public trades/ticker producer before remaining multi-venue wiring",
+      "recommendation": "Second bounded runtime experiment; preserve native input-quality/time/generation and durable ownership contracts",
+      "benefit_kind": "Avoid future per-venue WebSocket/normalization maintenance",
+      "scope_limit": "Static main import scan did not find runtime consumers of BybitBookSync/OkxBookSync/KrakenBookSync; do not claim all open branches were audited or working production removed",
+      "proven_current_net_runtime_deletion_lines": 0
+    },
+    {
+      "candidate": "order_book C storage and CCXT precision replacement",
+      "recommendation": "Not worthwhile on current evidence; local common storage consolidation is a simpler candidate than a new dependency for this scope",
+      "order_book_candidate_gross_physical_lines_before_bridge": 119,
+      "native_precision_physical_lines": 34,
+      "proven_current_net_runtime_deletion_lines": 0
+    }
+  ],
+  "limits": {
+    "method": "Function/source/consumer and contract comparison; physical line counts include prose and whitespace and are not net executable savings",
+    "tracked_source_changes": false,
+    "packages_installed": false,
+    "product_tests_run": false,
+    "router_or_production_changes": false,
+    "arm_wheel_qualification": "NOT_PERFORMED",
+    "time_memory_throughput_or_profit_claim": "NONE",
+    "pypi_metadata": "DNS unavailable; no compatibility inference from failure",
+    "license": "Source license facts recorded; no legal clearance or automatic prohibition inferred"
+  }
+}

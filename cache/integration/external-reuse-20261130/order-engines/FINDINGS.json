@@ -1,0 +1,58 @@
+{
+  "kind": "READ_ONLY_SOURCE_COMPARISON_NOT_QUALIFICATION",
+  "local_head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+  "upstream": {
+    "hummingbot": {"branch": "master", "sha": "3351adad0a09f6a57a202219d3e52fe794672421", "commit_date": "2026-11-18T13:29:45Z", "license": "Apache-2.0"},
+    "nautilus": {"branch": "develop", "sha": "8fa9a6babaaae1be19c7ffa9b2272bfc8b174559", "commit_date": "2026-11-30T07:35:03Z", "license": "LGPL-3.0-only in current Cargo workspace"}
+  },
+  "metrics": {
+    "method": "Physical lines from splitlines, not executable LOC and not promised deletion. Function spans from Python AST; no product module imported or executed.",
+    "files": {"src/trader_domain/exec_machine.py": 3217, "src/trader/execution/oms.py": 1698, "src/trader/recon/recon.py": 2456, "src/trader_domain/recon_model.py": 4827, "hummingbot/connector/client_order_tracker.py": 444, "hummingbot/core/data_type/in_flight_order.py": 401},
+    "warning": "exec_machine contains normal/algo/intent/trade machines; none of these totals is a deletion estimate. Proven net runtime deletion from proposed framework adoption: none."
+  },
+  "candidates": [
+    {
+      "id": "HB-TRACKER",
+      "proposal": "Replace own OMS/order machine with ClientOrderTracker and InFlightOrder",
+      "recommendation": "DO_NOT_ADOPT_AS_RUNTIME_REPLACEMENT",
+      "local": ["src/trader/execution/oms.py:289 fill", "src/trader/execution/oms.py:309 _fill_commit", "src/trader/execution/oms.py:334 _commit_new_fill", "src/trader/execution/oms.py:558 publish_financial_fill", "src/trader_domain/exec_machine.py:323 _uncertain", "src/trader_domain/exec_machine.py:343 _local", "src/trader_domain/exec_machine.py:568 _terminal_step"],
+      "upstream": ["hummingbot/core/data_type/in_flight_order.py:327 update_with_order_update (23 physical lines)", "hummingbot/core/data_type/in_flight_order.py:351 update_with_trade_update (21 physical lines)", "hummingbot/connector/client_order_tracker.py:221 process_order_not_found (45 physical lines)", "hummingbot/connector/client_order_tracker.py:267 _process_order_update (37 physical lines)"],
+      "measured_contract_difference": "HB mutates in-memory order state and its trade-id dictionary, then emits connector events. Its missing-order policy has a configurable observation-count threshold; a final FILLED update waits up to its fixed five-second fill interval then can proceed with incomplete fills. Own OMS atomically writes fills, order, reservation ledger, journal and outbox, and keeps explicit UNKNOWN/ABSENT/TX1/TX2 recovery semantics. These own responsibilities remain even if HB tracker is imported.",
+      "net_runtime_lines_removable_proven": 0,
+      "cost": "State/evidence conversion, duplicate event owner and retained FULL transaction publisher; no shown simplification. Installing full HB invokes Cython/C++ build and broad dependency set (setup.py); python_requires >=3.10.12 is not a proof that all dependencies run on our ARM CPython3.14 image."
+    },
+    {
+      "id": "NT-ORDER-MODEL",
+      "proposal": "Replace own normal-order reducer with Nautilus OrderStatus/OrderCore",
+      "recommendation": "DO_NOT_ADOPT_AS_DROP_IN",
+      "local": ["src/trader_domain/exec_machine.py:75 OrderState", "src/trader_domain/exec_machine.py:568 _terminal_step", "src/trader_domain/exec_machine.py:880 apply_evidence"],
+      "upstream": ["crates/model/src/orders/mod.rs:OrderStatus::transition", "crates/model/src/orders/mod.rs:OrderCore::apply", "crates/execution/src/reconciliation/mod.rs public reconciliation entrypoints"],
+      "measured_contract_difference": "NT provides its own event-sourced Rust order model. It permits late Canceled/Expired-to-Filled transitions; own terminal state is monotone while newly observed fill quantity and protection effects are retained and incidents emitted. Its reconciliation supports inferred/synthetic fills, whereas own OMS rejects aggregate terminal cumulative data as proof of an unwitnessed fill. Adopting its output unchanged changes current contracts; wrapping it retains the own evidence/risk/storage layer.",
+      "net_runtime_lines_removable_proven": 0,
+      "cost": "Rust model/PyO3 value bridge, different event/status and timestamp types, package compatibility and LGPL disposition. CPython3.14 and ARM64 are advertised upstream; this comparison did not install or qualify any wheel, so incompatibility is not asserted."
+    },
+    {
+      "id": "HB-ASSERTION-FIXTURES",
+      "proposal": "Port selected Apache-2.0 test inputs and assertions into an attributed test-only data packet; do not import HB runtime",
+      "recommendation": "PRACTICAL_SMALL_REUSE_ONLY_WHEN_A_NEW_SIMULATOR_OR_CONNECTOR_NEEDS_THE_CASES",
+      "upstream": ["test/hummingbot/core/data_type/test_in_flight_order.py:603 test_update_with_trade_update_duplicate_trade_update", "test/hummingbot/core/data_type/test_in_flight_order.py:637 test_update_with_trade_update_multiple_trade_updates", "test/hummingbot/connector/test_client_order_tracker.py:864 test_update_to_close_order_is_not_processed_until_order_completelly_filled"],
+      "concrete_assertions": ["Two unique half fills at distinct prices conserve base and quote amounts and produce the weighted price", "A repeated trade id does not credit a second fill", "Completion status arriving before the trade update cannot manufacture the absent fill event"],
+      "local_reuse_boundary": ["tests/unit/execution/test_oms_fills.py:201 duplicate case already exists", "tests/unit/execution/test_oms_properties.py:452 conservation property already exists", "tests/unit/execution/test_native_oms_outcome.py:784 unwitnessed aggregate fill case already exists"],
+      "benefit": "Reusable concrete input/assertion packet for a future PAPER simulator/connector; not a claim of a missing current acceptance test, and do not duplicate passed Phase5 tests. Runtime deletion zero; authoring effort saved is not time-measured.",
+      "integration": "Retain Apache license/copyright/NOTICE as applicable and identify modifications. Translate constructors into the current native test rig; assertions must check own exact Decimal/durable rows, not only HB events. No HB production dependency."
+    },
+    {
+      "id": "NT-RECON-REGRESSION-VECTORS",
+      "proposal": "Reuse selected reconciliation regression case data/assertions in P6 orphan recovery and later PAPER work, after compatible license disposition",
+      "recommendation": "TARGETED_TEST_ASSET_CANDIDATE_NOT_RUNTIME_ENGINE",
+      "upstream": ["crates/execution/src/reconciliation/tests.rs:2197 test_process_mass_status_keeps_working_order_for_either_lifecycle_outcome", "crates/execution/src/reconciliation/tests.rs:test_process_mass_status_without_synthetic_reports_preserves_mismatched_lifecycle", "crates/model/src/orders/mod.rs:2567 test_avg_px_weighted_average_is_exact"],
+      "concrete_assertions": ["A still-working zero-fill order remains represented whether position history matches or mismatches the venue", "The no-synthetic mode preserves original fills instead of inventing evidence", "Weighted average arithmetic remains Decimal-exact for small decimal prices"],
+      "local_integration": "Map known venue fills/positions/open orders to native ReadSet and native recon rig. Assert preservation of working order identity and original fills, entry block while ownership unresolved, and no fabricated fill row. The user-approved P6 auto orphan protection/adoption remains its own actual exchange-evidence obligation.",
+      "benefit": "Concrete regression vectors avoid deriving edge cases from scratch. Current P5 already contains related recovery/conservation coverage; no new defect or new P5 closure blocker is claimed. Original Rust tests do not run against our model unchanged.",
+      "license": "Current source is LGPL; translating copied tests does not remove licensing obligations. Keep source/attribution and satisfy the selected distribution arrangement before incorporation; this comparison grants no legal clearance.",
+      "net_runtime_lines_removable_proven": 0
+    }
+  ],
+  "execution": {"packages_installed": false, "product_tests_run": false, "source_changed": false, "production_changed": false, "performance_claim": "NONE"},
+  "network_limit": "Two recursive GitHub tree-list requests were not executed because automatic review timed out; individual public source requests succeeded. All conclusions above use actually fetched pinned files, not assumed missing paths."
+}

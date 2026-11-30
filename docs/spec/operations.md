@@ -56,13 +56,15 @@ Never merge `sync-state` into a code branch and never check it out in the workin
 - Final train (ONE-FINAL-TRAIN-20261109): a phase's PRs merge only from one train carrier built from exact heads on current main, with one serial x86 whole gate, one router run on the same frozen commit and one integrated review; one train holds the full gate at a time.
 - Delta rule (FINAL-TRAIN-DELTA-20261109): a repaired RED final gate is requalified by a delta run instead of a second whole gate only when ALL hold:
   1. the RED run is complete, its receipt PROVEN_CLEAN_AND_UNCHANGED, and every failure has a measured cause;
-  2. the repair changes only Python files under src/ or tests/, and none of: data, config, TOML/JSON/YAML, shell, Dockerfile, deps/locks, pyproject.toml, scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support/, a file another test reads by path, or a safe-box MANIFEST row other than those of the changed files;
+  2. the behavior-affecting repair changes only Python files under src/ or tests/, and none of: data, config, TOML/JSON/YAML, shell, Dockerfile, deps/locks, pyproject.toml, scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support/, a file another test reads by path, or a safe-box MANIFEST row other than those of the changed files. Accompanying prose-only HANDOFF, lesson/ledger, user-decision, rule or other documentation updates do not disqualify the delta; classify them by their actual use, not their extension. A document consumed as test/runtime data, an executable example, manifest or hash pin is an input and keeps its affected checks;
   3. the repaired carrier differs from the RED head only by the repair commits;
   4. the pre-gate is GREEN on the repaired head and its affected set is not the whole suite;
   5. the delta run covers every failed test of the RED run, the pre-gate import-graph affected set of the repair, always tests/architecture, tests/hardening and tests/safebox/frozen, and the tools step on the whole tree, in the full leg B and the leg-A subset on x86 and on the router, each with a source receipt on the exact repaired head;
   6. the integrated review covers the repair.
 
-  If any condition fails, the whole gate runs again.
+  Scope by actual impact (FINAL-TRAIN-DELTA-DOCS-20261130): reuse unchanged GREEN evidence by default. Prose-only documentation requires a documentation/diff consistency check, not product-suite replay; it never invalidates product evidence by itself. For a repaired RED train, retain the original complete run and its source identity, associate only proven unaffected successes with the repaired source, and run the failed/affected checks plus condition 5 on the exact repaired head. Never relabel an old receipt as a new-head run or turn a failure, missing fact or UNKNOWN into GREEN.
+
+  If any condition fails for a substantive input or unresolved coverage reason, the whole gate runs again. A prose-only documentation change is not such a reason; record the concrete failing condition before choosing another whole run.
 
 ## Secrets and protected names
 

@@ -10,7 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: P5 OPEN. Corrected fixtures4b019: XB140 GREEN/native3 PASS; future load caps reviewed. Original b049 native A2030/B1 22005 GREEN, B2 RED2, B3 running. Final exact-source whole train/review/merge/OptionB OPEN.
+- ANSWER 2026-11-30 TO all owners: user approved FINAL-TRAIN-DELTA-DOCS; prose-only records no longer force whole reruns. Keep six delta conditions, exact-source failed/affected+safety checks and original receipts. Frozen b049/test3 continues; P5 remains OPEN.
+- State: P5 OPEN. Corrected fixtures4b019: XB140 GREEN/native3 PASS; future load caps reviewed. Original b049 native A2030/B1 22005 GREEN, B2 RED2, B3 running. Final exact-source delta scope/review/merge/OptionB OPEN under approved prose-doc amendment; no final acceptance yet.
 - CLAIM Root01a20925 / win-naji, PR216: inherit own PR188 deps/ and requirements locks, scripts/lock.py, transport/test_lifecycle.py, scaffold/test_lock.py and the bounded target-identity test in scaffold/test_linux_gate.py for approved AnyIO4.16; own inherited P5 scaffold/test_bounded_process_contracts.py; current P5 fixture claims stay. No foreign-branch write; stopped P6/Source5 held.
 - Shared-tool notice: scripts/lock.py adopts PR188's reviewed single pure-wheel maintenance binding; native resolver/age evidence is reused on unchanged inputs. linux_gate.py snapshot is already AST-identical and Tool5e stays unchanged.
 - EVIDENCE b185: B14762 GREEN, exact clean source/owned cleanup .cache/integration/qualifications/QUAL-P5-CLOCK-B185-XB-B-R1/result.json. Fixture A5 OLD1FAIL/NEW1PASS; no timer/guard change.

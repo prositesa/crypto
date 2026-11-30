@@ -46,6 +46,7 @@ class GateReader(Protocol):
 
 
 type ReadClassifier = Callable[[int, str], ClassifiedOutcome]
+type ReadPayloadDecoder = Callable[[bytes], object]
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,11 +72,13 @@ class SignedReads:
         venue: VenueId,
         segment: str,
         classify: ReadClassifier,
+        decode_payload: ReadPayloadDecoder = loads_strict,
     ) -> None:
         self._reader = reader
         self._venue = venue
         self._segment = segment
         self._classify = classify
+        self._decode_payload = decode_payload
         self._sequence = 0
 
     def _request(self, target: str, params: Mapping[str, str]) -> ReadRequest:
@@ -117,8 +120,8 @@ class SignedReads:
         if outcome.outcome_class is not OutcomeClass.ACCEPTED:
             return ReadAnswer(outcome, None)
         try:
-            payload = loads_strict(sent.body.encode("utf-8"))
-        except (CanonicalJsonError, UnicodeEncodeError):
+            payload = self._decode_payload(sent.body.encode("utf-8"))
+        except (CanonicalJsonError, UnicodeEncodeError, ValueError, TypeError):
             payload = None
         if not isinstance(payload, dict):
             return ReadAnswer(

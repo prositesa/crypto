@@ -232,11 +232,15 @@ def _native_frontier(
 
 
 def scope_plan(
-    wt: Path, output: str, leg: str, *, native: bool = False
+    wt: Path, output: str, leg: str, *, native: bool = False, extra_paths: list[str] | None = None, revision: str | None = None
 ) -> tuple[list[str], dict[str, Any]]:
     """One official selection plan for both qualifier argv and receipt validation."""
     raw = selected_scope(output, leg)
-    head = git(wt, "rev-parse", "HEAD").stdout.strip()
+    if extra_paths is not None:
+        # Explicit final-delta union only; the ordinary pre-gate scope is a minimum.
+        raw = list(dict.fromkeys([*raw, *extra_paths]))
+        raw = [p for p in raw if not any(p.startswith(other + "/") for other in raw if other != p)]
+    head = git(wt, "rev-parse", "HEAD" if revision is None else revision + "^{commit}").stdout.strip()
     tree = git(wt, "rev-parse", f"{head}^{{tree}}").stdout.strip()
     required: list[str] = []
     excluded: list[str] = []
@@ -292,7 +296,7 @@ def command_leg(args: list[str]) -> str:
     return leg
 
 
-def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any]) -> dict[str, Any]:
+def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any], *, revision: str | None = None) -> dict[str, Any]:
     """Validate the approved final native batch as a union, never a partial qualification.
 
     The collection and mutation classification are explicit reviewed Linux DATA inputs.
@@ -303,7 +307,10 @@ def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any]) -> dict[s
         if not condition:
             raise ReceiptRefusedError("NATIVE_BATCH: " + message)
 
-    before = ident(wt)
+    before = ident(wt) if revision is None else {
+        "head": git(wt, "rev-parse", revision + "^{commit}").stdout.strip(),
+        "tree": git(wt, "rev-parse", revision + "^{tree}").stdout.strip(),
+    }
     need(manifest.get("schema") == "p5-native-final-batch-v1", "unknown manifest schema")
     need(manifest.get("state") == "READY", "manifest is not READY")
     need(manifest.get("decision") == "SIMPLIFY-P5-CLOSURE-20261127", "decision required")
@@ -398,7 +405,7 @@ def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any]) -> dict[s
         need(bool(chosen - removed), "empty native B shard")
         parts.append({"name": f"B{index + 1}", "leg": "B", "paths": expanded, "pytest_args": expanded + filters, "expected_selected": len(chosen - removed), "expected_deselected": sum(covered(n, expanded) for n in default_deselected["B"]) + len(removed), "excluded_nodeids": sorted(removed)})
         union.extend(expanded)
-    required, scope = scope_plan(wt, output, "B", native=True)
+    required, scope = scope_plan(wt, output, "B", native=True, revision=revision)
     native_files = test_files - X86_ONLY_MUTATION_TESTS
     # An affected path may contain only imported helpers. Prove that it exists
     # in the same frozen tracked tree; the full discovery and importer partition
@@ -422,6 +429,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     expected: dict[str, Any] | None = None,
     native_batch: dict[str, Any] | None = None,
     batch_part: int | None = None,
+    final_delta: dict[str, Any] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run one child to terminal; interrupted/uncertain children retain their marker and lock."""
     valid_label(label)
@@ -463,7 +471,23 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
                 "PREGATE: official pre-gate was not GREEN; raw output preserved"
             )
         native = args[0] == "router-pytest"
-        if native_batch is not None:
+        if final_delta is not None:
+            if native_batch is not None or expected is None:
+                raise ReceiptRefusedError("FINAL_DELTA: explicit original frozen/pre-gate context required")
+            # Reuse this invocation's one shared-validator result. No registry or
+            # repeated old-archive/import-graph validation inside the receipt.
+            member = final_delta
+            if member.get("schema") != "final-train-delta-member-v1" or member["new_source"]["head"] != before["head"] or member["new_source"]["tree"] != before["tree"] or member["target"] != ("test3" if native else "x86") or member["leg"] != leg or hashlib.sha256(Path(member["baseline"]["path"]).read_bytes()).hexdigest() != member["baseline"]["sha256"]:
+                raise ReceiptRefusedError("FINAL_DELTA: validated current-source member facts differ")
+            required, plan = member["paths"], member["scope_plan"]
+            expected_args = ["router-pytest" if native else "pytest", "--leg", leg, "--label", label]
+            expected_args += ["--target", "test3"] if native else []
+            if args != [*expected_args, "--", *member["pytest_args"]]:
+                raise ReceiptRefusedError("FINAL_DELTA: argv differs from actual validated scope/classification")
+            # Keep the existing superset check on canonical paths; only the original
+            # READY classification may append its independently proven native filter.
+            checked_scope([*expected_args, "--", *required], required, native=native)
+        elif native_batch is not None:
             if not native or expected is None or type(batch_part) is not int or batch_part not in range(4):
                 raise ReceiptRefusedError("NATIVE_BATCH: frozen official native batch context required")
             batch = native_batch_plan(wt, pre.stdout, native_batch)
@@ -485,6 +509,11 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             "platform": "native" if native else "x86",
             "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
         }
+        if final_delta is not None:
+            scope["qualification"] = "FINAL_DELTA_MEMBER_ONLY"
+            scope["final_delta_baseline_sha256"] = member["baseline"]["sha256"]
+            scope["final_delta_selected_nodeids"] = member["selected_nodeids"]
+            scope["final_delta_excluded_nodeids"] = member["excluded_nodeids"]
         if native_batch is not None:
             scope["qualification"] = "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
             scope["batch_part"] = batch_part

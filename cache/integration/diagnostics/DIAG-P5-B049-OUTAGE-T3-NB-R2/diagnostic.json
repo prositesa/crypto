@@ -1,0 +1,21 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-B049-OUTAGE-T3-NB-R2",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Original full native B3 failed first owner.start_paper before creating outage at PaperMarket Phase3 gate; exact original status/flags or view fallback/root reasons were not present in the old failure log. Actual native judgment under recorded router load is needed after new observer x86 compatibility.",
+ "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+ "status_before": [
+  "?? conftest.py",
+  "?? tests/support/p5_outage_initial_market_capture.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-B049-OUTAGE-T3-NB-R2: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/DIAG-P5-B049-OUTAGE-T3-NB-R2/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [
+  "?? conftest.py",
+  "?? tests/support/p5_outage_initial_market_capture.py"
+ ],
+ "head_after": "b04924de05787c96db7b94565ed55d3b196ded7f"
+}

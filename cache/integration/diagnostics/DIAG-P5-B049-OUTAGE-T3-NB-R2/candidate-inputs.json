@@ -1,0 +1,195 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-B049-OUTAGE-T3-NB-R2",
+ "expected_head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+ "root_before": {
+  "utc": "2026-11-30T15:06:02Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
+ "detached_before": {
+  "utc": "2026-11-30T15:06:17Z",
+  "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+  "tree": "548f85abd59f2654d00e337131b7604512f27ba1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "9e80079e24a220b42cea8d942dc1e3d669c58ccf92bbcdff1f20beb6bf6d48a4"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_outage_initial_market_capture.py",
+   "file": "staging/tests/support/p5_outage_initial_market_capture.py",
+   "sha256": "72e7602612c83c59d9c55bf77dc931b405d1db6627e5420f1e3b87f9ea72d775"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "412fb07995d47ecadc10dac39b46aca26ac0a9348d04a4293ceae88ba406d245"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+   "sha256": "930f3818b31ecf6574aac31f69a0c7a8cdddec6dc9a2407e8a905ab46c15df88"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_full_path.py",
+   "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+  },
+  {
+   "path": "tests/unit/service/test_default_paper_bootstrap.py",
+   "sha256": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_initial_state.py",
+   "sha256": "4e597c14a2ead1941ead02a62614a906ff44063ca3f490685b6f07eec4b4b693"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_inputs.py",
+   "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+  },
+  {
+   "path": "tests/unit/ctl/test_market_loopback_hub.py",
+   "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+  },
+  {
+   "path": "tests/unit/binance_read/rig.py",
+   "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530"
+  },
+  {
+   "path": "tests/support/journal_wait.py",
+   "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+  },
+  {
+   "path": "src/trader/adapters/paper/market.py",
+   "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+  },
+  {
+   "path": "src/trader/adapters/paper/state.py",
+   "sha256": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab"
+  },
+  {
+   "path": "src/trader/adapters/paper/venue.py",
+   "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+  },
+  {
+   "path": "src/trader/marketdata/state.py",
+   "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+  },
+  {
+   "path": "src/trader/marketdata/publisher.py",
+   "sha256": "d5580e91c84969b94b865b7a43858ecafaf8467947025d04adc4d06c13ef996c"
+  },
+  {
+   "path": "src/trader/sys/service/paper_financial_source.py",
+   "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  {
+   "path": "src/trader/sys/service/paper_execution.py",
+   "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+  },
+  {
+   "path": "src/trader/sys/service/paper_service.py",
+   "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+  },
+  {
+   "path": "src/trader/sys/service/execution_bootstrap.py",
+   "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+  },
+  {
+   "path": "src/trader_domain/market_quality.py",
+   "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  {
+   "path": "src/trader_domain/market_models.py",
+   "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+  },
+  {
+   "path": "src/trader_domain/quality_publication.py",
+   "sha256": "4dcd01ad3ba4dd2e8149688579ba1aeb1ea10ebf642a0793d1ecb70daa6f1d61"
+  },
+  {
+   "path": "src/trader_domain/clock.py",
+   "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  {
+   "path": "src/trader_domain/clock_service.py",
+   "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  {
+   "path": "requirements.lock",
+   "sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98"
+  },
+  {
+   "path": "requirements-dev.lock",
+   "sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
+  },
+  {
+   "path": "deps/lock-manifest.json",
+   "sha256": "51ad9e618b68d9e0a06427814ece3306960c625303ab14d52f77e732389f8074"
+  }
+ ],
+ "selectors": [
+  "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_marks_unreplayed_outage_and_excludes_affected_results"
+ ],
+ "native_subjects": [
+  "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_marks_unreplayed_outage_and_excludes_affected_results"
+ ],
+ "observed_subjects": [
+  "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_marks_unreplayed_outage_and_excludes_affected_results"
+ ],
+ "original_unobserved_subjects": [],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_outage_initial_market_capture.py",
+   "sha256": "72e7602612c83c59d9c55bf77dc931b405d1db6627e5420f1e3b87f9ea72d775",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "412fb07995d47ecadc10dac39b46aca26ac0a9348d04a4293ceae88ba406d245",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-sampler-calibration-20261130/finalized-r1/candidate/native15_caller.py",
+  "sha256": "6b5b166e1958366b337bac0f178dfe948a25711a94b8e077da8673f3a308cc4b"
+ },
+ "native_sampler": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-b049-sampler-calibration-20261130/finalized-r1/candidate/observe_router_load_for_measurement.py",
+  "sha256": "f5d0af289489e3dcdb2deccd1e6162d9a893c65541a5a5533e2bb6000f686fc5"
+ },
+ "router_reason": "Original full native B3 failed first owner.start_paper before creating outage at PaperMarket Phase3 gate; exact original status/flags or view fallback/root reasons were not present in the old failure log. Actual native judgment under recorded router load is needed after new observer x86 compatibility.",
+ "repair_manifest_sha256": "695322fe1a94a04d1c7b3f0569e709627a5d727bea79a721513fd954f4c2f8b1",
+ "original_gate_exit": 0,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "One unchanged original recorded-outage/restart case. Observe actual Phase3 refusal operands, original view stored/fallback fields, current immutable global/symbol publication, original publisher clock DATA/raw-shown inputs and peer flags. No product/test overlays, fixture/clock/market data/guard/deadline changes. Historical B3 cause stays UNKNOWN if not reproduced."
+}

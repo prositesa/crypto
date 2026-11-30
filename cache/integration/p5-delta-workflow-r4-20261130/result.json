@@ -1,0 +1,97 @@
+{
+  "scope": "ONE_MEASURED_JOIN_TEXT_METADATA_REGRESSION_ONLY",
+  "product_tests_replayed": 0,
+  "live_workflow_changed": false,
+  "pins": {
+    "final_delta.py": "c5ba84eff4ae0db1fc06f92c42805d56e51b122ebbb54b41cbb6eb24371b9012",
+    "metadata_controls.py": "88fa7631719caa2fe3f68e23286f4e8b69fa95bd53a6f0efb65191e58395b8b8",
+    "fixtures/actual-x86-a-pregate.stdout.txt": "71ae20c24f1bc64ebe1c5513811eeb458c300f27f648f724558d0a88a9102cee"
+  },
+  "results": {
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "F821,F822,F823,TC004",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\join-text-r4\\final_delta.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\join-text-r4\\metadata_controls.py"
+      ],
+      "exit": 0,
+      "seconds": 0.03124989988282323
+    },
+    "container-name": {
+      "argv": [
+        "docker",
+        "container",
+        "ls",
+        "-aq",
+        "--filter",
+        "name=^/p5-delta-metadata-20261130-r4$"
+      ],
+      "exit": 0,
+      "seconds": 0.07920560007914901
+    },
+    "image": {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+        "--format",
+        "{{.Id}}"
+      ],
+      "exit": 0,
+      "seconds": 0.08656389988027513
+    },
+    "metadata-linux": {
+      "argv": [
+        "docker",
+        "run",
+        "--pull=never",
+        "--rm",
+        "--name",
+        "p5-delta-metadata-20261130-r4",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--user",
+        "1000:1000",
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\join-text-r4,dst=/delta,readonly",
+        "--entrypoint",
+        "/usr/local/bin/python",
+        "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+        "-I",
+        "-B",
+        "/delta/metadata_controls.py",
+        "ActualReportControls.test_actual_pregate_raw_bytes_rebuild_original_member_text_hash"
+      ],
+      "exit": 0,
+      "seconds": 1.00862509990111
+    },
+    "container-after": {
+      "argv": [
+        "docker",
+        "container",
+        "ls",
+        "-aq",
+        "--filter",
+        "name=^/p5-delta-metadata-20261130-r4$"
+      ],
+      "exit": 0,
+      "seconds": 0.06050110002979636
+    }
+  },
+  "compile": "PASS",
+  "new_metadata_control_exit": 0,
+  "old_seven_controls": "REUSE_UNCHANGED_R2_AND_R3_LINUX_GREEN",
+  "owned_container_removed": true
+}

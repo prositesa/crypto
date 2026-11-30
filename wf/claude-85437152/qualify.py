@@ -46,6 +46,8 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         "--base", help="pinned commit (default: resolved merge-base with origin/main)"
     )
     parser.add_argument("--diagnostic", action="store_true")
+    parser.add_argument("--final-delta", type=Path, help="pinned complete original-train/actual-impact proof; one exact current Linux delta leg")
+    parser.add_argument("--join-final-delta", type=Path, help="validate four actual delta legs/tools plus unaffected original evidence; no tests")
     parser.add_argument("--show-passing-output", action="store_true", help="DIAG only: retain captured output from passed tests")
     parser.add_argument("--router-reason", default="")
     parser.add_argument("--native-batch", type=Path, help="approved exact-head Phase 5 final native manifest")
@@ -55,6 +57,13 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(values[:split])
     args.selectors = values[split + 1 :]
     receipt.valid_label(args.label)
+    if args.final_delta or args.join_final_delta:
+        if args.diagnostic or args.native_batch or args.join_native_batch or args.selectors or args.router_reason or args.show_passing_output:
+            parser.error("final delta is exclusive of DIAG/native-batch/manual selectors")
+        if args.final_delta and args.join_final_delta:
+            parser.error("choose a final-delta member or no-test composition")
+        if args.final_delta and args.target not in ("x86", "test3"):
+            parser.error("final delta native target is test3 only")
     if args.native_batch or args.join_native_batch:
         if args.diagnostic or args.show_passing_output or args.target != "test3" or args.leg != "B" or args.selectors or args.router_reason:
             parser.error("native final batch requires --leg B --target test3 without DIAG/selectors")
@@ -301,6 +310,55 @@ def native_batch(frozen: Path, args: argparse.Namespace, before: dict[str, Any],
     return batch_join(data), True
 
 
+def final_delta_module() -> Any:
+    """Load only for the explicit new mode; ordinary workflows stay independent."""
+    spec = importlib.util.spec_from_file_location("shared_final_delta", Path(__file__).with_name("final_delta.py"))
+    if spec is None or spec.loader is None:
+        raise receipt.ReceiptRefusedError("FINAL_DELTA: shared validator unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def final_delta_leg(frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str], base: str, output: Path, data: dict[str, Any]) -> tuple[int, bool]:
+    """One official frozen/current-source leg, never an individual whole verdict."""
+    module = final_delta_module()
+    try:
+        plan = module.member_plan(frozen, args.final_delta, pre, args.target, args.leg, receipt)
+    except module.DeltaRefused as error:
+        raise receipt.ReceiptRefusedError(str(error)) from error
+    raw = args.final_delta.read_bytes()
+    (output / "final-delta-baseline.json").write_bytes(raw)
+    data["final_delta_pregate"] = {key: {"path": str(output / filename), "sha256": hashlib.sha256((output / filename).read_bytes()).hexdigest()} for key, filename in (("stdout", "pregate.stdout.txt"), ("process", "pregate.process.json"))}
+    data.update(final_delta_plan=plan, status="FINAL_DELTA_RUNNING", leg_launched="POSSIBLE_UNTIL_RECEIPT")
+    receipt.write_json(output / "source.json", data)
+    if args.target == "x86" and args.leg == "B":
+        tools_label = args.label + "-TOOLS"
+        tools_code, tools_run = receipt.run_receipted(frozen, tools_label, ["tool", "all", "--label", tools_label], expected=before)
+        if not terminal_summary(frozen, argparse.Namespace(label=tools_label, target="x86"), tools_run) or tools_run["identity"] != "PROVEN_CLEAN_AND_UNCHANGED":
+            raise RuntimeError("FINAL_DELTA: original whole-tree tools terminality/source unproved")
+        tools_summary = next((frozen / ".cache/linux-gate" / tools_label).glob("run-*/summary.json"))
+        tools_saved = output / "tools-summary.json"
+        tools_saved.write_bytes(tools_summary.read_bytes())
+        tools_receipt = CANON / ".cache/integration/receipts" / (tools_label + ".json")
+        data["final_delta_tools"] = {"label": tools_label, "exit": tools_code, "receipt_ref": {"path": str(tools_receipt), "sha256": hashlib.sha256(tools_receipt.read_bytes()).hexdigest()}, "summary_ref": {"path": str(tools_saved), "sha256": hashlib.sha256(tools_saved.read_bytes()).hexdigest()}}
+        if tools_code:
+            data["status"] = "FINAL_DELTA_TOOLS_RED"
+            return tools_code, True
+    code, run = receipt.run_receipted(frozen, args.label, gate_args(args, plan["pytest_args"]), delta=base, pre=pre, expected=before, final_delta=plan)
+    data.update(receipt=str(CANON / ".cache/integration/receipts" / (args.label + ".json")), gate_exit=run["exit"], leg_launched=True)
+    proven = run["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
+    can_remove = proven and terminal_summary(frozen, args, run)
+    data["status"] = ("FINAL_DELTA_MEMBER_GREEN" if run["exit"] == 0 else "FINAL_DELTA_MEMBER_RED") if can_remove else "TERMINALITY_OR_IDENTITY_UNPROVEN"
+    if can_remove:
+        summary = next((frozen / ".cache/linux-gate" / args.label).glob("run-*/summary.json"))
+        saved = output / "runner-summary.json"
+        saved.write_bytes(summary.read_bytes())
+        for key, path in (("final_delta_summary_ref", saved), ("final_delta_receipt_ref", Path(data["receipt"]))):
+            data[key] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    return code if can_remove else 3, can_remove
+
+
 def diagnostic(args: argparse.Namespace, source: Path, output: Path) -> int:
     data = {
         "status": "DIAGNOSTIC_NOT_QUALIFYING",
@@ -342,6 +400,24 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     output = CANON / ".cache/integration" / area / args.label
     if not output.resolve().is_relative_to(CANON.resolve()):
         raise RuntimeError("output path outside canonical workspace")
+    if args.join_final_delta:
+        current = receipt.ident(source)
+        if current["status_porcelain"]:
+            raise receipt.ReceiptRefusedError("FINAL_DELTA: join source is dirty")
+        module = final_delta_module()
+        composition = json.loads(module.Reader().path(args.join_final_delta).read_bytes())
+        baseline = module.Reader().read(composition["baseline"])
+        new = baseline["new_source"]
+        if current["head"] != new["head"] or current["tree"] != new["tree"]:
+            raise receipt.ReceiptRefusedError("FINAL_DELTA: join requires actual unchanged repaired source")
+        try:
+            normalized = module.validate_composition(args.join_final_delta, new["head"], new["tree"], new["base"], receipt_api=receipt)
+        except module.DeltaRefused as error:
+            raise receipt.ReceiptRefusedError(str(error)) from error
+        output.mkdir(parents=True, exist_ok=False)
+        receipt.write_json(output / "result.json", normalized)
+        print(json.dumps(normalized))
+        return 0
     if args.join_native_batch:
         data = json.loads((output / "result.json").read_text(encoding="utf-8"))
         current = receipt.ident(source)
@@ -369,6 +445,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         if args.base
         else receipt.git(source, "merge-base", "origin/main", source_id["head"]).stdout.strip()
     )
+    if args.final_delta:
+        # Official impact selection must compare the repaired carrier to original RED.
+        baseline = json.loads(final_delta_module().Reader().path(args.final_delta).read_bytes())
+        base = baseline["old_source"]["head"]
     data: dict[str, Any] = {
         "label": args.label,
         "head": source_id["head"],
@@ -410,7 +490,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         if pre.returncode:
             data["status"], code, can_remove = "PREGATE_RED", pre.returncode, True
         else:
-            if args.native_batch:
+            if args.final_delta:
+                code, can_remove = final_delta_leg(frozen, args, before, pre, base, output, data)
+            elif args.native_batch:
                 if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
                     raise RuntimeError("missing official pre-gate GREEN marker")
                 code, can_remove = native_batch(frozen, args, before, pre, base, output, data)
@@ -446,6 +528,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     receipt.write_json(output / "source.json", data)
     try:
         labels = [args.label + "-" + p["name"] for p in data.get("native_batch_plan", {}).get("parts", []) if receipt.present(frozen / ".cache/linux-gate" / (args.label + "-" + p["name"]) / "receipt.json")]
+        if data.get("final_delta_tools"):
+            labels.append(data["final_delta_tools"]["label"])
         archive, digest = archive_logs(output, frozen, args.label, labels)
         data.update(archive=str(archive), archive_sha256=digest)
         if created and can_remove:

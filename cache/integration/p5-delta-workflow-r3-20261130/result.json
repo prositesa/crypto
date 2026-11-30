@@ -1,0 +1,96 @@
+{
+  "scope": "ONE_NEW_WORKFLOW_METADATA_REGRESSION_NOT_PHASE_ACCEPTANCE",
+  "product_tests_replayed": 0,
+  "live_workflow_changed": false,
+  "pins": {
+    "final_delta.py": "c742c085966111ffff2fe20d332c28c05e8a1cf66de6055ab048be950e0e4f68",
+    "metadata_controls.py": "98c88fa8ab0566c5f371a229aafe0666facfa5f5524b470a1054dc5deb8f2f32"
+  },
+  "results": {
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "F821,F822,F823,TC004",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\baseline-terminal-r1\\r3\\final_delta.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\baseline-terminal-r1\\r3\\metadata_controls.py"
+      ],
+      "exit": 0,
+      "seconds": 1.2883905998896807
+    },
+    "container-name": {
+      "argv": [
+        "docker",
+        "container",
+        "ls",
+        "-aq",
+        "--filter",
+        "name=^/p5-delta-metadata-20261130-r3$"
+      ],
+      "exit": 0,
+      "seconds": 0.2273780000396073
+    },
+    "image": {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+        "--format",
+        "{{.Id}}"
+      ],
+      "exit": 0,
+      "seconds": 0.23954549990594387
+    },
+    "metadata-linux": {
+      "argv": [
+        "docker",
+        "run",
+        "--pull=never",
+        "--rm",
+        "--name",
+        "p5-delta-metadata-20261130-r3",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--user",
+        "1000:1000",
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\baseline-terminal-r1\\r3,dst=/delta,readonly",
+        "--entrypoint",
+        "/usr/local/bin/python",
+        "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+        "-I",
+        "-B",
+        "/delta/metadata_controls.py",
+        "ActualReportControls.test_saved_escaped_parameter_id_keeps_identity_and_rejects_backslash_file"
+      ],
+      "exit": 0,
+      "seconds": 1.5129569000564516
+    },
+    "container-after": {
+      "argv": [
+        "docker",
+        "container",
+        "ls",
+        "-aq",
+        "--filter",
+        "name=^/p5-delta-metadata-20261130-r3$"
+      ],
+      "exit": 0,
+      "seconds": 0.1834389001596719
+    }
+  },
+  "compile": "PASS",
+  "new_metadata_control_exit": 0,
+  "old_six_controls": "REUSE_UNCHANGED_R2_LINUX_GREEN",
+  "owned_container_removed": true
+}

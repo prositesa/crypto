@@ -1,0 +1,40 @@
+{
+ "label": "P5-DELTA-E5298CE0-20261130-X86-A-R1",
+ "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-30T15:24:27.402361+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86712,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.8,
+   "tail": "{\"files\": 2764, \"directories\": 206, \"skipped\": 0}",
+   "files": 2764,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 17.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 140
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

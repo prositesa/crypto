@@ -1,0 +1,52 @@
+{
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+ "source_before": {
+  "utc": "2026-11-30T15:41:00Z",
+  "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+  "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "28b56e0a5a750d9f5d7344a6924058ca7e5a2773a1def88855ac41b775ceb5b1"
+ },
+ "qualification_argv": [
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "P5-DELTA-E5298CE0-20261130-NATIVE-B-R1",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--final-delta",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\baseline-terminal-r1\\finalization-r1\\BASELINE-e5298ce0.INPUT.json"
+ ],
+ "baseline": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\baseline-terminal-r1\\finalization-r1\\BASELINE-e5298ce0.INPUT.json",
+  "sha256": "45748d5f679e19a32e2c85512f96497aac70c20d6a865e031ca5aa64a235e050"
+ },
+ "x86_result": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-DELTA-E5298CE0-20261130-X86-B-R1\\result.json",
+  "sha256": "cb1a07062189542987a3133f3f9648451fe5eab2e3f2581613cc5ca8289e0232"
+ },
+ "workflow": {
+  "qualify.py": "5e60061dacb25249421295b0ccdc89d52dd067619878ac6ec97ca02e3ac6b1ca",
+  "run_with_receipt.py": "69a8a35642cebffb267521c780c50a6cf1f0b3b71e32b18480fce98d077a1207",
+  "final_delta.py": "c742c085966111ffff2fe20d332c28c05e8a1cf66de6055ab048be950e0e4f68",
+  "pregate.py": "6a3fc72138512d68235e9f562bc3299cc5dacf3470f2fbddbe79e57fbf13b349"
+ },
+ "monitor": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b049-sampler-calibration-20261130\\finalized-r1\\candidate\\native15_caller.py",
+  "sha256": "6b5b166e1958366b337bac0f178dfe948a25711a94b8e077da8673f3a308cc4b"
+ },
+ "sampler": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b049-sampler-calibration-20261130\\finalized-r1\\candidate\\observe_router_load_for_measurement.py",
+  "sha256": "f5d0af289489e3dcdb2deccd1e6162d9a893c65541a5a5533e2bb6000f686fc5"
+ },
+ "host_protocol": {
+  "connect_s": 60,
+  "sample_s": 100,
+  "retirement_join_s": 110
+ },
+ "load_output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\delta-load\\P5-DELTA-E5298CE0-20261130-NATIVE-B-R1",
+ "qualification_output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-DELTA-E5298CE0-20261130-NATIVE-B-R1",
+ "coverage": "Actual samples only; gaps remain UNKNOWN; no retry/backfill"
+}

@@ -32,7 +32,8 @@ def reader_for(info: object, *, trade_mode: object = 0) -> LoopbackReader:
             assert params == {}
             return 200, {"retCode": 0, "result": info}
         assert target == "/v5/position/list"
-        return 200, bybit_list([position_row(tradeMode=trade_mode)])
+        symbol = "BTCPERP" if params["settleCoin"] == "USDC" else "BTCUSDT"
+        return 200, bybit_list([position_row(symbol=symbol, tradeMode=trade_mode)])
 
     return LoopbackReader(handler)
 
@@ -51,9 +52,15 @@ def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_posit
     reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
     result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
     assert result.snapshot is not None
-    assert result.snapshot[0].margin_type is expected
-    assert [call.target for call in reader.calls] == ["/v5/account/info", "/v5/position/list"]
-    assert len({call.request_id for call in reader.calls}) == 2  # Same native SignedReads sequence.
+    assert {row.key.symbol for row in result.snapshot} == {"BTCUSDT", "BTCPERP"}
+    assert {row.margin_type for row in result.snapshot} == {expected}
+    assert [call.target for call in reader.calls] == [
+        "/v5/account/info",
+        "/v5/position/list",
+        "/v5/position/list",
+    ]
+    assert [call.params["settleCoin"] for call in reader.calls[1:]] == ["USDT", "USDC"]
+    assert len({call.request_id for call in reader.calls}) == 3  # Same native SignedReads sequence.
     assert not reader.refused
 
 
@@ -94,13 +101,14 @@ def test_failed_actual_account_read_does_not_publish_a_position_snapshot() -> No
 def test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default() -> None:
     modes = iter(["ISOLATED_MARGIN", "REGULAR_MARGIN"])
 
-    def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
+    def handler(target: str, params: Mapping[str, str]) -> tuple[int, object]:
         if target == "/v5/account/info":
             return 200, {
                 "retCode": 0,
                 "result": {"unifiedMarginStatus": 5, "marginMode": next(modes)},
             }
-        return 200, bybit_list([position_row(tradeMode=0)])
+        symbol = "BTCPERP" if params["settleCoin"] == "USDC" else "BTCUSDT"
+        return 200, bybit_list([position_row(symbol=symbol, tradeMode=0)])
 
     reader = LoopbackReader(handler)
     reads = recon(reader)
@@ -110,11 +118,13 @@ def test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_defa
         second = await reads.positions(None, deadline_ns=DEADLINE)
         assert first.snapshot is not None
         assert second.snapshot is not None
-        assert first.snapshot[0].margin_type is MarginType.ISOLATED
-        assert second.snapshot[0].margin_type is MarginType.CROSSED
+        assert {row.key.symbol for row in first.snapshot} == {"BTCUSDT", "BTCPERP"}
+        assert {row.key.symbol for row in second.snapshot} == {"BTCUSDT", "BTCPERP"}
+        assert {row.margin_type for row in first.snapshot} == {MarginType.ISOLATED}
+        assert {row.margin_type for row in second.snapshot} == {MarginType.CROSSED}
 
     asyncio.run(case())
-    assert len(reader.calls) == 4
+    assert len(reader.calls) == 6
 
 
 @pytest.mark.parametrize("deprecated", [0, 1, None, True, "0"])

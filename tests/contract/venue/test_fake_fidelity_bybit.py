@@ -732,9 +732,13 @@ def test_real_recon_balances_read_the_wallet() -> None:
     found = asyncio.run(recon(venue).balances(deadline_ns=DEADLINE))
     assert found.outcome.outcome_class is OutcomeClass.ACCEPTED
     assert found.snapshot is not None
-    (balance,) = found.snapshot
+    by_asset = {balance.asset: balance for balance in found.snapshot}
+    assert set(by_asset) == {"USDT", "USDC"}
+    balance = by_asset["USDT"]
     assert (balance.asset, balance.wallet_balance) == ("USDT", Decimal(10000))
     assert balance.unrealized_pnl == Decimal("2.626")
+    assert by_asset["USDC"].wallet_balance == Decimal(0)
+    assert by_asset["USDC"].unrealized_pnl == Decimal(0)
 
 
 ACCOUNT_ROWS: Final = (
@@ -874,8 +878,15 @@ def test_real_working_book_reads_both_empty_stores() -> None:
     )
     assert outcome.outcome_class is OutcomeClass.ACCEPTED
     assert (orders, algos) == ((), ())
-    filters = [dict(call.params)["orderFilter"] for call in gate.calls]
-    assert filters == ["Order", "StopOrder"]
+    stores = [
+        (dict(call.params)["settleCoin"], dict(call.params)["orderFilter"]) for call in gate.calls
+    ]
+    assert stores == [
+        ("USDT", "Order"),
+        ("USDT", "StopOrder"),
+        ("USDC", "Order"),
+        ("USDC", "StopOrder"),
+    ]
 
 
 # =============================================================================================

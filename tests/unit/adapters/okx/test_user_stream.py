@@ -187,7 +187,10 @@ def rest_fill_row(**changes: object) -> dict[str, object]:
 def rest_fills(row: Mapping[str, object]) -> object:
     reader = LoopbackReader(lambda _target, _params: (200, okx_data([row])))
     reads = OkxReconReads(face_scope(OKX), reader)
-    return asyncio.run(reads.fills_since(key(OKX), 1, until_ms=2, deadline_ns=10**15)).snapshot
+    trade_ms = 1_790_000_000_003  # Fixture fillTime, deliberately different from record ts.
+    return asyncio.run(
+        reads.fills_since(key(OKX), trade_ms, until_ms=trade_ms, deadline_ns=10**15)
+    ).snapshot
 
 
 def test_one_fill_has_the_same_facts_from_the_orders_channel_and_trade_fills() -> None:

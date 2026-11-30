@@ -1400,6 +1400,8 @@ class FakeBybit:
         if path == REALTIME and by_id is not None:
             by_link = None  # DOC open-order tip: priority orderId > orderLinkId > symbol > baseCoin
         order_filter = p.get("orderFilter")
+        # DOC open-order: settleCoin scopes the store; use the retained native instrument facts.
+        settlements = {str(row["symbol"]): row["settleCoin"] for row in self.instruments}
         found = [
             order
             for order in sorted(self.orders, key=lambda row: row.seq, reverse=True)
@@ -1407,6 +1409,7 @@ class FakeBybit:
             and (by_id is None or order.order_id == by_id)
             and (by_link is None or order.link_id == by_link)
             and (order_filter is None or (order_filter == "Order") != order.conditional)
+            and ("settleCoin" not in p or settlements[order.symbol] == p["settleCoin"])
         ]
         if path == REALTIME:
             if by_id is not None or by_link is not None:

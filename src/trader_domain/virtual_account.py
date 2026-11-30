@@ -462,6 +462,8 @@ def _paper_account(
                 nav_units=capital,
                 reference_capital_usd=capital,
                 fast_realized_pnl_usd=Decimal(0),
+                realized_day_pnl_usd=Decimal(0),
+                total_hwm_nav=Decimal(1),
                 daily_latch=False,
                 fast_latch=False,
                 drawdown_rest_until_ns=None,

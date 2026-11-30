@@ -95,6 +95,7 @@ from trader_domain.risk_inputs import (
     GuardSource,
     HeldPosition,
     LiveAuthorization,
+    RealizedResult,
     ReservationView,
     RiskInputs,
     VenueActivationFacts,
@@ -227,7 +228,8 @@ def world(  # noqa: PLR0913 - the explicit facts of each venue of one case
     limits: RiskLimitSet | None = None,
 ) -> FamilyCase:
     """A PAPER entry on Binance in ``coin`` at 100 (the BTC one asks 2,500 USD, which the VENUE
-    layer clips to 15 units by its position stress cap) on a 10,000 USD account holding ``own``,
+    layer clips to 15 units by its position stress cap at this case's explicit 5x leverage cap)
+    on a 10,000 USD account holding ``own``,
     beside a 1,000 USD Bybit account holding ``held`` and the resting entries ``working`` (read
     at ``bybit_as_of``), Bybit's ``reservations`` and, with ``okx_as_of``, a flat 5,000 USD OKX
     account read then (``limits``: the case's limit set, the default one without)."""
@@ -242,6 +244,7 @@ def world(  # noqa: PLR0913 - the explicit facts of each venue of one case
         positions=own,
         limits=limits,
     )
+    intent = TradeIntent.model_validate({**intent.model_dump(mode="json"), "leverage_request": 5})
     bybit = make_account(
         venue_id=BYBIT,
         as_of_utc_ns=bybit_as_of,
@@ -424,8 +427,18 @@ def test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary(short: Decim
 def _gap(case: FamilyCase, gap: str) -> FamilyCase:
     """``case`` with the safe box's gap headroom at ``gap`` USD (a fence of the venue)."""
     policy = case[5]
-    assert policy.guard is not None
-    return (*case[:5], replace(policy, guard=replace(policy.guard, headroom_gap_usd=D(gap))))
+    assert type(policy.guard) is GuardFacts
+    facts = policy.guard.venues[BINANCE]
+    return (
+        *case[:5],
+        replace(
+            policy,
+            guard=replace(
+                policy.guard,
+                venues={**policy.guard.venues, BINANCE: replace(facts, headroom_gap_usd=D(gap))},
+            ),
+        ),
+    )
 
 
 def test_a_venue_fence_below_the_aggregate_cap_names_the_venue_layer() -> None:
@@ -755,20 +768,40 @@ def test_an_unread_connected_venue_holds_what_is_unknown() -> None:
 # --- each exchange stops alone (AMENDMENT 7) ---------------------------------------------------
 
 
-def _observed(state: RiskState, equity: Decimal) -> RiskState:
+def _observed(
+    state: RiskState,
+    equity: Decimal,
+    *,
+    realized: Decimal | None = None,
+) -> RiskState:
+    results: tuple[RealizedResult, ...] = ()
+    if realized is not None:
+        assert state.scope.venue is not None
+        results = (
+            RealizedResult(
+                event_id="actual-close-result",
+                book=state.book,
+                venue=state.scope.venue,
+                at_ns=NOW_UTC_NS,
+                pnl_net=realized,
+            ),
+        )
     return evaluate_trips(
-        state, RiskObservation(now_ns=NOW_UTC_NS, equity=equity), RiskPolicy()
+        state,
+        RiskObservation(now_ns=NOW_UTC_NS, equity=equity, realized_results=results),
+        RiskPolicy(),
     ).state
 
 
 def test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved() -> None:
-    """Bybit loses exactly its daily limit (10 percent of 1,000): its daily latch and its loss
+    """Bybit realizes exactly its daily limit: its daily latch and its loss
     trips engage on its own slot, scoped to Bybit alone, and the Binance entry keeps its whole
     answer (each exchange stops alone)."""
     case = world()
     context = scope(case)
     bybit = slot(case, BYBIT, D(1_000))
-    tripped = _observed(bybit, D(1_000) * (1 - bybit.working.daily_loss))
+    loss = D(1_000) * bybit.working.daily_loss
+    tripped = _observed(bybit, D(1_000) - loss, realized=-loss)
     assert tripped.day.latched
     assert tripped.trips
     assert {trip.scope for trip in tripped.trips} == {RiskScope.of_venue(BYBIT)}
@@ -783,7 +816,8 @@ def test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved() -
     )
     assert verified(case, answer, latched_context)
     # The same latch on the Binance slot stops Binance (the venue layer's own state).
-    own = _observed(case[3], D(9_000))
+    own_loss = D(10_000) * case[3].working.daily_loss
+    own = _observed(case[3], D(10_000) - own_loss, realized=-own_loss)
     assert own.day.latched
     stopped = judged((*case[:3], own, *case[4:]), with_slot(context, own))
     assert stopped.verdict.decision is VerdictDecision.REJECTED
@@ -791,12 +825,10 @@ def test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved() -
 
 
 @pytest.mark.parametrize("cents", [0, 1], ids=["at-the-boundary", "one-cent-above"])
-def test_the_total_loss_stop_of_the_aggregate_slot_stops_every_venue_at_its_boundary(
+def test_an_aggregate_money_summary_has_no_total_loss_stop_authority(
     cents: int,
 ) -> None:
-    """The AGGREGATE slot (reference capital 11,000) marked at exactly 60 percent of it engages
-    the total-loss stop, an AGGREGATE-scoped HUMAN-only trip: the Binance entry is refused
-    RISK.KILL_SWITCH_ACTIVE. One cent above the boundary nothing engages and it is approved."""
+    """A summed valuation alone cannot trip any venue's independent total-loss stop."""
     case = world()
     context = scope(case)
     whole = slot(case, None, D(11_000))
@@ -804,14 +836,9 @@ def test_the_total_loss_stop_of_the_aggregate_slot_stops_every_venue_at_its_boun
     boundary = Fraction(11_000) * (1 - total)
     marked = _observed(whole, D(boundary.numerator) / D(boundary.denominator) + D(cents) / 100)
     answer = judged(case, with_slot(context, marked))
-    if cents:
-        assert not marked.trips
-        assert answer.verdict.decision in APPROVED
-    else:
-        assert [trip.kind for trip in marked.trips] == [TripKind.TOTAL_LOSS]
-        assert marked.trips[0].scope == RiskScope.aggregate()
-        assert answer.verdict.decision is VerdictDecision.REJECTED
-        assert codes(answer) == (RiskCode.KILL_SWITCH_ACTIVE,)
+    assert not marked.trips
+    assert answer.verdict.decision in APPROVED
+    assert verified(case, answer, with_slot(context, marked))
 
 
 @pytest.mark.parametrize(

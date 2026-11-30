@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -11,7 +10,6 @@ from tests.unit.paper import DEADLINE, order
 from tests.unit.paper.test_financial_root import FinancialRig, financial_rig, open_position
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import Side
-from trader_domain.guard_wire import GlobalSteps
 from trader_domain.paper_cash import cash_fraction
 from trader_domain.paper_financial import (
     PaperFinancialPolicy,
@@ -275,21 +273,10 @@ def test_original_policy_bytes_keep_legacy_fast_and_native_facts_publish_owned_s
             )
             assert encode_financial(compatible) == legacy
             assert policy_hash(compatible) == policy_hash(f.policy)
-            policy = PaperFinancialPolicy.model_validate(
-                f.policy.model_copy(
-                    update={
-                        "steps": replace(
-                            f.policy.steps,
-                            fast_by_venue={
-                                VenueId.BINANCE: GlobalSteps(
-                                    fast=D(".012345678901"), last_up_ns=None
-                                )
-                            },
-                        )
-                    }
-                ),
-                strict=True,
-            )
+            body["steps"]["fast_by_venue"] = {
+                "BINANCE": {"fast": "0.012345678901", "last_up_ns": None}
+            }
+            policy = PaperFinancialPolicy.model_validate_json(canonical_bytes(body), strict=True)
             current = encode_financial(policy)
             assert (
                 json.loads(current)["steps"]["fast_by_venue"]["BINANCE"]["fast"] == "0.012345678901"

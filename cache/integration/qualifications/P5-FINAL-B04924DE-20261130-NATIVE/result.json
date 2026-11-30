@@ -7,10 +7,10 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-B04924DE-20261130-NATIVE",
- "status": "RESUMING_ORIGINAL_NATIVE_BATCH",
- "leg_launched": false,
+ "status": "ERROR_PRESERVED",
+ "leg_launched": true,
  "owner_pid": 760524,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B04924DE-20261130-NATIVE\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B04924DE-20261130-NATIVE\\result.json",
  "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-B04924DE-20261130-NATIVE",
  "before": {
   "utc": "2026-11-30T03:49:28Z",
@@ -1250,5 +1250,67 @@
   ],
   "x86_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B04924DE-20261130-X86.json",
   "x86_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-B04924DE-20261130-X86\\runner-summary.json"
- }
+ },
+ "native_batch_manifest_sha256": "66566afa9c0490636246a1dcd1f5f0a729e1ef249f4efe14ad53cd88129279ff",
+ "native_batch_canonical_sha256": "8ac6f8471d68010876c3a103397d2475426f6c9a13e196816b14d89f56031b12",
+ "native_parts": [
+  {
+   "label": "P5-FINAL-B04924DE-20261130-NATIVE-A",
+   "leg": "A",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B04924DE-20261130-NATIVE-A.json",
+   "selected": 2030,
+   "passed": 2030,
+   "expected_selected": 2030,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 1871.5,
+   "verdict": "GREEN",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-B04924DE-20261130-NATIVE-B1",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B04924DE-20261130-NATIVE-B1.json",
+   "selected": 22005,
+   "passed": 22005,
+   "expected_selected": 22005,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 8624.1,
+   "verdict": "GREEN",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-B04924DE-20261130-NATIVE-B2",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B04924DE-20261130-NATIVE-B2.json",
+   "selected": 20198,
+   "passed": 20196,
+   "expected_selected": 20198,
+   "deselected": 0,
+   "expected_deselected": 0,
+   "seconds": 12869.6,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  },
+  {
+   "label": "P5-FINAL-B04924DE-20261130-NATIVE-B3",
+   "leg": "B",
+   "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-B04924DE-20261130-NATIVE-B3.json",
+   "selected": 16853,
+   "passed": 16852,
+   "expected_selected": 16853,
+   "deselected": 252,
+   "expected_deselected": 252,
+   "seconds": 12891.7,
+   "verdict": "RED",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+  }
+ ],
+ "native_status": "RED",
+ "error": "ExceptionGroup: Original load sampling failed; preserve all terminal test evidence (1 sub-exception)"
 }

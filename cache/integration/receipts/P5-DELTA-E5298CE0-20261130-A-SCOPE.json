@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-DELTA-E5298CE0-20261130-A-SCOPE",
+ "label": "P5-DELTA-E5298CE0-20261130-A-SCOPE",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P5-DELTA-E5298CE0-20261130-A-SCOPE",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_bounded_process_contracts.py",
+  "--collect-only",
+  "--color=no"
+ ],
+ "before": {
+  "utc": "2026-11-30T14:08:59Z",
+  "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+  "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "28b56e0a5a750d9f5d7344a6924058ca7e5a2773a1def88855ac41b775ceb5b1"
+ },
+ "after": {
+  "utc": "2026-11-30T14:11:02Z",
+  "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+  "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "28b56e0a5a750d9f5d7344a6924058ca7e5a2773a1def88855ac41b775ceb5b1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-DELTA-E5298CE0-20261130-A-SCOPE: pytest-A: 1 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 730588
+}

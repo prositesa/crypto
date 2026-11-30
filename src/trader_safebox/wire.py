@@ -240,7 +240,10 @@ class LadderStep:
     step: Decimal
 
     def __post_init__(self) -> None:
-        if not isinstance(self.scope, Venue):
+        scope: object = self.scope
+        if not isinstance(scope, Venue) and not (
+            scope is LadderScope.GLOBAL and self.ladder is Ladder.FAST
+        ):
             raise WireError("every risk ladder belongs to one venue")
 
 
@@ -403,6 +406,19 @@ class VenueGuardFacts:
     gap_exposure_usd: Decimal | None = None
     headroom_gap_usd: Decimal | None = None
     realized_day_net_usd: Decimal | None = None
+
+
+_VENUE_FINANCIAL_FIELDS: Final = frozenset(
+    {
+        "total_hwm_nav",
+        "total_latch",
+        "headroom_total_usd",
+        "open_count",
+        "gap_exposure_usd",
+        "headroom_gap_usd",
+        "realized_day_net_usd",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -735,9 +751,17 @@ def _plain(value: object, hint: object, depth: int) -> object:
     if _is_record_type(hint):
         if type(value) is not hint:
             raise WireError(f"a {type(value).__name__} where a {hint!r} is expected")
+        legacy = (
+            isinstance(value, VenueGuardFacts)
+            and not value.total_latch
+            and all(
+                getattr(value, name) is None for name in _VENUE_FINANCIAL_FIELDS - {"total_latch"}
+            )
+        )
         return {
             name: _plain(getattr(value, name), field_hint, depth + 1)
             for name, field_hint in _hints(typing.cast("type", hint)).items()
+            if not (legacy and name in _VENUE_FINANCIAL_FIELDS)
         }
     return _plain_scalar(value, hint)
 
@@ -872,9 +896,12 @@ def _record_from(plain: object, record_type: type, depth: int) -> object:
     if not isinstance(plain, dict):
         raise WireError(f"a {record_type.__name__} is a JSON object")
     hints = _hints(record_type)
-    if set(plain) != set(hints):
+    legacy = record_type is VenueGuardFacts and set(plain) == set(hints) - _VENUE_FINANCIAL_FIELDS
+    if set(plain) != set(hints) and not legacy:
         raise WireError(f"the fields of {record_type.__name__} are exactly its schema")
-    values = {name: _build(plain[name], hint, depth + 1) for name, hint in hints.items()}
+    values = {
+        name: _build(plain[name], hint, depth + 1) for name, hint in hints.items() if name in plain
+    }
     constructor: Callable[..., object] = record_type
     try:
         return constructor(**values)

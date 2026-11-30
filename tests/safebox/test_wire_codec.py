@@ -8,7 +8,7 @@ refused; and the few type-level rules of the records hold.
 """
 
 import types
-from dataclasses import MISSING, FrozenInstanceError, fields
+from dataclasses import MISSING, FrozenInstanceError, fields, replace
 from decimal import Decimal
 from hashlib import sha256
 
@@ -267,8 +267,11 @@ def test_every_ladder_is_scoped_to_its_own_venue(module: types.ModuleType) -> No
     for ladder in module.Ladder:
         step = module.LadderStep(scope=_venue(module), ladder=ladder, step=Decimal("0.02"))
         assert step.scope is _venue(module)
-        with pytest.raises(module.WireError):
-            module.LadderStep(scope=module.LadderScope.GLOBAL, ladder=ladder, step=Decimal("0.02"))
+        if ladder is not module.Ladder.FAST:
+            with pytest.raises(module.WireError):
+                module.LadderStep(
+                    scope=module.LadderScope.GLOBAL, ladder=ladder, step=Decimal("0.02")
+                )
 
 
 def test_an_attested_answer_is_at_most_64_kib(module: types.ModuleType) -> None:
@@ -324,10 +327,36 @@ LEGACY_SAMPLE_SHA256: tuple[tuple[str, str], ...] = (
 )
 
 
+def _legacy_venue(sample: wire.VenueGuardFacts) -> wire.VenueGuardFacts:
+    return replace(
+        sample,
+        total_hwm_nav=None,
+        total_latch=False,
+        headroom_total_usd=None,
+        open_count=None,
+        gap_exposure_usd=None,
+        headroom_gap_usd=None,
+        realized_day_net_usd=None,
+    )
+
+
+def _legacy_sample(sample: object) -> object:
+    if isinstance(sample, wire.VenueGuardFacts):
+        return _legacy_venue(sample)
+    if isinstance(sample, wire.GuardFacts):
+        return replace(
+            sample, venues={venue: _legacy_venue(row) for venue, row in sample.venues.items()}
+        )
+    if isinstance(sample, wire.LadderStep) and sample.ladder is wire.Ladder.FAST:
+        # Historical wire records remain readable; actual guard step admission is per venue.
+        return replace(sample, scope=wire.LadderScope.GLOBAL)
+    return sample
+
+
 def test_pre_upgrade_samples_keep_their_original_canonical_bytes(
     module: types.ModuleType,
 ) -> None:
-    legacy = samples.every_sample()[:-1]
+    legacy = tuple(_legacy_sample(sample) for sample in samples.every_sample()[:-1])
     assert len(legacy) == len(LEGACY_SAMPLE_SHA256)
     for sample, (name, expected) in zip(legacy, LEGACY_SAMPLE_SHA256, strict=True):
         assert type(sample).__name__ == name
@@ -335,6 +364,16 @@ def test_pre_upgrade_samples_keep_their_original_canonical_bytes(
         assert sha256(data).hexdigest() == expected
         decoded = module.decode(_type(module, sample), data)
         assert module.encode(decoded) == data
+
+
+def test_absent_legacy_financial_facts_remain_unknown(module: types.ModuleType) -> None:
+    old = _legacy_venue(samples.venue_guard_facts(quiet=True))
+    data = wire.encode(old)
+    decoded = module.decode(module.VenueGuardFacts, data)
+    assert decoded.total_hwm_nav is None
+    assert decoded.headroom_total_usd is None
+    assert decoded.realized_day_net_usd is None
+    assert module.encode(decoded) == data
 
 
 @pytest.mark.parametrize("value", [Decimal(0), Decimal(-1), Decimal("5.00"), Decimal("0.125")])

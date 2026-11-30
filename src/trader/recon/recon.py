@@ -26,12 +26,13 @@ Nothing here reads the host wall clock: the read cut is the exchange-corrected t
 (``CorrectedTime``), every schedule is on the injected monotonic clock.
 """
 
+import asyncio
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.config.keys import (
     PROTECT_VERIFY_DEADLINE_MS,
@@ -190,6 +191,8 @@ _REDUCE_ONLY_CANDIDATES: Final = (
     (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0),
     (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0),
     (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0),
+    (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3),
+    (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3),
 )
 """N13: the order-store client ids a surviving intent may have used (its reduce-only and
 closing roles), recomputed for attempts 0..exec.retry.reduce_only_attempts."""
@@ -407,6 +410,25 @@ class ReportSink(Protocol):
     ) -> object: ...
 
 
+class AsyncLocalObservation(LocalStateSource, Protocol):
+    """Off-loop native observation only; it grants no adoption or restoration."""
+
+    async def read_local_state(self) -> ReconLocalState: ...
+
+    async def read_surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]: ...
+
+
+@runtime_checkable
+class AsyncNativeAdoption(Protocol):
+    """The actual native captured-pass/FULL consumer, never a readiness grant."""
+
+    async def adopt_native(
+        self, local: ReconLocalState, verdicts: ReconVerdicts, read: ReadSet
+    ) -> None: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -466,6 +488,24 @@ class ProjectionFacts(Protocol):
     """The AccountReader's supplemental facts of one read (H5-04), or None when unknown."""
 
     def facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
+
+
+@runtime_checkable
+class FillReceptionCapture(Protocol):
+    """Optional original-response observation, never a financial adoption port."""
+
+    def capture_fills(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenueFill, ...]]
+    ) -> object: ...
+
+
+@runtime_checkable
+class PositionFactsCapture(Protocol):
+    """Optional observation hook; opaque receipts never grant account/adoption authority."""
+
+    def capture_positions(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenuePosition, ...]]
+    ) -> object: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -648,6 +688,13 @@ def _transport(outcome: ClassifiedOutcome) -> bool:
 class _Collected:
     """What one pass read, with the facts the runtime itself needs afterwards."""
 
+    position_results: list[tuple["VenueReads", VenueResult[tuple[VenuePosition, ...]], object]] = (
+        field(default_factory=list)
+    )
+    """Exact adapter-minted responses, retained before snapshot/model copying."""
+    fill_results: list[tuple["VenueReads", VenueResult[tuple[VenueFill, ...]], object]] = field(
+        default_factory=list
+    )
     accepted: int = 0
     transport: int = 0
     banned: bool = False
@@ -688,6 +735,7 @@ class Recon:
         history_start_ms: int | None = None,
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
+        async_local: AsyncLocalObservation | None = None,
     ) -> None:
         if type(book) is not RiskBook or type(venue_id) is not VenueId:
             raise ReconError("RECON_SCOPE_REFUSED")
@@ -705,7 +753,19 @@ class Recon:
         self._reads = dict(reads)
         self._clock = clock
         self._corrected = corrected
+        if async_local is not None and async_local is not local:
+            raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
         self._local = local
+        self._async_local = async_local
+        self._pass_task: asyncio.Task[object] | None = None
+        self._position_receipt_read: ReadSet | None = None
+        self._fill_receipt_read: ReadSet | None = None
+        self._fill_receipts: tuple[
+            tuple[VenueReads, VenueResult[tuple[VenueFill, ...]], object], ...
+        ] = ()
+        self._position_receipts: tuple[
+            tuple[VenueReads, VenueResult[tuple[VenuePosition, ...]], object], ...
+        ] = ()
         self._keys = keys
         self._policy = keys.policy()
         self._boot = boot_id
@@ -739,8 +799,10 @@ class Recon:
         self._due: dict[Loop, int] = {}
         self._quick_keys: set[InstrumentKey] = set()
         self._full_owed: str | None = None
-        self._n13_done: set[InstrumentKey] = set()
+        self._n13_done: set[tuple[VenueScope, InstrumentKey, ContractFamily, str]] = set()
         self._n13_pending: set[InstrumentKey] = set()
+        self._n13_orphans: set[ClientBinding] = set()
+        self._n13_resolved: set[ClientBinding] = set()
         self._last: ReconPass | None = None
         self._consecutive_consistent = 0
         self._quarantined: frozenset[InstrumentKey] = frozenset()
@@ -870,6 +932,8 @@ class Recon:
         after any gap. Reductions, cancels and protection never wait for this."""
         last = self._last
         if last is None or self.state() is not LinkState.RUNNING or not self.stable():
+            return False
+        if key is None and self._n13_pending:
             return False
         if key is not None and (
             key in self._frozen or key in self._quarantined or key in self._n13_pending
@@ -1068,7 +1132,11 @@ class Recon:
         if self._due_now(Loop.AFTER_ACTION, now) and self._quick_keys:
             quick |= self._quick_keys
             trigger = Loop.AFTER_ACTION.value
-        local = self._local.local_state()
+        local = (
+            self._local.local_state()
+            if self._async_local is None
+            else await self._async_local.read_local_state()
+        )
         if self._due_now(Loop.INDETERMINATE, now):
             # L-B: every instrument a read left UNKNOWN or frozen, and every unresolved order.
             unresolved = {order.key for order in local.orders if order.state not in TERMINAL}
@@ -1245,11 +1313,19 @@ class Recon:
         a FULL run, which the next tick makes at once (a raised QUICK of L-A, L-B or a light
         poll would otherwise leave the entries refused until two periodic FULL runs; a raised
         FULL is retried on each tick as before, including an owed or account-event FULL)."""
+        if self._pass_task is not None:
+            raise ReconError("RECON_PASS_ALREADY_OWNED")
+        self._pass_task = asyncio.current_task()
         finished = False
         try:
             result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
             finished = True
         finally:
+            self._position_receipt_read = None
+            self._position_receipts = ()
+            self._fill_receipt_read = None
+            self._fill_receipts = ()
+            self._pass_task = None
             if not finished:
                 self._consecutive_consistent = 0
                 self._full_owed = self._full_owed or "RECON_PASS_RAISED"
@@ -1267,7 +1343,11 @@ class Recon:
     ) -> ReconPass | None:
         if self._rate is not None and self._rate.banned():
             return None
-        local = self._local.local_state()
+        local = (
+            self._local.local_state()
+            if self._async_local is None
+            else await self._async_local.read_local_state()
+        )
         if (local.book, local.venue_id) != (self._book, self._venue):
             raise ReconError("RECON_LOCAL_SCOPE_REFUSED")
         started = self._now()
@@ -1338,22 +1418,28 @@ class Recon:
         state, verdicts = self._judge(base, read, full=full)
         # N13 before anything is adopted or dispatched: the candidate ids of every surviving
         # intent on an instrument D14 flags are read by id, and what they find is judged.
-        flagged = _durability_keys(verdicts)
-        todo = frozenset(flagged - self._n13_done)
+        orphans = _durability_bindings(verdicts)
+        flagged = frozenset(binding.key for binding in orphans)
+        self._n13_orphans |= orphans
+        todo = frozenset(flagged | self._n13_pending)
         n13: tuple[str, ...] = ()
         found: tuple[str, ...] = ()
         if todo:
             self._n13_pending |= todo
-            try:
-                n13, observations, found = await self._n13(todo, collected)
-            finally:
-                self._n13_pending -= todo
-            self._n13_done |= todo
+            unresolved = frozenset(self._n13_orphans - self._n13_resolved)
+            n13, observations, found, related = await self._n13(todo, unresolved, base, collected)
+            # A different historical intent on the symbol is not the missing
+            # parent. Keep its exact scoped orphan even after a cancel removes it.
+            self._n13_resolved |= related
+            self._n13_pending = {binding.key for binding in self._n13_orphans - self._n13_resolved}
             if observations:
                 read = _with_lookups(read, observations, self._now())
                 state, verdicts = self._judge(base, read, full=full)
         covered = targets if not full else self._relevant_keys(local) | flagged
-        self._n13_done -= {k for k in covered if k not in flagged}
+        ended = {key for key in covered if key not in flagged and key not in self._n13_pending}
+        self._n13_done = {context for context in self._n13_done if context[1] not in ended}
+        self._n13_orphans = {binding for binding in self._n13_orphans if binding.key not in ended}
+        self._n13_resolved = {binding for binding in self._n13_resolved if binding.key not in ended}
         self._remember(coverage, read)
         self._sequence += 1
         report_id = f"recon-{self._book.value}-{self._venue.value}-{self._boot}-{self._sequence}"
@@ -1361,8 +1447,16 @@ class Recon:
             self._reports.record(
                 ReportIdentity(report_id, trigger, kind.value), state, read, verdicts
             )
+        self._position_receipt_read = read
+        self._position_receipts = tuple(collected.position_results)
+        self._fill_receipt_read = read
+        self._fill_receipts = tuple(collected.fill_results)
         self._hand_void(verdicts, report_id)
-        self._local.adopt(verdicts, read)
+        adoption_source: object = self._async_local
+        if isinstance(adoption_source, AsyncNativeAdoption):
+            await adoption_source.adopt_native(state, verdicts, read)
+        else:
+            self._local.adopt(verdicts, read)
         if collected.algo_rows:
             self._local.adopt_algos(tuple(collected.algo_rows))
         if full:
@@ -1447,6 +1541,61 @@ class Recon:
             return state, verdicts
         state = replace(local, unresolved_since_mono_ns=min(since))
         return state, compare(state, read, self._policy)
+
+    def _capture_fill_receipt(
+        self,
+        reader: "VenueReads",
+        result: VenueResult[tuple[VenueFill, ...]],
+        collected: _Collected,
+    ) -> None:
+        source: object = self._async_local
+        if isinstance(source, FillReceptionCapture):
+            receipt = source.capture_fills(reader, result)
+            collected.fill_results.append((reader, result, receipt))
+
+    def fill_receipts(
+        self, read: ReadSet
+    ) -> tuple[tuple["VenueReads", VenueResult[tuple[VenueFill, ...]], object], ...]:
+        """Keep exact responses available only inside this same active read/task."""
+        if (
+            self._pass_task is None
+            or asyncio.current_task() is not self._pass_task
+            or read is not self._fill_receipt_read
+        ):
+            raise ReconError("RECON_FILL_RECEIPT_OWNER_REFUSED")
+        return self._fill_receipts
+
+    def _capture_position_receipt(
+        self,
+        reader: "VenueReads",
+        result: VenueResult[tuple[VenuePosition, ...]],
+        collected: _Collected,
+    ) -> None:
+        # Synchronous: no further read/await can retire this adapter response
+        # before its genuine projection consumes the native supplement.
+        projection: object = self._projection
+        receipt = (
+            projection.capture_positions(reader, result)
+            if isinstance(projection, PositionFactsCapture)
+            else None
+        )
+        collected.position_results.append((reader, result, receipt))
+
+    def position_receipts(
+        self, read: ReadSet
+    ) -> tuple[tuple["VenueReads", VenueResult[tuple[VenuePosition, ...]], object], ...]:
+        """Return original responses only inside the same actual pass/task.
+
+        These are observations, not account/adoption authority. An equal cloned
+        ReadSet, another task or a completed pass cannot borrow their lineage.
+        """
+        if (
+            self._pass_task is None
+            or asyncio.current_task() is not self._pass_task
+            or read is not self._position_receipt_read
+        ):
+            raise ReconError("RECON_POSITION_RECEIPT_OWNER_REFUSED")
+        return self._position_receipts
 
     def _hand_void(self, verdicts: ReconVerdicts, report_id: str) -> None:
         """D5 WITHDRAW / D13 funds access: the durable LiveAuthorization void goes to the
@@ -1786,10 +1935,14 @@ class Recon:
         algos = self._capture(scope, algos_result, collected)
         if full:
             positions_result = await reader.positions(None, deadline_ns=self._deadline())
+            self._capture_position_receipt(reader, positions_result, collected)
         else:
-            positions_result = await self._combined(
-                [await reader.positions(k, deadline_ns=self._deadline()) for k in ordered]
-            )
+            original_positions = []
+            for key in ordered:
+                original_result = await reader.positions(key, deadline_ns=self._deadline())
+                self._capture_position_receipt(reader, original_result, collected)
+                original_positions.append(original_result)
+            positions_result = await self._combined(original_positions)
         positions = self._capture(scope, positions_result, collected)
         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
             for row in positions_result.snapshot:
@@ -1816,6 +1969,9 @@ class Recon:
             fills_reads.append(
                 await reader.fills_since(key, since, until_ms=None, deadline_ns=self._deadline())
             )
+            # Capture the actual return before a history read or another await
+            # can turn its later completion time into a renewed first-fill time.
+            self._capture_fill_receipt(reader, fills_reads[-1], collected)
             history_reads.append(
                 await reader.orders_since(key, since, until_ms=None, deadline_ns=self._deadline())
             )
@@ -2095,55 +2251,132 @@ class Recon:
                     found.add(binding)
         return frozenset(found)
 
-    async def _n13(
-        self, keys: frozenset[InstrumentKey], collected: _Collected
-    ) -> tuple[tuple[str, ...], tuple[ReadObservation[VenueOrder], ...], tuple[str, ...]]:
-        """N13: after a lost commit, every candidate client id of every surviving intent on the
-        affected instruments (attempts 0..exec.retry.reduce_only_attempts) is queried by id
-        before any dispatch on that instrument. Returns the queried ids in order, the orders
-        found (judged with the read, by id) and every candidate id found on the exchange."""
+    async def _n13(  # noqa: C901, PLR0912, PLR0915 -- One bounded candidate/read/identity join.
+        self,
+        keys: frozenset[InstrumentKey],
+        orphans: frozenset[ClientBinding],
+        local: ReconLocalState,
+        collected: _Collected,
+    ) -> tuple[
+        tuple[str, ...],
+        tuple[ReadObservation[VenueOrder], ...],
+        tuple[str, ...],
+        frozenset[ClientBinding],
+    ]:
+        """Sweep each surviving context once per D14 episode, resolve only related CIDs.
+
+        A completed family on the same symbol is not proof about another orphan.
+        PRIMARY targets need current durable IntentExposure membership; reducing
+        and stop targets must equal the CID derived from their surviving parent.
+        """
         queried: list[str] = []
         observations: list[ReadObservation[VenueOrder]] = []
         found: list[str] = []
+        related: set[ClientBinding] = set()
+        completed: set[tuple[VenueScope, InstrumentKey, ContractFamily, str]] = set()
         letter = _BOOKS[self._book]
-        for scope, key, family, intent in self._local.surviving_intents():
+        survivors = (
+            self._local.surviving_intents()
+            if self._async_local is None
+            else await self._async_local.read_surviving_intents()
+        )
+        for context in survivors:
+            scope, key, family, intent = context
             if key not in keys or scope.book is not self._book:
                 continue
             reader = self._reads.get(key.segment)
-            if reader is None:
+            if reader is None or reader.scope != scope:
                 continue
+            sweep = context not in self._n13_done
+            targets = frozenset(
+                binding for binding in orphans if (binding.scope, binding.key) == (scope, key)
+            )
+            roles = {binding.role for binding in targets}
+            matched: set[ClientBinding] = set()
+            complete = True
             for attempt in range(self._keys.reduce_only_attempts + 1):
                 for purpose, role, slice_ in _REDUCE_ONLY_CANDIDATES:
+                    if not sweep and role not in roles:
+                        continue
                     dispatch = DispatchKey(intent, purpose, attempt, slice_)
                     cid = client_id(dispatch, role, letter, key.segment, attempt)
+                    binding = ClientBinding(scope, key, cid)
+                    if not sweep and binding not in targets:
+                        continue
                     result = await reader.order_by_client_id(key, cid, deadline_ns=self._deadline())
                     queried.append(cid)
                     self._count(result, collected)
                     row = result.snapshot
                     if not result.outcome.data_trustworthy or row is None:
+                        complete &= result.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
                         continue
-                    found.append(cid)
-                    if (row.scope, row.key, row.client_id, row.family) == (
-                        scope,
-                        key,
-                        cid,
-                        family,
-                    ):
+                    if (row.scope, row.key, row.client_id, row.family) == (scope, key, cid, family):
+                        found.append(cid)
                         observations.append(
                             ReadObservation(scope, key, family, cid, self._now(), result)
                         )
+                        matched.add(binding)
                     else:
+                        complete = False
                         self.incidents.append(f"RECON_N13_BINDING_MISMATCH:{cid}")
+                if not sweep and ClientIdRole.STP not in roles:
+                    continue
                 stop = DispatchKey(intent, DispatchPurpose.PROTECT_STOP, attempt, 0)
                 stop_cid = client_id(stop, ClientIdRole.STP, letter, key.segment, attempt)
+                stop_binding = ClientBinding(scope, key, stop_cid)
+                if not sweep and stop_binding not in targets:
+                    continue
                 algo = await reader.algo_by_client_id(key, stop_cid, deadline_ns=self._deadline())
                 queried.append(stop_cid)
                 self._count(algo, collected)
-                if algo.outcome.data_trustworthy and algo.snapshot is not None:
-                    found.append(stop_cid)
-                    if algo.snapshot.status not in _ALGO_WORKING:
-                        collected.algo_rows.append(algo.snapshot)
-        return tuple(queried), tuple(observations), tuple(found)
+                row_algo = algo.snapshot
+                if not algo.outcome.data_trustworthy or row_algo is None:
+                    complete &= algo.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                    continue
+                if (row_algo.scope, row_algo.key, row_algo.client_id, row_algo.family) != (
+                    scope,
+                    key,
+                    stop_cid,
+                    family,
+                ):
+                    complete = False
+                    self.incidents.append(f"RECON_N13_BINDING_MISMATCH:{stop_cid}")
+                    continue
+                found.append(stop_cid)
+                matched.add(stop_binding)
+                if row_algo.status not in _ALGO_WORKING:
+                    collected.algo_rows.append(row_algo)
+            # This is the dispatch owner's exact current membership, never an
+            # intent guessed from a prefix, a price or an unrelated old family.
+            primary = {
+                binding
+                for exposure in local.intent_exposures
+                if (exposure.scope, exposure.key, exposure.intent_id) == (scope, key, intent)
+                for binding in targets
+                if binding.client_id in exposure.client_ids
+            }
+            for binding in sorted(primary, key=lambda item: item.client_id):
+                cid = binding.client_id
+                result = await reader.order_by_client_id(key, cid, deadline_ns=self._deadline())
+                queried.append(cid)
+                self._count(result, collected)
+                row = result.snapshot
+                if not result.outcome.data_trustworthy or row is None:
+                    complete = False
+                    continue
+                if (row.scope, row.key, row.client_id, row.family) != (scope, key, cid, family):
+                    complete = False
+                    self.incidents.append(f"RECON_N13_BINDING_MISMATCH:{cid}")
+                    continue
+                found.append(cid)
+                observations.append(ReadObservation(scope, key, family, cid, self._now(), result))
+                matched.add(binding)
+            if complete:
+                completed.add(context)
+                related |= matched
+        # No partial cache publication on an exception or cancellation above.
+        self._n13_done.update(completed)
+        return tuple(queried), tuple(observations), tuple(found), frozenset(related)
 
 
 def _scoped_local(local: ReconLocalState, keys: frozenset[InstrumentKey]) -> ReconLocalState:
@@ -2169,12 +2402,15 @@ def _scoped_local(local: ReconLocalState, keys: frozenset[InstrumentKey]) -> Rec
     )
 
 
-def _durability_keys(verdicts: ReconVerdicts) -> frozenset[InstrumentKey]:
-    """The instruments D14 flags (an our-prefix order without a journal row)."""
+def _durability_bindings(verdicts: ReconVerdicts) -> frozenset[ClientBinding]:
+    """The original scoped CIDs D14 found without their journal context."""
     return frozenset(
-        v.key
+        ClientBinding(v.scope, v.key, v.client_id)
         for v in verdicts.verdicts
-        if v.rule is DriftRule.D14 and v.kind is not ReconKind.MATCH and v.key is not None
+        if v.rule is DriftRule.D14
+        and v.kind is not ReconKind.MATCH
+        and v.key is not None
+        and v.client_id is not None
     )
 
 

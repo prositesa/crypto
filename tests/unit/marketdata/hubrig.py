@@ -8,6 +8,9 @@ bid 1000 ticks above the minimum price, an ask one tick above it, a mark between
 side is the ``LoggingTransport`` of ``hubkit`` over ``FakeStreamTransport`` with the real catalog
 and decoder; time is the virtual time of ``hubkit`` (a ``Driver`` moves a ``ManualClock`` from
 deadline to deadline). A test pushes frames to the scripted peers and moves time; it never sleeps.
+The hub reads REST through the one actual meter of the native clock bundle (an exact
+``BinanceMarketClient`` over an exact ``ReadClient``); only the HTTP seam below it is scripted, and
+it answers from ``FakeMarketRest`` (``owned_clock_support.RestFactsTransport``).
 """
 
 import asyncio
@@ -15,7 +18,7 @@ import json
 from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any, Final, TypedDict
 
 from tests.contract.stream.fakes import FakeEndpoint, FakePeer
 from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
@@ -592,6 +595,10 @@ class HubRig:
         await self.hold(seconds)
 
 
+class _RestPoolArguments(TypedDict, total=False):
+    rest_pool: Callable[[], Any]
+
+
 def make_hub(
     *,
     settings_overrides: dict[str, Any] | None = None,
@@ -619,6 +626,7 @@ def make_hub(
     rest = FakeMarketRest(clock, waiter, round_trip_ns=round(round_trip_s * S), universe=universe)
     owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
     sink = RecordingSink()
+    rest_pool_arguments: _RestPoolArguments = {} if rest_pool is None else {"rest_pool": rest_pool}
     parts = HubParts(
         transport=transport,
         catalog=BinanceStreamCatalog(),
@@ -630,7 +638,7 @@ def make_hub(
         jitter=FixedJitter(1.0),
         rate_sink=sink,
         candles=candles,
-        **({} if rest_pool is None else {"rest_pool": rest_pool}),
+        **rest_pool_arguments,
         source_writer=RecordingMarketSourceWriter(),
     )
     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)

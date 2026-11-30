@@ -503,7 +503,7 @@ def test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock(
 ) -> None:
     paths = materialize(tmp_path, synthetic)
     script = PROJECT_ROOT / "scripts/deploy/build_image_context.py"
-    help_result = subprocess.run(
+    help_result = subprocess.run(  # guard-ok: offline CLI help; no child process
         [sys.executable, "-I", "-B", str(script), "--help"],
         cwd=tmp_path,
         capture_output=True,
@@ -528,7 +528,9 @@ def test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock(
         "--platform",
         TARGET.platform,
     ]
-    result = subprocess.run(arguments, cwd=tmp_path, capture_output=True, check=False, timeout=20)
+    result = subprocess.run(  # guard-ok: offline lock refusal; no child process
+        arguments, cwd=tmp_path, capture_output=True, check=False, timeout=20
+    )
     assert result.returncode == 2
     assert result.stdout == b""
     assert result.stderr.splitlines() == [b"image context refused"]

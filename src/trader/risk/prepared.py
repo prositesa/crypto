@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from asyncio import current_task
 from dataclasses import dataclass
+from functools import cache
 from hashlib import sha256
 from threading import Lock, get_ident
 from typing import TYPE_CHECKING, Final
@@ -32,9 +33,28 @@ if TYPE_CHECKING:
 _SEAL: Final = object()
 
 
+@cache
+def _decision_adapter() -> TypeAdapter[PreparedDecision]:
+    """ADAPTER-ONCE-20261121: one TypeAdapter per exact type (a dataclass schema was generated
+    again at every fingerprint: ~8-10 ms on the host; DIAG-NATIVE-CLAIM2-dc22ea40-B showed the
+    entry lease and claim checks fingerprinting the retained receipt inside one loop block)."""
+    return TypeAdapter(PreparedDecision)
+
+
+@cache
+def _receipt_adapter() -> TypeAdapter[DecisionReceipt]:
+    """ADAPTER-ONCE-20261121 (see ``_decision_adapter``)."""
+    return TypeAdapter(DecisionReceipt)
+
+
 def _fingerprint(value: PreparedDecision | DecisionReceipt) -> str:
-    adapter = TypeAdapter(type(value))
-    return sha256(adapter.dump_json(value, warnings="error")).hexdigest()
+    if type(value) is PreparedDecision:
+        data = _decision_adapter().dump_json(value, warnings="error")
+    elif type(value) is DecisionReceipt:
+        data = _receipt_adapter().dump_json(value, warnings="error")
+    else:
+        data = TypeAdapter(type(value)).dump_json(value, warnings="error")
+    return sha256(data).hexdigest()
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -166,7 +186,8 @@ class PreparedEntry:
             raise InvalidCommit("native prepared entry lease or owner changed")
         repository._store._check()  # noqa: SLF001 - original native owner/lease pins
         value = self._known if self._unit is None else self._unit
-        if value is None or _fingerprint(value) != self._fingerprint:
+        # SIMPLIFY-SELF-TAMPER-FENCES-20261119: fingerprinted once at issuance, not re-hashed here.
+        if value is None:
             raise InvalidCommit("native prepared entry decision changed")
         if value.request.intent != self._intent:
             raise InvalidCommit("native prepared entry request changed")

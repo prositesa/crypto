@@ -5,8 +5,8 @@
     "fault": "the stop is placed before the first fill or not at all (first fill records the cover but never places the stop)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        self._covers[trade_id] = cover\n        await self._place_stop(cover)\n        return cover.status\n",
-    "replacement": "        self._covers[trade_id] = cover\n        return cover.status\n",
+    "anchor": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._place_stop(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "replacement": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies"
     ],
@@ -57,8 +57,8 @@
     "fault": "a vanished stop is not re-placed inside the deadline (RC-FT08: a MISSING join inside the deadline places nothing)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        await self._replace_soon(cover)\n        return cover.status\n",
-    "replacement": "        return cover.status\n",
+    "anchor": "        await self._replace_soon(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "replacement": "        await self._checkpoint(cover)\n        return cover.status\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline"
     ],
@@ -123,8 +123,8 @@
     "fault": "the emergency close is not a safety exit (submitted with safety_exit false)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "            safety_exit=True,\n",
-    "replacement": "            safety_exit=False,\n",
+    "anchor": "                envelope=request.envelope,\n                origin=GateOrigin.SYSTEM,\n                trade_id=cover.trade.trade_id,\n                safety_exit=True,\n",
+    "replacement": "                envelope=request.envelope,\n                origin=GateOrigin.SYSTEM,\n                trade_id=cover.trade.trade_id,\n                safety_exit=False,\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline"
     ],
@@ -582,8 +582,8 @@
     "fault": "GO LIVE from uid 1000 in its post-AMENDMENT-5 form: the trader uid 1000 admitted to every core.sock verb (authority verbs included)",
     "kind": "RUN",
     "module": "trader_domain.admin_wire",
-    "anchor": "    return rule is not None and uid != TRADER_UID and uid in rule.peers\n",
-    "replacement": "    return rule is not None and (uid == TRADER_UID or uid in rule.peers)\n",
+    "anchor": "    return type(uid) is int and rule is not None and uid != TRADER_UID and uid in rule.peers\n",
+    "replacement": "    return type(uid) is int and rule is not None and (uid == TRADER_UID or uid in rule.peers)\n",
     "killing": [
       "tests/unit/service/test_admin_api.py::test_a_peer_outside_the_matrix_is_refused_before_any_port",
       "tests/unit/service/test_admin_wire.py::test_peer_may_follows_the_matrix_and_never_admits_the_trader"

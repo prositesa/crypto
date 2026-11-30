@@ -92,10 +92,10 @@ from trader_domain.brain_ids import (
 )
 from trader_domain.brain_invocation import (
     INVOCATION_ROLES,
-    INVOCATION_SCHEMAS,
     PROBE_INVOCATION_KINDS,
     InvocationKind,
     invocation_id_of,
+    invocation_schema_allowed,
 )
 from trader_domain.canonical_json import (
     CanonicalJsonError,
@@ -670,7 +670,7 @@ class InvocationMetadataV1(WireModel):
             raise ValueError("durable decision scope required")
         if probe and self.scope_record_hash is not None:
             raise ValueError("a probe has no decision scope")
-        if self.output_schema_id != INVOCATION_SCHEMAS[self.kind]:
+        if not invocation_schema_allowed(self.kind, self.output_schema_id):
             raise ValueError("invocation schema id differs")
         without_schema = self.kind in {InvocationKind.STATUS, InvocationKind.VERSION}
         if without_schema != (self.schema_sha256 is None):

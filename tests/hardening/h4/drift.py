@@ -625,7 +625,13 @@ def outside_close(h4: DriftRig, quantity: Decimal, *, serial: str = "W") -> str:
 
 
 def outside_entry(
-    venue: SimExchange, *, serial: int, price: str | None, quantity: str, inverse: bool = False
+    venue: SimExchange,
+    *,
+    serial: int,
+    price: str | None,
+    quantity: str,
+    inverse: bool = False,
+    dispatch_key: DispatchKey | None = None,
 ) -> OrderRequest:
     """An entry placed straight on the venue (no journal row): LIMIT GTC when priced, else an
     IOC at the touch; the view decides whose it is."""
@@ -633,6 +639,20 @@ def outside_entry(
     request = sim_order(
         profile(inverse=inverse), serial=serial, quantity=quantity, price=price, tif=tif
     )
+    if dispatch_key is not None:
+        request = OrderRequest.model_validate(
+            {
+                **dict(request),
+                "dispatch_key": dispatch_key,
+                "client_id": client_id(
+                    dispatch_key,
+                    ClientIdRole.ENT,
+                    BookLetter.SIMULATION,
+                    request.key.segment,
+                    dispatch_key.attempt,
+                ),
+            }
+        )
     result = asyncio.run(
         venue.submit_order(_token(request), request, deadline_ns=venue.clock.monotonic_ns() + NS)
     )

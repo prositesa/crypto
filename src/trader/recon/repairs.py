@@ -19,6 +19,8 @@ Every write has a deterministic dispatch key (EX-14), so a restart re-derives th
 the engine answers DUPLICATE instead of sending a second write.
 """
 
+# ruff: noqa: SLF001 -- Capture fixed native Engine/desk identities, never caller authority.
+
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
@@ -203,9 +205,78 @@ class RepairExecutor:
         """Every write decision in the order it was made: "PROTECT:<symbol>", "CLOSE:<symbol>",
         "LIQ_REDUCE:<symbol>", "EXCESS:<symbol>", "CANCEL:<client id>"."""
         self.incidents: list[str] = []
+        self._scoped: (
+            tuple[tuple[VenueScope, RepairExecutor, SystemWriter, ProtectionDesk], ...] | None
+        ) = None
+        self._scope_parent: RepairExecutor | None = None
+
+    def bind_scopes(self, routes: tuple[tuple[VenueScope, "RepairExecutor"], ...]) -> None:
+        """Capture finite routing DATA; native custody belongs to service composition.
+
+        This adds no permission to the original SystemWriter. Every actual
+        native write retains its original Engine/desk and current owner guards.
+        """
+        if (
+            self._scoped is not None
+            or self._scope_parent is not None
+            or type(routes) is not tuple
+            or not routes
+        ):
+            raise ReconError("RECON_REPAIR_SCOPE_BINDING_REFUSED")
+        captured: list[tuple[VenueScope, RepairExecutor, SystemWriter, ProtectionDesk]] = []
+        for scope, child in routes:
+            if (
+                type(scope) is not VenueScope
+                or type(child) is not RepairExecutor
+                or child._scoped is not None
+                or child._scope_parent is not None
+                or child._clock is not self._clock
+                or child._desk._clock is not self._clock
+                or child._desk._writer is not child._writer
+                or any(scope == row[0] or child is row[1] for row in captured)
+                or (
+                    captured
+                    and (scope.book, scope.venue_id)
+                    != (captured[0][0].book, captured[0][0].venue_id)
+                )
+            ):
+                raise ReconError("RECON_REPAIR_SCOPED_CHILD_BINDING_REFUSED")
+            captured.append((scope, child, child._writer, child._desk))
+        if not any(child is self for _scope, child, _writer, _desk in captured):
+            raise ReconError("RECON_REPAIR_SCOPE_BINDING_REFUSED")
+        self._scoped = tuple(captured)
+        for _scope, child, _writer, _desk in captured:
+            child._scope_parent = self
+
+    @property
+    def desks(self) -> tuple[ProtectionDesk, ...]:
+        return (self._desk,) if self._scoped is None else tuple(row[3] for row in self._scoped)
+
+    def _scoped_child(self, scope: VenueScope) -> "RepairExecutor | None":
+        if self._scoped is None:
+            parent = self._scope_parent
+            if parent is None:
+                return self  # Original singleton/memory behavior.
+            return self if parent._scoped_child(scope) is self else None
+        found = None
+        for captured_scope, child, writer, desk in self._scoped:
+            if (
+                child._scope_parent is not self
+                or child._writer is not writer
+                or child._desk is not desk
+                or child._clock is not self._clock
+                or desk._writer is not writer
+                or desk._clock is not self._clock
+            ):
+                raise ReconError("RECON_REPAIR_SCOPED_CHILD_CHANGED")
+            if captured_scope == scope:
+                found = child
+        return found
 
     @property
     def desk(self) -> ProtectionDesk:
+        if self._scoped is not None and len(self._scoped) != 1:
+            raise ReconError("RECON_REPAIR_EXPLICIT_SCOPED_DESK_REQUIRED")
         return self._desk
 
     def _deadline(self) -> int:
@@ -229,7 +300,17 @@ class RepairExecutor:
         del read
         return tuple(
             [
-                await self._protective(action)
+                (
+                    await child._protective(action)
+                    if (child := self._scoped_child(action.scope)) is not None
+                    else RepairOutcome(
+                        action.kind,
+                        action.key,
+                        action.target_id,
+                        RepairResult.HELD,
+                        "UNREGISTERED_SCOPE",
+                    )
+                )
                 for action in verdicts.actions
                 if action.kind in _PROTECTIVE_FIRST
             ]
@@ -247,6 +328,18 @@ class RepairExecutor:
             ),
         )
         for action in ordered:
+            child = self._scoped_child(action.scope)
+            if child is None:
+                outcomes.append(
+                    RepairOutcome(
+                        action.kind,
+                        action.key,
+                        action.target_id,
+                        RepairResult.HELD,
+                        "UNREGISTERED_SCOPE",
+                    )
+                )
+                continue
             if action.kind in _NOTES:
                 outcomes.append(
                     RepairOutcome(
@@ -254,11 +347,11 @@ class RepairExecutor:
                     )
                 )
             elif action.kind is RepairKind.LIQ_REDUCE:
-                outcomes.append(await self._liq_reduce(action))
+                outcomes.append(await child._liq_reduce(action))
             elif action.kind is RepairKind.REDUCE_EXCESS:
-                outcomes.append(await self._excess(action, read))
+                outcomes.append(await child._excess(action, read))
             elif action.kind is RepairKind.CANCEL_BY_ID:
-                outcomes.append(await self._cancel(action, read))
+                outcomes.append(await child._cancel(action, read))
         return tuple(outcomes)
 
     # --- protection ---------------------------------------------------------------------------
@@ -408,7 +501,7 @@ class RepairExecutor:
             action.scope, key, row.family, cid, store, entry=role in _ENTRY_ROLES
         )
 
-    async def cancel_by_client_id(
+    async def cancel_by_client_id(  # noqa: PLR0911 -- Preserve original cancel algorithm and explicit scoped refusals.
         self,
         scope: VenueScope,
         key: InstrumentKey,
@@ -420,6 +513,13 @@ class RepairExecutor:
     ) -> RepairOutcome:
         """One cancel by our own client id, never in bulk; a cancel that never left goes again
         under its NEXT attempt (once now), one that may be in flight is never sent again."""
+        child = self._scoped_child(scope)
+        if child is None:
+            return RepairOutcome(
+                RepairKind.CANCEL_BY_ID, key, cid, RepairResult.HELD, "UNREGISTERED_SCOPE"
+            )
+        if child is not self:
+            return await child.cancel_by_client_id(scope, key, family, cid, store, entry=entry)
         if classify_client_id(cid) is not Ownership.OWN:
             self.incidents.append(f"RECON_CANCEL_FOREIGN_REFUSED:{key.symbol}")
             return RepairOutcome(
@@ -512,6 +612,13 @@ class RepairExecutor:
     async def adopt_and_verify(self, scope: VenueScope, key: InstrumentKey) -> RepairOutcome:
         """Q04 (RC-FT30): a late order of a quarantined entry is adopted by its client id and
         its trade's protection is placed or verified at once (never a second entry)."""
+        child = self._scoped_child(scope)
+        if child is None:
+            return RepairOutcome(
+                RepairKind.PROTECT, key, None, RepairResult.HELD, "UNREGISTERED_SCOPE"
+            )
+        if child is not self:
+            return await child.adopt_and_verify(scope, key)
         binding = self._bindings.binding(scope, key)
         if binding is None:
             self.incidents.append(f"RECON_LATE_ORDER_WITHOUT_TRADE:{key.symbol}")

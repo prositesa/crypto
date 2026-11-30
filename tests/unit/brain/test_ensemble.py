@@ -949,7 +949,7 @@ def test_answers_about_another_symbol_are_not_counted() -> None:
 
 
 def test_a_role_answer_fits_its_role() -> None:
-    with pytest.raises(TypeError, match=r"brain\.decision\.v1"):
+    with pytest.raises(TypeError, match="a FINAL answer is a supported brain decision"):
         role_answer(Role.FINAL, P.CLAUDE_CLI, advice("BULL"))
     with pytest.raises(ValueError, match="another role"):
         role_answer(Role.RISK, P.CODEX_CLI, advice("BULL"))

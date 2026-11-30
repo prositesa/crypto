@@ -530,7 +530,7 @@ def _exit_without_a_brain(trigger: str) -> None:
         okx.stop_answers.extend([ACCEPTED_NOT_RESTING] * 4)
         okx.drop_stops(OKX_BTC)
         _poll(r, plan)
-        r.clock.advance_ns(5 * NS_PER_S)
+        r.clock.advance_ns(ExecKeys().verify_deadline_ms * NS_PER_MS)
     report = _poll(r, plan)
     assert (report.phase, report.reason) == (PairPhase.DONE, _EXIT_REASONS[trigger])
     closes = [call for call in r.all_calls() if call.method == "reduce"]
@@ -645,7 +645,7 @@ def test_a_funding_change_is_re_evaluated_at_the_next_funding_time(
 
 
 def test_an_unverified_stop_closes_both_at_the_verify_deadline() -> None:
-    """E12: a stop accepted but not verified AT protect.verify_deadline_ms (5000) of the leg's
+    """E12: a stop accepted but not verified AT protect.verify_deadline_ms (10000) of the leg's
     first fill closes both; an accepted stop is waited for, never doubled inside the deadline."""
     r = rig()
     okx = r.venues[VenueId.OKX]

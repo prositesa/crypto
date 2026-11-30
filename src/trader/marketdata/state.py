@@ -925,6 +925,7 @@ class MarketStateStore:
                 symbols=len(self._meta),
                 epoch=self._epoch,
             )
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - publish actual invalidation without repairing its scope
             return len(self._meta)
         except BaseException:
             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol

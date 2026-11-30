@@ -54,10 +54,10 @@ from trader_safebox.wire import MarginMode, Venue
 
 NS_PER_SECOND: Final = 1_000_000_000
 B1_GRACE_NS: Final = GROWTH_GRACE_NS
-"""10 s: equal to G14's window and above core's protect.verify_deadline_ms of 5,000."""
+"""10 s: equal to G14's window and the core's default verification window."""
 B1_MARK_THROUGH_NS: Final = 15 * NS_PER_SECOND
 VERIFY_DEADLINE_NS: Final = 5 * NS_PER_SECOND
-"""protect.verify_deadline_ms: how long a whole-position close of sbox counts as in flight."""
+"""Independent 5 s wait for an already in-flight safe-box placement or whole-position close."""
 MAX_GAP_NS: Final = 2 * NS_PER_SECOND
 """gate.replace_stop's max_gap_ms: the lock ends with the placement UNKNOWN after it."""
 B2_AFTER_NS: Final = 120 * NS_PER_SECOND

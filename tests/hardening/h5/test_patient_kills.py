@@ -1,29 +1,9 @@
-"""P5 H5 patient twins: designated killing tests whose rig still waits 500 ms for the Core writer.
+"""P5 H5 patient witnesses over the original functional Writer wait contract.
 
-Independent review RV-H5-A-12b3d1caf: test_engine.py::test_indeterminate_answer_stays_unknown_
-with_the_cid failed on UNMUTATED code in a baseline (SinkFailureError DB_WRITE_FAILED: the
-DbJournal reserve waited more than its 500 ms budget for the writer thread while two other gate
-slots were busy). The harness rightly refused credit (BASELINE_RED), and the GREEN-before/after
-rule is never relaxed; but a designated test that depends on a 500 ms writer wait can turn a row
-(and so a whole gate) RED by load alone. The cause was later measured: the writer thread sits in
-SQLite's FULL-sync COMMIT (fsync) on a loaded development volume.
-
-PR139 (tests/support/journal_wait.py) gives the functional test rigs a patient writer wait, so
-the rows of M5-04, M5-07, NEW-E11-CF-03, NEW-E11-CF-05 and NEW-E11-CF-16 are killed by their
-original nodes again and their twins are retired. test_engine.py is open in other PRs and still
-builds ``ExecutionStoreRuntime(journal_timeout_ms=500)``, so its row NEW-E11-CF-09 keeps its
-twin here until it gets the same change. NEW-E11-CF-06 no longer names a twin: since PR101 the
-TX1-boundary K3 check also refuses the cap case, so its killer is test_clock_cap_kills.py; the
-refusals twin below is kept as it was and no row designates it.
-
-* test_engine.engine_rig builds its runtime from the module global ``ExecutionStoreRuntime``;
-  the twin swaps that global of the rig's own module, for the call only, for a factory that
-  refuses any budget but the rig's 500 ms and builds the same runtime with 30 s (and the twin is
-  refused if the rig built nothing through it).
-
-Nothing else changes: the product code, the test bodies, their assertions and every other
-timeout are the originals. A swapped factory raises ValueError (never an assertion) when the rig
-asks for another budget, so a drifted rig is a red baseline, never kill credit.
+The original failure and 500 ms twin are retained in Git and native receipts.
+Current engine_rig already uses FUNCTIONAL_JOURNAL_WAIT_MS. This adapter requires
+that exact captured fixture input and passes the same value to the real runtime.
+It never changes a product timeout subject, payload, assertion or native guard.
 """
 
 import sys
@@ -34,12 +14,13 @@ from typing import Final
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution import test_engine as engine_cases
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.clock import Clock
 
-RIG_WAIT_MS: Final = 500
-PATIENT_WAIT_MS: Final = 30_000
+RIG_WAIT_MS: Final = FUNCTIONAL_JOURNAL_WAIT_MS
+PATIENT_WAIT_MS: Final = FUNCTIONAL_JOURNAL_WAIT_MS
 
 
 def _rig_budget(budget: int) -> None:

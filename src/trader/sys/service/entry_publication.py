@@ -16,6 +16,7 @@ from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import OrderRecord
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_reservations import OrderBinding, ReservationEvent, ReservationEventKind
 
@@ -68,7 +69,10 @@ class NativeEntryPublication:
         return record
 
     def commit(
-        self, prepared: PreparedEntry, record: DispatchRecord | None
+        self,
+        prepared: PreparedEntry,
+        record: DispatchRecord | None,
+        order: OrderRecord | None = None,
     ) -> EntryCommitted | Stale | CashBudgetRejected:
         """No SQL await or generic callback: invoke the actual fixed native publication."""
         self._check(prepared)
@@ -93,4 +97,4 @@ class NativeEntryPublication:
             )
         elif record is not None:
             raise InvalidCommit("native TX1 cannot dispatch a rejected decision")
-        return self._repository.commit_entry(prepared, record, event)
+        return self._repository.commit_entry(prepared, record, event, order=order)

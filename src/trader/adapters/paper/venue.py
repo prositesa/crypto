@@ -6,10 +6,11 @@ No DispatchToken, PAPER risk-root restoration or LIVE permission is issued here.
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -20,9 +21,11 @@ from trader.adapters.paper.state import (
     restore_engine,
 )
 from trader.adapters.paper.wire import PaperWire, WirePlan
+from trader.risk.native_paper import _native_paper_economic_access
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import DispatchPurpose, Ownership
+from trader_domain.guard_wire import GateOrigin
 from trader_domain.outcomes import (
     HTTP_OK,
     ClassifiedOutcome,
@@ -32,6 +35,7 @@ from trader_domain.outcomes import (
     classify_read_outcome,
     classify_write_outcome,
 )
+from trader_domain.paper_native_flat import NativeFlatCapital
 from trader_domain.paper_ports import (
     PaperDelivery,
     PaperEngineRecord,
@@ -41,7 +45,6 @@ from trader_domain.paper_ports import (
     PaperState,
     PaperStore,
     PaperTransition,
-    decode_state,
     encode_state,
     native_facts,
     project_algo,
@@ -86,7 +89,8 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Iterable
+    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable
+    from types import FunctionType
 
     from pydantic import BaseModel
 
@@ -95,6 +99,7 @@ if TYPE_CHECKING:
     from trader_domain.paper_financial import PaperFinancialStore
     from trader_domain.paper_ports import Operation, ReplyKind
     from trader_domain.risk_inputs import BracketTable
+    from trader_domain.risk_money import LiquidationStatus
     from trader_domain.venue_profile import VenueProfile
 
 _ZERO = Decimal(0)
@@ -104,6 +109,32 @@ _NOT_FOUND = -2013
 _NOT_WORKING = -2011
 _INVALID = -2010
 type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
+
+
+class _NativeGenesisSource(Protocol):
+    """The native Source lifecycle used by this adapter, without service imports."""
+
+    async def latest(self, venue: PaperVenue) -> PaperSaved | None: ...
+    async def install(self, venue: PaperVenue, saved: PaperSaved) -> None: ...
+    def enroll(self, venue: PaperVenue, transition: PaperTransition) -> None: ...
+    def retire_transition(self, transition: PaperTransition) -> None: ...
+
+
+def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
+    return _native_paper_economic_access(store)
+
+
+@asynccontextmanager
+async def _economic_lock(venue: PaperVenue) -> AsyncIterator[None]:
+    source, methods = _economic_access(venue.store)
+    if source is None:
+        async with venue._lock:  # noqa: SLF001 -- Original legacy lock; native branch borrows its actual retained owner.
+            yield
+    else:
+        # The retained Source Task already owns THIS actual lock. This context
+        # neither reacquires nor releases it; unresolved FULL debt keeps it held.
+        methods["check_economic_lock"](source, venue)
+        yield
 
 
 def _total(values: Iterable[Decimal]) -> Decimal:
@@ -190,10 +221,19 @@ class PaperVenue:
         raise KeyError("instrument not configured")
 
     def _clock(self) -> PaperOperationClock:
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            captured = methods["market_operation_clock"](source, self)
+            if captured is not None:
+                if type(captured) is not PaperOperationClock:
+                    raise ValueError("PAPER_MARKET_ORIGINAL_CLOCK_REQUIRED")
+                return captured
         return self.market.capture_clock()
 
     def _install(self, saved: PaperSaved) -> None:
-        state = decode_state(encode_state(saved.transition.state))
+        # Store has already validated these typed bytes at commit or durable read.
+        # Reuse its immutable state; keep the actual restore/configuration checks below.
+        state = saved.transition.state
         if state.scope != self.scope or {r.profile.key for r in state.engines} != {
             r.key for r in self.settings.profiles
         }:
@@ -202,10 +242,37 @@ class PaperVenue:
         expected = sha256(_model_json(self.settings).encode("ascii")).hexdigest()
         if genesis is None or genesis.transition.input_digest != expected:
             raise ValueError("original complete Paper configuration changed across restart")
-        clock = self._clock()
+        source, methods = _economic_access(self.store)
+        if saved.transition.operation == "RESERVATION_RETIRED":
+            # No venue operation issued this row (EXPIRY-REPUBLISHES-ECONOMIC-20261122): it
+            # repeats an installed state; the clock below only checks that it restores.
+            clock = self.market.capture_clock()
+        else:
+            captured = (
+                None if source is None else methods["economic_install_clock"](source, self, saved)
+            )
+            clock = self._clock() if captured is None else captured
         for record in state.engines:
             self._restore(record, clock)
         self._saved, self._state = saved, state
+
+    def adopt_retired(self, saved: PaperSaved) -> None:
+        """Install the repository's RESERVATION_RETIRED row (EXPIRY-REPUBLISHES-ECONOMIC-20261122).
+
+        That row repeats this venue's installed state at the next revision, committed by the
+        expiry or NOT_SENT FULL rather than by a venue operation; only the installed row moves.
+        """
+        installed, state = self._saved, self._state
+        if (
+            installed is None
+            or state is None
+            or saved.transition.operation != "RESERVATION_RETIRED"
+            or saved.transition.scope != self.scope
+            or saved.transition.expected_revision != installed.revision
+            or encode_state(saved.transition.state) != encode_state(state)
+        ):
+            raise ValueError("PAPER_RETIRED_ROW_NOT_THE_INSTALLED_SUCCESSOR")
+        self._saved = saved
 
     def _restore(self, record: PaperEngineRecord, clock: PaperOperationClock) -> VenueCore:
         capital = next(row for row in self.settings.capital if row.key == record.profile.key)
@@ -223,14 +290,34 @@ class PaperVenue:
     ) -> dict[InstrumentKey, VenueCore]:
         return {row.profile.key: self._restore(row, clock) for row in state.engines}
 
-    async def _genesis(self, clock: PaperOperationClock) -> PaperState:
-        current = self.store.latest(self.scope)
+    def _genesis_source(self) -> _NativeGenesisSource | None:
+        native = any(type(row) is NativeFlatCapital for row in self.settings.capital)
+        source = getattr(self.store, "_native_flat_ports", None) if native else None
+        if native and source is None:
+            raise ValueError("native flat genesis requires the original financial Source")
+        return cast("_NativeGenesisSource | None", source)
+
+    async def _load(self) -> PaperState | None:
+        """The committed state, installed when the store moved; None before GENESIS."""
+        source = self._genesis_source()
+        if source is None:
+            current = self.store.latest(self.scope)
+        else:
+            current = await source.latest(self)
         if current is not None and (
             self._saved is None or current.revision != self._saved.revision
         ):
-            self._install(current)
-        if self._state is not None:
-            return self._state
+            if source is None:
+                self._install(current)
+            else:
+                await source.install(self, current)
+        return self._state
+
+    async def _genesis(self, clock: PaperOperationClock) -> PaperState:
+        state = await self._load()
+        if state is not None:
+            return state
+        source = self._genesis_source()
         capital = {row.key: row for row in self.settings.capital}
         engines = tuple(
             capture_engine(
@@ -240,6 +327,7 @@ class PaperVenue:
                     wallet=capital[profile.key].wallet,
                     isolated_collateral=capital[profile.key].isolated_collateral,
                     leverage=capital[profile.key].leverage,
+                    native_flat_pool=type(capital[profile.key]) is NativeFlatCapital,
                 ),
                 book_update_id=None,
                 mark_event_ms=None,
@@ -272,7 +360,15 @@ class PaperVenue:
             reply_kind="NONE",
             reply_json="null",
         )
-        self._install(await self.store.commit(transition))
+        if source is None:
+            self._install(await self.store.commit(transition))
+        else:
+            source.enroll(self, transition)
+            try:
+                saved = await self.store.commit(transition)
+                await source.install(self, saved)
+            finally:
+                source.retire_transition(transition)
         return state
 
     def _plan(self, state: PaperState, clock: PaperOperationClock) -> WirePlan:
@@ -386,6 +482,23 @@ class PaperVenue:
             price_match_raw=None,
         )
 
+    def _pool_event_wallet(self, core: VenueCore, cores: dict[InstrumentKey, VenueCore]) -> Decimal:
+        if core.native_allocation is None:
+            return _total(
+                c.wallet
+                for c in cores.values()
+                if c.profile.margin_asset == core.profile.margin_asset
+            )
+        capital = {row.key: row for row in self.settings.capital}
+        selected = [
+            c for c in cores.values() if c.profile.margin_asset == core.profile.margin_asset
+        ]
+        references = {capital[c.profile.key].wallet for c in selected}
+        if len(references) != 1 or any(c.native_allocation is None for c in selected):
+            raise ValueError("native pool event requires one genuine common accounting reference")
+        base = next(iter(references))
+        return _total([base, _total(c.wallet - base for c in selected)])
+
     def _account_event(
         self,
         core: VenueCore,
@@ -402,11 +515,7 @@ class PaperVenue:
             balances=(
                 AccountBalanceUpdate(
                     asset=core.profile.margin_asset,
-                    wallet_balance=_total(
-                        c.wallet
-                        for c in cores.values()
-                        if c.profile.margin_asset == core.profile.margin_asset
-                    ),
+                    wallet_balance=self._pool_event_wallet(core, cores),
                     cross_wallet_balance=None,
                     balance_change=change,
                 ),
@@ -516,7 +625,9 @@ class PaperVenue:
             contexts=commit.contexts,
             wire_counter=before.wire_counter + 1,
         )
-        state = decode_state(encode_state(state))
+        # Constructors validate these native facts once. The Writer canonically encodes
+        # the transition in its original FULL; durable readers strictly decode actual bytes.
+        # Do not add an own-state encode/decode round trip on the event loop.
         orders, fills = native_facts(state)
         events = self._events(before, cores, clock)
         if plan.fault == "EVENT_DROP":
@@ -533,25 +644,30 @@ class PaperVenue:
             PaperDelivery(due_utc_ns=clock.now_utc_ns() + plan.event_delay_ns, event=event)
             for event in events
         )
-        saved = await self.store.commit(
-            PaperTransition(
-                format_version=1,
-                scope=self.scope,
-                operation_id=commit.operation_id,
-                operation=commit.operation,
-                input_digest=commit.input_digest,
-                expected_revision=0 if self._saved is None else self._saved.revision,
-                utc_ns=clock.now_utc_ns(),
-                state=state,
-                orders=orders,
-                fills=fills,
-                events=delivery,
-                wire_fault=plan.fault,
-                reply_kind=commit.reply_kind,
-                reply_json=commit.reply_json,
-            )
+        transition = PaperTransition(
+            format_version=1,
+            scope=self.scope,
+            operation_id=commit.operation_id,
+            operation=commit.operation,
+            input_digest=commit.input_digest,
+            expected_revision=0 if self._saved is None else self._saved.revision,
+            utc_ns=clock.now_utc_ns(),
+            state=state,
+            orders=orders,
+            fills=fills,
+            events=delivery,
+            wire_fault=plan.fault,
+            reply_kind=commit.reply_kind,
+            reply_json=commit.reply_json,
         )
-        self._install(saved)
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            methods["enroll_economic"](source, self, transition)
+        saved = await self.store.commit(transition)
+        if source is None:
+            self._install(saved)
+        else:
+            methods["economic_installed"](source, self, saved)
         return saved
 
     def _prepare(
@@ -614,9 +730,15 @@ class PaperVenue:
         stays with the next committed operation. With a financial owner every refresh still
         commits: it is that owner's clock tick.
         """
-        async with self._lock:
+        async with _economic_lock(self):
+            before = await self._load()
+            if before is None:
+                before = await self._genesis(self._clock())
+            # A2-CLOCK-AT-READ-20261120: the operation clock is taken after every await, in
+            # the same synchronous section as the market read below, so no publication the
+            # read sees can be newer than it (a clock taken before an awaited Store read was
+            # ~0.46 s older than the live view and refused its newer top/contract prices).
             clock = self._clock()
-            before = await self._genesis(clock)
             plan = self._plan(before, clock)
             cores, records = self._prepare(before, clock, plan)
             if (
@@ -674,20 +796,31 @@ class PaperVenue:
 
     def _local_clock(self, deadline_ns: int) -> PaperOperationClock:
         try:
-            clock = self._clock()
+            source, methods = _economic_access(self.store)
+            captured = None if source is None else methods["setting_operation_clock"](source, self)
+            clock = self._clock() if captured is None else captured
         except ValueError as error:
             raise _LocalRefusalError("exchange_time_unavailable") from error
         if clock.monotonic_ns() >= deadline_ns:
             raise _LocalRefusalError("deadline")
         return clock
 
-    async def _local_plan(self, clock: PaperOperationClock) -> tuple[PaperState, WirePlan]:
+    async def _local_plan(
+        self, deadline_ns: int
+    ) -> tuple[PaperState, PaperOperationClock, WirePlan]:
         try:
-            before = await self._genesis(clock)
+            initial_clock = self._clock()
+        except ValueError as error:
+            raise _LocalRefusalError("exchange_time_unavailable") from error
+        try:
+            before = await self._genesis(initial_clock)
         except ValueError as error:
             raise _LocalRefusalError("genesis_refused") from error
+        # The Store load above yields to live market producers. Capture the operation
+        # instant after it, in the same synchronous section as _prepare's market read.
+        clock = self._local_clock(deadline_ns)
         try:
-            return before, self._plan(before, clock)
+            return before, clock, self._plan(before, clock)
         except ValueError as error:
             raise _LocalRefusalError("measured_rtt_unavailable") from error
 
@@ -764,7 +897,7 @@ class PaperVenue:
             raise ValueError("original provenance changed")
         return before.contexts if existing is not None else (*before.contexts, context)
 
-    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](
+    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](  # noqa: C901, PLR0912 -- Preserve original physical write body with one narrow existing-entry cancel preparation.
         self,
         operation: Operation,
         token: DispatchToken,
@@ -783,20 +916,39 @@ class PaperVenue:
             isinstance(request, (OrderRequest, AlgoRequest, AmendRequest))
             and request.envelope is not None
         ):
-            raise ValueError("Paper cannot accept a LIVE envelope")
+            source, methods = _economic_access(self.store)
+            if (
+                source is not None
+                and isinstance(request, (OrderRequest, AlgoRequest))
+                and methods["protection_in_task"](source, self, token, request, deadline_ns)
+            ):
+                methods["require_protection_envelope"](source, self, token, request, deadline_ns)
+            else:
+                if (
+                    source is None
+                    or operation != "SUBMIT_ORDER"
+                    or type(request) is not OrderRequest
+                ):
+                    raise ValueError("Paper cannot accept a LIVE envelope")
+                methods["require_primary_envelope"](source, self, token, request, deadline_ns)
         request = type(request).model_validate(request, strict=True)
         self._profile(request.key)
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("native monotonic deadline required")
-        async with self._lock:
+        async with _economic_lock(self):
             try:
-                clock = self._local_clock(deadline_ns)
+                native, methods = _economic_access(self.store)
                 identity = self._dispatch_id(request.dispatch_key)
                 digest = sha256(
                     canonical_json((operation, _model_json(request))).encode("ascii")
                 ).hexdigest()
-                prior = self.store.operation(self.scope, identity)
+                prior = (
+                    self.store.operation(self.scope, identity)
+                    if native is None
+                    else await methods["economic_operation"](native, self, identity)
+                )
                 if prior is not None:
+                    self._local_clock(deadline_ns)
                     if prior.transition.input_digest != digest:
                         # Paper's own durable dispatch identity, not a venue answer: a changed
                         # request under an identity that already has a durable outcome.
@@ -810,7 +962,9 @@ class PaperVenue:
                             None,
                         )
                     return self._duplicate(prior, reply_type)
-                before, plan = await self._local_plan(clock)
+                before, clock, plan = await self._local_plan(deadline_ns)
+                if native is not None:
+                    methods["capture_economic_clock"](native, self, clock)
             except _LocalRefusalError as refusal:
                 return self._local_refusal(refusal.cause)
             if plan.fault == "BEFORE_NOT_SENT":
@@ -833,7 +987,17 @@ class PaperVenue:
                 )
                 return self._wire_fault("injected_before_send", TransportPhase.CONNECT)
             try:
-                cores, records = self._prepare(before, clock, plan)
+                if (
+                    operation == "CANCEL_ORDER"
+                    and type(request) is CancelRequest
+                    and request.dispatch_key.purpose is DispatchPurpose.CANCEL_ENTRY
+                ):
+                    # This exit identifies an existing order, not a new quote. Do
+                    # not match a stale/missing frame before cancelling that order.
+                    cores = self._cores(before, clock)
+                    records = {row.profile.key: row for row in before.engines}
+                else:
+                    cores, records = self._prepare(before, clock, plan)
                 contexts = self._context(before, request)
                 snapshot = action(cores[request.key])
                 reply = _model_json(snapshot)
@@ -885,6 +1049,56 @@ class PaperVenue:
     async def submit_order(
         self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
     ) -> VenueResult[VenueOrder]:
+        source, methods = _economic_access(self.store)
+        if (
+            source is not None
+            and type(request) is OrderRequest
+            and request.envelope is not None
+            and request.envelope.origin is GateOrigin.SYSTEM
+        ):
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueOrder]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            return await self._write(
+                "SUBMIT_ORDER",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._order(
+                    core,
+                    core.accept(
+                        methods["protection_order_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueOrder,
+            )
+        if source is not None and not methods["economic_in_task"](
+            source, self, token, request, deadline_ns
+        ):
+            return cast(
+                "VenueResult[VenueOrder]",
+                await methods["submit_economic"](
+                    source, self, token, request, deadline_ns=deadline_ns
+                ),
+            )
+        if source is not None and type(request) is OrderRequest and request.envelope is not None:
+            return await self._write(
+                "SUBMIT_ORDER",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._order(
+                    core,
+                    core.accept(
+                        methods["primary_order_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueOrder,
+            )
         return await self._write(
             "SUBMIT_ORDER",
             token,
@@ -897,6 +1111,28 @@ class PaperVenue:
     async def submit_algo(
         self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int
     ) -> VenueResult[VenueAlgo]:
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueAlgo]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            return await self._write(
+                "SUBMIT_ALGO",
+                token,
+                request,
+                deadline_ns,
+                lambda core: self._algo(
+                    core,
+                    core.conditional(
+                        methods["protection_algo_data"](source, self, token, request, deadline_ns)
+                    ),
+                ),
+                VenueAlgo,
+            )
         return await self._write(
             "SUBMIT_ALGO",
             token,
@@ -946,6 +1182,16 @@ class PaperVenue:
     ) -> VenueResult[VenueOrder]:
         if request.store is not OrderStore.ORDER:
             raise ValueError("normal store required")
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueOrder]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            methods["require_protection_envelope"](source, self, token, request, deadline_ns)
         return await self._write(
             "CANCEL_ORDER",
             token,
@@ -960,6 +1206,16 @@ class PaperVenue:
     ) -> VenueResult[VenueAlgo]:
         if request.store is not OrderStore.ALGO:
             raise ValueError("conditional store required")
+        source, methods = _economic_access(self.store)
+        if source is not None:
+            if not methods["protection_in_task"](source, self, token, request, deadline_ns):
+                return cast(
+                    "VenueResult[VenueAlgo]",
+                    await methods["submit_protection"](
+                        source, self, token, request, deadline_ns=deadline_ns
+                    ),
+                )
+            methods["require_protection_envelope"](source, self, token, request, deadline_ns)
         return await self._write(
             "CANCEL_ALGO",
             token,
@@ -1004,7 +1260,10 @@ class PaperVenue:
                 raise ValueError("leverage changes require a flat unencumbered explicit target")
             if request.leverage > core.profile.brackets.tiers[0].max_leverage:
                 raise ValueError("leverage exceeds configured bracket")
-            core.leverage = request.leverage
+            if core.native_allocation is None:
+                core.leverage = request.leverage
+            else:
+                core.select_native_leverage(request.leverage)
         elif request.margin_type is not MarginType.ISOLATED or request.leverage is not None:
             raise ValueError("only explicit implemented isolated model accepted")
         return self._config(ConfigKind.SYMBOL_CONFIG, core)
@@ -1012,6 +1271,16 @@ class PaperVenue:
     async def set_leverage(
         self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
     ) -> VenueResult[VenueConfig]:
+        source, methods = _economic_access(self.store)
+        if source is not None and not methods["economic_in_task"](
+            source, self, token, request, deadline_ns
+        ):
+            return cast(
+                "VenueResult[VenueConfig]",
+                await methods["submit_setting"](
+                    source, self, token, request, deadline_ns=deadline_ns
+                ),
+            )
         return await self._write(
             "LEVERAGE",
             token,
@@ -1038,7 +1307,11 @@ class PaperVenue:
             scope=self.scope,
             kind=kind,
             key=None if core is None else core.profile.key,
-            leverage=core.leverage
+            leverage=(
+                core.leverage
+                if core.native_allocation is None
+                else core.native_allocation.selected_leverage
+            )
             if core is not None and kind is ConfigKind.SYMBOL_CONFIG
             else None,
             margin_type=MarginType.ISOLATED if kind is ConfigKind.SYMBOL_CONFIG else None,
@@ -1067,8 +1340,30 @@ class PaperVenue:
             self._profile(key)
         return tuple(cores) if key is None else (key,)
 
+    @overload
     async def _read[T](
-        self, deadline_ns: int, fetch: Callable[[dict[InstrumentKey, VenueCore]], T]
+        self,
+        deadline_ns: int,
+        fetch: Callable[[dict[InstrumentKey, VenueCore]], T],
+        *,
+        position_facts: Literal[False] = False,
+    ) -> VenueResult[T]: ...
+
+    @overload
+    async def _read[T](
+        self,
+        deadline_ns: int,
+        fetch: Callable[[dict[InstrumentKey, VenueCore]], tuple[T, LiquidationStatus | None]],
+        *,
+        position_facts: Literal[True],
+    ) -> VenueResult[T]: ...
+
+    async def _read[T](
+        self,
+        deadline_ns: int,
+        fetch: Callable[[dict[InstrumentKey, VenueCore]], T | tuple[T, LiquidationStatus | None]],
+        *,
+        position_facts: bool = False,
     ) -> VenueResult[T]:
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("native monotonic deadline required")
@@ -1077,8 +1372,15 @@ class PaperVenue:
             if clock.monotonic_ns() >= deadline_ns:
                 return VenueResult(ClassifiedOutcome(OutcomeClass.NOT_SENT, "paper:deadline"), None)
             state = await self._genesis(clock)
+            liquidation_status = None
             try:
-                snapshot = fetch(self._cores(state, clock))
+                fetched = fetch(self._cores(state, clock))
+                if position_facts:
+                    snapshot, liquidation_status = cast(
+                        "tuple[T, LiquidationStatus | None]", fetched
+                    )
+                else:
+                    snapshot = cast("T", fetched)
             except KeyError:
                 # Binance -2013 "Order does not exist" through E1: STATE_CONFLICT, the only
                 # form the E2 absence rule and the E3 recon rule accept as not found.
@@ -1087,7 +1389,9 @@ class PaperVenue:
                     None,
                 )
             return VenueResult(
-                ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read"), snapshot
+                ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read"),
+                snapshot,
+                liquidation_status=liquidation_status,
             )
 
     def _find_order(self, core: VenueCore, client_id: str) -> VenueOrder:
@@ -1142,28 +1446,39 @@ class PaperVenue:
     async def positions(
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenuePosition, ...]]:
-        def fetch(cores: dict[InstrumentKey, VenueCore]) -> tuple[VenuePosition, ...]:
-            return tuple(
-                VenuePosition(
-                    scope=self.scope,
-                    key=k,
-                    family=c.profile.family,
-                    signed_quantity=c.quantity,
-                    qty_unit=c.profile.qty_unit,
-                    entry_price=c.entry_price,
-                    mark_price=None if c.frame is None else c.frame.mark_price,
-                    liquidation_price=c.liquidation_price(),
-                    leverage=c.leverage,
-                    margin_type=MarginType.ISOLATED,
-                    margin_asset=c.profile.margin_asset,
-                    unrealized_pnl=None if c.frame is None else c.unrealized(c.frame.mark_price),
-                    update_time_ms=None if c.frame is None else c.frame.utc_ns // 1_000_000,
+        def fetch(
+            cores: dict[InstrumentKey, VenueCore],
+        ) -> tuple[tuple[VenuePosition, ...], LiquidationStatus | None]:
+            keys = self._keys(cores, key)
+            positions = []
+            liquidation_status = None
+            for k in keys:
+                c = cores[k]
+                status, price = c.liquidation_result()
+                positions.append(
+                    VenuePosition(
+                        scope=self.scope,
+                        key=k,
+                        family=c.profile.family,
+                        signed_quantity=c.quantity,
+                        qty_unit=c.profile.qty_unit,
+                        entry_price=c.entry_price,
+                        mark_price=None if c.frame is None else c.frame.mark_price,
+                        liquidation_price=price,
+                        leverage=c.leverage,
+                        margin_type=MarginType.ISOLATED,
+                        margin_asset=c.profile.margin_asset,
+                        unrealized_pnl=None
+                        if c.frame is None
+                        else c.unrealized(c.frame.mark_price),
+                        update_time_ms=None if c.frame is None else c.frame.utc_ns // 1_000_000,
+                    )
                 )
-                for k in self._keys(cores, key)
-                for c in (cores[k],)
-            )
+                if key is not None and len(keys) == 1:
+                    liquidation_status = status
+            return tuple(positions), liquidation_status
 
-        return await self._read(deadline_ns, fetch)
+        return await self._read(deadline_ns, fetch, position_facts=True)
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
         def fetch(cores: dict[InstrumentKey, VenueCore]) -> tuple[VenueBalance, ...]:
@@ -1388,8 +1703,76 @@ class PaperVenue:
             )
             return reply
 
+    async def _primary_events(
+        self, store: object, source: object, methods: dict[str, FunctionType]
+    ) -> AsyncGenerator[UserEvent]:
+        window = await methods["primary_event_window"](source, self)
+        current_source, methods = _economic_access(store)
+        if current_source is not source:
+            raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+        previous, batches = methods["primary_event_window_parts"](source, self, window)
+        _sequence, revision = (0, None) if previous is None else previous
+        for saved in batches:
+            for ordinal, delivery in enumerate(saved.transition.events):
+                current_source, methods = _economic_access(store)
+                if current_source is not source:
+                    raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+                methods["primary_delivery_owner"](source, store, self, caller=True)
+                clock = self._clock()
+                if clock.now_utc_ns() < delivery.due_utc_ns:
+                    await self.waiter.wait_until(
+                        clock.monotonic_ns() + delivery.due_utc_ns - clock.now_utc_ns()
+                    )
+                current_source, methods = _economic_access(store)
+                if current_source is not source:
+                    raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+                methods["primary_delivery_owner"](source, store, self, caller=True)
+                current = self._clock()
+                event = delivery.event
+                stamp = EventStamp(
+                    scope=self.scope,
+                    received_mono_ns=current.monotonic_ns(),
+                    received_utc_ns=current.now_utc_ns(),
+                    event_time_ms=event.stamp.event_time_ms,
+                    transaction_time_ms=event.stamp.transaction_time_ms,
+                )
+                received = type(event).model_validate(
+                    {
+                        **{name: getattr(event, name) for name in type(event).model_fields},
+                        "stamp": stamp,
+                    },
+                    strict=True,
+                )
+                methods["primary_event_received"](source, self, window, saved, ordinal, received)
+                yield received
+            current_source, methods = _economic_access(store)
+            if current_source is not source:
+                raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+            methods["primary_batch_completed"](source, self, window, saved)
+            await self.store.acknowledge(
+                self.scope, sequence=saved.sequence, expected_revision=revision
+            )
+            current_source, methods = _economic_access(store)
+            if current_source is not source:
+                raise ValueError("PAPER_PRIMARY_EVENT_SOURCE_CHANGED")
+            cursor = await methods["primary_event_cursor"](source, self)
+            if cursor is None:
+                raise RuntimeError("committed event cursor unavailable")
+            _sequence, revision = cursor
+
     async def events(self) -> AsyncIterator[UserEvent]:
         """At-least-once: actual committed batches, cursor ACK after their last yield."""
+        store = self.store
+        source, methods = _economic_access(store)
+        if source is not None:
+            methods["primary_delivery_owner"](source, store, self, caller=True)
+            native_events = self._primary_events(store, source, methods)
+            try:
+                async for event in native_events:
+                    yield event
+            finally:
+                await native_events.aclose()
+            return
         previous = self.store.cursor(self.scope)
         sequence, revision = (0, None) if previous is None else previous
         for saved in self.store.batches(self.scope, after=sequence, limit=256):

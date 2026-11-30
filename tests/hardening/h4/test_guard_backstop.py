@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from tests.hardening.h4.catalogue import expected_n13
 from tests.hardening.h4.drift import (
     ETH_KEY,
     DriftRig,
@@ -142,7 +143,7 @@ def unadopted_gps(answer: bool | None, *, make: Make = h4_rig) -> None:
         assert h4.key in run.verdicts.blocked_keys
         kinds = {a.kind for a in run.verdicts.actions if a.target_id == h4.notes["guard_algo"]}
         assert kinds == {RepairKind.ADOPT_ORDER}
-    assert [len(r.n13_queries) for r in runs] == [4 * 7, 0, 0, 0]
+    assert [r.n13_queries for r in runs] == [expected_n13(h4), (), (), ()]
     assert signature_tail(runs)
     assert not h4.recon.entries_allowed()
     assert reducing_writes(h4.log()) == []

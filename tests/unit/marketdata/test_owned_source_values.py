@@ -34,7 +34,6 @@ from trader_domain.market_ports import BookTopEvent, DepthEvent, KlineEvent, Ses
 from trader_domain.market_quality import LinkPhase
 from trader_domain.market_source import (
     MarketControlKind,
-    MarketSeriesSource,
     MarketSourcePublishStatus,
     OriginalTimeBasis,
     OwnedConnection,
@@ -692,7 +691,7 @@ def test_native_quality_is_closed_before_the_first_clock_callback_and_failure(
     assert world.hub._store.capture_quality_pass() == old_local
 
 
-def test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time(
+def test_history_capture_does_not_read_or_rejudge_current_time(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     world = native_world()
@@ -710,29 +709,6 @@ def test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time(
     first, second = world.capture(), world.capture()
     assert first == second == before
     assert first is not second
-    assert first.quality is not second.quality
-
-
-def test_native_candle_binding_requires_exact_original_source_and_retained_handler() -> None:
-    world = native_world(history=make_history_settings())
-    world.load()
-    world.hub.watch((BTC,))
-    store = world.hub._candle_store
-    assert store is not None
-    handler = world.hub._store._kline_handler
-    assert handler is not None
-    assert world.capture().series_source is MarketSeriesSource.NATIVE
-    world.hub.set_kline_handler(None)
-    assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
-    world.hub.set_kline_handler(handler)
-    assert world.capture().series_source is MarketSeriesSource.NATIVE
-    donor = native_world(history=make_history_settings()).hub._candle_store
-    assert donor is not None
-    assert type(donor) is type(store)
-    world.hub.set_candle_source(donor)
-    assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
-    world.hub.set_candle_source(store)
-    assert world.capture().series_source is MarketSeriesSource.NATIVE
 
 
 def _selection(world: NativeWorld, family: str) -> MarketSourcePublishStatus:

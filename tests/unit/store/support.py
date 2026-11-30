@@ -2,13 +2,15 @@
 seam of the volume check (``FakeMounts``, Linux port task L2) and a recording ``LockWaiter``.
 
 Nothing here sleeps to synchronise, and no wait is unbounded: every wait on a helper process or on
-one of its pipes ends after ``CHILD_TIMEOUT_S``, so a wedged helper (a disk that stalls, a lock
-that never frees) fails the test instead of hanging the run. Helper processes are signalled and
+one of its pipes is bounded, so a wedged helper (a disk that stalls, a lock that never frees) fails
+the test instead of hanging the run. ``read_line`` can give a measured protocol its own finite wait;
+process/pipe retirement and READY keep ``CHILD_TIMEOUT_S``. Helper processes are signalled and
 awaited through a pidfd (Linux port task L3: ``pidfd_open``, ``pidfd_send_signal`` and ``poll``).
 """
 
 import contextlib
 import hashlib
+import math
 import os
 import queue
 import select
@@ -283,13 +285,22 @@ class Child:
         self._stdout = PipeReader(process.stdout)
         self._stderr = PipeReader(process.stderr)
 
-    def read_line(self) -> str:
-        """Wait for a line of the child; fail with its stderr when it ends or stays silent."""
+    def read_line(self, *, protocol_timeout_s: float | None = None) -> str:
+        """Read one protocol line; an explicit wait never extends process/pipe retirement."""
+        if protocol_timeout_s is not None and (
+            type(protocol_timeout_s) not in (int, float)
+            or not math.isfinite(protocol_timeout_s)
+            or protocol_timeout_s <= 0
+        ):
+            raise ValueError("protocol_timeout_s must be finite and positive")
         try:
-            line = self._stdout.next_line(timeout_s())
+            line = self._stdout.next_line(
+                timeout_s() if protocol_timeout_s is None else protocol_timeout_s
+            )
         except TimeoutError:
             message = (
-                f"child printed nothing within {timeout_s()} s; "
+                "child printed nothing within "
+                f"{timeout_s() if protocol_timeout_s is None else protocol_timeout_s} s; "
                 f"stderr so far: {self._stderr.text_so_far(0.0)}"
             )
             raise TimeoutError(message) from None

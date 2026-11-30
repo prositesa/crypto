@@ -6,6 +6,7 @@ not read back from ``keys.py``, so a changed default fails the test.
 
 import re
 from collections.abc import Mapping
+from decimal import Decimal
 
 import pytest
 
@@ -51,7 +52,10 @@ def settings() -> Settings:
 
 # name -> (expected default, decision it comes from)
 USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
+    "exec.recv_window_write_ms": (3000, "P5 C-04/E3 sections 6/13"),
+    "exec.acceptance_margin_ms": (1000, "P5 E3 sections 6/13"),
     "exec.report_wait_ms": (8000, "P5 E11, EX-03"),
+    "exec.intake.ai_max_per_min": (10, "P5 E18: per-service AI intent intake per minute"),
     "exec.gate.read_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
     "exec.gate.write_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
     # RD-Q-17/18/19 resolution: GO LIVE at the lowest level, L1
@@ -64,6 +68,10 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     # RD-Q-14: hold under exchange-side protection
     "ai_outage.position_policy": (PositionPolicy.HOLD_PROTECTED, "RD-Q-14"),
     "ai_outage.flatten_after_s": (14_400, "AI_AGENT.md (used only with FLATTEN_AFTER)"),
+    # AI-HEALTH-PRODUCER-20261121: a brain counts after 300 s READY (AI_AGENT.md AG-14) and while
+    # its last good answer is at most 25 h old
+    "ai.aal.recover_hold_s": (300, "AI_AGENT.md AG-14, GL O-01"),
+    "ai.health.evidence_max_age_s": (90_000, "readme-answers AI-HEALTH-PRODUCER-20261121"),
     # RD-Q-21: data minimisation toward external providers
     "privacy.external_absolute_values": (False, "RD-Q-21, SC 12"),
     # Every provider starts DISABLED (GL 2.5) until the user enables it. Gemini may be enabled since
@@ -287,6 +295,26 @@ def test_every_key_with_a_default_appears_in_the_settings(settings: Settings) ->
     assert not (unset & set(settings.values))
 
 
+# Typed independently from the five literals in P5 E15, not derived from the registry.
+PHASE_5_PAPER_DEFAULTS: Mapping[str, object] = {
+    "paper.latency.source": "MEASURED_REST_RTT",
+    "paper.impact.coefficient": Decimal(0),
+    "paper.queue.ahead_factor": Decimal("1.0"),
+    "paper.fault.rate": Decimal("0.002"),
+    "paper.seed": 1,
+}
+
+
+@pytest.mark.parametrize("name", sorted(PHASE_5_PAPER_DEFAULTS))
+def test_paper_model_defaults_reach_settings_without_an_execution_owner(
+    settings: Settings, name: str
+) -> None:
+    expected = PHASE_5_PAPER_DEFAULTS[name]
+    assert settings.values[name] == expected
+    assert type(settings.values[name]) is type(expected)
+    assert {key.name for key in k.PHASE_5_PAPER_KEYS} == set(PHASE_5_PAPER_DEFAULTS)
+
+
 def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     """A new key must come with a row in this file, so its default is a reviewed decision."""
     covered = set(USER_DECISION_DEFAULTS) | set(SECURITY_TABLE_DEFAULTS)
@@ -306,6 +334,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(PHASE_5_JOURNAL_DEFAULTS)
     covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # P5 E12: typed in in test_protection_keys.py
     covered |= set(PHASE_5_TOOL_DEFAULTS)  # P5 E14 (C-26): typed in in test_tool_keys.py
+    covered |= set(PHASE_5_PAPER_DEFAULTS)  # P5 E15: original fixed keyless model defaults.
     covered |= set(PHASE_5_STREAM_DEFAULTS)  # Phase 5 task E9: typed in test_stream_keys.py
     covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # Phase 5 task E12: test_protection_keys.py
     covered |= set(PHASE_5_RECON_DEFAULTS)  # Phase 5 task E13: test_recon_keys.py

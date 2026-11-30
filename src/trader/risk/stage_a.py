@@ -19,7 +19,11 @@ from trader_domain.contract_family import ContractFamily, ContractVenue, Underly
 from trader_domain.risk_evaluate import derive_inputs
 from trader_domain.risk_inputs import SeriesCompleteness
 from trader_domain.risk_limits import RiskMethod
-from trader_domain.risk_replay import decode_decision_context
+from trader_domain.risk_replay import (
+    DecisionContextV2,
+    DecisionContextV3,
+    decode_decision_context,
+)
 from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import InstrumentKey
 
@@ -95,6 +99,23 @@ def _key(value: InstrumentKey) -> InstrumentKey:
     return InstrumentKey(segment=value.segment, symbol=value.symbol)
 
 
+_CANDLE_SCALARS: tuple[tuple[str, type[object]], ...] = (
+    ("symbol", str),
+    ("open_time_ms", int),
+    ("close_time_ms", int),
+    ("trades", int),
+    ("closed", bool),
+    ("open", Decimal),
+    ("high", Decimal),
+    ("low", Decimal),
+    ("close", Decimal),
+    ("volume", Decimal),
+    ("quote_volume", Decimal),
+    ("taker_buy_volume", Decimal),
+    ("taker_buy_quote_volume", Decimal),
+)
+
+
 def _candle(value: Candle) -> Candle:
     if type(value) is not Candle:
         raise ValueError("an exact original Candle is required")
@@ -104,27 +125,14 @@ def _candle(value: Candle) -> Candle:
         or type(value.source) is not CandleSource
     ):
         raise ValueError("candle original enum types must be exact")
-    # Candle's public constructor checks all original integer/string/bool fields,
-    # finite price/volume bounds and OHLC/bucket relations. It preserves forming,
-    # mark, zero-price/volume and other welltyped negative-quality originals.
-    return Candle(
-        symbol=value.symbol,
-        timeframe=value.timeframe,
-        kind=value.kind,
-        source=value.source,
-        open_time_ms=value.open_time_ms,
-        close_time_ms=value.close_time_ms,
-        open=_decimal(value.open),
-        high=_decimal(value.high),
-        low=_decimal(value.low),
-        close=_decimal(value.close),
-        volume=_decimal(value.volume),
-        quote_volume=_decimal(value.quote_volume),
-        trades=value.trades,
-        taker_buy_volume=_decimal(value.taker_buy_volume),
-        taker_buy_quote_volume=_decimal(value.taker_buy_quote_volume),
-        closed=value.closed,
-    )
+    # VALIDATE-AT-BOUNDARY-20261121: a Candle is a frozen dataclass whose constructor
+    # already checked its integer/string/bool fields, finite price/volume bounds and
+    # OHLC/bucket relations. Its exact field types are checked here and the same
+    # immutable bar is kept (measured DIAG-PERSIST-3993f00c-B: rebuilding ~2,500 bars
+    # re-ran that validation, 0.15 s of a 0.57 s profiled collection).
+    if any(type(getattr(value, name)) is not kind for name, kind in _CANDLE_SCALARS):
+        raise ValueError("candle original scalar types must be exact")
+    return value
 
 
 def _bars(value: tuple[Candle, ...]) -> tuple[Candle, ...]:
@@ -247,6 +255,7 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
     bar_clock: BarClock,
     method: RiskMethod,
     instrument_references: Mapping[InstrumentKey, InstrumentKey] | None = None,
+    decoded: DecisionContextV2 | DecisionContextV3 | None = None,
 ) -> StageACapture:
     """Own actual originals, replay all anchors, derive ONCE and compare FULL outputs.
 
@@ -254,6 +263,8 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
     actual supplied uncertainty is retained; this API does not authenticate a
     clock bracket or retrofit a stronger uncertainty into earlier derived data.
     Native statistics unavailability propagates without a fabricated verdict.
+    ``decoded`` is the caller's own decode of these same bytes (decoded once,
+    DECODE-ONCE-AT-BOUNDARY-20261121); the replay below still checks every anchor.
     """
     if type(context_bytes) is not bytes or type(expected_record_bytes) is not bytes:
         raise ValueError("Stage A association requires actual canonical stored bytes")
@@ -267,7 +278,11 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
         owned_references = _references(instrument_references)
     except AttributeError as exc:
         raise ValueError("the Stage A original graph has missing fields") from exc
-    context = decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
+    context = (
+        decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
+        if decoded is None
+        else decoded
+    )
     context.replay(
         expected_context_hash=expected_context_hash,
         expected_release_sha256=expected_release_sha256,

@@ -204,6 +204,34 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     assert "TMPDIR" not in gate.child_environment({})  # the Docker legs keep their own /tmp
 
 
+def test_a_router_leg_prints_short_tracebacks_without_argument_reprs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """NATIVE-PATH-77cd0022-B (2026-11-21): a failed native test made pytest's long traceback
+    render its arguments' reprs over the runtime object graph past the 2-minute timeout, and
+    trader-test stopped answering ssh. The command a router part really runs (``_InnerRun.pytest``
+    on the part's paths) carries exactly one --tb, and it is --tb=short."""
+    commands: list[tuple[list[str], str]] = []
+
+    def fake_run(command: Sequence[str], **kwargs: Any) -> SimpleNamespace:
+        commands.append((list(command), str(kwargs["cwd"])))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    for part in ("A", "B"):
+        paths = gate.router_paths(RUN, KEY, part)
+        run = gate._InnerRun.__new__(gate._InnerRun)
+        watch = SimpleNamespace(now_ns=lambda: 0, seconds_since=lambda _start: 0.0)
+        vars(run).update(paths=paths, source=paths.source, watch=watch, steps={})
+        run.pytest(part, ["tests/x.py"])
+        command, cwd = commands.pop()
+        assert (command[:3], cwd) == ([paths.python, "-m", "pytest"], paths.work)
+        assert [arg for arg in command if arg.startswith("--tb")] == ["--tb=short"]
+        assert command[-1] == "tests/x.py"
+        assert run.steps[f"pytest-{part}"]["exit"] == 0
+    assert commands == []
+
+
 def _basetemp(paths: gate.InnerPaths) -> str:
     leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
     (option,) = [arg for arg in leg if arg.startswith("--basetemp=")]
@@ -269,6 +297,7 @@ def test_the_inner_router_options_go_together_and_only_with_router_modes() -> No
         ("tests/x.py::test_a[1-2]", "tests/y.py::C::test_b"),
         ("-k", "a and not b", "-m", "slow", "-x", "-q", "-v", "tests"),
         ("-k", "x y", "tests/x.py"),
+        ("-rP", "tests/x.py::test_a"),
     ],
 )
 def test_node_ids_under_tests_and_a_few_flags_are_accepted(args: tuple[str, ...]) -> None:
@@ -287,6 +316,7 @@ def test_node_ids_under_tests_and_a_few_flags_are_accepted(args: tuple[str, ...]
         ("../tests/x.py",), ("tests/../src",), ("tests/./x.py",), ("src/trader",),
         ("tests/x.py::",),
         ("-k",), ("-k", "--basetemp=/data/tape"), ("-m", "-x"), ("-xq",), ("-kfoo",),
+        ("-rA",), ("-r", "P"),
         ("--exitfirst",), ("tests//x.py",), ("tests/.hidden",), ("tests/x.py\n",), ("",),
         ("tests\\x.py",), ("-k", "a\nb"),
     ],
@@ -1160,7 +1190,9 @@ def test_each_part_runs_under_its_own_uid_broker_as_a_docker_leg(
     argv = gate.router_part_argv(RUN, KEY, job, part)
     assert argv[:5] == [
         "/usr/local/bin/python3.14", "-I",
-        f"/data/test-runs/{RUN}/work/scripts/linux_uid_peer_fixture.py",
+        "/run/si5-e18-tool-fixture/inputs/code/scripts/linux_uid_peer_fixture.py"
+        if job.mode == "pytest" and job.leg == "B"
+        else f"/data/test-runs/{RUN}/work/scripts/linux_uid_peer_fixture.py",
         f"--lifetime={budget + 30}", "--",
     ]  # fmt: skip
     assert argv[5:] == gate.router_child_argv(RUN, KEY, job, part)
@@ -1227,11 +1259,12 @@ def _leg(leg: str, report: object, code: int = 0) -> dict[str, Any]:
 class _FakeRouter:
     """Answers the ssh and scp calls of one router run as the router would."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Original transport faults plus independent Root courier upload.
         self,
         result: dict[str, Any] | None,
         *,
         upload: int = 0,
+        courier_upload: int = 0,
         start: int = 0,
         fetch: bool = True,
         busy: bool = False,
@@ -1242,12 +1275,14 @@ class _FakeRouter:
             result, upload, start, fetch, busy,
         )  # fmt: skip
         self.named, self.interrupt = named, interrupt
+        self.courier_upload = courier_upload
         self.probe = (0, f"{HOST_KEY_NOTICE}\n{TEST_CONTAINER}")  # the target check's answer
         self.asked: list[str] = []  # the targets whose link the run asked for
         self.calls: list[list[str]] = []
         self.kinds: list[str] = []
         self.job: dict[str, Any] = {}
         self.members: list[str] = []
+        self.courier_sha = ""
 
     def __call__(
         self, argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
@@ -1255,6 +1290,15 @@ class _FakeRouter:
         argv = list(argv)
         self.calls.append(argv)
         assert timeout_s > 0
+        if argv[0] == "scp" and argv[-2] == "./payload.tar.gz":
+            self.kinds.append("courier")
+            assert (
+                hashlib.sha256((cwd / "payload.tar.gz").read_bytes()).hexdigest()
+                == self.courier_sha
+            )
+            target = TARGETS[self.asked[-1]]
+            assert argv[-1] == f"{target.host}:/run/si5-e18-input-{RUN}.tar.gz"
+            return self.courier_upload, ""
         if argv[0] == "scp" and argv[-2].startswith("./"):
             self.kinds.append("upload")
             with tarfile.open(cwd / argv[-2]) as archive:
@@ -1272,11 +1316,15 @@ class _FakeRouter:
         assert argv[-1].startswith(f"export PATH={gate.ROUTER_SYSTEM_PATH} && ")
         command = argv[-1].removeprefix(f"export PATH={gate.ROUTER_SYSTEM_PATH} && ")
         answers = {"probe": self.probe, "mkrun": (0, f"{self.named}\n{HOST_KEY_NOTICE}\n"),
-                   "clean": (0, "")}  # fmt: skip
+                   "clean": (0, ""), "prestart-clean": (0, "")}  # fmt: skip
         kind = (
             "probe" if command == gate.target_command()
             else "mkrun" if command.startswith("exec setpriv --reuid=1000 ")
-            else "clean" if "router-clean" in command
+            else "prestart-clean" if command == gate._e18_prestart_clean_command(RUN)
+            else "clean" if "router-clean" in command or (
+                self.courier_sha
+                and shlex.split(command)[-3:] == [RUN, self.courier_sha, "clean"]
+            )
             else "start"
         )  # fmt: skip
         self.kinds.append(kind)
@@ -1324,6 +1372,21 @@ def _main(argv: list[str], fake: _FakeRouter, monkeypatch: pytest.MonkeyPatch) -
         fake.asked.append(name)
         return RouterLink(TARGETS[name], "ssh", "scp", fake)
 
+    def courier(staging: Path, pack: Path, arch: str) -> dict[str, Any]:
+        # This helper tests SSH/SCP orchestration with opaque input DATA, not Core wheel trust.
+        # The actual UID/DAC integration node exercises the real producer and offline installer.
+        assert arch == "aarch64"
+        data = pack.read_bytes()
+        (staging / "payload.tar.gz").write_bytes(data)
+        fake.courier_sha = hashlib.sha256(data).hexdigest()
+        return {
+            "purpose": "opaque transport fixture only; no Core verification claimed",
+            "sha256": fake.courier_sha,
+            "arch": arch,
+            "source_pack_sha256": hashlib.sha256(pack.read_bytes()).hexdigest(),
+        }
+
+    monkeypatch.setattr(gate, "_e18_courier", courier)
     monkeypatch.setattr(RouterLink, "default", classmethod(default))
     return gate.main(argv)
 
@@ -1334,13 +1397,15 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
     fake = _FakeRouter(_result(_leg("A", PASSING)))
     argv = ["router-pytest", "--leg", "A", "--label", LABEL, "--", "-k", "a and b"]
     assert _main(argv, fake, monkeypatch) == EXIT_GREEN
-    assert fake.kinds == ["probe", "mkrun", "upload", "start", "fetch", "clean"]
+    assert fake.kinds == ["probe", "mkrun", "courier", "upload", "start", "fetch", "clean"]
     assert fake.calls[0][-3:] == [
         "--",
         "root@172.31.0.3",
         gate.remote_command(gate.target_command()),
     ]
-    assert fake.calls[-1][-1] == gate.remote_command(gate.clean_command(RUN))
+    assert fake.calls[-1][-1] == gate.remote_command(
+        gate._e18_command(RUN, fake.courier_sha, "clean")
+    )
     assert fake.job["mode"] == "pytest"
     assert (fake.job["leg"], fake.job["args"], fake.job["files"]) == ("A", ["-k", "a and b"], 2)
     assert sorted(fake.members) == ["job.json", "work", "work/requirements-dev.lock",
@@ -1367,12 +1432,13 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
 @pytest.mark.parametrize(
     ("fake", "kinds"),
     [
-        (_FakeRouter(None, upload=1), ["probe", "mkrun", "upload", "clean"]),
+        (_FakeRouter(None, upload=1), ["probe", "mkrun", "courier", "upload", "clean"]),
         (
             _FakeRouter(None, start=1, fetch=False),
-            ["probe", "mkrun", "upload", "start", "fetch", "clean"],
+            ["probe", "mkrun", "courier", "upload", "start", "fetch", "clean"],
         ),
-        (_FakeRouter(None, busy=True), ["probe", "mkrun", "upload", "start", "clean"]),
+        (_FakeRouter(None, busy=True), ["probe", "mkrun", "courier", "upload", "start", "clean"]),
+        (_FakeRouter(None, courier_upload=1), ["probe", "mkrun", "courier", "prestart-clean"]),
     ],
 )
 def test_the_run_directory_is_removed_when_the_run_fails(
@@ -1385,7 +1451,12 @@ def test_the_run_directory_is_removed_when_the_run_fails(
     del laptop
     assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
     assert fake.kinds == kinds
-    assert fake.calls[-1][-1] == gate.remote_command(gate.clean_command(RUN))
+    cleanup = (
+        gate._e18_prestart_clean_command(RUN)
+        if fake.courier_upload
+        else gate._e18_command(RUN, fake.courier_sha, "clean")
+    )
+    assert fake.calls[-1][-1] == gate.remote_command(cleanup)
     if fake.busy:
         assert f"the router is busy: run {OTHER} holds" in capsys.readouterr().out
 
@@ -1585,8 +1656,10 @@ def test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run(
     fake = _FakeRouter(None, interrupt=True)
     with pytest.raises(KeyboardInterrupt):
         _main(["router-gate", "--label", LABEL], fake, monkeypatch)
-    assert fake.kinds == ["probe", "mkrun", "upload", "start", "clean"]
-    assert fake.calls[-1][-1] == gate.remote_command(gate.clean_command(RUN))
+    assert fake.kinds == ["probe", "mkrun", "courier", "upload", "start", "clean"]
+    assert fake.calls[-1][-1] == gate.remote_command(
+        gate._e18_command(RUN, fake.courier_sha, "clean")
+    )
 
 
 def test_a_run_whose_name_never_came_back_is_left_to_the_sweep(
@@ -3024,7 +3097,10 @@ def test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it
             assert call[-2] == target.host
         else:  # scp: its remote side is the target's run directory
             remote = call[-1] if call[-2].startswith("./") else call[-2]
-            assert remote.startswith(f"{target.host}:/data/test-runs/{RUN}/")
+            if call[-2] == "./payload.tar.gz":
+                assert remote == f"{target.host}:/run/si5-e18-input-{RUN}.tar.gz"
+            else:
+                assert remote.startswith(f"{target.host}:/data/test-runs/{RUN}/")
         assert not any(host in " ".join(call) for host in elsewhere)
     summary = json.loads((laptop / "summary.json").read_text("utf-8"))
     assert summary["target"] == {
@@ -3070,7 +3146,7 @@ def test_a_busy_target_names_its_own_lock(
     fake.probe = (0, f"{gate.TARGET_MARKER}trader-test3 0\n")
     argv = ["router-gate", "--label", LABEL, "--target", "test3"]
     assert _main(argv, fake, monkeypatch) == EXIT_INFRA
-    assert fake.kinds == ["probe", "mkrun", "upload", "start", "clean"]
+    assert fake.kinds == ["probe", "mkrun", "courier", "upload", "start", "clean"]
     assert (
         f"the router is busy: run {OTHER} holds root@172.31.0.5:/data/test-runs/.runner.lock"
     ) in capsys.readouterr().out
@@ -3091,6 +3167,14 @@ def test_the_router_commands_take_the_target_and_default_to_test() -> None:
     adv12 = ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-role"]
     assert gate._router_job_of(parse([*adv12, "--target", "test3"])) == RouterJob(
         "pytest", "A", (), "sbox-installed-role", "test3"
+    )
+    gate_read = ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-gate-read"]
+    assert gate._router_job_of(parse([*gate_read, "--target", "test3"])) == RouterJob(
+        "pytest", "A", (), "sbox-installed-gate-read", "test3"
+    )
+    gate_write = ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-gate-write"]
+    assert gate._router_job_of(parse([*gate_write, "--target", "test3"])) == RouterJob(
+        "pytest", "A", (), "sbox-installed-gate-write", "test3"
     )
     for command in ("router-inner", "router-clean", "router-role-inner"):
         with pytest.raises(SystemExit):  # the router side reads its target from the job only

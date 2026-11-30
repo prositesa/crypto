@@ -323,7 +323,11 @@ class MeasuredScenarioInputs(HubRiskInputs):
 
     def operating(self, venue: VenueId | None = None) -> OperatingFacts | VenueOperatingFacts:
         if venue is None:
-            return super().operating().model_copy(update={"ai_available": True})
+            return (
+                super()
+                .operating()
+                .model_copy(update={"ai_available": True, "malformed_ai_response": False})
+            )
         return (
             super()
             .operating(venue)

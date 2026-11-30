@@ -99,6 +99,30 @@ proven cause and verify its affected scope; then the one final train, exact-head
 review association, ordinary merge and closure publication. Existing GREEN
 components and unchanged mutation evidence are retained.
 
+## Retained dependency repair
+
+The carrier now adopts13 exact files from approved PR188 head
+`8119dbe877d38fed758b2d083db196b6a8bbb43e`: AnyIO4.15.1 becomes4.16.0 with the
+already approved pure-wheel hash. The other56 package versions/hashes, standalone
+SafeBox lock, product source tree and Tool5e remain unchanged. The existing
+native resolution, release-age records and real peer-EOF controls are reused;
+their earlier results do not qualify this new composition.
+
+The native prefix identified allocation10901 in the original debt testcase:
+its owning loop generation40 closed with that stream still present, without an
+observed close or physical retirement. The next noop setup finalized the same
+transport. Across the run there were2381 allocations and2380 physical retirements;
+observer errors/overflow were0. The precise original HTTP request is not inferred.
+AnyIO4.16 includes the upstream connected-stream cancellation cleanup for the
+source gap present in4.15.1. Existing caller-cancellation and deadline guards stay.
+
+Two other failures in this diagnostic are separate: the committed-settings case
+refused its initial Phase3 match, and rollback's initial preparation exhausted its
+original90-second wait with shown MD-52 breadth failure. Both passed the earlier
+uninstrumented native qualification. Their raw initial predicates require narrow
+measurement on the dependency composition; no new budget or fabricated health
+has been introduced. Current checks and the required final train remain OPEN.
+
 ## Accepted scope decisions
 
 The51-item SIMPLIFY-P5-CLOSURE-20261127 amendment is authoritative.

@@ -24,7 +24,9 @@ USDC = {"category": "linear", "symbol": "BTCPERP"}
 
 
 def _document() -> dict[str, object]:
-    return json.loads(json.dumps(read_document(Venue.BYBIT)))
+    document: object = json.loads(json.dumps(read_document(Venue.BYBIT)))
+    assert isinstance(document, dict)
+    return document
 
 
 def _table(document: Mapping[str, object]) -> AllowList:
@@ -73,7 +75,10 @@ def test_usdc_perpetual_write_stays_refused_without_changing_any_write_row() -> 
 
 def test_an_exact_non_get_read_does_not_apply_get_product_aliases() -> None:
     document = _document()
-    for row in document["rows"]:
+    rows = document["rows"]
+    assert isinstance(rows, list)
+    for row in rows:
+        assert isinstance(row, dict)
         if row["id"] == "BY-R-QUERY-API":
             row["method"] = "POST"
             # Synthetic non-GET READ row: do not repurpose the real /user/
@@ -130,7 +135,10 @@ def test_malformed_or_cross_product_aliases_fail_the_entire_table(aliases: objec
 
 def test_an_alias_never_licenses_an_unlicensed_target() -> None:
     document = _document()
-    for row in document["rows"]:
+    rows = document["rows"]
+    assert isinstance(rows, list)
+    for row in rows:
+        assert isinstance(row, dict)
         row["licensed"] = False
     with pytest.raises(AllowlistDataError, match="built licensed target"):
         _table(document)

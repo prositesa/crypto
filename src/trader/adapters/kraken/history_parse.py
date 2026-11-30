@@ -42,10 +42,12 @@ def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
 def _json_decimal(text: str) -> Decimal:
     value = Decimal(text)
     parts = value.as_tuple()
+    exponent = parts.exponent
     if (
         not value.is_finite()
+        or not isinstance(exponent, int)
         or len(parts.digits) > DECIMAL_MAX_DIGITS
-        or abs(parts.exponent) > DECIMAL_MAX_EXPONENT
+        or abs(exponent) > DECIMAL_MAX_EXPONENT
     ):
         raise CanonicalJsonError("Kraken numeric domain bound")
     return value

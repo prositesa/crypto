@@ -71,11 +71,15 @@ def stored_summary(
     book: RiskBook,
 ) -> Iterator[tuple[ExecutionSummaryRepository, WriterThread, str, InstrumentKey]]:
     clock = ManualClock(0, 0)
-    core = WriterThread(core_database_settings(path, busy_timeout_ms=500), clock)
+    core = WriterThread(
+        core_database_settings(path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     paper = None
     try:
         if book is not RiskBook.LIVE:
-            paper = WriterThread(paper_database_settings(path, busy_timeout_ms=500), clock)
+            paper = WriterThread(
+                paper_database_settings(path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+            )
         owner = core if paper is None else paper
         view = make_reservation(book=book, venue=segment, symbol=symbol, quantity=D(2))
         ledger = reserve(
@@ -121,8 +125,14 @@ def stored_summary(
             },
             strict=True,
         )
-        fills = [
-            fill_type(
+        fills = []
+        for identity, child, quantity, price, fee, asset in (
+            ("f-1", first, "0.4", "100", "0.04", "USDT"),
+            ("f-2", second, "1", "101", "-0.01", "USDT"),
+            ("f-3", second, "0.6", "102", "0.06", "USDC"),
+        ):
+            assert child.order_id is not None
+            fill = fill_type(
                 book=book,
                 venue_id=key.venue,
                 venue=segment,
@@ -143,12 +153,7 @@ def stored_summary(
                 ownership="OWN",
                 ts_utc_ns=0,
             )
-            for identity, child, quantity, price, fee, asset in (
-                ("f-1", first, "0.4", "100", "0.04", "USDT"),
-                ("f-2", second, "1", "101", "-0.01", "USDT"),
-                ("f-3", second, "0.6", "102", "0.06", "USDC"),
-            )
-        ]
+            fills.append(fill)
 
         def commit(writer: WriterConnection) -> None:
             with writer.transaction():
@@ -164,6 +169,11 @@ def stored_summary(
         if paper is not None:
             paper.close()
         core.close()
+
+
+def test_execution_summary_pins_its_subject_constants() -> None:
+    assert RiskBook.LIVE.value == "LIVE"
+    assert RiskBook.PAPER.value == "PAPER"
 
 
 @pytest.mark.parametrize(("segment", "symbol"), VENUES)

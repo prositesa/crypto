@@ -35,7 +35,7 @@ class ExecutionRows:
     audit_sequence: int
 
 
-def _request(intent_id: str, book: RiskBook, key: InstrumentKey) -> None:
+def _request(intent_id: object, book: object, key: object) -> None:
     if not isinstance(intent_id, str) or not intent_id or "\x00" in intent_id:
         raise ValueError("EXECUTION_SUMMARY_INTENT_REQUIRED")
     if not isinstance(book, RiskBook) or not isinstance(key, InstrumentKey):
@@ -89,8 +89,8 @@ class ExecutionSummaryRepository:
     ) -> ExecutionRows:
         scope = (intent_id, book.value, key.venue.value, key.segment.value, key.symbol)
         paper = book is not RiskBook.LIVE
-        order_class = PaperOrderRow if paper else OrderRow
-        fill_class = PaperFillRow if paper else FillRow
+        order_class: type[SummaryOrder] = PaperOrderRow if paper else OrderRow
+        fill_class: type[SummaryFill] = PaperFillRow if paper else FillRow
         codec = PaperMoneyCodec.DERIVED_V1 if book is RiskBook.PAPER else None
         # Only these fixed table pairs are selected; no request text becomes SQL.
         if paper:
@@ -141,24 +141,24 @@ class ExecutionSummaryRepository:
         orders: list[SummaryOrder] = []
         for identity in order_ids:
             check()
-            row = load_row(reader, order_class, identity, clock, money_codec=codec)
-            if row is None:
+            order_row = load_row(reader, order_class, identity, clock, money_codec=codec)
+            if order_row is None:
                 raise RepositoryError("EXECUTION_SUMMARY_ORDER_DISAPPEARED")
-            orders.append(row)
+            orders.append(order_row)
         fills: list[SummaryFill] = []
         for identity in fill_ids:
             check()
-            row = load_row(reader, fill_class, identity, clock, money_codec=codec)
-            if row is None:
+            fill_row = load_row(reader, fill_class, identity, clock, money_codec=codec)
+            if fill_row is None:
                 raise RepositoryError("EXECUTION_SUMMARY_FILL_DISAPPEARED")
-            fills.append(row)
+            fills.append(fill_row)
         reservations = []
         for identity in reservation_ids:
             check()
-            row = load_row(reader, RiskReservationRow, identity, clock)
-            if row is None:
+            reservation_row = load_row(reader, RiskReservationRow, identity, clock)
+            if reservation_row is None:
                 raise RepositoryError("EXECUTION_SUMMARY_RESERVATION_DISAPPEARED")
-            reservations.append(row)
+            reservations.append(reservation_row)
         check()
         audit_sequence = reader.query("SELECT COALESCE(MAX(seq),0) FROM audit_log")[0][0]
         if type(audit_sequence) is not int:

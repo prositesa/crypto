@@ -115,6 +115,7 @@ def test_v2_does_not_promote_an_unknown_send_outcome() -> None:
 
 
 def test_display_cap_reports_omitted_fee_assets_instead_of_claiming_complete_fees() -> None:
+    assert MAX_TOOL_FEE_ASSETS == 64
     original = report(ContractVenue.USD_M, "BTCUSDT")
     assert original.summary is not None
     summary = replace(

@@ -24,7 +24,7 @@ from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import VenueResult, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
 
 DEADLINE = 10**15
@@ -58,6 +58,10 @@ class Reader:
 
 def face(reader: Reader | None) -> KrakenReconReads:
     return KrakenReconReads(SCOPE, reader)
+
+
+def fixed_reader(body: object) -> Reader:
+    return Reader(lambda _request: body)
 
 
 def logs(data: list[dict[str, object]]) -> dict[str, object]:
@@ -240,9 +244,7 @@ def test_unknown_log_info_is_preserved_without_guessing_a_flow() -> None:
 def test_missing_or_inconsistent_cash_fields_never_become_zero_defaults() -> None:
     for row in (cash(old_balance=None), cash(new_balance="1")):
         result = asyncio.run(
-            face(Reader(lambda _request, data=row: logs([data]))).income_window(
-                START, END, deadline_ns=DEADLINE
-            )
+            face(fixed_reader(logs([row]))).income_window(START, END, deadline_ns=DEADLINE)
         )
         assert result.snapshot is None
         assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
@@ -296,7 +298,7 @@ def test_missing_or_inconsistent_cash_fields_never_become_zero_defaults() -> Non
 def test_ledger_arithmetic_is_exact_under_hostile_decimal_context(
     changes: dict[str, object], expected: set[tuple[str, Decimal]]
 ) -> None:
-    reader = Reader(lambda _request: logs([cash(**changes)]))
+    reader = Reader(lambda _request: logs([cash() | changes]))
     with localcontext() as context:
         context.prec = 2
         context.traps[Inexact] = True
@@ -409,7 +411,7 @@ def test_newest_actual_order_event_wins_without_creating_a_fill() -> None:
 def test_history_cursor_conflicts_missing_cursor_or_failures_never_claim_completion() -> None:
     page = [execution(str(n)) for n in range(25)]
     for body in (elements(page), elements(page, "same")):
-        reader = Reader(lambda _request, answer=body: answer)
+        reader = fixed_reader(body)
         result = asyncio.run(
             face(reader).fills_since(KEY, START, until_ms=END, deadline_ns=DEADLINE)
         )
@@ -437,14 +439,16 @@ def test_history_cursor_conflicts_missing_cursor_or_failures_never_claim_complet
     ],
 )
 def test_bad_or_foreign_execution_order_is_not_data(change: dict[str, object]) -> None:
-    reader = Reader(lambda _request: elements([execution(order=order(**change))]))
+    reader = Reader(lambda _request: elements([execution(order=order() | change)]))
     result = asyncio.run(face(reader).fills_since(KEY, START, until_ms=END, deadline_ns=DEADLINE))
     assert result.snapshot is None
 
 
 def test_missing_bounded_end_or_reader_and_pending_operations_remain_unavailable() -> None:
     reader = Reader(lambda _request: elements([]))
-    result = asyncio.run(face(reader).fills_since(KEY, START, until_ms=None, deadline_ns=DEADLINE))
+    result: VenueResult[object] = asyncio.run(
+        face(reader).fills_since(KEY, START, until_ms=None, deadline_ns=DEADLINE)
+    )
     assert result.snapshot is None
     assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
     assert reader.calls == []

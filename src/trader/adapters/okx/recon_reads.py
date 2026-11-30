@@ -28,7 +28,6 @@ completion checks. No external signer or key holder is installed.
 
 from collections.abc import Callable, Mapping
 from decimal import Decimal
-from types import MethodType
 from typing import Final
 
 from trader.adapters.base.gate_read import GateReader, SignedReads, not_built
@@ -266,13 +265,7 @@ class OkxReconReads(PendingVenueReads):
         if current is None:
             self._history_utc_ns = callback
             return
-        same_bound_method = (
-            isinstance(current, MethodType)
-            and isinstance(callback, MethodType)
-            and current.__self__ is callback.__self__
-            and current.__func__ is callback.__func__
-        )
-        if current is not callback and not same_bound_method:
+        if current != callback:
             raise ValueError("the corrected exchange UTC producer is already bound")
 
     def _base(self, key: InstrumentKey | None) -> dict[str, str]:
@@ -697,6 +690,7 @@ class OkxReconReads(PendingVenueReads):
             if symbol is not None and row.get("instType") == INST_TYPE
             else None
         )
+        components: tuple[tuple[str, Decimal], ...]
         if bill_type == "1" and symbol is None:
             components = (("TRANSFER", change),)
         elif (

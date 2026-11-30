@@ -5,6 +5,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal, Inexact, localcontext
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -27,6 +28,9 @@ from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer
 from trader_domain.outcomes import OutcomeClass
+
+if TYPE_CHECKING:
+    from trader_domain.venue_models import VenueResult
 
 DEADLINE = 10**15
 START = 1_790_000_000_000
@@ -205,10 +209,12 @@ def test_income_pages_keep_original_deadline_and_do_not_double_count_overlap() -
 
 def test_repeated_full_page_or_conflicting_same_bill_id_never_claims_completion() -> None:
     full = [bill(str(n)) for n in range(100)]
+
+    def reader_for(page: list[dict[str, object]]) -> Reader:
+        return Reader(lambda request: okx_data(full if "after" not in request.params else page))
+
     for later in (full, [bill("0", fee="-1", balChg="4")]):
-        reader = Reader(
-            lambda request, page=later: okx_data(full if "after" not in request.params else page)
-        )
+        reader = reader_for(later)
         result = asyncio.run(reads(reader).income_window(START, END, deadline_ns=DEADLINE))
         assert result.snapshot is None
         assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
@@ -405,6 +411,7 @@ def test_one_failed_algo_partition_invalidates_the_whole_history() -> None:
 def test_invalid_window_sends_nothing(operation: str) -> None:
     reader = Reader(lambda _request: okx_data([]))
     face = reads(reader)
+    result: VenueResult[object]
     if operation == "income":
         result = asyncio.run(face.income_window(END, START, deadline_ns=DEADLINE))
     else:

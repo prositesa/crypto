@@ -232,7 +232,7 @@ def _path_request_body(request: ReadRequest) -> bytes:
     # Validate the same routing fields as the named-read API without imposing its
     # identifier-only alphabet on the venue's opaque query values.
     checked = GateReadRequest(request.request_id, request.venue, request.segment, "PATH-READ", {})
-    params = request.params
+    params: object = request.params
     if not isinstance(params, Mapping) or len(params) > MAX_PARAMS:
         raise VerbRefusedError("SBOX_READ_PARAM_REFUSED")
     copied: dict[str, str] = {}

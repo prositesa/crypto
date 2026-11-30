@@ -385,6 +385,7 @@ class KrakenReconReads(PendingVenueReads):
         old, new = number(row, "old_balance"), number(row, "new_balance")
         change = exact_sum(new, old.copy_negate())
         key = None if contract is None else self._key({"tradeable": contract}, None)
+        components: tuple[tuple[str, Decimal], ...]
         if info in _FLOW_INFO:
             components = (("TRANSFER", change),)
         elif info in _TRADE_INFO or info == "funding rate change":

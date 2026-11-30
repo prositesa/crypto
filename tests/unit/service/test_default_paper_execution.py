@@ -1583,6 +1583,7 @@ def test_cancelled_close_observer_retains_original_drain_task(
 
 
 def test_default_paper_execution_pins_its_subject_constants() -> None:
+    assert RiskBook.PAPER.value == "PAPER"
     assert OrderState.CREATED.value == "CREATED"
     assert OrderState.SENT.value == "SENT"
     assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"

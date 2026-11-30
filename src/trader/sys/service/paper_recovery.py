@@ -7,7 +7,7 @@ The durable STATE and its recovery records are committed by that same Writer.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 from hashlib import sha256
 from typing import TYPE_CHECKING, cast
@@ -38,11 +38,18 @@ from trader_domain.paper_cash import cash_scalar
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.paper_ports import PaperIntentContext, PaperSaved, encode_state
 from trader_domain.risk_book import RiskScope, _down
-from trader_domain.risk_inputs import PaperWorkingEntry, RealizedResult, WorkingEntryState
+from trader_domain.risk_inputs import (
+    PaperWorkingEntry,
+    RealizedResult,
+    TradeOutcome,
+    WorkingEntryState,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationItem, ReservationPhase, reservation_views
+from trader_domain.risk_sizing import KellyTerms, kelly_cap, kelly_start
 from trader_domain.risk_state import (
     DAY_NS,
+    KellyBucket,
     RiskObservation,
     RiskPolicy,
     RiskState,
@@ -58,6 +65,7 @@ from trader_domain.venues import margin_model_of, require_binance_segment
 if TYPE_CHECKING:
     import asyncio
     from collections.abc import Callable
+    from decimal import Decimal
 
     from trader.adapters.paper.venue import PaperVenue
     from trader.risk.cash import OpeningCashRequirement
@@ -108,6 +116,8 @@ class NativePaperRecoveryObservation:
     cash_requirements: tuple[OpeningCashRequirement, ...] = ()
     observe_only: bool = False
     risk_policy: RiskPolicy = field(default_factory=RiskPolicy)
+    outcomes: tuple[TradeOutcome, ...] | None = None
+    kelly_terms: KellyTerms | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -913,6 +923,8 @@ def recovery_book_facts(
                     reconciliation_corrected=True,
                     liquidation_reviewed=True,
                     risk_policy=observed.risk_policy,
+                    outcomes=observed.outcomes or (),
+                    closed_equity=_closed_equity(observed, state.scope),
                 ),
             )
         )
@@ -935,6 +947,77 @@ def _realized_results(
         )
         for row in financial.realized_closes
         if row.key.venue in scope.venues
+    )
+
+
+def _closed_equity(observed: NativePaperRecoveryObservation, scope: RiskScope) -> Decimal:
+    financial = observed.history.financial
+    if financial is None or financial.realized_closes is None:
+        raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_CLOSED_RESULT_HISTORY_REQUIRED")
+    value = sum(
+        (
+            (row.seed_terms.fraction() + row.external_flows_terms.fraction())
+            * Fraction(row.usd_price)
+            for row in financial.pools
+            if row.venue in scope.venues
+        ),
+        Fraction(0),
+    )
+    value += sum(
+        (
+            row.net_usd_terms.fraction()
+            for row in financial.realized_closes
+            if row.key.venue in scope.venues
+        ),
+        Fraction(0),
+    )
+    if value < 0:
+        raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_NONNEGATIVE_CLOSED_EQUITY_REQUIRED")
+    return _down(value)
+
+
+def _kelly_updated(
+    state: RiskState, observed: NativePaperRecoveryObservation, closed: Decimal
+) -> RiskState:
+    outcomes = observed.outcomes
+    if outcomes is None:
+        return state  # Calculation DATA alone is not an issued Source performance fact.
+    selected = tuple(
+        row for row in outcomes if row.book is state.book and row.key.venue in state.scope.venues
+    )
+    if not set(state.outcomes_seen) <= {row.trade_ref for row in selected}:
+        raise NativePaperRecoveryHeldError("PAPER_OUTCOME_COMPLETE_CONSUMED_HISTORY_REQUIRED")
+    if not selected:
+        return state
+    terms = observed.kelly_terms
+    if terms is None:
+        raise NativePaperRecoveryHeldError("PAPER_OUTCOME_CURRENT_KELLY_TERMS_REQUIRED")
+    terms = replace(terms, max_fraction=min(terms.max_fraction, state.working.risk_per_trade))
+    buckets = {row.strategy_version_id: row.state for row in state.kelly}
+    pooled = min((row.cap for row in buckets.values()), default=None)
+    high = Fraction(closed) / state.ledger.units.fraction >= state.ledger.hwm_closed_nav.fraction
+    for strategy in sorted({row.strategy_version_id for row in selected}):
+        rows = tuple(row for row in selected if row.strategy_version_id == strategy)
+        prior = buckets.get(strategy)
+        if prior is not None and prior.trades == len(rows):
+            continue
+        if prior is None:
+            prior = kelly_start(terms, at_utc_ns=rows[0].opened_utc_ns, pooled_cap=pooled)
+        buckets[strategy] = kelly_cap(
+            prior,
+            rows,
+            terms=terms,
+            now_utc_ns=observed.corrected_now_ns,
+            at_closed_equity_high=high,
+            pooled_cap=pooled,
+        )
+    return state.model_copy(
+        update={
+            "kelly": tuple(
+                KellyBucket(strategy_version_id=strategy, state=value)
+                for strategy, value in sorted(buckets.items())
+            )
+        }
     )
 
 
@@ -1012,6 +1095,8 @@ def _observe_current_states(
             state = state.model_copy(
                 update={"day": state.day.model_copy(update={"start_equity": opening})}
             )
+        closed = _closed_equity(observed, state.scope)
+        state = _kelly_updated(state, observed, closed)
         liquidation = state.trip(TripKind.LIQUIDATION)
         reviewed = (
             reconciled
@@ -1030,6 +1115,8 @@ def _observe_current_states(
                 RiskObservation(
                     now_ns=observed.corrected_now_ns,
                     equity=_down(equity),
+                    closed_equity=closed,
+                    outcomes=observed.outcomes or (),
                     realized_results=results,
                     day_opening_equity=opening,
                     positions_open=positions_open,
@@ -1070,6 +1157,16 @@ def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEven
         transitions = tuple(
             restore(StateTransition(state=state), facts=facts[state.scope])
             for state in observed.states
+        )
+        transitions = tuple(
+            row.model_copy(
+                update={
+                    "state": _kelly_updated(
+                        row.state, observed, _closed_equity(observed, row.state.scope)
+                    )
+                }
+            )
+            for row in transitions
         )
     records: list[RiskEventRecord | RiskStateRecord] = []
     head = observed.expected.audit_head

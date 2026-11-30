@@ -926,7 +926,10 @@ def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: 
             await open_position(f)
             await _close_at(f, serial=2, bid="95")
             states = _calculation_observe(f, states, RiskPolicy())
-            assert all(state.trip(TripKind.DRAWDOWN) is not None for state in states)
+            assert states[0].scope == RiskScope.aggregate()
+            assert states[0].trip(TripKind.DRAWDOWN) is None
+            assert states[1].scope.venue is VenueId.BINANCE
+            assert states[1].trip(TripKind.DRAWDOWN) is not None
             pending = order(f.r.settings.profiles[0], serial=3, quantity="0.01", price="90")
             f.source.declare(pending)
             await f.r.venue.submit_order(
@@ -947,11 +950,11 @@ def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: 
             states = _calculation_observe(f, states, RiskPolicy())
             await _next_day(f, DAY_NS)
             states = _calculation_observe(f, states, RiskPolicy())
-            for state in states:
-                trip = state.trip(TripKind.DRAWDOWN)
-                assert trip is not None
-                assert trip.flat_since_ns is None
-                assert state.ledger.hwm_nav.fraction == 1
+            assert states[0].trip(TripKind.DRAWDOWN) is None
+            trip = states[1].trip(TripKind.DRAWDOWN)
+            assert trip is not None
+            assert trip.flat_since_ns is None
+            assert states[1].ledger.hwm_nav.fraction == 1
 
     asyncio.run(scenario())
 
@@ -965,7 +968,9 @@ def test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size(tmp_pa
             await _close_at(f, serial=2, bid="99")
             policy = RiskPolicy()
             states = _calculation_observe(f, states, policy)
-            assert all(state.trip(TripKind.LOSS_VELOCITY) is not None for state in states)
+            assert states[0].trip(TripKind.LOSS_VELOCITY) is None
+            assert states[1].scope.venue is VenueId.BINANCE
+            assert states[1].trip(TripKind.LOSS_VELOCITY) is not None
             equity = tuple(state.ledger.equity for state in states)
             await _next_day(f, (policy.loss_cool_s + policy.loss_velocity_window_s) * NS_PER_S)
             states = _calculation_observe(f, states, policy)
@@ -973,8 +978,9 @@ def test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size(tmp_pa
             for state in states:
                 assert state.status is StateStatus.RESTORED
                 assert state.trip(TripKind.LOSS_VELOCITY) is None
-                assert state.resume_remaining == 5
                 assert state.resume_multiplier == Decimal("0.5")
+            assert states[0].resume_remaining == 0
+            assert states[1].resume_remaining == 5
 
     asyncio.run(scenario())
 

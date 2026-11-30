@@ -47,7 +47,7 @@ from trader.recon.recon import PassKind, Recon, ReconPass
 from trader.recon.repairs import RepairExecutor, RepairOutcome, working_entries
 from trader_domain.clock import NS_PER_MS, Clock, ClockOffsetState, OffsetEstimate
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import RealizedResult
+from trader_domain.risk_inputs import RealizedResult, TradeOutcome
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import (
     DAY_NS,
@@ -200,6 +200,8 @@ class BookFacts:
     reconciliation_corrected: bool = False
     liquidation_reviewed: bool = False
     risk_policy: RiskPolicy = field(default_factory=RiskPolicy)
+    outcomes: tuple[TradeOutcome, ...] = ()
+    closed_equity: Decimal | None = None
 
 
 def _income_ns(row: VenueIncome) -> int:
@@ -287,6 +289,8 @@ def _checked_restore(transition: StateTransition, facts: BookFacts) -> StateTran
         RiskObservation(
             now_ns=facts.corrected_now_ns,
             equity=facts.equity_now,
+            closed_equity=facts.closed_equity,
+            outcomes=facts.outcomes,
             positions_open=facts.positions_open,
             reconciled=facts.reconciled,
             active_conditions=tuple(

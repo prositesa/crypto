@@ -1,0 +1,64 @@
+{
+  "schema": "external-reuse-order-stream-v1",
+  "authorship": "Independent synthetic benchmark data; no upstream source or tests copied.",
+  "client_id": "entL0000000000000000000000000000",
+  "order_id": "order-001",
+  "symbol": "BTCUSDT",
+  "quantity": "1.00",
+  "limit_price": "102.00",
+  "fee_asset": "USDT",
+  "cases": [
+    {
+      "id": "partial_duplicate_final",
+      "scope": "Common quantity/identity replay; fee assertions only for models exposing fills and fees.",
+      "events": [
+        {"kind": "create", "qty": "0", "fees": "0"},
+        {"kind": "submit", "qty": "0", "fees": "0"},
+        {"kind": "ack", "qty": "0", "fees": "0"},
+        {"kind": "fill", "trade_id": "trade-001", "delta": "0.40", "price": "100.00", "fee": "0.04", "status": "PARTIALLY_FILLED", "qty": "0.40", "fees": "0.04", "exchange_ms": 1103},
+        {"kind": "fill", "trade_id": "trade-001", "delta": "0.40", "price": "100.00", "fee": "0.04", "status": "PARTIALLY_FILLED", "qty": "0.40", "fees": "0.04", "exchange_ms": 1103, "duplicate": true},
+        {"kind": "fill", "trade_id": "trade-002", "delta": "0.60", "price": "101.00", "fee": "0.06", "status": "FILLED", "qty": "1.00", "fees": "0.10", "exchange_ms": 1105}
+      ],
+      "expected_trade_ids": ["trade-001", "trade-002"]
+    },
+    {
+      "id": "cancel_fill_race",
+      "scope": "A late actual fill must remain visible after a cancel acknowledgement; raw terminal labels differ by model contract.",
+      "events": [
+        {"kind": "create", "qty": "0", "fees": "0"},
+        {"kind": "submit", "qty": "0", "fees": "0"},
+        {"kind": "ack", "qty": "0", "fees": "0"},
+        {"kind": "fill", "trade_id": "trade-001", "delta": "0.40", "price": "100.00", "fee": "0.04", "status": "PARTIALLY_FILLED", "qty": "0.40", "fees": "0.04", "exchange_ms": 1103},
+        {"kind": "cancel_request", "qty": "0.40", "fees": "0.04"},
+        {"kind": "cancel_ack", "qty": "0.40", "fees": "0.04"},
+        {"kind": "fill", "trade_id": "trade-002", "delta": "0.60", "price": "101.00", "fee": "0.06", "status": "FILLED", "qty": "1.00", "fees": "0.10", "exchange_ms": 1106}
+      ],
+      "expected_trade_ids": ["trade-001", "trade-002"]
+    },
+    {
+      "id": "sent_unknown_then_fill",
+      "scope": "Native evidence UNKNOWN is a stronger contract than the external in-memory order models; unsupported is not a reliability failure.",
+      "events": [
+        {"kind": "create", "qty": "0", "fees": "0"},
+        {"kind": "submit", "qty": "0", "fees": "0"},
+        {"kind": "unknown", "qty": "0", "fees": "0"},
+        {"kind": "fill", "trade_id": "trade-001", "delta": "1.00", "price": "100.00", "fee": "0.10", "status": "FILLED", "qty": "1.00", "fees": "0.10", "exchange_ms": 1103}
+      ],
+      "expected_trade_ids": ["trade-001"]
+    },
+    {
+      "id": "checkpoint_duplicate_final",
+      "scope": "Explicit serialization/reconstruction of order state, not durable FULL or a whole-framework crash-recovery claim.",
+      "events": [
+        {"kind": "create", "qty": "0", "fees": "0"},
+        {"kind": "submit", "qty": "0", "fees": "0"},
+        {"kind": "ack", "qty": "0", "fees": "0"},
+        {"kind": "fill", "trade_id": "trade-001", "delta": "0.40", "price": "100.00", "fee": "0.04", "status": "PARTIALLY_FILLED", "qty": "0.40", "fees": "0.04", "exchange_ms": 1103},
+        {"kind": "checkpoint", "qty": "0.40", "fees": "0.04"},
+        {"kind": "fill", "trade_id": "trade-001", "delta": "0.40", "price": "100.00", "fee": "0.04", "status": "PARTIALLY_FILLED", "qty": "0.40", "fees": "0.04", "exchange_ms": 1103, "duplicate": true},
+        {"kind": "fill", "trade_id": "trade-002", "delta": "0.60", "price": "101.00", "fee": "0.06", "status": "FILLED", "qty": "1.00", "fees": "0.10", "exchange_ms": 1106}
+      ],
+      "expected_trade_ids": ["trade-001", "trade-002"]
+    }
+  ]
+}

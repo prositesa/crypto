@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "seed": 213,
+  "precision_sources": [
+    "tests/unit/risk/test_risk_math_golden.py:test_a_quantity_is_rounded_down_to_its_step_never_up",
+    "tests/unit/risk/test_risk_math_golden.py:test_a_price_moves_to_the_tick_in_the_named_direction"
+  ],
+  "precision": [
+    {"id":"qty-g15","operation":"floor","value":"0.0377766","step":"0.001","expected":"0.037"},
+    {"id":"qty-before-next","operation":"floor","value":"0.0379999","step":"0.001","expected":"0.037"},
+    {"id":"qty-aligned","operation":"floor","value":"0.037","step":"0.001","expected":"0.037"},
+    {"id":"qty-below-step","operation":"floor","value":"0.0009999","step":"0.001","expected":"0.000"},
+    {"id":"qty-zero","operation":"floor","value":"0","step":"0.001","expected":"0.000"},
+    {"id":"qty-half-aligned","operation":"floor","value":"12.5","step":"0.5","expected":"12.5"},
+    {"id":"qty-half-grid","operation":"floor","value":"12.99","step":"0.5","expected":"12.5"},
+    {"id":"qty-thousand","operation":"floor","value":"123456.789","step":"1000","expected":"123000"},
+    {"id":"qty-small","operation":"floor","value":"0.00000001999","step":"0.00000001","expected":"0.00000001"},
+    {"id":"price-up","operation":"up","value":"81518.65","step":"0.1","expected":"81518.7"},
+    {"id":"price-down","operation":"down","value":"81518.65","step":"0.1","expected":"81518.6"},
+    {"id":"price-aligned-up","operation":"up","value":"81518.60","step":"0.1","expected":"81518.6"},
+    {"id":"price-below-tick-down","operation":"down","value":"0.05","step":"0.1","expected":"0.0"},
+    {"id":"price-below-tick-up","operation":"up","value":"0.05","step":"0.1","expected":"0.1"},
+    {"id":"reject-negative","operation":"floor","value":"-1","step":"0.001","reject":true},
+    {"id":"reject-zero-step","operation":"floor","value":"1","step":"0","reject":true},
+    {"id":"reject-nan","operation":"floor","value":"NaN","step":"0.001","reject":true},
+    {"id":"reject-infinite","operation":"floor","value":"Infinity","step":"0.001","reject":true},
+    {"id":"reject-zero-price","operation":"up","value":"0","step":"0.1","reject":true},
+    {"id":"reject-string-input","operation":"floor","value":"1.5","value_kind":"str","step":"0.1","reject":true},
+    {"id":"reject-float-input","operation":"floor","value":"1.5","value_kind":"float","step":"0.1","reject":true},
+    {"id":"reject-bool-input","operation":"floor","value":true,"value_kind":"bool","step":"0.1","reject":true}
+  ],
+  "candle_source": "tests/fixtures/okx/candles_btc_1m_l10.json",
+  "candle_faults": ["nan-price","float-price","negative-volume","wrong-confirm","missing-confirm","duplicate-time","bad-high","unaligned-time","not-success","not-array","non-ascii-number","too-many-digits"],
+  "write_outcome_source": "tests/unit/adapters/okx/test_trade_face.py:test_an_unnamed_or_malformed_answer_is_never_a_success",
+  "write_outcomes": [
+    {"id":"accepted","http_status":200,"payload":{"code":"0","msg":"","data":[{"sCode":"0"}]},"expected":"ACCEPTED"},
+    {"id":"duplicate-client-id","http_status":200,"payload":{"code":"1","msg":"","data":[{"sCode":"51016","sMsg":"duplicate"}]},"expected":"STATE_CONFLICT"},
+    {"id":"timeout-code","http_status":200,"payload":{"code":"50004","msg":"","data":[]},"expected":"INDETERMINATE"},
+    {"id":"sent-no-response","http_status":504,"payload":null,"expected":"INDETERMINATE"},
+    {"id":"server-accepted-body","http_status":502,"payload":{"code":"0","msg":"","data":[{"sCode":"0"}]},"expected":"INDETERMINATE"},
+    {"id":"bad-parameter","http_status":200,"payload":{"code":"1","msg":"","data":[{"sCode":"51000","sMsg":"bad"}]},"expected":"REJECTED"},
+    {"id":"auth","http_status":401,"payload":{"code":"50113","msg":"","data":[]},"expected":"AUTH_OR_CLOCK"},
+    {"id":"rate","http_status":429,"payload":null,"expected":"RATE_LIMITED"},
+    {"id":"unknown-code","http_status":200,"payload":{"code":"99999","msg":"","data":[]},"expected":"INDETERMINATE"},
+    {"id":"missing-item-code","http_status":200,"payload":{"code":"0","msg":"","data":[{"lever":"5"}]},"expected":"INDETERMINATE"},
+    {"id":"success-with-failed-item","http_status":200,"payload":{"code":"0","msg":"","data":[{"sCode":"51000"}]},"expected":"INDETERMINATE"},
+    {"id":"two-success-items","http_status":200,"payload":{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]},"expected":"INDETERMINATE"},
+    {"id":"partial-two-code","http_status":200,"payload":{"code":"2","msg":"","data":[{"sCode":"51000","sMsg":"bad"}]},"expected":"REJECTED"},
+    {"id":"wrong-code-type","http_status":200,"payload":{"code":0,"msg":"","data":[]},"expected":"INDETERMINATE"},
+    {"id":"wrong-body-type","http_status":200,"payload":[],"expected":"INDETERMINATE"},
+    {"id":"broken-json","http_status":200,"raw_body":"{broken","expected":"INDETERMINATE"}
+  ]
+}

@@ -297,21 +297,25 @@ def plan_twap(
 ) -> tuple[TwapSlice, ...] | Refusal | None:
     """The TWAP schedule of one approved entry, or None when the ExecEngine sends it whole.
 
-    None: the book is not in exec.twap.books, the entry is not a capped IOC (a FOK is all or
-    nothing, a resting entry is not sliced), or the approved quantity is at most
+    None: the book is not in exec.twap.books, the entry is not a capped IOC or GTX (a FOK is
+    all or nothing), or the approved quantity is at most
     exec.twap.depth_fraction_trigger of the visible depth inside the cap (base quantity, the
     unit exec_plan's twap_schedule slices in). The cap is the planned slice-0 price.
     """
     if type(config) is not ToolConfig:
         raise ToolError("E14_TOOL_CONFIG_REFUSED")
     if approved.book not in config.twap_books or not (
-        approved.order_kind is OrderKind.MARKET or approved.time_in_force is TimeInForce.IOC
+        approved.order_kind is OrderKind.MARKET
+        or approved.time_in_force in {TimeInForce.IOC, TimeInForce.GTX}
     ):
         return None
     planned = plan_dispatch(approved, spec, facts)
     if isinstance(planned, Refusal):
         return planned
-    price = planned.request.price
+    # A post-only limit cannot cross the opposite touch. Its sizing depth is the
+    # opposite touch, while its actual limit remains the explicitly approved price.
+    maker = planned.request.tif is Tif.GTX
+    price = facts.best_opposite if maker else planned.request.price
     if price is None or type(depth) is not tuple:
         return Refusal(RiskCode.CALC_FAILURE)
     inside = tuple(level for level in depth if _inside(approved.side, level[0], price))
@@ -336,6 +340,7 @@ def plan_twap(
         interval_ns=config.interval_ns,
         max_slices=config.max_slices,
         depth_fraction_trigger=config.depth_fraction_trigger,
+        depth_price_limit=price if maker else None,
     )
 
 
@@ -454,6 +459,20 @@ class Waiter(Protocol):
 class SliceFills(Protocol):
     async def settled_fill(self, record: DispatchRecord, *, deadline_ns: int) -> Decimal | None:
         """The slice order's final executed quantity, or None while it is not terminal."""
+        ...
+
+
+class MakerSliceSettlement(Protocol):
+    async def settled_maker_fill(
+        self, record: DispatchRecord, *, cancel_due_mono_ns: int, deadline_ns: int,
+    ) -> Decimal | None:
+        """Protect partial fills, cancel at the original GTX TTL, then return a final fill.
+
+        The producer must verify the due time against the child's committed plan
+        origin, use its existing financial owner and durable cancel path, and return
+        None if terminal state or protection cannot be established. A new child may
+        not start while this child still works. The caller never retries as a taker.
+        """
         ...
 
 
@@ -678,6 +697,7 @@ class TwapRunner:
         depth: DepthReading,
         admission: SliceLedger,
         config: ToolConfig,
+        maker: MakerSliceSettlement | None = None,
     ) -> None:
         if type(config) is not ToolConfig:
             raise ToolError("E14_TOOL_CONFIG_REFUSED")
@@ -691,6 +711,8 @@ class TwapRunner:
         self._depth = depth
         self._admission = admission
         self._config = config
+        self._maker = maker
+        self._maker_due: dict[DispatchKey, int] = {}
 
     def _now(self) -> int:
         value = self._clock.monotonic_ns()
@@ -713,6 +735,10 @@ class TwapRunner:
         that might need slicing is never sent whole on a guess), and so is a stop in force: no
         schedule starts while a gate close, STOP LIVE or a kill trip holds."""
         if not self.applies(approved):
+            return None
+        if approved.time_in_force is TimeInForce.GTX and self._maker is None:
+            # Whole GTX behavior stays available when no durable maker lifecycle
+            # is composed. A terminal-only IOC query cannot manage a resting child.
             return None
         stop = self._control.stop_reason()
         if stop is not None:
@@ -738,7 +764,13 @@ class TwapRunner:
         if isinstance(request, Refusal):
             return request
         refusal = check_entry_cap(request, spec, facts)
-        return request if refusal is None else refusal
+        if refusal is not None:
+            return refusal
+        if request.tif is Tif.GTX:
+            self._maker_due[request.dispatch_key] = (
+                facts.now_mono_ns + facts.gtx_ttl_s * NS_PER_SECOND
+            )
+        return request
 
     def reservation(self, approved: ApprovedOrderIntent, first: DispatchRecord) -> SliceReservation:
         return SliceReservation(approved=approved, first=first, port=self._admission)

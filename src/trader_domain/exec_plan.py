@@ -730,13 +730,15 @@ def system_intent(
     return SystemIntent(key, trigger_ref, kind, request, GateOrigin.SYSTEM)
 
 
-def _visible_depth(approved: ApprovedOrderIntent, depth: tuple[DepthLevel, ...]) -> Decimal:
+def _visible_depth(
+    approved: ApprovedOrderIntent, depth: tuple[DepthLevel, ...], limit_price: Decimal | None,
+) -> Decimal:
     visible = Decimal(0)
     for price, quantity in depth:
         if not _money(price) or not _money(quantity, zero=True):
             raise ValueError("E2_INVALID_DEPTH")
-        cap = approved.entry_price
-        if cap is None:
+        cap = approved.entry_price if limit_price is None else limit_price
+        if cap is None or not _money(cap):
             raise ValueError("E2_UNPRICED_TWAP")
         inside = price <= cap if approved.side is Side.BUY else price >= cap
         if inside:
@@ -754,6 +756,7 @@ def _build_schedule(
     interval_ns: int,
     max_slices: int,
     depth_fraction_trigger: Decimal,
+    depth_price_limit: Decimal | None,
 ) -> tuple[TwapSlice, ...] | Refusal:
     approved.verify()
     if approved.book not in {RiskBook.SIMULATION, RiskBook.PAPER}:
@@ -772,7 +775,7 @@ def _build_schedule(
         or type(keys) is not tuple
     ):
         raise ValueError("E2_INVALID_TWAP_FACTS")
-    visible = _visible_depth(approved, depth)
+    visible = _visible_depth(approved, depth, depth_price_limit)
     if visible == 0:
         return Refusal(RiskCode.MISSING_ORDER_BOOK)
     with localcontext(_MATH):
@@ -809,6 +812,7 @@ def twap_schedule(
     interval_ns: int,
     max_slices: int,
     depth_fraction_trigger: Decimal,
+    depth_price_limit: Decimal | None = None,
 ) -> tuple[TwapSlice, ...] | Refusal:
     try:
         return _build_schedule(
@@ -819,6 +823,7 @@ def twap_schedule(
             interval_ns=interval_ns,
             max_slices=max_slices,
             depth_fraction_trigger=depth_fraction_trigger,
+            depth_price_limit=depth_price_limit,
         )
     except (ValueError, TypeError, AttributeError, ArithmeticError):
         return Refusal(RiskCode.CALC_FAILURE)

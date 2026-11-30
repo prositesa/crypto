@@ -4,6 +4,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- The native composition joins the actual existing owners.
 import asyncio
+from contextlib import AsyncExitStack
 from dataclasses import replace
 from fractions import Fraction
 from functools import partial
@@ -125,7 +126,8 @@ class NativePaperSlices:
                 pre_dispatch_position=None,
                 state=OrderState.CREATED,
             )
-        async with owner.repository.admission(RiskBook.PAPER):
+
+        async def publish(bound: int) -> None:
             root = owner.repository._capture_root()
             captured = PaperSliceInput(
                 owner.repository,
@@ -136,7 +138,7 @@ class NativePaperSlices:
                 owner.repository.machine_snapshot(),
                 action,
                 record,
-                deadline_ns,
+                bound,
                 filled,
                 origin,
                 known,
@@ -145,6 +147,20 @@ class NativePaperSlices:
                 recheck,
             )
             await owner.repository.commit_slice_async(captured)
+
+        if action == "OPEN":
+            # Engine._commit is inside the actual prepared-entry admission.
+            # Reuse it, rather than reacquiring the same non-reentrant book lock.
+            bound = actor.open_admission_deadline(engine, record, deadline_ns=deadline_ns)
+            await publish(bound)
+        else:
+            remaining = deadline_ns - owner.clock.monotonic_ns()
+            if remaining <= 0:
+                raise TimeoutError("PAPER_SLICE_ORIGINAL_ADMISSION_DEADLINE_EXPIRED")
+            async with AsyncExitStack() as admission:
+                async with asyncio.timeout(remaining / 1_000_000_000):
+                    await admission.enter_async_context(owner.repository.admission(RiskBook.PAPER))
+                await publish(deadline_ns)
         if action == "CHILD":
             current_task, current_lease = records._task(actor, owner, engine)
             if (

@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import AdmissionStamp
     from trader.store.connection import WriterConnection
     from trader.sys.service.paper_execution import NativePaperExecution
+    from trader.sys.service.paper_service import NativePaperService
     from trader_domain.clock import Clock
     from trader_domain.exec_plan import PlanFacts, Refusal, TwapSlice
     from trader_domain.risk_inputs import InstrumentRiskSpec, NativePaperSourceV2
@@ -109,6 +110,24 @@ def _observe_native_execution(
     capture = owner._repository.capture_source_async
     venue = owner._plans._owned().venue
     submit_order = venue.submit_order
+    admission = owner._repository.admission(RiskBook.PAPER)
+    assert isinstance(admission, asyncio.Lock)
+    acquire, release = admission.acquire, admission.release
+    lock_owner: asyncio.Task[object] | None = None
+
+    async def observed_acquire() -> bool:
+        nonlocal lock_owner
+        task = asyncio.current_task()
+        if task is not None and task is lock_owner and admission.locked():
+            raise AssertionError("NATIVE_MAKER_SAME_TASK_REACQUIRED_ORIGINAL_ADMISSION")
+        result = await acquire()
+        lock_owner = task
+        return result
+
+    def observed_release() -> None:
+        nonlocal lock_owner
+        release()
+        lock_owner = None
 
     async def observed_schedule(
         approved: ApprovedOrderIntent,
@@ -172,6 +191,8 @@ def _observe_native_execution(
     patch.setattr(owner._twap.runner, "schedule", observed_schedule)
     patch.setattr(owner._repository, "capture_source_async", observed_capture)
     patch.setattr(venue, "submit_order", observed_submit)
+    patch.setattr(admission, "acquire", observed_acquire)
+    patch.setattr(admission, "release", observed_release)
     return {"schedules": schedules, "capture_failures": captures, "write_failures": writes}
 
 
@@ -211,6 +232,62 @@ def _native_diagnostic(
     }
 
 
+async def _abort_owned_submission(
+    owner: NativePaperExecution,
+    submission: asyncio.Task[ExecutionReport],
+    before: frozenset[asyncio.Task[object]],
+    failure: BaseException,
+) -> None:
+    """Functional-test teardown cancels only this subject's retained Tasks and reaps them."""
+    owned = tuple(
+        task for task in owner._requests if task not in before and task is not owner._closing
+    )
+    for task in (*owned, submission):
+        if not task.done():
+            task.cancel("native maker functional observer expired")
+    results = await asyncio.gather(*owned, submission, return_exceptions=True)
+    errors = [
+        result
+        for result in results
+        if isinstance(result, BaseException)
+        and not isinstance(result, asyncio.CancelledError)
+        and result is not failure
+    ]
+    if errors:
+        raise BaseExceptionGroup(
+            "native maker functional timeout and retained failures", [failure, *errors]
+        )
+    raise failure
+
+
+async def _bounded_submit(
+    service: NativePaperService,
+    owner: NativePaperExecution,
+    intent: TradeIntent,
+    observed: dict[str, object],
+) -> ExecutionReport:
+    before = frozenset(owner._requests)
+    submission = asyncio.create_task(
+        service.submit(
+            intent,
+            deadline_ns=owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+        )
+    )
+    done, _pending = await asyncio.wait((submission,), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    if submission not in done:
+        failure = AssertionError(
+            "native maker functional observer expired: "
+            + repr(
+                {
+                    "source": _source_facts(owner),
+                    "observed": observed,
+                }
+            )
+        )
+        await _abort_owned_submission(owner, submission, before, failure)
+    return await submission
+
+
 def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files(  # noqa: PLR0915 -- One actual native FULL and same-files reopen lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -225,11 +302,7 @@ def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
                 await service.start_execution()
                 intent = _maker_intent(owner)
                 observed = _observe_native_execution(owner, monkeypatch)
-                report = await service.submit(
-                    intent,
-                    deadline_ns=owner._clock.monotonic_ns()
-                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
-                )
+                report = await _bounded_submit(service, owner, intent, observed)
                 assert report.code is None, _native_diagnostic(owner, report, observed)
                 primary = [
                     key
@@ -337,13 +410,27 @@ async def _wait_until_resting(
     submission: asyncio.Task[ExecutionReport],
     owner: NativePaperExecution,
     observed: dict[str, object],
+    before: frozenset[asyncio.Task[object]],
 ) -> None:
     """Race the real worker; a failed worker cannot be mistaken for a slow event."""
     observer = asyncio.create_task(resting.wait())
     try:
         done, _pending = await asyncio.wait(
-            (observer, submission), return_when=asyncio.FIRST_COMPLETED
+            (observer, submission),
+            return_when=asyncio.FIRST_COMPLETED,
+            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
         )
+        if not done:
+            failure = AssertionError(
+                "native maker did not reach its resting observer: "
+                + repr(
+                    {
+                        "source": _source_facts(owner),
+                        "observed": observed,
+                    }
+                )
+            )
+            await _abort_owned_submission(owner, submission, before, failure)
         if submission in done:
             report = await submission
             pytest.fail(
@@ -403,6 +490,7 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                 with monkeypatch.context() as patch:
                     observed = _observe_native_execution(owner, patch)
                     patch.setattr(asyncio.Event, "wait", observed_wait)
+                    before = frozenset(owner._requests)
                     submission = asyncio.create_task(
                         service.submit(
                             _maker_intent(owner),
@@ -413,7 +501,7 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                     primary: BaseException | None = None
                     try:
                         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
-                            await _wait_until_resting(resting, submission, owner, observed)
+                            await _wait_until_resting(resting, submission, owner, observed, before)
                             assert not submission.done()
                             assert owner._records._owner.state.tasks
                             # Another original market/protection stage can acquire

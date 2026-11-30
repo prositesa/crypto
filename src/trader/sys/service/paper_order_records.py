@@ -27,7 +27,7 @@ from trader.risk.native_paper import (
     native_paper_journal_input_type,
     native_paper_system_input_type,
 )
-from trader.risk.paper_prepared import _runtime_capture
+from trader.risk.paper_prepared import _prepared_capture, _runtime_capture
 from trader.sys.service import paper_entry_cancel
 from trader.sys.service.paper_entry import NativePaperAdmittedEntry, NativePaperEntryAdmission
 from trader.sys.service.paper_entry import _owner as _admission_owner
@@ -98,6 +98,7 @@ class _ActorTask:
     recovery: bool
     entries: tuple[tuple[DispatchKey, bytes], ...] = ()
     system: bool = False
+    entry_admission: NativePaperAdmittedEntry | None = None
 
 
 @dataclass(slots=True, weakref_slot=True, eq=False)
@@ -284,6 +285,46 @@ class NativePaperOrderRecords:
         if owner.state.slices.get(task) != key:
             raise InvalidCommit("PAPER_SLICE_ORIGINAL_BORROWING_REQUIRED")
         del owner.state.slices[task]
+
+    def open_admission_deadline(
+        self, engine: ExecEngine, first: DispatchRecord, *, deadline_ns: int
+    ) -> int:
+        """The actual first-entry admission still held around Engine._commit/OPEN."""
+        owner = _owned(self)
+        task, lease = _task(self, owner, engine)
+        admitted = lease.entry_admission
+        original = None if admitted is None else admitted._lease
+        if (
+            original is None
+            or original.admission is not owner.admission
+            or engine._admission is not original.admission
+            or original.task() is not task
+            or not original.attempted
+            or lease.recovery
+            or lease.system
+            or first.key.purpose is not DispatchPurpose.PRIMARY
+            or first.key.slice != 0
+            or self.record(first.key) != first
+            or self.dispatch_state(first.key) != "CREATED"
+            or dict(lease.entries).get(first.key) != canonical_bytes(first.body())
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_ENTRY_ADMISSION_REQUIRED")
+        capture = _prepared_capture(original.prepared)
+        # Its original actual admission remains live; ENTRY's confirmed FULL
+        # changed finance, so its PRE-entry financial coordinate is not reused.
+        capture.check(current=False)
+        if (
+            capture.repository is not owner.repository
+            or capture.engine is not _admission_owner(owner.admission).risk
+            or capture.task() is not task
+            or not capture.claimed
+            or capture.known.request.intent.intent_id != first.key.intent_id
+        ):
+            raise InvalidCommit("PAPER_SLICE_ORIGINAL_CLAIMED_PREPARATION_REQUIRED")
+        bound = min(deadline_ns, capture.deadline)
+        if owner.clock.monotonic_ns() >= bound:
+            raise TimeoutError("PAPER_SLICE_ORIGINAL_OPEN_DEADLINE_EXPIRED")
+        return bound
 
     async def begin_settings(
         self, intent: TradeIntent, *, deadline_ns: int
@@ -687,6 +728,7 @@ class NativePaperOrderRecords:
         owner.state.tasks[task] = replace(
             lease,
             entries=(*lease.entries, (record.key, canonical_bytes(record.body()))),
+            entry_admission=admitted,
         )
         return None
 

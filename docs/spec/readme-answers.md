@@ -1,5 +1,9 @@
 > **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
 
+## 2026-11-30 - EXTERNAL-CAPABILITIES-ALL-VENUES-20261130
+
+The user clarified that external components should add useful capabilities absent from the bot, rather than merely reduce lines or replace existing code for speed. A concrete report was delivered before implementation. The subsequent direction to add those capabilities applies to every approved venue: Binance, Bybit, OKX and Kraken, not only the adapters where the first gaps were found. Implement consistent account-ledger/history recovery, a shared execution summary, and maker-child scheduling within the existing PAPER/SIMULATION limits. Reuse already built venue and later-phase code, preserve one financial/OMS/Store authority, exact amounts, real deadlines and native SafeBox signing. A venue-specific unsupported operation must remain explicit, not be fabricated as universal support. This does not activate LIVE, move P6 credentials/gates, introduce a second trading engine or cancel the approved P10-P13 allocations. The earlier request for a report was satisfied; it is not an invented requirement to ask again for routine implementation already directed by the user.
+
 ## PHASE6-FULL-CLOSURE-DEPLOY-TODAY-20261125
 
 User: «اليوم لازم تقفل الخامسه وتنشرها اغلاق كامل», corrected immediately «اقصد السادسه». Complete Phase6 and official deployment on 2026-11-25 Asia/Riyadh. The user also said «احسك جالس تعيد الشغل بدل ماتتقدم»: prioritize the critical path and actual results, reuse unchanged GREEN evidence, and stop unnecessary preparation, packaging and repeated checks. Existing real safety/whole-phase/exit/review-before-final-merge gates and user-only acts remain mandatory. No routine ACK or fabricated acceptance is authorized.

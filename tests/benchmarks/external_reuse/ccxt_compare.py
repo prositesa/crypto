@@ -56,10 +56,15 @@ def _safe_value(value: Any) -> Any:
     return value
 
 
-def _capture(call: Callable[[], Any]) -> dict[str, Any]:
+def _capture(
+    call: Callable[[], Any],
+    *,
+    business_rejections: tuple[type[Exception], ...] = (),
+) -> dict[str, Any]:
+    rejection_types = (ValueError, ArithmeticError, AssertionError) + business_rejections
     try:
         return {"status": "OK", "value": _safe_value(call())}
-    except (ValueError, TypeError, ArithmeticError, AssertionError, IndexError, KeyError) as error:
+    except rejection_types as error:
         return {"status": "REJECTED", "exception": type(error).__name__}
 
 
@@ -267,7 +272,13 @@ def _candle_arms(runtime: dict[str, Any], cases: list[dict[str, Any]]) -> dict[s
         return [normalized(row) for row in tuple(result)]
 
     def arm(function: Callable[[dict[str, Any]], Any]) -> Callable[[], Any]:
-        return lambda: [_capture(lambda case=case: function(case)) for case in cases]
+        return lambda: [
+            _capture(
+                lambda case=case: function(case),
+                business_rejections=(checks.ParseFailure,),
+            )
+            for case in cases
+        ]
 
     return {"native": arm(native), "ccxt_raw": arm(raw), "ccxt_contract_adapter": arm(hybrid)}
 

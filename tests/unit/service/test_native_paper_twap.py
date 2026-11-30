@@ -35,9 +35,14 @@ if TYPE_CHECKING:
 
     from trader.config.rows import ConfigRow
     from trader.config.settings import Settings
+    from trader.execution.engine import ExecutionReport
+    from trader.risk.memory_store import AdmissionStamp
     from trader.store.connection import WriterConnection
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.clock import Clock
+    from trader_domain.exec_plan import PlanFacts, Refusal, TwapSlice
+    from trader_domain.risk_inputs import InstrumentRiskSpec, NativePaperSourceV2
+    from trader_domain.risk_verdict import ApprovedOrderIntent
 
 
 @contextmanager
@@ -69,11 +74,112 @@ def _maker_configuration(monkeypatch: pytest.MonkeyPatch, *, ttl_s: int = 1) -> 
         yield
 
 
-def _maker_intent(owner: object) -> TradeIntent:
+def _maker_intent(owner: NativePaperExecution) -> TradeIntent:
     intent = cases._actual_new_intent(owner, risk_fraction="0.0003")
     value = loads_strict(canonical_bytes(intent.model_dump(mode="json")))
     value["time_in_force"] = "GTX"
     return TradeIntent.model_validate_json(canonical_bytes(value), strict=True)
+
+
+def _source_facts(owner: NativePaperExecution) -> dict[str, object]:
+    repository = owner._repository
+    return {
+        "closed": repository._closed,
+        "publisher_type": type(repository._publisher).__name__,
+        "active_work": [work._kind.value for work in repository._works],
+        "observation_error": owner.observation_error,
+    }
+
+
+def _observe_native_execution(
+    owner: NativePaperExecution,
+    patch: pytest.MonkeyPatch,
+) -> dict[str, object]:
+    """Observe original calls without substituting a plan, source or outcome."""
+    schedules: list[dict[str, object]] = []
+    captures: list[dict[str, object]] = []
+    schedule = owner._twap.runner.schedule
+    capture = owner._repository.capture_source_async
+
+    async def observed_schedule(
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        *,
+        deadline_ns: int,
+    ) -> tuple[TwapSlice, ...] | Refusal | None:
+        book = owner._hub.view.book(approved.symbol, 1)
+        result = await schedule(approved, spec, facts, deadline_ns=deadline_ns)
+        schedules.append(
+            {
+                "approved_quantity": str(approved.quantity),
+                "step": str(spec.step),
+                "best_opposite": str(facts.best_opposite),
+                "bids": None if book is None else [(str(p), str(q)) for p, q in book.bids],
+                "asks": None if book is None else [(str(p), str(q)) for p, q in book.asks],
+                "depth_fraction": str(owner._twap.runner._config.depth_fraction_trigger),
+                "result": repr(result),
+            }
+        )
+        return result
+
+    async def observed_capture(
+        expected: AdmissionStamp,
+        *,
+        deadline_ns: int | None = None,
+    ) -> NativePaperSourceV2:
+        before = _source_facts(owner)
+        try:
+            return await capture(expected, deadline_ns=deadline_ns)
+        except BaseException as error:
+            failure = {
+                "before": before,
+                "after": _source_facts(owner),
+                "error": type(error).__name__ + ":" + str(error),
+            }
+            captures.append(failure)
+            error.add_note("NATIVE-MAKER-SOURCE-FACTS " + repr(failure))
+            raise
+
+    patch.setattr(owner._twap.runner, "schedule", observed_schedule)
+    patch.setattr(owner._repository, "capture_source_async", observed_capture)
+    return {"schedules": schedules, "capture_failures": captures}
+
+
+def _native_diagnostic(
+    owner: NativePaperExecution,
+    report: ExecutionReport,
+    observed: dict[str, object],
+) -> dict[str, object]:
+    snapshot = owner._repository.read(RiskBook.PAPER)
+    machine = owner._repository._machine_snapshot
+    return {
+        "report": {
+            "status": report.status.value,
+            "code": None if report.code is None else report.code.value,
+            "order_state": None if report.order_state is None else report.order_state.value,
+        },
+        "source": _source_facts(owner),
+        "orders": []
+        if machine is None
+        else [
+            {"key": str(key), "state": str(order.state), "quantity": str(order.quantity)}
+            for key, text in machine.orders
+            for order in (TypeAdapter(OrderRecord).validate_json(text, strict=True),)
+        ],
+        "schedule_events": []
+        if snapshot is None
+        else [
+            {
+                "kind": event.kind.value,
+                "units": str(event.units),
+                "client_id": event.binding.client_order_id,
+            }
+            for item in snapshot.ledger.items
+            for event in item.events
+        ],
+        "observed": observed,
+    }
 
 
 def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files(  # noqa: PLR0915 -- One actual native FULL and same-files reopen lifecycle.
@@ -89,18 +195,21 @@ def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
             ) as (service, owner):
                 await service.start_execution()
                 intent = _maker_intent(owner)
+                observed = _observe_native_execution(owner, monkeypatch)
                 report = await service.submit(
                     intent,
                     deadline_ns=owner._clock.monotonic_ns()
                     + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
                 )
-                assert report.code is None
+                assert report.code is None, _native_diagnostic(owner, report, observed)
                 primary = [
                     key
                     for key in owner._records.load_keys()
                     if key.purpose is DispatchPurpose.PRIMARY
                 ]
-                assert [key.slice for key in primary] == [0, 1]
+                assert [key.slice for key in primary] == [0, 1], _native_diagnostic(
+                    owner, report, observed
+                )
                 for key in primary:
                     order = owner._records.order(key)
                     assert order is not None
@@ -194,7 +303,12 @@ def test_actual_maker_children_cancel_terminal_before_next_and_replay_same_files
                     PaperRiskEvent.from_bytes(canonical_bytes(changed))
 
 
-async def _wait_until_resting(resting: asyncio.Event, submission: asyncio.Task[object]) -> None:
+async def _wait_until_resting(
+    resting: asyncio.Event,
+    submission: asyncio.Task[ExecutionReport],
+    owner: NativePaperExecution,
+    observed: dict[str, object],
+) -> None:
     """Race the real worker; a failed worker cannot be mistaken for a slow event."""
     observer = asyncio.create_task(resting.wait())
     try:
@@ -202,8 +316,11 @@ async def _wait_until_resting(resting: asyncio.Event, submission: asyncio.Task[o
             (observer, submission), return_when=asyncio.FIRST_COMPLETED
         )
         if submission in done:
-            await submission
-            pytest.fail("actual maker submit completed before its resting wait")
+            report = await submission
+            pytest.fail(
+                "actual maker submit completed before its resting wait: "
+                + repr(_native_diagnostic(owner, report, observed))
+            )
         await observer
     finally:
         observer.cancel()
@@ -255,6 +372,7 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                     return await original_wait(event)
 
                 with monkeypatch.context() as patch:
+                    observed = _observe_native_execution(owner, patch)
                     patch.setattr(asyncio.Event, "wait", observed_wait)
                     submission = asyncio.create_task(
                         service.submit(
@@ -266,7 +384,7 @@ def test_market_and_stop_remain_responsive_during_real_maker_wait(
                     primary: BaseException | None = None
                     try:
                         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
-                            await _wait_until_resting(resting, submission)
+                            await _wait_until_resting(resting, submission, owner, observed)
                             assert not submission.done()
                             assert owner._records._owner.state.tasks
                             # Another original market/protection stage can acquire

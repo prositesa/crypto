@@ -1,0 +1,235 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_CANDIDATE_ONLY",
+ "target": "test3",
+ "label": "DIAG-P5-176807-RESOURCE-PREFIX4-T3-NB-R1",
+ "expected_head": "176807835c22dfd927018139e5deafd0c93e513a",
+ "root_before": {
+  "utc": "2026-11-30T02:20:42Z",
+  "head": "176807835c22dfd927018139e5deafd0c93e513a",
+  "tree": "5c556fadf7fd6f574a8ca3934c52565ed8e537a6",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "1f833781714cd6dc95292a9b73256984fa6a77c02f5be536a9f965cdd4aa0213"
+ },
+ "detached_before": {
+  "utc": "2026-11-30T02:20:45Z",
+  "head": "176807835c22dfd927018139e5deafd0c93e513a",
+  "tree": "5c556fadf7fd6f574a8ca3934c52565ed8e537a6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2763,
+  "tracked_index_sha256": "1f833781714cd6dc95292a9b73256984fa6a77c02f5be536a9f965cdd4aa0213"
+ },
+ "candidate_files": [],
+ "staging": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "file": "staging/tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7"
+  },
+  {
+   "path": "tests/support/p5_b2_original_r2.py",
+   "file": "staging/tests/support/p5_b2_original_r2.py",
+   "sha256": "416e5871e2a736a0f3e6741e6597f2f819d05bfa8301f9209948035718788320"
+  },
+  {
+   "path": "tests/support/p5_native_four_file_resource_origin.py",
+   "file": "staging/tests/support/p5_native_four_file_resource_origin.py",
+   "sha256": "6da66305d7511e08016192c6f7029b413a522d33039244fad4bbfdcb2baf3d02"
+  },
+  {
+   "path": "conftest.py",
+   "file": "staging/conftest.py",
+   "sha256": "fbcbc624cce15c89a57031f208700369863cdd53c271005a34f23781305c6cf7"
+  }
+ ],
+ "source_pins": [
+  {
+   "path": "tests/unit/service/test_native_paper_fill_protection.py",
+   "sha256": "73dc12b5d7010bc504af98256d0e957347abfa76bcbde551466f039bd50d5385"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_market_delivery.py",
+   "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_market_refresh.py",
+   "sha256": "5ae7d9d17e9e5e7224831d36d74579acce3f21dc7f61b774495363694254f4a6"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "sha256": "fa61057a1b78d619ff793429055866aca78e9753879688c0b96b4a3eacdba93b"
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_primary_observed.py",
+   "sha256": "4785ff0b7f40ef3577fd320a88917063d786fcc8488897c8f8f2653da0c92e92"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_read_data.py",
+   "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_initial_state.py",
+   "sha256": "4e597c14a2ead1941ead02a62614a906ff44063ca3f490685b6f07eec4b4b693"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_order_records.py",
+   "sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4"
+  },
+  {
+   "path": "tests/unit/service/test_native_paper_system_journal.py",
+   "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+  },
+  {
+   "path": "tests/unit/ctl/test_market_loopback_hub.py",
+   "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+  },
+  {
+   "path": "tests/contract/stream/scripted_server.py",
+   "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+  },
+  {
+   "path": "tests/unit/marketdata/support.py",
+   "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+  },
+  {
+   "path": "tests/support/journal_wait.py",
+   "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+  },
+  {
+   "path": "src/trader/sys/service/paper_runtime.py",
+   "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+  },
+  {
+   "path": "src/trader/sys/service/paper_clock.py",
+   "sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57"
+  },
+  {
+   "path": "src/trader/sys/service/paper_financial_source.py",
+   "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+  },
+  {
+   "path": "src/trader/marketdata/session.py",
+   "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303"
+  },
+  {
+   "path": "src/trader/admin/ctl/market_real_wiring.py",
+   "sha256": "0fe57e79c4c46d953bcbf26b80264041d5e9890866627caff7403b9474ca3b3b"
+  },
+  {
+   "path": "src/trader/adapters/base/transport/httpx2_transport.py",
+   "sha256": "8ff7f89e599d591d4f5a7e6119f66d9c690c6e257cbd1479f5b878514f9eb4c3"
+  },
+  {
+   "path": "src/trader/adapters/base/transport/ws_transport.py",
+   "sha256": "d2a738741d9f1fb8c10315e286885a2f6bff06fb255562442960ff707b7bfe88"
+  },
+  {
+   "path": "src/trader/adapters/paper/market.py",
+   "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+  },
+  {
+   "path": "src/trader/adapters/paper/state.py",
+   "sha256": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab"
+  },
+  {
+   "path": "src/trader/adapters/paper/venue.py",
+   "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+  },
+  {
+   "path": "src/trader/marketdata/state.py",
+   "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+  },
+  {
+   "path": "src/trader/marketdata/publisher.py",
+   "sha256": "d5580e91c84969b94b865b7a43858ecafaf8467947025d04adc4d06c13ef996c"
+  },
+  {
+   "path": "src/trader_domain/market_quality.py",
+   "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  {
+   "path": "src/trader_domain/market_models.py",
+   "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+  },
+  {
+   "path": "src/trader_domain/venues.py",
+   "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6"
+  },
+  {
+   "path": "src/trader_domain/paper_ports.py",
+   "sha256": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1"
+  },
+  {
+   "path": "src/trader_domain/order_book.py",
+   "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+  }
+ ],
+ "selectors": [
+  "tests/unit/service/test_native_paper_fill_protection.py",
+  "tests/unit/service/test_native_paper_market_delivery.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+ ],
+ "native_subjects": [
+  "tests/unit/service/test_native_paper_fill_protection.py",
+  "tests/unit/service/test_native_paper_market_delivery.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+ ],
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "static_checks": [
+  {
+   "path": "tests/support/p5_d9_rc20_base.py",
+   "sha256": "7820e376651e6fa8c3455bb6fe8a13e2127b901e6c468060ef17c49c065b9aa7",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_b2_original_r2.py",
+   "sha256": "416e5871e2a736a0f3e6741e6597f2f819d05bfa8301f9209948035718788320",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "tests/support/p5_native_four_file_resource_origin.py",
+   "sha256": "6da66305d7511e08016192c6f7029b413a522d33039244fad4bbfdcb2baf3d02",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  },
+  {
+   "path": "conftest.py",
+   "sha256": "fbcbc624cce15c89a57031f208700369863cdd53c271005a34f23781305c6cf7",
+   "ruff_F821_exit": 0,
+   "monitoring_guard": "ACCEPTED"
+  }
+ ],
+ "static_guard": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-whole-repair-20261127\\local_monitoring_guard.py",
+  "sha256": "0e456ca6fb261ceeb5861027467b1d0c6470722b1b21676a0c32f2be66e1453c"
+ },
+ "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+ "native_monitor_driver": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-final-whole-repair-20261127/b3-complete-work-native-r1/native15_caller.py",
+  "sha256": "0c1cb2f365438fc3e9e4b91c9807bc62adc43514c896c45f0c72ef253f81ad59"
+ },
+ "native_sampler": {
+  "path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-closure-20261123/observe_router_load_for_measurement.py",
+  "sha256": "90ed7cd2f7e9cd4f11a0bbf8e7259baa4725ae33d82d866f585a921d1fdce4e3"
+ },
+ "router_reason": "Original ARM scope emitted real unclosed selector transport/socket at noop setup and quality call after the original receiver prefix; allocation identity and lifecycle remain unmeasured. Observe the original four-file contiguous prefix with physical retirement and unconfigure after actual compatible x86 proof.",
+ "repair_manifest_sha256": "e161cc7e0ab10b393c6b866c713dd2519fec68796d7da3fe09d9a390312f7e88",
+ "original_gate_exit": 1,
+ "official_child_terminal": true,
+ "primary_error_type": null,
+ "secondary_errors": [],
+ "scope": "Original contiguous first four module files from the actual native86 scope. Every final pytest-collected case is attributed dynamically, including the real receiver and all intervening original tests; no manual node union or arbitrary predecessor. Zero source overlays. Passive allocation, original close/connection_lost, loop and original pytest_unconfigure observations only. No forced GC, suppression, synthetic closing, timer, source, test body or guard change. Later four modules are outside this measured prefix."
+}

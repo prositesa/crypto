@@ -37,7 +37,7 @@ Each line is one real result. Archives live under `.cache/integration/run-logs/`
 
 - x86 affected scope on `98632d9da499b2ce39e69dac3a424396fcd31a38`: pre-gate GREEN; leg B GREEN 13100 (archive `a266ac7fa77b4018d4f1906335ff286205c593261f5e228597c7386f0dd7779b`); leg A GREEN 3428 (archive `82790c24bd91974e43afe110cf49b8e5b6e1484a94052d725d8fd5497edd81b6`); integrated source review CLOSED0. Later source changes (including this audit) mean the final train must requalify it.
 - Native Core→Hub→Portal on the dedicated test target (native942c): reads, two Portal restarts, one Hub restart, revocation across restart, DefaultCA watch/cancel with the production 5 s/1 s values and role/FD retirement passed (archive `65f9d46d`); the saved report replays on the host with empty findings (HOST_REPLAY88e93). The wrapper exit 1 came from a Windows-only host metadata call after native success and is kept as recorded.
-- Installed-role native B346: 18 passed (archive `8d738b23`); IMAGE/init/slot flags remain false.
+- Installed-role native B346: 18 oracle assertions (archive `8d738b23`), not 18 pytest cases; IMAGE/init/slot flags remain false.
 - Current STATUS and canary recovery: repair `b5f7f9c1de03fc066591df8713aee36136a3e783`, DIAG-P6-STATUSFIX-B 139 passed on Linux x86_64/Python 3.14.8 (diagnostic, not qualifying); integrated review found no issue.
 - Timer mutant `483bb0036942212c8c332eb2f25eabdc9bdb767f` (old legacy-receipt restriction) killed by the current-STATUS backoff control (archive `79733e86f0bb3c6ccf7ec281644632bdd6546484fa97ff4032d23f8f2fa32dee`).
 - Verified-journal reads (Source7, production `15021c0db7fd05561770e19679078a1fb6eb31d5`): integrated review CLOSED0; deadline mutant `25a627652eef593733e65aee5f70bfa5e4da35e6` killed, MUT-P6-JOURNAL-DEADLINE-B RED2 (archive `e72bf9e34702fac12484c587b8b4a10c841523ec4601c5f241c2cd61db924722`). Its affected leg B on `3d04e3490d5e6571aa0096d1f9fdfd6f2b8f38ac` is RED, 1 failed and 3355 passed: `tests/unit/service/test_control_runtime.py::test_real_system_clock_default_16mib_prefix_and_stop_observation` (`CONTROL_FALLBACK_HELD`, P5-owned files; archive `0512c4b6abb080350473339833a9ce5fcfdbb8f80b03e97b6967a33dd9dd5175`).
@@ -46,13 +46,17 @@ Each line is one real result. Archives live under `.cache/integration/run-logs/`
 
 ## External components (P6-09)
 
-One row per project of the existing allocation
-`.cache/external-components-20261107/current-phase56/RECON_CURRENT56_EXIT_MATRIX.json`, each in
-one of three states: ADOPTED (a measured gap needs reuse, with its consumed path and acceptance),
-REFERENCE_ONLY (with one recorded comparison) or NOT_SELECTED (with its reason). OpenMausBot
-(upstream `5e3b992220cb04b02590ab338f5ebd6e8fef81c0`) is REFERENCE_ONLY: no external runtime is
-adopted and its recorded comparison is OMB-P6-01 above. The remaining projects still need their
-single-row state.
+P6S-40 assigns two consumed reference rows to this phase. Reuse their completed comparisons;
+final-source acceptance remains with P6-09.
+
+| Project | Disposition and original source | Consumed evidence |
+|---|---|---|
+| OpenMausBot | REFERENCE_ONLY; `5e3b992220cb04b02590ab338f5ebd6e8fef81c0`, Apache-2.0 outside enterprise; no runtime adoption | OMB-P6-01 and its parser control/mutant above; `.cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json` (`8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9`). |
+| Cryptofeed | REFERENCE_ONLY prerequisite inherited through P5; `f3e9096d4606656474f9dce6cf730e6ba7bf680e`, AGPL-3.0-or-later metadata; no runtime adoption | `.cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json` (`af85e9bb92b6c33ed1d23a00d594fb5c62b3d925581bbe82bce094121fcac3a9`). |
+
+The existing allocation matrix (`5f1b121e2f5289ab5170a8bd223261298e9fe34d545a90df8ba7ddc2c7876ddc`)
+keeps CCXT/Hummingbot/NautilusTrader with P5 and the other twelve candidates in their assigned
+later phases. This is no blanket NOT_SELECTED decision and creates no new P6 comparison campaign.
 
 ## 2026-11-27 audit changes on this branch
 
@@ -70,17 +74,32 @@ and the empty hooks kept for PR216-owned pins and callers are listed under "Open
 - First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
   into PR217 with the existing audit fixes; Codex owns this under P6-ALL-TO-CODEX-20261129,
   without a Claude ACK. Preserve current main source and only the required P6 hunks.
-- PR239 checkpoint69a843812a: DIAG-P6-VENUE-69A843-XB PASS1239/RED2, measured failures only
-  legacy canonical-wire byte compatibility; repair f571d56a0c has DIAG-P6-WIRE-F571D5-XB
-  GREEN282 including those failures. Both terminal archives have byte readback; these are
-  diagnostics, not qualification. Actual guard history/durable boot state and native Source/FULL
-  observation wiring remain OPEN; integrated independent source review is OPEN.
+- PR239 diagnostic evidence: legacy wire repair GREEN282, notices GREEN71, native instrument
+  metadata GREEN56, bounded catalog GREEN41, durable guard GREEN28, actual four-venue native
+  cash/history/publisher GREEN41. FAST/PAPER/recheck packet ad393 passed646/failed9; repair
+  a651 passed169 and repaired all nine, with two new native calculation controls still RED.
+  These exact-source diagnostic results and failures are archived, not phase qualification.
+  Post-FULL Source installation db609 and peak-held-quantity bcb2 are under Linux followup.
+  Actual terminal R/ADD attribution, peak-based reentry and immediate Kelly decreases remain
+  independent-review findings; official x86/native qualification and review closure remain OPEN.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and
   H3 native (P6-08), with AUTOSTART recording/history services preserved in the final image.
+- P6S-21 has no accepted calibration: START_CHECK_MS, BUILD_JOB_MS, EXPORT_JOB_MS,
+  RETIRE_JOB_MS and TLS_INIT_MS are still None on this source. Existing activation packet
+  `.cache/integration/p6-activation-pipeline-01a20b61/MILESTONE-HANDOFF-READY.txt` explicitly
+  records Docker0/native0. Measure the original operations under native recorded load.
+- native942c still has native_renewal_calendar_accepted=false and
+  native_inflight_cancel_accepted=false. Complete renewal/notAfter-minus-21-days URGENT mail,
+  no-CA-regeneration mutation and actual in-flight cancellation through the existing portal packet.
+- P6S-25 still needs its row-to-executor table and actual runtime/slot checks; CSB1/2/3/10 are
+  aliases of C-SB1/2/3/10. CSB6 changed and requires affected qualification. The CSB10 public
+  source offer is now byte-preserved at canonical `.cache/p5-os-layout-proof-20261127`
+  (manifest `c31cbe56ac2160d63d4b880b6c51e25d2706f8dd5fec77e5103f54cd1dd87498`).
+  Its original review is CLOSED0, but its old trader-test3 target/oracle need adaptation; UNRUN.
 - The canary/schedule projection measurement at projected 90/365-day journals (P6-BRAIN/B6/CANARY).
-- The single-row state of the remaining external-component projects (P6-09).
+- Final-source confirmation of the two allocated reference rows (P6-09).
 - The final train, integrated review, verified merge, release, deployment and shared memory (P6-10, P6-11).
 - Initial read-only test inventory is complete: only .runner.lock in /data/test-runs, so historical
   c621/6648 directories are absent; no cleanup or lock break was performed. Evidence:

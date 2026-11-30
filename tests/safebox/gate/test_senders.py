@@ -9,6 +9,7 @@ import base64
 import json
 import threading
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qsl
 
@@ -347,6 +348,141 @@ def test_a_signed_read_never_sends_a_write_row(certs: Certs, plain: HttpsFake) -
         assert isinstance(result, Delivered)
         (seen,) = plain.requests()
         assert (seen.method, seen.path) == ("GET", "/fapi/v3/account")
+    finally:
+        pool.stop()
+
+
+def catalog_request(venue: Venue) -> CanonicalRequest:
+    segment, path, params = {
+        Venue.BINANCE: ("USD_M", "/fapi/v1/exchangeInfo", {}),
+        Venue.BYBIT: (
+            "BYBIT_LINEAR",
+            "/v5/market/instruments-info",
+            {"category": "linear"},
+        ),
+        Venue.OKX: ("OKX_SWAP", "/api/v5/public/instruments", {"instType": "SWAP"}),
+        Venue.KRAKEN: ("KRAKEN_PF", "/derivatives/api/v3/instruments", {}),
+    }[venue]
+    return venues.build_read(venue, segment, path, params)
+
+
+@pytest.mark.parametrize("venue", tuple(Venue))
+@pytest.mark.parametrize("extra_byte", [False, True])
+def test_internal_catalog_uses_exact_byte_cap_and_ordinary_read_keeps_32k(
+    certs: Certs, venue: Venue, extra_byte: bool
+) -> None:
+    # Recorded Binance catalog size is test DATA here; production has no guessed default.
+    measured_bytes = 44_626
+    body = b"x" * (measured_bytes + int(extra_byte))
+    server = HttpsFake(certs, lambda _seen: (200, [], body))
+    pool = read_pool()
+    request = catalog_request(venue)
+    try:
+        reader = SignedReader(
+            keys=keys(),
+            opener=opener_for(certs, {request.host: server.port}),
+            pool=pool,
+            nonces=Nonces(),
+        )
+        result = reader.read_catalog(
+            venue, request, sign_basis_ms=FB_UTC_NS // 1_000_000, body_cap_bytes=measured_bytes
+        )
+        if extra_byte:
+            assert result == Undelivered(FaultPhase.READ)
+        else:
+            assert isinstance(result, Delivered)
+            assert result.body == body
+        assert reader.read(venue, request, sign_basis_ms=FB_UTC_NS // 1_000_000) == Undelivered(
+            FaultPhase.READ
+        )
+        assert len(server.requests()) == 2
+        assert all(seen.path == request.path for seen in server.requests())
+    finally:
+        pool.stop()
+        server.stop()
+
+
+@pytest.mark.parametrize("cap", [None, False, True, 0, -1])
+def test_internal_catalog_unknown_or_invalid_byte_budget_sends_nothing(
+    certs: Certs, plain: HttpsFake, cap: int | None
+) -> None:
+    pool = read_pool()
+    try:
+        reader = SignedReader(
+            keys=keys(),
+            opener=opener_for(certs, {FAPI: plain.port}),
+            pool=pool,
+            nonces=Nonces(),
+        )
+        assert reader.read_catalog(
+            Venue.BINANCE, catalog_request(Venue.BINANCE), sign_basis_ms=1, body_cap_bytes=cap
+        ) == Undelivered(FaultPhase.CONNECT)
+        assert not plain.requests()
+        assert plain.connections == 0
+    finally:
+        pool.stop()
+
+
+def test_catalog_capacity_does_not_raise_write_response_bound(certs: Certs) -> None:
+    server = HttpsFake(certs, lambda _seen: (200, [], b"x" * 44_626))
+    pool = write_pool()
+    try:
+        dispatcher = GateDispatcher(
+            keys=keys(),
+            opener=opener_for(certs, {FAPI: server.port}),
+            spares=None,
+            pool=pool,
+            nonces=Nonces(),
+        )
+        assert dispatcher.send(
+            Venue.BINANCE,
+            write(Venue.BINANCE, FAPI),
+            sign_basis_ms=FB_UTC_NS // 1_000_000,
+            protect=False,
+        ) == Undelivered(FaultPhase.READ)
+        assert len(server.requests()) == 1
+    finally:
+        pool.stop()
+        server.stop()
+
+
+@pytest.mark.parametrize(
+    "changed", ["write", "method", "body", "account", "host", "segment", "venue"]
+)
+def test_internal_catalog_budget_cannot_widen_another_request_role(
+    certs: Certs, plain: HttpsFake, changed: str
+) -> None:
+    request = catalog_request(Venue.BINANCE)
+    venue = Venue.BINANCE
+    if changed == "write":
+        request = write(Venue.BINANCE, FAPI)
+    elif changed == "method":
+        request = replace(request, method="POST")
+    elif changed == "body":
+        request = replace(request, body=b"symbol=BTCUSDT")
+    elif changed == "account":
+        request = venues.build_read(Venue.BINANCE, "USD_M", "/fapi/v3/account", {})
+    elif changed == "host":
+        request = replace(request, host="dapi.binance.com")
+    elif changed == "segment":
+        request = replace(request, segment="COIN_M")
+    else:
+        venue = Venue.BYBIT
+    pool = read_pool()
+    try:
+        reader = SignedReader(
+            keys=keys(),
+            opener=opener_for(certs, {FAPI: plain.port}),
+            pool=pool,
+            nonces=Nonces(),
+        )
+        assert reader.read_catalog(
+            venue, request, sign_basis_ms=1, body_cap_bytes=44_626
+        ) == Undelivered(FaultPhase.CONNECT)
+        if changed == "write":
+            assert reader.read(venue, request, sign_basis_ms=1) == Undelivered(FaultPhase.CONNECT)
+        assert not plain.requests()
+        assert plain.connections == 0
     finally:
         pool.stop()
 

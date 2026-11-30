@@ -1,0 +1,94 @@
+{
+  "scope": "WORKFLOW_METADATA_ONLY_NOT_PHASE_ACCEPTANCE",
+  "product_tests_replayed": 0,
+  "live_workflow_changed": false,
+  "candidate_delivery_sha256": "399c350928485de401081b71b3161339072f8d49f9fab215dc0ac6584222a011",
+  "results": {
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--select",
+        "F821,F822,F823,TC004",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-delta-workflow-r2-20261130\\ruff-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\implementation\\r2\\qualify.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\implementation\\r2\\run_with_receipt.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\implementation\\r2\\final_delta.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\implementation\\r2\\metadata_controls.py"
+      ],
+      "exit": 0,
+      "seconds": 0.09744959999807179
+    },
+    "container-name": {
+      "argv": [
+        "docker",
+        "container",
+        "ls",
+        "-aq",
+        "--filter",
+        "name=^/p5-delta-metadata-20261130-r2$"
+      ],
+      "exit": 0,
+      "seconds": 8.863085800083354
+    },
+    "image": {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+        "--format",
+        "{{.Id}}"
+      ],
+      "exit": 0,
+      "seconds": 0.09528939984738827
+    },
+    "metadata-linux": {
+      "argv": [
+        "docker",
+        "run",
+        "--pull=never",
+        "--rm",
+        "--name",
+        "p5-delta-metadata-20261130-r2",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--user",
+        "1000:1000",
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-delta-policy-20261130\\implementation\\r2,dst=/delta,readonly",
+        "--entrypoint",
+        "/usr/local/bin/python",
+        "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+        "-I",
+        "-B",
+        "/delta/metadata_controls.py"
+      ],
+      "exit": 0,
+      "seconds": 1.1628849999979138
+    },
+    "container-after": {
+      "argv": [
+        "docker",
+        "container",
+        "ls",
+        "-aq",
+        "--filter",
+        "name=^/p5-delta-metadata-20261130-r2$"
+      ],
+      "exit": 0,
+      "seconds": 0.06564290006645024
+    }
+  },
+  "compile": "PASS",
+  "metadata_controls_exit": 0,
+  "owned_container_removed": true
+}

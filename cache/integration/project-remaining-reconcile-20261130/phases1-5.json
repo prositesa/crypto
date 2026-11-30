@@ -1,0 +1,88 @@
+{
+  "schema": "project-existing-work-reconciliation-v1",
+  "utc": "2026-11-30T13:39:51.207108+00:00",
+  "scope": "Existing source/evidence/decisions only; no product tests launched or phase reopened.",
+  "phases": [
+    {
+      "phase": 1,
+      "status": "CLOSED_BY_CURRENT_RECORDED_DECISION",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+          "line": 94,
+          "fact": "Current explicit rule keeps phases1-4 closed."
+        }
+      ],
+      "existing_work": "Foundation/read-connectivity/marketdata implementation is retained, not rebuilt.",
+      "historical_report_note": "Initial October reports are historical and may describe pre-closure gaps; they are not a current open-task list.",
+      "rerun_required_by_this_reconciliation": false
+    },
+    {
+      "phase": 2,
+      "status": "CLOSED_BY_CURRENT_RECORDED_DECISION",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+          "line": 94,
+          "fact": "Current explicit rule keeps phases1-4 closed."
+        }
+      ],
+      "existing_work": "Foundation/read-connectivity/marketdata implementation is retained, not rebuilt.",
+      "historical_report_note": "Initial October reports are historical and may describe pre-closure gaps; they are not a current open-task list.",
+      "rerun_required_by_this_reconciliation": false
+    },
+    {
+      "phase": 3,
+      "status": "CLOSED_BY_CURRENT_RECORDED_DECISION",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+          "line": 94,
+          "fact": "Current explicit rule keeps phases1-4 closed."
+        }
+      ],
+      "existing_work": "Foundation/read-connectivity/marketdata implementation is retained, not rebuilt.",
+      "historical_report_note": "Initial October reports are historical and may describe pre-closure gaps; they are not a current open-task list.",
+      "rerun_required_by_this_reconciliation": false
+    },
+    {
+      "phase": 4,
+      "status": "CLOSED_NATIVE_AND_MERGED",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\evidence\\phase-4\\report.md",
+          "line": 6,
+          "fact": "CLOSED after native verification/evidence review; tested97e63680, archive6957b2f9."
+        },
+        {
+          "merge": "bcdf167c247d69bc2fe3efba9015a9eb42b021dc",
+          "PR": 9,
+          "current_main_contains": true
+        }
+      ],
+      "remaining_explicit_followup": "Approved ceiling/default/risk-limit changes are afterPR216; not phase4 reimplementation.",
+      "rerun_required_by_this_reconciliation": false
+    },
+    {
+      "phase": 5,
+      "status": "OPEN_IMPLEMENTED_WITH_RETAINED_NATIVE_E2E",
+      "source_head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+      "proven_path": "PAPER start/order/durable result/nonflat restart; component source-specific proofs retained.",
+      "current_whole_train": {
+        "x86": "complete clean RED1,59382PASS1SKIP",
+        "native_A": "2030PASS",
+        "native_B1": "22005PASS",
+        "native_B2": "20196PASS2FAIL",
+        "native_B3": "RUNNING at65%; read-only ownedprocess atserial7188 (cycle189/200), no rerun"
+      },
+      "known_repairs": "Committed4b019 passed focusedXB140 andnative3; no production/helper/Tool/dependency change sinceb049.",
+      "workflow_delta": "Source-reviewed R2+C0, static0/Linuxmetadata6PASS, live tools held until oldterminal; not product acceptance.",
+      "remaining": [
+        "Complete/archive/clean originalB3, keep sampler1834error/gap UNKNOWN.",
+        "Exact repaired-source impacted A/B acceptance onx86/test3 plus explicit baseline association under new impact rule.",
+        "All18 actual decisions/evaluator, exact-head merge, OptionBpublication, memory/ownedcleanup/sync."
+      ],
+      "rerun_required_by_this_reconciliation": false
+    }
+  ]
+}

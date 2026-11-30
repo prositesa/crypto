@@ -1,0 +1,1204 @@
+{
+  "schema": "project-remaining-reconcile-phases6-11-v1",
+  "state": "READ_ONLY_RECONCILIATION_NOT_NEW_AUDIT_OR_ACCEPTANCE",
+  "context": {
+    "main": "3d5363c07549bb0a4075f0039b1632865336ffa7",
+    "root_head_held": "b04924de05787c96db7b94565ed55d3b196ded7f",
+    "snapshot_utc": "2026-11-30T13:27:32.779779+00:00"
+  },
+  "authority": "Latest dated user decisions and amended plans; latest actual-impact reuse supersedes stale file-class/ACK/replay machinery, not product requirements.",
+  "phase_count": 6,
+  "phases": [
+    {
+      "phase": 6,
+      "current": {
+        "pr": 217,
+        "branch": "codex/p6-phase-join-01a20b61",
+        "head": "c7cf03613e9c182fcee0124581e9a636159e59b7",
+        "state": "OPEN"
+      },
+      "acceptance": "OPEN; keyless closure after PR216; component successes exist, no final image/init/slot/whole closure is established by the current report.",
+      "plan": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 1968
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 2065
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\HANDOVER-TO-CODEX.md",
+          "sha256": "c6ec849589699f4fb4b34e7931e9642f3fb830da9811e28acda41b68bb8001cd",
+          "line": 7
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+          "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+          "line": 2616
+        }
+      ],
+      "done_credit": [
+        {
+          "state": "BUILT_ON_OPEN_BRANCH",
+          "finding": "PR217 c7cf contains Claude's reviewed audit fixes. Trade COIN-M/dated groups were removed (96259d82fc), portal/harness self-tamper donors stripped, dead CanaryHistory/LockoutScope removed and budget/STATUS paths shared (including the already credited cf97 budget work). Do not implement these again.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 56,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 145
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 184
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "217"
+            }
+          ]
+        },
+        {
+          "state": "DONE_WITH_EVIDENCE",
+          "finding": "PR203/206 prerequisite source reconciliation is already closed; retain its ancestry evidence rather than rerunning the prerequisite jobs.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 21,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 71
+            }
+          ]
+        },
+        {
+          "state": "REUSE_SCOPED_EVIDENCE",
+          "finding": "Retain actual earlier source98632 A3428/B13100 +CLOSED0, native942c Core/Hub/Portal mechanism, installed-role18, currentSTATUS139 and named mutant kills at their exact input scopes. These are component evidence, not current whole Phase6 acceptance.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 32,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            }
+          ]
+        },
+        {
+          "state": "DONE_REFERENCE_ONLY",
+          "finding": "OpenMausBot OMB-P6-01 is a completed REFERENCE_ONLY comparison with a real mutant kill; no upstream runtime or new provider is owed from this row.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 43,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            }
+          ]
+        }
+      ],
+      "remaining": [
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "After PR216 merges: land the delegated daily-loss/drawdown/per-venue-HWM and HUMAN-WAITS-ONLY changes, then ONE contextual main merge into PR217. Codex owns all of it; the old Claude ACK/user-resume steps are superseded, while post216 timing stays.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\HANDOVER-TO-CODEX.md",
+              "sha256": "c6ec849589699f4fb4b34e7931e9642f3fb830da9811e28acda41b68bb8001cd",
+              "line": 9
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+              "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+              "line": 2616
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "On that composition finish only residual deletions: remove SI9 PartB/workshop/adv12 and one-shot retire machinery, remaining duplicate Claude bundle tools, obsolete hooks/dead portal branches, and reconcile P7-S1/S2 installer semantics using the already built common builder. Move pins/MANIFEST with actual files. P6C-8/9 are deleted under P6S-20, not delayed to P17 as the older branch report says.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\HANDOVER-TO-CODEX.md",
+              "sha256": "c6ec849589699f4fb4b34e7931e9642f3fb830da9811e28acda41b68bb8001cd",
+              "line": 17
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 156
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 169
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 678
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Reconcile existing schema/startup/source handovers and actual native VERSION/release observation. P5 completed producers are dependencies to adopt contextually, not another implementation.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 22,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 26,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 96
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Measure genuinely unqualified SI9/time controls under native load, assign executors to retained container/C3-C4/CSB rows, and complete keyless init/first-slot/native-image/portal renewal-inflight controls. Preserve the real OS/key/hash/currentness and no-reinit checks; do not infer these from P5 KEY_MISSING or metadata component passes.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 27,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 668
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Prepare/deploy the accepted P6 image through existing tools, preserve AUTOSTART recorders/history/services and mounts, and perform actual real-pair PA1/G06 and keyless phone/pairing/mail checks at their approved stage. Keys/recon MATCH/old-vault retirement remain the later user portal session before any order/LIVE, not a build blocker.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\HANDOVER-TO-CODEX.md",
+              "sha256": "c6ec849589699f4fb4b34e7931e9642f3fb830da9811e28acda41b68bb8001cd",
+              "line": 28
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\HANDOVER-TO-CODEX.md",
+              "sha256": "c6ec849589699f4fb4b34e7931e9642f3fb830da9811e28acda41b68bb8001cd",
+              "line": 38
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 423
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "One row per still-unresolved external project, current docs/exit names/source association, applicable focused checks and final train/review/merge/release/memory. Apply latest actual-impact evidence reuse, not the old file-extension-forces-whole rule.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 46,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+              "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b",
+              "line": 67,
+              "commit": "c7cf03613e9c182fcee0124581e9a636159e59b7"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+              "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b",
+              "line": 637
+            }
+          ]
+        }
+      ],
+      "uncertainty": [
+        "Old c621/6648/81dd and P7 namespace ownership/removal reports conflict or lack a later observation in this scope. No cleanup effect or current absence is claimed.",
+        "Historical control-fallback timing RED and later same-byte PASS do not establish the old emitter cause; use existing evidence and measure only an unresolved actual timing obligation at its owning stage."
+      ]
+    },
+    {
+      "phase": 7,
+      "current": {
+        "pr": 204,
+        "branch": "claude/p07-lane",
+        "head": "735547fe6376158257b53654fe2d037347190c1b",
+        "state": "OPEN"
+      },
+      "acceptance": "OPEN; current branch report explicitly separates qualified foundations and native components from full provider/install/B12 acceptance.",
+      "plan": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 1883
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 1968
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+          "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+          "line": 2542
+        }
+      ],
+      "done_credit": [
+        {
+          "state": "BUILT_ON_OPEN_BRANCH",
+          "finding": "Claude's audit fixes are already at735547: duplicate Claude builder/verifier removed (5b028c), amended docs aligned (201d2a), duplicated quota half dropped and new valid-answer precedence control requalified. Do not resurrect the retired tools or historical ceremony.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "204"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 118,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            }
+          ]
+        },
+        {
+          "state": "REUSE_SCOPED_EVIDENCE",
+          "finding": "Retain merged parser/status foundation and P7-S1/S2 x86/native B2168/A350, native installer55, account-reader263, three intended S1/S2 mutation kills and completed OpenMausBot reference, each at its recorded source/input scope.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 118,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            }
+          ]
+        }
+      ],
+      "remaining": [
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "After P5/P6, reconcile the existing PR204 changes with the shared P6 runner/attestd/sign-in/install/image chain; qualify actual changed inputs rather than rewriting the parser, common builder or installer.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 148,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1976
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Complete the real Root-channel installed-tree/activation/release proof and end-to-end process/OS/no-tools/secrets controls. Existing native55 is a component, not proof that production invocation or installed-tree release is done.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 133,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 148,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Complete Claude-only B12 cycle/tile/brain rollback with existing P9/P6 integration and the single official portal sign-in/account/canary session. Gemini acceptance belongs to P8. Keep user credential/RouterOS acts distinct from routine assistant approvals.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 148,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1991
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+              "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+              "line": 2420
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Resolve the held-namespace state once if still relevant, and use the amended short-profile native TTL-path control plus constant pin; no mandatory new900-second wall-clock run or retire framework.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 141,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 2013
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Associate applicable evidence/mutations, show/register actual exit names, then exact-source final acceptance/merge/release/memory under the latest reuse policy.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+              "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9",
+              "line": 148,
+              "commit": "735547fe6376158257b53654fe2d037347190c1b"
+            }
+          ]
+        }
+      ],
+      "uncertainty": [
+        "The audited report still says its quota node/mutant is owed, but current HANDOFF records QUAL-AUDIT-P7-735547-B GREEN. The control is already requalified. Actual new mutant execution or old-kill input equivalence is not established here: first compare the retained successful-case body/subject with the old kill; a rename and removal of the duplicate failed case alone must not force another run under latest actual-impact reuse.",
+        "The older B12 text names P9 as a dependency while PHASES-IN-ORDER-20261127 forbids taking7–9 early. Record the dependency explicitly; do not authorize out-of-order work or invent a new user approval wait from the old closure text."
+      ]
+    },
+    {
+      "phase": 8,
+      "current": {
+        "pr": 205,
+        "branch": "claude/p08-lane",
+        "head": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5",
+        "state": "OPEN"
+      },
+      "acceptance": "OPEN. Current report distinguishes source/artifact foundations from missing provider runtime and captures. Latest three-local-model addendum supersedes its older two-model wording.",
+      "plan": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 2019
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 2061
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+          "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+          "line": 2420
+        }
+      ],
+      "done_credit": [
+        {
+          "state": "BUILT_ON_OPEN_BRANCH",
+          "finding": "PR205 cc194 includes 3f4fc8bb common CLI builder, retirement of per-provider builders/verifiers and unused Ollama-server qualifier (950962), plus runtime-open guard review follow-up. The agy/Codex/Grok/Kimi/Copilot bundle rows and existing parser foundations are work to reuse, not rebuild.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 10,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "205"
+            }
+          ]
+        },
+        {
+          "state": "REUSE_SCOPED_EVIDENCE",
+          "finding": "Retain accepted artifact/parser/corpus/format and OpenMausBot reference results at their original scope. Current-source audit focused receipts are terminal/source-clean runtime GREEN, while older runner summary head='unknown' keeps the qualification wrapper unproven; do not relabel them full Phase8 GREEN.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 55,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 127,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\HANDOFF.md",
+              "sha256": "6bf0481423f1ff097fc97a5615da209eb94a52533a1c1172e717cd0dd3c70347",
+              "line": 62
+            }
+          ]
+        }
+      ],
+      "remaining": [
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Close only the residual local-model bundle/store layout decision: current model builder still emits cli-bundle.v1 and its verifier/store patch remains coupled. Integrate it as a streaming common row or give its distinct format the recorded contract, instead of recreating all provider builders.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 32,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Reconcile actual installed-tree/approval rows/runner/IMAGE/service with P6/P7-S2; remeasure agy two-build only because its actual common-manifest input changed. Reuse the unchanged captured corpus/build inputs where equivalence is proven.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 17,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 139,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Build missing Kimi strict spec/parser/prep/runtime and Copilot adapter/runtime from existing rows, keeping fail-closed unknown/tool outcomes. Finish only missing Grok/Codex captures and native integration. Source report table names exact delivered vs unaccepted parts per provider; do not treat its 'zero captures' as zero bundle/source work.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 139,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 316,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Install/measure the three approved local candidates Qwen3.5-2B, Llama3.2-3B and the approved distilled Qwen3.5-4B on actual role prompts, correctness, latency and resident memory with full bot/CLIs; keep all three loaded only if measurements permit. One model per role/cycle; local never counts as external AI availability. This is not the excluded DeepSeek API provider.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 2061
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Complete the one user portal subscription/sign-in/capture/canary session after the build, including Kimi renewal/captured parser qualification, and Gemini half of B12. Then actual source-scoped native/security/mutation acceptance and phase closure; no early paid call/sign-in request or Kimi waiver.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+              "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+              "line": 2420
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+              "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442",
+              "line": 316,
+              "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5"
+            }
+          ]
+        }
+      ],
+      "uncertainty": [
+        "Current remote containment/adoption of older PR53/PR143 provider hunks beyond their recorded source offers is not proven here; consolidate unique work before closing or deleting a branch."
+      ]
+    },
+    {
+      "phase": 9,
+      "current": {
+        "pr": 31,
+        "branch": "codex/p9-ensemble",
+        "head": "4f9cef679017dea78c141a682558b8f22e7c7d37",
+        "state": "OPEN"
+      },
+      "acceptance": "NOT_FORMALLY_ACCEPTED. PR31 is the existing ensemble superset to requalify; its phase evidence directory contains a candidate-skip hunk, no full phase report/exit ledger in the immutable prefix listing.",
+      "plan": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 1891
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+          "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+          "line": 1942
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+          "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16",
+          "line": 2542
+        }
+      ],
+      "done_credit": [
+        {
+          "state": "BUILT_ON_OPEN_BRANCH",
+          "finding": "PR31 4f9cef includes one external-only ai_available producer (98b232), removed self-replacement/reparse fences (26428), direct verified entries/ProviderBook snapshot read views (589f8), and exact discussion-debit/provperf test repairs (4f9cef). Do not implement a second availability source or replay reader again.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "31"
+            }
+          ]
+        },
+        {
+          "state": "REUSE_SCOPED_EVIDENCE",
+          "finding": "Existing scoring/weight/voting/ensemble/discussion/candidates/labels/provperf components and their recorded kills remain starting code. Audit-focused actual Linux receipt GREEN is scoped; old wrapper summary 'unknown' is not final acceptance.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\HANDOFF.md",
+              "sha256": "6bf0481423f1ff097fc97a5615da209eb94a52533a1c1172e717cd0dd3c70347",
+              "line": 62
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 481
+            }
+          ]
+        }
+      ],
+      "remaining": [
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Reconcile PR31 onto accepted P5/P6/P8 and wire the existing candidate/discussion/label/score/read-view owners through the real cycle/admin composition. The historical missing DecisionSeats.decision_routes producer must be resolved from the existing r5c source offer or equivalent current port before calling integration delivered.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 481
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1891
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Finish the remaining maintained projection/tail work of P9-CON-1, explicitly left open by current commit6331d17. The already removed reparsing/ProviderBook duplicate is not still an open task.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "31"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 488
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Wire already-built Phase8 providers into routing/pool/voting/availability; actual quorum/outage/malformed FINAL integration uses P5 BrainJournalHealth and one availability source. Keep risk veto, honest out-of-sample targets/embargo/EXCLUDED_LATE, weight/local caps and real subscription budgets.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1895
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1934
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Keep Mistral/DeepSeek APIs out; m_conf remains deferred until calibrated n_eff>=150 and the user's later word. Kimi remains in scope with required portal captures; one local model per role/cycle. Complete only named unexecuted or affected mutations and actual HB sink coverage before final acceptance.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1897
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1953
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Current source review/regression/native final acceptance, merge/release/memory and component reference rows remain; no second ensemble engine, provider implementation or verifier.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+              "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581",
+              "line": 1942
+            }
+          ]
+        }
+      ],
+      "uncertainty": [
+        "No current immutable implementation blobs were requested for every low-level historical P9-DEAD item. They are not counted as fresh confirmed open defects or as all resolved. Current comments/metadata explicitly retain P9-CON-1 remainder; production reachability remains to qualify in its stage."
+      ]
+    },
+    {
+      "phase": 10,
+      "current": {
+        "pr45": {
+          "pr": 45,
+          "branch": "claude/p10-op2",
+          "head": "33799a53ba6636bad900e4d73dc936ae088bd053",
+          "state": "OPEN"
+        },
+        "claude_lane": {
+          "branch": "origin/claude/p10-lane",
+          "head": "861c5a36bf184494b58680f7cb8ba347182fdc59"
+        }
+      },
+      "acceptance": "NOT_FORMALLY_ACCEPTED. OP2 exists on PR45; the larger current Claude L0 lane is built but its own record states no Linux/native test acceptance.",
+      "plan": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3017
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3178
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3192
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3200
+        }
+      ],
+      "done_credit": [
+        {
+          "state": "BUILT_REUSE",
+          "finding": "PR45 33799 OP2 plus main OP0 f49240632a and L0 OP6/OP7 06583bd668 are already delivered foundations. Requalify after216 rather than rewrite.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3021
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3068
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "45"
+            }
+          ]
+        },
+        {
+          "state": "BUILT_NOT_RUNTIME_ACCEPTED",
+          "finding": "claude/p10-lane current861c5a36 contains reviewed rounds1–4: OP6-R/OP7-R, S5 producer/admission, bar primitives, swing pivots/Weis waves, cross cadence, swing measures, trading_range and bar_context. Static GREEN is component evidence; reported Windows runs are unqualified, Linux/native UNRUN.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\phase10-11-lanes.json",
+              "sha256": "378e883cd59c83bc81cdd774686885b31954925b816c4c3495906eb54b163f26",
+              "json_key": "0"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p10.json",
+              "sha256": "75d3a49fe529f351dffef5801a0a47fc81029e5d4e54bd2731b26a35d7de4619",
+              "json_key": "plan:p10:r5.status_summary"
+            }
+          ]
+        }
+      ],
+      "remaining": [
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "On current main after P5/P6, requalify OP2 and unify its FAST fact/check source with AggregateContext.fast, register only the approved FAST/partial-depth keys, and wire actual producers. Old PR45 S3-07/08 describe duplicated/producerless paths, not permission to widen caps or invent healthy facts.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 546
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 553
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3068
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Complete actual OP1/3–5/8–14 composition: reuse P5 IntentIntake/Risk/Exec, fresh public producers and Plan/Arming authority, TriggerEngine/FastLane and scout. Existing L0 leaves are reused. Preserve no-entry-without-brain and full risk recheck, lapsed/outage disarming, stops and durable commits.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3021
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p10.json",
+              "sha256": "75d3a49fe529f351dffef5801a0a47fc81029e5d4e54bd2731b26a35d7de4619",
+              "json_key": "plan:p10:r5.status_summary"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Keep only missing raw tape not already covered by permanent deployed recorders (notably hot depth), share REST/IP budget, retain gap/stale WITHHOLD and NVMe governor; no duplicate all-trades recorder, no coin-margined/dated/spot build. Apply latest LIVE post-only entry/TTL rules, pump-only immediate forms, exits unchanged.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3023
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3178
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3192
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3200
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Reconcile existing r5 WIP patches and reviewed minors before writing replacements; qualify actual Linux cases, then measure only required scan/trigger/loop/RSS/perf subjects natively under real load and preserve explicit budgets. No new M0 lane, repeated cost pairs or blanket full H2 replay.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p10.json",
+              "sha256": "75d3a49fe529f351dffef5801a0a47fc81029e5d4e54bd2731b26a35d7de4619",
+              "json_key": "plan:p10:r5.remaining"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3069
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Use TA-Lib only as approved test comparison and Hummingbot REFERENCE_ONLY, then final accepted source/review/merge/release and the phase's actual remaining exit evidence.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3025
+            }
+          ]
+        }
+      ],
+      "uncertainty": [
+        "r5a/r5b/r5c WIP cache snapshots exist at base861c; no integrated r5 result or accepted current remote tip was found in this bounded record. Preserve and inspect those edits, not assume four more unbuilt tasks or a Linux pass."
+      ]
+    },
+    {
+      "phase": 11,
+      "current": {
+        "pr28": {
+          "pr": 28,
+          "branch": "codex/p11-position-management",
+          "head": "a45f6b24a00642a5383e6930a8e20b082760d02d",
+          "state": "OPEN"
+        },
+        "claude_lane": {
+          "branch": "origin/claude/p11-lane",
+          "head": "eef5a6b87c88d541ec91bdc3f50f9ee24e0dd0a1"
+        },
+        "learning_kernel_owner": {
+          "pr": 44,
+          "branch": "claude/le1-le2",
+          "head": "cb3b53ccf0f929ed3e90b865d392c926eadde144",
+          "state": "OPEN"
+        }
+      },
+      "acceptance": "NOT_FORMALLY_ACCEPTED. Source components/campaigns exist; no Linux/native qualification is established for the newer Claude lane, and Phase11 merge remains after Phase10 closure.",
+      "plan": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3028
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3034
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+          "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+          "line": 3155
+        }
+      ],
+      "done_credit": [
+        {
+          "state": "BUILT_ON_OPEN_BRANCHES",
+          "finding": "PR28 a45 includes shared risk_money funding economics, removed COIN-M history (885dd5), removed self-distrust round trip, dropped duplicate LE1/LE2 kernel in favor of PR44 (d34961), and actual frontier/intent-home audit repairs. PR44 cb3 independently removed inverse economics and uses fixed n0. Do not redo these fixes or duplicate its learning kernel.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "28"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "44"
+            }
+          ]
+        },
+        {
+          "state": "BUILT_NOT_RUNTIME_ACCEPTED",
+          "finding": "Newest main lane eef5a6b87 already contains OP15 liquidation/cluster/facts/ParamSpec/entry bindings, port-level action goldens, ReviewV1/MANAGE pack/bridge/quota, durable manage_record, recover fixes and captured crash/power/BTC-shock campaign components. All are source to reuse; their report explicitly says UNRUN-PENDING-LINUX.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\phase10-11-lanes.json",
+              "sha256": "378e883cd59c83bc81cdd774686885b31954925b816c4c3495906eb54b163f26",
+              "json_key": "1"
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p11.json",
+              "sha256": "afb24604e94c69bfa5747206a986d938e2db4bc97197a4c7c03b851f29513944",
+              "json_key": "plan:p11:r6.status_summary"
+            }
+          ]
+        },
+        {
+          "state": "SOURCE_CANDIDATES_EXIST",
+          "finding": "Four r6 follow-up source branches are already recorded as pushed: handle-version repair, restored review wakes, management-state projections and BTC-shock oracle controls. Their integration/current containment must be reconciled before calling any of those features missing.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p11.json",
+              "sha256": "afb24604e94c69bfa5747206a986d938e2db4bc97197a4c7c03b851f29513944",
+              "json_key": "build:p11:r6:*"
+            }
+          ]
+        }
+      ],
+      "existing_r6_sources": [
+        {
+          "branch": "claude/p11-handle-versions-r6a",
+          "recorded_pushed_head": "92b72fc3d16a2f9be2209207841793dfe28b9f93",
+          "current_containment": "UNKNOWN_NOT_A_NEW_REBUILD",
+          "key": "build:p11:r6:p11-handle-versions-r6a"
+        },
+        {
+          "branch": "claude/p11-review-wakes-r6b",
+          "recorded_pushed_head": "1bbf4eb65413e24c75312afe75867d700219bc8c",
+          "current_containment": "UNKNOWN_NOT_A_NEW_REBUILD",
+          "key": "build:p11:r6:p11-review-wakes-r6b"
+        },
+        {
+          "branch": "claude/p11-manage-view-r6c",
+          "recorded_pushed_head": "aea66755b8c072a13248c3f53df35aaaa185a07d",
+          "current_containment": "UNKNOWN_NOT_A_NEW_REBUILD",
+          "key": "build:p11:r6:p11-manage-view-r6c"
+        },
+        {
+          "branch": "claude/p11-btc-shock-oracles-r6d",
+          "recorded_pushed_head": "0e47d005e3cd0262e24f46823aefbd1ce378ed7f",
+          "current_containment": "UNKNOWN_NOT_A_NEW_REBUILD",
+          "key": "build:p11:r6:p11-btc-shock-oracles-r6d"
+        }
+      ],
+      "remaining": [
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Preserve the newest Claude feature lane and r6 candidates together with the newer PR28/PR44 audit fixes: the feature lane has an older base and must not restore the deleted inverse economics, kernel duplication or donors. Contextualize onto accepted P10/P5 runtime and wire the existing PositionManager/ExitEngine to real ProtectionDesk/OMS/Exec. No second liquidation oracle or replacement-gap campaign.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 560
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3034
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+              "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba",
+              "json_key": "28"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Complete real OP17 brain/ReviewSink/call-purpose/budget composition using CallBudget, keeping ReviewDue scheduling/dedupe. Existing ReviewV1/MANAGE bridge code is not a missing implementation; actual serving/budget owner remains to join and qualify.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+              "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b",
+              "line": 574
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3039
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p11.json",
+              "sha256": "afb24604e94c69bfa5747206a986d938e2db4bc97197a4c7c03b851f29513944",
+              "json_key": "plan:p11:r6.remaining"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Resolve only confirmed residual action/recovery/lifecycle cases after taking r6 fixes: external NOT_SENT exit progression, stale protective-successor handling, same-state-version transitions. Historical static findings are not native failure causes; use causal tests at the owning path before source edits.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p11.json",
+              "sha256": "afb24604e94c69bfa5747206a986d938e2db4bc97197a4c7c03b851f29513944",
+              "json_key": "plan:p11:r6.remaining"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Finish current manage.* Settings/ParamSpecs registration, PLN/frontier coverage and management-state serving in the sys composition root; reuse r6c projections and keep plans/positions import boundaries. Closed numeric ranges still need actual product authority, not guessed grids.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p11.json",
+              "sha256": "afb24604e94c69bfa5747206a986d938e2db4bc97197a4c7c03b851f29513944",
+              "json_key": "plan:p11:r6.remaining"
+            }
+          ]
+        },
+        {
+          "state": "CONFIRMED_REMAINING",
+          "finding": "Qualify actual remaining funding/restart/campaign controls under the amended scope: three distinct restart states, named new transition kills, retained thorough only when its subject changed, existing P5/E19 replay reused. Then exact-source acceptance/review/merge/release with Phase10 closed; no 24h ceremonial day or duplicate campaign engine.",
+          "evidence": [
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3044
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3045
+            },
+            {
+              "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+              "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5",
+              "line": 3155
+            }
+          ]
+        }
+      ],
+      "uncertainty": [
+        "Current canonical lane eef excludes r6 by the source inventory; the four pushed r6 heads are recorded source offers, not verified accepted current composition. Their MINORs and source claims are not all new work.",
+        "The old lane's four inherited captured-pipe pre-gate REDs and funding-golden/docstring conflict are historical source findings; current-main merge may supersede them. Do not patch shared source or ask a new product question before reconciling current authority, PR44 and already-fixed main."
+      ]
+    }
+  ],
+  "cross_phase_done": [
+    {
+      "pr": 225,
+      "branch": "claude/dead-code-cleanup-20261126",
+      "head": "c47f8c48b1f7c43c695f125d5289284e9bff5c8b",
+      "state": "MERGED",
+      "merged_commit": "46087f817ff86f908ba81894d7b0fcc56d7d6e5c",
+      "credit": "Dead-code clean-up already MERGED46087; remaining post216/217 items are only its explicitly deferred tail."
+    },
+    {
+      "prs": [
+        {
+          "pr": 232,
+          "branch": "claude/kraken-live-crypto-20261129",
+          "head": "adfd5e3289e14caaf4259dc9b19bbd2b0c73c8b5",
+          "state": "OPEN"
+        },
+        {
+          "pr": 233,
+          "branch": "claude/recorders-l0-20261129",
+          "head": "6982ed9b2e1396b654c11e6625b9b25c4bbea559",
+          "state": "OPEN"
+        },
+        {
+          "pr": 234,
+          "branch": "claude/live-workers-20261129",
+          "head": "a12ab48e8206c2d478d07425c0f25aa2ee6e0788",
+          "state": "OPEN"
+        },
+        {
+          "pr": 235,
+          "branch": "claude/live-start-modes-20261129",
+          "head": "043ff3e0e0b0520fb7590491603d20ada93fe6b3",
+          "state": "OPEN"
+        },
+        {
+          "pr": 236,
+          "branch": "claude/live-bybit-pool-20261129",
+          "head": "d438b8ae7d8067b107aa2d441fd35a47b64fdbdd",
+          "state": "OPEN"
+        },
+        {
+          "pr": 237,
+          "branch": "claude/live-reconcile-r1-20261129",
+          "head": "06d860481cc2c82fd8de4e786bdee90603853389",
+          "state": "OPEN"
+        },
+        {
+          "pr": 238,
+          "branch": "claude/live-bybit-catalogue-20261129",
+          "head": "7816178e28bd7cd2f9594735f98072a7428c7f8d",
+          "state": "OPEN"
+        }
+      ],
+      "credit": "Claude's seven live-data PRs already contain ready-branch work. They are OPEN/held after216, not seven unimplemented features and not yet production deployed by their open status."
+    }
+  ],
+  "do_not_reopen": [
+    "historical81 audit findings are not81 open tasks",
+    "already fixed audit heads/commonbuilder/ai_available/funding/kernel removal",
+    "recorded unaffected native/x86 components or mutation kills",
+    "a second provider/engine/reader/installer for already built paths",
+    "per-packet ACK/review/archive ceremonies or full reruns justified only by prose/file extension"
+  ],
+  "safe_simplification": [
+    "One current remaining-work ledger and contextual composition per phase",
+    "Reuse latest existing lanes/source offers and real evidence by actual input/consumer impact",
+    "One original boundary validator/fact producer; preserve external validation, OS/secret/money/lifecycle protections",
+    "Measure a real missing native timing/ownership fact once at its owning stage; do not guess budgets",
+    "Keep post216/217 and phase order, actual user-only sign-in/RouterOS/LIVE acts, keylessP6 and all real exit rows"
+  ],
+  "read_limits": [
+    "No Git/gh/tests/imported product/runtime/SSH/sync/source edits by this author",
+    "Existing JSON sources were parsed as metadata only; no historical Windows pass counted as Linux acceptance",
+    "rg enumeration encountered EACCES under four unrelated old SI9 image/context directories; this is refusal, not proof of absence. No ACL override; findings rely on named available records.",
+    "Only source-prefix listing proves absent phase9/10/11 reports; absence is not inferred as absent implementation",
+    "No claim that every historical code finding remains or is repaired without current evidence"
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+      "sha256": "d90b6104b670ddbb7f87651010c95fd826b6669a6d76f5c4151b33c93b7ca581"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\HANDOVER-TO-CODEX.md",
+      "sha256": "c6ec849589699f4fb4b34e7931e9642f3fb830da9811e28acda41b68bb8001cd"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+      "sha256": "6468e68d4b1d96444cf874e3ef56725ef84482984fbe6c8612027d0a48cd6e16"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\6\\docs\\evidence\\phase-6\\report.md",
+      "sha256": "299cfc42717576fd85572518b6d56800ddc2052e8bcf6483abc766feffe2344b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p6-remaining-20261129\\REMAINING.md",
+      "sha256": "a4d57f695f08fe8869b2432604fec970d80df2c78cc0806249aac967e68c7a3b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\current-open-heads.json",
+      "sha256": "fde9626d8bc768a8b78a657d55e87658ad77f313f163198f3fbff01debf1b9ba"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\7\\docs\\evidence\\phase-7\\report.md",
+      "sha256": "a4d3895a2e332220d0a8cedbf7d4caeac773b6f5642fe5f594d7f8daa140afb9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\sourceblobs\\8\\docs\\evidence\\phase-8\\report.md",
+      "sha256": "ca2089f011589ad15bd85bedb1f995fc0ad2ea57d585402b9bf1bb5b71d5d442"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\HANDOFF.md",
+      "sha256": "6bf0481423f1ff097fc97a5615da209eb94a52533a1c1172e717cd0dd3c70347"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\branch-audit-p6-p11-20261127\\REPORT.md",
+      "sha256": "41b88e793e766a608fe5b7f19efba4d47628cf8defd7d7f7570cbed42b3f220b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p10-design\\PLAN.md",
+      "sha256": "a1bbc826029f47fade785bd8b67777662493c5459deca47244eaa47d0a0278e5"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\phase10-11-lanes.json",
+      "sha256": "378e883cd59c83bc81cdd774686885b31954925b816c4c3495906eb54b163f26"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p10.json",
+      "sha256": "75d3a49fe529f351dffef5801a0a47fc81029e5d4e54bd2731b26a35d7de4619"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\lanes-20261112\\results\\p11.json",
+      "sha256": "afb24604e94c69bfa5747206a986d938e2db4bc97197a4c7c03b851f29513944"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\context.json",
+      "sha256": "62fbf29bea8a5fba8d38abbed2347e3bedc2456ec71bf3b3bcc62669b699b5c3"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\prs.json",
+      "sha256": "6d02e990689316f80168e8dc18b913175dda42564ac50f556a661738b6287755"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\project-remaining-reconcile-20261130\\phase6-11-blobs.json",
+      "sha256": "b696ee8ed6e72d62db3aad0985288dc68c4575512f97e7f24fee9b616899d3c8"
+    }
+  ]
+}

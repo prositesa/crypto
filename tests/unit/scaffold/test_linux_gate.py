@@ -260,9 +260,33 @@ def test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them()
 
 
 def test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest() -> None:
+    """FROM pins and actual resolver runtime targets have different identities.
+
+    The approved x86 R3 resolved in the derived runner b04; the native report
+    identifies the installed router configuration. Neither is a registry FROM.
+    """
     manifest = json.loads((PROJECT_ROOT / "deps" / "lock-manifest.json").read_text("utf-8"))
-    assert manifest["targets"]["x86_64"]["image"] == BASE_DIGESTS["amd64"]
-    assert manifest["targets"]["aarch64"]["image"] == BASE_DIGESTS["arm64"]
+    assert BASE_DIGESTS == {
+        "amd64": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+        "arm64": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
+    }
+    assert manifest["targets"] == {
+        "x86_64": {
+            "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+            "python": "3.14.8",
+            "pip": "26.2.1",
+            "glibc": "2.41",
+        },
+        "aarch64": {
+            "image": (
+                "routeros-config-sha256:"
+                "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47"
+            ),
+            "python": "3.14.8",
+            "pip": "26.2.1",
+            "glibc": "2.41",
+        },
+    }
 
 
 def test_the_arm64_spot_tests_exist() -> None:

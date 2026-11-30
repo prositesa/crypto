@@ -15,10 +15,10 @@ Nothing here signs, opens a connection or retries a write.
 - Maximum slippage: a risk-increasing entry or ADD is a marketable LIMIT IOC (MARKET is always a
   capped IOC on LIVE and PAPER, so paper measures what live does; there is no switch). The cap is
   exec_plan's reference x (1 +/- bps / 10^4), clipped inside PERCENT_PRICE and marketTakeBound.
-  exec_plan refuses an entry whose best opposite price is beyond the cap; ``check_entry_cap``
-  re-checks every TWAP slice request before it is stored and refuses NTC.EXCESSIVE_SLIPPAGE when
-  its price or the best opposite price is beyond the cap. The cap never applies to reduce-only,
-  protective or emergency closes (``cap_applies``).
+  ``check_entry_cap`` re-checks every TWAP slice request before it is stored and refuses
+  NTC.EXCESSIVE_SLIPPAGE when its limit price is beyond the cap or venue price band. A later
+  quote beyond the limit can leave it unfilled; the limit still bounds every fill. The cap never
+  applies to reduce-only, protective or emergency closes (``cap_applies``).
 - TWAP (books in exec.twap.books only; LIVE is refused by construction): ``TwapRunner`` is the
   ExecEngine's TwapPort. Inside the engine's admission ``plan_twap`` slices a capped IOC entry
   whose quantity exceeds exec.twap.depth_fraction_trigger of the visible depth inside the cap;
@@ -48,9 +48,10 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Protocol
+from typing import Final, Protocol, runtime_checkable
 
 from trader.execution.engine import (
+    AsyncSliceAdmission,
     ExecJournal,
     ExecStatus,
     ExecutionReport,
@@ -193,7 +194,7 @@ def _band(spec: InstrumentRiskSpec, mark: Decimal) -> tuple[Decimal, Decimal]:
 def check_entry_cap(
     request: OrderRequest, spec: InstrumentRiskSpec, facts: PlanFacts
 ) -> Refusal | None:
-    """Refuse an entry IOC/FOK priced beyond its cap, or whose market is already beyond it.
+    """Refuse an entry IOC/FOK limit priced beyond its cap or venue price band.
 
     None for every request the cap does not apply to, and for a resting GTX/GTD entry (priced
     better than the market, so not price-banded; the venue's PERCENT_PRICE bounds it).
@@ -209,11 +210,11 @@ def check_entry_cap(
         return None
     cap = cap_price(request.side, facts.reference_price, facts.max_slippage_bps, spec)
     lower, upper = _band(spec, facts.mark_price)
-    price, best = request.price, facts.best_opposite
+    price = request.price
     if request.side is Side.BUY:
-        beyond = price > cap or price > upper or best > cap
+        beyond = price > cap or price > upper
     else:
-        beyond = price < cap or price < lower or best < cap
+        beyond = price < cap or price < lower
     return Refusal(RiskCode.EXCESSIVE_SLIPPAGE) if beyond else None
 
 
@@ -498,6 +499,26 @@ class SliceLedger(Protocol):
         ...
 
 
+@runtime_checkable
+class AsyncSliceLedger(SliceLedger, Protocol):
+    """Optional physical native operations on the SAME original schedule owner.
+
+    A successful None follows the actual FULL receipt. The owner retains work and
+    uncertainty across cancellation; release/END use its once-captured registered
+    cleanup observation budget, without renewing any send horizon.
+    """
+
+    async def open_async(self, first: DispatchRecord, *, deadline_ns: int) -> RiskCode | None: ...
+
+    async def commit_async(
+        self, record: DispatchRecord, *, deadline_ns: int
+    ) -> RiskCode | None: ...
+
+    async def release_async(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None: ...
+
+    async def end_async(self, book: RiskBook, intent_id: str) -> RiskCode | None: ...
+
+
 class SliceReservation:
     """The SliceAdmission of one admitted schedule: every slice under ONE reservation.
 
@@ -530,6 +551,11 @@ class SliceReservation:
             or first.instrument != approved.key
         ):
             raise ToolError("E14_SLICE_RESERVATION_REFUSED")
+        if any(
+            getattr(port, name, None) is not None
+            for name in ("open_async", "commit_async", "release_async", "end_async")
+        ) and not isinstance(port, AsyncSliceLedger):
+            raise ToolError("E14_COMPLETE_ASYNC_SLICE_LEDGER_REQUIRED")
         self._approved = approved
         self._first = first
         self._port = port
@@ -540,6 +566,14 @@ class SliceReservation:
         never sent."""
         return self._port.open(self._first)
 
+    async def open_async(self, *, deadline_ns: int) -> RiskCode | None:
+        port = self._port
+        if not isinstance(port, AsyncSliceLedger):
+            return self.open()
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            return RiskCode.CALC_FAILURE
+        return await port.open_async(self._first, deadline_ns=deadline_ns)
+
     def outstanding(self) -> Decimal:
         """What the schedule's shares hold on the ledger; the whole approval while the schedule
         is not open or cannot be read (nothing more can then be bound)."""
@@ -548,7 +582,7 @@ class SliceReservation:
             return self._approved.quantity
         return view.held
 
-    def commit(self, record: DispatchRecord) -> RiskCode | None:
+    def _commit_refusal(self, record: DispatchRecord) -> RiskCode | None:
         first, last = self._first, self._rows[-1]
         if (
             type(record) is not DispatchRecord
@@ -565,20 +599,61 @@ class SliceReservation:
         ):
             # Never a slice row above the reserved approval or outside its intent.
             return RiskCode.CALC_FAILURE
+        return None
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        refusal = self._commit_refusal(record)
+        if refusal is not None:
+            return refusal
         code = self._port.commit(record)
         if code is None:
             self._rows.append(record)
         return code
 
-    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
-        """The TERMINAL of one of THIS schedule's slice orders (``filled`` executed)."""
+    async def commit_async(self, record: DispatchRecord, *, deadline_ns: int) -> RiskCode | None:
+        port = self._port
+        if not isinstance(port, AsyncSliceLedger):
+            return self.commit(record)
+        refusal = self._commit_refusal(record)
+        if refusal is not None:
+            return refusal
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            return RiskCode.CALC_FAILURE
+        code = await port.commit_async(record, deadline_ns=deadline_ns)
+        if code is None:
+            self._rows.append(record)
+        return code
+
+    def _release_refusal(self, record: DispatchRecord) -> RiskCode | None:
         if type(record) is not DispatchRecord or record not in self._rows:
             return RiskCode.CALC_FAILURE
+        return None
+
+    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        """The TERMINAL of one of THIS schedule's slice orders (``filled`` executed)."""
+        refusal = self._release_refusal(record)
+        if refusal is not None:
+            return refusal
         return self._port.release(record, filled)
+
+    async def release_async(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        port = self._port
+        if not isinstance(port, AsyncSliceLedger):
+            return self.release(record, filled)
+        refusal = self._release_refusal(record)
+        if refusal is not None:
+            return refusal
+        return await port.release_async(record, filled)
 
     def end(self) -> RiskCode | None:
         """The schedule's END: its unsent remainder is released."""
         return self._port.end(self._approved.book, self._approved.intent_id)
+
+    async def end_async(self) -> RiskCode | None:
+        port = self._port
+        if not isinstance(port, AsyncSliceLedger):
+            return self.end()
+        return await port.end_async(self._approved.book, self._approved.intent_id)
 
 
 class TwapRunner:
@@ -776,16 +851,18 @@ class TwapRunner:
             return replace(run, end=stop)
         return rechecked, quantity
 
-    def _released(
+    async def _released(
         self, run: TwapRun, reservation: SliceAdmission, key: DispatchKey, filled: Decimal
     ) -> TwapRun:
         """The settled share on the ledger; a release the ledger refuses ends the schedule."""
         record = self._journal.record(key)
-        code = (
-            RiskCode.CALC_FAILURE
-            if type(record) is not DispatchRecord
-            else reservation.release(record, filled)
-        )
+        code: RiskCode | None
+        if type(record) is not DispatchRecord:
+            code = RiskCode.CALC_FAILURE
+        elif isinstance(reservation, AsyncSliceAdmission):
+            code = await reservation.release_async(record, filled)
+        else:
+            code = reservation.release(record, filled)
         return run if code is None else replace(run, end=TwapEnd.UNRESOLVED, code=code)
 
     async def _settle(  # noqa: PLR0911 - each slice outcome ends or continues at its own step
@@ -802,7 +879,7 @@ class TwapRunner:
         if report.status is ExecStatus.NOT_SENT:
             # Provably unsent (a PRICE_BAND race included): its share is released and the
             # next slice reprices.
-            return self._released(run, reservation, key, Decimal(0))
+            return await self._released(run, reservation, key, Decimal(0))
         if report.status is ExecStatus.REFUSED:
             return replace(run, end=TwapEnd.REFUSED, code=report.code)
         if report.status is ExecStatus.DUPLICATE:
@@ -812,7 +889,7 @@ class TwapRunner:
             # A refused slice (a G12 PRICE_BAND race or a venue reject) filled nothing and is
             # never retried under its key; its share is released and the next slice reprices
             # from a fresh reference.
-            return self._released(run, reservation, key, Decimal(0))
+            return await self._released(run, reservation, key, Decimal(0))
         record = self._journal.record(key)
         if type(record) is not DispatchRecord or record.quantity != quantity:
             return replace(run, end=TwapEnd.UNRESOLVED)
@@ -820,7 +897,9 @@ class TwapRunner:
         if filled is None or filled < 0 or filled > quantity:
             # Not terminal yet, or a reading no slice order can give: never the next slice.
             return replace(run, end=TwapEnd.UNRESOLVED)
-        run = self._released(replace(run, filled=run.filled + filled), reservation, key, filled)
+        run = await self._released(
+            replace(run, filled=run.filled + filled), reservation, key, filled
+        )
         if run.end is not None:
             return run
         if run.filled > 0 and not await self._protection.cover(approved, run.filled):

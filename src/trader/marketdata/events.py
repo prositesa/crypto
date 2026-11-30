@@ -48,6 +48,7 @@ from trader.marketdata.health import HubHealth
 from trader.marketdata.universe import UniverseChange
 from trader_domain.market_models import SymbolSnapshot
 from trader_domain.market_quality import MAX_NAME_CHARS, GlobalVerdict, SymbolVerdict
+from trader_domain.trade_display import TradeDisplayChange
 
 MAX_SUBSCRIPTIONS: Final = 64
 """Engineering bound, no document id: event subscriptions open at the same time."""
@@ -66,6 +67,7 @@ class MarketEventKind(StrEnum):
     UNIVERSE = "UNIVERSE"
     INVALIDATED = "INVALIDATED"
     HEALTH = "HEALTH"
+    DISPLAY = "DISPLAY"
 
 
 MAX_DETAIL_CHARS: Final = 2 * MAX_NAME_CHARS
@@ -79,11 +81,18 @@ _PAYLOAD_FIELD: Final = MappingProxyType(
         MarketEventKind.GLOBAL: "global_verdict",
         MarketEventKind.UNIVERSE: "change",
         MarketEventKind.HEALTH: "health",
+        MarketEventKind.DISPLAY: "display",
         MarketEventKind.INVALIDATED: None,
     }
 )
 _SYMBOL_KINDS: Final = frozenset(
-    {MarketEventKind.TOP, MarketEventKind.MARK, MarketEventKind.VERDICT, MarketEventKind.UNIVERSE}
+    {
+        MarketEventKind.TOP,
+        MarketEventKind.MARK,
+        MarketEventKind.VERDICT,
+        MarketEventKind.UNIVERSE,
+        MarketEventKind.DISPLAY,
+    }
 )
 
 
@@ -104,6 +113,7 @@ class MarketEvent:
     global_verdict: GlobalVerdict | None = None
     change: UniverseChange | None = None
     health: HubHealth | None = None
+    display: TradeDisplayChange | None = None
     detail: str = ""
 
     def __post_init__(self) -> None:
@@ -120,6 +130,7 @@ class MarketEvent:
             "global_verdict": self.global_verdict,
             "change": self.change,
             "health": self.health,
+            "display": self.display,
         }
         needed = _PAYLOAD_FIELD[self.kind]
         if any((value is not None) != (name == needed) for name, value in carried.items()):

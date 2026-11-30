@@ -341,8 +341,8 @@ def test_the_settings_keys_become_the_terms_in_their_units(defaults: Settings) -
     unkeyed = _rig_free_unkeyed()
     terms = policy_terms_from_settings(defaults, unkeyed=unkeyed)
     assert terms.intent_ttl_ns == get(keys.EXEC_INTENT_TTL_S) * S == 60 * S
-    assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 5000 * MS
-    assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 3000 * MS
+    assert terms.verdict_max_age_ns == get(keys.EXEC_RISK_MAX_VERDICT_AGE_MS) * MS == 30_000 * MS
+    assert terms.max_guard_age_ns == get(keys.RISK_GUARD_FACTS_MAX_AGE_MS) * MS == 10_000 * MS
     assert terms.authority_margin_ns == get(keys.RISK_GUARD_AUTHORITY_MARGIN_MS) * MS
     assert terms.fence_margin == get(keys.RISK_GUARD_FENCE_MARGIN) == D("0.02")
     assert terms.book_terms.max_account_age_ns == get(keys.RECON_ACCOUNT_MAX_AGE_MS) * MS
@@ -909,7 +909,7 @@ def test_one_engine_reads_its_bound_afresh_for_each_collect(
     """One engine serves many decisions with its ONE PaperLeverageBound, so every collect reads
     it anew. The owned clock (the collector's, the bound's and Stage A's RepositoryClock) is
     moved 1 s on for the second collect: its bound carries that later reading, judged at its own
-    pin, so it never ages out (``risk.guard.facts_max_age_ms`` 3 s) while the engine lives."""
+    pin, so it never ages out (``risk.guard.facts_max_age_ms`` 10 s) while the engine lives."""
     rig = _rig(runtime)
     ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
     engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
@@ -964,7 +964,8 @@ D13_DEFAULTS: tuple[tuple[AnyKey, int], ...] = (
     (keys.DATA_MAX_AGE_MARK_MS, 4000),
     (keys.DATA_MAX_AGE_MARK_REST_MS, 6000),
     (keys.RECON_ACCOUNT_MAX_AGE_MS, 10_000),
-    (keys.RISK_GUARD_FACTS_MAX_AGE_MS, 3000),
+    # risk.guard.facts_max_age_ms: 10_000 since GUARD-AGE-10S-20261121, pinned by name in
+    # tests/unit/config/test_risk_keys.py OTHER_DEFAULTS.
     (keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS, 3_600_000),
 )
 """The registry defaults of the keys D13 reads, stated (milliseconds)."""
@@ -974,7 +975,8 @@ def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
     defaults: Settings,
 ) -> None:
     """From the default settings: the price age is the shorter mark age (4 s, not the REST
-    6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+    6 s), the operating age the shorter of the account and the guard-facts ages (10 s each since
+    GUARD-AGE-10S-20261121; 3 s before), the
     schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
     the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
     inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
@@ -985,7 +987,7 @@ def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
         max_price_age_ns=4000 * MS,
         stop_slippage_bps=D(20),
         entry_slippage_bps=D(15),
-        operating_max_age_ns=3000 * MS,
+        operating_max_age_ns=10_000 * MS,
         bracket_max_age_ns=3_600_000 * MS,
         schedule_max_age_ns=3_600_000 * MS,
         integrity_enabled=False,

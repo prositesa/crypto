@@ -27,6 +27,7 @@ from tests.architecture.rules.scope import (
     PHASE_4_GRANTS,
     PHASE_4_PACKAGES,
     PHASE_5_GRANTS,
+    PHASE_5_MODULE_HOMES,
     PHASE_5_PACKAGES,
     PHASE_10_GRANTS,
     PHASE_10_PACKAGES,
@@ -1292,8 +1293,28 @@ def test_packages_that_a_later_phase_owns_are_empty() -> None:
     findings: list[Violation] = []
     for name, directory in _packages().items():
         if not _may_hold_code(name):
-            findings += package_content_findings(directory, SRC_ROOT)
+            findings += package_content_findings(
+                directory, SRC_ROOT, module_homes=PHASE_5_MODULE_HOMES
+            )
     assert _render(findings) == []
+
+
+def test_native_configuration_home_is_one_module_and_opens_no_admin_package(tmp_path: Path) -> None:
+    assert frozenset({"trader/admin/native_configuration.py"}) == PHASE_5_MODULE_HOMES
+    assert not _may_hold_code("trader.admin")
+    base = tmp_path / "src"
+    admin = base / "trader" / "admin"
+    admin.mkdir(parents=True)
+    (admin / "__init__.py").write_text('"""Admin."""\n', encoding="utf-8")
+    (admin / "native_configuration.py").write_text("value = 1\n", encoding="utf-8")
+    (admin / "other.py").write_text("value = 1\n", encoding="utf-8")
+    raw = package_content_findings(admin, base)
+    assert {item.path for item in raw} == {
+        "trader/admin/native_configuration.py",
+        "trader/admin/other.py",
+    }
+    bounded = package_content_findings(admin, base, module_homes=PHASE_5_MODULE_HOMES)
+    assert [item.path for item in bounded] == ["trader/admin/other.py"]
 
 
 # --- HYG: no import-time work, no mutable globals, no silenced code rules -------------------
@@ -2662,8 +2683,18 @@ def _assert_e8_face_context(source: str) -> None:
     # The amend record (DurableAmendContext) reaches the face only inside the shared
     # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
     # pins; the face itself imports nothing from trader_domain.venue_amend.
+    # E2's native DATA owner observes the SAME keyless channel after TX2. This
+    # admits that exact concrete type, not the module's other bridges or helpers.
+    native_data = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader.adapters.base.gate_face"
+    ]
+    assert len(native_data) == 1
+    assert native_data[0].level == 0
+    assert [(item.name, item.asname) for item in native_data[0].names] == [("NativeGateData", None)]
     assert all(
-        node.level == 0 and node.module in allowed
+        node.level == 0 and (node.module in allowed or node is native_data[0])
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
     )
@@ -3060,14 +3091,73 @@ def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() 
         ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "calls open_unix_connection"),
     ]
     assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == []
     for row in RUNTIME_GRANTS:
         assert (PROJECT_ROOT / row.path).is_file()
-        assert row.document == ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+        assert row.document == (
+            ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+            if row.path == "src/trader/sys/service/server.py"
+            else ".cache/p5-design/PLAN.md AMENDMENT 5; SI4/SI5 native peer matrix"
+        )
         assert row.reason.strip()
         assert sum(grant is row for grant in ALL_GRANTS) == 1
     assert {row.rule for row in RUNTIME_GRANTS} == {"SCOPE-NET"}
+
+
+def test_e17_native_channel_grant_names_exact_read_only_unix_context() -> None:
+    target = "src/trader/sys/service/sbox_channel.py"
+    source = ast.parse((PROJECT_ROOT / target).read_text(encoding="utf-8"))
+    findings = scan_scope_law(source, target)
+    assert [(item.rule, item.detail) for item in findings] == [
+        ("SCOPE-NET", "imports socket"),
+        ("SCOPE-NET", "calls open_unix_connection"),
+    ]
+    grants = tuple(row for row in RUNTIME_GRANTS if row.path == target)
+    assert len(grants) == 2
+    assert apply_grants(findings, grants) == []
+    assert unused_grants(findings, grants) == []
+    imports = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Import) and any(item.name == "socket" for item in node.names)
+    ]
+    assert [ast.dump(node) for node in imports] == [ast.dump(ast.parse("import socket").body[0])]
+    # The imported module supplies peer metadata only, never a network socket.
+    assert sorted(
+        node.attr
+        for node in ast.walk(source)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "socket"
+    ) == ["SOL_SOCKET", "SO_PEERCRED"]
+    openers = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "open_unix_connection"
+    ]
+    assert [ast.dump(node) for node in openers] == [
+        ast.dump(ast.parse("asyncio.open_unix_connection(str(_SOCKET))", mode="eval").body)
+    ]
+    bindings = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Name) and node.id == "_SOCKET" and isinstance(node.ctx, ast.Store)
+    ]
+    assert len(bindings) == 1
+    definition = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(item, ast.Name) and item.id == "_SOCKET" for item in node.targets)
+    )
+    assert ast.dump(definition.value) == ast.dump(
+        ast.parse('Path("/run/trader-sbox/sbox.sock")', mode="eval").body
+    )
 
 
 def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
@@ -3142,6 +3232,38 @@ def test_e8_face_cannot_import_the_amend_helpers_itself() -> None:
         assert changed != source
         with pytest.raises(AssertionError):
             _assert_e8_face_context(changed)
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "*",
+        "NativeGateData as OtherOwner",
+        "NativeGateData, GateFace",
+        "GateFace",
+        "NativeGateData\nfrom trader.adapters.base.gate_face import NativeGateData",
+        "LOCAL_IMPORT",
+    ],
+)
+def test_e2_native_gate_data_import_cannot_admit_other_helpers_or_aliases(
+    replacement: str,
+) -> None:
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    original = "from trader.adapters.base.gate_face import NativeGateData"
+    assert source.count(original) == 1
+    if replacement == "LOCAL_IMPORT":
+        changed = source.replace(original, "").replace(
+            "    def bind_native_data(self, owner: NativeGateData) -> None:\n",
+            "    def bind_native_data(self, owner: NativeGateData) -> None:\n"
+            "        from trader.adapters.base.gate_face import NativeGateData\n",
+        )
+    else:
+        changed = source.replace(
+            original, "from trader.adapters.base.gate_face import " + replacement
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_face_context(changed)
 
 
 def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:

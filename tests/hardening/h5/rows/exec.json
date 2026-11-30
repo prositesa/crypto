@@ -275,7 +275,7 @@
     "killing": [
       "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
     ],
-    "note": "Docstring-designated (test_e4_journal.py 'M5-07'). The migration text is read through migrate.migrations(), so the mutant drops the PRIMARY KEY of dispatch.dk in the SQL the migration applies (checksum recomputed from the same bytes); no FK references dispatch.dk. The listed killing node is the H5 patient twin of tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy). Since PR139 (tests/support/journal_wait.py) the original node waits patiently for the Core writer, so its patient twin is retired."
+    "note": "Docstring-designated (test_e4_journal.py 'M5-07'). The migration text is read through migrate.migrations(), so the mutant drops the PRIMARY KEY of dispatch.dk in the SQL the migration applies (checksum recomputed from the same bytes); no FK references dispatch.dk. The listed killing node is the H5 patient twin of tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy). Since PR139 (tests/support/journal_wait.py) the original node waits patiently for the Core writer, so its patient twin is retired. Current migration 0005 makes order_machine.dk reference dispatch.dk. Native owner creation is now inside the call-phase witness; actual schema refusal is a call assertion before the unchanged independent duplicate-SQL and rollback oracles. The earlier no-FK statement above is historical and superseded."
   },
   {
     "id": "M5-08",
@@ -374,12 +374,12 @@
     "fault": "resume after this instance's first submit settles or reports a row of this instance still in flight (PLAN.md:801)",
     "kind": "RUN",
     "module": "trader.execution.engine",
-    "anchor": "        if self._submitted:\n            raise ExecEngineError(\"EXEC_RESUME_AFTER_SUBMIT\")\n        reports: list[ExecutionReport] = []\n",
-    "replacement": "        reports: list[ExecutionReport] = []\n",
+    "anchor": "    async def resume(self) -> tuple[ExecutionReport, ...]:\n        \"\"\"Run the original operation in this Task, with actual borrowed-resource ownership.\"\"\"\n        if self._submitted:\n            raise ExecEngineError(\"EXEC_RESUME_AFTER_SUBMIT\")\n        settlement = self._settlement\n        if settlement is not None:\n            settlement.enter_primary(self)\n        try:\n            port = self._machine_port\n            if port is None:\n                return await self._resume()\n            port.begin_recovery(self)\n            try:\n                reports = await self._resume()\n                if isinstance(port, AsyncNativeOrderMachinePort):\n                    await port.finish_recovery_async(self)\n                return reports\n            finally:\n                port.end_recovery(self)\n        finally:\n            if settlement is not None:\n                settlement.leave(self)\n\n    async def _resume(self) -> tuple[ExecutionReport, ...]:\n        \"\"\"Restart scan of the PRIMARY entry rows earlier engine instances left (P5 S3; O2\n        \"restart finds no tx2\"). It runs at start, before this instance's first submit, and is\n        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit or a TWAP slice began, because a row of\n        THIS instance may then be in flight.\n\n        Before the first submit no row is in flight: the instance that stored it is gone (the\n        Store has one writer process), whether the kernel boot changed (a host reboot) or not\n        (a supervisor restart of core). tx2_boot_id is the KERNEL boot id (P5 plan, the signing\n        gate's write path, step 2), so it never tells one instance from the next and decides\n        nothing here.\n\n        A CREATED row never committed TX2, so no byte of it can have left (TX2 is write-ahead of\n        every venue write): the never-sent O2 outcome publishes REJECTED and releases its\n        reservation. A SENT row stays for reconciliation (UNKNOWN_OUTCOME with its cid): nothing\n        is sent, resent or released here. A settled row, a reduce-only row (the Guard's) and\n        every other purpose, kind or sink is never touched. Repeating the scan before the first\n        submit is idempotent (an O2 row is settled, a SENT row is reported again). Then the TWAP\n        port's restart step releases the shares of the slice rows settled NOT_SENT and ENDs every\n        schedule (no run of this instance holds one, and a schedule is never re-sliced).\n        \"\"\"\n        if self._submitted:\n            raise ExecEngineError(\"EXEC_RESUME_AFTER_SUBMIT\")\n",
+    "replacement": "    async def resume(self) -> tuple[ExecutionReport, ...]:\n        \"\"\"Run the original operation in this Task, with actual borrowed-resource ownership.\"\"\"\n        settlement = self._settlement\n        if settlement is not None:\n            settlement.enter_primary(self)\n        try:\n            port = self._machine_port\n            if port is None:\n                return await self._resume()\n            port.begin_recovery(self)\n            try:\n                reports = await self._resume()\n                if isinstance(port, AsyncNativeOrderMachinePort):\n                    await port.finish_recovery_async(self)\n                return reports\n            finally:\n                port.end_recovery(self)\n        finally:\n            if settlement is not None:\n                settlement.leave(self)\n\n    async def _resume(self) -> tuple[ExecutionReport, ...]:\n        \"\"\"Restart scan of the PRIMARY entry rows earlier engine instances left (P5 S3; O2\n        \"restart finds no tx2\"). It runs at start, before this instance's first submit, and is\n        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit or a TWAP slice began, because a row of\n        THIS instance may then be in flight.\n\n        Before the first submit no row is in flight: the instance that stored it is gone (the\n        Store has one writer process), whether the kernel boot changed (a host reboot) or not\n        (a supervisor restart of core). tx2_boot_id is the KERNEL boot id (P5 plan, the signing\n        gate's write path, step 2), so it never tells one instance from the next and decides\n        nothing here.\n\n        A CREATED row never committed TX2, so no byte of it can have left (TX2 is write-ahead of\n        every venue write): the never-sent O2 outcome publishes REJECTED and releases its\n        reservation. A SENT row stays for reconciliation (UNKNOWN_OUTCOME with its cid): nothing\n        is sent, resent or released here. A settled row, a reduce-only row (the Guard's) and\n        every other purpose, kind or sink is never touched. Repeating the scan before the first\n        submit is idempotent (an O2 row is settled, a SENT row is reported again). Then the TWAP\n        port's restart step releases the shares of the slice rows settled NOT_SENT and ENDs every\n        schedule (no run of this instance holds one, and a schedule is never re-sliced).\n        \"\"\"\n",
     "killing": [
       "tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight"
     ],
-    "note": "Payload adopted by the E11 owner in the test docstring (it replaces a boot-id form); the plan names M5-04 without payload (PLAN.md:1504). Docstring-designated node. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item). The listed killing node is the H5 patient twin of tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy). Since PR139 (tests/support/journal_wait.py) the original node waits patiently for the Core writer, so its patient twin is retired."
+    "note": "Payload adopted by the E11 owner in the test docstring (it replaces a boot-id form); the plan names M5-04 without payload (PLAN.md:1504). Docstring-designated node. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item). The listed killing node is the H5 patient twin of tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy). Since PR139 (tests/support/journal_wait.py) the original node waits patiently for the Core writer, so its patient twin is retired. Current public resume and inner _resume both enforce this same submitted invariant. This exact-span mutation removes only those two guards; every other AST node is preserved. The original public in-flight killer remains unchanged."
   },
   {
     "id": "M5-91a",
@@ -390,7 +390,7 @@
     "anchor": "        price = min(cap, upper, worst)\n",
     "replacement": "        price = min(upper, worst)\n",
     "killing": [
-      "tests/unit/execution/test_execution_tools.py::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it"
+      "tests/unit/execution/test_execution_tools.py::test_cap_keeps_limit_bound_when_market_moves_beyond_reference"
     ],
     "note": "E14 owner campaign payload (r6/e14/mutate.py, ADOPTED definitions of the test_execution_tools.py docstring); killing node is the docstring's. Plan row M5-91 split a/b as the docstring does (exec_plan cap term)."
   },
@@ -400,7 +400,7 @@
     "fault": "cap not applied (tools.check_entry_cap skips the cap) (PLAN.md:1596)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        beyond = price > cap or price > upper or best > cap\n",
+    "anchor": "        beyond = price > cap or price > upper\n",
     "replacement": "        beyond = price > upper\n",
     "killing": [
       "tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap"
@@ -501,15 +501,15 @@
   {
     "id": "E14R-R04",
     "group": "E14R",
-    "fault": "check_entry_cap SELL side skips the cap and best-opposite terms (PLAN.md:1596)",
+    "fault": "check_entry_cap SELL side skips the request price cap (PLAN.md:1596; PRICE-MOVES-LIMIT-ORDERS-20261119)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        beyond = price < cap or price < lower or best < cap\n",
+    "anchor": "        beyond = price < cap or price < lower\n",
     "replacement": "        beyond = price < lower\n",
     "killing": [
       "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused"
     ],
-    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed)."
+    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed). Current-contract correction 2026-11-26: rebind only the obsolete best-quote clause to the actual request-price cap/band expression; preserve the original financial fault, RUN kind, id and killing node. A quote move alone does not revoke a bounded limit (PRICE-MOVES-LIMIT-ORDERS-20261119)."
   },
   {
     "id": "E14R-R06",
@@ -517,12 +517,12 @@
     "fault": "check_entry_cap BUY drops the PERCENT_PRICE/marketTakeBound upper band (PLAN.md:1596)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        beyond = price > cap or price > upper or best > cap\n",
-    "replacement": "        beyond = price > cap or best > cap\n",
+    "anchor": "        beyond = price > cap or price > upper\n",
+    "replacement": "        beyond = price > cap\n",
     "killing": [
       "tests/hardening/h5/test_exec_kills.py::test_e14r_r06_a_buy_entry_above_the_price_band_is_refused"
     ],
-    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed)."
+    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed). Current-contract correction 2026-11-26: rebind only the obsolete best-quote clause to the actual request-price cap/band expression; preserve the original financial fault, RUN kind, id and killing node. A quote move alone does not revoke a bounded limit (PRICE-MOVES-LIMIT-ORDERS-20261119)."
   },
   {
     "id": "E14R-R07",
@@ -582,7 +582,7 @@
     "fault": "_settle loses the NOT_SENT branch: an unsent slice is counted as sent (PLAN.md:1596)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        if report.status is ExecStatus.NOT_SENT:\n            # Provably unsent (a PRICE_BAND race included): its share is released and the\n            # next slice reprices.\n            return self._released(run, reservation, key, Decimal(0))\n",
+    "anchor": "        if report.status is ExecStatus.NOT_SENT:\n            # Provably unsent (a PRICE_BAND race included): its share is released and the\n            # next slice reprices.\n            return await self._released(run, reservation, key, Decimal(0))\n",
     "replacement": "",
     "killing": [
       "tests/unit/execution/test_execution_tools.py::test_twap_not_sent_slice_releases_its_share_and_the_rest_continue"
@@ -843,12 +843,12 @@
     "fault": "PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620)",
     "kind": "RUN",
     "module": "trader.adapters.paper.venue",
-    "anchor": "            raise ValueError(\"Paper cannot accept a LIVE envelope\")\n",
-    "replacement": "            pass\n",
+    "anchor": "    async def submit_order(\n        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int\n    ) -> VenueResult[VenueOrder]:\n",
+    "replacement": "    async def submit_order(\n        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int\n    ) -> VenueResult[VenueOrder]:\n        if request.envelope is not None:\n            request = OrderRequest.model_validate(\n                {**dict(request), \"envelope\": None}, strict=True\n            )\n",
     "killing": [
       "tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core"
     ],
-    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Current PRIMARY integration repair: the former single-raise deletion now reaches a separate primary-envelope lookup and earns ZERO_CREDIT:other, not evidence of the advertised admission fault. The replacement corrupts the actual public submit_order input by stripping its non-null envelope through the original strict OrderRequest constructor before unchanged admission/Core/Store checks. The same genuine LIVE-enveloped call must now execute instead of raising; the original killing test and strict call-phase judge are unchanged. Runtime kill evidence is required; no credit from source review."
   },
   {
     "id": "NEW-E15-CF-03",

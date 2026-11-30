@@ -221,3 +221,35 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - Provider docs: L520 (keep observed blank provider fields; validate type, not non-emptiness, unless the contract says
   so) and L539.
 - Ops note: any product facts from L548.
+
+- P5 recovery fixtures: native_power_core asserts the original shared clock before submission; failed-join metadata distinguishes missing values from an actual zero/multiple count. Keep the original exception and all available facts.
+
+- Native outage fixtures initialize UTC/monotonic coordinates before their single clock probe; native_power_core checks the actual RepositoryClock before Recon. A post-probe11s UTC step invalidates its sample (CLOCK_STEPPED), even with a shared clock.
+
+- CP native fill fixtures cover the real adapter ownership join: test_native_fake_fill_joins_its_actual_order_through_all_orders catches a missing allOrders route behind a successful userTrades response.
+
+- 2026-11-27 / Root P5 replay: a fresh job's trade-ID set cannot prove a new fill after restart. Require actual positive cumulative delta; derive protection from its exact committed PROTECT_FILL debt and retain QUERY/FULL for other debts. The CP4 parent now reads bounded child failure facts saved before cleanup, so teardown cannot erase the first cause.
+
+- 2026-11-27 / Root P5 restart metadata: include metadata Writer jobs in the existing _in_job_scope contract; pure exact-byte checks may be reused within that job, while both physical syncs/audit/FULL/deadlines remain. The real CP4 SENT cold-start witness guards its original startup deadline; retain successful timing DATA as well as failure facts.
+
+- 2026-11-27 / Root P5 mutation anchors: when another legitimate action gains the same flag, preserve the original fault and extend its anchor with the intended call's existing context. H5's exact-one-anchor check caught M5-39 matching three safety roles after EX-16; its repair still changes only emergency-close safety_exit.
+
+- 2026-11-27 / Root P5 H4 M12: a mutation baseline demanding READY must retain the orphan's exact original context. A serial-only unrelated entry cannot borrow the already-filled parent's proof. Bind the scenario's real second PRIMARY attempt and exact exposure CID; keep unknown-orphan refusal, all baseline properties and the unstable-cancel-key mutation.
+
+- 2026-11-27 / Root P5 native critical paths: a read-time funding cut must follow whole-history preflight; keep Core/current-Writer fingerprint and original age checks at pre-FULL. Native4.135s>4s contained2.214s of history replay. Native configuration publish0.711s exceeded its500ms subject deadline while repeating44ms encodes/88ms decodes; reuse fixed codec schema metadata, never cached DATA or permission. Verify the unchanged native deadlines after repair.
+
+- 2026-11-27 / Root P5 read phases: native READ installs the returned machine checkpoint. After that read use its original pending-permission check and capture the operation predecessor anew; an older admission snapshot is not the operation snapshot. Existing causal market FULL tests enforce this seam.
+
+- TIME-CALIBRATION-ALL-PHASES-20261127: every time-valued control is calibrated on the router for its actual purpose/load with explicit headroom. Measure complete work or the relevant age/interval; timeout elapsed is only a lower bound. Use one bounded calibration, then the existing verification; do not repeat guessed budget increments.
+
+- Native calibration observers: use the preflight calibration_source_guard.py and bounded per-frame completion/unwind records; a valid restart can call the same public method again.
+
+- 2026-11-27 / Root P5 final contracts: move independent consumer oracles and recording fixtures with producer delegation, schema/default and event changes; observe the owning validator and use the actual configured protection interval. The whole E7 report exposed40 stale/cancelled test contracts; verify their38 retained cases before spending another whole/native train.
+
+- 2026-11-27 / P5 passive startup: shutdown spent19.9968s awaiting a readiness timer while real resources retired in53.578ms. Wake only the owned passive wait at quiesce; preserve the original public read, constructor and Writer work, and its absolute deadline across task scheduling.
+
+- 2026-11-27 / P5 fixture repairs: changing a shared test fixture or scanner allowlist affects its other cases too. Verify the whole owning file, not only the old failure IDs (H8 missed2 formerly GREEN cases; corrected whole-file288 PASS).
+- 2026-11-27 / Native full-batch discovery: tracked helper-only scope paths have no pytest files. Validate their frozen path existence and keep full test-file/node partitions; the10 workflow controls enforce missing/untracked/empty-path and lost-consumer refusals.
+
+- 2026-11-29 / P5 clock publication: an awaited probe can keep its genuine clock history while MARKET publishes a new Root. Preserve latest market under the existing lock only with unchanged financial/clock children; the native2 and causal3 controls retain real money, newer-clock and invalidation rejection.
+- Resumed PAPER fixtures wait for the actual serving-link canaries as well as new symbol prices; test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top guards that boundary. A reopened pre-reception mark baseline may be None; still require a genuinely new received mark.

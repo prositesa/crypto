@@ -21,6 +21,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_trade_face import PIN, GateData, RegistryData
 from tests.unit.execution import oms_normal_inputs as oms_inputs
 from tests.unit.execution import test_plan as plan_cases
@@ -41,6 +42,7 @@ from trader.execution.engine import (
     ExecStatus,
     ExecTiming,
     Occupancy,
+    OrderRecords,
     acceptance_bounds,
     request_id,
     stored_horizon_ns,
@@ -73,7 +75,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_plan import DispatchPlan, PlanFacts, plan_dispatch
-from trader_domain.guard_wire import WriteRequest, decode, encode
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode, encode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -309,6 +311,7 @@ class Rig:
         order_state: OrderState | None = None,
         occupancy: Occupancy | None = None,
         intake: IntentIntake | None = None,
+        orders: OrderRecords | None = None,
     ) -> ExecEngine:
         return ExecEngine(
             clock=self.clock,
@@ -318,7 +321,7 @@ class Rig:
             admission=self.admission,
             plans=self.plans,
             uncertainty=self.uncertainty,
-            orders=Orders(self.runtime.journal, order_state),
+            orders=Orders(self.runtime.journal, order_state) if orders is None else orders,
             oms=self.publisher,
             outcomes=self.publisher,
             occupancy=Vacant() if occupancy is None else occupancy,
@@ -337,7 +340,7 @@ class Rig:
 @contextmanager
 def engine_rig(tmp_path: Path) -> Iterator[Rig]:
     clock = ManualClock(0, START_MONO)
-    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
@@ -1015,3 +1018,308 @@ def test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_repo
         assert (financial.ledger.items[0].phase is ReservationPhase.RELEASED) is released
         assert risk.runtime.outbox.read(after=0, limit=500)[-1].kind == kind
         assert len(writes.calls) == (0 if case == "never_sent" else 1)
+
+
+def test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap(  # noqa: PLR0915 -- One whole public-Engine native callback/cleanup witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- New actual composition fixture only.
+    from tests.unit.service.test_order_records import compose_records, snapshot  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    entered, release = Event(), Event()
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(config, risk) as current:
+                original = current.records._machine._read_owned
+
+                def hold_after_native_read(token: object, key: DispatchKey) -> OrderRecord:
+                    returned = original(token, key)
+                    entered.set()
+                    assert release.wait(3)
+                    return returned
+
+                with monkeypatch.context() as fault:
+                    fault.setattr(current.records._machine, "_read_owned", hold_after_native_read)
+                    task = asyncio.create_task(
+                        current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                    )
+                    closing: asyncio.Task[None] | None = None
+                    try:
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        before = await asyncio.to_thread(snapshot, current)
+                        assert before.stage == "CLAIMED"
+                        assert before.claim_mono_ns == START_MONO
+                        assert before.signed_ts_ms is None
+                        assert not task.done()
+                        progress = []
+                        for tick in range(5):
+                            await asyncio.sleep(  # guard-ok: 5 turns; worker held
+                                0
+                            )
+                            progress.append(tick)
+                        assert progress == list(range(5))
+                        assert not task.done()
+                        assert not risk.durable.repository._entry_leases
+                        closing = asyncio.create_task(current.owner.reap())
+                        await asyncio.sleep(0)
+                        assert not closing.done()
+                        before_reap = current.owner.physical_reaped
+                        assert not before_reap
+                        assert not risk.runtime._closed
+                        release.set()
+                        report = await task
+                        assert report.status is ExecStatus.RECORDED
+                        assert report.order_state is OrderState.REJECTED
+                        await closing
+                        assert current.owner.physical_reaped
+                        assert not risk.runtime._closed
+                        after = await asyncio.to_thread(snapshot, current)
+                        assert after.stage == "SETTLED"
+                        assert after.signed_ts_ms is None
+                        assert after.current_json != before.current_json
+                        financial = risk.durable.repository.read(RiskBook.LIVE)
+                        assert financial is not None
+                        assert financial.ledger.items[0].phase is ReservationPhase.RELEASED
+                    finally:
+                        release.set()
+                        await asyncio.gather(task, return_exceptions=True)
+                        if closing is not None:
+                            await closing
+
+        asyncio.run(run())
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off(  # noqa: PLR0915 -- Whole actual callback/timeout/reap witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, late: bool
+) -> None:
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+    from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+    from trader.store.connection import WriterConnection  # noqa: PLC0415
+    from trader.store.repos.models import OrderMachineRow  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    entered, release = Event(), Event()
+    with native_machine_risk(
+        directory,
+        requested_leverage=1,
+        journal_timeout_ms=500 if late else FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:  # noqa: PLR0915 -- Keep actual ownership/cleanup barriers in one scope.
+            async with compose_records(config, risk) as current:
+                original = current.records._machine._stored_history
+
+                def hold_verified_history(
+                    writer: WriterConnection, key: DispatchKey
+                ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
+                    result = original(writer, key)
+                    if current.owner._claims.uncollected:
+                        entered.set()
+                        assert release.wait(3)
+                    return result
+
+                with monkeypatch.context() as fault:
+                    fault.setattr(
+                        current.records._machine, "_stored_history", hold_verified_history
+                    )
+                    task = asyncio.create_task(
+                        current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                    )
+                    closing: asyncio.Task[None] | None = None
+                    try:
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        progress = []
+                        for tick in range(5):
+                            await asyncio.sleep(  # guard-ok: 5 turns; worker held
+                                0
+                            )
+                            progress.append(tick)
+                        assert progress == list(range(5))
+                        assert not task.done()
+                        assert current.owner._claims.pending
+                        assert not risk.runtime._closed
+                        if late:
+                            report = await task
+                            assert report.status is ExecStatus.UNKNOWN_OUTCOME
+                            assert current.owner._claims.pending
+                            assert current.records._data._reply is None
+                            closing = asyncio.create_task(current.owner.reap())
+                            await asyncio.sleep(0)
+                            assert not closing.done()
+                            assert not risk.runtime._closed
+                        release.set()
+                        if not late:
+                            report = await task
+                            assert report.status is ExecStatus.RECORDED
+                            assert report.order_state is OrderState.REJECTED
+                        if closing is not None:
+                            await closing
+                        row = await asyncio.to_thread(
+                            risk.runtime.journal.owner.call,
+                            lambda writer: load_row(
+                                writer, OrderMachineRow, (key_text(current.key),), clock
+                            ),
+                        )
+                        assert row is not None
+                        assert row.claim_mono_ns == START_MONO
+                        assert row.signed_ts_ms is None
+                        assert row.stage == ("CLAIMED" if late else "SETTLED")
+                        if late:
+                            assert current.records._data._reply is None
+                            assert current.owner.physical_reaped
+                            assert not risk.runtime._closed
+                    finally:
+                        release.set()
+                        await asyncio.gather(task, return_exceptions=True)
+                        if closing is not None:
+                            await closing
+
+        asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault", ["none", "changed", "raises"])
+def test_final_plan_observer_sees_actual_shaped_request_and_never_commits(
+    tmp_path: Path, fault: str
+) -> None:
+    """Observation DATA only; the original Engine still owns every admission/write door."""
+    with engine_rig(tmp_path) as current:
+        captured: list[tuple[InstrumentRiskSpec, PlanFacts]] = []
+        observed: list[tuple[ExecEngine, OrderRequest, DispatchRecord]] = []
+        failure = RuntimeError("DECLARED_PLAN_OBSERVER_FAILURE")
+
+        class ObservedPlans(Plans):
+            async def inputs(
+                self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+            ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+                result = await super().inputs(approved, key, deadline_ns=deadline_ns)
+                assert result is not None
+                captured.append(result)
+                return result
+
+            def retain_dispatch(
+                self,
+                engine: ExecEngine,
+                approved: ApprovedOrderIntent,
+                spec: InstrumentRiskSpec,
+                facts: PlanFacts,
+                request: OrderRequest,
+                record: DispatchRecord,
+            ) -> None:
+                assert approved is current.approved
+                assert spec is captured[0][0]
+                assert facts is captured[0][1]
+                assert engine._plans is self
+                wire = decode(WriteRequest, record.canonical_request)
+                assert record.request_hash == frame_sha256(wire)
+                assert wire.envelope == request.envelope
+                assert wire.client_id == request.client_id == record.client_id
+                assert record.quantity == request.quantity
+                observed.append((engine, request, record))
+                if fault == "raises":
+                    raise failure
+
+        plans = ObservedPlans()
+        current.plans = plans
+        engine = current.engine()
+        key = DispatchKey(current.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+
+        async def shape(
+            request: OrderRequest,
+            spec: InstrumentRiskSpec,
+            facts: PlanFacts,
+        ) -> tuple[OrderRequest, tuple[()]]:
+            assert spec is captured[0][0]
+            assert facts is captured[0][1]
+            await asyncio.sleep(0)
+            if fault == "changed":
+                engine._plans = Plans()
+            return request, ()
+
+        async def run() -> None:
+            if fault == "changed":
+                with pytest.raises(ExecEngineError, match="PLAN_OWNER_CHANGED"):
+                    await engine._stored(GateOrigin.MANUAL, current.approved, key, DEADLINE, shape)
+                assert observed == []
+            elif fault == "raises":
+                with pytest.raises(RuntimeError) as caught:
+                    await engine._stored(GateOrigin.MANUAL, current.approved, key, DEADLINE, shape)
+                assert caught.value is failure
+                assert len(observed) == 1
+            else:
+                result = await engine._stored(
+                    GateOrigin.MANUAL, current.approved, key, DEADLINE, shape
+                )
+                assert not isinstance(result, RiskCode)
+                assert observed == [(engine, result.request, result.record)]
+                assert observed[0][1] is result.request
+                assert observed[0][2] is result.record
+
+        asyncio.run(run())
+        assert current.stored() is None
+        assert current.admission.committed == []
+        assert current.gate.calls == []
+
+
+def test_scoped_recovery_filter_precedes_original_primary_outcome_and_release(
+    tmp_path: Path,
+) -> None:
+    """DATA scope port over the real journal; no native actor/financial authority proof."""
+    from trader.execution.engine import AdmittedEntry  # noqa: PLC0415
+
+    class ForeignLane(Orders):
+        def __init__(self, journal: DbJournal) -> None:
+            super().__init__(journal, OrderState.CREATED)
+            self.seen: list[tuple[ExecEngine, DispatchRecord]] = []
+            self.lifetime: list[str] = []
+
+        def begin_recovery(self, engine: ExecEngine) -> None:
+            assert engine._orders is self
+            self.lifetime.append("begin")
+
+        def end_recovery(self, engine: ExecEngine) -> None:
+            assert engine._orders is self
+            self.lifetime.append("end")
+
+        def owns_recovery(self, engine: ExecEngine, record: DispatchRecord) -> bool:
+            self.seen.append((engine, record))
+            return False
+
+        def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
+            del admitted, record
+            raise AssertionError("recovery must not commit")
+
+        async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:
+            del record, deadline_ns
+            raise AssertionError("recovery must not claim")
+
+    with engine_rig(tmp_path) as current:
+        journal = current.runtime.journal
+        record = make_record()
+        journal.reserve(record)
+        port = ForeignLane(journal)
+        engine = current.engine(orders=port)
+        engine.bind_order_machine(port)
+        before = journal.record(record.key)
+        assert asyncio.run(engine.resume()) == ()
+        assert port.seen == [(engine, record)]
+        assert port.lifetime == ["begin", "end"]
+        assert journal.record(record.key) == before
+        assert journal.dispatch_state(record.key) == "CREATED"
+        assert current.publisher.acknowledged == []
+        assert current.publisher.outcomes == []
+        assert current.gate.calls == []

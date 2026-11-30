@@ -21,9 +21,11 @@ the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phas
 Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
-from collections.abc import AsyncIterator, Mapping
-from contextlib import asynccontextmanager, suppress
-from dataclasses import dataclass, replace
+import asyncio
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager, suppress
+from contextvars import ContextVar
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
@@ -44,14 +46,34 @@ from trader.risk.memory_store import (
     PreparedDecision,
     RecheckRequest,
     RequestConflict,
+    RequestKey,
     Stale,
     _model,
+    _Root,
+    bound_decision_context,
+)
+from trader.risk.native_paper import (
+    NativePaperRiskRepository,
+    _entry_economic_predecessor_holds,
+)
+from trader.risk.paper_prepared import (
+    NativePaperPreparedEntry,
+    _prepare_native_paper_entry,
+    _runtime_capture,
+    _runtime_processing_wait_ms,
 )
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.candles import parse_timeframe
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.financial_job_scope import financial_job_scope
+from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_ceilings import guard_snapshot_hash
+from trader_domain.risk_ceilings import (
+    PaperNativeGuardFacts,
+    guard_snapshot_hash,
+    native_paper_guard_facts,
+)
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -62,7 +84,7 @@ from trader_domain.risk_evaluate import (
     evaluate,
     evaluate_minimum,
 )
-from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import (
     ENTRY_ACTIONS,
     IntentAction,
@@ -73,7 +95,12 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, Sha256Hex, content_hash
-from trader_domain.risk_replay import capture_decision_context, decode_decision_context
+from trader_domain.risk_replay import (
+    DecisionContextV2,
+    DecisionContextV3,
+    ReplayedDecision,
+    capture_decision_context,
+)
 from trader_domain.risk_reservations import (
     ReservationLedger,
     ReservationPhase,
@@ -95,6 +122,8 @@ from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
+    from contextlib import AbstractAsyncContextManager
+
     from trader_domain.guard_wire import VenueGuardFacts
     from trader_domain.risk_ceilings import PaperNativeVenueFacts
     from trader_domain.venues import VenueId
@@ -109,6 +138,56 @@ head, or any root replaced during an increase's collection): not a risk limit or
 journals a reduction. Guard, paper configuration, clock and market publications replace the
 root without moving the book's stamp, so an increase whose collection overlaps one is collected
 again: a publisher faster than one collection can starve increases (refused, never approved)."""
+
+_RETRY_OBSERVATION: Final[ContextVar[Callable[[], Awaitable[object]] | None]] = ContextVar(
+    "risk_retry_observation", default=None
+)
+"""FRESH-FACTS-AT-RECHECK-20261121: the caller's production market observation, set only for
+the duration of one evaluation. After a Stale commit the next attempt first runs it, outside the
+book admission it needs itself, so the retry judges a fresh observation and never the
+start-of-submit facts. Unset (None) everywhere else: those paths are unchanged."""
+
+_TX1_OBSERVATION: Final[ContextVar[Callable[[], Awaitable[object]] | None]] = ContextVar(
+    "risk_tx1_observation", default=None
+)
+"""OBSERVE-ONCE-PER-SUBMIT-20261121: the caller's observation for the TX1 plan when it differs
+from the retry observation: it reuses the latest production observation while every fact that
+observation supplies is still within its unchanged age limit, and observes afresh otherwise.
+Unset (None): the TX1 plan runs the retry observation, as before."""
+
+
+async def observe_before_tx1() -> None:
+    """FRESH-FACTS-AT-RECHECK-20261121, extended to TX1 (owner 20261122): the caller's
+    production market observation runs once at the start of the TX1 plan, before the plan pins
+    the Root and its financial coordinate and before the entry preparation takes the book
+    admission lease (which the observation takes itself), so the guard facts the retained TX1
+    read judges under the lease come from it. Measured: guard age 0.875 s at the intake, 1.718 s
+    at the recheck and 4.054 s at the TX1 read against 3 s (DIAG-PATHNEXT-8860617f-B); observing
+    between the plan and the lease moved the coordinate the plan pinned (its own economic FULL,
+    DIAG-PATHNEXT-59873cfa-B). Without an observation in scope nothing runs; limits unchanged.
+    OBSERVE-ONCE-PER-SUBMIT-20261121: the caller's ``before_tx1`` observation runs instead when
+    it gave one (it reuses the recheck's observation while its facts are within their limits)."""
+    observe = _TX1_OBSERVATION.get() or _RETRY_OBSERVATION.get()
+    if observe is not None:
+        await observe()
+
+
+@contextmanager
+def retry_observation(
+    observe: Callable[[], Awaitable[object]],
+    *,
+    before_tx1: Callable[[], Awaitable[object]] | None = None,
+) -> Iterator[None]:
+    """Run one evaluation with ``observe`` as its fresh observation after a Stale commit, and
+    ``before_tx1`` (default ``observe``) as the TX1 plan's observation."""
+    token = _RETRY_OBSERVATION.set(observe)
+    tx1 = _TX1_OBSERVATION.set(before_tx1)
+    try:
+        yield
+    finally:
+        _TX1_OBSERVATION.reset(tx1)
+        _RETRY_OBSERVATION.reset(token)
+
 
 _UNREAD_MOMENT: Final = 0
 """The record time of a verdict made before any decision moment was read (a request or
@@ -189,11 +268,13 @@ class PreviewSource(Protocol):
 
 
 async def _collect_preview_packet(
-    source: PreviewSource,
+    engine: "RiskEngine",
     intent: TradeIntent,
     stamp: AdmissionStamp,
     offline_guard: GuardSelection | None,
 ) -> PreviewPacket:
+
+    source = engine._source  # noqa: SLF001 -- The owning collector implements the native scope boundary.
     if offline_guard is not None and type(source) is RiskCollector:
         return await source.collect_preview(intent, stamp, offline_guard=offline_guard)
     return await source.collect(intent, stamp)
@@ -301,6 +382,7 @@ class _Under:
 
     request: DecisionRequest
     superseded: str | None = None
+    prior: DecisionReceipt | None = field(default=None, repr=False)
 
     def base(self, ledger: ReservationLedger, at_utc_ns: int) -> ReservationLedger:
         """The ledger the decision builds on: ``ledger`` less the superseded reservation,
@@ -339,6 +421,28 @@ class _View:
     aggregate: AggregateContext | None = None
 
 
+_STAGE_YIELD_S: Final = 0.001
+"""One real tick between two synchronous decision stages (ONE-EVALUATION-AND-YIELD-20261121).
+
+asyncio.sleep(0) resumes this task before the timers and I/O that became ready meanwhile
+(measured DIAG-NATIVE-BLOCK-d223b68f-B: one 1453 ms loop block still spanned the collection
+tail, the evaluation and the record), so the MD-08 loop-lag ticker never ran between the
+stages; a 1 ms timer lets every expired timer and ready I/O run first. Never used in a loop.
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class _Evaluated:
+    """The judge's evaluated stage, recorded by its next stage after one yield."""
+
+    view: _View
+    derived: DerivedInputs | None
+    policy: EvaluationPolicy | None
+    answer: GateAnswer
+    cited: _Citations
+    at: int
+
+
 @dataclass(frozen=True, slots=True)
 class _Retry:
     """The book or the root moved during this attempt; the decision is collected again."""
@@ -371,11 +475,12 @@ class _Reading:
     """What one recheck attempt read: the root and stamp it read at, the book, the phase of the
     prior's reservation (None: it holds none) and the bound packet."""
 
-    root: object
+    root: _Root
     expected: AdmissionStamp
     snapshot: BookSnapshot
     phase: ReservationPhase | None
     packet: PreviewPacket
+    seen: object
 
 
 _RETRY: Final = _Retry()
@@ -391,9 +496,35 @@ def _require(condition: object) -> None:
         raise ValueError("preview association or repository view is unavailable")
 
 
-def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
+def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp]:
     root = repository._capture_root()  # noqa: SLF001 - immutable pointer capture only
     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
+
+
+def _seen(repository: NativeRiskRepository, book: RiskBook) -> tuple[_Root, AdmissionStamp, object]:
+    """One attempt's Root, stamp and the view a later moment of the attempt must still see.
+
+    Native PAPER: the book stamp and the durable financial coordinate, so only a real financial
+    race (a risk, journal or economic FULL) collects again; a clock, market or quality
+    publication never does (PRICE-MOVES-LIMIT-ORDERS-20261119). The native FULL judges what
+    NOW forbids trading by content (trader.risk.commit_admission). Other repositories (LIVE and
+    legacy, which have no commit-time content admission yet) keep whole-Root identity until
+    LIVE work starts.
+    """
+    if type(repository) is NativePaperRiskRepository:
+        # Root and coordinate at ONE moment (an accounting install cannot tear the pair).
+        native, coordinate = repository._root_and_coordinate()  # noqa: SLF001
+        stamp = repository._current(native, book)  # noqa: SLF001 - scalar coordinates
+        return native, stamp, (stamp, coordinate)
+    root, stamp = _stamp(repository, book)
+    return root, stamp, root
+
+
+def _moved_since(repository: NativeRiskRepository, book: RiskBook, seen: object) -> bool:
+    """Whether the view ``seen`` (from ``_seen``) is no longer current."""
+    if type(repository) is NativePaperRiskRepository:
+        return _seen(repository, book)[2] != seen
+    return repository._capture_root() is not seen  # noqa: SLF001 - LIVE/legacy Root identity
 
 
 def _increasing_view(repository: NativeRiskRepository, book: RiskBook) -> BookSnapshot:
@@ -441,13 +572,49 @@ def _increase_view(
     snapshot = _increasing_view(repository, original.book)
     _require(snapshot.stamp == expected)
     inputs = packet.inputs.canonical_snapshot()
+    policy = packet.policy
     ledger = snapshot.ledger
     if under is not None and under.superseded is not None:
         stored = reservation_views(ledger).views
         _require(content_hash(inputs.reservations) == content_hash(stored))
         ledger = under.base(ledger, inputs.now_utc_ns)
         kept = tuple(view for view in stored if view.reservation_id != under.superseded)
-        inputs = inputs.model_copy(update={"reservations": kept}).canonical_snapshot()
+        updates: dict[str, object] = {"reservations": kept}
+        native = inputs.native_paper
+        if isinstance(native, NativePaperSourceV2):
+            # NATIVE-RECHECK-DATA-PRODUCER-20261124: retain the current durable ledger,
+            # and describe the evaluation's own revocation with its actual stored pair.
+            # The committed models are already validated; do not replay their context.
+            prior = under.prior
+            if prior is None:
+                raise InvalidCommit("native recheck requires its retained decision pair")
+            recheck = NativePaperRecheckData(
+                prior_answer_json=canonical_bytes(prior.answer.model_dump(mode="json")).decode(
+                    "ascii"
+                ),
+                prior_record_json=prior.records[-1].to_json(),
+                evaluation_utc_ns=inputs.now_utc_ns,
+            )
+            recheck_source = native.model_copy(update={"recheck": recheck})
+            if policy is not None and isinstance(policy.guard, PaperNativeGuardFacts):
+                # NATIVE-RECHECK-GUARD-VIEW-20261124: the same physical source must
+                # already match. Derive its guard for this evaluation representation,
+                # preserving the original cut epoch, canary and GuardOrigin.
+                _require(policy.guard.source == native)
+                policy = replace(
+                    policy,
+                    guard=native_paper_guard_facts(recheck_source, policy.guard.canary),
+                )
+            native = recheck_source
+            native_projection = native_paper_projection(native)
+            evaluation_ledger = native_projection.reservation_ledger
+            _require(evaluation_ledger == ledger)
+            updates.update(
+                native_paper=native,
+                accounts=native_projection.accounts,
+                reservations=reservation_views(evaluation_ledger).views,
+            )
+        inputs = inputs.model_copy(update=updates).canonical_snapshot()
     projection = reservation_views(ledger)
     _require(
         not projection.blocks_new_increases
@@ -462,9 +629,7 @@ def _increase_view(
     limits = packet.limits
     if limits is not None:
         limits = _model(RiskLimitSet, limits)
-    return _View(
-        snapshot, inputs, limits, state, packet.policy, ledger, _bound_scope(packet, snapshot)
-    )
+    return _View(snapshot, inputs, limits, state, policy, ledger, _bound_scope(packet, snapshot))
 
 
 def _bound_scope(packet: PreviewPacket, snapshot: BookSnapshot) -> AggregateContext | None:
@@ -769,8 +934,43 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
     return _citations(policy).ceiling_set_sha256, steps
 
 
+def _native_entry_economics_moved(
+    original: TradeIntent,
+    prior: DecisionReceipt,
+    then: RiskInputs,
+    now: RiskInputs,
+    ledger: ReservationLedger,
+    receipts: Mapping[RequestKey, DecisionReceipt],
+) -> bool:
+    """A native entry rechecks a real economic change before its unchanged TX1 guard.
+
+    ECONOMIC-CONFIG-RECHECK-20261124: SYSTEM settings need an existing P4, so their
+    context/selected leverage may first appear after that P4. They require a new
+    decision FULL, never reuse of the old approval. The existing predecessor reader
+    still permits valuation/time and this entry's genuine unsent reservation only.
+    """
+    if original.action not in ENTRY_ACTIONS:
+        return False
+    before, after = then.native_paper, now.native_paper
+    if not isinstance(before, NativePaperSourceV2) and not isinstance(after, NativePaperSourceV2):
+        return False
+    if not isinstance(before, NativePaperSourceV2) or not isinstance(after, NativePaperSourceV2):
+        return True
+    return not _entry_economic_predecessor_holds(
+        before.economic_source,
+        after.economic_source,
+        prior,
+        ledger,
+        receipts,
+    )
+
+
 def _moved(
-    original: TradeIntent, prior: DecisionReceipt, packet: PreviewPacket, snapshot: BookSnapshot
+    original: TradeIntent,
+    prior: DecisionReceipt,
+    packet: PreviewPacket,
+    snapshot: BookSnapshot,
+    receipts: Mapping[RequestKey, DecisionReceipt],
 ) -> bool:
     """Whether a governing input of ``prior`` moved (RK-13; P4:1130, 1776; decision D4).
 
@@ -796,9 +996,9 @@ def _moved(
         or policy is None
     ):
         return True
-    context = decode_decision_context(
-        binding.context_bytes, expected_context_hash=binding.context_hash
-    )
+    # DECODE-ONCE-AT-BOUNDARY-20261121: an in-process prior carries the judge's validated
+    # context; only a prior read back from disk is decoded (and checked) here.
+    context = bound_decision_context(binding)
     then, then_policy = context.payload.decision, context.evaluation_policy()
     scope = RiskScope.of_venue(venue_of(original.venue))
     state = next(
@@ -818,6 +1018,9 @@ def _moved(
         or _position_of(original, inputs) != _position_of(original, then.inputs)
         or _guard_terms(policy) != _guard_terms(then_policy)
         or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)
+        or _native_entry_economics_moved(
+            original, prior, then.inputs, inputs, snapshot.ledger, receipts
+        )
     )
 
 
@@ -861,6 +1064,27 @@ class RiskEngine:
         whose unit the store itself refuses (InvalidCommit, a pending virtual book) is refused
         CALC_FAILURE and not counted."""
         return self._audit_failures
+
+    @asynccontextmanager
+    async def prepare_paper_entry(
+        self, intent: TradeIntent
+    ) -> AsyncIterator[NativePaperPreparedEntry]:
+        """Lease only an actual retained PAPER receipt; no new decision or TX1."""
+        async with _prepare_native_paper_entry(self, intent) as prepared:
+            yield prepared
+
+    async def read_paper_setting_inputs(
+        self, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer | None = None
+    ) -> "PaperSettingInputs":
+        """Read current H5 DATA; never evaluate, reserve or approve a setting/entry.
+
+        ``prior`` is the intake's latest P4 answer: its committed receipt supplies the
+        decision-time policy the setting's policy hash is computed with (as ``_moved``).
+        Without it the read is DATA only and names its own current policy, which never
+        matches a verdict, so the settings stage refuses it."""
+        return await _read_native_paper_setting_inputs(
+            self, intent, deadline_ns=deadline_ns, prior=prior
+        )
 
     @asynccontextmanager
     async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:
@@ -936,7 +1160,7 @@ class RiskEngine:
         if bound is None:
             raise InvalidCommit("native retained entry lost its exact receipt")
         for _attempt in range(_ATTEMPTS):
-            root, expected = _stamp(repository, original.book)
+            root, expected, seen = _seen(repository, original.book)
             snapshot = _increasing_view(repository, original.book)
             if (
                 snapshot.stamp == expected
@@ -944,21 +1168,21 @@ class RiskEngine:
             ):
                 # Already published TX1 is retry data, not a new recheck/dispatch grant.
                 # Native commit still requires its exact receipt/root/event/Store record.
-                if repository._capture_root() is root:  # noqa: SLF001
+                if not _moved_since(repository, original.book, seen):
                     return root
                 continue
             read = await self._reread(original, bound[1])
             if not isinstance(read, _Reading):
                 raise InvalidCommit("native retained entry cannot revalidate current inputs")
-            if repository._capture_root() is not read.root:  # noqa: SLF001
+            if _moved_since(repository, original.book, read.seen):
                 continue
             if (
                 known.after != read.snapshot.stamp
                 or self._due(read.snapshot.ledger, bound[1])
-                or _moved(original, known, read.packet, read.snapshot)
+                or _moved(original, known, read.packet, read.snapshot, read.root.receipts)
             ):
                 raise InvalidCommit("native retained entry governing inputs changed")
-            if repository._capture_root() is read.root:  # noqa: SLF001
+            if not _moved_since(repository, original.book, read.seen):
                 return read.root
         raise InvalidCommit("native retained entry lost every current-input race")
 
@@ -1059,8 +1283,8 @@ class RiskEngine:
             reduced = await self._reduction(original, under)
             if reduced is not None:
                 return reduced
-        async with self._repository.admission(original.book):
-            return await self._recheck_admitted(original, prior, receipt, under)
+        lease = self._repository.admission(original.book)
+        return await self._recheck_admitted(original, prior, receipt, under, lease)
 
     async def dry_run(
         self, intent: TradeIntent, *, offline_guard: GuardSelection | None = None
@@ -1122,7 +1346,21 @@ class RiskEngine:
             self._journal.append(failure)
         return answer
 
-    def _record(self, intent: TradeIntent, plain: _Plain) -> GateAnswer:
+    async def _commit(
+        self, repository: NativeRiskRepository, unit: PreparedDecision
+    ) -> Committed | Stale | CashBudgetRejected:
+        """Only the genuine original PAPER owner waits its retained FULL publisher.
+
+        Memory and LIVE execute their ORIGINAL synchronous commit unchanged;
+        this seam does not supply a prepared-entry lease or relax LIVE guards.
+        """
+        if type(repository) is NativePaperRiskRepository:
+            if self._repository is not repository:
+                raise InvalidCommit("native PAPER RiskEngine owner changed")
+            return await repository.commit_async(unit)
+        return repository.commit(unit)
+
+    async def _record(self, intent: TradeIntent, plain: _Plain) -> GateAnswer:
         """Commit a verdict without payload with a plain record at the current stamp, under
         ``plain.under``: a recheck's revokes its prior's reservation in the same unit.
 
@@ -1146,7 +1384,8 @@ class RiskEngine:
                     guard_facts_sha256=cited.guard_facts_sha256,
                     facts_seq=cited.facts_seq,
                 )
-                outcome = repository.commit(
+                outcome = await self._commit(
+                    repository,
                     under.unit(
                         snapshot.stamp,
                         plain.answer,
@@ -1154,7 +1393,7 @@ class RiskEngine:
                         None,
                         None,
                         under.base(snapshot.ledger, plain.at_utc_ns),
-                    )
+                    ),
                 )
             except AuditWriteError:
                 return self._unwritten(plain.answer)
@@ -1168,10 +1407,10 @@ class RiskEngine:
                 return _refused(plain.answer, RiskCode.CALC_FAILURE)
         return _refused(plain.answer, RiskCode.CALC_FAILURE)
 
-    def _publish_reduction(self, intent: TradeIntent, step: _Unit) -> GateAnswer | None:
+    async def _publish_reduction(self, intent: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit a reducing verdict; None when the book moved (collect again)."""
         try:
-            outcome = self._repository.commit(step.unit)
+            outcome = await self._commit(self._repository, step.unit)
         except RequestConflict:
             return self._duplicate(intent)
         except Exception as exc:  # noqa: BLE001 - INV-20: a failed record never refuses it
@@ -1212,6 +1451,7 @@ class RiskEngine:
         """INV-20: no lock and no entry fact. None when the collected position makes the
         intent an increase (a widening MOVE_PROTECTION), which the caller then admits.
         Committed under ``under`` (None: the intent's evaluation; a recheck's otherwise)."""
+
         repository = self._repository
         request_hash = content_hash(original)
         attempt = 0
@@ -1221,6 +1461,7 @@ class RiskEngine:
             try:
                 snapshot = _increasing_view(repository, original.book)
                 stage = "collection"
+
                 packet = await self._source.collect(
                     _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
                 )
@@ -1232,8 +1473,10 @@ class RiskEngine:
                 step = self._reducing_unit(original, packet, snapshot, under)
             except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
                 fault = self._evaluate_fault(original, stage)
-                return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under))
-            published = self._publish_reduction(original, step)
+                return await self._record(
+                    original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under)
+                )
+            published = await self._publish_reduction(original, step)
             if published is not None:
                 return published
             if attempt >= _ATTEMPTS:
@@ -1248,57 +1491,69 @@ class RiskEngine:
         except InvalidCommit:
             # An unconfigured book has no chain to record on; not an audit failure.
             return self._evaluate_fault(original, "book")
-        async with lease:
-            last: _Unit | None = None
-            for _attempt in range(_ATTEMPTS):
-                step = await self._decide(original)
-                if isinstance(step, _Plain):
-                    return self._record(original, step)
-                if isinstance(step, _Unit):
-                    last = step
-                    settled = (
-                        self._publish_reduction(original, step)
-                        if step.reducing
-                        else self._settle(original, step)
-                    )
-                    if settled is not None:
-                        return settled
-                # Moved or Stale: the book, the root or the audit head moved; decide again.
-            if last is None:
-                plain = _Plain(
-                    self._evaluate_fault(original, "publication-attempts"),
-                    _UNREAD_MOMENT,
-                    _Citations(),
-                )
-                return self._record(original, plain)
-            if last.reducing:
-                # INV-20: a reduction (a tightening seen under the lock) is never refused.
-                lost = "the publication lost every bounded race"
-                return self._journaled(original, last.answer, _final(last), lost)
-            # The latest decided unit's moment and citations: the facts it was judged on.
-            fault = self._evaluate_fault(original, "publication-attempts")
-            at = last.unit.records[-1].at_utc_ns
-            return self._record(original, _Plain(fault, at, last.citations))
+        observe = _RETRY_OBSERVATION.get()
+        last: _Unit | None = None
+        attempts = 0
+        while True:
+            async with lease:
+                while attempts < _ATTEMPTS:
+                    attempts += 1
+                    step = await self._decide(original)
+                    if isinstance(step, _Plain):
+                        return await self._record(original, step)
+                    if isinstance(step, _Unit):
+                        last = step
+                        settled = (
+                            await self._publish_reduction(original, step)
+                            if step.reducing
+                            else await self._settle(original, step)
+                        )
+                        if settled is not None:
+                            return settled
+                        if observe is not None and not step.reducing and attempts < _ATTEMPTS:
+                            break  # Stale: a fresh observation first (below), then decide again.
+                    # Moved or Stale: the book, the root or the audit head moved; decide again.
+                else:
+                    if last is None:
+                        plain = _Plain(
+                            self._evaluate_fault(original, "publication-attempts"),
+                            _UNREAD_MOMENT,
+                            _Citations(),
+                        )
+                        return await self._record(original, plain)
+                    if last.reducing:
+                        # INV-20: a reduction (a tightening seen under the lock) is never refused.
+                        lost = "the publication lost every bounded race"
+                        return self._journaled(original, last.answer, _final(last), lost)
+                    # The latest decided unit's moment and citations: the facts it was judged on.
+                    fault = self._evaluate_fault(original, "publication-attempts")
+                    at = last.unit.records[-1].at_utc_ns
+                    return await self._record(original, _Plain(fault, at, last.citations))
+            # FRESH-FACTS-AT-RECHECK-20261121: the increase's commit was Stale (the facts it was
+            # judged on aged or moved), so the next attempt judges a fresh production
+            # observation, never the start-of-submit facts. It runs outside this book's
+            # admission, which the observation takes itself; _ATTEMPTS still bounds the races.
+            await observe()
 
-    def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
+    async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""
         at = step.unit.records[-1].at_utc_ns
         try:
-            outcome = self._repository.commit(step.unit)
+            outcome = await self._commit(self._repository, step.unit)
         except AuditWriteError:
             return self._unwritten(step.answer)
         except RequestConflict:
             return self._duplicate(original)
         except Exception:  # noqa: BLE001 - a refused unit is a recorded fault
             fault = self._evaluate_fault(original, "publication")
-            return self._record(original, _Plain(fault, at, step.citations, step.under))
+            return await self._record(original, _Plain(fault, at, step.citations, step.under))
         if isinstance(outcome, Committed):
             return outcome.receipt.answer
         if isinstance(outcome, CashBudgetRejected):
             reason = outcome.reason
             code = reason if isinstance(reason, RiskCode) else RiskCode.CALC_FAILURE
             refusal = _refused(step.answer, code)
-            return self._record(original, _Plain(refusal, at, step.citations, step.under))
+            return await self._record(original, _Plain(refusal, at, step.citations, step.under))
         return None
 
     def _expire(self, book: RiskBook) -> None:
@@ -1316,38 +1571,77 @@ class RiskEngine:
         """One attempt under the lock: expire, collect at a fresh stamp, then judge the bound
         packet. A view that moved during the attempt (the root was replaced) is collected again,
         so the committed decision rests on the root current at its commit."""
+
         repository = self._repository
-        self._expire(original.book)
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
+
+        if type(repository) is NativePaperRiskRepository:
+            with suppress(Exception):
+                await repository.expire_due_async(original.book)
+        else:
+            self._expire(original.book)
         stage = "snapshot"
-        root: object = None
+        seen: object = None
         try:
-            root, expected = _stamp(repository, original.book)
+            _root, expected, seen = _seen(repository, original.book)
             stage = "collection"
+
             packet = await self._source.collect(
                 _model(TradeIntent, original), _copied_stamp(expected)
             )
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            if stage != "snapshot" and repository._capture_root() is not root:  # noqa: SLF001
+            if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
-        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+        if _moved_since(repository, original.book, seen):
             return _RETRY
-        step = self._judge(original, packet, expected)
-        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+        # ONE-EVALUATION-AND-YIELD-20261121: the collection and the judge are separate stages.
+        await asyncio.sleep(_STAGE_YIELD_S)
+        step = await self._judge(original, packet, expected)
+        if _moved_since(repository, original.book, seen):
             return _RETRY
         return step
 
-    def _judge(
+    async def _judge(
         self,
         original: TradeIntent,
         packet: PreviewPacket,
         expected: AdmissionStamp,
         under: _Under | None = None,
     ) -> _Plain | _Unit:
-        """Evaluate, verify, bind and reserve one bound packet (no await, no write), under
-        ``under`` (None: the intent's evaluation; a recheck judges without its prior)."""
+        """Evaluate, verify, bind and reserve one bound packet (no write), under ``under``
+        (None: the intent's evaluation; a recheck judges without its prior).
+
+        VALIDATE-AT-BOUNDARY-20261121: each synchronous stage is one financial job, so inside
+        it each distinct durable financial byte string is validated once
+        (``financial_job_scope``). ONE-EVALUATION-AND-YIELD-20261121: the evaluation and its
+        record are two stages with one yield between them (measured DIAG-NATIVE-PATH-9ef2853a-B:
+        the whole judge held the router's event loop for ~3 s, MD-08 loop lag FAIL).
+        """
+        with financial_job_scope():
+            evaluated = self._judge_evaluation(original, packet, expected, under)
+        if not isinstance(evaluated, _Evaluated):
+            return evaluated
+        await asyncio.sleep(_STAGE_YIELD_S)
+        with financial_job_scope():
+            refused = self._judge_verification(original, evaluated, under)
+        if refused is not None:
+            return refused
+        # Measured DIAG-NATIVE-WATCH-3d04dd4d-B: the record step (approval verifier, then the
+        # context capture) was still one 772 ms block on the router; one more tick between.
+        await asyncio.sleep(_STAGE_YIELD_S)
+        with financial_job_scope():
+            return self._judge_record(original, evaluated, expected, under)
+
+    def _judge_evaluation(
+        self,
+        original: TradeIntent,
+        packet: PreviewPacket,
+        expected: AdmissionStamp,
+        under: _Under | None,
+    ) -> _Plain | _Unit | _Evaluated:
         repository = self._repository
         at = packet.inputs.now_utc_ns
         stage = "classification"
@@ -1382,10 +1676,65 @@ class RiskEngine:
                 prior=None,
                 aggregate=view.aggregate,
             )
-            stage = "record"
-            return self._unit(original, view, derived, policy, answer, expected, under)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _Plain(self._evaluate_fault(original, stage), at, cited, under)
+        return _Evaluated(view, derived, policy, answer, cited, at)
+
+    def _judge_verification(
+        self, original: TradeIntent, evaluated: _Evaluated, under: _Under | None
+    ) -> _Plain | None:
+        """The independent approval verifier on the evaluated operands (unchanged rule): an
+        executable answer it does not confirm is refused CALC_FAILURE with no payload."""
+        answer, policy, view = evaluated.answer, evaluated.policy, evaluated.view
+        if answer.approval is None and answer.protection_approval is None:
+            return None
+        under = _Under(EvaluationRequest(original)) if under is None else under
+        cited = _citations(policy)
+        try:
+            # Independent of the kernel's own check; a failure leaves no payload.
+            checked = (
+                policy
+                if policy is None or answer.protection_approval is None
+                else replace(policy, reservation_id=None)
+            )
+            limits, state, derived = view.limits, view.state, evaluated.derived
+            if (
+                limits is None
+                or state is None
+                or derived is None
+                or checked is None
+                or not _verified(original, view, limits, state, derived, checked, answer)
+            ):
+                return _Plain(
+                    _refused(answer, RiskCode.CALC_FAILURE), view.inputs.now_utc_ns, cited, under
+                )
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+            return _Plain(
+                self._evaluate_fault(original, "record"), evaluated.at, evaluated.cited, under
+            )
+        return None
+
+    def _judge_record(
+        self,
+        original: TradeIntent,
+        evaluated: _Evaluated,
+        expected: AdmissionStamp,
+        under: _Under | None,
+    ) -> _Plain | _Unit:
+        try:
+            return self._unit(
+                original,
+                evaluated.view,
+                evaluated.derived,
+                evaluated.policy,
+                evaluated.answer,
+                expected,
+                under,
+            )
+        except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
+            return _Plain(
+                self._evaluate_fault(original, "record"), evaluated.at, evaluated.cited, under
+            )
 
     def _reservation_id(self, original: TradeIntent, expected: AdmissionStamp) -> str | None:
         """Named only for an entry, after collection and under the lock; previews never do."""
@@ -1406,38 +1755,24 @@ class RiskEngine:
         expected: AdmissionStamp,
         under: _Under | None = None,
     ) -> _Plain | _Unit:
-        """Verify, bind the record (and the v2 context) and the reservation of one decision,
-        under ``under`` (None: the intent's evaluation), on the view's own base ledger."""
+        """Bind the record (and the v2 context) and the reservation of one decision already
+        confirmed by _judge_verification, under ``under`` (None: the intent's evaluation),
+        on the view's own base ledger."""
         under = _Under(EvaluationRequest(original)) if under is None else under
-        at = view.inputs.now_utc_ns
         cited = _citations(policy)
-        limits, state = view.limits, view.state
-        if answer.approval is not None or answer.protection_approval is not None:
-            # Independent of the kernel's own check; a failure leaves no payload.
-            checked = (
-                policy
-                if policy is None or answer.protection_approval is None
-                else replace(policy, reservation_id=None)
-            )
-            if (
-                limits is None
-                or state is None
-                or derived is None
-                or checked is None
-                or not _verified(original, view, limits, state, derived, checked, answer)
-            ):
-                return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited, under)
-        final, binding = self._record_of(original, view, derived, policy, answer, expected)
+        final, binding, context = self._record_of(original, view, derived, policy, answer, expected)
         spec = None
         ledger = view.ledger
         if answer.approval is not None:
-            if binding is None:
+            if binding is None or context is None:
                 raise ValueError("an approved entry needs its bound v2 context")
-            spec = reservation_spec_from_context(
-                binding.context_bytes,
-                expected_context_hash=binding.context_hash,
-                expected_release_sha256=binding.release_sha256,
-                expected_record_bytes=final.to_json().encode("ascii"),
+            # JUDGE-SPEC-WITHOUT-SECOND-REPLAY-20261122: the judge maps the reservation from
+            # the context it just captured and its own record; the full byte decode and
+            # replay of that context runs once, at the commit (memory_store
+            # _executable_context_kernel), which refuses any installed spec that differs.
+            spec = _reservation_from_replayed(
+                context,
+                ReplayedDecision(context_hash=context.context_hash, answer=answer, record=final),
             )
             transition = reserve(ledger, spec)
             if transition.duplicate or transition.faults or not transition.changed:
@@ -1454,7 +1789,9 @@ class RiskEngine:
         policy: EvaluationPolicy | None,
         answer: GateAnswer,
         expected: AdmissionStamp,
-    ) -> tuple[RiskCheckRecord, ContextBinding | None]:
+    ) -> tuple[
+        RiskCheckRecord, ContextBinding | None, DecisionContextV2 | DecisionContextV3 | None
+    ]:
         """The check record of one full decision and, with complete originals and a release,
         its v2 context binding (replayable, citing the context's references). An executable
         answer needs both; a rejection falls back to a plain record with the same citations.
@@ -1486,16 +1823,25 @@ class RiskEngine:
                     record_prev_hash=expected.audit_head,
                     record_at_utc_ns=at,
                     aggregate=view.aggregate,
+                    verify_answer=not executable,
                 )
-                final = context.cited_record()
+                # ONE-EVALUATION-AND-YIELD-20261121 (measured DIAG-EVAL-e40aafc8-B: the capture
+                # check and cited_record evaluated the judge's same operands twice more, 375 of
+                # 505 ms on x86): an executable native context is replayed once, from these exact
+                # bytes, at its commit before any write, which refuses any other answer/record.
+                final = (
+                    context.record_for_answer(answer)
+                    if executable and isinstance(context, DecisionContextV3)
+                    else context.cited_record()
+                )
                 binding = ContextBinding(
-                    context.to_bytes(), context.context_hash, release, final.record_hash
+                    context.to_bytes(), context.context_hash, release, final.record_hash, context
                 )
             except (ValueError, TypeError):
                 if executable:
                     raise
             else:
-                return final, binding
+                return final, binding, context
         if executable:
             raise ValueError("an executable answer needs its complete v2 context and release")
         cited = _citations(policy)
@@ -1508,7 +1854,7 @@ class RiskEngine:
             guard_facts_sha256=cited.guard_facts_sha256,
             facts_seq=cited.facts_seq,
         )
-        return plain, None
+        return plain, None, None
 
     # --- recheck ----------------------------------------------------------------------------
 
@@ -1544,7 +1890,7 @@ class RiskEngine:
             if content_hash(receipt.answer) == wanted:
                 approval = receipt.answer.approval
                 return receipt, _Under(
-                    request, None if approval is None else approval.reservation_id
+                    request, None if approval is None else approval.reservation_id, receipt
                 )
             receipt = repository.lookup(request)
         return None
@@ -1575,46 +1921,67 @@ class RiskEngine:
         return self._recheck_refusal(original, "successor")
 
     async def _recheck_admitted(
-        self, original: TradeIntent, prior: GateAnswer, receipt: DecisionReceipt, under: _Under
+        self,
+        original: TradeIntent,
+        prior: GateAnswer,
+        receipt: DecisionReceipt,
+        under: _Under,
+        lease: "AbstractAsyncContextManager[None]",
     ) -> GateAnswer:
         """The recheck under the book's admission lock, decided and committed in turn; a
-        widening that tightens under the lock is published as a reduction, as _increase does."""
-        # The same recheck may have committed while this one waited for the lock.
-        known = self._successor(original, under)
-        if known is not None:
-            return known
-        last: _Unit | None = None
-        for _attempt in range(_ATTEMPTS):
-            step = await self._redecide(original, receipt, under)
-            if step is None or isinstance(step, GateAnswer):
-                return prior if step is None else step
-            if isinstance(step, _Plain):
-                return self._record(original, step)
-            if isinstance(step, _Unit):
-                last = step
-                settled = (
-                    self._publish_reduction(original, step)
-                    if step.reducing
-                    else self._settle(original, step)
-                )
-                if settled is not None:
-                    return settled
-            # Moved or Stale: decide again on the latest book.
-        return self._recheck_exhausted(original, last, under)
+        widening that tightens under the lock is published as a reduction, as _increase does.
 
-    def _recheck_exhausted(
+        FRESH-FACTS-AT-RECHECK-20261121: when an attempt must read again (the book or root
+        moved, an expiry wrote, or a commit was Stale) and the caller gave its production
+        market observation (``retry_observation``), that observation runs first, outside this
+        lock which it takes itself, so the new read judges fresh facts. ``_ATTEMPTS`` still
+        bounds the attempts; a reduction never observes (INV-20)."""
+        observe = _RETRY_OBSERVATION.get()
+        last: _Unit | None = None
+        attempts = 0
+        while True:
+            async with lease:
+                # The same recheck may have committed while this one waited for the lock.
+                known = self._successor(original, under)
+                if known is not None:
+                    return known
+                while attempts < _ATTEMPTS:
+                    attempts += 1
+                    step = await self._redecide(original, receipt, under)
+                    if step is None or isinstance(step, GateAnswer):
+                        return prior if step is None else step
+                    if isinstance(step, _Plain):
+                        return await self._record(original, step)
+                    reducing = isinstance(step, _Unit) and step.reducing
+                    if isinstance(step, _Unit):
+                        last = step
+                        settled = (
+                            await self._publish_reduction(original, step)
+                            if step.reducing
+                            else await self._settle(original, step)
+                        )
+                        if settled is not None:
+                            return settled
+                    if observe is not None and not reducing and attempts < _ATTEMPTS:
+                        break  # Read again on a fresh observation (below).
+                    # Moved or Stale: decide again on the latest book.
+                else:
+                    return await self._recheck_exhausted(original, last, under)
+            await observe()
+
+    async def _recheck_exhausted(
         self, original: TradeIntent, last: _Unit | None, under: _Under
     ) -> GateAnswer:
         """Every bounded attempt lost its race: refused and recorded (the prior revoked), or a
         widening turned tightening returned and journaled (INV-20), as _increase does."""
         fault = self._evaluate_fault(original, "publication-attempts")
         if last is None:
-            return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under))
+            return await self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under))
         if last.reducing:
             lost = "the publication lost every bounded race"
             return self._journaled(original, last.answer, _final(last), lost)
         at = last.unit.records[-1].at_utc_ns
-        return self._record(original, _Plain(fault, at, last.citations, under))
+        return await self._record(original, _Plain(fault, at, last.citations, under))
 
     async def _redecide(
         self, original: TradeIntent, prior: DecisionReceipt, under: _Under
@@ -1627,23 +1994,29 @@ class RiskEngine:
         read = await self._reread(original, under)
         if not isinstance(read, _Reading):
             return read
-        if repository._capture_root() is not read.root:  # noqa: SLF001 - moved: collect again
+        if _moved_since(repository, original.book, read.seen):  # moved: collect again
             return _RETRY
         try:
             moved = (
                 read.phase is ReservationPhase.EXPIRED
                 or self._due(read.snapshot.ledger, under)
-                or _moved(original, prior, read.packet, read.snapshot)
+                or _moved(original, prior, read.packet, read.snapshot, read.root.receipts)
             )
         except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept
             moved = True
         if not moved:
             return None
-        self._expire(original.book)
-        if repository._capture_root() is not read.root:  # noqa: SLF001 - the expiry wrote
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
+
+        if type(repository) is NativePaperRiskRepository:
+            with suppress(Exception):
+                await repository.expire_due_async(original.book)
+        else:
+            self._expire(original.book)
+        if _moved_since(repository, original.book, read.seen):  # the expiry wrote
             return _RETRY
-        step = self._judge(original, read.packet, read.expected, under)
-        return _RETRY if repository._capture_root() is not read.root else step  # noqa: SLF001
+        step = await self._judge(original, read.packet, read.expected, under)
+        return _RETRY if _moved_since(repository, original.book, read.seen) else step
 
     def _due(self, ledger: ReservationLedger, under: _Under) -> bool:
         """Whether the expiry would tombstone the prior's own reservation at the owned
@@ -1662,11 +2035,13 @@ class RiskEngine:
         """Stamp, refuse a prior whose reservation is neither RESERVED nor EXPIRED (D10), and
         collect with the SAME source. A collection that fails on an unmoved root cannot show
         the prior still holds: it is refused, recorded and the prior revoked."""
+
         repository = self._repository
         stage = "snapshot"
         root: object = None
+        seen: object = None
         try:
-            root, expected = _stamp(repository, original.book)
+            root, expected, seen = _seen(repository, original.book)
             snapshot = _increasing_view(repository, original.book)
             if snapshot.stamp != expected:
                 return _RETRY
@@ -1674,18 +2049,18 @@ class RiskEngine:
             if phase is not None and phase not in _RECHECKABLE:
                 return self._recheck_refusal(original, phase.value)
             stage = "collection"
+
             packet = await self._source.collect(
                 _model(TradeIntent, original), _copied_stamp(expected)
             )
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            moved = repository._capture_root() is not root  # noqa: SLF001 - pointer identity
-            if moved and stage != "snapshot":
+            if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             fault = self._evaluate_fault(original, stage)
             return _Plain(fault, _UNREAD_MOMENT, _Citations(), under)
-        return _Reading(root, expected, snapshot, phase, packet)
+        return _Reading(root, expected, snapshot, phase, packet, seen)
 
     # --- previews ---------------------------------------------------------------------------
 
@@ -1717,16 +2092,16 @@ class RiskEngine:
             request_hash = content_hash(original)
             repository = self._repository
             stage = "snapshot"
-            root, expected = _stamp(repository, original.book)
+            _root, expected, seen = _seen(repository, original.book)
             supplied_intent = _model(TradeIntent, original)
             supplied_stamp = _copied_stamp(expected)
             stage = "collection"
             packet = await _collect_preview_packet(
-                self._source, supplied_intent, supplied_stamp, offline_guard
+                self, supplied_intent, supplied_stamp, offline_guard
             )
             stage = "binding"
             _bind(packet, request_hash, expected, original.book)
-            _require(repository._capture_root() is root)  # noqa: SLF001
+            _require(not _moved_since(repository, original.book, seen))
             if classify_effect(original, packet.inputs) is IntentEffect.RISK_REDUCING:
                 # Do not read full state/H1, limits, market, guard or statistics.
                 stage = "reduction"
@@ -1736,7 +2111,7 @@ class RiskEngine:
                 if offline_guard is not None:
                     _require(type(self._source) is RiskCollector)
                 view = _increase_view(repository, original, packet, expected)
-                _require(repository._capture_root() is root)  # noqa: SLF001
+                _require(not _moved_since(repository, original.book, seen))
                 state = view.state
                 if state is not None:
                     state = _model(RiskState, state)
@@ -1769,8 +2144,114 @@ class RiskEngine:
                     )
             stage = "result"
             result = _public(answer)
-            _require(repository._capture_root() is root)  # noqa: SLF001
+            _require(not _moved_since(repository, original.book, seen))
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _fault(original, stage)
         else:
             return result
+
+
+@dataclass(frozen=True, slots=True)
+class PaperSettingInputs:
+    """Detached coherent H5 inputs; constructing/copying these DATA grants nothing."""
+
+    request_hash: str
+    expected: AdmissionStamp
+    inputs: RiskInputs
+    limits: RiskLimitSet
+    is_fast: bool
+    policy_hash: str
+
+
+def _setting_decision_policy_hash(
+    engine: RiskEngine,
+    original: TradeIntent,
+    prior: GateAnswer | None,
+    packet: PreviewPacket,
+    expected: AdmissionStamp,
+) -> str:
+    """The prior's decision-time policy with the scope bound to the book now (as ``_moved``)."""
+    if prior is None:
+        policy = packet.policy
+        if policy is None:
+            raise InvalidCommit("PAPER_SETTINGS_CURRENT_LIMITS_UNAVAILABLE")
+        return decision_policy_hash(policy, packet.aggregate)
+    bound = engine._prior(original, prior)  # noqa: SLF001 - the original engine's own receipt chain
+    if bound is None or bound[0].context is None:
+        raise InvalidCommit("PAPER_SETTINGS_ORIGINAL_DECISION_CONTEXT_REQUIRED")
+    then_policy = bound_decision_context(bound[0].context).evaluation_policy()
+    snapshot = _increasing_view(engine._repository, RiskBook.PAPER)  # noqa: SLF001 - same owner
+    if snapshot.stamp != expected:
+        raise InvalidCommit("PAPER_SETTINGS_INPUT_READ_CHANGED")
+    return decision_policy_hash(then_policy, _bound_scope(packet, snapshot))
+
+
+async def _read_native_paper_setting_inputs(
+    engine: RiskEngine,
+    intent: TradeIntent,
+    *,
+    deadline_ns: int,
+    prior: GateAnswer | None = None,
+) -> PaperSettingInputs:
+    reading_kind = PaperSettingInputs
+    original = _model(TradeIntent, intent)
+    if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
+        raise InvalidCommit("PAPER_SETTINGS_PAPER_ENTRY_DATA_REQUIRED")
+    repository = engine._repository  # noqa: SLF001 - original engine storage
+    if type(repository) is not NativePaperRiskRepository:
+        raise InvalidCommit("PAPER_SETTINGS_ACTUAL_NATIVE_REPOSITORY_REQUIRED")
+    runtime, _metadata, _storage, clock, wait, _pins, publisher, configuration = _runtime_capture(
+        repository
+    )
+    task = asyncio.current_task()
+    now = clock.monotonic_ns()
+    if (
+        task is None
+        or type(deadline_ns) is not int
+        or type(wait) is not int
+        or wait <= 0
+        or now >= deadline_ns
+    ):
+        raise InvalidCommit("PAPER_SETTINGS_INPUT_OBSERVATION_REFUSED")
+    processing_wait = _runtime_processing_wait_ms(runtime)
+    deadline = min(deadline_ns, now + processing_wait * 1_000_000)
+    _root, expected, seen = _seen(repository, RiskBook.PAPER)
+    async with asyncio.timeout((deadline - now) / 1_000_000_000):
+        packet = await _collect_preview_packet(
+            engine, _model(TradeIntent, original), _copied_stamp(expected), None
+        )
+    _bind(packet, content_hash(original), expected, RiskBook.PAPER)
+    if packet.limits is None or packet.policy is None:
+        raise InvalidCommit("PAPER_SETTINGS_CURRENT_LIMITS_UNAVAILABLE")
+    # The P4 verdict's policy hash is decision_policy_hash(the judge's policy, the scope bound
+    # to the book). The judge's policy carries its decision's own reservation id, guard and
+    # funding observation, so a policy collected now never names that hash (measured
+    # DIAG-SETPOL-1c0903fb-B: reservation_id, guard, guard_leverage and funding differ, the
+    # AGGREGATE scope is None). As the recheck (``_moved``), the hash is computed with the
+    # decision-time policy of the prior's committed context and the scope bound now, so the
+    # setting stage's comparison judges whether that scope moved since the decision.
+    result = reading_kind(
+        content_hash(original),
+        _copied_stamp(expected),
+        _model(RiskInputs, packet.inputs),
+        _model(RiskLimitSet, packet.limits),
+        packet.policy.fast,
+        _setting_decision_policy_hash(engine, original, prior, packet, expected),
+    )
+    current = _runtime_capture(repository)
+    end = clock.monotonic_ns()
+    if (
+        asyncio.current_task() is not task
+        or engine._repository is not repository  # noqa: SLF001 - same actual original owner
+        or _moved_since(repository, RiskBook.PAPER, seen)
+        or repository._publisher is not publisher  # noqa: SLF001 - actual native owner
+        or current[0] is not runtime
+        or current[3] is not clock
+        or current[4] != wait
+        or current[6] is not publisher
+        or current[7] is not configuration
+        or end < now
+        or end >= deadline
+    ):
+        raise InvalidCommit("PAPER_SETTINGS_INPUT_READ_CHANGED")
+    return result

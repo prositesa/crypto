@@ -41,7 +41,8 @@ import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Protocol
+from fractions import Fraction
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.config.keys import (
     EXEC_STOP_LOOSEN_POLICY,
@@ -75,6 +76,7 @@ from trader_domain.exec_ids import (
 from trader_domain.exec_machine import (
     AlgoEffect,
     AlgoEffectKind,
+    AlgoEngineEvidence,
     AlgoEvidence,
     AlgoPositionEvidence,
     AlgoRecord,
@@ -92,6 +94,7 @@ from trader_domain.exec_machine import (
     TradeFillEvidence,
     TradeReconcileEvidence,
     TradeRecord,
+    TradeState,
     apply_algo_evidence,
     protection_read,
     trade_step,
@@ -108,7 +111,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import ApprovedProtectionIntent
-from trader_domain.user_events import AlgoEvent
+from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoType,
@@ -600,6 +603,31 @@ def _retry_after_ns(report: SystemReport) -> int:
     return 0 if delay is None else delay * NS_PER_MS
 
 
+class ProtectionCheckpointOwner(Protocol):
+    """Internal persistence act; it returns no approval or restored/healthy flag.
+
+    The production service binds its actual native reconciliation owner. A
+    simulation implementation of this port is DATA and proves no Store custody.
+    """
+
+    async def checkpoint_protection(self, desk: "ProtectionDesk", trade_id: str) -> None: ...
+
+
+@runtime_checkable
+class _AdjustmentCheckpointOwner(Protocol):
+    """Native command lineage, before any changed cover or new venue effect."""
+
+    async def checkpoint_adjustment(
+        self,
+        desk: "ProtectionDesk",
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> None: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -621,6 +649,56 @@ class ProtectionDesk:
         self._forms = forms
         self._covers: dict[str, Cover] = {}
         self._locks: dict[str, asyncio.Lock] = {}
+        self._checkpoint_owner: ProtectionCheckpointOwner | None = None
+        self._checkpoint_failed = False
+
+    def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
+        """Bind once; the actual service independently checks this same owner."""
+        if self._checkpoint_owner is not None or self._covers:
+            raise ProtectionError("PROTECTION_CHECKPOINT_BINDING_REFUSED")
+        self._checkpoint_owner = owner
+
+    async def _checkpoint(self, cover: Cover) -> None:
+        owner = self._checkpoint_owner
+        if owner is None:
+            return  # Preserve the original memory/simulation path.
+        if self._checkpoint_failed:
+            raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        completed = False
+        try:
+            await owner.checkpoint_protection(self, cover.trade.trade_id)
+            completed = True
+        finally:
+            # A cancelled/failed observer cannot turn uncertain work into a
+            # durable restoration. Keep the debt; never auto-clear or retry it.
+            if not completed:
+                self._checkpoint_failed = True
+
+    async def _checkpoint_adjustment(
+        self,
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> None:
+        owner = self._checkpoint_owner
+        if owner is None:
+            return  # Preserve the original memory/simulation path.
+        if self._checkpoint_failed:
+            raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        completed = False
+        try:
+            if not isinstance(owner, _AdjustmentCheckpointOwner):
+                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")
+            await owner.checkpoint_adjustment(
+                self, before, evidence, moved, deadline_ns=deadline_ns
+            )
+            completed = True
+        finally:
+            # A persisted preparation is not a placed or verified replacement.
+            if not completed:
+                self._checkpoint_failed = True
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:
@@ -679,7 +757,9 @@ class ProtectionDesk:
         if note is not None:
             cover.incidents.append(note)
         self._covers[trade_id] = cover
+        await self._checkpoint(cover)
         await self._place_stop(cover)
+        await self._checkpoint(cover)
         return cover.status
 
     def _bounded(self, trade: TradeRecord) -> tuple[TradeRecord, str | None]:
@@ -703,7 +783,11 @@ class ProtectionDesk:
         if result.outcome.data_trustworthy and result.snapshot is not None:
             rows = [row for row in result.snapshot if row.key == trade.key]
             position = rows[0] if len(rows) == 1 else None
-        native: VenueResult[VenuePosition] = VenueResult(result.outcome, position)
+        native: VenueResult[VenuePosition] = VenueResult(
+            result.outcome,
+            position,
+            liquidation_status=result.liquidation_status if position is not None else None,
+        )
         return position, ReadObservation(
             trade.scope, trade.key, trade.family, trade.entry_client_id, observed, native
         )
@@ -759,6 +843,7 @@ class ProtectionDesk:
             position_observed_mono_ns=observation.observed_mono_ns,
             max_position_age_ns=self._keys.handoff_ms * NS_PER_MS,
             remainder_policy=binding.remainder_policy,
+            liquidation_status=observation.result.liquidation_status,
         )
         planned = plan_protection(context, cover.fills, self._capabilities(cover))
         if isinstance(planned, Refusal):
@@ -782,13 +867,14 @@ class ProtectionDesk:
             record, LocalEvidence(LocalAction.TX1_COMMITTED, self._now())
         )
         cover.status = ProtectionStatus.PENDING
+        await self._checkpoint(cover)
         report = await self._writer.submit_system(
             planned.stop,
             family=trade.family,
             envelope=planned.stop.envelope,
             origin=binding.envelope.origin,
             trade_id=trade.trade_id,
-            safety_exit=False,
+            safety_exit=True,
             deadline_ns=self._deadline(),
         )
         await self._stop_report(cover, report)
@@ -806,6 +892,7 @@ class ProtectionDesk:
                 algo, LocalEvidence(LocalAction.NOT_SENT, now)
             )
             await self._act(cover, effects)
+            await self._checkpoint(cover)
             return
         if report.status is SystemStatus.DUPLICATE:
             # The row exists (a restart or a racing caller): never a second blind stop.
@@ -814,6 +901,7 @@ class ProtectionDesk:
                 cover.algo, LocalEvidence(LocalAction.RESTART_UNRESOLVED, self._now())
             )
             await self._act(cover, effects)
+            await self._checkpoint(cover)
             return
         cover.algo, _ = apply_algo_evidence(algo, LocalEvidence(LocalAction.TX2_COMMITTED, now))
         result = report.result
@@ -822,6 +910,7 @@ class ProtectionDesk:
                 cover.algo, LocalEvidence(LocalAction.RESTART_UNRESOLVED, self._now())
             )
             await self._act(cover, effects)
+            await self._checkpoint(cover)
             return
         await self._algo_result(cover, result, EvidenceSource.REST)
 
@@ -852,7 +941,8 @@ class ProtectionDesk:
         except ValueError as error:
             cover.incidents.append(str(error))
             return
-        await self._act(cover, effects)
+        if not await self._act(cover, effects):
+            await self._checkpoint(cover)
 
     async def _query(self, cover: Cover) -> None:
         """The machine asked for a read of the stop by its client algo id (never a resend)."""
@@ -884,8 +974,10 @@ class ProtectionDesk:
         if AlgoEffectKind.VERIFY_POSITION in {effect.kind for effect in effects}:
             return  # Still not decidable: the next tick reads again, never a tight loop.
         await self._act(cover, effects)
+        await self._checkpoint(cover)
 
-    async def _act(self, cover: Cover, effects: tuple[AlgoEffect, ...]) -> None:
+    async def _act(self, cover: Cover, effects: tuple[AlgoEffect, ...]) -> bool:
+        """Only direct verification may report its own completed verified checkpoint."""
         kinds = {effect.kind for effect in effects}
         if AlgoEffectKind.PROTECTION_MISSING in kinds:
             cover.status = ProtectionStatus.MISSING
@@ -896,23 +988,23 @@ class ProtectionDesk:
             cover.whole_refused = True
         if AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET in kinds:
             await self._emergency(cover, CloseRole.EMERGENCY)
-            return
+            return False
         if kinds & _REPLACING:
             await self._replace_soon(cover)
-            return
+            return False
         if AlgoEffectKind.START_PROTECTION_CHECK in kinds:
-            await self._verify(cover)
-            return
+            return await self._verify(cover) is ProtectionStatus.VERIFIED
         if AlgoEffectKind.VERIFY_POSITION in kinds:
             await self._expiry_position(cover)
-            return
+            return False
         if (
             kinds & _READS
             and not any(effect.due_mono_ns is not None for effect in effects)
             and cover.algo is not None
             and cover.algo.state is not AlgoState.REJECTED
         ):
-            await self._verify(cover)
+            return await self._verify(cover) is ProtectionStatus.VERIFIED
+        return False
 
     # --- the three-way join -----------------------------------------------------------------
     def _native_cover(self, cover: Cover, rows: tuple[VenueAlgo, ...]) -> tuple[VenueAlgo, ...]:
@@ -983,36 +1075,43 @@ class ProtectionDesk:
         except ValueError as error:
             cover.incidents.append(str(error))
             cover.status = ProtectionStatus.UNKNOWN
+            await self._checkpoint(cover)
             return cover.status
         if state is ProtectionReadState.PROTECTED:
             cover.status = ProtectionStatus.VERIFIED
             await self._retire(cover)
+            await self._checkpoint(cover)
             return cover.status
         if state is ProtectionReadState.FLAT:
             cover.status = ProtectionStatus.FLAT
             await self._cleanup(cover)
+            await self._checkpoint(cover)
             return cover.status
         if state is ProtectionReadState.UNKNOWN:
             # RC-FT10: a failed store read is UNKNOWN, never MISSING, and no second stop.
             cover.status = ProtectionStatus.UNKNOWN
             if TradeEffectKind.EMERGENCY_CLOSE in effects:
                 await self._emergency(cover, CloseRole.EMERGENCY)
+            await self._checkpoint(cover)
             return cover.status
         if TradeEffectKind.EMERGENCY_CLOSE in effects:
             cover.status = ProtectionStatus.MISSING
             cover.alarms.append(RiskCode.MISSING_PROTECTION)
             await self._emergency(cover, CloseRole.EMERGENCY)
+            await self._checkpoint(cover)
             return cover.status
         if await self._lagging(cover, evidence):
             # Our accepted stop is working but the store read does not show it yet: verify
             # again inside the deadline, never a second stop (no duplicate order).
             cover.status = ProtectionStatus.PENDING
+            await self._checkpoint(cover)
             return cover.status
         cover.status = ProtectionStatus.MISSING
         cover.alarms.append(RiskCode.MISSING_PROTECTION)
         # Inside the deadline: re-place a vanished stop (RC-FT08) or resize a short one
         # (RC-FT06). A working stop of ours that covers less stays until the new one verifies.
         await self._replace_soon(cover)
+        await self._checkpoint(cover)
         return cover.status
 
     async def _lagging(self, cover: Cover, evidence: ProtectionEvidence) -> bool:
@@ -1077,13 +1176,14 @@ class ProtectionDesk:
                 slot=slot,
                 attempt=attempt,
             )
+            await self._checkpoint(cover)
             report = await self._writer.submit_system(
                 request,
                 family=cover.trade.family,
                 envelope=None,
                 origin=GateOrigin.SYSTEM,
                 trade_id=cover.trade.trade_id,
-                safety_exit=False,
+                safety_exit=True,
                 deadline_ns=self._deadline(),
             )
             settled = cancel_settled(report)
@@ -1120,6 +1220,7 @@ class ProtectionDesk:
         if cover.status is ProtectionStatus.FLAT or cover.closing is not None:
             if not whole and cover.closing is not None:
                 cover.incidents.append("PROTECTION_REDUCE_WHILE_CLOSING")
+                await self._checkpoint(cover)
                 return cover.status
             return await self._verify_close(cover)
         return await self._send_close(cover, role, fraction)
@@ -1168,19 +1269,23 @@ class ProtectionDesk:
         if whole and cover.close_refused:
             # A categorical guard refusal is never retried as the same write (E11).
             cover.incidents.append("PROTECTION_CLOSE_REFUSED_HELD")
+            await self._checkpoint(cover)
             return cover.status
         for immediate in range(_IMMEDIATE_RETRIES):
             quantity = await self._close_quantity(cover, whole=whole, fraction=fraction)
             if quantity is None:
+                await self._checkpoint(cover)
                 return cover.status
             attempt = cover.closes.get(role, -1) + 1
             if attempt > MAX_COVER_ATTEMPTS:
                 cover.incidents.append("PROTECTION_CLOSE_ATTEMPTS_EXHAUSTED")
                 cover.alarms.append(RiskCode.MISSING_PROTECTION)
                 cover.close_owed = None
+                await self._checkpoint(cover)
                 return cover.status
             cover.closes[role] = attempt
             request = close_request(cover.binding, role, quantity, long=cover.long, attempt=attempt)
+            await self._checkpoint(cover)
             report = await self._writer.submit_system(
                 request,
                 family=cover.trade.family,
@@ -1195,6 +1300,7 @@ class ProtectionDesk:
                 if not whole:
                     # A partial reduction (LIQ_REDUCE) is not a close: its own reducing fill
                     # reaches the trade machine through on_fills, and the stop stays.
+                    await self._checkpoint(cover)
                     return cover.status
                 cover.status = ProtectionStatus.CLOSING
                 cover.closing = CloseFlight(role, attempt, request.client_id, self._now())
@@ -1208,6 +1314,7 @@ class ProtectionDesk:
                 if whole:
                     cover.close_refused = True
                     cover.close_owed = None
+                await self._checkpoint(cover)
                 return cover.status
             if not whole:
                 return cover.status  # A reduction is one Guard decision, never re-sent here.
@@ -1215,6 +1322,7 @@ class ProtectionDesk:
                 continue  # One immediate retry (GUARD.RATE once; NOT_READY; never sent).
             cover.close_owed = role
             cover.close_owed_after_ns = self._now() + _retry_after_ns(report)
+        await self._checkpoint(cover)
         return cover.status
 
     def _record_close(self, cover: Cover, request: OrderRequest) -> None:
@@ -1247,8 +1355,10 @@ class ProtectionDesk:
             cover.closing = None
             cover.close_owed = None
             await self._cleanup(cover)
+            await self._checkpoint(cover)
             return cover.status
         if flight is None or position is None or not self._close_ended(flight, order):
+            await self._checkpoint(cover)
             return cover.status
         cover.incidents.append("PROTECTION_CLOSE_ENDED_OPEN")
         cover.closing = None
@@ -1256,6 +1366,7 @@ class ProtectionDesk:
         if not resend:
             cover.close_owed = flight.role
             cover.close_owed_after_ns = self._now()
+            await self._checkpoint(cover)
             return cover.status
         return await self._send_close(cover, flight.role, None)
 
@@ -1307,6 +1418,7 @@ class ProtectionDesk:
                 )
             except ValueError as error:
                 cover.incidents.append(str(error))
+                await self._checkpoint(cover)
                 return cover.status
             cover.fills = _merge(
                 cover.fills, tuple(f for f in fills if f.side is cover.trade.entry_side)
@@ -1317,6 +1429,7 @@ class ProtectionDesk:
             }:
                 cover.status = ProtectionStatus.PENDING
                 return await self._verify(cover)
+            await self._checkpoint(cover)
             return cover.status
 
     async def on_algo_event(self, trade_id: str, event: AlgoEvent) -> None:
@@ -1344,6 +1457,141 @@ class ProtectionDesk:
                 cover.incidents.append(str(error))
                 return
             await self._act(cover, effects)
+            await self._checkpoint(cover)
+
+    async def on_native_event(
+        self, trade_id: str, event: AlgoEvent | OrderEvent, fills: tuple[VenueFill, ...]
+    ) -> None:
+        """Apply a native owned delivery's actual reductions before reconciliation.
+
+        The Source owns delivery/Saved provenance and durable consumption. This
+        adapter returns no acknowledgement and never invents a parent event when
+        the child order arrived first: the original venue read supplies the parent.
+        """
+        if (
+            type(event) not in (AlgoEvent, OrderEvent)
+            or type(fills) is not tuple
+            or any(type(fill) is not VenueFill for fill in fills)
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_DELIVERY_REQUIRED")
+        cover = self.cover(trade_id)
+        async with self._lock(trade_id):
+            trade, algo = cover.trade, cover.algo
+            if (event.stamp.scope, event.key) != (trade.scope, trade.key):
+                raise ProtectionError("PROTECTION_NATIVE_DELIVERY_SCOPE_CHANGED")
+            effects: tuple[AlgoEffect, ...] = ()
+            if type(event) is AlgoEvent:
+                if algo is None or event.client_algo_id != algo.client_id:
+                    raise ProtectionError("PROTECTION_NATIVE_ALGO_OWNER_REQUIRED")
+                algo, effects = apply_algo_evidence(
+                    algo,
+                    AlgoEvidence(
+                        EvidenceSource.STREAM,
+                        algo.scope,
+                        algo.key,
+                        algo.family,
+                        algo.client_id,
+                        event.stamp.received_mono_ns,
+                        event=event,
+                    ),
+                )
+                order_id = event.child_order_id
+            elif type(event) is OrderEvent:
+                order_id = event.order_id
+                if (
+                    event.side is trade.entry_side
+                    or event.cumulative_quantity is None
+                    or sum((Fraction(fill.quantity) for fill in fills), Fraction())
+                    != Fraction(event.cumulative_quantity)
+                ):
+                    raise ProtectionError("PROTECTION_NATIVE_CHILD_FILL_WINDOW_REQUIRED")
+                if cover.closing is None or event.client_id != cover.closing.client_id:
+                    algo, effects = await self._native_stop_child(cover, event)
+            else:
+                raise ProtectionError("PROTECTION_NATIVE_DELIVERY_REQUIRED")
+            if any(
+                type(fill) is not VenueFill
+                or (fill.scope, fill.key, fill.ownership, fill.order_id)
+                != (trade.scope, trade.key, Ownership.OWN, order_id)
+                or fill.side is trade.entry_side
+                for fill in fills
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_REDUCING_FILLS_CHANGED")
+            trade, _trade_effects = trade_step(
+                trade, TradeFillEvidence(fills, event.stamp.received_mono_ns)
+            )
+            # Validate both machines before changing either one. In particular,
+            # VERIFY_POSITION must see the ledger after the real reducing fills.
+            cover.trade, cover.algo = trade, algo
+            if type(event) is AlgoEvent:
+                progress = cover.last_algo_progress_mono_ns
+                received = event.stamp.received_mono_ns
+                if progress is None or received > progress:
+                    cover.last_algo_progress_mono_ns = received
+            await self._native_confirm_flat(cover)
+            await self._act(cover, effects)
+            if type(event) is OrderEvent or cover.trade.state is TradeState.CLOSED:
+                await self._verify(cover)
+            await self._checkpoint(cover)
+
+    async def _native_confirm_flat(self, cover: Cover) -> None:
+        if cover.trade.open_quantity != 0 or cover.trade.state is TradeState.CLOSED:
+            return
+        cover.status = ProtectionStatus.UNKNOWN
+        state, evidence = await self._join(cover)
+        cover.trade, _ = trade_step(cover.trade, TradeReconcileEvidence(evidence, None, None))
+        if state is ProtectionReadState.FLAT and cover.trade.state is TradeState.UNKNOWN:
+            # The original machine first makes an unexpected flat UNKNOWN.
+            # Confirm with a new actual join; a failed first read is never retried.
+            state, evidence = await self._join(cover)
+            cover.trade, _ = trade_step(cover.trade, TradeReconcileEvidence(evidence, None, None))
+        if state is not ProtectionReadState.FLAT or cover.trade.state is not TradeState.CLOSED:
+            await self._checkpoint(cover)
+            raise ProtectionError("PROTECTION_NATIVE_FLAT_UNCONFIRMED")
+
+    async def _native_stop_child(
+        self, cover: Cover, event: OrderEvent
+    ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+        algo = cover.algo
+        if algo is None:
+            raise ProtectionError("PROTECTION_NATIVE_CHILD_OWNER_REQUIRED")
+        parent_effects: tuple[AlgoEffect, ...] = ()
+        if algo.child_order_id != event.order_id:
+            result = await self._reads.algo_by_client_id(
+                algo.key, algo.client_id, deadline_ns=self._deadline()
+            )
+            if (
+                not result.outcome.data_trustworthy
+                or type(result.snapshot) is not VenueAlgo
+                or result.snapshot.child_order_id != event.order_id
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_CHILD_PARENT_REQUIRED")
+            algo, parent_effects = apply_algo_evidence(
+                algo,
+                AlgoEvidence(
+                    EvidenceSource.QUERY,
+                    algo.scope,
+                    algo.key,
+                    algo.family,
+                    algo.client_id,
+                    self._now(),
+                    result=result,
+                    ack_semantics=cover.binding.capabilities.ack_semantics,
+                ),
+            )
+        algo, child_effects = apply_algo_evidence(
+            algo,
+            AlgoEngineEvidence(
+                EvidenceSource.STREAM,
+                algo.scope,
+                algo.key,
+                algo.family,
+                algo.client_id,
+                event.stamp.received_mono_ns,
+                event=event,
+            ),
+        )
+        return algo, (*parent_effects, *child_effects)
 
     async def tick(self) -> None:
         """Timers: the original deadline, the trigger stall, owed closes, cancels and stops.
@@ -1354,6 +1602,7 @@ class ProtectionDesk:
             try:
                 async with self._lock(trade_id):
                     await self._tick_one(cover)
+                    await self._checkpoint(cover)
             except Exception as error:  # noqa: BLE001 - one trade's fault never stops the rest
                 cover.incidents.append(f"PROTECTION_TICK_FAULT:{type(error).__name__}")
 
@@ -1381,6 +1630,7 @@ class ProtectionDesk:
             cover.algo, effects = apply_algo_evidence(algo, TimerEvidence(now))
             if effects:
                 await self._act(cover, effects)
+                await self._checkpoint(cover)
                 return
             if algo.state is AlgoState.TRIGGERED or (algo.triggering_since_mono_ns is not None):
                 await self._query(cover)
@@ -1402,6 +1652,7 @@ class ProtectionDesk:
                 ProtectionStatus.CLOSING,
                 ProtectionStatus.FLAT,
             }:
+                await self._checkpoint(cover)
                 return cover.status
             if type(mark) is not Decimal or not mark.is_finite() or mark <= 0:
                 raise ProtectionError("PROTECTION_MARK_REFUSED")
@@ -1409,9 +1660,11 @@ class ProtectionDesk:
             trigger = cover.trade.stop.trigger_price
             if not stop_breached(long=cover.long, trigger=trigger, mark=mark):
                 cover.breach_since_mono_ns = None
+                await self._checkpoint(cover)
                 return cover.status
             if cover.breach_since_mono_ns is None:
                 cover.breach_since_mono_ns = now
+                await self._checkpoint(cover)
                 return cover.status
             held = now - cover.breach_since_mono_ns
             progress = cover.last_algo_progress_mono_ns
@@ -1419,6 +1672,7 @@ class ProtectionDesk:
                 progress is None or progress <= cover.breach_since_mono_ns
             ):
                 return await self._emergency(cover, CloseRole.BACKSTOP)
+            await self._checkpoint(cover)
             return cover.status
 
     # --- moves, take-profit, trailing -----------------------------------------------------------
@@ -1469,15 +1723,14 @@ class ProtectionDesk:
         old, before, binding = cover.algo, cover.trade, cover.binding
         try:
             # The trade machine re-checks the loosening approval's binding itself.
-            moved, _ = trade_step(
-                before,
-                TradeCommandEvidence(
-                    TradeAction.ADJUST, _stop_probe(old.request, trigger), self._now(), approval
-                ),
+            evidence = TradeCommandEvidence(
+                TradeAction.ADJUST, _stop_probe(old.request, trigger), self._now(), approval
             )
+            moved, _ = trade_step(before, evidence)
         except ValueError:
             return MoveOutcome(applied=False, code=RiskCode.STOP_LOOSENING_REFUSED)
         window = self._now() + self._keys.replace_max_gap_ms * NS_PER_MS
+        await self._checkpoint_adjustment(before, evidence, moved, deadline_ns=window)
         # Re-armed on ADJUST: a lagging read of the new stop is verified again inside the
         # window instead of meeting the first fill's long-past deadline.
         cover.trade = replace(moved, protection_deadline_mono_ns=window)
@@ -1553,6 +1806,7 @@ class ProtectionDesk:
     async def _extra(self, cover: Cover, request: OrderRequest | AlgoRequest) -> SystemReport:
         store = OrderStore.ORDER if isinstance(request, OrderRequest) else OrderStore.ALGO
         cover.extras = (*cover.extras, (store, request.client_id))
+        await self._checkpoint(cover)
         return await self._writer.submit_system(
             request,
             family=cover.trade.family,

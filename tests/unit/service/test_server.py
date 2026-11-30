@@ -20,6 +20,7 @@ from trader.marketdata.events import EventBroker, EventSubscription, MarketEvent
 from trader.marketdata.feeds import FeedPolicy
 from trader.marketdata.health import HubHealth, StoreCounters
 from trader.sys.service import server
+from trader_domain import trade_display as td
 from trader_domain.contract_family import ContractFamily
 from trader_domain.health_wire import (
     CoreHealth,
@@ -101,6 +102,20 @@ class FakePublicHub:
         policy: FeedPolicy,
     ) -> EventSubscription:
         return self.broker.subscribe(kinds, symbols, maxlen, policy)
+
+    def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
+    ) -> td.TradeUniversePage:
+        del after, revision, limit
+        raise AssertionError("legacy public fixture does not provide Trade pages")
+
+    def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
+        del symbol
+        raise AssertionError("legacy public fixture does not provide Trade details")
+
+    def borrow_trade_detail(self, symbol: str) -> server.PublicTradeBorrow:
+        del symbol
+        raise AssertionError("legacy public fixture does not provide Trade borrowing")
 
 
 def health() -> CoreHealth:

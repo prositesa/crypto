@@ -24,8 +24,10 @@ from trader_domain.exchange_models import (
     TimeInForce,
 )
 from trader_domain.exec_ids import Ownership
+from trader_domain.paper_native_flat import NativePaperAllocation, pristine_native_allocation
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import OrderKind, RiskBook, WorkingType
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, AlgoType, CapabilityStatus, OrderRequest
 from trader_domain.venue_profile import VenueProfile
 
@@ -196,6 +198,7 @@ class CoreSnapshot:
     funding_ids: tuple[str, ...]
     serial: int
     last_time_ns: int
+    native_allocation: NativePaperAllocation | None = None
 
     def __post_init__(self) -> None:
         self._position()
@@ -227,6 +230,22 @@ class CoreSnapshot:
             or not 1 <= self.leverage <= self.profile.brackets.tiers[0].max_leverage
         ):
             raise ValueError("snapshot leverage outside explicit profile")
+        allocation = self.native_allocation
+        if allocation is not None and (
+            type(allocation) is not NativePaperAllocation
+            or self.profile.capabilities.scope.book is not RiskBook.PAPER
+            or (
+                allocation.selected_leverage is not None
+                and allocation.selected_leverage != self.leverage
+            )
+            or (
+                allocation.selected_leverage is None
+                and (self.quantity != 0 or self.collateral != 0 or self.leverage != 1)
+            )
+            or (self.quantity == 0 and allocation.principal != 0)
+            or (self.quantity != 0 and allocation.principal <= 0)
+        ):
+            raise ValueError("native flat allocation/state linkage changed")
         _time(self.serial)
         _time(self.last_time_ns)
         if self.frame is not None and (
@@ -471,6 +490,7 @@ class VenueCore:
         isolated_collateral: Decimal,
         leverage: int,
         closed_client_id_reusable: bool = False,
+        native_flat_pool: bool = False,
     ) -> None:
         if type(profile) is not VenueProfile:
             raise TypeError("profile must be the native immutable data contract")
@@ -484,7 +504,17 @@ class VenueCore:
         }:
             raise ValueError("an uncalibrated synthetic engine never operates a LIVE book")
         _money(wallet, positive=True)
-        _money(isolated_collateral, positive=True)
+        if type(native_flat_pool) is not bool:
+            raise TypeError("native flat mode is an explicit data variant")
+        _money(isolated_collateral, positive=not native_flat_pool)
+        if native_flat_pool and (
+            profile.capabilities.scope.book is not RiskBook.PAPER
+            or isolated_collateral != 0
+            or leverage != 1
+        ):
+            raise ValueError(
+                "native flat initialization requires zero allocation/unselected divisor"
+            )
         if (
             isolated_collateral > wallet
             or type(leverage) is not int
@@ -495,6 +525,7 @@ class VenueCore:
         self.wallet = wallet
         self.collateral = isolated_collateral
         self.leverage = leverage
+        self.native_allocation = pristine_native_allocation() if native_flat_pool else None
         self.quantity = _ZERO
         self.entry_price: Decimal | None = None
         self.frame: MarketFrame | None = None
@@ -566,11 +597,21 @@ class VenueCore:
             return amount / price if self.inverse else amount
 
     def liquidation_price(self) -> Decimal | None:
+        return self.liquidation_result()[1]
+
+    def liquidation_result(self) -> tuple[LiquidationStatus | None, Decimal | None]:
+        """The current synthetic boundary, distinguishing a proven absent root from unknown.
+
+        The numeric calculation is the same one used by the price-only facade. An exhausted
+        tier search alone is not NONE: only a supported, nonflat, fully observed and fully
+        collateralized position with a consistent entry tier and no positive candidate has it.
+        """
         if not self.quantity or self.entry_price is None:
-            return None
+            return None, None
         with localcontext(_MATH):
             magnitude = abs(self.quantity) * self.profile.contract_value
             sign = _ONE if self.quantity > 0 else -_ONE
+            no_positive_root = True
             for tier in self.profile.brackets.tiers:
                 rate, cum = tier.maint_margin_ratio, tier.cum
                 if self.inverse:
@@ -585,14 +626,29 @@ class VenueCore:
                     ) / denominator
                 if price <= 0:
                     continue
+                no_positive_root = False
                 size = (
                     self.notional(self.quantity, price)
                     if self.profile.brackets.basis is BracketBasis.NOTIONAL
                     else abs(self.quantity)
                 )
                 if tier.floor <= size < tier.cap:
-                    return price
-            return None
+                    return LiquidationStatus.PRICE, price
+            supported_none = (self.inverse and sign < 0) or (not self.inverse and sign > 0)
+            if (
+                no_positive_root
+                and supported_none
+                and self.frame is not None
+                and self.collateral >= self.margin_value(self.quantity, self.entry_price)
+            ):
+                entry_size = (
+                    self.notional(self.quantity, self.entry_price)
+                    if self.profile.brackets.basis is BracketBasis.NOTIONAL
+                    else abs(self.quantity)
+                )
+                if any(tier.floor <= entry_size < tier.cap for tier in self.profile.brackets.tiers):
+                    return LiquidationStatus.NONE, None
+            return None, None
 
     def _check_request(self, request: OrderRequest) -> None:
         if (
@@ -610,6 +666,19 @@ class VenueCore:
                 or request.quantity % p.quantity_step
             ):
                 raise ValueError("quantity violates the explicit native filters")
+            market_min = p.market_minimum_quantity
+            market_max = p.market_maximum_quantity
+            market_step = p.market_quantity_step
+            if request.order_type is OrderKind.MARKET and (
+                market_min is not None or market_max is not None or market_step is not None
+            ):
+                if market_min is None or market_max is None or market_step is None:
+                    raise ValueError("market quantity filters must be supplied together")
+                if (
+                    not market_min <= request.quantity <= market_max
+                    or request.quantity % market_step
+                ):
+                    raise ValueError("quantity violates the explicit native filters")
             if request.price is not None and request.price % p.price_tick:
                 raise ValueError("limit price violates the explicit tick")
             if self.inverse and request.quantity % 1:
@@ -653,8 +722,12 @@ class VenueCore:
     def cancel(self, order_id: str) -> CoreOrder:
         row = self.orders[order_id]
         if row.status in _ACTIVE:
-            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
+            now = self._now()
+            if now < self._last_time:
+                raise ValueError("synthetic exchange time cannot move backwards")
+            row = replace(row, status=OrderStatus.CANCELED, updated_ns=now)
             self.orders[order_id] = row
+            self._last_time = now
         return row
 
     def _post_only_crosses(self, request: OrderRequest) -> bool:
@@ -776,6 +849,60 @@ class VenueCore:
                 new_entry = entry
             return new, new_entry, realized - fee
 
+    def select_native_leverage(self, leverage: int) -> None:
+        """Record the actual original setting; DATA grants no dispatch."""
+        current = self.native_allocation
+        if current is None:
+            raise ValueError("native allocation variant required")
+        if (
+            type(leverage) is not int
+            or not 1 <= leverage <= self.profile.brackets.tiers[0].max_leverage
+            or self.quantity != 0
+            or any(row.status in _ACTIVE for row in self.orders.values())
+        ):
+            raise ValueError("native leverage selection requires the original quiet state")
+        self.leverage = leverage
+        self.native_allocation = NativePaperAllocation(
+            kind="NATIVE_FLAT_POOL_V1", selected_leverage=leverage, principal=Decimal(0)
+        )
+
+    def _native_fill_allocation(
+        self, new: Decimal, price: Decimal, change: Decimal
+    ) -> tuple[NativePaperAllocation, Decimal] | None:
+        """Transfer posted principal without a wallet credit or second fee.
+
+        Original booking supplies the net realized PnL/fee change. The same
+        helper runs in preflight and actual fill. The original same-pool
+        financial publication must fund the resulting cut before any effect.
+        """
+        current = self.native_allocation
+        if current is None:
+            return None
+        old = self.quantity
+        if not new:
+            principal = Decimal(0)
+            collateral = min(Decimal(0), self.collateral + change)
+        elif not old or old * new < 0 or abs(new) > abs(old):
+            if current.selected_leverage is None or current.selected_leverage != self.leverage:
+                raise ValueError("native entry requires the actual selected leverage")
+            same = old != 0 and old * new > 0
+            increase = abs(new) - abs(old) if same else abs(new)
+            added = self.margin_value(increase, price) / self.leverage
+            principal = current.principal + added if same else added
+            collateral = self.collateral + added if same else added
+        else:
+            ratio = abs(new) / abs(old)
+            principal = current.principal * ratio
+            collateral = min(self.collateral * ratio, self.collateral + change)
+        return (
+            NativePaperAllocation(
+                kind="NATIVE_FLAT_POOL_V1",
+                selected_leverage=current.selected_leverage,
+                principal=principal,
+            ),
+            collateral,
+        )
+
     def _fill(
         self,
         row: CoreOrder,
@@ -797,9 +924,12 @@ class VenueCore:
             signed = quantity if row.request.side is Side.BUY else -quantity
             new, entry, change = self._booking(signed, price, fee)
             realized = change + fee
+            native = self._native_fill_allocation(new, price, change)
             self.quantity, self.entry_price = new, entry
             self.wallet += change
             self.collateral += change
+            if native is not None:
+                self.native_allocation, self.collateral = native
             fill = CoreFill(
                 row.order_id,
                 quantity,
@@ -865,8 +995,17 @@ class VenueCore:
 
     def _execute(self, row: CoreOrder) -> CoreOrder:
         frame = self.frame
-        if frame is None:
-            return row
+        unselected = (
+            self.native_allocation is not None and self.native_allocation.selected_leverage is None
+        )
+        if frame is None or unselected:
+            return (
+                replace(
+                    row, status=OrderStatus.REJECTED, rejection_code=-2019, updated_ns=self._now()
+                )
+                if unselected
+                else row
+            )
         request = row.request
         now = self._now()
         side = frame.asks if request.side is Side.BUY else frame.bids
@@ -885,7 +1024,13 @@ class VenueCore:
                     row, status=OrderStatus.REJECTED, rejection_code=-5021, updated_ns=now
                 )
             # Preflight the whole proposed fill before consuming liquidity or changing state.
-            original = self.quantity, self.entry_price, self.wallet, self.collateral
+            original = (
+                self.quantity,
+                self.entry_price,
+                self.wallet,
+                self.collateral,
+                self.native_allocation,
+            )
             valid = True
             try:
                 for level_price, amount, maker in plan:
@@ -896,9 +1041,12 @@ class VenueCore:
                     signed = amount if request.side is Side.BUY else -amount
                     before_quantity = self.quantity
                     new, entry, change = self._booking(signed, price, fee)
+                    native = self._native_fill_allocation(new, price, change)
                     self.quantity, self.entry_price = new, entry
                     self.wallet += change
                     self.collateral += change
+                    if native is not None:
+                        self.native_allocation, self.collateral = native
                     size = (
                         self.notional(new, price)
                         if self.profile.brackets.basis is BracketBasis.NOTIONAL
@@ -931,7 +1079,13 @@ class VenueCore:
                         valid = False
                         break
             finally:
-                self.quantity, self.entry_price, self.wallet, self.collateral = original
+                (
+                    self.quantity,
+                    self.entry_price,
+                    self.wallet,
+                    self.collateral,
+                    self.native_allocation,
+                ) = original
             reference = request.price if request.price is not None else best
             if not valid or (
                 reference is not None
@@ -1004,8 +1158,12 @@ class VenueCore:
     def cancel_conditional(self, algo_id: str) -> CoreAlgo:
         row = self.algos[algo_id]
         if row.status is AlgoStatus.NEW:
-            row = replace(row, status=AlgoStatus.CANCELED, updated_ns=self._now())
+            now = self._now()
+            if now < self._last_time:
+                raise ValueError("synthetic exchange time cannot move backwards")
+            row = replace(row, status=AlgoStatus.CANCELED, updated_ns=now)
             self.algos[algo_id] = row
+            self._last_time = now
         return row
 
     def refuse_when_triggered(self, algo_id: str) -> None:
@@ -1158,6 +1316,7 @@ class VenueCore:
             self._last_time,
         )
         orders, algos = (self.orders.copy(), self.algos.copy())
+        native_allocation = self.native_allocation
         fills, income = (self.fills[:], self.income[:])
         funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
         refusals = self._trigger_refusals.copy()
@@ -1177,6 +1336,7 @@ class VenueCore:
                     self._serial,
                     self._last_time,
                 ) = scalars
+                self.native_allocation = native_allocation
                 self.orders.clear()
                 self.orders.update(orders)
                 self.algos.clear()
@@ -1379,6 +1539,7 @@ class VenueCore:
             tuple(sorted(self._funding_ids)),
             self._serial,
             self._last_time,
+            self.native_allocation,
         ).detached()
 
     @classmethod
@@ -1403,7 +1564,9 @@ class VenueCore:
             wallet=initial_wallet,
             isolated_collateral=initial_collateral,
             leverage=initial_leverage,
+            native_flat_pool=owned.native_allocation is not None,
         )
+        core.native_allocation = owned.native_allocation
         core.wallet, core.collateral, core.leverage = owned.wallet, owned.collateral, owned.leverage
         core.quantity, core.entry_price, core.frame = owned.quantity, owned.entry_price, owned.frame
         core.orders = {row.order_id: row for row in owned.orders}

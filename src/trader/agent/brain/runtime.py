@@ -34,11 +34,11 @@ from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
 from trader_domain.brain_invocation import (
     INVOCATION_ROLES,
-    INVOCATION_SCHEMAS,
     PROBE_INVOCATION_KINDS,
     InvocationIntent,
     InvocationKind,
     invocation_id_of,
+    invocation_schema_allowed,
 )
 from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
 from trader_domain.brain_records import (
@@ -52,6 +52,7 @@ from trader_domain.brain_records import (
     CycleStartedRecord,
     CycleStartedRecordV2,
     DecisionRecord,
+    DecisionRecordV2,
     DisabledReason,
     GateVerdict,
     JournalEntry,
@@ -98,6 +99,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from trader_domain.brain_pack import EvidencePack
+    from trader_domain.risk_intent import RiskBook
 
 _FAULT_TRIP = 3
 _MODEL_KEY_FIELDS = 2
@@ -372,7 +374,7 @@ class CoreInvocationProducer:
         request = _request(job.request)
         if (
             request.role not in INVOCATION_ROLES[intent.kind]
-            or request.output_schema_id != INVOCATION_SCHEMAS[intent.kind]
+            or not invocation_schema_allowed(intent.kind, request.output_schema_id)
             or (request.purpose is CallPurpose.PROBE) != intent.probe_only
         ):
             raise RuntimeRefusedError("INVOCATION_INTENT_REFUSED")
@@ -412,7 +414,8 @@ class CoreInvocationProducer:
             != (request.cycle_id, job.symbol, request.pack_ref)
             or candidate.at_utc_ns > self.clock.now_utc_ns()
             or any(
-                type(entry.record) is DecisionRecord and entry.record.episode_id == job.episode_id
+                isinstance(entry.record, DecisionRecord | DecisionRecordV2)
+                and entry.record.episode_id == job.episode_id
                 for entry in entries
             )
         ):
@@ -592,6 +595,7 @@ class BrainRuntime:
         self._canaries: set[tuple[ProviderId, str, str]] = set()
         self._queue: list[tuple[int, int, str, _Queued]] = []
         self._queued: set[str] = set()
+        self._order_decision_consumer: Callable[[AiCallRecord], None] | None = None
         self._pending: dict[str, _Pending] = {}
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
         self._signins: dict[str, _SignIn] = {}
@@ -1926,6 +1930,35 @@ class BrainRuntime:
             if view is not None and view.state not in SIGNIN_FINAL_STATES:
                 self._finish_signin(view, SignInState.FAILED)
 
+    def submit_decision_job(self, job: BrainJob, *, book: RiskBook) -> asyncio.Future[CallReceipt]:
+        """Request the explicit BR-AUTH version before the real debit and wire hashes.
+
+        The original Core invocation producer still checks the actual discussion
+        scope, pack, model/account and deadline. Old V1 jobs are never upgraded
+        implicitly, and the resulting answer still requires B2/quorum/Risk.
+        """
+        from trader.agent.brain.prompts import order_decision_instruction  # noqa: PLC0415 -- Load explicit BR-AUTH instructions only for that job; keep BP2 prose cold.
+
+        if job.request.role is not Role.FINAL or job.request.purpose is not CallPurpose.DECISION:
+            raise RuntimeRefusedError("FINAL_DECISION_JOB_REQUIRED")
+        fields = {name: getattr(job.request, name) for name in BrainCallRequest.model_fields}
+        fields["output_schema_id"] = "brain.decision.v2"
+        fields["system_text"] = job.request.system_text + "\n\n" + order_decision_instruction(book)
+        request = BrainCallRequest.model_validate(fields, strict=True)
+        return self.submit(
+            BrainJob(
+                job.provider_id,
+                request,
+                job.episode_id,
+                job.symbol,
+                job.round_no,
+                job.attempt,
+                job.pack,
+                job.probe_echo,
+                job.invocation,
+            )
+        )
+
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
             raise RuntimeRefusedError("CORE_UNAVAILABLE")
@@ -2281,6 +2314,8 @@ class BrainRuntime:
         if not pending.queued.future.done():
             pending.queued.future.set_result(receipt)
         self._wake.set()
+        if self._order_decision_consumer is not None:
+            self._order_decision_consumer(record)
         return receipt
 
     def _probe(self, pending: _Pending, result: BrainCallResult) -> None:
@@ -2450,3 +2485,9 @@ class BrainRuntime:
             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
         if retirement_errors:
             raise ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)
+
+    def bind_order_decision_consumer(self, consumer: Callable[[AiCallRecord], None]) -> None:
+        """Composition-owned non-LIVE journal consumer, not a TOOL or runner verb."""
+        if self._order_decision_consumer is not None:
+            raise RuntimeRefusedError("ORDER_DECISION_CONSUMER_ALREADY_BOUND")
+        self._order_decision_consumer = consumer

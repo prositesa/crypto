@@ -4,6 +4,9 @@ Each published batch is an independently verified gzip file under its UTC day.
 Live recording reads the pinned Binance symbol inventory. Records retain exchange
 payloads; overlapping REST pages are intentionally deduplicated by their source
 timestamp by downstream readers, never silently discarded here.
+
+'live --venue binance|bybit|okx --config FILE' records one venue per process and
+re-reads the live settings file every minute; 'check-config FILE' validates it.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ import os
 import re
 import signal
 import stat
+import sys
 import tempfile
 import time
 import urllib.error
@@ -32,9 +36,12 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Protocol, TextIO
+from typing import TYPE_CHECKING, Any, Protocol, TextIO
 
 import websockets
+
+if TYPE_CHECKING:
+    from collections.abc import Coroutine, Iterator
 
 LOG = logging.getLogger("public-market")
 HOSTS = {
@@ -61,6 +68,11 @@ COPY_BLOCK = 1024 * 1024
 STREAM_CHUNK = re.compile(r"[0-9a-f]{64}\.jsonl\.gz\Z")
 NIGHT_BEGIN_UTC = 21
 NIGHT_END_UTC = 3
+# One live worker process per venue (LIVE-DESIGN 2), each re-reading its settings file.
+LIVE_VENUES = ("binance", "bybit", "okx")
+SETTINGS_REREAD_S = 60
+# Binance closes every market-stream connection after 24 h (LIVE-DESIGN 0.4).
+BINANCE_CONNECTION_LIFE_S = 86_400
 
 
 def now_ms() -> int:
@@ -977,26 +989,228 @@ async def stream(root: Path, symbols: list[str], venue: str) -> None:  # noqa: C
                 await compactor.close()
 
 
-async def live(root: Path, symbols: list[str]) -> None:
-    async def bybit_stream() -> None:
-        while True:
-            try:
-                by_symbols = await bybit_symbols(PublicHTTP())
-                if (
-                    not by_symbols
-                    or len(json.dumps([f"publicTrade.{s}" for s in by_symbols])) > WS_ARGS_LIMIT
-                ):
-                    raise ValueError(  # noqa: TRY301 -- Keep Binance independent of catalogue outages.
-                        "Bybit subscription requires a bounded nonempty instrument catalogue"
-                    )
-                await stream(root, by_symbols, "bybit")
-            except (OSError, ValueError, KeyError, TypeError) as exc:
-                LOG.warning("Bybit catalogue unavailable: %s", exc)
-                await asyncio.sleep(60)
+async def bybit_stream(root: Path) -> None:
+    """Bybit taker buckets on one subscription; a catalogue outage is retried every minute."""
+    while True:
+        try:
+            by_symbols = await bybit_symbols(PublicHTTP())
+            if (
+                not by_symbols
+                or len(json.dumps([f"publicTrade.{s}" for s in by_symbols])) > WS_ARGS_LIMIT
+            ):
+                raise ValueError(  # noqa: TRY301 -- Keep Binance independent of catalogue outages.
+                    "Bybit subscription requires a bounded nonempty instrument catalogue"
+                )
+            await stream(root, by_symbols, "bybit")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            LOG.warning("Bybit catalogue unavailable: %s", exc)
+            await asyncio.sleep(60)
 
+
+async def live(root: Path, symbols: list[str]) -> None:
     async with asyncio.TaskGroup() as group:
         group.create_task(stream(root, symbols, "binance"))
-        group.create_task(bybit_stream())
+        group.create_task(bybit_stream(root))
+
+
+class LiveConfigError(ValueError):
+    """The live settings file cannot be read or breaks schema 1 (LIVE-DESIGN 6)."""
+
+
+# Closed keys of every object of the live settings file, schema 1 (LIVE-DESIGN 6), parents first.
+LIVE_SECTIONS: tuple[tuple[str, frozenset[str]], ...] = (
+    (
+        "",
+        frozenset(
+            {
+                "schema",
+                "catalogue_refresh_s",
+                "max_drop_fraction",
+                "binance",
+                "bybit",
+                "okx",
+                "storage",
+                "prune",
+            }
+        ),
+    ),
+    (
+        "binance",
+        frozenset(
+            {
+                "state",
+                "classes",
+                "streams_per_connection",
+                "subscribe_batch",
+                "rotate_after_s",
+                "overlap_s",
+            }
+        ),
+    ),
+    ("bybit", frozenset({"raw", "classes", "args_chars_per_connection"})),
+    ("okx", frozenset({"state", "classes", "requests_per_hour"})),
+    ("storage", frozenset({"warn_days"})),
+    ("prune", frozenset({"binance"})),
+    ("prune.binance", frozenset({"enabled", "min_age_days"})),
+)
+# The exact values a key accepts in THIS release. A recording scope is accepted only when this
+# code implements it (Binance 'pinned', Bybit taker buckets with raw 'off', OKX 'off'); a later
+# release widens a set together with the code of that scope ('measure', 'on', the reconcile
+# prune). Live recording is crypto only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1)).
+LIVE_CHOICES: dict[str, tuple[object, ...]] = {
+    "schema": (1,),
+    "binance.state": ("pinned",),
+    "binance.classes": (["crypto"],),
+    "bybit.raw": ("off",),
+    "bybit.classes": (["crypto"],),
+    "okx.state": ("off",),
+    "okx.classes": (["crypto"],),
+    "prune.binance.enabled": (False,),
+}
+# Inclusive integer ranges. Official limits (LIVE-DESIGN 0.4): Binance 1024 streams per
+# connection and a 24 h connection life, Bybit 21,000 characters of subscription args, OKX 480
+# subscribe requests per connection per hour; the design caps the rotation overlap at 300 s.
+# The other bounds only keep a value within a sane order of magnitude.
+LIVE_RANGES: dict[str, tuple[int, int]] = {
+    "catalogue_refresh_s": (60, 86_400),
+    "binance.streams_per_connection": (1, 1_024),
+    "binance.subscribe_batch": (1, 1_024),
+    "binance.rotate_after_s": (3_600, BINANCE_CONNECTION_LIFE_S - 1),
+    "binance.overlap_s": (1, 300),
+    "bybit.args_chars_per_connection": (1_000, WS_ARGS_LIMIT),
+    "okx.requests_per_hour": (1, 480),
+    "storage.warn_days": (1, 3_650),
+    "prune.binance.min_age_days": (1, 3_650),
+}
+
+
+def _live_value(config: object, dotted: str) -> object:
+    value = config
+    for part in filter(None, dotted.split(".")):
+        value = mapping(value)[part]
+    return value
+
+
+def _same(value: object, choice: object) -> bool:
+    # Exact type as well as value: JSON true is not the integer 1, nor 0 the boolean false.
+    return type(value) is type(choice) and value == choice
+
+
+def _live_sections_problem(config: object) -> str:
+    for dotted, keys in LIVE_SECTIONS:
+        value = _live_value(config, dotted)
+        if not isinstance(value, dict) or set(value) != keys:
+            return (
+                f"{dotted or 'the settings'} must be an object with exactly the keys {sorted(keys)}"
+            )
+    return ""
+
+
+def _live_values_problem(config: dict[str, Any]) -> str:
+    for dotted, choices in LIVE_CHOICES.items():
+        if not any(_same(_live_value(config, dotted), choice) for choice in choices):
+            return f"{dotted} must be " + " or ".join(json.dumps(choice) for choice in choices)
+    for dotted, (low, high) in LIVE_RANGES.items():
+        value = _live_value(config, dotted)
+        if type(value) is not int or not low <= value <= high:
+            return f"{dotted} must be an integer in {low}..{high}"
+    fraction = config["max_drop_fraction"]
+    if type(fraction) is not float or not 0 < fraction < 1:
+        return "max_drop_fraction must be a number strictly between 0 and 1"
+    binance = config["binance"]
+    if binance["subscribe_batch"] > binance["streams_per_connection"]:
+        return "binance.subscribe_batch must not exceed binance.streams_per_connection"
+    if binance["rotate_after_s"] + binance["overlap_s"] >= BINANCE_CONNECTION_LIFE_S:
+        return "binance.rotate_after_s + binance.overlap_s must stay below the 24 h connection life"
+    return ""
+
+
+def live_config_problem(config: object) -> str:
+    """'' when config follows schema 1 of the live settings file, else its first problem."""
+    return _live_sections_problem(config) or _live_values_problem(mapping(config))
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    if len({key for key, _value in pairs}) != len(pairs):
+        raise ValueError("duplicate key in the live settings file")
+    return dict(pairs)
+
+
+def load_live_config(path: Path) -> dict[str, Any]:
+    try:
+        value: object = json.loads(path.read_bytes(), object_pairs_hook=_unique_object)
+    except (OSError, ValueError, RecursionError) as exc:
+        raise LiveConfigError(f"{path}: {exc}") from exc
+    problem = live_config_problem(value)
+    if problem:
+        raise LiveConfigError(f"{path}: {problem}")
+    return mapping(value)
+
+
+class LiveSettings:
+    """The last valid live settings; an invalid re-read keeps them and logs (LIVE-DESIGN 6)."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.current = load_live_config(path)
+
+    def reload(self) -> bool:
+        """Re-read the file; True when its valid settings changed."""
+        try:
+            fresh = load_live_config(self.path)
+        except LiveConfigError as exc:
+            LOG.warning("live settings invalid, keeping the last valid settings: %s", exc)
+            return False
+        changed = fresh != self.current
+        if changed:
+            LOG.info("live settings changed: %s", self.path)
+        self.current = fresh
+        return changed
+
+
+async def watch_live_settings(settings: LiveSettings) -> None:
+    while True:
+        await asyncio.sleep(SETTINGS_REREAD_S)
+        await asyncio.to_thread(settings.reload)
+
+
+def _venue_job(
+    root: Path, venue: str, config: dict[str, Any], symbols: list[str] | None
+) -> Coroutine[Any, Any, None] | None:
+    """Today's scope of the venue: its recording job, or None for an idle venue."""
+    scope = config[venue]["raw" if venue == "bybit" else "state"]
+    if venue == "binance" and scope == "pinned" and symbols is not None:
+        return stream(root, symbols, "binance")
+    if venue == "bybit" and scope == "off":
+        # The taker buckets always run; 'raw' off writes no trades/bybit rows (as today).
+        return bybit_stream(root)
+    if venue == "okx" and scope == "off":
+        return None
+    raise ValueError(f"live {venue} scope {scope!r} is not implemented by this release")
+
+
+async def live_worker(
+    root: Path, venue: str, settings: LiveSettings, symbols: list[str] | None
+) -> None:
+    """One venue in its own process (LIVE-DESIGN 2) beside its settings re-read.
+
+    An idle venue (OKX 'off') keeps the process alive and only re-reads the settings.
+    """
+    job = _venue_job(root, venue, settings.current, symbols)
+    async with asyncio.TaskGroup() as group:
+        group.create_task(watch_live_settings(settings))
+        if job is not None:
+            group.create_task(job)
+
+
+def check_config(path: Path) -> int:
+    try:
+        load_live_config(path)
+    except LiveConfigError as exc:
+        print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
+        return 1
+    print(f"LIVE CONFIG OK: {path}")
+    return 0
 
 
 def take_lock(root: Path, name: str) -> TextIO:
@@ -1008,6 +1222,36 @@ def take_lock(root: Path, name: str) -> TextIO:
         handle.close()
         raise
     return handle
+
+
+def share_lock(root: Path, name: str) -> TextIO:
+    """A shared hold on .<name>.lock, refused while take_lock(root, name) is held and refusing
+    it in turn; several shared holders coexist."""
+    durable_directory(root)
+    handle = (root / f".{name}.lock").open("a+", encoding="utf-8")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BaseException:
+        handle.close()
+        raise
+    return handle
+
+
+@contextlib.contextmanager
+def mode_locks(root: Path, mode: str, venue: str | None) -> Iterator[None]:
+    """The mode's exclusive lock; a venue worker holds a shared .live.lock first, for its life.
+
+    The combined live and the venue workers write the same trades, gaps and progress files and
+    compact the same closed days, which only the process lock makes theirs: a worker is refused
+    while the combined live holds .live.lock, the combined live while any worker holds its share,
+    and workers of different venues coexist, each with its own exclusive .live-<venue>.lock.
+    """
+    if venue is None:
+        with take_lock(root, mode):
+            yield
+    else:
+        with share_lock(root, "live"), take_lock(root, f"live-{venue}"):
+            yield
 
 
 def selftest() -> None:
@@ -1022,17 +1266,49 @@ def selftest() -> None:
     print("SELFTEST PASS: public recorder offline compressed publication")
 
 
-def main() -> int:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", choices=("ratios", "history", "live"))
+    parser.add_argument("mode", nargs="?", choices=("ratios", "history", "live", "check-config"))
+    parser.add_argument("path", nargs="?", type=Path, help="live settings file; check-config only")
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--root", type=Path, default=Path("/data/tape/public-market"))
     parser.add_argument(
         "--inventory",
         type=Path,
         default=Path("/data/recorder/market-symbols.json"),
-        help="pinned symbol inventory; read by live only",
+        help="pinned symbol inventory; read by live and by live --venue binance (pinned) only",
     )
+    parser.add_argument(
+        "--venue", choices=LIVE_VENUES, help="live only: record this one venue in this process"
+    )
+    parser.add_argument("--config", type=Path, help="live --venue only: the live settings file")
+    return parser
+
+
+def _cli_problem(args: argparse.Namespace) -> str:
+    rules = (
+        (
+            (args.mode == "check-config") == (args.path is not None),
+            "check-config takes one settings file path; the other modes take none",
+        ),
+        (args.venue is None or args.mode == "live", "--venue applies to live only"),
+        ((args.venue is None) == (args.config is None), "live --venue and --config go together"),
+    )
+    return next((message for ok, message in rules if not ok), "")
+
+
+def _job(args: argparse.Namespace, settings: LiveSettings | None) -> Coroutine[Any, Any, None]:
+    if settings is not None:
+        pinned = args.venue == "binance" and settings.current["binance"]["state"] == "pinned"
+        symbols = inventory(args.inventory) if pinned else None
+        return live_worker(args.root, args.venue, settings, symbols)
+    if args.mode == "live":
+        return live(args.root, inventory(args.inventory))
+    return ratios(args.root, once=False, history=args.mode == "history")
+
+
+def main() -> int:
+    parser = _parser()
     args = parser.parse_args()
     if os.name != "posix":
         parser.error("Linux only")
@@ -1041,17 +1317,24 @@ def main() -> int:
         return 0
     if args.mode is None:
         parser.error("a recording mode is required")
+    problem = _cli_problem(args)
+    if problem:
+        parser.error(problem)
+    if args.mode == "check-config":
+        return check_config(args.path)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    with take_lock(args.root, args.mode):
+    settings: LiveSettings | None = None
+    if args.venue is not None:
+        try:
+            settings = LiveSettings(args.config)
+        except LiveConfigError as exc:
+            print(f"LIVE CONFIG INVALID: {exc}", file=sys.stderr)
+            return 1
+    with mode_locks(args.root, args.mode, args.venue):
         loop = asyncio.SelectorEventLoop()
         task: asyncio.Task[None] | None = None
         try:
-            job = (
-                live(args.root, inventory(args.inventory))
-                if args.mode == "live"
-                else ratios(args.root, once=False, history=args.mode == "history")
-            )
-            task = loop.create_task(job)
+            task = loop.create_task(_job(args, settings))
             for sig in (signal.SIGINT, signal.SIGTERM):
                 loop.add_signal_handler(sig, task.cancel)
             with contextlib.suppress(asyncio.CancelledError):

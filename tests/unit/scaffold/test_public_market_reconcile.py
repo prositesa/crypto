@@ -450,6 +450,7 @@ def test_standalone_installed_file_runs_with_python_isolated_help(
     assert "--config" in result.stdout
     assert "--archive-root" not in result.stdout  # The root comes from the config.
     assert "--observed-ms" not in result.stdout  # The manual single-day mode is gone.
+    assert "--inventory" not in result.stdout  # No symbol list: coverage is the plan's (R1).
 
 
 def test_input_symlink_is_a_real_source_check(

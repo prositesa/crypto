@@ -14,8 +14,10 @@ time and pacing, and supply no execution clock or trading authority.
   Binance USDT perpetuals, ranked once by 24-hour quote volume (2026-11-24) and
   deployed from `.cache/integration/public-market-20261124/pinned-market-symbols.json`;
   no command rewrites it. Only the Binance venue worker in its `pinned` state
-  (`live --venue binance`), the retired combined `live` and `reconcile` read it
-  (`--inventory PATH`); `ratios` and `history` take no inventory. The history downloaders no longer use it:
+  (`live --venue binance`) and the retired combined `live` read it
+  (`--inventory PATH`); `ratios`, `history` and `reconcile` take no inventory
+  (`reconcile` accepts any number of live Binance symbols and takes its coverage from
+  the history plan, LIVE-DESIGN 9.1; see PUBLIC-HISTORY.md). The history downloaders no longer use it:
   trade history is the whole history of every listed and delisted crypto USDT- and
   USDC-margined perpetual on all four venues, kept on the USB history disk under
   `/history/archive` by the supervised modes `mirror`, `venues` and `archive`,

@@ -52,7 +52,7 @@ never re-slices; ``resume`` hands the TWAP port its restart step (``TwapPort.res
 import asyncio
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 from functools import partial
@@ -77,6 +77,11 @@ from trader.execution.intake import (
     ownership_refusal,
 )
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader.execution.summary import (
+    ExecutionSummary,
+    ExecutionSummarySource,
+    unavailable_summary,
+)
 from trader.execution.system import (
     AsyncSystemLedger,
     SystemLedger,
@@ -103,7 +108,7 @@ from trader_domain.exec_plan import PlanFacts, Refusal, TwapSlice, plan_dispatch
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, encode
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import NEW_TRADE_ACTIONS, TradeIntent
+from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -208,6 +213,7 @@ class ExecutionReport:
     client_id: str | None = None
     order_state: OrderState | None = None
     code: RiskCode | None = None
+    summary: ExecutionSummary | None = None
 
 
 class AdmittedEntry(Protocol):
@@ -575,6 +581,7 @@ class ExecEngine:
         system: SystemLedger | None = None,
         twap: TwapPort | None = None,
         settlement: AsyncSettlement | None = None,
+        summaries: ExecutionSummarySource | None = None,
     ) -> None:
         if (
             type(intake) is not IntentIntake
@@ -596,6 +603,7 @@ class ExecEngine:
         self._oms = oms
         self._outcomes = outcomes
         self._settlement = settlement
+        self._summaries = summaries
         self._machine_port: NativeOrderMachinePort | None = None
         self._occupancy = occupancy
         self._intake = intake
@@ -661,16 +669,54 @@ class ExecEngine:
             raise ExecEngineError("EXEC_ROW_AMBIGUOUS_OR_MISSING")
         return rows[0]
 
-    async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+    async def submit(
+        self, intent: TradeIntent, *, deadline_ns: int, include_summary: bool = True,
+    ) -> ExecutionReport:
         """Run the original operation in this Task, with actual borrowed-resource ownership."""
         settlement = self._settlement
         if settlement is not None:
             settlement.enter_primary(self)
         try:
-            return await self._submit(intent, deadline_ns=deadline_ns)
+            report = await self._submit(intent, deadline_ns=deadline_ns)
         finally:
             if settlement is not None:
                 settlement.leave(self)
+        # The whole schedule and protection settlement have finished. Reporting
+        # never holds the instrument lock or delays protection between slices.
+        if not include_summary:
+            return report
+        return await self.attach_execution_summary(
+            report, intent.book, InstrumentKey(intent.venue, intent.symbol)
+        )
+
+    async def attach_execution_summary(
+        self, report: ExecutionReport, book: RiskBook, key: InstrumentKey,
+    ) -> ExecutionReport:
+        """Report after an outer service releases its own operation lock."""
+        if self._summaries is None:
+            return report
+        summary = await self.read_execution_summary(report.intent_id, book, key)
+        return replace(report, summary=summary)
+
+    async def read_execution_summary(
+        self, intent_id: str, book: RiskBook, key: InstrumentKey,
+    ) -> ExecutionSummary:
+        """Refresh display totals without resubmitting an order or changing status.
+
+        A failed reporting read must not turn a committed trade into a send error.
+        Its explicit unavailable result preserves that failure for the caller.
+        """
+        source = self._summaries
+        if source is None:
+            return unavailable_summary(intent_id, book, key, "SUMMARY_NOT_COMPOSED")
+        try:
+            summary = await source.read_summary(intent_id, book, key)
+            scope = summary.intent_id, summary.book, summary.key
+        except Exception as error:  # noqa: BLE001 -- Reporting failure stays explicit; committed state is unchanged.
+            return unavailable_summary(intent_id, book, key, type(error).__name__)
+        if scope != (intent_id, book, key):
+            return unavailable_summary(intent_id, book, key, "SUMMARY_SCOPE_MISMATCH")
+        return summary
 
     async def _submit(  # noqa: PLR0911 - each refusal ends the submit at its own step
         self, intent: TradeIntent, *, deadline_ns: int

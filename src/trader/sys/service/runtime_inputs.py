@@ -31,6 +31,7 @@ from trader.config.keys import (
     EXEC_ENTRY_GTX_TTL_S,
     EXEC_ENTRY_REMAINDER_POLICY,
     EXEC_ENTRY_RESTING_ALLOWED,
+    EXEC_REPORT_WAIT_MS,
     PROTECT_VERIFY_DEADLINE_MS,
     REGISTERED_KEYS,
 )
@@ -38,6 +39,7 @@ from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine, ExecTiming, PlanInputs
 from trader.execution.intake import IntakeResult, IntentIntake
 from trader.execution.protection import ProtectionDesk
+from trader.execution.summary import NativeExecutionSummaries
 from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
 from trader.risk.engine import RiskEngine
@@ -52,6 +54,7 @@ from trader.risk.inputs import (
     read_guard,
 )
 from trader.store.repos.execution import IntentRepository
+from trader.store.repos.execution_summary import ExecutionSummaryRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
@@ -1228,6 +1231,12 @@ class RuntimeInputs:
                 timing=timing,
                 boot_id=boot,
                 system=self.store.journal,
+                summaries=NativeExecutionSummaries(
+                    ExecutionSummaryRepository(
+                        native._journal.owner,
+                        timeout_ms=_registered_int(self.settings, EXEC_REPORT_WAIT_MS.name),
+                    )
+                ),
             )
 
         return ExecutionInputs(self.financial, build)

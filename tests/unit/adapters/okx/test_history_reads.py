@@ -4,7 +4,7 @@ import asyncio
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, Inexact, localcontext
 
 import pytest
 
@@ -174,6 +174,20 @@ def test_inconsistent_bill_component_sum_is_unknown_not_partial_financial_data()
     result = asyncio.run(reads(reader).income_window(START, END, deadline_ns=DEADLINE))
     assert result.snapshot is None
     assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+
+
+def test_bill_component_addition_is_exact_under_hostile_decimal_context() -> None:
+    row = bill(pnl="123.123456789", fee="-0.000000001", balChg="123.123456788")
+    reader = Reader(lambda _request: okx_data([row]))
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        result = asyncio.run(reads(reader).income_window(START, END, deadline_ns=DEADLINE))
+    assert result.snapshot is not None
+    assert {(item.income_type, item.amount) for item in result.snapshot} == {
+        ("REALIZED_PNL", Decimal("123.123456789")),
+        ("COMMISSION", Decimal("-0.000000001")),
+    }
 
 
 def test_income_pages_keep_original_deadline_and_do_not_double_count_overlap() -> None:

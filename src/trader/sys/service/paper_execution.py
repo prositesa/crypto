@@ -22,11 +22,13 @@ from trader.config.keys import (
 )
 from trader.execution.engine import ExecEngine, ExecTiming
 from trader.execution.intake import IntentIntake, OccupiedInstruments
+from trader.execution.summary import NativeExecutionSummaries
 from trader.marketdata.events import EventSubscription, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.risk.engine import retry_observation
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
+from trader.store.repos.execution_summary import ExecutionSummaryRepository
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_entry_cancel, paper_inputs
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
@@ -47,7 +49,7 @@ from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_machine import EffectKind
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.venue_models import VenueScope
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine
@@ -65,7 +67,6 @@ if TYPE_CHECKING:
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
     from trader_domain.paper_ports import PaperSaved
-    from trader_domain.venues import InstrumentKey
 
 
 class NativePaperExecutionUnavailable(InvalidCommit):
@@ -270,6 +271,9 @@ class NativePaperExecution:
         )
         self._occupancy = _NativeOccupancy(self, self._records)
         self._uncertainty = _NativeUncertainty(self, bundle)
+        paper_repository = runtime._paper  # noqa: SLF001 -- The original paper.db publisher, never the Core writer.
+        if paper_repository is None:
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_REPORT_STORE_REQUIRED")
         self._engine = ExecEngine(
             clock=parts.clock,
             journal=self._records,
@@ -287,6 +291,9 @@ class NativePaperExecution:
             boot_id=read_boot_id(),
             settlement=self._records,
             system=self._records.system_ledger(),
+            summaries=NativeExecutionSummaries(
+                ExecutionSummaryRepository(paper_repository.owner, timeout_ms=report_wait)
+            ),
         )
         self._engine.bind_order_machine(self._records)
         self._records.bind_engine(self._engine)
@@ -608,10 +615,15 @@ class NativePaperExecution:
                 # market observation (the same production step), not the facts of the
                 # start-of-submit observation; every limit is unchanged.
                 await self._observe_market(deadline_ns)
-                report = await self._engine.submit(intent, deadline_ns=deadline_ns)
+                report = await self._engine.submit(
+                    intent, deadline_ns=deadline_ns, include_summary=False
+                )
                 final = self._intake.latest(intent)
                 verdict = None if final is None or final.answer is None else final.answer.verdict
-                return ToolSubmission(verdict, report)
+        report = await self._engine.attach_execution_summary(
+            report, intent.book, InstrumentKey(intent.venue, intent.symbol)
+        )
+        return ToolSubmission(verdict, report)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         self._admit(intent, deadline_ns)

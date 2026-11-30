@@ -4,7 +4,7 @@ import asyncio
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, Inexact, localcontext
 
 import pytest
 
@@ -248,6 +248,63 @@ def test_missing_or_inconsistent_cash_fields_never_become_zero_defaults() -> Non
         assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
 
 
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        pytest.param(
+            {
+                "info": "deposit",
+                "contract": None,
+                "old_balance": "1000",
+                "new_balance": "1123.123456789",
+                "realized_pnl": None,
+                "fee": None,
+            },
+            {("TRANSFER", Decimal("123.123456789"))},
+            id="balance-subtraction",
+        ),
+        pytest.param(
+            {
+                "old_balance": "0",
+                "new_balance": "1",
+                "realized_pnl": "1.123456789",
+                "fee": "0.123456789",
+            },
+            {
+                ("REALIZED_PNL", Decimal("1.123456789")),
+                ("COMMISSION", Decimal("-0.123456789")),
+            },
+            id="fee-negation",
+        ),
+        pytest.param(
+            {
+                "old_balance": "0",
+                "new_balance": "1",
+                "realized_pnl": "1.123456789",
+                "realized_funding": "-0.123456789",
+                "fee": "0",
+            },
+            {
+                ("REALIZED_PNL", Decimal("1.123456789")),
+                ("FUNDING_FEE", Decimal("-0.123456789")),
+                ("COMMISSION", Decimal(0)),
+            },
+            id="component-sum",
+        ),
+    ],
+)
+def test_ledger_arithmetic_is_exact_under_hostile_decimal_context(
+    changes: dict[str, object], expected: set[tuple[str, Decimal]]
+) -> None:
+    reader = Reader(lambda _request: logs([cash(**changes)]))
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        result = asyncio.run(face(reader).income_window(START, END, deadline_ns=DEADLINE))
+    assert result.snapshot is not None
+    assert {(item.income_type, item.amount) for item in result.snapshot} == expected
+
+
 def test_ledger_pages_advance_raw_ids_past_position_legs_with_original_deadline() -> None:
     page = [
         cash(n, asset="pf_xbtusd", old_balance="0", new_balance="1", fee=None) for n in range(1, 26)
@@ -298,6 +355,22 @@ def test_filled_history_quantity_is_remaining_plus_actual_filled_quantity() -> N
     assert result.snapshot is not None
     assert result.snapshot[0].status is OrderStatus.FILLED
     assert result.snapshot[0].quantity == result.snapshot[0].executed_quantity == Decimal("0.25")
+
+
+def test_remaining_plus_filled_is_exact_under_hostile_decimal_context() -> None:
+    updated = order(quantity="0.123456789", filled="0.000000001", lastUpdateTimestamp=END)
+    reader = Reader(
+        lambda _request: elements([event("e1", "OrderUpdated", {"newOrder": updated}, END)])
+    )
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        result = asyncio.run(
+            face(reader).orders_since(KEY, START, until_ms=END, deadline_ns=DEADLINE)
+        )
+    assert result.snapshot is not None
+    assert result.snapshot[0].quantity == Decimal("0.123456790")
+    assert result.snapshot[0].executed_quantity == Decimal("0.000000001")
 
 
 def test_trigger_history_is_its_actual_store_with_no_invented_child_order() -> None:

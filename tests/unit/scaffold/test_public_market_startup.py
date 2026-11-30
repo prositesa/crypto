@@ -36,7 +36,9 @@ SCRIPT = Path(__file__).resolve().parents[3] / "deploy/router/start-public-marke
 RECORDER_START = Path(__file__).resolve().parents[3] / "deploy/router/start-recorder.sh"
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 HISTORY_MODES = frozenset({"archive", "reconcile", "mirror", "venues", "roll"})
-MODES = HISTORY_MODES | {"live", "ratios", "history", "deribit", "liquidations"}
+# One live worker per venue replaces the retired combined live (LIVE-DESIGN 12).
+VENUE_MODES = frozenset({"live-binance", "live-bybit", "live-okx"})
+MODES = HISTORY_MODES | VENUE_MODES | {"ratios", "history", "deribit", "liquidations"}
 PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
 FD_COUNT = 2
@@ -79,6 +81,17 @@ PEER = (
 import argparse, fcntl, json, os, select, signal, socket, sys
 from pathlib import Path
 
+def descriptor_open(number):
+    try:
+        os.fstat(number)
+    except OSError:
+        return False
+    return True
+
+# The script's takeover, reload and launcher locks are its fds 7, 8 and 9. Sampled before this
+# peer opens any descriptor of its own, so each field says whether the worker INHERITED one: a
+# venue worker opens one more lock (the shared .live.lock), which puts its own wake pipe on fd 7.
+inherited = {number: descriptor_open(number) for number in (7, 8, 9)}
 parser = argparse.ArgumentParser()
 parser.add_argument("mode", nargs="?")
 parser.add_argument("--root", type=Path)
@@ -89,26 +102,20 @@ parser.add_argument("--inventory", type=Path)
 parser.add_argument("--initial-plan", type=Path)
 parser.add_argument("--config", type=Path)
 parser.add_argument("--run-dir", type=Path)
+parser.add_argument("--venue", choices=("binance", "bybit", "okx"))
 args = parser.parse_args()
 mode = {"public_market_reconcile.py": "reconcile", "public_deribit_recorder.py": "deribit",
     "public_liquidation_recorder.py": "liquidations", "public_market_history.py": "archive",
     "mirror.py": "mirror", "venues.py": "venues", "history_move.py": "roll",
-}.get(Path(__file__).name, args.mode)
+}.get(Path(__file__).name, args.mode if args.venue is None else "live-" + args.venue)
 endpoint = os.environ["FAKE_PUBLIC_ENDPOINT"]
 transport = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-
-def descriptor_open(number):
-    try:
-        os.fstat(number)
-    except OSError:
-        return False
-    return True
 
 def emit(event):
     transport.sendto(json.dumps({"event": event, "mode": mode, "pid": os.getpid(),
         "parent": os.getppid(), "uid": os.getuid(), "group": os.getpgrp(),
-        "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": descriptor_open(9),
-        "reload_fd": descriptor_open(8), "takeover_fd": descriptor_open(7),
+        "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": inherited[9],
+        "reload_fd": inherited[8], "takeover_fd": inherited[7],
         "attempt": attempt}).encode(), endpoint)
 
 # Like the real history tools, the history workers lock in the run directory, before any
@@ -127,6 +134,16 @@ if mode == "archive" and os.environ.get("FAKE_BEFORE_HISTORY_LOCK_GATE"):
     emit("before-history-lock")
     with Path(os.environ["FAKE_BEFORE_HISTORY_LOCK_GATE"]).open("r", encoding="utf-8") as gate:
         fcntl.flock(gate,fcntl.LOCK_SH)
+shared = None
+if args.venue is not None:
+    # Like the recorder's venue workers: a shared .live.lock first, which the retired combined
+    # live (an exclusive .live.lock) refuses and is refused by.
+    shared = (args.root / ".live.lock").open("a", encoding="utf-8")
+    try:
+        fcntl.flock(shared, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        emit("duplicate")
+        raise SystemExit(51)
 handle = lock_path.open("a", encoding="utf-8")
 try:
     fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -165,6 +182,8 @@ if os.environ.get("FAKE_STOP_GATE"):
 emit("stopped")
 transport.close()
 handle.close()
+if shared is not None:
+    shared.close()
 """
 )
 
@@ -192,6 +211,8 @@ class Workers:
         self.counters.mkdir()
         self.inventory = self.recorder / "market-symbols.json"
         self.inventory.write_bytes(b'{"symbols":["PINNED-INVENTORY-FIXTURE"]}\n')
+        # Named by the venue workers' argv only; the fixture peer never reads it.
+        self.live_config = self.recorder / "live.json"
         self.endpoint = root / "events.sock"
         with _setup_resources() as setup:
             self.socket = setup.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM))
@@ -395,11 +416,12 @@ class Workers:
             timeout_s=WAIT_S,
         )
 
-    def reload(self, mode: str, script: Path = SCRIPT) -> subprocess.CompletedProcess[str]:
-        # The manifest restart argv of the history tools; the started supervisor detaches
-        # into its own session and the fixture owner adopts it.
+    def reload(self, *modes: str, script: Path = SCRIPT) -> subprocess.CompletedProcess[str]:
+        # The manifest restart argv (one or several modes); each started supervisor detaches
+        # into its own session and the fixture owner adopts it. run_owned bounds the whole
+        # reload by WAIT_S, inside the design's 75 s per deploy call.
         return run_owned(
-            ["/bin/sh", str(script), "reload", mode],
+            ["/bin/sh", str(script), "reload", *modes],
             env=self.env,
             timeout_s=WAIT_S,
             wait_for_handoff=True,
@@ -597,18 +619,30 @@ def expected_args(workers: Workers, mode: str) -> list[str]:
             tape,
             "--output-root",
             tape,
-            "--inventory",
-            str(workers.inventory),
         ]
     if mode in {"deribit", "liquidations"}:
         return ["--root", tape]
-    if mode == "live":
-        return ["live", "--root", tape, "--inventory", str(workers.inventory)]
+    if mode in VENUE_MODES | {"live"}:
+        return live_args(workers, mode)
     return [mode, "--root", tape]
 
 
+def live_args(workers: Workers, mode: str) -> list[str]:
+    """A venue worker's argv (LIVE-DESIGN 12), or the retired combined live's of the old script."""
+    tape = str(workers.data / "tape/public-market")
+    if mode == "live":
+        return ["live", "--root", tape, "--inventory", str(workers.inventory)]
+    venue = mode.removeprefix("live-")
+    live = ["live", "--venue", venue, "--root", tape, "--config", str(workers.live_config)]
+    # Only the pinned Binance state reads the inventory.
+    return [*live, "--inventory", str(workers.inventory)] if venue == "binance" else live
+
+
 def worker_lock(workers: Workers, mode: str) -> Path:
-    """The lock each fixture worker holds for its life; history tools lock in the run dir."""
+    """The lock each fixture worker holds for its life; history tools lock in the run dir.
+
+    A venue worker also holds the shared .live.lock, like the recorder (LIVE-DESIGN 12).
+    """
     if mode in {"archive", "mirror", "venues"}:
         return workers.run / f"{mode}.worker.lock"
     if mode == "roll":
@@ -631,13 +665,25 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     for row in ready:
         assert row["uid"] == 1000
         assert row["parent"] == row["session"] == row["group"]
+        # No worker inherits a lock fd of the script; a plain start involves no reload, so this
+        # also checks the fixture's own probe for every mode, venue workers included.
         assert row["launcher_fd"] is False
-        # Exact argv: only live and reconcile read the inventory; history tools read the config.
+        assert row["reload_fd"] is False
+        assert row["takeover_fd"] is False
+        # Exact argv: only live-binance (pinned) reads the inventory; reconcile (LIVE-DESIGN 9.1)
+        # and the other history tools read the config.
         assert row["args"] == expected_args(workers, row["mode"])
         assert_held(workers.run / f"{row['mode']}.launcher.lock")
         assert stat.S_IMODE((workers.run / f"{row['mode']}.log").stat().st_mode) == PRIVATE_FILE
+    # The three venue workers run side by side, each with its own lock and the shared live
+    # lock that the retired combined live would need exclusively; no combined live starts.
+    for mode in VENUE_MODES:
+        assert_held(worker_lock(workers, mode))
+    assert_held(workers.data / "tape/public-market/.live.lock")
+    assert not (workers.run / "live.launcher.lock").exists()
     second = workers.start()
     assert second.stdout.count("startup requested") == len(MODES)
+    assert "startup requested: live pid=" not in second.stdout
     # The duplicate candidates' own process descriptors become readable only after
     # the real flock refusal/exit; no timer is used as a proxy for idempotence.
     active = {row["parent"] for row in ready}
@@ -1105,16 +1151,18 @@ def test_archive_restart_refuses_a_second_same_command_process_without_signallin
 
 def test_restart_rejects_other_modes_before_touching_their_workers(workers: Workers) -> None:
     workers.install()
-    workers.foreground("live")
-    original = workers.ready(frozenset({"live"}))[0]
-    result = run_owned(
-        ["/bin/sh", str(SCRIPT), "restart", "live"],
-        env=workers.env,
-        timeout_s=WAIT_S,
-    )
-    assert result.returncode == 1
-    assert "supports only archive" in result.stderr
-    assert (workers.counters / "live").read_text(encoding="utf-8") == "1"
+    workers.foreground("live-binance")
+    original = workers.ready(frozenset({"live-binance"}))[0]
+    # A venue mode and the retired combined live alike: restart is only archive|liquidations.
+    for mode in ("live-binance", "live"):
+        result = run_owned(
+            ["/bin/sh", str(SCRIPT), "restart", mode],
+            env=workers.env,
+            timeout_s=WAIT_S,
+        )
+        assert result.returncode == 1, mode
+        assert "supports only archive" in result.stderr
+    assert (workers.counters / "live-binance").read_text(encoding="utf-8") == "1"
     assert workers.events == [original]
 
 
@@ -1152,6 +1200,8 @@ def test_foreground_launcher_lock_refuses_duplicate_and_term_reaps_worker(
     )
     assert_free(workers.run / f"{mode}.launcher.lock")
     assert_free(worker_lock(workers, mode))
+    if mode in VENUE_MODES:
+        assert_free(workers.data / "tape/public-market/.live.lock")
     assert not any(row["event"] == "duplicate" for row in workers.events)
 
 
@@ -1177,8 +1227,14 @@ def test_bad_mode_and_unowned_foreground_session_refuse_before_worker_start(
     stdout, stderr = bad.communicate(timeout=WAIT_S)
     assert bad.returncode == 1
     assert "unknown mode" in stdout + stderr
+    # The retired combined live is never started, not even in the foreground form.
+    retired = workers.foreground("live")
+    stdout, stderr = retired.communicate(timeout=WAIT_S)
+    assert retired.returncode == 1
+    assert "retired mode: live" in stdout + stderr
+    assert not (workers.run / "live.launcher.lock").exists()
     unowned = run_owned(
-        ["/bin/sh", str(SCRIPT), "run", "live"],
+        ["/bin/sh", str(SCRIPT), "run", "live-binance"],
         env=workers.env,
         timeout_s=WAIT_S,
         as_session_leader=False,
@@ -1201,7 +1257,7 @@ def test_late_rejected_interpreter_with_ignored_term_is_retired(workers: Workers
     workers.env["FAKE_INTERPRETER_IGNORE_TERM"] = "1"
     with workers.condition:
         workers.stopping = True
-    process = workers.foreground("live")
+    process = workers.foreground("live-binance")
     stdout, stderr = process.communicate(timeout=WAIT_S)
     assert process.returncode == 0, stdout + stderr
     assert not workers.events
@@ -1221,8 +1277,8 @@ Path(sys.argv[2]).write_text(json.dumps({'held':held,'owner':os.getpid()}),encod
 delegated=os.fork()
 if delegated==0:
     os.setsid()
-    os.execv(b'/bin/sh',[b'/bin/sh',sys.argv[1].encode('utf-8'),b'run',b'live'])
-print('public-market startup requested: live pid='+str(delegated),flush=True)
+    os.execv(b'/bin/sh',[b'/bin/sh',sys.argv[1].encode('utf-8'),b'run',b'live-binance'])
+print('public-market startup requested: live-binance pid='+str(delegated),flush=True)
 """
     actual_run = run_owned
     actual_getsid = os.getsid
@@ -1259,7 +1315,7 @@ print('public-market startup requested: live pid='+str(delegated),flush=True)
 
 def observe_partial_handoff(workers: Workers, *, early: bool) -> list[int]:
     if not early:
-        ready = workers.ready(frozenset({"live"}))
+        ready = workers.ready(frozenset({"live-binance"}))
         supervisor = ready[0]["parent"]
         assert supervisor in workers.handles  # Native FD arrived before real worker exec.
         assert not select.select([workers.handles[supervisor]], [], [], 0)[0]
@@ -1346,14 +1402,14 @@ def test_foreign_log_symlink_is_refused_without_modifying_its_target(workers: Wo
     workers.run.mkdir()
     preserved = workers.root / "existing-data"
     preserved.write_bytes(b"owned history must stay unchanged")
-    (workers.run / "live.log").symlink_to(preserved)
-    process = workers.foreground("live")
+    (workers.run / "live-binance.log").symlink_to(preserved)
+    process = workers.foreground("live-binance")
     stdout, stderr = process.communicate(timeout=WAIT_S)
     assert process.returncode == 1
     assert "symlink" in stdout + stderr
     assert preserved.read_bytes() == b"owned history must stay unchanged"
     assert not workers.events
-    assert_free(workers.run / "live.launcher.lock")
+    assert_free(workers.run / "live-binance.launcher.lock")
 
 
 def test_reload_replaces_owned_supervisor_twice_and_keeps_every_other_mode(
@@ -1479,9 +1535,18 @@ def test_reload_refuses_unknown_mode_and_bad_arguments_before_any_supervisor(
     workers: Workers,
 ) -> None:
     workers.install()
-    workers.foreground("live")
-    original = workers.ready(frozenset({"live"}))[0]
-    for arguments in (["reload", "not-a-mode"], ["reload"], ["reload", "live", "extra"]):
+    workers.foreground("live-binance")
+    original = workers.ready(frozenset({"live-binance"}))[0]
+    # An unknown mode anywhere in the list, or a mode listed twice, refuses the whole reload
+    # before any file, lock or signal; the listed modes before it are not touched either.
+    for arguments in (
+        ["reload", "not-a-mode"],
+        ["reload"],
+        ["reload", "live-binance", "extra"],
+        ["reload", "live-binance", "ratios", "not-a-mode"],
+        ["reload", "live-binance", "live-binance"],
+        ["reload", "live", "live-binance", "live"],
+    ):
         result = run_owned(
             ["/bin/sh", str(SCRIPT), *arguments],
             env=workers.env,
@@ -1490,8 +1555,9 @@ def test_reload_refuses_unknown_mode_and_bad_arguments_before_any_supervisor(
         assert result.returncode == 1, arguments
         assert "public-market startup:" in result.stderr
     assert workers.events == [original]
-    assert not (workers.run / "not-a-mode.reload.lock").exists()
-    assert not (workers.run / "live.reload.lock").exists()
+    for mode in ("not-a-mode", "extra", "live-binance", "ratios", "live"):
+        assert not (workers.run / f"{mode}.reload.lock").exists(), mode
+    assert not (workers.run / "ratios.launcher.lock").exists()
 
 
 def test_reload_whose_old_supervisor_outlasts_the_stop_wait_leaves_one_waiting_replacement(
@@ -1673,6 +1739,615 @@ def test_reload_reports_success_only_for_the_supervisor_it_started(workers: Work
     assert ready_rows(rows, "mirror")[-1]["parent"] == replacement
 
 
+def stop_gated(events: list[dict[str, Any]]) -> set[str]:
+    return {row["mode"] for row in events if row["event"] == "stop-gated"}
+
+
+def ready_modes(events: list[dict[str, Any]]) -> set[str]:
+    return {row["mode"] for row in events if row["event"] == "ready"}
+
+
+def assert_replaced(
+    workers: Workers,
+    result: subprocess.CompletedProcess[str],
+    rows: list[dict[str, Any]],
+    old: dict[str, Any],
+) -> None:
+    """The last ready row of old's mode comes from the supervisor this reload started."""
+    mode = old["mode"]
+    replacement = ready_rows(rows, mode)[-1]
+    assert replacement["parent"] == requested_pid(result, mode)
+    assert replacement["parent"] != old["parent"]
+    assert replacement["parent"] == replacement["session"] == replacement["group"]
+    assert replacement["args"] == expected_args(workers, mode)
+    assert replacement["launcher_fd"] is False
+    assert replacement["reload_fd"] is False
+    assert replacement["takeover_fd"] is False
+    assert any(row["event"] == "stopped" and row["pid"] == old["pid"] for row in rows)
+    assert_held(workers.run / f"{mode}.launcher.lock")
+    assert_held(worker_lock(workers, mode))
+
+
+def test_reload_of_several_modes_holds_every_listed_worker_in_its_stop_at_once(
+    workers: Workers,
+) -> None:
+    # LIVE-DESIGN 12: one SIGTERM to every listed supervisor together and one stop wait for all.
+    # The closed gate holds each old worker in its stop until every listed worker is there. A
+    # reload that signalled one supervisor after another would wait for the first behind the
+    # closed gate and never signal the second, so no clock is read to tell the two apart.
+    workers.install()
+    listed = ("live-binance", "live-bybit", "live-okx", "ratios", "history", "mirror")
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    workers.env["FAKE_STOP_GATE"] = str(gate)
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        workers.start()
+        original = {row["mode"]: row for row in workers.ready()}
+        del workers.env["FAKE_STOP_GATE"]  # Only the old workers stop behind the gate.
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            request = executor.submit(workers.reload, *listed)
+            rows = workers.observe(lambda events: stop_gated(events) >= set(listed))
+            # Every listed worker is in its stop at once; none has stopped, no other mode stops.
+            assert stop_gated(rows) == set(listed)
+            assert not any(row["event"] == "stopped" for row in rows)
+            fcntl.flock(closed_gate, fcntl.LOCK_UN)
+            result = request.result(timeout=WAIT_S)
+    assert result.returncode == 0, result.stdout + result.stderr
+    for mode in listed:
+        assert f"public-market {mode} supervisor stopped\n" in result.stdout
+        started = requested_pid(result, mode)
+        assert f"public-market {mode} supervisor running: pid={started}\n" in result.stdout
+    rows = workers.observe(
+        lambda events: all(len(ready_rows(events, mode)) >= 2 for mode in listed)
+    )
+    for mode in listed:
+        assert ready_rows(rows, mode)[-1]["attempt"] == 2
+        assert_replaced(workers, result, rows, original[mode])
+    # Every mode not listed keeps its supervisor and its worker.
+    latest = {row["mode"]: row["pid"] for row in rows if row["event"] == "ready"}
+    unlisted = MODES - set(listed)
+    assert {mode: latest[mode] for mode in unlisted} == {
+        mode: original[mode]["pid"] for mode in unlisted
+    }
+    assert not any(row["event"] == "duplicate" for row in rows)
+
+
+def test_reload_of_several_modes_whose_stops_outlast_the_wait_leaves_one_replacement_each(
+    workers: Workers,
+) -> None:
+    workers.install()
+    listed = ("mirror", "venues")
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    # The stop wait is the subject: the gate holds both old workers in their stop beyond it.
+    workers.env.update(PUBLIC_MARKET_STOP_WAIT_S="1", FAKE_STOP_GATE=str(gate))
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        old = {mode: workers.foreground(mode) for mode in listed}
+        # ready() returns every ready row so far; take each mode's own.
+        original = {mode: ready_rows(workers.ready(frozenset({mode})), mode)[0] for mode in listed}
+        result = workers.reload(*listed)
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert "supervisor running" not in result.stdout
+        for mode in listed:
+            assert f"{mode} supervisor did not stop within 1 seconds; no forced kill" in (
+                result.stderr
+            )
+            assert f"reload replacement requested: {mode} pid=" in result.stdout
+            assert f"{mode} reload incomplete" in result.stderr
+            # No kill: the old supervisor still stops, one replacement waits for its lock.
+            assert old[mode].poll() is None
+            assert_held(workers.run / f"{mode}.launcher.lock")
+            assert_held(workers.run / f"{mode}.takeover.lock")
+    for process in old.values():
+        stdout, stderr = process.communicate(timeout=WAIT_S)
+        assert process.returncode == 0, stdout + stderr
+    rows = workers.observe(
+        lambda events: all(len(ready_rows(events, mode)) >= 2 for mode in listed)
+    )
+    for mode in listed:
+        replacement = ready_rows(rows, mode)[-1]
+        assert replacement["attempt"] == 2
+        assert replacement["parent"] != original[mode]["parent"]
+        assert replacement["args"] == expected_args(workers, mode)
+        assert replacement["takeover_fd"] is False
+        assert_held(workers.run / f"{mode}.launcher.lock")
+        assert_free(workers.run / f"{mode}.takeover.lock")
+    assert not any(row["event"] == "duplicate" for row in rows)
+
+
+def test_reload_of_several_modes_refuses_a_foreign_holder_before_any_signal(
+    workers: Workers,
+) -> None:
+    workers.install()
+    running = ("mirror", "ratios")
+    original = []
+    for mode in running:
+        workers.foreground(mode)
+        # ready() returns every ready row so far, so [0] would repeat mirror's; take this mode's.
+        (row,) = ready_rows(workers.ready(frozenset({mode})), mode)
+        original.append(row)
+    supervisors = [os.pidfd_open(row["parent"]) for row in original]
+    try:
+        # Another reload of one listed mode holds its reload lock: the whole request is refused.
+        with foreign_history_holder(workers.run / "ratios.reload.lock") as (holder, holder_fd):
+            assert holder.stdout is not None
+            assert select.select([holder.stdout], [], [], WAIT_S)[0]
+            assert holder.stdout.readline() == "held\n"
+            result = workers.reload("mirror", "ratios")
+            assert result.returncode == 1
+            assert "ratios reload refused: another reload of this mode is running" in (
+                result.stderr
+            )
+            assert not select.select([holder_fd], [], [], 0)[0]
+        # A foreign launcher-lock holder of one listed mode refuses the whole reload as well.
+        lock = workers.run / "venues.launcher.lock"
+        with foreign_history_holder(lock) as (foreign, foreign_fd):
+            assert foreign.stdout is not None
+            assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+            assert foreign.stdout.readline() == "held\n"
+            result = workers.reload("mirror", "ratios", "venues")
+            assert result.returncode == 1
+            assert "venues reload refused" in result.stderr
+            assert "outside an owned supervisor" in result.stderr
+            assert "supervisor stopped" not in result.stdout
+            assert "requested" not in result.stdout
+            assert foreign.poll() is None
+            assert not select.select([foreign_fd], [], [], 0)[0]
+            assert_held(lock)
+        # Neither listed supervisor nor its worker received a signal.
+        assert not any(select.select([fd], [], [], 0)[0] for fd in supervisors)
+        assert workers.events == original
+        assert all((workers.counters / mode).read_text(encoding="utf-8") == "1" for mode in running)
+    finally:
+        for fd in supervisors:
+            os.close(fd)
+
+
+def install_script_before_the_switch(workers: Workers) -> Path:
+    """The installed script with its text from before the switch, which ran the combined live."""
+    installed = workers.recorder / "start-public-market.sh"
+    text = SCRIPT.read_text(encoding="utf-8")
+    combined = (
+        '    elif [ "$mode" = live ]; then\n'
+        '        exec "$PY" -I "$RECORDER/public_market_recorder.py" live'
+        ' --root "$DATA/tape/public-market" \\\n'
+        '            --inventory "$INVENTORY"\n'
+    )
+    venue_branch = '    elif [ "$mode" = live-binance ]; then\n'
+    known = "        live-binance|live-bybit|live-okx|ratios|"
+    for current, old in (
+        ("        live) return 0 ;;\n", "        no-retired-mode) return 0 ;;\n"),
+        (known, known.replace("live-binance|", "live|live-binance|", 1)),
+        (venue_branch, combined + venue_branch),
+    ):
+        assert text.count(current) == 1, current
+        text = text.replace(current, old)
+    installed.write_text(text, encoding="utf-8")
+    return installed
+
+
+def deploy_current_script(workers: Workers, installed: Path) -> None:
+    # The deploy replaces the file by a new inode; a running shell keeps reading its old text.
+    staged = workers.recorder / ".start-public-market.sh.deploy"
+    staged.write_text(SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+    staged.replace(installed)
+
+
+def test_reload_retires_a_running_combined_live_before_it_starts_the_venue_workers(
+    workers: Workers,
+) -> None:
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    assert original["args"] == expected_args(workers, "live")
+    assert_held(workers.data / "tape/public-market/.live.lock")
+    deploy_current_script(workers, installed)
+    result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "live supervisor stopped; live is retired and not started again" in result.stdout
+    assert "reload requested: live pid=" not in result.stdout
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    retired_at = next(
+        index
+        for index, row in enumerate(rows)
+        if row["event"] == "stopped" and row["pid"] == original["pid"]
+    )
+    for mode in VENUE_MODES:
+        started = requested_pid(result, mode)
+        assert f"public-market {mode} supervisor running: pid={started}\n" in result.stdout
+        (ready,) = ready_rows(rows, mode)
+        assert ready["parent"] == started
+        assert ready["args"] == expected_args(workers, mode)
+        # Each venue worker started only after the combined live released its lock.
+        assert rows.index(ready) > retired_at
+        assert_held(workers.run / f"{mode}.launcher.lock")
+        assert_held(worker_lock(workers, mode))
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_free(workers.run / "live.launcher.lock")
+    assert not (workers.run / "live.takeover.lock").exists()
+    assert_held(workers.data / "tape/public-market/.live.lock")  # Shared by the venue workers.
+    # A retired mode that is not running is a no-op: nothing is signalled or started.
+    before = list(workers.events)
+    again = workers.reload("live", script=installed)
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "live is retired and not running; nothing to start" in again.stdout
+    assert "requested" not in again.stdout
+    assert workers.events == before
+    assert_free(workers.run / "live.launcher.lock")
+
+
+def venue_refusals(events: list[dict[str, Any]]) -> set[str]:
+    """Venue modes whose worker was refused by a held lock (the fixture's duplicate event)."""
+    return {row["mode"] for row in events if row["event"] == "duplicate"} & VENUE_MODES
+
+
+def test_reload_whose_retired_live_outlasts_the_stop_wait_starts_venue_supervisors_that_wait(
+    workers: Workers,
+) -> None:
+    # Review finding 1: the venue modes get their supervisors at once; their workers never write
+    # beside the combined live (its lock refuses them) and take over once it has exited.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    listed = ("live", *sorted(VENUE_MODES))
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        workers.env["FAKE_STOP_GATE"] = str(gate)
+        old = workers.foreground("live", script=installed)
+        original = workers.ready(frozenset({"live"}))[0]
+        del workers.env["FAKE_STOP_GATE"]
+        deploy_current_script(workers, installed)
+        # The stop wait is the subject: the gate holds the old live worker in its stop beyond it.
+        workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = "1"
+        result = workers.reload(*listed, script=installed)
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert "live supervisor did not stop within 1 seconds; no forced kill; live is retired" in (
+            result.stderr
+        )
+        assert "reload requested: live pid=" not in result.stdout
+        for mode in VENUE_MODES:
+            started = requested_pid(result, mode)
+            assert f"public-market {mode} supervisor running: pid={started}\n" in result.stdout
+            assert f"public-market {mode}: the retired live has not stopped" in result.stderr
+        # Every venue worker is refused by the lock the stopping combined live still holds.
+        rows = workers.observe(lambda events: venue_refusals(events) == VENUE_MODES)
+        assert not ready_modes(rows) & VENUE_MODES
+        # No kill and no replacement for the retired mode; each venue mode has its supervisor.
+        assert old.poll() is None
+        assert_held(workers.run / "live.launcher.lock")
+        assert not (workers.run / "live.takeover.lock").exists()
+        for mode in VENUE_MODES:
+            assert_held(workers.run / f"{mode}.launcher.lock")
+            assert not (workers.counters / mode).exists()
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    # Once the combined live has exited, the supervisors this reload started run the workers.
+    rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    retired_at = next(
+        index
+        for index, row in enumerate(rows)
+        if row["event"] == "stopped" and row["pid"] == original["pid"]
+    )
+    for mode in VENUE_MODES:
+        (ready,) = ready_rows(rows, mode)
+        assert ready["parent"] == requested_pid(result, mode)
+        assert ready["args"] == expected_args(workers, mode)
+        assert ready["attempt"] == 1
+        assert rows.index(ready) > retired_at
+        assert_held(worker_lock(workers, mode))
+    # Every refusal came while the combined live held its lock, none after it exited.
+    assert all(
+        index < retired_at
+        for index, row in enumerate(rows)
+        if row["event"] == "duplicate" and row["mode"] in VENUE_MODES
+    )
+    assert ready_rows(rows, "live") == [original]
+
+
+def test_retiring_live_also_stops_a_replacement_an_old_reload_left_waiting(
+    workers: Workers,
+) -> None:
+    # Review finding 2: a replacement an earlier old-script reload left waiting holds
+    # live.takeover.lock and waits for the launcher lock with the old text, where live is still
+    # a known mode. Unless it is stopped too, it starts the combined live again when the old
+    # supervisor exits, after the reload reported live retired.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    left = workers.foreground("live", script=installed, takeover=True)
+    assert left.stdout is not None
+    assert select.select([left.stdout], [], [], WAIT_S)[0]
+    assert (
+        left.stdout.readline() == "public-market replacement waiting for the launcher lock: live\n"
+    )
+    assert_held(workers.run / "live.takeover.lock")
+    deploy_current_script(workers, installed)
+    result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"live waiting replacement pid={left.pid} stopped; live is retired" in result.stdout
+    assert "live supervisor stopped; live is retired and not started again" in result.stdout
+    stdout, stderr = left.communicate(timeout=WAIT_S)
+    assert left.returncode == -signal.SIGTERM, stdout + stderr
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    # The combined live never started again: its locks are free and no venue worker was refused.
+    assert ready_rows(rows, "live") == [original]
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_free(workers.run / "live.takeover.lock")
+    assert_free(workers.run / "live.launcher.lock")
+    for mode in VENUE_MODES:
+        assert ready_rows(rows, mode)[-1]["parent"] == requested_pid(result, mode)
+        assert_held(worker_lock(workers, mode))
+
+
+@pytest.mark.parametrize("replacement", ["directory", "symlink"])
+def test_reload_refuses_an_unusable_takeover_lock_path_before_any_signal(
+    workers: Workers, replacement: str
+) -> None:
+    # Review finding 3: a takeover lock is only created after the signals, so a path that
+    # private_file would refuse is refused for the whole reload before any signal.
+    workers.install()
+    running = ("mirror", "venues")
+    original = []
+    for mode in running:
+        workers.foreground(mode)
+        (row,) = ready_rows(workers.ready(frozenset({mode})), mode)
+        original.append(row)
+    takeover = workers.run / "venues.takeover.lock"
+    if replacement == "directory":
+        takeover.mkdir()
+    else:
+        takeover.symlink_to(workers.root / "elsewhere")
+    supervisors = [os.pidfd_open(row["parent"]) for row in original]
+    try:
+        result = workers.reload(*running)
+        assert result.returncode == 1
+        assert "public-market startup:" in result.stderr
+        assert "venues.takeover.lock" in result.stderr
+        assert "supervisor stopped" not in result.stdout
+        assert "requested" not in result.stdout
+        assert not any(select.select([fd], [], [], 0)[0] for fd in supervisors)
+        assert workers.events == original
+        assert not (workers.root / "elsewhere").exists()
+        for mode in running:
+            assert_free(workers.run / f"{mode}.reload.lock")
+    finally:
+        for fd in supervisors:
+            os.close(fd)
+
+
+@pytest.mark.parametrize("replacement", ["directory", "symlink"])
+def test_reload_refuses_an_unusable_retired_takeover_lock_path_before_any_signal(
+    workers: Workers, replacement: str
+) -> None:
+    # Retiring live reads live.takeover.lock (a waiting replacement holds it). A path that
+    # private_file would refuse there refuses the whole reload before any signal: otherwise the
+    # venue modes would be started while live, never signalled, keeps their lock.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    deploy_current_script(workers, installed)
+    takeover = workers.run / "live.takeover.lock"
+    if replacement == "directory":
+        takeover.mkdir()
+    else:
+        takeover.symlink_to(workers.root / "elsewhere")
+    supervisor = os.pidfd_open(original["parent"])
+    try:
+        result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+        assert result.returncode == 1
+        assert "public-market startup:" in result.stderr
+        assert "live.takeover.lock" in result.stderr
+        assert "requested" not in result.stdout
+        assert "supervisor stopped" not in result.stdout
+        # Nothing was signalled: the combined live keeps running and no venue mode started.
+        assert not select.select([supervisor], [], [], 0)[0]
+        assert old.poll() is None
+        assert workers.events == [original]
+        assert_held(workers.run / "live.launcher.lock")
+        assert_held(workers.data / "tape/public-market/.live.lock")
+        assert not (workers.root / "elsewhere").exists()
+        for mode in VENUE_MODES:
+            assert not (workers.counters / mode).exists()
+    finally:
+        os.close(supervisor)
+
+
+@pytest.mark.parametrize("other", ["still-stopping", "stopped"])
+def test_reload_whose_takeover_lock_cannot_be_created_still_starts_the_other_mode(
+    workers: Workers, other: str
+) -> None:
+    # The start-loop failure path: venues' takeover lock passes the pre-signal check (a regular
+    # file) but mode 000 refuses its create to this uid1000 shell once venues outlasts the stop
+    # wait. Venues reports incomplete; mirror, listed after it, still gets its waiting
+    # replacement ("still-stopping": its old supervisor stops behind the gate as well) or its
+    # started supervisor ("stopped": no old mirror supervisor, so its stop returns at once and
+    # no wall clock decides the branch).
+    workers.install()
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    running = ("venues", "mirror") if other == "still-stopping" else ("venues",)
+    workers.env["FAKE_STOP_GATE"] = str(gate)
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        old = {mode: workers.foreground(mode) for mode in running}
+        del workers.env["FAKE_STOP_GATE"]  # Only the old workers stop behind the gate.
+        original: dict[str, dict[str, Any]] = {}
+        for mode in old:
+            (original[mode],) = ready_rows(workers.ready(frozenset({mode})), mode)
+        takeover = workers.run / "venues.takeover.lock"
+        takeover.write_bytes(b"")
+        takeover.chmod(0)
+        # The stop wait is the subject: every old supervisor stops behind the closed gate.
+        workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = "1"
+        result = workers.reload("venues", "mirror")
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert "venues supervisor did not stop within 1 seconds" in result.stderr
+        assert "venues reload incomplete: cannot prepare its takeover lock" in result.stderr
+        assert "requested: venues" not in result.stdout
+        assert stat.S_IMODE(takeover.stat().st_mode) == 0
+        assert old["venues"].poll() is None
+        if other == "still-stopping":
+            assert "reload replacement requested: mirror pid=" in result.stdout
+            assert "mirror reload incomplete" in result.stderr
+            assert_held(workers.run / "mirror.takeover.lock")
+        else:
+            assert "public-market mirror supervisor not running; starting one" in result.stdout
+            started = requested_pid(result, "mirror")
+            assert f"public-market mirror supervisor running: pid={started}\n" in result.stdout
+    for process in old.values():
+        stdout, stderr = process.communicate(timeout=WAIT_S)
+        assert process.returncode == 0, stdout + stderr
+    attempts = 2 if other == "still-stopping" else 1
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= attempts)
+    replacement = ready_rows(rows, "mirror")[-1]
+    assert replacement["attempt"] == attempts
+    if other == "still-stopping":
+        assert replacement["parent"] != original["mirror"]["parent"]
+    else:
+        assert replacement["parent"] == requested_pid(result, "mirror")
+    assert replacement["args"] == expected_args(workers, "mirror")
+    # Venues alone keeps no supervisor once its old one has exited; a rerun starts one.
+    assert ready_rows(rows, "venues") == [original["venues"]]
+    assert_free(workers.run / "venues.launcher.lock")
+
+
+@pytest.mark.parametrize("damage", ["symlink", "directory", "unwritable"])
+def test_reload_refuses_an_unusable_mode_log_before_any_signal(
+    workers: Workers, damage: str
+) -> None:
+    # The supervisor a reload starts opens its mode's log only after the signals; a log
+    # private_file would refuse there refuses the whole reload first, so no listed mode is left
+    # without a supervisor. The bad log belongs to mirror, listed after ratios.
+    workers.install()
+    running = ("ratios", "mirror")
+    original = []
+    for mode in running:
+        workers.foreground(mode)
+        (row,) = ready_rows(workers.ready(frozenset({mode})), mode)
+        original.append(row)
+    log = workers.run / "mirror.log"
+    if damage == "unwritable":
+        log.chmod(0o400)  # The old supervisor keeps writing through the descriptor it holds.
+    else:
+        log.unlink()
+        if damage == "directory":
+            log.mkdir()
+        else:
+            log.symlink_to(workers.root / "elsewhere")
+    supervisors = [os.pidfd_open(row["parent"]) for row in original]
+    try:
+        result = workers.reload(*running)
+        assert result.returncode == 1
+        assert "public-market startup:" in result.stderr
+        assert "mirror.log" in result.stderr
+        assert "supervisor stopped" not in result.stdout
+        assert "requested" not in result.stdout
+        # Nothing was signalled: both old supervisors and their workers keep running.
+        assert not any(select.select([fd], [], [], 0)[0] for fd in supervisors)
+        assert workers.events == original
+        for mode in running:
+            assert_held(workers.run / f"{mode}.launcher.lock")
+            assert_held(worker_lock(workers, mode))
+            assert_free(workers.run / f"{mode}.reload.lock")
+        assert not (workers.root / "elsewhere").exists()
+    finally:
+        for fd in supervisors:
+            os.close(fd)
+
+
+@pytest.mark.parametrize("damage", ["symlink", "directory", "unwritable"])
+def test_reload_skips_the_log_of_a_retired_mode_it_only_stops(
+    workers: Workers, damage: str
+) -> None:
+    # A reload only stops a retired mode and starts nothing that would open its log, so an
+    # unusable live.log must not refuse the reload that retires live and starts the venue modes.
+    workers.install()
+    installed = install_script_before_the_switch(workers)
+    old = workers.foreground("live", script=installed)
+    original = workers.ready(frozenset({"live"}))[0]
+    deploy_current_script(workers, installed)
+    log = workers.run / "live.log"
+    if damage == "unwritable":
+        log.chmod(0o400)  # The old supervisor keeps writing through the descriptor it holds.
+    else:
+        log.unlink()
+        if damage == "directory":
+            log.mkdir()
+        else:
+            log.symlink_to(workers.root / "elsewhere")
+    result = workers.reload("live", *sorted(VENUE_MODES), script=installed)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "live.log" not in result.stderr
+    assert "live supervisor stopped; live is retired and not started again" in result.stdout
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: ready_modes(events) >= VENUE_MODES)
+    for mode in VENUE_MODES:
+        (ready,) = ready_rows(rows, mode)
+        assert ready["parent"] == requested_pid(result, mode)
+        assert ready["args"] == expected_args(workers, mode)
+    assert ready_rows(rows, "live") == [original]
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_free(workers.run / "live.launcher.lock")
+    assert not (workers.root / "elsewhere").exists()
+
+
+def test_reload_holds_every_listed_reload_lock_until_it_ends(workers: Workers) -> None:
+    # Review finding 4: the forked holder keeps every listed reload lock for the whole reload,
+    # not only until its own parent exits.
+    workers.install()
+    listed = ("mirror", "ratios")
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    workers.env["FAKE_STOP_GATE"] = str(gate)
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        original: dict[str, dict[str, Any]] = {}
+        for mode in listed:
+            workers.foreground(mode)
+            (original[mode],) = ready_rows(workers.ready(frozenset({mode})), mode)
+        del workers.env["FAKE_STOP_GATE"]  # Only the old workers stop behind the gate.
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            request = executor.submit(workers.reload, *listed)
+            # The first reload waits in its stop: both old workers stop behind the closed gate.
+            workers.observe(lambda events: stop_gated(events) >= set(listed))
+            for mode in listed:
+                assert_held(workers.run / f"{mode}.reload.lock")
+            # A second reload naming any listed mode is refused whole, before any signal.
+            for arguments in (("ratios",), ("venues", "mirror")):
+                second = workers.reload(*arguments)
+                assert second.returncode == 1, arguments
+                assert "reload refused: another reload of this mode is running" in second.stderr
+                assert "requested" not in second.stdout
+            assert not (workers.counters / "venues").exists()
+            assert_free(workers.run / "venues.launcher.lock")
+            assert_free(workers.run / "venues.reload.lock")
+            for mode in listed:
+                assert_held(workers.run / f"{mode}.reload.lock")
+            fcntl.flock(closed_gate, fcntl.LOCK_UN)
+            result = request.result(timeout=WAIT_S)
+    assert result.returncode == 0, result.stdout + result.stderr
+    # The holder left with the reload: every lock is free again.
+    for mode in listed:
+        assert_free(workers.run / f"{mode}.reload.lock")
+    rows = workers.observe(
+        lambda events: all(len(ready_rows(events, mode)) >= 2 for mode in listed)
+    )
+    for mode in listed:
+        assert_replaced(workers, result, rows, original[mode])
+    assert not any(row["event"] == "duplicate" for row in rows)
+
+
 @pytest.mark.parametrize("wait", ["0", "-3", "1.5", "soon"])
 def test_reload_stop_wait_must_be_a_positive_whole_number(workers: Workers, wait: str) -> None:
     workers.install()
@@ -1844,6 +2519,10 @@ def test_boot_after_the_switch_deploy_starts_only_new_supervisors_and_no_old_wri
     assert result.returncode == 0, result.stderr
     assert "recorder already running" in result.stdout
     assert result.stdout.count("public-market startup requested") == len(MODES)
+    # The container start starts the three venue workers and never the retired combined live.
+    for mode in VENUE_MODES:
+        assert f"public-market startup requested: {mode} pid=" in result.stdout
+    assert "public-market startup requested: live pid=" not in result.stdout
     ready = workers.ready()
     assert {row["mode"] for row in ready} == MODES
     assert all(row["args"] == expected_args(workers, row["mode"]) for row in ready)

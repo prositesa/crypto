@@ -76,6 +76,9 @@ def test_an_exact_non_get_read_does_not_apply_get_product_aliases() -> None:
     for row in document["rows"]:
         if row["id"] == "BY-R-QUERY-API":
             row["method"] = "POST"
+            # Synthetic non-GET READ row: do not repurpose the real /user/
+            # path, whose non-GET methods are categorically denied.
+            row["path"] = "/v5/account/info"
             row["params"] = {
                 "category": {"type": "enum", "values": ["linear"], "required": True},
                 "symbol": {"type": "pattern", "pattern": "^[A-Z]+PERP$", "required": True},

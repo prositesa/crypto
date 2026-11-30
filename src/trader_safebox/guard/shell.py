@@ -27,6 +27,7 @@ import hashlib
 import json
 import secrets
 import threading
+from calendar import monthrange
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -301,6 +302,31 @@ def _native_amount(row: Mapping[str, object], key: str) -> Fraction:
         return Fraction(value)
     except (ValueError, ZeroDivisionError, OverflowError):
         raise ViewError(f"native economic amount is invalid: {key}") from None
+
+
+def _native_retention_start(venue: Venue, observed_ns: int) -> int | None:
+    """Published calendar retention, anchored to an actual trusted own-read horizon.
+
+    Binance userTrades/income and OKX fills-history/bills-archive expose three months;
+    Bybit execution/list and UTA transaction-log expose two years. Kraken documents no
+    equivalent truncation here. An empty page beyond a published horizon proves no zero.
+    https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/Account-Trade-List
+    https://bybit-exchange.github.io/docs/v5/account/transaction-log
+    https://app.okx.com/docs-v5/en/#order-book-trading-trade-get-transaction-details-last-3-months
+    """
+    if venue is Venue.KRAKEN:
+        return None
+    months = 24 if venue is Venue.BYBIT else 3
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    moment = epoch + timedelta(microseconds=observed_ns // 1000)
+    month_index = moment.year * 12 + moment.month - 1 - months
+    year, month_zero = divmod(month_index, 12)
+    month = month_zero + 1
+    boundary = moment.replace(
+        year=year, month=month, day=min(moment.day, monthrange(year, month)[1])
+    )
+    span = boundary - epoch
+    return (span.days * 86_400 + span.seconds) * NS_PER_SECOND + span.microseconds * 1000
 
 
 def _economic_identity(
@@ -1917,7 +1943,7 @@ class GuardShell:
     def _economic_history(self) -> None:
         """A complete own native prefix and matching actual position book can release the hold."""
         store = self.economic_store
-        if store is None:
+        if store is None or not self.runtime.view_clock().trusted():
             return
         for venue, item in self.runtime.venues.items():
             previous = self._economic_snapshots.get(venue)
@@ -1932,6 +1958,13 @@ class GuardShell:
             until = min(int(str(stamp)) for stamp in stamps) // NS_PER_MS
             start = since // NS_PER_MS
             if until < start:
+                continue
+            retention = _native_retention_start(venue, until * NS_PER_MS)
+            if retention is not None and since < retention:
+                if self.events is not None:
+                    self.events.record("VENUE_ECONOMIC_HISTORY_HOLD", {
+                        "venue": venue.value, "reason": "NATIVE_HISTORY_RETENTION_GAP",
+                    })
                 continue
             # The native seven-day query limit bounds each interval. Full bounded windows
             # are halved by data range, never by guessed timing or truncated pagination.

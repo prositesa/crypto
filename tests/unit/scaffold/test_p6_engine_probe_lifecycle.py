@@ -42,7 +42,7 @@ try:
         assert mode in ('timeout', 'failure')
     else:
         assert mode == 'complete' and output == b'ok\n'
-    if mode != 'timeout':
+    if mode == 'complete':
         daemon.stop()
 finally:
     cleanup = control._role_containment_timer()

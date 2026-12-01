@@ -142,3 +142,32 @@ def test_streamed_plugin_is_pinned_and_executable(
             assert (plugin_dir / "docker-buildx").stat().st_mode & 0o777 == 0o500
     finally:
         os.close(directory)
+
+
+def test_partial_engine_unpack_refuses_before_executable_is_used(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive, members = _fixture_archive()
+    monkeypatch.setattr(
+        artifact, "_PINS", {"engine": (len(archive), hashlib.sha256(archive).hexdigest())}
+    )
+    pins = {name: (len(data), hashlib.sha256(data).hexdigest()) for name, data in members.items()}
+    pins["dockerd"] = (len(members["dockerd"]), "0" * 64)
+    monkeypatch.setattr(artifact, "_ENGINE_MEMBERS", pins)
+    source = tmp_path / "archive"
+    source.write_bytes(archive)
+    destination = tmp_path / "owned"
+    destination.mkdir()
+    directory = os.open(destination, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with (
+            source.open("rb") as stream,
+            _deadline() as (timer, _),
+            pytest.raises(artifact.ArtifactError, match="digest refused"),
+        ):
+            artifact.unpack_engine(control, stream.fileno(), timer, directory)
+        # This private directory remains with the caller until the namespace owner
+        # retires it; no partial bytes are treated as an admitted executable.
+        assert {entry.name for entry in destination.iterdir()} == {"docker", "dockerd"}
+    finally:
+        os.close(directory)

@@ -9,6 +9,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 S20 intent-encoder CLAIM 2026-12-01 (Codex 01a23026 / win-naji), isolated d3ac892610 carrier: retire the test-only `state_binding.encode_intent` and migrate its seven fixture callers to one `tests/support` helper; own `vault/state_binding.py`, its direct tests, `scripts/linux_trade_portal_control.py` source-list entry and matching MANIFEST rows only. Preserve original Root producer, decoder, validation, custody, RouteB/native CA and Charter test additions; Root coordinates affected DIAG and integration.
+
 - P6 CHARTER CANDIDATE 2026-12-01 (Codex 01a23026 / win-naji): isolated IMAGE first-init baseline, HUMAN ceiling, confirmed-slot Core digest and actual attest receiver composition; missing bound attest history stays HELD. Completed receipts survive slot changes; changed slot holds later authority. Brain runtime/brain.py remains with P9. Static checks only; independent source review, affected Linux, installed-image/native and phase qualification remain OPEN. 0d DIAG: 658 pass / 4 fail; Root release 55 pass. The clock, peer pin and per-venue ladder fixture repairs are prepared; base Risk import-cycle fix comes from its existing owner, and all repairs need affected Linux evidence.
 
 

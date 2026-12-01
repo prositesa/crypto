@@ -796,5 +796,196 @@
     "qualification": "OPEN",
     "phase_accepted": false,
     "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "original_timing_discussion_repair_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_BOUNDED_REPAIR",
+    "source": "85ce654b040c12a52f45c2c7c93a373b3e03e81f",
+    "tree": "cda357c52fd8b35771480668b89f22e2848a8b92",
+    "original_review_source": "4aff3fcffaa76b6c6835a9127fb6c1e62f4ed90a",
+    "unchanged_causal_test_source": "b288ea57ac8b4d03213e9a2dffd9e8e18957f01a",
+    "source_tree_clean_at_review": true,
+    "packet_before_sha256": "6da961dcf6bb7de9b36ab2129a31acde93843d5951fadb7e436aff2237f850cc",
+    "scope": "Two bounded production fixes in discussion_engine._answer and readviews._Journal._decision_time, one new actual discussion producer control file and existing coordination documents",
+    "resolved_original_findings": [
+      {
+        "id": "TIMED_DISCUSSION_USES_JOURNAL_WRITE_AS_ARRIVAL",
+        "original_status": "OPEN_AT_4AFF",
+        "status_at_successor": "CLOSED0",
+        "resolution": "The old envelope/native timestamp late check applies only to legacy AiCallRecord. V3 keeps the actual original Core check/reason captured before the later journal stamp; its native output and original deadline/receipt are unchanged."
+      },
+      {
+        "id": "TIMED_REPAIRED_FINAL_LOGICAL_ID_MISMATCH",
+        "original_status": "OPEN_AT_4AFF",
+        "status_at_successor": "CLOSED0",
+        "resolution": "The log projection derives the original logical attempt-0 ID using the actual bound FINAL provider and round, consistently with the board/publisher. The actual repaired attempt-1 call hash, original plan/debit/opening references, provider/account, structured hash and receipt/deadline checks remain bound."
+      }
+    ],
+    "causal_control_properties": [
+      "The real DiscussionEngine, compiler, Runtime, journal, pool, CandidateBook and maintained projection consume declared public DATA through their actual constructors; no product checker or journal method is replaced",
+      "The repaired FINAL control observes actual attempt0 INVALID_OUTPUT, actual attempt1 PARSED with the same immutable deadline, original logical vote ID and exact actual repaired call hash, then reads the published decision through BrainReadProjection",
+      "The sequential clock control retains an actual on-time Core receipt/PARSED, advances processing before the later journal reading, and proves the real engine still publishes a usable FINAL decision",
+      "Both causal control bytes are unchanged between the actual failing and repaired diagnostic; current four original timing files and Runtime/record source bytes match4aff. Existing late/UNKNOWN and legacy behavior retain their original controls and identities."
+    ],
+    "source_sha256_at_review": {
+      "src/trader/agent/brain/discussion_engine.py": "9dc5f1e57776526bd896b3d4824b40095a71448a222c219a3738b41190f99e2a",
+      "src/trader/agent/brain/readviews.py": "c47b915a1f5e52bdcab35b636ad2dfd906f8f109f52fcabb01ad9fe2860e4f6e",
+      "tests/unit/brain/test_discussion_timing_publication.py": "a64bb5ed4e9829d1fdc5937831934329329d2157a539b34b39ee2a4270e4788d"
+    },
+    "diagnostics": {
+      "status": "DIAGNOSTIC_NOT_QUALIFYING_ORIGINAL_IDENTITIES_ONLY",
+      "original_producer_controls": {
+        "label": "DIAG-P9-DISCUSSION-B288-ORIGINAL-XB",
+        "source": "b288ea57ac8b4d03213e9a2dffd9e8e18957f01a",
+        "verdict": "RED",
+        "causal_failed": 2,
+        "pytest_seconds": 9.0,
+        "archive_sha256": "bcd0dd7179ba668e6b4a2a985105db0a54598c315511bbab991caee0d3ef285c",
+        "observed_causes": "Actual repaired FINAL log raised READ_DECISION_BINDING_REFUSED; actual on-time Core FINAL followed by late journal publication produced NO_DECISION instead of DECIDED"
+      },
+      "repaired_producer_controls": {
+        "label": "DIAG-P9-DISCUSSION-85CE-FIX-XB",
+        "source": "85ce654b040c12a52f45c2c7c93a373b3e03e81f",
+        "verdict": "GREEN",
+        "passed": 2,
+        "pytest_seconds": 9.0,
+        "archive_sha256": "97aaa7dd05584d5120d93b29da6f3bde6b09e54d18e81db011a484d4921b3389"
+      },
+      "original_unchanged_timing_controls": {
+        "label": "DIAG-P9-TIMING-4AFF-ORIGINAL-XB",
+        "source": "4aff3fcffaa76b6c6835a9127fb6c1e62f4ed90a",
+        "verdict": "GREEN",
+        "passed": 108,
+        "pytest_seconds": 10.2,
+        "archive_sha256": "df1646e3331d41230850632e4ac7258dddf1ee9b927eb70e5a2c4b649713256d",
+        "reuse": "Only unchanged/unaffected controls retain this exact original diagnostic identity; no whole-source or qualification promotion"
+      },
+      "reviewer_verified_each_archive_sha256_crc_six_members_metadata_report_and_clean_before_after": true,
+      "errors_skips_and_deselected": 0,
+      "no_overlap_count_sum_or_old_verdict_relabelling": true
+    },
+    "validation": {
+      "reviewer_verified_exact_clean_head_tree_delta_and_unchanged_causal_test_bytes": true,
+      "owner_reported_static": "Compile/Ruff/format/strict mypy with normal imports GREEN",
+      "reviewer_tests_ssh_ipc_credentials_or_implementation_edits": false
+    },
+    "overall_timing_source_review": "OPEN_INHERITED_ASYNC_FINDINGS_2_NOT_PORTED",
+    "inherited_open_findings": ["ASYNC_CHARTER_ACTIVE_OWNERSHIP", "ASYNC_CHARTER_POST_READ_MONOTONIC_CAP"],
+    "separate_e133_async_repair": "OPEN_OWNERSHIP_REFINEMENT_AND_MEASURED_SUCCESSOR_WORK; no closure inferred here",
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "held_dependencies": "Genuine P6 charter/native expected binding, service/decision/PAPER composition, conditional FINAL barrier labels and debate value, full HB1, native restart proof and remaining phase exits remain OPEN",
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "management_whole_protection_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "15b3e88adf6c838bda0dda1ed5041e5b850bb5e9",
+    "tree": "702e523d716f8fc6095eaa44db4ffd8a3e47583f",
+    "reviewed_delta_base": "4020aa56b4f8a493fa6fbf7ee89c9aaefd2886f7",
+    "original_causal_test_source": "707cc532af91b5a73faa465a84e879a7a69dd8c3",
+    "source_tree_clean_at_review": true,
+    "packet_before_sha256": "c9bbe9e846fd63b830603e76d28e38f7eec171528548d25e4cc3da3ca0081810",
+    "scope": "Only the released ManagementProtectionV1 contract/validator, new eighteen-case direct codec controls and the same HANDOFF row",
+    "findings": [],
+    "reviewed_properties": [
+      "whole is StrictBool or None. Numeric/text coercion is refused; only exact True permits CONFIRMED protection with an unreported UNKNOWN quantity",
+      "CONFIRMED whole protection still requires its actual order reference and positive finite stop. Explicit whole=False and absent/None preserve the old actual quantity requirement",
+      "A supplied quantity remains its actual positive finite Decimal and is never replaced by zero or the current position quantity. Existing _positive bounds and zero/nonfinite/negative refusals are unchanged",
+      "The optional field is omitted from serialization only when None, preserving the legacy six-field canonical bytes and consequent pack/request identities when whole is absent or None",
+      "Existing MISSING/UNCERTAIN facts, position/stop consistency, original history UNKNOWN, original clocks, risk rules and canonical pack factories remain unchanged; whole does not invent initial risk or historical quantity",
+      "The new declared-DATA tests use actual protection/pack/context constructors and canonical round trips. A whole stop with other present facts UNKNOWN still permits HOLD and refuses an ungrounded CLOSE",
+      "Of21 prior brain_management definitions, only ManagementProtectionV1 changes; no new function or class is added. Actual management context/parser, runtime, native wire, records/reader and manifest paths have no changes from4020."
+    ],
+    "source_sha256_at_review": {
+      "src/trader_domain/brain_management.py": "75b94f5ffe58e5dcaf1f1751f1dcde45358ea2801dfe90f2825c6e17d544a66c",
+      "tests/unit/brain/test_management_whole_protection.py": "4f950f080b21f880e346e6a70ee7bf9448b279276f98f10530fab44b562e072d"
+    },
+    "original_causal_diagnostic": {
+      "label": "DIAG-P9-WHOLE-707C-ORIGINAL-XB",
+      "source": "707cc532af91b5a73faa465a84e879a7a69dd8c3",
+      "status": "TERMINAL_RED_DIAGNOSTIC_NOT_QUALIFYING",
+      "passed": 13,
+      "failed": 5,
+      "errors_skips_and_deselected": 0,
+      "measured_cause": "All five actual failures are ManagementProtectionV1 whole extra_forbidden before the intended whole/known/None/unknown-close behavior; the other thirteen controls passed",
+      "archive_sha256": "729caa9b5992682270f545797466cd4b0dd511bace280a09f2c267ba93197882",
+      "reviewer_verified_archive_sha256_crc_six_members_clean_before_after_metadata_and_report": true,
+      "all_eighteen_test_bytes_unchanged_at_repair": true
+    },
+    "validation": {
+      "reviewer_verified_exact_clean_head_tree_delta_and_test_hash": true,
+      "owner_reported_static": "Compile/Ruff/format/strict mypy GREEN2",
+      "repaired_linux": "NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_ipc_protected_reads_or_implementation_edits": false
+    },
+    "genuine_p6_producer": "SEPARATE_OWNER_UNQUALIFIED_NOT_PHASE_PROOF",
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "async_charter_retention_successor_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "105b79b64f03aa4190e899db93fd727f0b37150c",
+    "tree": "fe711dc0a1b8bdd3327f137303766ec9c2644a58",
+    "parent_causal_source": "d476979615ec3e09fe4efdb05dd57ffa0c6124fc",
+    "original_repair_source": "e133068f1f70ee0531681f5f770d833850349ef6",
+    "source_tree_clean_at_review": true,
+    "packet_before_sha256": "97f364609a14a66ff56398b6023b21463fdbac3d2f9788715220b6b3d712785e",
+    "scope": "The same async charter prerequisite: retain terminal close task, measured direct control/fixture corrections, and same HANDOFF row",
+    "resolved_original_findings": [
+      {"id": "ASYNC_CHARTER_ACTIVE_OWNERSHIP", "status_at_successor": "CLOSED0"},
+      {"id": "ASYNC_CHARTER_POST_READ_MONOTONIC_CAP", "status_at_successor": "CLOSED0"}
+    ],
+    "ownership_refinement_resolution": {
+      "id": "ASYNC_CHARTER_COMPLETED_CLOSE_ERROR_LOST",
+      "refines_original_finding": "ASYNC_CHARTER_ACTIVE_OWNERSHIP",
+      "new_phase_finding": false,
+      "original_e133_status": "OPEN",
+      "status_at_successor": "CLOSED0",
+      "resolution": "close no longer clears its completed owned task. Subsequent close callers join that same task and receive its exact terminal exception object rather than a new successful cleanup. Synchronous revoke/retirement prefix runs once; original caller cancellation remains separate from the terminal task result."
+    },
+    "reviewed_properties": [
+      "The only production diff frome133 is close retention1+/5-; every other existing function/method AST remains unchanged, including owned reader cleanup, fixed post-read cap, preparation, debit, receipt and management",
+      "The existing retained heap-row/child-task ownership handles active cancel/close/error and preserves genuine completed results; no lock across I/O, renewed deadline, fabricated result or budget refund is introduced",
+      "The repeated-close causal control preserves the first actual reader cleanup failure, requires the second close to raise the identical outer error object, and asserts unchanged journal and no new debit/send",
+      "Fixture final cleanup acknowledges only an exact previously observed terminal outer exception identity. An unobserved, different or new cleanup error still escapes; the synthetic exception map confers no product cleanup or authority",
+      "The model case now verifies the genuine CONFIGURATION_CALLS_BUSY protection while admission remains owned, then completes the original unchanged model. It does not mutate private runtime configuration or weaken that guard",
+      "The canary case uses another actual pending DECISION and a matching supplied CLI_ERROR native result to clear the real current canary during the blocked admission, preserving the intended fresh-fact recheck",
+      "Installation and pacing tests wait for actual post-admission HOLD/PACING refusals instead of port-settled. The pacing observer invokes the original CallBudget.reserve unchanged and propagates its identical return/exception; it only signals the measured barrier",
+      "The same original request UTC deadline and captured monotonic cap remain asserted across the genuine retries; there is no timer restamping or source-fact invention."
+    ],
+    "source_sha256_at_review": {
+      "src/trader/agent/brain/runtime.py": "1153530483f8e03201d1271c6b3abdf7ebc4515910a421456c6d4276b0204dd9",
+      "tests/unit/brain/test_async_charter_admission.py": "c4a5642744b93c1a7d6267bc344b045d2c7aa83dd9122870af4e97860d7f7676"
+    },
+    "intermediate_measured_diagnostic": {
+      "label": "DIAG-P9-CHARTER-D476-RETAIN-XB",
+      "source": "d476979615ec3e09fe4efdb05dd57ffa0c6124fc",
+      "status": "TERMINAL_RED_DIAGNOSTIC_NOT_QUALIFYING",
+      "passed": 19,
+      "failed": 5,
+      "errors_skips_and_deselected": 0,
+      "archive_sha256": "18615ad3aeca4427099ce07b293f608339d2ec9c301a4699ff5ccbe5c3a34041",
+      "reviewer_verified_archive_sha256_crc_six_members_clean_before_after_metadata_and_report": true,
+      "measured_causes": "Repeated close actually failed to raise the retained cleanup error; two configuration fixture mutations were correctly refused CONFIGURATION_CALLS_BUSY; two port-settled fixture assertions observed one read before actual post-admission HOLD/PACING",
+      "finding_count_disposition": "One refinement of the original ownership finding plus four measured fixture failures; not five new phase findings",
+      "original_fe252_review_9b48_red16_7_and_e133_history_preserved": true
+    },
+    "validation": {
+      "reviewer_verified_exact_clean_head_tree_product_delta_and_fixture_causal_integrity": true,
+      "current_control_cases": 24,
+      "repaired_linux": "NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_ipc_protected_reads_or_implementation_edits": false
+    },
+    "ordinary_timing_source": "85ce654_REMAINS_OPEN_INHERITED_ASYNC_FINDINGS_UNTIL_THIS_EXACT_REPAIR_IS_PORTED_AND_REVIEWED",
+    "genuine_p6_producer_and_native_expected_charter_binding": "SEPARATE_RELEASE_NOT_IMPLEMENTED_OR_QUALIFIED_HERE",
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

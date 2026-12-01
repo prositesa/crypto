@@ -3531,11 +3531,7 @@ class BrainRuntime:
                 self._finish_close(current_error, retirement_errors)
             )
         closing = self._closing_task
-        try:
-            await self._join_cleanup(closing)
-        finally:
-            if closing.done() and self._closing_task is closing:
-                self._closing_task = None
+        await self._join_cleanup(closing)
 
     async def _finish_close(
         self, current_error: BaseException | None, retirement_errors: list[Exception]

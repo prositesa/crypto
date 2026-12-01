@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/adapters/binance/test_recon_reads.py::test_gate_read_keeps_owned_exchange_observation_at_receive_before_close
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/adapters/binance/test_recon_reads.py::test_gate_read_keeps_owned_exchange_observation_at_receive_before_close", "kind": "failed", "fingerprint": "10ffd2332f3682dd2fb2f7b9a3cd1e65cc023a9eb1877c63613c453e1db99cc5", "lines": ["E   AssertionError: assert OffsetObservation(host_utc_ns=1700000000005000003, monotonic_ns=1005000003, selected_sample=OffsetSample(offset_ns=2499998, rtt_ns=3, uncertainty_ns=500002, anchor_utc_ns=1700000000000000003, anchor_mono_ns=1000000003, server_time_ms=1700000000002), estimate=OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500502, rtt_ns=3, ", "E", "E     Matching attributes:", "E     ['selected_sample']", "E     Differing attributes:", "E     ['host_utc_ns', 'monotonic_ns', 'estimate']", "E", "E     Drill down into differing attribute host_utc_ns:", "E       host_utc_ns: 1700000000005000003 != 1700000000000000003", "E", "E     Drill down into differing attribute monotonic_ns:", "E       monotonic_ns: 1005000003 != 1000000003", "E", "E     Drill down into differing attribute estimate:", "E       estimate: OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500502, rtt_ns=3, sample_age_ns=5000000, samples_usable=1, samples_held=1) != OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500002, rtt_ns=3, sample_age_ns=0, samples_usable=1, samples_held=1)", "E", "E       Matching attributes:", "E       ['state', 'reasons', 'offset_ns', 'rtt_ns', 'samples_usable', 'samples_held']", "E       Differing attributes:", "E       ['uncertainty_ns', 'sample_age_ns']", "E", "E       Drill down into differing attribute uncertainty_ns:", "E         uncertainty_ns: 500502 != 500002", "E", "E       Drill down into differing attribute sample_age_ns:", "E         sample_age_ns: 5000000 != 0"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_gate_read_keeps_owned_exchange_observation_at_receive_before_close ____
+tests/unit/adapters/binance/test_recon_reads.py:1073: in test_gate_read_keeps_owned_exchange_observation_at_receive_before_close
+    asyncio.run(run_once())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/adapters/binance/test_recon_reads.py:1068: in run_once
+    assert observation.point == expected
+E   AssertionError: assert OffsetObservation(host_utc_ns=1700000000005000003, monotonic_ns=1005000003, selected_sample=OffsetSample(offset_ns=2499998, rtt_ns=3, uncertainty_ns=500002, anchor_utc_ns=1700000000000000003, anchor_mono_ns=1000000003, server_time_ms=1700000000002), estimate=OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500502, rtt_ns=3, sample_age_ns=5000000, samples_usable=1, samples_held=1)) == OffsetObservation(host_utc_ns=1700000000000000003, monotonic_ns=1000000003, selected_sample=OffsetSample(offset_ns=2499998, rtt_ns=3, uncertainty_ns=500002, anchor_utc_ns=1700000000000000003, anchor_mono_ns=1000000003, server_time_ms=1700000000002), estimate=OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500002, rtt_ns=3, sample_age_ns=0, samples_usable=1, samples_held=1))
+E     
+E     Matching attributes:
+E     ['selected_sample']
+E     Differing attributes:
+E     ['host_utc_ns', 'monotonic_ns', 'estimate']
+E     
+E     Drill down into differing attribute host_utc_ns:
+E       host_utc_ns: 1700000000005000003 != 1700000000000000003
+E     
+E     Drill down into differing attribute monotonic_ns:
+E       monotonic_ns: 1005000003 != 1000000003
+E     
+E     Drill down into differing attribute estimate:
+E       estimate: OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500502, rtt_ns=3, sample_age_ns=5000000, samples_usable=1, samples_held=1) != OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500002, rtt_ns=3, sample_age_ns=0, samples_usable=1, samples_held=1)
+E       
+E       Matching attributes:
+E       ['state', 'reasons', 'offset_ns', 'rtt_ns', 'samples_usable', 'samples_held']
+E       Differing attributes:
+E       ['uncertainty_ns', 'sample_age_ns']
+E       
+E       Drill down into differing attribute uncertainty_ns:
+E         uncertainty_ns: 500502 != 500002
+E       
+E       Drill down into differing attribute sample_age_ns:
+E         sample_age_ns: 5000000 != 0
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_recon_reads.py::test_gate_read_keeps_owned_exchange_observation_at_receive_before_close
+1 failed in 3.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:22:53.499796+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 144080, "steps": {"snapshot": {"exit": 0, "seconds": 96.5, "tail": "{\"files\": 3012, \"directories\": 211, \"skipped\": 0}", "files": 3012, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/binance/test_recon_reads.py::test_gate_read_keeps_owned_exchange_observation_at_receive_before_close", "kind": "failed", "fingerprint": "10ffd2332f3682dd2fb2f7b9a3cd1e65cc023a9eb1877c63613c453e1db99cc5", "lines": ["E   AssertionError: assert OffsetObservation(host_utc_ns=1700000000005000003, monotonic_ns=1005000003, selected_sample=OffsetSample(offset_ns=2499998, rtt_ns=3, uncertainty_ns=500002, anchor_utc_ns=1700000000000000003, anchor_mono_ns=1000000003, server_time_ms=1700000000002), estimate=OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500502, rtt_ns=3, ", "E", "E     Matching attributes:", "E     ['selected_sample']", "E     Differing attributes:", "E     ['host_utc_ns', 'monotonic_ns', 'estimate']", "E", "E     Drill down into differing attribute host_utc_ns:", "E       host_utc_ns: 1700000000005000003 != 1700000000000000003", "E", "E     Drill down into differing attribute monotonic_ns:", "E       monotonic_ns: 1005000003 != 1000000003", "E", "E     Drill down into differing attribute estimate:", "E       estimate: OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500502, rtt_ns=3, sample_age_ns=5000000, samples_usable=1, samples_held=1) != OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=2499998, uncertainty_ns=500002, rtt_ns=3, sample_age_ns=0, samples_usable=1, samples_held=1)", "E", "E       Matching attributes:", "E       ['state', 'reasons', 'offset_ns', 'rtt_ns', 'samples_usable', 'samples_held']", "E       Differing attributes:", "E       ['uncertainty_ns', 'sample_age_ns']", "E", "E       Drill down into differing attribute uncertainty_ns:", "E         uncertainty_ns: 500502 != 500002", "E", "E       Drill down into differing attribute sample_age_ns:", "E         sample_age_ns: 5000000 != 0"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/adapters/binance/test_recon_reads.py::test_gate_read_keeps_owned_exchange_observation_at_receive_before_close
+RED DIAG-P6-READ-ARRIVAL-ORIGINAL-XB-01A23026: pytest-B: 3 finding(s)

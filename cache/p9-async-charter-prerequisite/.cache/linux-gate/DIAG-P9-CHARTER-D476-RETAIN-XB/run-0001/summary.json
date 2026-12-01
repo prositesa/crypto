@@ -1,0 +1,105 @@
+{
+ "label": "DIAG-P9-CHARTER-D476-RETAIN-XB",
+ "head": "d476979615ec3e09fe4efdb05dd57ffa0c6124fc",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED]",
+  "failed: tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED]",
+  "failed: tests/unit/brain/test_async_charter_admission.py::test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck",
+  "failed: tests/unit/brain/test_async_charter_admission.py::test_budget_retry_retains_the_original_reader_cap_and_request_deadline",
+  "failed: tests/unit/brain/test_async_charter_admission.py::test_repeated_close_retains_the_original_read_cleanup_failure"
+ ],
+ "started_utc": "2026-12-01T15:15:47.295404+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122140,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 81.4,
+   "tail": "{\"files\": 3002, \"directories\": 214, \"skipped\": 0}",
+   "files": 3002,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 25.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 19
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "00fc66a8db9e4d60327accd3c6d14aef17725466672b11da5801adca1023ca46",
+      "lines": [
+       "E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "00fc66a8db9e4d60327accd3c6d14aef17725466672b11da5801adca1023ca46",
+      "lines": [
+       "E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_async_charter_admission.py::test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck",
+      "kind": "failed",
+      "fingerprint": "b1d3959d392f71c5f086a69d4342bb99149afb9f67c7337b7d32cdf43e4488cc",
+      "lines": [
+       "E   assert [90000000000] == [90000000000, 90000000000]",
+       "E",
+       "E     Right contains one more item: 90000000000",
+       "E",
+       "E     Full diff:",
+       "E       [",
+       "E           90000000000,",
+       "E     -     90000000000,",
+       "E       ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_async_charter_admission.py::test_budget_retry_retains_the_original_reader_cap_and_request_deadline",
+      "kind": "failed",
+      "fingerprint": "b1d3959d392f71c5f086a69d4342bb99149afb9f67c7337b7d32cdf43e4488cc",
+      "lines": [
+       "E   assert [90000000000] == [90000000000, 90000000000]",
+       "E",
+       "E     Right contains one more item: 90000000000",
+       "E",
+       "E     Full diff:",
+       "E       [",
+       "E           90000000000,",
+       "E     -     90000000000,",
+       "E       ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_async_charter_admission.py::test_repeated_close_retains_the_original_read_cleanup_failure",
+      "kind": "failed",
+      "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74",
+      "lines": [
+       "E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,128 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/vault/test_state_binding.py tests/safebox/vault/test_init_owner.py tests/safebox/test_bound_start.py tests/unit/deploy/test_safebox_init_root.py tests/safebox/frozen/test_boundary.py tests/unit/service/test_default_ca_native_controls.py tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+.................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_root.py::test_validated_metadata_reaches_the_child_spawn_as_slots", "kind": "failed", "fingerprint": "532e416f79a1da6c9c283a205cd75b7ac893aa16cbb98d59285b9f3271a1fc6f", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/re/_parser.py\", line N, in _parse_sub", "    |     def _parse_sub(source, state, verbose, nested):", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/re/_parser.py\", line N, in _parse_sub", "    |     def _parse_sub(source, state, verbose, nested):", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}
+...................... [ 91%]
+..........................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}
+                                             [100%]
+=================================== FAILURES ===================================
+___________ test_validated_metadata_reaches_the_child_spawn_as_slots ___________
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/re/_parser.py", line 452, in _parse_sub
+    |     def _parse_sub(source, state, verbose, nested):
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7cf08cb767a0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7cf08cb767a0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/re/_parser.py", line 452, in _parse_sub
+    |     def _parse_sub(source, state, verbose, nested):
+    |     
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7cf08c877f10>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7cf08c877f10>: None
+    | 
+    +------------------------------------
+__________ test_step4_kat_import_and_init_through_the_original_owners __________
+tests/unit/deploy/test_si9_route_b_controls.py:4798: in test_step4_kat_import_and_init_through_the_original_owners
+    world = _step4_world(tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_si9_route_b_controls.py:4449: in _step4_world
+    safebox_state.parse_init_pins(pins)
+deploy/router/safebox_state.py:1267: in parse_init_pins
+    raise InitControlError("init pins refused")
+E   deploy.router.safebox_state.InitControlError: init pins refused
+___ test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure ____
+tests/unit/deploy/test_si9_route_b_controls.py:4878: in test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure
+    world = _step4_world(tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_si9_route_b_controls.py:4449: in _step4_world
+    safebox_state.parse_init_pins(pins)
+deploy/router/safebox_state.py:1267: in parse_init_pins
+    raise InitControlError("init pins refused")
+E   deploy.router.safebox_state.InitControlError: init pins refused
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_safebox_init_root.py::test_validated_metadata_reaches_the_child_spawn_as_slots
+FAILED tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners
+FAILED tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure
+3 failed, 313 passed in 24.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:39:15.582817+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124012, "steps": {"snapshot": {"exit": 0, "seconds": 71.1, "tail": "{\"files\": 3002, \"directories\": 211, \"skipped\": 0}", "files": 3002, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 26.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 313}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_safebox_init_root.py::test_validated_metadata_reaches_the_child_spawn_as_slots", "kind": "failed", "fingerprint": "532e416f79a1da6c9c283a205cd75b7ac893aa16cbb98d59285b9f3271a1fc6f", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/re/_parser.py\", line N, in _parse_sub", "    |     def _parse_sub(source, state, verbose, nested):", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/re/_parser.py\", line N, in _parse_sub", "    |     def _parse_sub(source, state, verbose, nested):", "    |", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}, {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}, {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_safebox_init_root.py::test_validated_metadata_reaches_the_child_spawn_as_slots
+  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners
+  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure
+RED DIAG-P6-INTENT-ENCODER-RETIREMENT-XB-01A23026: pytest-B: 4 finding(s)

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-DISCUSSION-85CE-FIX-XB",
+ "head": "85ce654b040c12a52f45c2c7c93a373b3e03e81f",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T15:15:47.516609+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110960,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 84.9,
+   "tail": "{\"files\": 3038, \"directories\": 215, \"skipped\": 0}",
+   "files": 3038,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 9.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

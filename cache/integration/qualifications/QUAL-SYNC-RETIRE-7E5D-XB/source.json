@@ -1,0 +1,60 @@
+{
+ "label": "QUAL-SYNC-RETIRE-7E5D-XB",
+ "head": "7e5d138cf85ceb2fec0e99d70293175d2edba721",
+ "base": "bdb0b442aa791e1446bf05b333eb8b169551d6d0",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\sync-retired-worktree-20261201",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-SYNC-RETIRE-7E5D-XB",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 390412,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-SYNC-RETIRE-7E5D-XB.json",
+ "before": {
+  "utc": "2026-12-01T15:13:11Z",
+  "head": "7e5d138cf85ceb2fec0e99d70293175d2edba721",
+  "tree": "651c92ebd05c796030489c55892a3b823bc5f3fb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "f4ca8e4d5429940d74125976c3f41d9c3b40c3d492db2bd228249b82f47380ce"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "pregate_stdout_sha256": "db53718efc6cc0f6c612dc1b4ffc448dd09c1f8435557b90ee84b0372edc4018",
+  "source_head": "7e5d138cf85ceb2fec0e99d70293175d2edba721",
+  "source_tree": "651c92ebd05c796030489c55892a3b823bc5f3fb",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T15:25:34Z",
+  "head": "7e5d138cf85ceb2fec0e99d70293175d2edba721",
+  "tree": "651c92ebd05c796030489c55892a3b823bc5f3fb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "f4ca8e4d5429940d74125976c3f41d9c3b40c3d492db2bd228249b82f47380ce"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

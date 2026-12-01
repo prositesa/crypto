@@ -1,0 +1,104 @@
+{
+ "label": "DIAG-P9-WHOLE-707C-ORIGINAL-XB",
+ "head": "707cc532af91b5a73faa465a84e879a7a69dd8c3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_management_whole_protection.py::test_whole_confirmed_unknown_quantity_roundtrips_without_borrowing_position_size",
+  "failed: tests/unit/brain/test_management_whole_protection.py::test_known_quantity_remains_the_actual_reported_number[False]",
+  "failed: tests/unit/brain/test_management_whole_protection.py::test_known_quantity_remains_the_actual_reported_number[True]",
+  "failed: tests/unit/brain/test_management_whole_protection.py::test_legacy_known_protection_keeps_exact_canonical_bytes[True]",
+  "failed: tests/unit/brain/test_management_whole_protection.py::test_whole_fact_preserves_other_unknowns_and_does_not_authorize_blind_close"
+ ],
+ "started_utc": "2026-12-01T15:25:24.548874+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87516,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 85.4,
+   "tail": "{\"files\": 3001, \"directories\": 214, \"skipped\": 0}",
+   "files": 3001,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_whole_protection.py::test_whole_confirmed_unknown_quantity_roundtrips_without_borrowing_position_size",
+      "kind": "failed",
+      "fingerprint": "d166c681ef0bc3247e016690462dd825a217f7f097e2e2868331d5970031bde2",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ManagementProtectionV1",
+       "E   whole",
+       "E     Extra inputs are not permitted [type=extra_forbidden]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_whole_protection.py::test_known_quantity_remains_the_actual_reported_number[False]",
+      "kind": "failed",
+      "fingerprint": "d166c681ef0bc3247e016690462dd825a217f7f097e2e2868331d5970031bde2",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ManagementProtectionV1",
+       "E   whole",
+       "E     Extra inputs are not permitted [type=extra_forbidden]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_whole_protection.py::test_known_quantity_remains_the_actual_reported_number[True]",
+      "kind": "failed",
+      "fingerprint": "d166c681ef0bc3247e016690462dd825a217f7f097e2e2868331d5970031bde2",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ManagementProtectionV1",
+       "E   whole",
+       "E     Extra inputs are not permitted [type=extra_forbidden]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_whole_protection.py::test_legacy_known_protection_keeps_exact_canonical_bytes[True]",
+      "kind": "failed",
+      "fingerprint": "d166c681ef0bc3247e016690462dd825a217f7f097e2e2868331d5970031bde2",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ManagementProtectionV1",
+       "E   whole",
+       "E     Extra inputs are not permitted [type=extra_forbidden]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_whole_protection.py::test_whole_fact_preserves_other_unknowns_and_does_not_authorize_blind_close",
+      "kind": "failed",
+      "fingerprint": "d166c681ef0bc3247e016690462dd825a217f7f097e2e2868331d5970031bde2",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ManagementProtectionV1",
+       "E   whole",
+       "E     Extra inputs are not permitted [type=extra_forbidden]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

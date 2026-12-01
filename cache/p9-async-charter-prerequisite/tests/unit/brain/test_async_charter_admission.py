@@ -19,6 +19,7 @@ from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service.brain_status_fixture import (
     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit existing native-file custody fixture.
 )
+from trader.agent.brain.budget import BudgetRefusedError, CallBudget
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
@@ -30,14 +31,16 @@ from trader.agent.brain.runtime import (
     Session,
 )
 from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_ids import cycle_id_of, request_id_of
 from trader_domain.brain_outputs import Parsed
 from trader_domain.brain_pack import EvidencePack
-from trader_domain.brain_records import AiDispatchRecord
+from trader_domain.brain_records import AiDispatchRecord, NativeAiDispatch
 from trader_domain.brain_specs import CLAUDE_SPEC
 from trader_domain.brain_wire import (
     AccountOperationReportV1,
     BrainCallRequest,
     BrainReason,
+    CallOutcome,
     CallPurpose,
     LinkVerb,
     ProviderStatusReport,
@@ -50,6 +53,7 @@ WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 UNIT_DIGEST = CharterDigest(
     7, hashlib.sha256(b"synthetic public charter admission DATA").hexdigest()
 )
+OBSERVED_CLEANUP: dict[BaseException, BaseException] = {}
 
 
 @dataclass
@@ -58,9 +62,11 @@ class InstallationData:
 
     clock: ManualClock
     held: bool = False
+    refused: asyncio.Event = field(default_factory=asyncio.Event)
 
     def check(self, _provider: ProviderId) -> None:
         if self.held:
+            self.refused.set()
             raise InstallationHeldError
 
 
@@ -132,6 +138,7 @@ def contains_error(error: BaseException, original: BaseException) -> bool:
     while pending:
         current = pending.pop()
         if current is original:
+            OBSERVED_CLEANUP[original] = error
             return True
         if id(current) in seen:
             continue
@@ -163,12 +170,18 @@ class Rig:
         self.futures.append(future)
         return future
 
-    def decision(self, *, window_ns: int = WAIT_NS) -> BrainJob:
-        pack = packs.evidence_pack()
+    def decision(self, *, window_ns: int = WAIT_NS, index: int = 0) -> BrainJob:
+        pack = packs.evidence_pack(
+            as_of_ms=packs.AS_OF_MS + index * self.runtime.settings.configured_cadence_s * 1000
+        )
         original = packs.call_request(pack)
         fields = {name: getattr(original, name) for name in BrainCallRequest.model_fields}
         fields["account_id"] = self.connected.account
         fields["deadline_utc_ns"] = self.clock.now_utc_ns() + window_ns
+        if index:
+            cycle = cycle_id_of(pack.as_of_exch_ms)
+            fields["cycle_id"] = cycle
+            fields["request_id"] = request_id_of(cycle, original.role, P, 0)
         request = BrainCallRequest.model_validate(fields, strict=True)
         return BrainJob(P, request, None, None, 0, 0, pack, None)
 
@@ -180,11 +193,36 @@ class Rig:
             and entry.record.request_id == job.request.request_id
         ]
 
-    def no_debit_or_send(self, job: BrainJob) -> None:
+    def no_debit_or_send(self, job: BrainJob, *, baseline_hour: int = 1) -> None:
         assert self.dispatches(job) == []
-        assert self.runtime.budget.view(P).hour == 1  # Only the completed real canary.
+        assert self.runtime.budget.view(P).hour == baseline_hour
         assert self.runtime.budget.view(P).in_flight == 0
         assert self.channel.sent.empty()
+
+    async def pending_decision(self) -> tuple[BrainJob, asyncio.Future[CallReceipt]]:
+        job = self.decision(index=1)
+        future = self.submit(job)
+        await asyncio.wait_for(self.reader.entered.get(), WAIT_S)
+        self.reader.release.set()
+        frame = await asyncio.wait_for(self.channel.sent.get(), WAIT_S)
+        assert frame.verb is LinkVerb.CALL_REQUEST
+        assert frame.body == job.request
+        self.reader.release.clear()
+        return job, future
+
+    async def fault_pending(self, job: BrainJob, future: asyncio.Future[CallReceipt]) -> None:
+        fault = self.connected.answer(
+            self.clock,
+            job,
+            outcome=CallOutcome.ABSTAIN,
+            reason=BrainReason.CLI_ERROR,
+            output_json=None,
+            output_sha256=None,
+        )
+        receipt = self.runtime.receive(self.connected.session, fault)
+        assert receipt is await asyncio.wait_for(future, WAIT_S)
+        assert receipt is not None
+        assert receipt.result.reason is BrainReason.CLI_ERROR
 
     async def complete(self, job: BrainJob, future: asyncio.Future[CallReceipt]) -> None:
         frame = await asyncio.wait_for(self.channel.sent.get(), WAIT_S)
@@ -267,10 +305,19 @@ async def ready(
                 yield rig
             finally:
                 reader.release.set()
-                await runtime.close()
-                for future in rig.futures:
-                    if future.done() and not future.cancelled():
-                        future.exception()  # Observe completed errors on every assertion path.
+                expected = reader.cleanup_error if isinstance(reader, InterruptedReader) else None
+                observed = OBSERVED_CLEANUP.pop(expected, None) if expected is not None else None
+                try:
+                    await runtime.close()
+                except (RuntimeError, BaseExceptionGroup) as error:
+                    # Only the exact terminal failure explicitly observed by this test body
+                    # is an acknowledged duplicate. A new/different cleanup error still fails.
+                    if error is not observed:
+                        raise
+                finally:
+                    for future in rig.futures:
+                        if future.done() and not future.cancelled():
+                            future.exception()  # Observe completed errors on every assertion path.
 
 
 def test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop(
@@ -306,7 +353,7 @@ def test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop(
 @pytest.mark.parametrize(
     ("changed", "code"),
     [
-        ("model", "CONFIGURED_MODEL_REQUIRED"),
+        ("model", "CONFIGURATION_CALLS_BUSY"),
         ("status", "SIGNED_IN_CONTEXT_REQUIRED"),
         ("session", "RUNNER_CONTEXT_UNAVAILABLE"),
         ("canary", "CURRENT_CANARY_REQUIRED"),
@@ -318,13 +365,30 @@ def test_current_admission_facts_are_rechecked_after_the_actual_read(
 ) -> None:
     async def run() -> None:
         async with ready(tmp_path, owned_status_files) as rig:
+            other_job = None
+            other_future = None
+            if changed == "canary":
+                # A different actual DECISION stays pending while this admission reads.
+                other_job, other_future = await rig.pending_decision()
             job = rig.decision()
             future = rig.submit(job)
             await asyncio.wait_for(rig.reader.entered.get(), WAIT_S)
-            rig.no_debit_or_send(job)
             if changed == "model":
-                rig.runtime.configure(rig.runtime.settings, {(P, "forecaster"): "claude-opus-4-5"})
-            elif changed == "status":
+                rig.no_debit_or_send(job)
+                with pytest.raises(RuntimeRefusedError) as busy:
+                    rig.runtime.configure(
+                        rig.runtime.settings, {(P, "forecaster"): "claude-opus-4-5"}
+                    )
+                assert busy.value.code == code
+                rig.no_debit_or_send(job)
+                rig.reader.release.set()
+                await rig.complete(job, future)
+                (debit,) = rig.dispatches(job)
+                assert debit.model_id == job.request.model_id
+                assert rig.runtime.budget.view(P).hour == 2
+                return
+            if changed == "status":
+                rig.no_debit_or_send(job)
                 session = rig.connected.session
                 rig.runtime.status(
                     session,
@@ -342,16 +406,23 @@ def test_current_admission_facts_are_rechecked_after_the_actual_read(
                     ),
                 )
             elif changed == "session":
+                rig.no_debit_or_send(job)
                 rig.runtime.detach(rig.connected.session)
             elif changed == "canary":
-                rig.runtime.configure(rig.runtime.settings, rig.models)
+                assert other_job is not None
+                assert other_future is not None
+                assert rig.dispatches(job) == []
+                assert rig.runtime.budget.view(P).in_flight == 1
+                await rig.fault_pending(other_job, other_future)
+                rig.no_debit_or_send(job, baseline_hour=2)
             else:
+                rig.no_debit_or_send(job)
                 rig.operations.held = True
             rig.reader.release.set()
             with pytest.raises(RuntimeRefusedError) as refused:
                 await asyncio.wait_for(future, WAIT_S)
             assert refused.value.code == code
-            rig.no_debit_or_send(job)
+            rig.no_debit_or_send(job, baseline_hour=2 if changed == "canary" else 1)
 
     asyncio.run(run())
 
@@ -366,7 +437,7 @@ def test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck(
             deadline = await asyncio.wait_for(rig.reader.entered.get(), WAIT_S)
             rig.installation.held = True
             rig.reader.release.set()
-            await asyncio.wait_for(rig.reader.settled.get(), WAIT_S)
+            await asyncio.wait_for(rig.installation.refused.wait(), WAIT_S)
             assert not future.done()
             rig.no_debit_or_send(job)
             rig.installation.held = False
@@ -446,19 +517,37 @@ def test_original_request_deadline_cancels_an_unfinished_reader_before_debit(
 
 
 def test_budget_retry_retains_the_original_reader_cap_and_request_deadline(
-    tmp_path: Path, owned_status_files: Path
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
         # Reuse test_budget's existing ManualClock pacing control, not a wall-clock delay.
         async with ready(tmp_path, owned_status_files, min_gap=20) as rig:
             job = rig.decision()
             original_utc = job.request.deadline_utc_ns
-            future = rig.submit(job)
-            deadline = await asyncio.wait_for(rig.reader.entered.get(), WAIT_S)
-            rig.reader.release.set()
-            await asyncio.wait_for(rig.reader.settled.get(), WAIT_S)
-            assert not future.done()
-            rig.no_debit_or_send(job)
+            paced = asyncio.Event()
+            reserve = CallBudget.reserve
+
+            def observed_reserve(owner: CallBudget, debit: NativeAiDispatch) -> NativeAiDispatch:
+                try:
+                    return reserve(owner, debit)
+                except BudgetRefusedError as error:
+                    if (
+                        owner is rig.runtime.budget
+                        and debit.request_id == job.request.request_id
+                        and error.reason is BrainReason.PACING_DEFERRED
+                    ):
+                        paced.set()
+                    raise
+
+            # Observe the actual owner's refusal without changing its input/result/exception.
+            with monkeypatch.context() as observer:
+                observer.setattr(CallBudget, "reserve", observed_reserve)
+                future = rig.submit(job)
+                deadline = await asyncio.wait_for(rig.reader.entered.get(), WAIT_S)
+                rig.reader.release.set()
+                await asyncio.wait_for(paced.wait(), WAIT_S)
+                assert not future.done()
+                rig.no_debit_or_send(job)
             rig.clock.advance_ns(rig.runtime.settings.budget(P).min_gap_s * NS_PER_S)
             rig.runtime.wake()
             await rig.complete(job, future)
@@ -599,5 +688,33 @@ def test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadlin
             assert refused.value.code == "DEADLINE_ELAPSED"
             rig.no_debit_or_send(job)
             assert rig.reader.deadlines == [original_mono]
+
+    asyncio.run(run())
+
+
+def test_repeated_close_retains_the_original_read_cleanup_failure(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        reader = InterruptedReader()
+        async with ready(tmp_path, owned_status_files, reader=reader) as rig:
+            job = rig.decision()
+            future = rig.submit(job)
+            await asyncio.wait_for(reader.entered.get(), WAIT_S)
+            failure = RuntimeError("unit repeated-close read cleanup failed")
+            reader.cleanup_error = failure
+            with pytest.raises((RuntimeError, BaseExceptionGroup)) as first:
+                await asyncio.wait_for(rig.runtime.close(), WAIT_S)
+            assert contains_error(first.value, failure)
+            assert future.done()
+            assert reader.cancelled.is_set()
+            rig.no_debit_or_send(job)
+            original_journal = rig.journal.replay()
+            with pytest.raises((RuntimeError, BaseExceptionGroup)) as repeated:
+                await asyncio.wait_for(rig.runtime.close(), WAIT_S)
+            assert repeated.value is first.value
+            assert contains_error(repeated.value, failure)
+            assert rig.journal.replay() == original_journal
+            rig.no_debit_or_send(job)
 
     asyncio.run(run())

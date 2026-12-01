@@ -1,0 +1,131 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_async_charter_admission.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED]", "kind": "failed", "fingerprint": "00fc66a8db9e4d60327accd3c6d14aef17725466672b11da5801adca1023ca46", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED]", "kind": "failed", "fingerprint": "00fc66a8db9e4d60327accd3c6d14aef17725466672b11da5801adca1023ca46", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck", "kind": "failed", "fingerprint": "b1d3959d392f71c5f086a69d4342bb99149afb9f67c7337b7d32cdf43e4488cc", "lines": ["E   assert [90000000000] == [90000000000, 90000000000]", "E", "E     Right contains one more item: 90000000000", "E", "E     Full diff:", "E       [", "E           90000000000,", "E     -     90000000000,", "E       ]"]}
+......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_budget_retry_retains_the_original_reader_cap_and_request_deadline", "kind": "failed", "fingerprint": "b1d3959d392f71c5f086a69d4342bb99149afb9f67c7337b7d32cdf43e4488cc", "lines": ["E   assert [90000000000] == [90000000000, 90000000000]", "E", "E     Right contains one more item: 90000000000", "E", "E     Full diff:", "E       [", "E           90000000000,", "E     -     90000000000,", "E       ]"]}
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_repeated_close_retains_the_original_read_cleanup_failure", "kind": "failed", "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74", "lines": ["E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"]}
+                                                 [100%]
+=================================== FAILURES ===================================
+_ test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED] _
+tests/unit/brain/test_async_charter_admission.py:367: in test_current_admission_facts_are_rechecked_after_the_actual_read
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:337: in run
+    rig.runtime.configure(rig.runtime.settings, {(P, "forecaster"): "claude-opus-4-5"})
+src/trader/agent/brain/runtime.py:1989: in configure
+    self.check_configuration(settings, models)
+src/trader/agent/brain/runtime.py:1970: in check_configuration
+    raise RuntimeRefusedError("CONFIGURATION_CALLS_BUSY")
+E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY
+_ test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED] _
+tests/unit/brain/test_async_charter_admission.py:367: in test_current_admission_facts_are_rechecked_after_the_actual_read
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:358: in run
+    rig.runtime.configure(rig.runtime.settings, rig.models)
+src/trader/agent/brain/runtime.py:1989: in configure
+    self.check_configuration(settings, models)
+src/trader/agent/brain/runtime.py:1970: in check_configuration
+    raise RuntimeRefusedError("CONFIGURATION_CALLS_BUSY")
+E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY
+__ test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck __
+tests/unit/brain/test_async_charter_admission.py:388: in test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:386: in run
+    assert rig.reader.deadlines == [deadline, deadline]
+E   assert [90000000000] == [90000000000, 90000000000]
+E     
+E     Right contains one more item: 90000000000
+E     
+E     Full diff:
+E       [
+E           90000000000,
+E     -     90000000000,
+E       ]
+____ test_budget_retry_retains_the_original_reader_cap_and_request_deadline ____
+tests/unit/brain/test_async_charter_admission.py:481: in test_budget_retry_retains_the_original_reader_cap_and_request_deadline
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:476: in run
+    assert rig.reader.deadlines == [deadline, deadline]
+E   assert [90000000000] == [90000000000, 90000000000]
+E     
+E     Right contains one more item: 90000000000
+E     
+E     Full diff:
+E       [
+E           90000000000,
+E     -     90000000000,
+E       ]
+________ test_repeated_close_retains_the_original_read_cleanup_failure _________
+tests/unit/brain/test_async_charter_admission.py:642: in test_repeated_close_retains_the_original_read_cleanup_failure
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:635: in run
+    with pytest.raises((RuntimeError, BaseExceptionGroup)) as repeated:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck
+FAILED tests/unit/brain/test_async_charter_admission.py::test_budget_retry_retains_the_original_reader_cap_and_request_deadline
+FAILED tests/unit/brain/test_async_charter_admission.py::test_repeated_close_retains_the_original_read_cleanup_failure
+5 failed, 19 passed in 22.93s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:15:47.295404+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122140, "steps": {"snapshot": {"exit": 0, "seconds": 81.4, "tail": "{\"files\": 3002, \"directories\": 214, \"skipped\": 0}", "files": 3002, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 19}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED]", "kind": "failed", "fingerprint": "00fc66a8db9e4d60327accd3c6d14aef17725466672b11da5801adca1023ca46", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED]", "kind": "failed", "fingerprint": "00fc66a8db9e4d60327accd3c6d14aef17725466672b11da5801adca1023ca46", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: CONFIGURATION_CALLS_BUSY"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck", "kind": "failed", "fingerprint": "b1d3959d392f71c5f086a69d4342bb99149afb9f67c7337b7d32cdf43e4488cc", "lines": ["E   assert [90000000000] == [90000000000, 90000000000]", "E", "E     Right contains one more item: 90000000000", "E", "E     Full diff:", "E       [", "E           90000000000,", "E     -     90000000000,", "E       ]"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_budget_retry_retains_the_original_reader_cap_and_request_deadline", "kind": "failed", "fingerprint": "b1d3959d392f71c5f086a69d4342bb99149afb9f67c7337b7d32cdf43e4488cc", "lines": ["E   assert [90000000000] == [90000000000, 90000000000]", "E", "E     Right contains one more item: 90000000000", "E", "E     Full diff:", "E       [", "E           90000000000,", "E     -     90000000000,", "E       ]"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_repeated_close_retains_the_original_read_cleanup_failure", "kind": "failed", "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74", "lines": ["E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[model-CONFIGURED_MODEL_REQUIRED]
+  - failed: tests/unit/brain/test_async_charter_admission.py::test_current_admission_facts_are_rechecked_after_the_actual_read[canary-CURRENT_CANARY_REQUIRED]
+  - failed: tests/unit/brain/test_async_charter_admission.py::test_installation_owner_hold_after_read_prevents_debit_until_fresh_recheck
+  - failed: tests/unit/brain/test_async_charter_admission.py::test_budget_retry_retains_the_original_reader_cap_and_request_deadline
+  - failed: tests/unit/brain/test_async_charter_admission.py::test_repeated_close_retains_the_original_read_cleanup_failure
+RED DIAG-P9-CHARTER-D476-RETAIN-XB: pytest-B: 6 finding(s)

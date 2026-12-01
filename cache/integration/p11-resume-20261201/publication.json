@@ -1,15 +1,99 @@
 {
-  "snapshot": "7c0f71f36612113c1c96538cd8d6336294645d85",
-  "matched": {
-    "wf/claude-85437152/self_oracle_guard.py": "02c3a70c34786de434aca81404804f57fbf9903c",
-    "claude-memory/project_pr-workflow.md": "f44e07098a0feab9917984fd0381fcaa41903f74",
-    "cache/integration/qualifications/QUAL-P11-ORDERED-REVIEW-B/result.json": "aaf0e4c94fe484a64cc9c4816db5e125de6f474c"
-  },
-  "pending": [
-    "current P12 containment successor/split packet",
-    "source-scope-review.json",
-    "later qualification/diagnostic results"
+  "snapshot": "7879982fff54d13e07695439d0b5dcbe8c6e8a6e",
+  "matched": [
+    {
+      "path": "claude-memory/project_pr-workflow.md",
+      "oid": "f44e07098a0feab9917984fd0381fcaa41903f74",
+      "byteSize": 11530
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/p12-containment/successor.json",
+      "oid": "694275c685b89dc363e61d216ee3d956ed880849",
+      "byteSize": 1083
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/p12-containment/split.json",
+      "oid": "00820ca377f8938bc42df7f1eb2a9366109d76e1",
+      "byteSize": 2006
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/diagnostic-archives.json",
+      "oid": "8589e7619b80a9ba4686351ddfda09b298fc99ba",
+      "byteSize": 2416
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NET-FUNDING-CAUSE-B/diagnostic.json",
+      "oid": "9f20025002bcb768298cb21ee53b9a43a7269bc4",
+      "byteSize": 388
+    },
+    {
+      "path": "wf/claude-85437152/self_oracle_guard.py",
+      "oid": "02c3a70c34786de434aca81404804f57fbf9903c",
+      "byteSize": 70147
+    }
   ],
+  "pending": [
+    {
+      "path": "claude-memory/project_ai-trader-desktop.md",
+      "local": {
+        "oid": "7bc436bec5ac35400888434b7c6b5aaf56133737",
+        "byteSize": 55800
+      },
+      "remote": {
+        "oid": "3e7955bb64e62e8e704e27bfa5cbdeb230f4f9d5",
+        "byteSize": 55216
+      }
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/source-scope-review.json",
+      "local": {
+        "oid": "90c3467d3006ac097da48acfea09e6aa58614d42",
+        "byteSize": 2535
+      },
+      "remote": {
+        "oid": "74b21701628a227b9423c00298a78bb94a8cd952",
+        "byteSize": 1418
+      }
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/qualification-impact.json",
+      "local": {
+        "oid": "60df3f3f9ebdc3fc1e8bc50d66ea3aa608c0657c",
+        "byteSize": 6098
+      },
+      "remote": null
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-NET-K19-SCOPE-B/result.json",
+      "local": {
+        "oid": "8ae76e2a228ea4c62ef5f43e07aef6d23f97e3da",
+        "byteSize": 1456
+      },
+      "remote": null
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/owned-temporary-cleanup.json",
+      "local": {
+        "oid": "9f30a23c1c41fe2a5419b181e9d6b559a7aa6a16",
+        "byteSize": 971
+      },
+      "remote": null
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/owned-diagnostic-cleanup.json",
+      "local": {
+        "oid": "e3cfcb22f0a00c345757b67d58c10a65ca37f779",
+        "byteSize": 1273
+      },
+      "remote": null
+    }
+  ],
+  "code_publication": {
+    "PR": 28,
+    "head": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
+    "verified": true
+  },
   "full_mirror_claimed": false,
-  "excluded_zip_stdout_not_claimed": true
+  "excluded_zip_stdout_not_claimed": true,
+  "live_lock_preserved": true
 }

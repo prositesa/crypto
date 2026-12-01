@@ -1,0 +1,81 @@
+{
+  "format": "sync.retired-worktree.review.v1",
+  "reviewer": "/root/p8_integrated_review",
+  "recorded_by": "Root Codex01a2302b / sync_retirement_execution / win-naji",
+  "verdict": "CLOSED0",
+  "base": "bdb0b442aa791e1446bf05b333eb8b169551d6d0",
+  "qualified_head": "7e5d138cf85ceb2fec0e99d70293175d2edba721",
+  "qualified_tree": "651c92ebd05c796030489c55892a3b823bc5f3fb",
+  "record_head": "a728df46211a565cb667e3f664d7deae7a115cf6",
+  "record_only_changes": [
+    "docs/HANDOFF.md"
+  ],
+  "script_before_sha256": "97e0ab17b07192d3fcbf151e952ffc22258fa6ae7a672294e424641466f90791",
+  "script_after_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+  "test_after_sha256": "71932b5d4472020933748060e30cbc8692505562b39412578f3bb2c9ae9cc3c6",
+  "baseline": {
+    "label": "DIAG-SYNC-RETIRE-BASE-76066-XB",
+    "head": "76066cbd74542592ac43b6faa83567727c4adf28",
+    "status": "RED",
+    "failed": 1,
+    "first_failure": "EXIT_OK assertion after git status failed on normally removed and unregistered worktree",
+    "later_preservation_assertions": "UNREACHED",
+    "clean_unchanged": true,
+    "archive_sha256": "9fedf84411e7a6efa353deb6baafcdd318aa96b20bec7551be590771b90c5505"
+  },
+  "repair_legs": [
+    {
+      "label": "QUAL-SYNC-RETIRE-7E5D-XB",
+      "leg": "B",
+      "scope": [
+        "tests/architecture",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "passed": 2116,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "result_sha256": "b4e808c341e56a8b20c4fadd9643f8ed2edb5d5d4468e66dc951a23b8a4f216e",
+      "archive_sha256": "526b75a355ff8eea7fe8582378a855f869492c82c872f4b97050c64433e8b455",
+      "archive_bytes": 7534
+    },
+    {
+      "label": "QUAL-SYNC-RETIRE-7E5D-XA",
+      "leg": "A",
+      "scope": [
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "passed": 259,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "result_sha256": "bf52a8c392c40046d3728e7b577fa5e31314ee4aa02ff5b3e8e413d8989091d1",
+      "archive_sha256": "267bd145dbf0a8c2569e6d094a55dc88e7a811899e7627e2eacc2eac18ec6013",
+      "archive_bytes": 7195
+    }
+  ],
+  "review_checks": [
+    "exact candidate source/test bytes",
+    "baseline to repair input association",
+    "all4 source/receipt JSON records",
+    "both final result JSON records",
+    "both archived summaries",
+    "archive SHA256 and every-member CRC",
+    "actual failed and full affected B plus required A scope",
+    "prior WIP, other WIP and state assertions only credited to repaired GREEN"
+  ],
+  "limits": {
+    "native_tests_run": false,
+    "live_watcher_or_task_changed": false,
+    "live_sync_success_claimed": false,
+    "operational_handoff": "HELD",
+    "state_ls_tree_120s_cause": "UNMEASURED",
+    "PR207_privacy_pack_adopted": false,
+    "PR253_merged": false
+  }
+}

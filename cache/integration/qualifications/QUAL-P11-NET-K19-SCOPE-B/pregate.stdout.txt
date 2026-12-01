@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base bdb0b442aa791e1446bf05b333eb8b169551d6d0 merge-base bdb0b442a, HEAD 05d7063e9, 82 changed files (75 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-05d7063e99-61epb3d3
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=05d7063e99
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  src\trader\positions\manager.py:136: error: Unexpected keyword argument "cluster" for "replace" of "ExitProfile"  [call-arg]
+  src\trader\positions\manager.py:136: note: "replace" defined in "trader_domain.manage_vocab"
+  src\trader\positions\manager.py:143: error: "ExitProfile" has no attribute "cluster"  [attr-defined]
+  tests\unit\position\test_continuous_funding.py:466: error: Module "trader_domain.manage_eval" does not explicitly export attribute "adverse_hourly_rate"  [attr-defined]
+  Found 3 errors in 2 files (checked 75 source files)

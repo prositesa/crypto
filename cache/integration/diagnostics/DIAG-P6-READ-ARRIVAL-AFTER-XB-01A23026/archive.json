@@ -1,0 +1,35 @@
+{
+  "label": "DIAG-P6-READ-ARRIVAL-AFTER-XB-01A23026",
+  "qualifying": false,
+  "scope": "diagnostic only; not exact committed source or phase acceptance",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-read-owned-time-bounded-01a23026",
+  "recorded_head": "23f7196eb70180e86a2497af82fd45151e1c0e99",
+  "source_status_before": [
+    " M src/trader/adapters/base/sbox_verbs.py",
+    " M src/trader/adapters/binance/recon_reads.py",
+    " M src/trader/recon/recon.py",
+    " M src/trader/sys/service/execution_bootstrap.py",
+    " M src/trader_domain/recon_model.py",
+    " M src/trader_domain/venue_models.py",
+    " M tests/unit/adapters/binance/test_recon_reads.py"
+  ],
+  "source_status_after": [
+    " M src/trader/adapters/base/sbox_verbs.py",
+    " M src/trader/adapters/binance/recon_reads.py",
+    " M src/trader/recon/recon.py",
+    " M src/trader/sys/service/execution_bootstrap.py",
+    " M src/trader_domain/recon_model.py",
+    " M src/trader_domain/venue_models.py",
+    " M tests/unit/adapters/binance/test_recon_reads.py"
+  ],
+  "source_dirty_at_run": true,
+  "terminal": true,
+  "exit": 0,
+  "outcomes": {
+    "passed": 137
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-READ-ARRIVAL-AFTER-XB-01A23026.zip",
+  "sha256": "54a81e32c4f3e7380e12cfb0571f505b7892c9bc92c14770c20afcf580691bba",
+  "verification": "qualify.archive_logs CRC and byte readback",
+  "tested_git_binary_diff_sha256": "ddc9de40510ae88aeccebff4490a8929f7e3ec5cc34b8305a9038f18dcf4ee50"
+}

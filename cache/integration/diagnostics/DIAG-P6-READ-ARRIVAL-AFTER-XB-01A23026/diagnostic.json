@@ -1,0 +1,31 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-READ-ARRIVAL-AFTER-XB-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "23f7196eb70180e86a2497af82fd45151e1c0e99",
+ "status_before": [
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/adapters/binance/recon_reads.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader_domain/recon_model.py",
+  " M src/trader_domain/venue_models.py",
+  " M tests/unit/adapters/binance/test_recon_reads.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-READ-ARRIVAL-AFTER-XB-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/adapters/binance/recon_reads.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader_domain/recon_model.py",
+  " M src/trader_domain/venue_models.py",
+  " M tests/unit/adapters/binance/test_recon_reads.py"
+ ],
+ "head_after": "23f7196eb70180e86a2497af82fd45151e1c0e99"
+}

@@ -1,0 +1,184 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening tests/unit/brain/test_ollama_adapter.py tests/unit/brain/test_prep_grok.py tests/unit/brain/test_prep_kimi.py tests/unit/deploy/test_build_ollama_model_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle_grok.py tests/unit/deploy/test_verify_ollama_model_bundle.py
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+.......................................................Timeout (0:02:00)!
+Thread 0x0000728c7cff96c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000728c5f7fe6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000728c5ffff6c0 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000728cc3e0d380 [python] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 248 in next_line
+  File "/work/tests/unit/store/support.py", line 297 in read_line
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 151 in _kill
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 214 in run_original_simulation_campaign
+  File "/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+................. [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+.................Timeout (0:02:00)!
+Thread 0x0000728cc3e0d380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 464 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+....................................................... [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+..F..................................................................... [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_scope_adds_only_grok_and_the_exact_local_attestd_link __________
+tests/unit/brain/test_prep_grok.py:204: in test_scope_adds_only_grok_and_the_exact_local_attestd_link
+    assert (
+E   AssertionError: assert frozenset({'trader_harness.providers.grok', 'trader_harness.supervisor', 'trader.agent.brain', 'trader_harness.providers.gemini', 'trader_harness.providers.chatgpt', 'trader_harness.providers.claude'}) == frozenset({'trader_harness.providers.chatgpt', 'trader_harness.supervisor', 'trader_harness.providers.gemini', 'trader_harness.providers.local', 'trader_harness.providers.grok', 'trader_harness.providers.kimi', 'trader.agent.brain', 'trader_harness.providers.claude'})
+E     
+E     Extra items in the right set:
+E     'trader_harness.providers.local'
+E     'trader_harness.providers.kimi'
+E     
+E     Full diff:
+E       frozenset({
+E           'trader.agent.brain',
+E           'trader_harness.providers.chatgpt',
+E           'trader_harness.providers.claude',
+E           'trader_harness.providers.gemini',
+E           'trader_harness.providers.grok',
+E     -     'trader_harness.providers.kimi',
+E     -     'trader_harness.providers.local',
+E           'trader_harness.supervisor',
+E       })
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link
+1 failed, 3762 passed in 4826.78s (1:20:26)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T01:42:37.888706+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 501808, "steps": {"snapshot": {"exit": 0, "seconds": 38.3, "tail": "{\"files\": 2797, \"directories\": 212, \"skipped\": 0}", "files": 2797, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4830.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3762}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link", "kind": "failed", "fingerprint": "29c7b1fcb3f4f88622a82b952cc2362d405b5909a0d0afe117215cd32ffaa0bd", "lines": ["E   AssertionError: assert frozenset({'trader_harness.providers.grok', 'trader_harness.supervisor', 'trader.agent.brain', 'trader_harness.providers.gemini', 'trader_harness.providers.chatgpt', 'trader_harness.providers.claude'}) == frozenset({'trader_harness.providers.chatgpt', 'trader_harness.supervisor', 'trader_harness.providers.gemini', 'trader_harness.providers.local', 'trader_harness.provide", "E", "E     Extra items in the right set:", "E     'trader_harness.providers.local'", "E     'trader_harness.providers.kimi'", "E", "E     Full diff:", "E       frozenset({", "E           'trader.agent.brain',", "E           'trader_harness.providers.chatgpt',", "E           'trader_harness.providers.claude',", "E           'trader_harness.providers.gemini',", "E           'trader_harness.providers.grok',", "E     -     'trader_harness.providers.kimi',", "E     -     'trader_harness.providers.local',", "E           'trader_harness.supervisor',", "E       })"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link
+RED QUAL-P8-RESUME-243-XB: pytest-B: 2 finding(s)

@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test3\\crypto",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-RESUME-243-XB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 133732,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-RESUME-243-XB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-RESUME-243-XB.json",
  "before": {
   "utc": "2026-12-01T01:40:35Z",
   "head": "27ef183004ad8809c64052e9fd0fb7b1b2d01260",
@@ -63,5 +63,16 @@
   "tests/unit/deploy/test_verify_ollama_model_bundle.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T03:03:56Z",
+  "head": "27ef183004ad8809c64052e9fd0fb7b1b2d01260",
+  "tree": "a2c96aa8a3d9006e79ad34f0ff28b9d844c29b95",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2796,
+  "tracked_index_sha256": "39b13765c7bfef67347e99895aa042c1dc1f51787488a06fb5a3d8a1089ed632"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

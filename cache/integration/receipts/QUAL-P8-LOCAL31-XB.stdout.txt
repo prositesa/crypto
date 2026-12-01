@@ -1,0 +1,223 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening tests/unit/brain/test_ollama_adapter.py tests/unit/brain/test_prep_copilot.py tests/unit/brain/test_prep_grok.py tests/unit/brain/test_prep_kimi.py tests/unit/deploy/test_build_ollama_model_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle_grok.py tests/unit/deploy/test_verify_ollama_model_bundle.py
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+.......................................................Timeout (0:02:00)!
+Thread 0x00007a28397fa6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a283a7fc6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a2839ffb6c0 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007a288dca3380 [python] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 248 in next_line
+  File "/work/tests/unit/store/support.py", line 297 in read_line
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 105 in _recover
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 232 in run_original_simulation_campaign
+  File "/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+................. [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+.................F...................................................... [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+..........................F............................................. [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...............................................                          [100%]
+=================================== FAILURES ===================================
+______ test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01] _______
+tests/hardening/h5/test_mutation_round.py:80: in test_run_row_is_killed_in_the_call_phase
+    assert result.verdict == KILLED, result.describe()
+E   AssertionError: NEW-P5-RECOVERY-CASH-01: BASELINE_RED (the baseline exited 1; tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts did not pass: (('failure', 'trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "InvalidCommit"}]'),))
+E     phase=before returncode=1 timed_out=False failed_cases=1
+E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed\nP5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "InvalidCommit"}]'),)
+E     lf._submit(intent, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/execution/engine.py:708: in _submit
+E         async with self._admission.admit(intent) as admitted:
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     /usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+E         return await anext(self.gen)
+E                ^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/sys/service/paper_entry.py:126: in admit
+E         async with owner.risk.prepare_paper_entry(intent) as prepared:
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     /usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+E         return await anext(self.gen)
+E                ^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/risk/engine.py:1073: in prepare_paper_entry
+E         async with _prepare_native_paper_entry(self, intent) as prepared:
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     /usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+E         return await anext(self.gen)
+E                ^^^^^^^^^^^^^^^^^^^^^
+E     src/trader/risk/paper_prepared.py:345: in _prepare_native_paper_entry
+E         root = await engine._retained_entry_root(original, known)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     self = <trader.risk.engine.RiskEngine object at 0x788d3994d2b0>
+E     original = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1796094830105926040)
+E     known = DecisionReceipt(request=RecheckRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL:...ble_native=Fraction(10000, 1), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000), pending_overlaps=()))
+E     
+E         async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt) -> object:
+E             """Read-only current-input check before pinning a retained receipt for native TX1."""
+E             repository = self._repository
+E             bound = self._prior(original, known.answer)
+E             if bound is None:
+E                 raise InvalidCommit("native retained entry lost its exact receipt")
+E             for _attempt in range(_ATTEMPTS):
+E                 root, expected, seen = _seen(repository, original.book)
+E                 snapshot = _increasing_view(repository, original.book)
+E                 if (
+E                     snapshot.stamp == expected
+E                     and _phase(snapshot.ledger, bound[1].superseded) is ReservationPhase.DISPATCHED
+E                 ):
+E                     # Already published TX1 is retry data, not a new recheck/dispatch grant.
+E                     # Native commit still requires its exact receipt/root/event/Store record.
+E                     if not _moved_since(repository, original.book, seen):
+E                         return root
+E                     continue
+E                 read = await self._reread(original, bound[1])
+E                 if not isinstance(read, _Reading):
+E                     raise InvalidCommit("native retained entry cannot revalidate current inputs")
+E                 if _moved_since(repository, original.book, read.seen):
+E                     continue
+E                 if (
+E                     known.after != read.snapshot.stamp
+E                     or self._due(read.snapshot.ledger, bound[1])
+E                     or _moved(original, known, read.packet, read.snapshot, read.root.receipts)
+E                 ):
+E     >               raise InvalidCommit("native retained entry governing inputs changed")
+E     E               trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed
+E     E               P5-NONFLAT-RECOVERY-DEBT [{"grade": "ORIGINAL_RESERVATION_GUARD_NOT_REACHED", "type": "InvalidCommit"}]
+E     
+E     src/trader/risk/engine.py:1184: InvalidCommit
+E     =========================== short test summary info ============================
+E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts
+E     1 failed in 29.00s
+E     
+E   assert 'BASELINE_RED' == 'KILLED'
+E     
+E     - KILLED
+E     + BASELINE_RED
+__________ test_scope_adds_only_grok_and_the_exact_local_attestd_link __________
+tests/unit/brain/test_prep_grok.py:204: in test_scope_adds_only_grok_and_the_exact_local_attestd_link
+    assert (
+E   AssertionError: assert frozenset({'trader_harness.providers.grok', 'trader_harness.providers.claude', 'trader.agent.brain', 'trader_harness.supervisor', 'trader_harness.providers.gemini', 'trader_harness.providers.chatgpt'}) == frozenset({'trader_harness.providers.kimi', 'trader_harness.providers.claude', 'trader_harness.providers.gemini', 'trader_harness.providers.copilot', 'trader_harness.providers.grok', 'trader.agent.brain', 'trader_harness.supervisor', 'trader_harness.providers.local', 'trader_harness.providers.chatgpt'})
+E     
+E     Extra items in the right set:
+E     'trader_harness.providers.kimi'
+E     'trader_harness.providers.local'
+E     'trader_harness.providers.copilot'
+E     
+E     Full diff:
+E       frozenset({
+E           'trader.agent.brain',
+E           'trader_harness.providers.chatgpt',
+E           'trader_harness.providers.claude',
+E     -     'trader_harness.providers.copilot',
+E           'trader_harness.providers.gemini',
+E           'trader_harness.providers.grok',
+E     -     'trader_harness.providers.kimi',
+E     -     'trader_harness.providers.local',
+E           'trader_harness.supervisor',
+E       })
+=========================== short test summary info ============================
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+FAILED tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link
+2 failed, 3789 passed in 4610.07s (1:16:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T02:00:39.839591+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 502008, "steps": {"snapshot": {"exit": 0, "seconds": 27.4, "tail": "{\"files\": 2800, \"directories\": 213, \"skipped\": 0}", "files": 2800, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4613.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 3789}, "deselected": 0, "failures": [{"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]", "kind": "failed", "fingerprint": "fe6b8fbc4f6917a9121e758ad725bd2620001e69550d034522912e09c1d9cc3c", "lines": ["E   AssertionError: NEW-P5-RECOVERY-CASH-01: BASELINE_RED (the baseline exited 1; tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts did not pass: (('failure', 'trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed\\nP5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NO", "E     phase=before returncode=1 timed_out=False failed_cases=1", "E     tests.integration.service.test_p5_nonflat_recovery_debt_diagnostic::test_actual_default_nonflat_restart_reports_original_recovery_debts: (('failure', 'trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed\\nP5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"type\": \"InvalidCommit\"}]'),)", "E     lf._submit(intent, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     src/trader/execution/engine.py:N: in _submit", "E         async with self._admission.admit(intent) as admitted:", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     /usr/local/lib/python3.14/contextlib.py:N: in __aenter__", "E         return await anext(self.gen)", "E                ^^^^^^^^^^^^^^^^^^^^^", "E     src/trader/sys/service/paper_entry.py:N: in admit", "E         async with owner.risk.prepare_paper_entry(intent) as prepared:", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     /usr/local/lib/python3.14/contextlib.py:N: in __aenter__", "E         return await anext(self.gen)", "E                ^^^^^^^^^^^^^^^^^^^^^", "E     src/trader/risk/engine.py:N: in prepare_paper_entry", "E         async with _prepare_native_paper_entry(self, intent) as prepared:", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     /usr/local/lib/python3.14/contextlib.py:N: in __aenter__", "E         return await anext(self.gen)", "E                ^^^^^^^^^^^^^^^^^^^^^", "E     src/trader/risk/paper_prepared.py:N: in _prepare_native_paper_entry", "E         root = await engine._retained_entry_root(original, known)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E     self = <trader.risk.engine.RiskEngine object at 0x?>", "E     original = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1796094830105926040)", "E     known = DecisionReceipt(request=RecheckRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL:...ble_native=Fraction(10000, 1), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000), pending_overlaps=()))", "E", "E         async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt) -> object:", "E             \"\"\"Read-only current-input check before pinning a retained receipt for native TX1.\"\"\"", "E             repository = self._repository", "E             bound = self._prior(original, known.answer)", "E             if bound is None:", "E                 raise InvalidCommit(\"native retained entry lost its exact receipt\")", "E             for _attempt in range(_ATTEMPTS):", "E                 root, expected, seen = _seen(repository, original.book)", "E                 snapshot = _increasing_view(repository, original.book)", "E                 if (", "E                     snapshot.stamp == expected", "E                     and _phase(snapshot.ledger, bound[1].superseded) is ReservationPhase.DISPATCHED", "E                 ):", "E                     # Already published TX1 is retry data, not a new recheck/dispatch grant.", "E                     # Native commit still requires its exact receipt/root/event/Store record.", "E                     if not _moved_since(repository, original.book, seen):", "E                         return root", "E                     continue", "E                 read = await self._reread(original, bound[1])", "E                 if not isinstance(read, _Reading):", "E                     raise InvalidCommit(\"native retained entry cannot revalidate current inputs\")", "E                 if _moved_since(repository, original.book, read.seen):", "E                     continue", "E                 if (", "E                     known.after != read.snapshot.stamp", "E                     or self._due(read.snapshot.ledger, bound[1])", "E                     or _moved(original, known, read.packet, read.snapshot, read.root.receipts)", "E                 ):", "E     >               raise InvalidCommit(\"native retained entry governing inputs changed\")", "E     E               trader.risk.memory_store.InvalidCommit: native retained entry governing inputs changed", "E     E               P5-NONFLAT-RECOVERY-DEBT [{\"grade\": \"ORIGINAL_RESERVATION_GUARD_NOT_REACHED\", \"type\": \"InvalidCommit\"}]", "E", "E     src/trader/risk/engine.py:N: InvalidCommit", "E     =========================== short test summary info ============================", "E     FAILED tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts", "E     1 failed in 29.00s", "E", "E   assert 'BASELINE_RED' == 'KILLED'", "E", "E     - KILLED", "E     + BASELINE_RED"]}, {"id": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link", "kind": "failed", "fingerprint": "15b72b57d7e0f90a8424af694b4cfc3d2a5beee95ecbc83d411bab0804c147a9", "lines": ["E   AssertionError: assert frozenset({'trader_harness.providers.grok', 'trader_harness.providers.claude', 'trader.agent.brain', 'trader_harness.supervisor', 'trader_harness.providers.gemini', 'trader_harness.providers.chatgpt'}) == frozenset({'trader_harness.providers.kimi', 'trader_harness.providers.claude', 'trader_harness.providers.gemini', 'trader_harness.providers.copilot', 'trader_harness.pr", "E", "E     Extra items in the right set:", "E     'trader_harness.providers.kimi'", "E     'trader_harness.providers.local'", "E     'trader_harness.providers.copilot'", "E", "E     Full diff:", "E       frozenset({", "E           'trader.agent.brain',", "E           'trader_harness.providers.chatgpt',", "E           'trader_harness.providers.claude',", "E     -     'trader_harness.providers.copilot',", "E           'trader_harness.providers.gemini',", "E           'trader_harness.providers.grok',", "E     -     'trader_harness.providers.kimi',", "E     -     'trader_harness.providers.local',", "E           'trader_harness.supervisor',", "E       })"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+  - failed: tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link
+RED QUAL-P8-LOCAL31-XB: pytest-B: 3 finding(s)

@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-risk-human-waits-20261130",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P6-RISK-EA44AB8-XA",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 196668,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-RISK-EA44AB8-XA\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P6-RISK-EA44AB8-XA.json",
  "before": {
   "utc": "2026-12-01T02:17:33Z",
   "head": "ea44ab85fa38a57dd3d61092044da3b53152b294",
@@ -144,5 +144,16 @@
   "tests/unit/store/test_primary_observed_source_after_own_full.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T03:25:31Z",
+  "head": "ea44ab85fa38a57dd3d61092044da3b53152b294",
+  "tree": "aab4b9f6e2e3f1df0f8381f1eefda5e41aef3222",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2793,
+  "tracked_index_sha256": "a8eac3773d992fc35de1075c91c9fb227094ea80702442e48c49d6d723ecdb9d"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

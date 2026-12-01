@@ -1622,12 +1622,13 @@ class Listener:
         stop_clock = SystemClock()
         for thread in (*[item[1] for item in live], *[item[1] for item in handshakes]):
             try:
-                end = stop_clock.monotonic_ns() + int(THREAD_JOIN_S * 1000) * _NS_PER_MS
                 pending = starting.get(thread)
-                if pending is not None and not pending.wait(THREAD_JOIN_S):
-                    continue
+                if pending is not None:
+                    remaining = max(0, deadline - stop_clock.monotonic_ns()) / (1000 * _NS_PER_MS)
+                    if not pending.wait(min(THREAD_JOIN_S, remaining)):
+                        continue
                 if thread.ident is not None:
-                    remaining = max(0, end - stop_clock.monotonic_ns()) / (1000 * _NS_PER_MS)
+                    remaining = max(0, deadline - stop_clock.monotonic_ns()) / (1000 * _NS_PER_MS)
                     thread.join(min(THREAD_JOIN_S, remaining))
             except BaseException as error:  # noqa: BLE001 -- Do not abandon other owned threads on failure.
                 failures.append(error)

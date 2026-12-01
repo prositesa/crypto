@@ -90,6 +90,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING, Final
 
+from trader.agent.brain.daily_snapshots import DailySnapshotIndex, DailySnapshotRefusedError
 from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import DecisionSource
@@ -100,6 +101,7 @@ from trader_domain.brain_records import (
     AiCallRecordV3,
     AiDispatchRecordV3,
     CalibrationSnapshotRecord,
+    CalibrationSnapshotRecordV2,
     CandidateRecord,
     CheckStatus,
     CycleAbortedRecord,
@@ -117,6 +119,7 @@ from trader_domain.brain_records import (
     RecordKind,
     ScoreRecord,
     WeightSnapshotRecord,
+    WeightSnapshotRecordV2,
 )
 from trader_domain.brain_scoring import quantised
 from trader_domain.brain_status import book_display
@@ -201,6 +204,24 @@ class WeightRow:
 
 
 @dataclass(frozen=True, slots=True)
+class WeightChange:
+    """Immutable notice DATA from two actual eligible weights; no delivery claim."""
+
+    notice_id: str
+    previous_record_hash: str
+    current_record_hash: str
+    previous_snapshot_sha256: str
+    current_snapshot_sha256: str
+    role: Role
+    target_version: int
+    horizon_s: int
+    provider_id: ProviderId
+    before: Decimal
+    after: Decimal
+    published_exch_ms: int
+
+
+@dataclass(frozen=True, slots=True)
 class ScoreboardView:
     """brain.scoreboard: cells, their aggregates and the pools' weights."""
 
@@ -208,6 +229,7 @@ class ScoreboardView:
     cells: tuple[CellRow, ...]
     aggregates: tuple[ScoreAggregate, ...]
     weights: tuple[WeightRow, ...]
+    weight_changes: tuple[WeightChange, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -281,26 +303,41 @@ class _History[K: Hashable, T]:
         self._times: dict[K, list[int]] = {}
         self._values: dict[tuple[K, int], T] = {}
         self._digests: dict[tuple[K, int], str] = {}
+        self._visible: dict[tuple[K, int], int] = {}
+        self._legacy: set[tuple[K, int]] = set()
+        self._conflicts: list[int] = []
         self._ambiguous = False
 
-    def add(self, key: K, at: int, digest: str, value: T) -> None:
+    def add(self, key: K, at: int, digest: str, value: T, *, visible_ms: int | None = None) -> None:
         seen = self._digests
-        if seen.setdefault((key, at), digest) != digest:
-            self._ambiguous = True
         identity = (key, at)
+        visible = at if visible_ms is None else max(at, visible_ms)
+        if seen.setdefault(identity, digest) != digest:
+            if visible_ms is None and identity in self._legacy:
+                self._ambiguous = True
+            else:
+                self._conflicts.append(max(visible, self._visible[identity]))
         if identity not in self._values:
             insort(self._times.setdefault(key, []), at)
             self._values[identity] = value
+            self._visible[identity] = visible
+            if visible_ms is None:
+                self._legacy.add(identity)
+        elif seen[identity] == digest:
+            self._visible[identity] = min(self._visible[identity], visible)
 
     def latest(self, as_of_ms: int) -> dict[K, tuple[int, str, T]]:
-        if self._ambiguous:
+        if self._ambiguous or any(at <= as_of_ms for at in self._conflicts):
             raise ReadViewRefusedError(self._code)
         best: dict[K, tuple[int, str, T]] = {}
         for key, history in self._times.items():
             position = bisect_right(history, as_of_ms)
-            if position:
+            while position:
                 at = history[position - 1]
-                best[key] = (at, self._digests[key, at], self._values[key, at])
+                if self._visible[key, at] <= as_of_ms:
+                    best[key] = (at, self._digests[key, at], self._values[key, at])
+                    break
+                position -= 1
         return best
 
 
@@ -336,6 +373,10 @@ class _Journal:
     pending_decisions: dict[str, tuple[int, DecisionRecordV3]] = field(default_factory=dict)
     decision_visible: dict[str, int | None] = field(default_factory=dict)
     decision_errors: dict[str, str] = field(default_factory=dict)
+    daily: DailySnapshotIndex = field(default_factory=DailySnapshotIndex)
+    daily_installed: set[str] = field(default_factory=set)
+    weight_sources: dict[tuple[tuple[str, int, int], int, str], str] = field(default_factory=dict)
+    weight_changes: dict[str, WeightChange] = field(default_factory=dict)
 
     def check(self, area: str = "cycles") -> None:
         if code := self.errors.get(area):
@@ -343,6 +384,7 @@ class _Journal:
 
     def fold(self, entry: JournalEntry, position: int) -> None:
         row = entry.record
+        self.daily.extend((entry,))
         if isinstance(
             row,
             (
@@ -364,6 +406,9 @@ class _Journal:
         elif isinstance(row, WeightSnapshotRecord):
             pool = (row.snapshot.role.value, row.snapshot.target_version, row.snapshot.horizon_s)
             self.weights.add(pool, row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
+            self.weight_sources.setdefault(
+                (pool, row.snapshot.as_of_ms, row.snapshot_sha256), entry.record_hash
+            )
         elif isinstance(row, CalibrationSnapshotRecord):
             self.calibration.add((), row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
         elif isinstance(row, (PredictionRecord, CandidateRecord, DecisionRecord, DecisionRecordV3)):
@@ -386,6 +431,85 @@ class _Journal:
             if isinstance(row, CycleStartedRecordV3)
             else row.boundary_exch_ms
         )
+
+    def _daily_weight(self, entry: JournalEntry, visible_ms: int) -> None:
+        row = entry.record
+        if not isinstance(row, WeightSnapshotRecordV2):
+            return
+        snapshot = row.snapshot
+        pool = snapshot.role.value, snapshot.target_version, snapshot.horizon_s
+        before = self.weights.latest(snapshot.as_of_ms - 1).get(pool)
+        self.weights.add(
+            pool, snapshot.as_of_ms, row.snapshot_sha256, snapshot, visible_ms=visible_ms
+        )
+        self.weight_sources.setdefault(
+            (pool, snapshot.as_of_ms, row.snapshot_sha256), entry.record_hash
+        )
+        if before is None:
+            return
+        previous_asof, previous_sha, previous = before
+        previous_hash = self.weight_sources.get((pool, previous_asof, previous_sha))
+        if previous_hash is None:
+            return
+        members = {member.provider: member for member in previous.members}
+        for member in snapshot.members:
+            old = members.get(member.provider)
+            if old is None or abs(member.weight - old.weight) <= Decimal("0.05"):
+                continue
+            identity = canonical_sha256(
+                {
+                    "previous_record_hash": previous_hash,
+                    "current_record_hash": entry.record_hash,
+                    "scope": pool,
+                    "provider": member.provider.value,
+                    "before": old.weight,
+                    "after": member.weight,
+                }
+            )
+            self.weight_changes[identity] = WeightChange(
+                identity,
+                previous_hash,
+                entry.record_hash,
+                previous_sha,
+                row.snapshot_sha256,
+                snapshot.role,
+                snapshot.target_version,
+                snapshot.horizon_s,
+                member.provider,
+                old.weight,
+                member.weight,
+                visible_ms,
+            )
+
+    def resolve_daily(self) -> None:
+        """Install only newly complete known batches from the maintained tail join."""
+        try:
+            for batch in self.daily.batches():
+                identity = batch.entry.record_hash
+                if (
+                    identity in self.daily_installed
+                    or batch.reason is not None
+                    or batch.visible_ms is None
+                ):
+                    continue
+                visible = max(batch.visible_ms, batch.plan.as_of_ms)
+                for entry in batch.outputs:
+                    row = entry.record
+                    if isinstance(row, WeightSnapshotRecordV2):
+                        self._daily_weight(entry, visible)
+                    elif isinstance(row, CalibrationSnapshotRecordV2):
+                        self.calibration.add(
+                            (),
+                            row.snapshot.as_of_ms,
+                            row.snapshot_sha256,
+                            row.snapshot,
+                            visible_ms=visible,
+                        )
+                self.daily_installed.add(identity)
+        except DailySnapshotRefusedError as error:
+            self.errors["snapshots"] = error.code
+        except ReadViewRefusedError as error:
+            self.errors["snapshots"] = error.code
 
     def resolve_decisions(self) -> None:
         """Resolve only new/incomplete timed log facts on advance, never on a read."""
@@ -622,6 +746,7 @@ def _aggregates(cells: Sequence[CellRow]) -> tuple[ScoreAggregate, ...]:
 
 
 def _weights(journal: _Journal, as_of_ms: int) -> tuple[WeightRow, ...]:
+    journal.check("snapshots")
     latest = journal.weights.latest(as_of_ms)
     return tuple(
         WeightRow(snapshot=snapshot, snapshot_sha256=digest)
@@ -646,10 +771,16 @@ def _scoreboard(journal: _Journal, as_of: int) -> ScoreboardView:
         cells=cells,
         aggregates=_aggregates(cells),
         weights=_weights(journal, as_of),
+        weight_changes=tuple(
+            row
+            for _, row in sorted(journal.weight_changes.items())
+            if row.published_exch_ms <= as_of
+        ),
     )
 
 
 def _calibration(journal: _Journal, as_of_ms: int) -> CalibrationView:
+    journal.check("snapshots")
     latest = journal.calibration.latest(as_of_ms)
     found = latest.get(())
     if found is None:
@@ -879,6 +1010,7 @@ class BrainReadProjection:
         for position, entry in enumerate(tail, start=self._entry_count):
             self._journal.fold(entry, position)
         self._journal.resolve_decisions()
+        self._journal.resolve_daily()
         self._entry_count += len(tail)
 
     def _as_of(self, as_of_ms: int) -> int:

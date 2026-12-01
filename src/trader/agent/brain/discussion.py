@@ -98,7 +98,7 @@ from trader_domain.brain_outputs import (
     Stance,
     structured_view,
 )
-from trader_domain.brain_records import CalibrationSnapshotRecord
+from trader_domain.brain_records import CalibrationSnapshotRecord, CalibrationSnapshotRecordV2
 from trader_domain.brain_targets import TARGET_VERSION
 from trader_domain.brain_weights import WeightSnapshot
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
@@ -566,7 +566,7 @@ class CalibrationContext:
     """
 
     record_hash: str
-    record: CalibrationSnapshotRecord
+    record: CalibrationSnapshotRecord | CalibrationSnapshotRecordV2
     weights: WeightSnapshot
 
 

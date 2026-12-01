@@ -7,7 +7,7 @@ tests chain them, read them back, and change one field at a time.
 
 import hashlib
 import json
-from dataclasses import replace
+from dataclasses import asdict, replace
 from decimal import Decimal
 from typing import Final
 
@@ -53,6 +53,8 @@ from trader_domain.brain_invocation import InvocationKind, invocation_id_of
 from trader_domain.brain_outputs import DEFAULT_GROUNDING, AdvisorV1, DecisionV1, SchemaMode
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
 from trader_domain.brain_records import (
+    DAILY_DUE_UTC_NS,
+    DAILY_UTC_DAY_NS,
     GENESIS_HASH,
     AbortReason,
     AccountOperationRecordV1,
@@ -77,6 +79,7 @@ from trader_domain.brain_records import (
     CycleSkippedRecord,
     CycleStartedRecord,
     CycleStartedRecordV3,
+    DailySnapshotPlannedRecord,
     DayAnchorRecord,
     DecisionRecord,
     DecisionRecordV3,
@@ -96,6 +99,7 @@ from trader_domain.brain_records import (
     ProviderStateRecord,
     RecordKind,
     RoutingSnapshotV1,
+    ScorePolicySnapshotV1,
     ScoreRecord,
     SecurityEventKind,
     SecurityEventRecord,
@@ -104,6 +108,7 @@ from trader_domain.brain_records import (
     WeightSnapshotRecord,
 )
 from trader_domain.brain_targets import DirectionLabel, LabelStatus
+from trader_domain.brain_weights import WeightPolicy
 from trader_domain.brain_wire import (
     BrainCallResult,
     CallOutcome,
@@ -413,7 +418,33 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
     records.append(management_review_record())
     timed = timing_records()
     records.extend((timed[RecordKind.EPISODE_OPENED], timed[RecordKind.AI_CALL_PLANNED]))
+    records.append(daily_snapshot_plan())
     return {record.kind: record for record in records}
+
+
+def daily_snapshot_plan() -> DailySnapshotPlannedRecord:
+    """A declared empty daily codec roster, never a real owner publication."""
+    day = AT_NS // DAILY_UTC_DAY_NS
+    at = day * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS
+    sample = OffsetSample(0, 0, 0, at, NS_PER_S, at // 1_000_000)
+    observation = OwnedExchangeObservation(
+        VenueId.BINANCE,
+        ClockOffsetSnapshot(
+            policy=ClockOffsetPolicy(), samples=(sample,), invalidated=False
+        ).project(host_utc_ns=at, monotonic_ns=NS_PER_S),
+    )
+    return DailySnapshotPlannedRecord(
+        at_utc_ns=at,
+        utc_day=day,
+        observed=ExchangeTimingV1.from_owned(observation),
+        as_of_ms=at // 1_000_000,
+        source_tip_hash=GENESIS_HASH,
+        policy=ScorePolicySnapshotV1.model_validate(
+            {"cadence_s": 900, "parent": Decimal(0), "weights": asdict(WeightPolicy())}, strict=True
+        ),
+        expected_weights=(),
+        calibration_sha256=None,
+    )
 
 
 def timing_records(*, peer_thesis: str | None = None) -> dict[RecordKind, JournalRecord]:

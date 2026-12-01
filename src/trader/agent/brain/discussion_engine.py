@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Final, Protocol
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.candidates import candidate_plan as gate_plan
 from trader.agent.brain.candidates import debate_history
+from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
 from trader.agent.brain.debate import (
     CallOrder,
     Ended,
@@ -67,6 +68,7 @@ from trader_domain.brain_records import (
     AiDispatchRecord,
     AiDispatchRecordV3,
     CalibrationSnapshotRecord,
+    CalibrationSnapshotRecordV2,
     CandidateRecord,
     CheckStatus,
     CycleFinishedRecord,
@@ -83,6 +85,7 @@ from trader_domain.brain_records import (
     OriginalDeadlineV1,
     RoutingSnapshotV1,
     WeightSnapshotRecord,
+    WeightSnapshotRecordV2,
 )
 from trader_domain.brain_targets import TARGET_VERSION
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
@@ -482,12 +485,24 @@ class DiscussionEngine:
         # gate_plan has already validated this exact pre-START prefix through
         # the pool owner, including its last snapshots and every member binding.
         # Project that selection; later snapshots never enter an existing episode.
-        prefix = entries[:start_index]
+        cut = (
+            start.started.exchange_ms
+            if isinstance(start, CycleStartedRecordV3)
+            else pack.as_of_exch_ms
+        )
+        try:
+            prefix = eligible_snapshot_entries(
+                entries[:start_index], as_of_ms=0 if cut is None else cut
+            )
+        except DailySnapshotRefusedError as error:
+            raise DiscussionRefusedError(error.code) from error
         calibration = next(
             (
                 entry
                 for entry in reversed(prefix)
-                if isinstance(entry.record, CalibrationSnapshotRecord)
+                if isinstance(
+                    entry.record, (CalibrationSnapshotRecord, CalibrationSnapshotRecordV2)
+                )
             ),
             None,
         )
@@ -495,7 +510,7 @@ class DiscussionEngine:
             (
                 entry.record
                 for entry in reversed(prefix)
-                if isinstance(entry.record, WeightSnapshotRecord)
+                if isinstance(entry.record, (WeightSnapshotRecord, WeightSnapshotRecordV2))
                 and (
                     entry.record.snapshot.role,
                     entry.record.snapshot.target_version,
@@ -508,7 +523,9 @@ class DiscussionEngine:
         context = (
             CalibrationContext(calibration.record_hash, calibration.record, weights.snapshot)
             if calibration is not None
-            and isinstance(calibration.record, CalibrationSnapshotRecord)
+            and isinstance(
+                calibration.record, (CalibrationSnapshotRecord, CalibrationSnapshotRecordV2)
+            )
             and weights is not None
             else None
         )

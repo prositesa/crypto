@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import (
     MAX_MIN_OK,
@@ -33,6 +34,7 @@ from trader_domain.brain_records import (
     AiDispatchRecord,
     AiDispatchRecordV3,
     CalibrationSnapshotRecord,
+    CalibrationSnapshotRecordV2,
     CheckStatus,
     CycleFinishedRecord,
     CycleFinishState,
@@ -45,6 +47,7 @@ from trader_domain.brain_records import (
     PoolRecord,
     PredictionRecord,
     WeightSnapshotRecord,
+    WeightSnapshotRecordV2,
 )
 from trader_domain.brain_scoring import ScoreCell, probs_of_counts, probs_of_percents
 from trader_domain.brain_targets import TARGET_VERSION
@@ -432,10 +435,19 @@ def _predictions(cycle: _Cycle) -> _Predictions:
 
 
 def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, CalibrationSnapshot]:
+    cut = (
+        cycle.start.started.exchange_ms
+        if isinstance(cycle.start, CycleStartedRecordV3)
+        else cycle.pack.as_of_exch_ms
+    )
+    try:
+        selected = eligible_snapshot_entries(cycle.prefix, as_of_ms=0 if cut is None else cut)
+    except DailySnapshotRefusedError as error:
+        raise PoolRefusedError(error.code) from error
     weights = [
         entry.record
-        for entry in cycle.prefix
-        if isinstance(entry.record, WeightSnapshotRecord)
+        for entry in selected
+        if isinstance(entry.record, (WeightSnapshotRecord, WeightSnapshotRecordV2))
         and (
             entry.record.snapshot.role,
             entry.record.snapshot.target_version,
@@ -445,8 +457,8 @@ def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, Calibration
     ]
     calibrations = [
         entry.record
-        for entry in cycle.prefix
-        if isinstance(entry.record, CalibrationSnapshotRecord)
+        for entry in selected
+        if isinstance(entry.record, (CalibrationSnapshotRecord, CalibrationSnapshotRecordV2))
     ]
     if not weights or not calibrations:
         raise PoolRefusedError("POOL_SNAPSHOT_UNAVAILABLE")

@@ -369,6 +369,7 @@ def test_uncertain_charged_management_delivery_is_not_recalled_after_restart(
             assert rig.journal.tip == tip
             assert rig.runtime.budget.view(P).hour == 2
             assert rig.channel.sent.empty()
+            rig.channel.fail = False
             clock = rig.clock
         with BrainJournal.open(
             tmp_path / "journal", clock, state_digest=provider_state_digest

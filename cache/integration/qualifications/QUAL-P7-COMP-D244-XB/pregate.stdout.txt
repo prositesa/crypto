@@ -1,0 +1,52 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base a545b4b38ba69f6cdd92cc856a6930d650743627 merge-base a545b4b38, HEAD d24481240, 32 changed files (22 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-d244812408-jzpgm49x
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=d244812408
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff format --check --no-cache:
+  8216 +         _root_role_uncertain,
+  8217 |     )
+  8218 |     source = (
+  8219 |         "from __future__ import annotations\n"
+  8220 |         "import fcntl, json, os, re, stat\nfrom pathlib import Path\n"
+       -          f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
+       -          f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
+       -          f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
+  8221 +         f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
+  8222 +         f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
+  8223 +         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
+  8224 |         + "\n".join(inspect.getsource(reader) for reader in readers)
+       |
+  
+  1 file would be reformatted, 21 files already formatted
+ - mypy --strict:
+  src\trader_domain\recovered_primary.py:124: error: Left operand of "or" is always false  [redundant-expr]
+  src\trader_domain\recovered_primary.py:259: error: Left operand of "or" is always false  [redundant-expr]
+  src\trader\store\repos\primary_recovery.py:119: error: Argument 1 to "_uncertain_account_event" has incompatible type "dict[str, JsonValue]"; expected "dict[str, object]"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:119: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+  src\trader\store\repos\primary_recovery.py:119: note: Consider using "Mapping" instead, which is covariant in the value type
+  src\trader\store\repos\primary_recovery.py:170: error: Incompatible types in assignment (expression has type "RecoveredAccountPosition | None", variable has type "RecoveredAccountPosition")  [assignment]
+  src\trader\store\repos\primary_recovery.py:171: error: Left operand of "or" is always false  [redundant-expr]
+  src\trader\store\repos\primary_recovery.py:221: error: Argument 1 to "_uncertain_account_event" has incompatible type "dict[str, JsonValue]"; expected "dict[str, object]"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:221: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+  src\trader\store\repos\primary_recovery.py:221: note: Consider using "Mapping" instead, which is covariant in the value type
+  src\trader\store\repos\primary_recovery.py:228: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:261: error: Argument 1 to "_uncertain_account_event" has incompatible type "dict[str, JsonValue]"; expected "dict[str, object]"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:261: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+  src\trader\store\repos\primary_recovery.py:261: note: Consider using "Mapping" instead, which is covariant in the value type
+  src\trader\store\repos\primary_recovery.py:267: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:583: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:584: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+  src\trader\store\repos\primary_recovery.py:585: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+  src\trader\recon\recon.py:1526: error: Subclass of "AsyncNativeAdoption" and "NativePrimaryObservation" cannot exist: would have incompatible method signatures  [unreachable]
+  src\trader\recon\recon.py:1528: error: Statement is unreachable  [unreachable]
+  src\trader\recon\recon.py:2037: error: Name "position_deadline" may be undefined  [possibly-undefined]
+  src\trader\sys\service\recon_runtime.py:1403: error: "object" has no attribute "scope"  [attr-defined]
+  src\trader\sys\service\recon_runtime.py:1403: error: "object" has no attribute "key"  [attr-defined]
+  src\trader\sys\service\recon_runtime.py:1405: error: "object" has no attribute "state"  [attr-defined]
+  tests\unit\scaffold\test_linux_gate_brain_composed.py:1742: error: Module "tests.unit.deploy.brain_signin_controls" does not explicitly export attribute "os"  [attr-defined]
+  tests\unit\scaffold\test_linux_gate_brain_composed.py:1768: error: Module "tests.unit.deploy.brain_signin_controls" does not explicitly export attribute "os"  [attr-defined]
+  Found 20 errors in 5 files (checked 22 source files)

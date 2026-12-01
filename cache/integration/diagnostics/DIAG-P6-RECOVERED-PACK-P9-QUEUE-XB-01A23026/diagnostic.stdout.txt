@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_recovered_management.py tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart tests/unit/service/test_lost_primary_native.py::test_account_clock_receipts_become_unknown_until_mode_recovers tests/unit/store/test_account_position_recovery.py
+................                                                         [100%]
+16 passed in 36.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T18:05:37.318713+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 237492, "steps": {"snapshot": {"exit": 0, "seconds": 96.6, "tail": "{\"files\": 3014, \"directories\": 211, \"skipped\": 0}", "files": 3014, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 39.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 16}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-RECOVERED-PACK-P9-QUEUE-XB-01A23026: pytest-B

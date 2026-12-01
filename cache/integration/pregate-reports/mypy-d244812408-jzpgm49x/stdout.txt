@@ -1,0 +1,27 @@
+src\trader_domain\recovered_primary.py:124: error: Left operand of "or" is always false  [redundant-expr]
+src\trader_domain\recovered_primary.py:259: error: Left operand of "or" is always false  [redundant-expr]
+src\trader\store\repos\primary_recovery.py:119: error: Argument 1 to "_uncertain_account_event" has incompatible type "dict[str, JsonValue]"; expected "dict[str, object]"  [arg-type]
+src\trader\store\repos\primary_recovery.py:119: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+src\trader\store\repos\primary_recovery.py:119: note: Consider using "Mapping" instead, which is covariant in the value type
+src\trader\store\repos\primary_recovery.py:170: error: Incompatible types in assignment (expression has type "RecoveredAccountPosition | None", variable has type "RecoveredAccountPosition")  [assignment]
+src\trader\store\repos\primary_recovery.py:171: error: Left operand of "or" is always false  [redundant-expr]
+src\trader\store\repos\primary_recovery.py:221: error: Argument 1 to "_uncertain_account_event" has incompatible type "dict[str, JsonValue]"; expected "dict[str, object]"  [arg-type]
+src\trader\store\repos\primary_recovery.py:221: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+src\trader\store\repos\primary_recovery.py:221: note: Consider using "Mapping" instead, which is covariant in the value type
+src\trader\store\repos\primary_recovery.py:228: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+src\trader\store\repos\primary_recovery.py:261: error: Argument 1 to "_uncertain_account_event" has incompatible type "dict[str, JsonValue]"; expected "dict[str, object]"  [arg-type]
+src\trader\store\repos\primary_recovery.py:261: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+src\trader\store\repos\primary_recovery.py:261: note: Consider using "Mapping" instead, which is covariant in the value type
+src\trader\store\repos\primary_recovery.py:267: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+src\trader\store\repos\primary_recovery.py:583: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+src\trader\store\repos\primary_recovery.py:584: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+src\trader\store\repos\primary_recovery.py:585: error: Argument 1 to "validate_json" of "TypeAdapter" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str | bytes | bytearray"  [arg-type]
+src\trader\recon\recon.py:1526: error: Subclass of "AsyncNativeAdoption" and "NativePrimaryObservation" cannot exist: would have incompatible method signatures  [unreachable]
+src\trader\recon\recon.py:1528: error: Statement is unreachable  [unreachable]
+src\trader\recon\recon.py:2037: error: Name "position_deadline" may be undefined  [possibly-undefined]
+src\trader\sys\service\recon_runtime.py:1403: error: "object" has no attribute "scope"  [attr-defined]
+src\trader\sys\service\recon_runtime.py:1403: error: "object" has no attribute "key"  [attr-defined]
+src\trader\sys\service\recon_runtime.py:1405: error: "object" has no attribute "state"  [attr-defined]
+tests\unit\scaffold\test_linux_gate_brain_composed.py:1742: error: Module "tests.unit.deploy.brain_signin_controls" does not explicitly export attribute "os"  [attr-defined]
+tests\unit\scaffold\test_linux_gate_brain_composed.py:1768: error: Module "tests.unit.deploy.brain_signin_controls" does not explicitly export attribute "os"  [attr-defined]
+Found 20 errors in 5 files (checked 22 source files)

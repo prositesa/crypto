@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_maintenance_lock_io.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_maintenance_lock_io.py::test_maintenance_owner_does_not_hold_its_ram_lock_during_actual_io", "kind": "failed", "fingerprint": "aed596579a295f84122e10fcfc091f14719d9ce8d39503c5d94cad08f04798b8", "lines": ["E   assert [True] == [False]", "E", "E     At index 0 diff: True != False", "E", "E     Full diff:", "E       [", "E     -     False,", "E     +     True,", "E       ]"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_maintenance_owner_does_not_hold_its_ram_lock_during_actual_io ______
+tests/safebox/gate/test_maintenance_lock_io.py:48: in test_maintenance_owner_does_not_hold_its_ram_lock_during_actual_io
+    assert seen_open == [False]
+E   assert [True] == [False]
+E     
+E     At index 0 diff: True != False
+E     
+E     Full diff:
+E       [
+E     -     False,
+E     +     True,
+E       ]
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_maintenance_lock_io.py::test_maintenance_owner_does_not_hold_its_ram_lock_during_actual_io
+1 failed in 1.96s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T18:05:44.306567+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86116, "steps": {"snapshot": {"exit": 0, "seconds": 36.5, "tail": "{\"files\": 3012, \"directories\": 211, \"skipped\": 0}", "files": 3012, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "gate/test_maintenance_lock_io.py::test_maintenance_owner_does_not_hold_its_ram_lock_during_actual_io", "kind": "failed", "fingerprint": "aed596579a295f84122e10fcfc091f14719d9ce8d39503c5d94cad08f04798b8", "lines": ["E   assert [True] == [False]", "E", "E     At index 0 diff: True != False", "E", "E     Full diff:", "E       [", "E     -     False,", "E     +     True,", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: gate/test_maintenance_lock_io.py::test_maintenance_owner_does_not_hold_its_ram_lock_during_actual_io
+RED DIAG-P6-MAINTENANCE-LOCK-IO-BEFORE-XB-01A23026: pytest-B: 3 finding(s)

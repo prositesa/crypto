@@ -1,0 +1,167 @@
+"""One root-approved plan-params membership x86 DIAG leg, with exact owned source custody.
+
+Prepare/read/compile this file freely. Only an explicitly approved execution of main() creates
+canonical evidence or launches the official Linux diagnostic. It never installs dependencies,
+loads model assets, edits product source, retries, or claims qualification/native inference.
+
+Full qualification profile and whole-phase acceptance remain OPEN. This test-only
+membership change requires no new source review; the original kappa review is retained
+through the root-supplied association JSON. These B/A diagnostics do not transfer or retag
+qualification. Invoke one leg per process; root scheduling permits at most two focused
+x86 jobs. No pool or additional job is created by this controller.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import traceback
+import zipfile
+from pathlib import Path
+from typing import Any
+
+CANON = Path("C:/Users/NSDAA/CRYPTO")
+STAGING = CANON / ".claude/worktrees/p10-l0-current-e4de"
+PARENT = CANON / ".cache/integration/p10-resume-20261201/plan-params-membership"
+EXPECTED_HEAD = "e078171eca283159758bf998e14a79ff50fa247f"
+EXPECTED_TREE = "d722e93b80803cb2c67f278bbd1d63b7f909b5b0"
+SCOPE = ("tests/architecture/test_plans_static.py",)
+OPEN = "Full qualification profile and whole-phase acceptance remain OPEN. This test-only membership B/A diagnostic does not transfer or retag qualification. Original kappa source review is retained through the root-supplied association JSON; no new source review is required."
+CONTROLLER_INPUT = {'path': 'C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-le2-alignment\\run_le2_merge_global_diagnostic.py', 'sha256': '0d2306c7177a01a7e8fa429a56540974666c4c1e367d269c5b3b5589ff6f9aa3', 'authority': 'Root-approved 0d2306 global B/A diagnostic controller'}
+
+
+def require(condition: bool, detail: str) -> None:
+    if not condition:
+        raise RuntimeError(detail)
+
+
+def hex_arg(length: int):
+    def parse(value: str) -> str:
+        if re.fullmatch(r"[0-9a-f]{" + str(length) + r"}", value) is None:
+            raise argparse.ArgumentTypeError(f"expected {length} lowercase hex characters")
+        return value
+    return parse
+
+
+def options() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--leg", required=True, choices=("B", "A"))
+    parser.add_argument("--head", required=True, type=hex_arg(40))
+    parser.add_argument("--tree", required=True, type=hex_arg(40))
+    parser.add_argument("--review", required=True, type=Path, help="Root-selected source/evidence association JSON; test-only membership retains original kappa review")
+    parser.add_argument("--review-sha256", required=True, type=hex_arg(64))
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = options()
+    require(args.head == EXPECTED_HEAD and args.tree == EXPECTED_TREE, "explicit source must match the pinned membership head/tree")
+    label = "DIAG-P10-PLAN-PARAMS-MEMBERSHIP-X" + args.leg
+    step_name = "pytest-" + args.leg
+    canon, staging = CANON.resolve(strict=True), STAGING.resolve(strict=True)
+    parent = (PARENT / args.leg).resolve()
+    source = (parent / "source").resolve()
+    require(source == parent / "source" and source.is_relative_to(canon), "owned source path escaped canonical parent")
+    spec = importlib.util.spec_from_file_location("p10_runtime_official_qualify", canon / "_wf/claude-85437152/qualify.py")
+    require(spec is not None and spec.loader is not None, "official qualify module unavailable")
+    q = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(q)
+    require(q.CANON.resolve() == canon, "official canonical workspace differs")
+    require(q.common_dir(staging) == q.common_dir(canon), "staging is not canonical repository worktree")
+    staged = q.receipt.ident(staging)
+    require(not staged["status_porcelain"] and staged["head"] == args.head and staged["tree"] == args.tree, "staging must be clean at the explicit head/tree")
+    require(q.receipt.git(canon, "rev-parse", "--verify", args.head + "^{tree}").stdout.strip() == args.tree, "pinned commit/tree differ")
+    review = args.review.resolve(strict=True)
+    review_raw = review.read_bytes()
+    require(hashlib.sha256(review_raw).hexdigest() == args.review_sha256, "review bytes differ from root-supplied pin")
+    output = canon / ".cache/integration/diagnostics" / label
+    archive_path = canon / ".cache/integration/run-logs" / (label + ".zip")
+    for candidate in (parent, source, output, archive_path, canon / ".cache/integration/qualifications" / label, canon / ".cache/integration/frozen" / label, canon / ".cache/linux-gate" / label):
+        require(not q.receipt.present(candidate), "existing run/source evidence preserved: " + str(candidate))
+    receipts = canon / ".cache/integration/receipts"
+    require(not any(p.name.startswith(label + ".") for p in (receipts.iterdir() if receipts.exists() else ())), "existing labelled receipt preserved")
+    require(source not in [Path(line[9:]).resolve() for line in q.receipt.git(canon, "worktree", "list", "--porcelain").stdout.splitlines() if line.startswith("worktree ")], "owned source already registered")
+    association = {"path": str(review), "sha256": args.review_sha256, "carrier_head": args.head, "carrier_tree": args.tree, "authority": "Root-supplied source/evidence association for test-only membership; original kappa review retained; no qualification transfer"}
+    record: dict[str, Any] = {"schema": "p10-plan-params-membership-diagnostic/1", "controller_input": CONTROLLER_INPUT, "status": "PREPARING", "qualification": "DIAGNOSTIC_NOT_QUALIFYING", "label": label, "leg": args.leg, "target": "x86", "head": args.head, "tree": args.tree, "source": str(source), "staging_observation": staged, "selected_scope": list(SCOPE), "review_association": association, "known_open": OPEN, "worktree_removed": False, "new_model_or_dependency_acquisition": False, "product_execution_on_windows": False}
+    result_path = parent / "results.json"
+    removed = False
+    parent.mkdir(parents=True, exist_ok=False)
+    try:
+        q.receipt.write_json(result_path, record)
+        print("Creating one exact owned detached source", flush=True)
+        q.receipt.git(canon, "worktree", "add", "--detach", str(source), args.head)
+        before = q.receipt.ident(source)
+        require(before["detached"] and not before["status_porcelain"] and before["head"] == args.head and before["tree"] == args.tree, "owned source identity is not exact clean detached")
+        require(q.common_dir(source) == q.common_dir(canon), "owned source common repository differs")
+        record.update(before=before, status="DIAGNOSTIC_RUNNING")
+        q.receipt.write_json(result_path, record)
+        command = [str(source), label, "--leg", args.leg, "--target", "x86", "--diagnostic", "--", *SCOPE]
+        print("Launching exactly one official non-qualifying Linux x86 diagnostic", flush=True)
+        code = q.main(command)  # The only execution path; no retry or alternative runner.
+        diagnostic = json.loads((output / "diagnostic.json").read_bytes())
+        process = json.loads((output / "diagnostic.process.json").read_bytes())
+        require(process.get("terminal") is True and process.get("exit") == diagnostic.get("exit") == code, "terminal diagnostic process/exit not proven")
+        require(diagnostic.get("status") == "DIAGNOSTIC_NOT_QUALIFYING" and diagnostic.get("label") == label and diagnostic.get("leg") == args.leg and diagnostic.get("target") == "x86", "official diagnostic identity differs")
+        require(diagnostic.get("head") == diagnostic.get("head_after") == args.head and diagnostic.get("status_before") == diagnostic.get("status_after") == [], "diagnostic source changed or dirty")
+        summaries = list((source / ".cache/linux-gate" / label).glob("run-*/summary.json"))
+        require(len(summaries) == 1, "one actual terminal Linux summary required")
+        summary_raw = summaries[0].read_bytes()
+        summary = json.loads(summary_raw)
+        require(summary.get("label") == label and summary.get("head") == args.head and summary.get("machine") == "x86_64", "Linux summary source/target differs")
+        verdict = "GREEN" if code == 0 else "RED"
+        expected_line = verdict + " " + label + ": " + step_name
+        if code != 0:
+            findings = summary.get("findings")
+            require(isinstance(findings, list) and bool(findings), "terminal RED has no actual findings")
+            expected_line += ": " + str(len(findings)) + " finding(s)"
+        require(summary.get("verdict") == verdict and diagnostic.get("result_lines") == [expected_line], "terminal verdict/result line differs")
+        report = summary["steps"][step_name]["report"]
+        require(report["exit_status"] == code, "actual pytest report exit differs")
+        after = q.receipt.ident(source)
+        require(after["detached"] and not after["status_porcelain"] and q.receipt.unchanged(before, after), "full owned source identity changed; preserve")
+        q.receipt.write_json(output / "terminal-source-observation.json", {"before": before, "after": after, "identity": "PROVEN_CLEAN_AND_UNCHANGED"})
+        q.receipt.write_json(output / "selected-scope-association.json", {"head": args.head, "tree": args.tree, "selected_scope": list(SCOPE), "review": association, "qualification": "DIAGNOSTIC_NOT_QUALIFYING", "known_open": OPEN})
+        archive, archive_sha = q.archive_logs(output, source, label)
+        with zipfile.ZipFile(archive) as saved:
+            require(saved.testzip() is None, "independent archive CRC failed")
+            member = "linux-gate/" + summaries[0].relative_to(source / ".cache/linux-gate" / label).as_posix()
+            require(saved.read(member) == summary_raw, "independent summary readback differs")
+            require(saved.read("workflow/diagnostic.json") == (output / "diagnostic.json").read_bytes(), "independent diagnostic readback differs")
+            hashes = {name: hashlib.sha256(saved.read(name)).hexdigest() for name in saved.namelist()}
+        require(hashlib.sha256(archive.read_bytes()).hexdigest() == archive_sha, "archive digest changed after readback")
+        refs = q.receipt.git(canon, "for-each-ref", "--contains", args.head, "--format=%(refname)", "refs/heads", "refs/remotes").stdout.splitlines()
+        require(bool(refs), "control commit has no retained branch/remote reference")
+        failures = report["failures"]
+        record.update(status="TERMINAL", exit=code, result_lines=diagnostic["result_lines"], verdict=verdict, after=after, source_identity="PROVEN_CLEAN_AND_UNCHANGED", outcomes=report["outcomes"], failures=failures, fingerprints=[row["fingerprint"] for row in failures if isinstance(row, dict) and "fingerprint" in row], skips=report["skips"], skip_ids=report.get("skip_ids", {}), deselected=report["deselected"], machine=summary["machine"], python=summary["python"], max_rss_kib=summary["max_rss_kib"], steps={name: {key: value for key, value in step.items() if key in ("exit", "seconds")} for name, step in summary["steps"].items()}, archive=str(archive), archive_sha256=archive_sha, archive_crc_and_source_bytes_verified=True, archive_member_sha256=hashes, archive_members=len(hashes), summary_sha256=hashlib.sha256(summary_raw).hexdigest(), retained_commit_refs=refs, official_install="Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads")
+        q.receipt.write_json(result_path, record)
+        if code != 0:
+            record["cleanup_deferred"] = "Nonzero terminal diagnostic: archived evidence and exact source preserved for root review; no automatic retry."
+            q.receipt.write_json(result_path, record)
+            print(json.dumps({"status": "TERMINAL_RED_PRESERVED", "results": str(result_path), "archive_sha256": archive_sha, "outcomes": report["outcomes"]}), flush=True)
+            return code
+        require(source.resolve() == parent.resolve() / "source" and source.resolve().is_relative_to(canon), "exact absolute removal target differs")
+        q.cleanup(source, parent, staging, before)
+        removed = True
+        registered = [Path(line[9:]).resolve() for line in q.receipt.git(canon, "worktree", "list", "--porcelain").stdout.splitlines() if line.startswith("worktree ")]
+        require(not q.receipt.present(source) and source.resolve() not in registered, "owned source cleanup/registration absence not proven")
+        record.update(worktree_removed=True, cleanup_method="official qualify.cleanup", worktree_registered_after=False)
+        q.receipt.write_json(result_path, record)
+        print(json.dumps({"status": record["status"], "qualification": record["qualification"], "head": args.head, "tree": args.tree, "outcomes": report["outcomes"], "archive": str(archive), "archive_sha256": archive_sha, "worktree_removed": True, "results": str(result_path), "results_sha256": hashlib.sha256(result_path.read_bytes()).hexdigest()}), flush=True)
+        return code
+    except BaseException as error:
+        record.update(status="ERROR_PRESERVED", error=f"{type(error).__name__}: {error}", worktree_removed=removed)
+        try:
+            q.receipt.write_json(result_path, record)
+        except BaseException as persistence_error:
+            error.add_note(f"result persistence also failed: {persistence_error}")
+        raise
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception:
+        traceback.print_exc()
+        raise SystemExit(3)

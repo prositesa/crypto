@@ -440,6 +440,29 @@ class SettingsRow:
                 raise ProfileError("settings overrides differ from B6")
 
 
+_READONLY_SETTINGS_POLICIES: Final = MappingProxyType(
+    {
+        "kimi.pre-call.v1": ("kimi_cli", "2.1.1"),
+        "copilot.pre-call.v1": ("copilot_cli", "1.0.95"),
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ReadonlySettingsPolicy:
+    """A closed account-policy selector; never a path, override or execution grant.
+
+    Copilot's row covers HOME, automatic updates and the configured disable-hooks
+    flag. Actual native/managed hook and MCP conformance remains unproved.
+    """
+
+    policy: str
+
+    def __post_init__(self) -> None:
+        if _text(self.policy) not in _READONLY_SETTINGS_POLICIES:
+            raise ProfileError("unknown readonly settings policy")
+
+
 @dataclass(frozen=True, slots=True)
 class LaunchProfile:
     """Trusted table metadata only. A complete pin is not a runtime digest attestation."""
@@ -463,7 +486,7 @@ class LaunchProfile:
     login: LoginRow | None = None
     logout: LogoutRow | None = None
     sign_in_prompts: tuple[str, ...] = ()
-    settings: SettingsRow | None = None
+    settings: SettingsRow | ReadonlySettingsPolicy | None = None
     account_operation_timeout_ms: int | None = None
     account_operation_registration: "AccountOperationRegistration | None" = None
 
@@ -510,8 +533,17 @@ class LaunchProfile:
     def _check_rows(self) -> None:  # noqa: C901, PLR0912 - Optional captured operation rows preserve all legacy row checks.
         """P78-2 R3 rows; each is optional, and a missing row keeps its use HELD."""
         if self.settings is not None:
-            if self.provider != "agy_cli" or type(self.settings) is not SettingsRow:
-                raise ProfileError("settings overrides belong only to agy")
+            if type(self.settings) is SettingsRow:
+                if self.provider != "agy_cli":
+                    raise ProfileError("settings overrides belong only to agy")
+            elif type(self.settings) is ReadonlySettingsPolicy:
+                if _READONLY_SETTINGS_POLICIES.get(self.settings.policy) != (
+                    self.provider,
+                    self.version,
+                ):
+                    raise ProfileError("readonly settings policy provider/version differs")
+            else:
+                raise ProfileError("unknown settings row type")
             self.settings.__post_init__()
         if self.stderr_cap_bytes is not None and _integer(self.stderr_cap_bytes) != (
             STDERR_CAP_BYTES
@@ -735,7 +767,10 @@ def _account(value: object) -> tuple[AccountEntry, ...]:
     return tuple(entries)
 
 
-def _settings(value: object) -> SettingsRow:
+def _settings(value: object) -> SettingsRow | ReadonlySettingsPolicy:
+    if type(value) is dict and "policy" in value:
+        policy = _mapping(value, frozenset({"policy"}))
+        return ReadonlySettingsPolicy(_text(policy["policy"]))
     row = _mapping(value, frozenset({"path", "overrides"}))
     overrides = _mapping(
         row["overrides"], frozenset({"enableTelemetry", "toolPermission", "useG1Credits"})

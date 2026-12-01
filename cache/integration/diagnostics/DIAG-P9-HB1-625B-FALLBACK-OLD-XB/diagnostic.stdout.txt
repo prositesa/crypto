@@ -1,0 +1,74 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_hb1_final_fallback.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]", "kind": "failed", "fingerprint": "068f95a161aa0185035066f635d656de517825cd8932f2603fac555d43dff5cf", "lines": ["E   AssertionError: two real FINAL hops must publish their actual outcome", "E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None", "E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]", "kind": "failed", "fingerprint": "068f95a161aa0185035066f635d656de517825cd8932f2603fac555d43dff5cf", "lines": ["E   AssertionError: two real FINAL hops must publish their actual outcome", "E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None", "E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]", "kind": "failed", "fingerprint": "0abfcb75915c68635d2eaad99513fe852b2937822ed514d325310aa8c9148c11", "lines": ["E   AssertionError: assert '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' == None", "E    +  where '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001200000000000, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_72b77c4b01e8c19c', sy"]}
+                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_actual_final_fallback_uses_the_last_issued_completion[known_refusal] ___
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:511: in run
+    assert result.reason is None, "two real FINAL hops must publish their actual outcome"
+E   AssertionError: two real FINAL hops must publish their actual outcome
+E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None
+E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason
+_ test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal] __
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:511: in run
+    assert result.reason is None, "two real FINAL hops must publish their actual outcome"
+E   AssertionError: two real FINAL hops must publish their actual outcome
+E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None
+E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason
+__ test_actual_final_fallback_uses_the_last_issued_completion[normal_absence] __
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:517: in run
+    assert decision.final_call_record_hash == (
+E   AssertionError: assert '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' == None
+E    +  where '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001200000000000, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_72b77c4b01e8c19c', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None), outcome_sha256='ecaf0b58aad6a481d104e710fd43ca55bf3812f411e126a011de4bea79642d20', episode_opened_record_hash='3ccb69ff7d8ba4e0471d8e40c53b806a8292761c9d04e86baaba81ceb2b4f904', final_call_record_hash='07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2', published=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=1792001200000), estimate=ClockEstimateV1(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=0, uncertainty_ns=0, rtt_ns=0, sample_age_ns=0, samples_usable=1, samples_held=1)), exchange_ms=1792001200000, unavailable_reason=None)).final_call_record_hash
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]
+3 failed in 24.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T18:27:31.761163+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122400, "steps": {"snapshot": {"exit": 0, "seconds": 62.0, "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}", "files": 3044, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 26.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]", "kind": "failed", "fingerprint": "068f95a161aa0185035066f635d656de517825cd8932f2603fac555d43dff5cf", "lines": ["E   AssertionError: two real FINAL hops must publish their actual outcome", "E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None", "E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]", "kind": "failed", "fingerprint": "068f95a161aa0185035066f635d656de517825cd8932f2603fac555d43dff5cf", "lines": ["E   AssertionError: two real FINAL hops must publish their actual outcome", "E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None", "E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]", "kind": "failed", "fingerprint": "0abfcb75915c68635d2eaad99513fe852b2937822ed514d325310aa8c9148c11", "lines": ["E   AssertionError: assert '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' == None", "E    +  where '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001200000000000, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_72b77c4b01e8c19c', sy"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]
+RED DIAG-P9-HB1-625B-FALLBACK-OLD-XB: pytest-B: 5 finding(s)

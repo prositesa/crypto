@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P11-STATEVER-503C7-B",
+ "label": "QUAL-P11-STATEVER-503C7-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P11-STATEVER-503C7-B",
+  "--",
+  "tests/unit/position/test_manager_exit_order.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T17:51:53Z",
+  "head": "503c740557be75971f6be9fe18a3b53792c457ea",
+  "tree": "7844653bce36ac92fc5731fd159d515077382345",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "1bf25aa0a7d6e40798008eeb5dff1c56245300d552bac10222b4a9b052fc08a2"
+ },
+ "after": {
+  "utc": "2026-12-01T17:52:47Z",
+  "head": "503c740557be75971f6be9fe18a3b53792c457ea",
+  "tree": "7844653bce36ac92fc5731fd159d515077382345",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "1bf25aa0a7d6e40798008eeb5dff1c56245300d552bac10222b4a9b052fc08a2"
+ },
+ "scope": {
+  "base": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/position/test_manager_exit_order.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/position/test_manager_exit_order.py"
+   ],
+   "required": [
+    "tests/unit/position/test_manager_exit_order.py"
+   ],
+   "pregate_stdout_sha256": "a28fd0b083fe70e560f123c83e1bfba4380f958f0137f3a2d81dd5fbacb0ef76",
+   "source_head": "503c740557be75971f6be9fe18a3b53792c457ea",
+   "source_tree": "7844653bce36ac92fc5731fd159d515077382345",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P11-STATEVER-503C7-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 660056
+}

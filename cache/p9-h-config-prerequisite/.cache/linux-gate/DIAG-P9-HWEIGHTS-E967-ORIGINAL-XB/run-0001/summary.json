@@ -1,0 +1,89 @@
+{
+ "label": "DIAG-P9-HWEIGHTS-E967-ORIGINAL-XB",
+ "head": "e967831188d1d1c46756108126c7c1dfde882de9",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.pool.w_clim_initial-default0-\"0\"-\"0.5\"-\"-0.001\"-\"0.501\"]",
+  "failed: tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.min_n_eff-150-50-2000-49-2001]",
+  "failed: tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.shrink_n0-300-50-5000-49-5001]",
+  "failed: tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.half_life_days-30-7-365-6-366]",
+  "failed: tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.step_cap-default4-\"0.01\"-\"0.5\"-\"0.009\"-\"0.501\"]"
+ ],
+ "started_utc": "2026-12-01T18:16:09.222280+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85652,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.5,
+   "tail": "{\"files\": 3040, \"directories\": 215, \"skipped\": 0}",
+   "files": 3040,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.pool.w_clim_initial-default0-\"0\"-\"0.5\"-\"-0.001\"-\"0.501\"]",
+      "kind": "failed",
+      "fingerprint": "67691276db5fa19fa37acc9b4b27a0ff10e55b85279a2451da41d7367b108b03",
+      "lines": [
+       "E   trader.config.errors.ConfigError: UNKNOWN_KEY ensemble.pool.w_clim_initial: not a registered key"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.min_n_eff-150-50-2000-49-2001]",
+      "kind": "failed",
+      "fingerprint": "618220c25e774a6da1b79fdd7330e4126fd68b63d3001b7b05cb6d0fc47816ce",
+      "lines": [
+       "E   trader.config.errors.ConfigError: UNKNOWN_KEY ensemble.weights.min_n_eff: not a registered key"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.shrink_n0-300-50-5000-49-5001]",
+      "kind": "failed",
+      "fingerprint": "08cef9853c48ee366c5fc7dd087625c29f009985aebf5f6247ddef5da6c9bd45",
+      "lines": [
+       "E   trader.config.errors.ConfigError: UNKNOWN_KEY ensemble.weights.shrink_n0: not a registered key"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.half_life_days-30-7-365-6-366]",
+      "kind": "failed",
+      "fingerprint": "93029a22ec26d5bef8c8c4b8c83ab19eb65a62909570e5f422bde86cea1e0f66",
+      "lines": [
+       "E   trader.config.errors.ConfigError: UNKNOWN_KEY ensemble.weights.half_life_days: not a registered key"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_h_weight_settings.py::test_declared_weight_settings_are_human_only_native_and_bounded[ensemble.weights.step_cap-default4-\"0.01\"-\"0.5\"-\"0.009\"-\"0.501\"]",
+      "kind": "failed",
+      "fingerprint": "75e54ba532815bd289879d675bc8ee6716f94dd867f3e2b20888aec510a86cf6",
+      "lines": [
+       "E   trader.config.errors.ConfigError: UNKNOWN_KEY ensemble.weights.step_cap: not a registered key"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

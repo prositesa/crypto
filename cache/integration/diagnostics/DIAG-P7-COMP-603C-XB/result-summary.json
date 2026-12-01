@@ -1,0 +1,255 @@
+{
+  "schema": "p7-diagnostic-summary-v1",
+  "label": "DIAG-P7-COMP-603C-XB",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "verdict": "RED",
+  "source_head": "603c9b10c538dfc511bbe6f90680755f97877055",
+  "source_before_after_clean": true,
+  "leg": "B",
+  "target": "x86",
+  "outcomes": {
+    "collect": 8,
+    "failed": 38,
+    "passed": 4227
+  },
+  "deselected": 0,
+  "skips": {},
+  "failure_facts": [
+    {
+      "id": "tests/unit/dash/test_http_static.py",
+      "kind": "collect",
+      "fingerprint": "134710316a187fba54f196cfcca0a4b6085ebae3fdd97cfe827ce6261f08f317"
+    },
+    {
+      "id": "tests/unit/dash/test_http_claude.py",
+      "kind": "collect",
+      "fingerprint": "134710316a187fba54f196cfcca0a4b6085ebae3fdd97cfe827ce6261f08f317"
+    },
+    {
+      "id": "tests/unit/dash/test_http_disable.py",
+      "kind": "collect",
+      "fingerprint": "134710316a187fba54f196cfcca0a4b6085ebae3fdd97cfe827ce6261f08f317"
+    },
+    {
+      "id": "tests/unit/dash/test_http_reads.py",
+      "kind": "collect",
+      "fingerprint": "134710316a187fba54f196cfcca0a4b6085ebae3fdd97cfe827ce6261f08f317"
+    },
+    {
+      "id": "tests/unit/dash/test_http_market_stream.py",
+      "kind": "collect",
+      "fingerprint": "b9ee0f257105a2da5d800a2057cd1343eb95807ce34a63ae21f74bcb8b9fe9ce"
+    },
+    {
+      "id": "tests/unit/dash/test_http_trade.py",
+      "kind": "collect",
+      "fingerprint": "134710316a187fba54f196cfcca0a4b6085ebae3fdd97cfe827ce6261f08f317"
+    },
+    {
+      "id": "tests/unit/dash/test_app.py",
+      "kind": "collect",
+      "fingerprint": "b9ee0f257105a2da5d800a2057cd1343eb95807ce34a63ae21f74bcb8b9fe9ce"
+    },
+    {
+      "id": "tests/unit/dash/test_server.py",
+      "kind": "collect",
+      "fingerprint": "134710316a187fba54f196cfcca0a4b6085ebae3fdd97cfe827ce6261f08f317"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_unpaired_watchdog_health_reaches_real_current_core_without_effects[GET]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_unpaired_watchdog_health_reaches_real_current_core_without_effects[HEAD]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_each_probe_rereads_original_lifecycle_without_caching_running",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable[172.31.0.1]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable[203.0.113.7]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[host-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[missing_host-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[duplicate_host-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[duplicate_cookie-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[query-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[body-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[length-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[transfer-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[method-405]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[scheme-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[client-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation[header_name-400]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[request_id]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[version]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[state]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[error]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[noncanonical]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[oversize]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[truncated]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success[trailing]",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_real_health_producer_error_is_empty503_and_genuine_producer_restores",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_after_actual_owned_cleanup",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_closed_health_owner_never_reuses_previous_running_result",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_transport_primary_retains_cleanup_secondary_and_unknown_debt",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_disconnect_before_empty_body_finishes_never_reaches_core",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_role_expectation_refuses_before_native_path_without_uid_credit",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_correlated_market_family_is_refused_as_public_health_reply",
+      "kind": "failed",
+      "fingerprint": "c8c04eb203367e99178a98fe021ae6c065a8db18624184d6c2dc05e68dc5f411"
+    },
+    {
+      "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]",
+      "kind": "failed",
+      "fingerprint": "7e0c8e1f67e56ae1e184941dd64f6f4ca8a95c747774c2788ad71fdad75cee56"
+    },
+    {
+      "id": "tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA1-clause]",
+      "kind": "failed",
+      "fingerprint": "bfa2b704a30e1eec8ab86f012ff52ada9538715df7341069c12dc28720e815dc"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "6939b21b1c49df52e2e2d019c0da95eeebafee8696ac2bad35510934ee5e315f"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "kind": "failed",
+      "fingerprint": "2f0e7e726443cc5fb9706451fa2aa9e2344336294e97fc04922df710a3dbe9e7"
+    },
+    {
+      "id": "tests/safebox/consent/test_sbx_si7.py::test_a_guard_step_up_keeps_live",
+      "kind": "failed",
+      "fingerprint": "61f31ca320dd6778dd9540f6df52d9737f4ecba85be5bfb63c7458bc219d92a8"
+    }
+  ],
+  "raw_summary_sha256": "f9851ccc4e09df4adf6be98ef1e007a5e4f001229cf23f1b1ea6fcbfbd370c6b",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-COMP-603C-XB.zip",
+  "archive_sha256": "0bc4c3a415b2f0c6630d279200dd924d9eaec1a0b1909637cd9c0fce3f194bb8",
+  "archive_byte_crc_and_source_recheck_verified": true,
+  "phase_accepted": false,
+  "qualification_accepted": false
+}

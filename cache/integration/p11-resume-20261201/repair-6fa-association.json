@@ -185,14 +185,16 @@
     "all_original_failed_cases_repaired_and_qualified": true,
     "unaffected_successes_reused_only_with_unchanged_inputs": true,
     "test_counts_added_or_relabelled": false,
-    "integrated_evidence_review": "CLOSED0_FOR_CURRENT_X86_REPAIR_CHAIN",
-    "native_component": "UNRUN",
+    "integrated_evidence_review": "CLOSED0_THROUGH503",
+    "native_component": "NOT_REQUIRED_SEPARATELY_CLOSING3038_FINAL_TRAIN",
     "native_genuine_start_order_durable_recovery": "OPEN_P6_P9_COMPOSITION",
     "whole_phase_final_train": "NOT_STARTED_PENDING_GENUINE_COMPOSITION",
-    "phase_acceptance": false
+    "phase_acceptance": false,
+    "through_qualified_head": "503c740557be75971f6be9fe18a3b53792c457ea",
+    "added_required_stale_version_mutant": "QUALIFIED_A40_B40"
   },
   "added_state_version_mutation": {
-    "head": "243b38d6f1182acf9ad6fe3dc2c6a8e80c5c08da",
+    "head": "503c740557be75971f6be9fe18a3b53792c457ea",
     "base": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
     "changed_inputs": [
       "docs/HANDOFF.md",
@@ -203,7 +205,7 @@
     "new_ordinary_and_mutant_tests": 2,
     "causal_test_review": "CLOSED0",
     "product_source_unchanged": true,
-    "qualification": "TEST_ONLY_STATIC_REPAIR_REQUIRES_CURRENT_SOURCE_PRE_GATE_AND_AFFECTED_B",
+    "qualification": "COMPLETE_AFFECTED_B_AND_REQUIRED_A",
     "native_required_now": false,
     "native_authority": "closingOP16-ACCEPT3038 nativeproofinthe integratedfinaltrain",
     "phase_acceptance": false,
@@ -222,6 +224,61 @@
         ],
         "mypy_diagnostics": 0
       }
-    ]
+    ],
+    "tree": "7844653bce36ac92fc5731fd159d515077382345",
+    "B": {
+      "label": "QUAL-P11-STATEVER-503C7-B",
+      "head": "503c740557be75971f6be9fe18a3b53792c457ea",
+      "tree": "7844653bce36ac92fc5731fd159d515077382345",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "required": [
+        "tests/unit/position/test_manager_exit_order.py"
+      ],
+      "passed": 40,
+      "deselected": 0,
+      "skipped": 0,
+      "archive_sha256": "47c2d3d015d07dc71784873b7426e73915179ee3028db6f3db075c9b4804b070",
+      "owned_frozen_removed": true
+    },
+    "A": {
+      "label": "QUAL-P11-STATEVER-503C7-A",
+      "head": "503c740557be75971f6be9fe18a3b53792c457ea",
+      "tree": "7844653bce36ac92fc5731fd159d515077382345",
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "required": [
+        "tests/unit/position/test_manager_exit_order.py"
+      ],
+      "passed": 40,
+      "deselected": 0,
+      "skipped": 0,
+      "archive_sha256": "4e02b3178489580beb50ad583538488bd6ad91de7bf0ed3aff042fd6da3eca9f",
+      "owned_frozen_removed": true
+    },
+    "causal_and_execution_evidence_review": "CLOSED0",
+    "product_rule_TOML_unchanged_since64bb": true
+  },
+  "docs_only_current_main_merge": {
+    "current_main": "4a7ba5d5cdae9d33b70436c262859bdef83e0f27",
+    "merge": "eac9de1ed423bd78325e581a79d1d653d835345d",
+    "changed_since_qualified": [
+      "docs/HANDOFF.md"
+    ],
+    "runtime_test_inputs_unchanged": true,
+    "phase_accepted": false
+  },
+  "final_documentation_carrier": {
+    "head": "cf0658bc9a7ab083f05586e315a15f28cc5c92b1",
+    "qualified_source": "503c740557be75971f6be9fe18a3b53792c457ea",
+    "paths_since_qualified": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-11/report.md"
+    ],
+    "runtime_test_rule_TOML_inputs_unchanged": true,
+    "documentation_consistency_check": "GREEN",
+    "phase_acceptance": false,
+    "latest_included_main": "46281d9cd23c40131098819899e9bfbfb315b4cd",
+    "latest_main_change": "P10 surge_params ownership row only"
   }
 }

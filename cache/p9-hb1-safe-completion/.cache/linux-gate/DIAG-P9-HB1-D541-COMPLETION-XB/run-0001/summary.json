@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-HB1-D541-COMPLETION-XB",
+ "head": "d54103ff58da60711e972191a7b163795b9d4853",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T17:53:34.432045+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118564,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 50.1,
+   "tail": "{\"files\": 3043, \"directories\": 215, \"skipped\": 0}",
+   "files": 3043,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 49.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 43
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

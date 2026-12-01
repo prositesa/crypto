@@ -1,0 +1,39 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-GUARD-CORE-STREAM-AFTER-CEILING-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "31097e50e733b2e6af839fd1e0997719f8d92dfb",
+ "status_before": [
+  " M deploy/router/supervisor_image.py",
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/runtime_inputs.py",
+  " M src/trader/sys/service/sbox_channel.py",
+  " M tests/unit/deploy/test_image_channel_profile.py",
+  " M tests/unit/service/test_sbox_policy_extended.py",
+  "?? src/trader/sys/service/guard_stream.py",
+  "?? tests/safebox/consent/test_ceiling_view_wire.py",
+  "?? tests/unit/service/test_guard_stream_composition.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-GUARD-CORE-STREAM-AFTER-CEILING-BEFORE-01A23026: pytest-B: 4 finding(s)"
+ ],
+ "status_after": [
+  " M deploy/router/supervisor_image.py",
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/runtime_inputs.py",
+  " M src/trader/sys/service/sbox_channel.py",
+  " M tests/unit/deploy/test_image_channel_profile.py",
+  " M tests/unit/service/test_sbox_policy_extended.py",
+  "?? src/trader/sys/service/guard_stream.py",
+  "?? tests/safebox/consent/test_ceiling_view_wire.py",
+  "?? tests/unit/service/test_guard_stream_composition.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "head_after": "31097e50e733b2e6af839fd1e0997719f8d92dfb"
+}

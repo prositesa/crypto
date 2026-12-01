@@ -1,0 +1,90 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_hb1_final_fallback.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]", "kind": "failed", "fingerprint": "74ece23d11e09ebc73b65b96406bba558e639dc2eddb807bb37001c6e5ac4cf4", "lines": ["E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None", "E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason", "E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')", "E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x?>.persist", "E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]", "kind": "failed", "fingerprint": "74ece23d11e09ebc73b65b96406bba558e639dc2eddb807bb37001c6e5ac4cf4", "lines": ["E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None", "E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason", "E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')", "E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x?>.persist", "E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]", "kind": "failed", "fingerprint": "74ece23d11e09ebc73b65b96406bba558e639dc2eddb807bb37001c6e5ac4cf4", "lines": ["E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None", "E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason", "E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')", "E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x?>.persist", "E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id"]}
+                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_actual_final_fallback_uses_the_last_issued_completion[known_refusal] ___
+tests/unit/brain/test_hb1_final_fallback.py:458: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:408: in run
+    result, finals = await discuss(given, terminal)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:336: in discuss
+    assert candidates.persist(cycle.cycle_id).reason is None
+E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None
+E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason
+E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')
+E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x758ef07df770>.persist
+E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id
+_ test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal] __
+tests/unit/brain/test_hb1_final_fallback.py:458: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:408: in run
+    result, finals = await discuss(given, terminal)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:336: in discuss
+    assert candidates.persist(cycle.cycle_id).reason is None
+E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None
+E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason
+E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')
+E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x758ef07d7890>.persist
+E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id
+__ test_actual_final_fallback_uses_the_last_issued_completion[normal_absence] __
+tests/unit/brain/test_hb1_final_fallback.py:458: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:408: in run
+    result, finals = await discuss(given, terminal)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:336: in discuss
+    assert candidates.persist(cycle.cycle_id).reason is None
+E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None
+E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason
+E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')
+E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x758eeff61590>.persist
+E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]
+3 failed in 11.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T18:19:57.342225+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120828, "steps": {"snapshot": {"exit": 0, "seconds": 86.0, "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}", "files": 3044, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]", "kind": "failed", "fingerprint": "74ece23d11e09ebc73b65b96406bba558e639dc2eddb807bb37001c6e5ac4cf4", "lines": ["E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None", "E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason", "E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')", "E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x?>.persist", "E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]", "kind": "failed", "fingerprint": "74ece23d11e09ebc73b65b96406bba558e639dc2eddb807bb37001c6e5ac4cf4", "lines": ["E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None", "E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason", "E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')", "E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x?>.persist", "E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]", "kind": "failed", "fingerprint": "74ece23d11e09ebc73b65b96406bba558e639dc2eddb807bb37001c6e5ac4cf4", "lines": ["E   AssertionError: assert 'POOL_WEIGHT_CELL_UNAVAILABLE' is None", "E    +  where 'POOL_WEIGHT_CELL_UNAVAILABLE' = CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE').reason", "E    +    where CandidateRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_WEIGHT_CELL_UNAVAILABLE') = persist('cyc_FKMEK42F3KGJT9RWC5GW9T5YKC')", "E    +      where persist = <trader.agent.brain.candidates.CandidateBook object at 0x?>.persist", "E    +      and   'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC' = CycleRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', state='COMPLETE', prediction_ids=('prd_2F98KY61307B8HW6ZSVR2GMK29', 'prd_87MD6JFDNET3A33RQE1RJVC34G', 'prd_BRVXQKA3E7GGG050CMZ8ECAFX5', 'prd_FMRA5B544STWQNDSY5ZTY2Y1SR', 'prd_SS7PCGE464EQEGR0GPCYJWJS7T', 'prd_V5RKEWM0M1BZFA0HC0DJDN7Q2H')).cycle_id"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]
+RED DIAG-P9-HB1-0D5E-FALLBACK-OLD-XB: pytest-B: 5 finding(s)

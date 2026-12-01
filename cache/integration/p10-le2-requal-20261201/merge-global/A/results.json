@@ -1,0 +1,110 @@
+{
+ "schema": "p10-le2-merge-global-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-plan-params\\run_plan_params_diagnostic.py",
+  "sha256": "a47c6790816db20dc5c5c5f1e010e618f309652f7395731ca8eb1fb8f1ca029a",
+  "authority": "Root-approved a47c plan-params positive controller"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-LE2-MERGE-GLOBAL-XA",
+ "leg": "A",
+ "target": "x86",
+ "head": "90dc974290719dfe370064bf433636014e5bdb07",
+ "tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\merge-global\\A\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T18:13:18Z",
+  "head": "90dc974290719dfe370064bf433636014e5bdb07",
+  "tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "f20b4ee21510dc3e7629fc7cedaec172113d0ea17ed8b877769d1d9517d72013"
+ },
+ "selected_scope": [
+  "tests/architecture/test_source_text.py",
+  "tests/architecture/test_tripwires.py"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\review-current.json",
+  "sha256": "b49b3fa523246966a22e12a94956b4f5ac8dfbd86f932ee0c4c6675d745d6066",
+  "carrier_head": "90dc974290719dfe370064bf433636014e5bdb07",
+  "carrier_tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Official full pre-gate on the exact merged source and qualification-owner admission of reviewed CDE + PR253 evidence reuse remain OPEN. These post-merge B/A diagnostic observations do not qualify or retag that evidence. Whole-phase acceptance remains OPEN.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T18:13:27Z",
+  "head": "90dc974290719dfe370064bf433636014e5bdb07",
+  "tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "f20b4ee21510dc3e7629fc7cedaec172113d0ea17ed8b877769d1d9517d72013"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-LE2-MERGE-GLOBAL-XA: pytest-A"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T18:19:38Z",
+  "head": "90dc974290719dfe370064bf433636014e5bdb07",
+  "tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "f20b4ee21510dc3e7629fc7cedaec172113d0ea17ed8b877769d1d9517d72013"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 194
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 295736,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 85.9
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 254.5
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-LE2-MERGE-GLOBAL-XA.zip",
+ "archive_sha256": "a2f8e19c10e76977e7c4c39c1c607dd1caed39e8149eed2020e3371d4fe8eadb",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "33b72879f39938bfe345c8d3852ab67cb100baf813ea443bb3da7c666edfcb8a",
+  "workflow/diagnostic.process.json": "eaf5f409c0c539058ac098e3fcc254f38001fff548d1ceee568ca51a2e9df839",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "9f70f2dcf93af0ac886e943e041406e1aae865ae5688d7447bfe37c225ec3d88",
+  "workflow/selected-scope-association.json": "2a2196d6aeae723046b0c603021fa03fa415822e8e97cfa77bbce26b8efe5f86",
+  "workflow/terminal-source-observation.json": "4662e69996e9512fabf643c070ff4d310f4fa392ac61fe6b9e616182ff5c8e08",
+  "linux-gate/run-0001/pytest-A.log": "7d74868e97ae80caccfa5a73c99b56e2404b282e808eba3e0792def003b72b61",
+  "linux-gate/run-0001/summary.json": "627cf92564863e1d0c092a2da91fb26e0b20da6df9ee499822e06a007cf5e363"
+ },
+ "archive_members": 8,
+ "summary_sha256": "627cf92564863e1d0c092a2da91fb26e0b20da6df9ee499822e06a007cf5e363",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-le2-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

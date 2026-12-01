@@ -1,0 +1,23 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-GUARD-CORE-STREAM-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "31097e50e733b2e6af839fd1e0997719f8d92dfb",
+ "status_before": [
+  " M src/trader/sys/service/runtime_inputs.py",
+  "?? tests/unit/service/test_guard_stream_composition.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-GUARD-CORE-STREAM-BEFORE-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/sys/service/runtime_inputs.py",
+  "?? tests/unit/service/test_guard_stream_composition.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "head_after": "31097e50e733b2e6af839fd1e0997719f8d92dfb"
+}

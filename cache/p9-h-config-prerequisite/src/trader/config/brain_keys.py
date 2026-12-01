@@ -194,6 +194,17 @@ ROUTING_MODE: Final = Key[RoutingMode](
     default=with_default(RoutingMode.CONFIG),
     source=_P9_SOURCE,
 )
+ENSEMBLE_POOL_W_CLIM_INITIAL: Final = _decimal("ensemble.pool.w_clim_initial", "0.25", "0", "0.5")
+ENSEMBLE_WEIGHTS_MIN_N_EFF: Final = _integer(
+    "ensemble.weights.min_n_eff", 150, 50, 2000, source=_P9_SOURCE
+)
+ENSEMBLE_WEIGHTS_SHRINK_N0: Final = _integer(
+    "ensemble.weights.shrink_n0", 300, 50, 5000, source=_P9_SOURCE
+)
+ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS: Final = _integer(
+    "ensemble.weights.half_life_days", 30, 7, 365, source=_P9_SOURCE
+)
+ENSEMBLE_WEIGHTS_STEP_CAP: Final = _decimal("ensemble.weights.step_cap", "0.10", "0.01", "0.5")
 P9_H_KEYS: Final[tuple[AnyKey, ...]] = (
     ENSEMBLE_MODE,
     ENSEMBLE_LOCAL_WEIGHT_CAP,
@@ -205,6 +216,11 @@ P9_H_KEYS: Final[tuple[AnyKey, ...]] = (
     EPISODE_ADVISOR_TIMEOUT_S,
     EPISODE_FINAL_TIMEOUT_S,
     ROUTING_MODE,
+    ENSEMBLE_POOL_W_CLIM_INITIAL,
+    ENSEMBLE_WEIGHTS_MIN_N_EFF,
+    ENSEMBLE_WEIGHTS_SHRINK_N0,
+    ENSEMBLE_WEIGHTS_HALF_LIFE_DAYS,
+    ENSEMBLE_WEIGHTS_STEP_CAP,
 )
 # PLAN5.4/B8: code defaults only; symbols are admitted against the actual Hub
 # before any forecast. Static configuration never claims exchangeInfo presence.

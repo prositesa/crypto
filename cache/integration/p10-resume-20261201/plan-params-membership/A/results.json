@@ -1,0 +1,111 @@
+{
+ "schema": "p10-plan-params-membership-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-le2-alignment\\run_le2_merge_global_diagnostic.py",
+  "sha256": "0d2306c7177a01a7e8fa429a56540974666c4c1e367d269c5b3b5589ff6f9aa3",
+  "authority": "Root-approved 0d2306 global B/A diagnostic controller"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XA",
+ "leg": "A",
+ "target": "x86",
+ "head": "e078171eca283159758bf998e14a79ff50fa247f",
+ "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership\\A\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T18:31:14Z",
+  "head": "e078171eca283159758bf998e14a79ff50fa247f",
+  "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+ },
+ "selected_scope": [
+  "tests/architecture/test_plans_static.py"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership-association.json",
+  "sha256": "252490e0a82e6531152bfcb19294bc0d297500f1bf946cb6e0fe122705ee11ec",
+  "carrier_head": "e078171eca283159758bf998e14a79ff50fa247f",
+  "carrier_tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+  "authority": "Root-supplied source/evidence association for test-only membership; original kappa review retained; no qualification transfer"
+ },
+ "known_open": "Full qualification profile and whole-phase acceptance remain OPEN. This test-only membership B/A diagnostic does not transfer or retag qualification. Original kappa source review is retained through the root-supplied association JSON; no new source review is required.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T18:31:25Z",
+  "head": "e078171eca283159758bf998e14a79ff50fa247f",
+  "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XA: pytest-A"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T18:33:17Z",
+  "head": "e078171eca283159758bf998e14a79ff50fa247f",
+  "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 148
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85664,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.7
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 22.8
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XA.zip",
+ "archive_sha256": "1b4f828ecf07b635cb3c2561ebba53b29b913646a7fa71420f694c5c2bc9ba1f",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "b9cc96a8e08363b88791176e2c7fddeb5dfe8662df726bd3fe3b531885dff336",
+  "workflow/diagnostic.process.json": "53f49caa2c66563a92d1775ea9b8dc1db3fea56149c469adb71051d30c2fd4e1",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "77e1f364eaaa07ec7b67bfe32bf0f9d47906592d7bf9a9b5560f90b6f28116b2",
+  "workflow/selected-scope-association.json": "96e209c1f755f99253c643168aa91e306442528b4461360112622ae6d32420bf",
+  "workflow/terminal-source-observation.json": "3158556fba4aa6b4a896269376bf7467945d0755b00504cbe4d2766a54609e00",
+  "linux-gate/run-0001/pytest-A.log": "8d9417263f9bbb2276c4d892b622e78d2cf32da6334d934b9a572fda2f0e8a44",
+  "linux-gate/run-0001/summary.json": "6ab3236a48ba666c85ce491a9e74cee281e6c518b89b0eddfac630bab9872751"
+ },
+ "archive_members": 8,
+ "summary_sha256": "6ab3236a48ba666c85ce491a9e74cee281e6c518b89b0eddfac630bab9872751",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/heads/codex/p10-surge-params-e4de",
+  "refs/remotes/origin/codex/p10-surge-params-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

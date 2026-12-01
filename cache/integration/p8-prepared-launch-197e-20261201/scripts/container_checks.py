@@ -62,7 +62,7 @@ LEGACY_V1_SOURCE_FILES: Final = (
     "deploy/router/brain_root_policy.py",
     "deploy/router/brain_release.py",
 )
-SOURCE_FILES: Final = (
+LEGACY_V1_IMAGE_SOURCE_FILES: Final = (
     "deploy/router/Dockerfile",
     "deploy/router/.dockerignore",
     "deploy/router/entrypoint.sh",
@@ -93,7 +93,16 @@ SOURCE_FILES: Final = (
     "deploy/router/sbox_tls_control.py",
     "deploy/router/sbox_health.py",
 )
+SOURCE_FILES: Final = (
+    *LEGACY_V1_IMAGE_SOURCE_FILES,
+    "src/trader_harness/providers/kimi/prep.py",
+    "src/trader_harness/providers/copilot/prep.py",
+)
 BAKED_FILES: Final = {
+    "/usr/local/lib/trader-vps/brain_kimi_prep.py": "src/trader_harness/providers/kimi/prep.py",
+    "/usr/local/lib/trader-vps/brain_copilot_prep.py": (
+        "src/trader_harness/providers/copilot/prep.py"
+    ),
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
     "/etc/ssh/sshd_config": "deploy/router/sshd_config",
     "/etc/profile.d/trader-vps.sh": "deploy/router/profile.sh",
@@ -581,9 +590,17 @@ def _context_tree(directory: Path) -> dict[str, bytes]:
     return result
 
 
+def _context_output_name(source: str) -> str:
+    """Map each closed original source to the basename emitted by its actual producer."""
+    for alias, path in context_builder.PROVIDER_PREP_FILES.items():
+        if source == path:
+            return alias
+    return source.removeprefix("deploy/router/")
+
+
 def _context_baked(files: Mapping[str, bytes]) -> dict[str, str]:
     """Closed COPY census, including every wrapper alias and original release artifacts."""
-    expected = {path: name.removeprefix("deploy/router/") for path, name in BAKED_FILES.items()}
+    expected = {path: _context_output_name(name) for path, name in BAKED_FILES.items()}
     wheels = sorted(
         name for name in files if name.startswith("safe-box-wheels/") and name.endswith(".whl")
     )
@@ -1857,7 +1874,10 @@ def validate_report(value: object) -> dict[str, object]:
         type(pins) is not dict
         or (
             set(pins) != set(SOURCE_FILES)
-            and not (value["v"] == 1 and set(pins) == set(LEGACY_V1_SOURCE_FILES))
+            and not (
+                value["v"] == 1
+                and set(pins) in (set(LEGACY_V1_SOURCE_FILES), set(LEGACY_V1_IMAGE_SOURCE_FILES))
+            )
         )
         or any(type(item) is not str or HEX.fullmatch(item) is None for item in pins.values())
     ):
@@ -1933,7 +1953,7 @@ def _report_context(value: object, pins: Mapping[str, object]) -> None:
         name for name in checked if name.startswith("safe-box-wheels/") and name.endswith(".whl")
     }
     expected = (
-        {name.removeprefix("deploy/router/") for name in SOURCE_FILES}
+        {_context_output_name(name) for name in SOURCE_FILES}
         | {
             context_builder.MANIFEST,
             "safe-box-wheels/safebox.lock",
@@ -1952,11 +1972,9 @@ def _report_context(value: object, pins: Mapping[str, object]) -> None:
         or any("/" in name.removeprefix("safe-box-wheels/") for name in wheels)
     ):
         raise ControlError("REPORT_CONTEXT")
-    if any(checked[name.removeprefix("deploy/router/")] != pin for name, pin in pins.items()):
+    if any(checked[_context_output_name(name)] != pin for name, pin in pins.items()):
         raise ControlError("REPORT_CONTEXT")
-    baked = {
-        path: checked[name.removeprefix("deploy/router/")] for path, name in BAKED_FILES.items()
-    }
+    baked = {path: checked[_context_output_name(name)] for path, name in BAKED_FILES.items()}
     baked.update({"/opt/wheels/safebox/" + Path(name).name: checked[name] for name in wheels})
     baked["/opt/wheels/safebox.lock"] = checked["safe-box-wheels/safebox.lock"]
     baked["/opt/bootstrap/" + WHEEL_NAME] = checked["sbox-bootstrap/" + WHEEL_NAME]

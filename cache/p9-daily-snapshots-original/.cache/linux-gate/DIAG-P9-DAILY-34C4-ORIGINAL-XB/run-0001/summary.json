@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P9-DAILY-34C4-ORIGINAL-XB",
+ "head": "34c4b6ee50f18c712c699e52e16f803946462a26",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_daily_snapshot_original.py::test_original_partial_batch_changed_policy_restart_is_held_without_original_plan",
+  "failed: tests/unit/brain/test_daily_snapshot_original.py::test_original_actual_late_v1_append_is_visible_by_payload_asof_only"
+ ],
+ "started_utc": "2026-12-01T18:09:50.954275+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90784,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.9,
+   "tail": "{\"files\": 3040, \"directories\": 215, \"skipped\": 0}",
+   "files": 3040,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_daily_snapshot_original.py::test_original_partial_batch_changed_policy_restart_is_held_without_original_plan",
+      "kind": "failed",
+      "fingerprint": "6f1f7749d60d6b47262b4cbad85ca1b2f5b43c4df10fb933c7e8b4d5cd541986",
+      "lines": [
+       "E   ValueError: a record belongs to the current journal day"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_daily_snapshot_original.py::test_original_actual_late_v1_append_is_visible_by_payload_asof_only",
+      "kind": "failed",
+      "fingerprint": "6f1f7749d60d6b47262b4cbad85ca1b2f5b43c4df10fb933c7e8b4d5cd541986",
+      "lines": [
+       "E   ValueError: a record belongs to the current journal day"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

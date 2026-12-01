@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-DAILY-766D-ORIGINAL-XB",
+ "head": "766d71e09a89126b9433506278e86822c4ff193f",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T18:17:09.500956+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89424,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 48.4,
+   "tail": "{\"files\": 3040, \"directories\": 215, \"skipped\": 0}",
+   "files": 3040,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

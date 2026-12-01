@@ -1,0 +1,104 @@
+{
+ "label": "DIAG-P9-HB1-E318-FALLBACK-OLD-XB",
+ "head": "e318dfbb23da0fefcfd06de59aafb1d3b15ea2fa",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]"
+ ],
+ "started_utc": "2026-12-01T18:12:10.253768+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117936,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.0,
+   "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}",
+   "files": 3044,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+      "kind": "failed",
+      "fingerprint": "0bbf27a4da8d2cfdacb7702e53b3d77098c0310fefaf7fe8f669fce052c7d4d2",
+      "lines": [
+       "E   AssertionError: assert {<ProviderId.GROK_CLI: 'grok_cli'>} == {<ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>}",
+       "E",
+       "E     Extra items in the right set:",
+       "E     <ProviderId.CODEX_CLI: 'codex_cli'>",
+       "E     <ProviderId.CLAUDE_CLI: 'claude_cli'>",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E     -     <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E     -     <ProviderId.CODEX_CLI: 'codex_cli'>,",
+       "E           <ProviderId.GROK_CLI: 'grok_cli'>,",
+       "E       }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+      "kind": "failed",
+      "fingerprint": "0bbf27a4da8d2cfdacb7702e53b3d77098c0310fefaf7fe8f669fce052c7d4d2",
+      "lines": [
+       "E   AssertionError: assert {<ProviderId.GROK_CLI: 'grok_cli'>} == {<ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>}",
+       "E",
+       "E     Extra items in the right set:",
+       "E     <ProviderId.CODEX_CLI: 'codex_cli'>",
+       "E     <ProviderId.CLAUDE_CLI: 'claude_cli'>",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E     -     <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E     -     <ProviderId.CODEX_CLI: 'codex_cli'>,",
+       "E           <ProviderId.GROK_CLI: 'grok_cli'>,",
+       "E       }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]",
+      "kind": "failed",
+      "fingerprint": "0bbf27a4da8d2cfdacb7702e53b3d77098c0310fefaf7fe8f669fce052c7d4d2",
+      "lines": [
+       "E   AssertionError: assert {<ProviderId.GROK_CLI: 'grok_cli'>} == {<ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>}",
+       "E",
+       "E     Extra items in the right set:",
+       "E     <ProviderId.CODEX_CLI: 'codex_cli'>",
+       "E     <ProviderId.CLAUDE_CLI: 'claude_cli'>",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E     -     <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E     -     <ProviderId.CODEX_CLI: 'codex_cli'>,",
+       "E           <ProviderId.GROK_CLI: 'grok_cli'>,",
+       "E       }"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-EXTENDED-READ-POLICY-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "aaf2127b30cc030a3647554e5ee2634be837d0d6",
+ "status_before": [
+  " M deploy/router/supervisor_image.py",
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/runtime_inputs.py",
+  " M src/trader/sys/service/sbox_channel.py",
+  " M tests/unit/deploy/test_image_channel_profile.py",
+  " M tests/unit/service/test_sbox_channel.py",
+  "?? src/trader_domain/charter.py",
+  "?? tests/unit/service/test_sbox_policy_extended.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-EXTENDED-READ-POLICY-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M deploy/router/supervisor_image.py",
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/runtime_inputs.py",
+  " M src/trader/sys/service/sbox_channel.py",
+  " M tests/unit/deploy/test_image_channel_profile.py",
+  " M tests/unit/service/test_sbox_channel.py",
+  "?? src/trader_domain/charter.py",
+  "?? tests/unit/service/test_sbox_policy_extended.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "head_after": "aaf2127b30cc030a3647554e5ee2634be837d0d6"
+}

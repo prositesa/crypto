@@ -79,12 +79,13 @@
     "repair1_B_A": "2340PASS/259PASS",
     "repair2_B": "87PASS/A_NOT_REQUIRED",
     "all_failed_cases_covered": true,
-    "native_or_whole_phase_accepted": false
+    "native_or_whole_phase_accepted": false,
+    "through_qualified_head": "503c740557be75971f6be9fe18a3b53792c457ea"
   },
   "retained_mutation_authority": {
     "OP17_late_review": "SATISFIED by actual old_pack mutant; closing3040 explicitly defines LATE olderpack/closedposition, actual current capturedpack binding bypass killed in original6faB",
     "elapsed_clock_extra_mutant_required": false,
-    "OP16_stale_state_ver": "NO_PRIOR_EXACT_KILL_RECEIPT_FOUND; bounded test-only direct post-Risk admission mutant in preparation",
+    "OP16_stale_state_ver": "QUALIFIED exact503 A40/B40; actual post-Risk predicate omitted, original pending-lifetime oracle kills it",
     "other_mutations": "existing6fa successful selection plus2f44 repairedactualfaultsites, no blanket replay"
   },
   "remaining_phase_verifier_facts": {
@@ -102,6 +103,10 @@
     "oracle": "actual filled3 moves v0qty10 to v1qty7; originalpending stays durable, no executionadmission; mutantstrictportrejectretiringpending triggers specific independentassertion",
     "cleanup": "releaseRisk, cancelonlyunfinished ownedtask, awaitnoncancellationfailuresvisible",
     "product_source_unchanged": true,
-    "execution": "PENDING_OFFICIAL_TERMINAL_NOT_A_PASS"
+    "execution": "B40_A40_GREEN_VERIFIED",
+    "qualified_head": "503c740557be75971f6be9fe18a3b53792c457ea",
+    "execution_evidence_review": "CLOSED0",
+    "A_archive_sha256": "4e02b3178489580beb50ad583538488bd6ad91de7bf0ed3aff042fd6da3eca9f",
+    "B_archive_sha256": "47c2d3d015d07dc71784873b7426e73915179ee3028db6f3db075c9b4804b070"
   }
 }

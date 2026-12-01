@@ -38,6 +38,11 @@ H_DEFAULTS: tuple[tuple[str, object, str], ...] = (
     ("debate.drift_sigma", Decimal("0.25"), "decimal"),
     ("episode.timeout_s.advisor", 150, "int"),
     ("episode.timeout_s.final", 210, "int"),
+    ("ensemble.pool.w_clim_initial", Decimal("0.25"), "decimal"),
+    ("ensemble.weights.min_n_eff", 150, "int"),
+    ("ensemble.weights.shrink_n0", 300, "int"),
+    ("ensemble.weights.half_life_days", 30, "int"),
+    ("ensemble.weights.step_cap", Decimal("0.10"), "decimal"),
 )
 H_NAMES = frozenset(name for name, _default, _kind in H_DEFAULTS)
 # Historical v2 names are the prior public scalar/tuple configuration contract.
@@ -162,6 +167,11 @@ def test_human_cycle_set_roundtrips_decimal_text_through_actual_file_and_journal
             aw.SettingChangeV2(key="debate.drift_sigma", value="0.5"),
             aw.SettingChangeV2(key="episode.timeout_s.advisor", value=120),
             aw.SettingChangeV2(key="episode.timeout_s.final", value=180),
+            aw.SettingChangeV2(key="ensemble.pool.w_clim_initial", value="0.3"),
+            aw.SettingChangeV2(key="ensemble.weights.min_n_eff", value=200),
+            aw.SettingChangeV2(key="ensemble.weights.shrink_n0", value=500),
+            aw.SettingChangeV2(key="ensemble.weights.half_life_days", value=60),
+            aw.SettingChangeV2(key="ensemble.weights.step_cap", value="0.05"),
         )
         wire = request(files, changes=changes)
         assert aw.decode_request(aw.encode_request(wire)) == wire
@@ -177,6 +187,8 @@ def test_human_cycle_set_roundtrips_decimal_text_through_actual_file_and_journal
             assert actual[change.key] == change.value
         assert type(actual["ensemble.local.weight_cap"]) is str
         assert type(actual["debate.drift_sigma"]) is str
+        assert type(actual["ensemble.pool.w_clim_initial"]) is str
+        assert type(actual["ensemble.weights.step_cap"]) is str
         (record,) = rows(journal)
         assert type(record) is BrainAdminRecord
         assert record.actor == "HUMAN"
@@ -243,6 +255,11 @@ def test_valid_plain_decimal_weights_keep_plain_canonical_text_after_human_write
         ("debate.drift_sigma", "NaN"),
         ("episode.timeout_s.advisor", 29),
         ("episode.timeout_s.final", 301),
+        ("ensemble.pool.w_clim_initial", "0.501"),
+        ("ensemble.weights.min_n_eff", 49),
+        ("ensemble.weights.shrink_n0", 5001),
+        ("ensemble.weights.half_life_days", 366),
+        ("ensemble.weights.step_cap", "0.009"),
     ],
 )
 def test_invalid_human_h_value_has_no_journal_file_or_runtime_effect(

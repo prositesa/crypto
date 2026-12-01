@@ -1,0 +1,77 @@
+{
+ "label": "DIAG-P9-HB1-7138-FALLBACK-OLD-XB",
+ "head": "7138b66d8f0a87552993248a5c5b2d14a3ceac97",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]"
+ ],
+ "started_utc": "2026-12-01T18:04:47.806761+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117916,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.9,
+   "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}",
+   "files": 3044,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+      "kind": "failed",
+      "fingerprint": "f1f2f2be7a47283614ef9e0937999e02f177b7be96679d5195d16e669de4b9a7",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = isinstance(None, Parsed)",
+       "E    +    where None = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+      "kind": "failed",
+      "fingerprint": "f1f2f2be7a47283614ef9e0937999e02f177b7be96679d5195d16e669de4b9a7",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = isinstance(None, Parsed)",
+       "E    +    where None = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]",
+      "kind": "failed",
+      "fingerprint": "f1f2f2be7a47283614ef9e0937999e02f177b7be96679d5195d16e669de4b9a7",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = isinstance(None, Parsed)",
+       "E    +    where None = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

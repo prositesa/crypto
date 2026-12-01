@@ -2,7 +2,8 @@
   "status": "REQUIRES_P6_HELD_CONFIGURATION_INTEGRATION",
   "authority": {
     "plan_closing": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md:3019",
-    "incorporated_row": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/SIMPLIFY-PROPOSAL-20261126.md:133"
+    "incorporated_row": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/SIMPLIFY-PROPOSAL-20261126.md:133",
+    "incorporated_replace_gap_correction": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/SIMPLIFY-PROPOSAL-20261126.md:67"
   },
   "current_fact": "PHASE_EXIT_NAMES registers only phases1/4/5; phase_gate.exit_names(11) refuses unregisteredphase",
   "required_phase11_check_names": [
@@ -18,18 +19,18 @@
     "verify_deadline_breaches": 0,
     "campaign_runs": 1000
   },
-  "execution_mapping": "fixed-seed OP16/OP18 SimExchange campaigns oncex86, RC-U aftereach; no default PASS and no native result inferred",
+  "execution_mapping": "fixed-seed OP16/OP18 SimExchange campaigns once on x86, including ONE ExitEngine-driven replace-gap campaign on shared E19 support; RC-U after each run; no default PASS and no native result inferred",
   "not_Settings_values": "phase.<nn>.exit.<name> remains unknown to Settings, only phase_gate result rows name thesechecks",
   "Settings_join": "13retained managekeys/fourParamSpecs/sevenfixednumeric/twoflags, K19auto_reduceabsent; registrationsandcadence/composition stillP6owner",
   "doc_corrections": {
-    "docs/README.md": "P11 replace-gap requirement removed; cite P5 replacement evidence, retain same two names/targets andfixedseed1000mapping",
-    "docs/ARCHITECTURE.md": "AR-P-11 exitcell restore same two names/targets plusamended evidence mapping"
+    "docs/README.md": "Retain ONE ExitEngine-driven replace-gap campaign on shared E19 support with RC-U after each run; reuse P5 replacement primitives while testing ExitEngine rate limits, not-applied/failed outcomes and ManageState consistency; retain both exit names/targets and fixed-seed1000 mapping",
+    "docs/ARCHITECTURE.md": "AR-P-11 retains both exit names/targets plus ONE ExitEngine-driven replace-gap campaign on shared E19 support and RC-U after each run; P5 primitive evidence remains reusable"
   },
   "ownership": "open exactPRdiffs242/246/217 retain document/config changes and P6 heldconfiguration/cleanup leases; no wholesale overwrite",
   "implementation_or_qualification_claimed": false,
   "candidate_patch": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p11-resume-20261201\\phase-exit-owner.patch",
-    "sha256": "32b5e10c1b8f304a742e94660df2d76a6a9e0863d24ccd5e3188795871c4e3e6",
+    "sha256": "4696b60516049f734e53569f88f763fdcc0b557c344e513d62be2e4ac69ff7f1",
     "paths": [
       "src/trader/config/keys.py",
       "docs/README.md",
@@ -38,7 +39,14 @@
     ],
     "base_source": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
     "application": "NOT_APPLIED_P6_CONFIGURATION_AND_OPEN_DOC_OWNER_WORK_PRESERVED",
-    "validation": "candidate Python AST only plus git apply --check below; no runtime/test acceptance",
-    "git_apply_check": "PASS_on64bb_source_without_application"
+    "validation": "Both candidate Python ASTs PASS with original key-registration/test hunks byte-identical; git apply --check --whitespace=error-all PASS; no runtime/test acceptance",
+    "git_apply_check": "PASS_oncf0658bc9a7ab083f05586e315a15f28cc5c92b1_without_application",
+    "validated_source": "cf0658bc9a7ab083f05586e315a15f28cc5c92b1"
+  },
+  "superseded_candidate": {
+    "sha256": "32b5e10c1b8f304a742e94660df2d76a6a9e0863d24ccd5e3188795871c4e3e6",
+    "state": "SUPERSEDED_DO_NOT_APPLY",
+    "reason": "The abbreviated table omitted the incorporated binding OP16-TESTS skeptic correction; one ExitEngine-driven replace-gap campaign must remain.",
+    "prior_source_available": "sync-state8837 (Root-preserved association); no backup copy or old receipt rewritten"
   }
 }

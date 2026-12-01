@@ -1,0 +1,43 @@
+{
+  "kind": "TEST_ONLY_EXISTING_L0_MEMBERSHIP_ASSOCIATION",
+  "head": "e078171eca283159758bf998e14a79ff50fa247f",
+  "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+  "base_source": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+  "changed_paths": [
+    "tests/architecture/rules/plans_static.py",
+    "tests/architecture/test_plans_static.py"
+  ],
+  "actual_diff": "diff --git a/tests/architecture/rules/plans_static.py b/tests/architecture/rules/plans_static.py\nindex 7caa14268b..1c3284be21 100644\n--- a/tests/architecture/rules/plans_static.py\n+++ b/tests/architecture/rules/plans_static.py\n@@ -34,6 +34,7 @@ L0_PLAN_FILES: Final = frozenset(\n         \"plan_vocab\",\n         \"arming\",\n         \"plan_eval\",\n+        \"plan_params\",\n         \"rule_specs\",\n         \"scan_vocab\",\n         \"scan_features\",\ndiff --git a/tests/architecture/test_plans_static.py b/tests/architecture/test_plans_static.py\nindex 2eeb856e66..21bdd9747b 100644\n--- a/tests/architecture/test_plans_static.py\n+++ b/tests/architecture/test_plans_static.py\n@@ -500,6 +500,7 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:\n     retained = {\n         \"src/trader_domain/plan_vocab.py\",\n         \"src/trader_domain/plan_eval.py\",\n+        \"src/trader_domain/plan_params.py\",\n         \"src/trader_domain/scan_features.py\",\n         \"src/trader_domain/scan_vocab.py\",\n         \"src/trader_domain/scan_rank.py\",",
+  "unchanged_source_and_direct_tests": {
+    "src/trader_domain/plan_params.py": "831ec6065bb15b8a7f70224e0dafdbc738a141ca933c8be6b7dce30f88217463",
+    "tests/unit/trigger/test_plan_params.py": "513ede9f1f185ddb5303c44e41270d647e3a2f5312eb73d50f7632bf76ff3e58"
+  },
+  "prior_source_review": {
+    "path": "p10-resume-20261201/review-plan-params-current.json",
+    "sha256": "269e2496331e4ff4c8f831203bb94d7a1e16940f8be366ec300dc6b15a84005d",
+    "status": "CLOSED0 for4f4; actual14PASS and partialM10 retained at actualsources"
+  },
+  "owner_release": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p11-resume-20261201\\p10-plan-membership-response.json",
+    "sha256": "f11d5859f682099fb7e41780cd3c82f280eb9b527da3809b8b93b554d76b97ca",
+    "decision": {
+      "request": "P10 plan-params-static-membership.patch d040891a",
+      "status": "REVIEWED_EXACT_TWO_HUNKS_RELEASED_FOR_P10_ACTUAL_PLAN_PARAMS_CARRIER",
+      "paths": [
+        "tests/architecture/rules/plans_static.py",
+        "tests/architecture/test_plans_static.py"
+      ],
+      "additions": [
+        "plan_params",
+        "src/trader_domain/plan_params.py"
+      ],
+      "preserve": "all existing10P11manageL0leaves andPLNguards/pins; no wholefile replacement",
+      "P11_current_fact": "plan_params.py absent at64bb, so unconditional retained<=files pin would fail onP11without the module",
+      "release": "P10 may apply only the two reviewedhunks onitsownactualmodulecarrier andreturnqualifiedsuccessor; P11 doesnotconsume an absentmodule",
+      "qualification_transferred": false
+    }
+  },
+  "patch_sha256": "d040891a502f4478c735f80e7aec3e9621565df5e8c3cd698d0ef3db6982bafb",
+  "review_rule": "No new source review required for test-only membership; only exact released additions, no whole-file replacement or changed PLN guard. Existing P11 branch work remains untouched.",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING; full profile/runtime/phase acceptance OPEN"
+}

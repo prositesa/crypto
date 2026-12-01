@@ -280,7 +280,13 @@ def test_paused_real_writer_keeps_core_responsive_and_cancelled_commit_owned(
             assert restored == history[0]
             count = await owner.writer.run(
                 lambda writer: len(
-                    AuditLog(writer, owner.clock).rows_with_prefix(MANAGEMENT_STATE_ACTION)
+                    [
+                        payload
+                        for action, payload in AuditLog(writer, owner.clock).rows_with_prefix(
+                            "execution.position-management."
+                        )
+                        if action == MANAGEMENT_STATE_ACTION
+                    ]
                 )
             )
             assert count == 1
@@ -373,7 +379,13 @@ def test_late_second_observer_cannot_release_a_new_paused_writer_job(  # noqa: P
             assert restored == successor
             count = await owner.writer.run(
                 lambda writer: len(
-                    AuditLog(writer, owner.clock).rows_with_prefix(MANAGEMENT_STATE_ACTION)
+                    [
+                        payload
+                        for action, payload in AuditLog(writer, owner.clock).rows_with_prefix(
+                            "execution.position-management."
+                        )
+                        if action == MANAGEMENT_STATE_ACTION
+                    ]
                 )
             )
             assert count == (1 if old_fails else 2)

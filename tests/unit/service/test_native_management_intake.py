@@ -16,6 +16,7 @@ from trader.agent.brain.management import ManagementReviewDelivery
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.primary_recovery import PrimaryRecoveryError, record_account_review_intake
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import content_id
@@ -28,7 +29,9 @@ def _delivery() -> ManagementReviewDelivery:
     request = management_request(pack)
     digest = hashlib.sha256(b"public management intake test").hexdigest()
     return ManagementReviewDelivery(
-        delivery_ref=content_id("rvd_", {"test": "original delivery"}),
+        delivery_ref=content_id(
+            "rvd_", {"request_record_hash": digest, "result_record_hash": digest}
+        ),
         scope=request.scope,
         request_id=request.request_id,
         request_record_hash=digest,
@@ -232,3 +235,106 @@ def test_failed_full_intake_retains_original_error_and_rolls_back(tmp_path: Path
             )
         )
         assert not rows
+
+
+def test_unavailable_after_full_rollback_allows_explicit_original_retry(tmp_path: Path) -> None:
+    with _actual_case(tmp_path) as case:
+        machine = OrderMachineRepository(
+            case.store.core_writer,
+            boot_id="test-boot",
+            timeout_ms=case.store.journal_timeout_ms,
+            settle_window_ns=SETTLE_NS,
+        )
+        owner = NativeLocalStateSource(
+            case.store, case.bundle.financial, machine, book=RiskBook.LIVE, venue_id=VenueId.BINANCE
+        )
+        delivery = _delivery()
+        calls: list[str] = []
+
+        class ActualUnavailableError(ValueError):
+            pass
+
+        def unavailable(writer: WriterConnection) -> str:
+            calls.append("rollback")
+            try:
+                with writer.transaction():
+                    AuditLog(writer, case.clock).append_pending(
+                        "test.unavailable-intake", {}, AuditContext("test", "management")
+                    )
+                    raise ActualUnavailableError  # noqa: TRY301 -- Exercise actual FULL rollback.
+            except ActualUnavailableError:
+                return "UNAVAILABLE"
+
+        def retry(writer: WriterConnection) -> str:
+            calls.append("explicit retry")
+            with writer.transaction():
+                AuditLog(writer, case.clock).append_pending(
+                    "test.retry-intake", {}, AuditContext("test", "management")
+                )
+            return "NO_EFFECT"
+
+        async def run() -> None:
+            await owner.start(case.settings)
+            try:
+                assert await owner.transact(delivery, unavailable) == "UNAVAILABLE"
+                assert await owner.transact(delivery, retry) == "NO_EFFECT"
+            finally:
+                await owner.quiesce()
+
+        asyncio.run(run())
+        assert calls == ["rollback", "explicit retry"]
+        rows = case.store.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT action FROM audit_log WHERE action IN (?, ?) ORDER BY action",
+                ("test.unavailable-intake", "test.retry-intake"),
+            )
+        )
+        assert rows == [("test.retry-intake",)]
+
+
+def test_actual_intake_rejects_new_invalid_delivery_ref(tmp_path: Path) -> None:
+    with _actual_case(tmp_path) as case:
+        machine = OrderMachineRepository(
+            case.store.core_writer,
+            boot_id="test-boot",
+            timeout_ms=case.store.journal_timeout_ms,
+            settle_window_ns=SETTLE_NS,
+        )
+        owner = NativeLocalStateSource(
+            case.store, case.bundle.financial, machine, book=RiskBook.LIVE, venue_id=VenueId.BINANCE
+        )
+        delivery = _delivery()
+
+        def commit(writer: WriterConnection, item: ManagementReviewDelivery) -> str:
+            with writer.transaction():
+                return record_account_review_intake(
+                    writer,
+                    case.clock,
+                    delivery_ref=item.delivery_ref,
+                    request_id=item.request_id,
+                    request_record_hash=item.request_record_hash,
+                    dispatch_record_hash=item.dispatch_record_hash,
+                    invocation_record_hash=item.invocation_record_hash,
+                    result_record_hash=item.result_record_hash,
+                    evidence_ref=item.scope.evidence_ref,
+                    deadline_utc_ns=item.scope.deadline_utc_ns,
+                    versions=tuple((row.trade_ref, row.state_ver) for row in item.scope.positions),
+                    apply_pending=None,
+                )
+
+        async def run() -> None:
+            await owner.start(case.settings)
+            try:
+                assert (
+                    await owner.transact(delivery, lambda writer: commit(writer, delivery))
+                    == "EXPIRED"
+                )
+                invalid = replace(
+                    delivery, delivery_ref=content_id("rvd_", {"test": "different invalid ref"})
+                )
+                with pytest.raises(PrimaryRecoveryError, match="RECOVERY_REVIEW_INTAKE_INVALID"):
+                    await owner.transact(invalid, lambda writer: commit(writer, invalid))
+            finally:
+                await owner.quiesce()
+
+        asyncio.run(run())

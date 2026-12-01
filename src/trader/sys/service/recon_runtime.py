@@ -864,7 +864,14 @@ class NativeLocalStateSource:
         result = bridge.result()
         if type(result) is not str:
             raise NativeReconHeldError("RECON_MANAGEMENT_INTAKE_RESULT_REQUIRED")
-        capture.observed = True
+        if result == "UNAVAILABLE":
+            # The DB-only intake callback returns this only after its original
+            # transaction rolled back. A later explicit drain may try the same
+            # immutable delivery; no new execution horizon is issued here.
+            if self._management_intake is capture:
+                self._management_intake = None
+        else:
+            capture.observed = True
         return result
 
     async def collect_recovered_risk(

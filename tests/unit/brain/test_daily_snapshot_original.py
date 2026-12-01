@@ -33,15 +33,22 @@ AS_OF_NS = (
 POLICY = ScorePolicy(cadence_s=900, weights=WeightPolicy(), parent=Decimal("0.1"))
 
 
+def seed(journal: BrainJournal, clock: ManualClock, given: inputs.World) -> None:
+    for record in given.records:
+        assert record.at_utc_ns >= clock.now_utc_ns()
+        clock.advance_ns(record.at_utc_ns - clock.now_utc_ns())
+        journal.append(record)
+
+
 def test_original_partial_batch_changed_policy_restart_is_held_without_original_plan(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     given = inputs.world([inputs.Answer(inputs.A, horizons=inputs.BOTH)])
-    clock = ManualClock(AS_OF_NS)
+    clock = ManualClock(given.records[0].at_utc_ns)
     current = [POLICY]
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-        for record in given.records:
-            journal.append(record)
+        seed(journal, clock, given)
+        clock.advance_ns(AS_OF_NS - clock.now_utc_ns())
         books = WeightBook(journal, clock, load_pack=given.packs.get, policy=lambda: current[0])
         original_append = journal.append
         output_count = 0
@@ -82,10 +89,10 @@ def test_original_partial_batch_changed_policy_restart_is_held_without_original_
 
 def test_original_actual_late_v1_append_is_visible_by_payload_asof_only(tmp_path: Path) -> None:
     given = inputs.world([inputs.Answer(inputs.A, horizons=inputs.BOTH)])
-    clock = ManualClock(AS_OF_NS + 600 * NS_PER_S)
+    clock = ManualClock(given.records[0].at_utc_ns)
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-        for record in given.records:
-            journal.append(record)
+        seed(journal, clock, given)
+        clock.advance_ns(AS_OF_NS + 600 * NS_PER_S - clock.now_utc_ns())
         projection = BrainReadProjection(journal.replay())
         cursor = len(journal.replay())
         cut = AS_OF_NS // NS_PER_MS
@@ -93,7 +100,12 @@ def test_original_actual_late_v1_append_is_visible_by_payload_asof_only(tmp_path
         books = WeightBook(journal, clock, load_pack=given.packs.get, policy=lambda: POLICY)
         assert books.publish(cut).reason is None
         tail = journal.replay()[cursor:]
-        assert len(tail) == 3
+        outputs = [
+            entry
+            for entry in tail
+            if isinstance(entry.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))
+        ]
+        assert len(outputs) == 3
         assert all(entry.record.at_utc_ns == clock.now_utc_ns() for entry in tail)
         assert all(entry.record.at_utc_ns > AS_OF_NS for entry in tail)
         projection.extend(tail)

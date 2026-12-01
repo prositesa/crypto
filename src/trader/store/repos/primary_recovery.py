@@ -21,7 +21,7 @@ _ACTION = "execution.primary-recovery.observed"
 
 
 def recovered_from_audit(audit: AuditLog) -> tuple[RecoveredPrimary, ...]:
-    by_client: dict[str, RecoveredPrimary] = {}
+    by_order: dict[tuple[object, object, str], RecoveredPrimary] = {}
     for action, payload in audit.rows_with_prefix("execution.primary-recovery."):
         if action != _ACTION or set(payload) != {"recovery_json", "receive_boot_id", "received_ns"}:
             raise PrimaryRecoveryError("RECOVERY_AUDIT_CHANGED")
@@ -29,21 +29,22 @@ def recovered_from_audit(audit: AuditLog) -> tuple[RecoveredPrimary, ...]:
         if type(encoded) is not str:
             raise PrimaryRecoveryError("RECOVERY_AUDIT_CHANGED")
         value = _CODEC.validate_json(encoded, strict=True)
-        client = value.order.client_id
-        if client is None or _CODEC.dump_json(value).decode("ascii") != encoded:
+        if _CODEC.dump_json(value).decode("ascii") != encoded:
             raise PrimaryRecoveryError("RECOVERY_AUDIT_CHANGED")
-        previous = by_client.get(client)
+        identity = (value.order.scope, value.order.key, value.order.order_id)
+        previous = by_order.get(identity)
         if previous is not None:
             _check_successor(previous, value)
-        by_client[client] = value
-    return tuple(by_client.values())
+        by_order[identity] = value
+    return tuple(by_order.values())
 
 
 def _check_successor(previous: RecoveredPrimary, current: RecoveredPrimary) -> None:
     after, before = current.order, previous.order
     if (
-        (before.scope, before.key, before.order_id, before.side, before.quantity)
-        != (after.scope, after.key, after.order_id, after.side, after.quantity)
+        (before.scope, before.key, before.order_id, before.client_id, before.side, before.quantity)
+        != (after.scope, after.key, after.order_id, after.client_id, after.side, after.quantity)
+        or current.origin != previous.origin
         or current.original_response != previous.original_response
         or before.executed_quantity > after.executed_quantity
         or any(row not in current.fills for row in previous.fills)
@@ -64,16 +65,15 @@ def record_recovered(
         (
             row
             for row in recovered_from_audit(audit)
-            if row.order.client_id == recovered.order.client_id
+            if (row.order.scope, row.order.key, row.order.order_id)
+            == (recovered.order.scope, recovered.order.key, recovered.order.order_id)
         ),
         None,
     )
     if previous is not None:
         _check_successor(previous, recovered)
         if (
-            previous.order == recovered.order
-            and previous.fills == recovered.fills
-            and previous.working_stop == recovered.working_stop
+            previous == recovered
         ):
             return
     receipts = [

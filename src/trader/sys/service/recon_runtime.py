@@ -75,6 +75,7 @@ from trader_domain.recovered_primary import (
     PrimaryRecoveryError,
     RecoveredPrimary,
     RecoveredWorkingStop,
+    recover_account,
     recover_primary,
 )
 from trader_domain.risk_codes import RiskCode
@@ -1343,23 +1344,54 @@ class NativeLocalStateSource:
         if read.book is not RiskBook.LIVE or not read.full:
             return ()
         known = {order.client_id for order in local.orders}
+        open_keys = {
+            position.key
+            for packet in read.segments
+            if packet.positions is not None
+            and packet.positions.complete
+            and packet.positions.result.outcome.data_trustworthy
+            and packet.positions.result.snapshot is not None
+            for position in packet.positions.result.snapshot
+            if position.signed_quantity != 0
+        }
         candidates = {
-            (fill.key, fill.client_id)
+            (fill.key, fill.order_id, fill.client_id)
             for fill in fills
-            if fill.client_id is not None
-            and fill.client_id not in known
-            and fill.ownership is Ownership.OWN
-            and ClientBinding(fill.scope, fill.key, fill.client_id).role is ClientIdRole.ENT
+            if fill.key in open_keys
+            and (fill.client_id is None or fill.client_id not in known)
         }
         found: list[RecoveredPrimary] = []
-        for key, client in sorted(
-            candidates, key=lambda row: (row[0].segment.value, row[0].symbol, row[1])
+        for key, order_id, client in sorted(
+            candidates, key=lambda row: (row[0].segment.value, row[0].symbol, row[1], row[2] or "")
         ):
-            body = await self._original_status(key, client, deadline)
-            if body is None:
+            prior = next(
+                (
+                    row for row in local.recovered
+                    if row.order.key == key and row.order.order_id == order_id
+                ),
+                None,
+            )
+            original = client is not None and client.startswith(ClientIdRole.ENT.value) and any(
+                row.key == key
+                and row.order_id == order_id
+                and row.client_id == client
+                and row.ownership is Ownership.OWN
+                for row in fills
+            )
+            body = (
+                await self._original_status(key, client, deadline)
+                if original
+                and client is not None
+                and (prior is None or prior.origin == "ORIGINAL_PRIMARY")
+                else None
+            )
+            if prior is not None and prior.origin == "ORIGINAL_PRIMARY" and body is None:
                 raise NativeReconHeldError("RECON_LOST_PRIMARY_ORIGINAL_SENT_REQUIRED")
-            prior = next((row for row in local.recovered if row.order.client_id == client), None)
-            observed = recover_primary(read, key, client, body, prior)
+            observed = (
+                recover_primary(read, key, client, body, prior)
+                if body is not None and client is not None
+                else recover_account(read, key, order_id, prior)
+            )
             stop = await self._working_guard_stop(observed, read, deadline)
             found.append(replace(observed, working_stop=stop))
         return tuple(found)

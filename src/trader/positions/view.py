@@ -10,10 +10,10 @@ Filled in: Phase 11 (AR-P-11), task OP18: the pure projection only. Serving it (
 when the caller has one, an OBSERVED mark. It opens no journal, reads no clock, market or venue,
 and grants no authority. Every number is the existing producer's: the R of a price is
 ``manage_eval.r_multiple``, the hard deadline ``manage_eval.hard_deadline``, the remaining risk
-``manage_eval.risk_usd`` and the PnL P4's ``risk_money.linear_pnl`` (quote asset, a linear
-contract: no contract size) or ``risk_money.inverse_pnl`` (coin, an inverse one). Without a mark
-the row has no price, R or PnL. A journal that lists a completed intent as pending contradicts
-itself and is refused, never shown as an open order. AR-P-11: trader.positions and L0 only.
+``manage_eval.risk_usd`` and the PnL P4's ``risk_money.linear_pnl`` in the quote asset of a
+linear contract. A contract size is refused at the view boundary. Without a mark the row has no
+price, R or PnL. A journal that lists a completed intent as pending contradicts itself and is
+refused, never shown as an open order. AR-P-11: trader.positions and L0 only.
 """
 
 from decimal import Decimal
@@ -27,8 +27,7 @@ from trader.positions.manager import (
 )
 from trader_domain.manage_eval import hard_deadline, r_multiple, risk_usd
 from trader_domain.manage_view import ManagedPositionRow, ManagementOrderRow, PnlUnit
-from trader_domain.manage_vocab import ExitProfile, ManageFilters
-from trader_domain.risk_money import inverse_pnl, linear_pnl
+from trader_domain.risk_money import linear_pnl
 
 
 def position_row(record: ManagementRecord, *, mark: Decimal | None = None) -> ManagedPositionRow:
@@ -37,8 +36,8 @@ def position_row(record: ManagementRecord, *, mark: Decimal | None = None) -> Ma
 
     Raises:
         TypeError: ``record`` is not a native ``ManagementRecord`` or holds a non-native state.
-        ValueError: ``mark`` is not a finite Decimal above zero, the journal lists a completed
-            intent as pending, or the record fails a row check.
+        ValueError: ``mark`` is not a finite Decimal above zero, the contract has a contract size,
+            the journal lists a completed intent as pending, or the record fails a row check.
     """
     if type(record) is not ManagementRecord:
         raise TypeError("native ManagementRecord required")
@@ -47,6 +46,8 @@ def position_row(record: ManagementRecord, *, mark: Decimal | None = None) -> Ma
     if type(record.availability) is not ExecutionAvailability:
         raise TypeError("native execution availability required")
     trade, state = record.trade, record.state
+    if trade.filters.contract_size is not None:
+        raise ValueError("a linear management view has no contract size")
     profile, entry = trade.profile, trade.entry
     remaining = record.remaining_quantity
     current_r: Fraction | None = None
@@ -54,7 +55,8 @@ def position_row(record: ManagementRecord, *, mark: Decimal | None = None) -> Ma
     unit: PnlUnit | None = None
     if mark is not None:
         current_r = r_multiple(profile, mark)
-        pnl, unit = _unrealised(profile, trade.filters, remaining, mark)
+        pnl = linear_pnl(profile.side, remaining, profile.entry_price, mark)
+        unit = PnlUnit.QUOTE
     return ManagedPositionRow(
         trade_ref=trade.trade_ref,
         book=entry.book,
@@ -84,19 +86,6 @@ def position_row(record: ManagementRecord, *, mark: Decimal | None = None) -> Ma
         current_r=current_r,
         unrealised_pnl=pnl,
         pnl_unit=unit,
-    )
-
-
-def _unrealised(
-    profile: ExitProfile, filters: ManageFilters, quantity: Decimal, mark: Decimal
-) -> tuple[Decimal, PnlUnit]:
-    """P4's PnL of ``quantity`` from the entry price to ``mark``, never a second formula: the
-    quote asset of a linear contract, the coin of an inverse one (it has a contract size)."""
-    if filters.contract_size is None:
-        return linear_pnl(profile.side, quantity, profile.entry_price, mark), PnlUnit.QUOTE
-    return (
-        inverse_pnl(profile.side, quantity, filters.contract_size, profile.entry_price, mark),
-        PnlUnit.COIN,
     )
 
 

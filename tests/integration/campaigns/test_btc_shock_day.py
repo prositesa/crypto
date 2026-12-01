@@ -135,7 +135,6 @@ from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     BreakEvenSpec,
     ExitCategory,
-    FundingModel,
     HoldNote,
     ManageAction,
     ManageDecision,
@@ -153,6 +152,7 @@ from trader_domain.regime_v1 import (
     quarter_moves_of,
 )
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import FeasibilityAnswer, VerdictDecision
 

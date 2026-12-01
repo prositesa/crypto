@@ -1,7 +1,6 @@
 """BT1 strict result rows and literal/independent-process RunSeal witnesses."""
 
 import os
-import subprocess
 import sys
 from decimal import Decimal, localcontext
 from typing import Any
@@ -9,6 +8,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from tests.support.owned_subprocess import run_owned
 from tests.unit.lab import HASH_A, KEY, make_context, make_job, make_report
 from trader_domain.lab_records import (
     BacktestTradeRecord,
@@ -90,7 +90,8 @@ def test_seal_is_invariant_under_python_hash_seed_in_isolated_process(seed: str)
         "r=ReportRecord.from_bytes(sys.argv[2].encode()); "
         "print(RunSeal.build(j,RunManifest.for_job(j),(r,)).sha256)"
     )
-    run = subprocess.run(
+    compile(code, "<isolated-codec>", "exec")
+    run = run_owned(
         [
             sys.executable,
             "-I",
@@ -99,13 +100,10 @@ def test_seal_is_invariant_under_python_hash_seed_in_isolated_process(seed: str)
             job.canonical_bytes().decode("ascii"),
             make_report().canonical_bytes().decode("ascii"),
         ],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
         env={**os.environ, "PYTHONHASHSEED": seed},
-        timeout=10,
-        check=True,
     )
+    run.check_returncode()
     assert run.stdout.strip() == SEAL_GOLDEN
 
 

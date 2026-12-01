@@ -5,9 +5,8 @@ real OP16 journal records (``trader.positions.view.position_row``) and a real OP
 The records come from the real ``PositionManager`` driven through the in-memory doubles of
 test_manager_runtime, the queue state from the real ``ReviewDue`` driven through the doubles of
 test_review_due (both used read-only). Goldens: a fresh trade; a trade after a confirmed
-break-even stop and a partial reduction, with its open order; a closed trade; an inverse COIN-M
-trade; a Guard-owned (EMERGENCY) record; a review state with a pending batch, a missed book and an
-alert.
+break-even stop and a partial reduction, with its open order; a closed trade; a Guard-owned
+(EMERGENCY) record; a review state with a pending batch, a missed book and an alert.
 
 Controls (lesson 81): each is a plain function that runs the real projection on a concrete input
 and compares the actual output; ``MUTANTS`` maps each control to an in-test mutant of its subject
@@ -25,7 +24,7 @@ from typing import Any, cast
 
 import pytest
 
-from tests.unit.position.support import FILL_NS, HOLD_NS, HOUR_NS, make_filters, make_profile
+from tests.unit.position.support import FILL_NS, HOLD_NS, HOUR_NS, make_profile
 from tests.unit.position.test_manager_runtime import _event, _runtime, _trade
 from tests.unit.position.test_review_due import INTERVAL_NS as REVIEW_INTERVAL_NS
 from tests.unit.position.test_review_due import OTHER_TRADE, TIMEOUT_NS, _position, _queue
@@ -38,7 +37,6 @@ from trader.positions.manager import (
     EventKind,
     ExecutionAvailability,
     ExecutionProgress,
-    ManagedTrade,
     ManagementRecord,
 )
 from trader_domain import manage_view as mv
@@ -55,15 +53,12 @@ from trader_domain.manage_view import (
 )
 from trader_domain.manage_vocab import (
     ExitCategory,
-    ExitProfile,
     ManageAction,
-    ManageFilters,
     ManageReason,
     ReviewDirective,
-    TrailSpec,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_money import inverse_pnl, linear_pnl
+from trader_domain.risk_money import linear_pnl
 
 D = Decimal
 MARK = D("102.5")
@@ -134,23 +129,6 @@ async def _closed_scenario() -> ManagementRecord:
     )
 
 
-def _inverse_trade() -> ManagedTrade:
-    """The standard long routed to the COIN-M BTCUSD_PERP: 10 contracts of 100 USD."""
-    trade = _trade()
-    entry = trade.entry.model_copy(update={"venue": ContractVenue.COIN_M, "symbol": "BTCUSD_PERP"})
-    return replace(
-        trade,
-        entry=entry,
-        profile=make_profile(quantity=D(10), trail=TrailSpec(exchange_trail=False)),
-        filters=make_filters(contract_size=D(100), step=D(1), min_qty=D(1), min_notional=D(0)),
-    )
-
-
-async def _inverse_scenario() -> ManagementRecord:
-    manager = _runtime()[0]
-    return await manager.open(_inverse_trade())
-
-
 async def _emergency_scenario() -> ManagementRecord:
     """A missing protection hands the symbol to Guard: no decision, no order."""
     manager = _runtime()[0]
@@ -188,10 +166,6 @@ def _partial() -> ManagementRecord:
 
 def _closed() -> ManagementRecord:
     return asyncio.run(_closed_scenario())
-
-
-def _inverse() -> ManagementRecord:
-    return asyncio.run(_inverse_scenario())
 
 
 def _emergency() -> ManagementRecord:
@@ -327,25 +301,6 @@ def test_golden_closed_trade_shows_nothing_remaining_and_no_risk() -> None:
     assert record.state.quantity == D(10)  # OP15's last open state is kept in the journal
     assert view.position_row(record) == _fresh_row(
         remaining_quantity=D(0), closed=True, state_ver=1, risk_usd=Fraction(0)
-    )
-
-
-def test_golden_inverse_coin_m_trade_in_contracts_with_its_pnl_in_coin() -> None:
-    record = _inverse()
-    expected = _fresh_row(
-        venue=ContractVenue.COIN_M,
-        symbol="BTCUSD_PERP",
-        entry_quantity=D(10),
-        remaining_quantity=D(10),
-        risk_usd=Fraction(1000, 49),  # 10 x 100 USD x 2 / min(100, 98)
-    )
-    assert view.position_row(record) == expected
-    assert view.position_row(record, mark=MARK) == replace(
-        expected,
-        current_price=MARK,
-        current_r=Fraction(5, 4),
-        unrealised_pnl=D("0.24390243"),  # 1000 x (1/100 - 1/102.5) = 10/41 BTC, cut at 1E-8
-        pnl_unit=PnlUnit.COIN,
     )
 
 
@@ -577,7 +532,6 @@ def test_projections_refuse_a_foreign_input_and_nonpositive_settings() -> None:
 
 STOP_FROM_STATE = "the stop in force is the journalled state's stop, not the frozen entry stop"
 NO_MARK_NO_PNL = "without an observed mark a row has no price, R or PnL"
-INVERSE_PNL = "an inverse trade's PnL is P4's inverse_pnl, in its coin"
 NO_COMPLETED_ORDER = "a completed id is never listed as an open order"
 DISPATCH_SET = "the L0 dispatch states are exactly DispatchState's values"
 AVAILABILITY_SET = "the L0 availabilities are exactly ExecutionAvailability's values"
@@ -595,17 +549,10 @@ def check_stop_from_state() -> None:
 
 
 def check_no_mark_no_pnl() -> None:
-    for build in (_fresh, _partial, _closed, _inverse, _emergency):
+    for build in (_fresh, _partial, _closed, _emergency):
         row = view.position_row(build())
         current = (row.current_price, row.current_r, row.unrealised_pnl, row.pnl_unit)
         assert current == (None, None, None, None), NO_MARK_NO_PNL
-
-
-def check_inverse_pnl_in_coin() -> None:
-    row = view.position_row(_inverse(), mark=MARK)
-    p4 = inverse_pnl(PositionDirection.LONG, D(10), D(100), D("100.00"), MARK)
-    actual = (row.unrealised_pnl, row.pnl_unit)
-    assert actual == (p4, PnlUnit.COIN) == (D("0.24390243"), PnlUnit.COIN), INVERSE_PNL
 
 
 def check_no_completed_order() -> None:
@@ -621,6 +568,10 @@ def check_no_completed_order() -> None:
 def check_dispatch_states() -> None:
     assert tuple(state.value for state in DispatchState) == mv.DISPATCH_STATES, DISPATCH_SET
     for state in DispatchState:
+        if state in {DispatchState.COMPLETED, DispatchState.REJECTED}:
+            with pytest.raises(ValueError, match=r"terminal.*open order"):
+                replace(_order_sample(), dispatch_state=state.value)
+            continue
         row = replace(_order_sample(), dispatch_state=state.value)
         assert row.dispatch_state == state.value, DISPATCH_SET
 
@@ -658,7 +609,6 @@ def check_review_order() -> None:
 CONTROLS: dict[str, tuple[Callable[[], None], str]] = {
     "stop_from_state": (check_stop_from_state, STOP_FROM_STATE),
     "no_mark_no_pnl": (check_no_mark_no_pnl, NO_MARK_NO_PNL),
-    "inverse_pnl_in_coin": (check_inverse_pnl_in_coin, INVERSE_PNL),
     "no_completed_order": (check_no_completed_order, NO_COMPLETED_ORDER),
     "dispatch_states": (check_dispatch_states, DISPATCH_SET),
     "availabilities": (check_availabilities, AVAILABILITY_SET),
@@ -700,17 +650,6 @@ def _invented_mark(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(view, "position_row", mutant)
 
 
-def _linear_everywhere(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The contract size ignored: P4's linear PnL for every trade."""
-
-    def linear(
-        profile: ExitProfile, _filters: ManageFilters, quantity: Decimal, mark: Decimal
-    ) -> tuple[Decimal, PnlUnit]:
-        return linear_pnl(profile.side, quantity, profile.entry_price, mark), PnlUnit.QUOTE
-
-    monkeypatch.setattr(view, "_unrealised", linear)
-
-
 def _completed_listed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every pending entry listed, without the completed-id check."""
 
@@ -738,7 +677,6 @@ def _unsorted(monkeypatch: pytest.MonkeyPatch) -> None:
 MUTANTS: dict[str, Mutant] = {
     "stop_from_state": _stop_from_profile,
     "no_mark_no_pnl": _invented_mark,
-    "inverse_pnl_in_coin": _linear_everywhere,
     "no_completed_order": _completed_listed,
     "dispatch_states": _dropped("DISPATCH_STATES"),
     "availabilities": _dropped("EXECUTION_AVAILABILITIES"),

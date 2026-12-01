@@ -55,12 +55,12 @@ from trader_domain.manage_review import (
 )
 from trader_domain.manage_vocab import (
     ExitCategory,
-    FundingModel,
     ManageAction,
     ReviewDirective,
     ReviewOutcome,
 )
 from trader_domain.risk_intent import IntentAction, RiskBook
+from trader_domain.risk_money import FundingModel
 
 D = Decimal
 Mutant = Callable[[pytest.MonkeyPatch], None]

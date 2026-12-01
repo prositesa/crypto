@@ -88,9 +88,9 @@ fallback in case the close is refused (reduce-only acceptance in NO_TRADING is U
 exit plan depends on it) and is dropped once the position is flat; ``stop_after`` names it.
 
 The P4 intent of a step (PLN-5: this module is OP15's ``TradeIntent`` home): ``management_intent``
-translates one step through the real ``TradeIntent`` validator, and ``rebased_exit`` re-bases a decided
-REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never silently
-dropped; PP-4: a REDUCE that would leave less than the minimum quantity becomes a CLOSE).
+translates one step through the real ``TradeIntent`` validator. ``rebased_exit`` re-bases a
+decided REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never
+silently dropped; PP-4: a REDUCE that would leave less than the minimum quantity becomes a CLOSE).
 ``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
 
 Fail closed: a malformed input raises ``ValueError`` or ``TypeError`` at its boundary.
@@ -113,7 +113,6 @@ from decimal import (
 )
 from fractions import Fraction
 from typing import Final
-
 
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import decimal_text

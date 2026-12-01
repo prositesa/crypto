@@ -13,6 +13,7 @@ from typing import Literal
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.position.support import (
     FILL_NS,
     HOLD_NS,
@@ -392,7 +393,18 @@ def test_only_proven_not_sent_allows_same_id_retry_after_crash() -> None:
         result = await manager.recover(TRADE_ID)
         assert execution.queries == [intent_id]
         assert [c.intent.intent_id for c in execution.calls] == [intent_id, intent_id]
-        assert not result.pending
+        assert result.pending[0].state is DispatchState.NOT_SENT
+        assert intent_id not in result.completed_ids
+        execution.reply = ExecutionProgress(
+            intent_id=intent_id,
+            sequence=2,
+            state=DispatchState.COMPLETED,
+            confirmed_stop=D("100.27"),
+        )
+        result = await manager.recover(TRADE_ID)
+        assert result.pending == ()
+        assert result.completed_ids == (intent_id,)
+        assert [c.intent.intent_id for c in execution.calls] == [intent_id, intent_id]
 
     asyncio.run(scenario())
 
@@ -408,6 +420,85 @@ def test_ack_cannot_later_be_treated_as_never_sent() -> None:
         with pytest.raises(ValueError, match="contradicts"):
             await manager.recover(TRADE_ID)
         assert len(execution.calls) == 1
+
+    asyncio.run(scenario())
+
+
+def test_external_not_sent_cannot_erase_an_acknowledgement() -> None:
+    async def scenario() -> None:
+        manager, _, _, execution, _ = _runtime()
+        await manager.open(_trade())
+        before = await manager.handle(_event())
+        intent_id = execution.calls[0].intent.intent_id
+        with pytest.raises(ValueError, match="NOT_SENT contradicts observed effects"):
+            await manager.progress(
+                TRADE_ID,
+                ExecutionProgress(intent_id=intent_id, sequence=1, state=DispatchState.NOT_SENT),
+            )
+        assert manager.snapshot(TRADE_ID) == before
+        assert len(execution.calls) == 1
+
+    asyncio.run(scenario())
+
+
+class _ProgressBeforeSubmitReply(_Execution):
+    """An execution adapter waits for its reconciled result to reach the management journal."""
+
+    def __init__(self, journal: _Journal) -> None:
+        super().__init__(journal)
+        self.manager: PositionManager | None = None
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        late_ack = await super().submit(command, answer)
+        assert self.manager is not None
+        complete = ExecutionProgress(
+            intent_id=command.intent.intent_id,
+            sequence=1,
+            state=DispatchState.COMPLETED,
+            confirmed_stop=command.step.stop,
+        )
+        progress = asyncio.create_task(self.manager.progress(TRADE_ID, complete))
+        checkpoint = asyncio.Event()
+        # The progress task is queued first. Its journal contract is synchronous, so its first
+        # turn either commits the observation or parks on the trade lock held by submit.
+        asyncio.get_running_loop().call_soon(checkpoint.set)
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await checkpoint.wait()
+            assert progress.done(), "submit held the trade lock across execution I/O"
+            observed = await progress
+            assert observed.pending == ()
+            assert observed.completed_ids == (command.intent.intent_id,)
+        finally:
+            if not progress.done():
+                progress.cancel()
+            await asyncio.gather(progress, return_exceptions=True)
+        return late_ack
+
+
+def test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_erase_it() -> None:
+    """Real Tasks expose the lock cycle without a timing threshold or an unclosed child Task."""
+
+    async def scenario() -> None:
+        clock, journal = _Clock(), _Journal()
+        risk = _Risk(journal)
+        execution = _ProgressBeforeSubmitReply(journal)
+        manager = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=execution,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        execution.manager = manager
+        await manager.open(_trade())
+        result = await manager.handle(_event())
+        assert len(execution.calls) == len(risk.calls) == 1
+        intent_id = execution.calls[0].intent.intent_id
+        assert result == manager.snapshot(TRADE_ID)
+        assert result.pending == ()
+        assert result.completed_ids == (intent_id,)
+        assert result.state.stop == execution.calls[0].step.stop
 
     asyncio.run(scenario())
 

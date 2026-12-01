@@ -18,7 +18,7 @@ from collections.abc import Callable, Sequence
 from copy import deepcopy
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
-from typing import Any, ClassVar, cast
+from typing import Any, ClassVar
 
 import pytest
 

@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED-TOOL NOTICE 2026-12-01 (P11 Root ef34) TO P6/CLAUDE: official pre-gate measured nonfinancial enum tags (RiskBook.PAPER, IntentAction.CLOSE, ManageAction.TIGHTEN_STOP) rejected as financial fixture amounts by self_oracle_guard.py. Prepare an isolated semantic correction for proved symbolic string enum codes, preserving numeric/financial constants, custom enum behavior and independent oracle controls; no live helper/pin change until independent review and Linux controls. Current helper5aff8559/pregate pin match; original PREGATE_RED retained.
+
 - SHARED-INTEGRATION NOTICE 2026-12-01 (P11 Root ef34): exact-source pre-gate measured missing learn_adapt/learn_vocab imports in composed manage_params/manage_entry. Consume the canonical PR44 cb3b53ccf0 kernel by ordinary merge as the already-approved LE2 prerequisite; preserve its fixed-n0/inverse-removal audits and do not create a second ParamSpec. PR44 stays open and its original source/evidence stay identified; no unrelated LE runtime/config authority is adopted. Shared bounded-process test helpers and the two existing architecture preflight callers plus retained lab-record codec child are the bounded pre-gate repair scope.
 
 - SHARED-INFRA NOTICE 2026-12-01 (P11 Root ef34): ordinary main integration unions the existing P11 positions/P12 labdata architecture frontiers with current main obs/private-face rules in pyproject.toml and tests/architecture; the existing PLN exact-leaf list will also cover the ten composed manage L0 leaves. Preserve P6 recorder/guard/source rows and all foreign MANIFEST/pins. No shared runtime or runner source is claimed.

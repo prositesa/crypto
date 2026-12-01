@@ -173,7 +173,6 @@ from trader_domain.manage_vocab import (
     STYLE_OF,
     ClusterPolicy,
     ExitProfile,
-    FundingModel,
     ManageAction,
     ManageDecision,
     ManageFacts,
@@ -183,7 +182,7 @@ from trader_domain.manage_vocab import (
     TimeStopSpec,
 )
 from trader_domain.risk_intent import TradeIntent
-from trader_domain.risk_money import LiquidationStatus
+from trader_domain.risk_money import FundingModel, LiquidationStatus
 from trader_domain.venues import MarginModel
 
 D = Decimal

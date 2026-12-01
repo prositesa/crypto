@@ -23,7 +23,7 @@ from typing import Final, Protocol
 
 from pydantic import TypeAdapter
 
-from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_eval import (
     after_reduce,
     decide_manage,
@@ -405,7 +405,7 @@ type _Unsent = tuple[PendingAction, ExecutionProgress]
 
 
 def _check_never_sent(old: PendingAction, progress: ExecutionProgress) -> None:
-    """Refuse a NOT_SENT status that an observed effect contradicts (``recover``)."""
+    """Refuse a fresh NOT_SENT observation that an observed effect contradicts."""
     if (
         old.state is DispatchState.ACKNOWLEDGED
         or old.cumulative_filled
@@ -417,9 +417,11 @@ def _check_never_sent(old: PendingAction, progress: ExecutionProgress) -> None:
 
 
 def _by_decision(items: Sequence[_Unsent]) -> list[list[_Unsent]]:
-    """``items`` (the stale exits of one recovery, never a cancel: ``recover`` holds every cancel
-    back until the exits were sent) grouped by the evaluation that decided them
-    (``command.event_ref``), in the order of their first member; each group is one commit."""
+    """Stale exits and protection of one recovery, grouped by the deciding evaluation.
+
+    Cancels are held until the exits were sent. ``command.event_ref`` identifies each group;
+    groups follow their first member's journal order, and each group is one commit.
+    """
     groups: dict[str, list[_Unsent]] = {}
     for item in items:
         groups.setdefault(item[0].command.event_ref, []).append(item)
@@ -597,7 +599,7 @@ class PositionManager:
         journals PREPARED its equivalent at the version in force, which is then submitted:
 
         - a REDUCE or CLOSE re-based on the quantity held (``rebased_exit``);
-        - a TIGHTEN_STOP or ADD_TRAIL unchanged (the same handle and the same facts decided it);
+        - useful TIGHTEN_STOP or ADD_TRAIL for the quantity still held;
         - a CANCEL_ENTRY unchanged, also when the CLOSE's fill closed the record: the closed trade
           is never evaluated again, so an ended cancel would leave the entry order working with
           nothing managing it.
@@ -606,8 +608,7 @@ class PositionManager:
         flat; nothing is re-prepared that a pending request already covers (``_covered``). A
         submit that raises leaves the later steps PREPARED for ``recover``, so a failing exit
         submit delays the cancel and the fallback stop by design (PM-8: the CLOSE first).
-        ``recover`` keeps its own NOT_SENT rules (``_unsent_fate``): there a stale protective step
-        still ends without a successor, and the next evaluation decides it again.
+        ``recover`` also retains useful stale protection through ``_unsent_fate``.
         """
         pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
         if pending.command.state_ver == record.state.state_ver:
@@ -705,8 +706,14 @@ class PositionManager:
         progress: ExecutionProgress,
         *,
         expected_intent_id: str | None = None,
+        retire_not_sent: bool = False,
     ) -> ManagementRecord:
-        updated = self._applied(record, progress, expected_intent_id=expected_intent_id)
+        updated = self._applied(
+            record,
+            progress,
+            expected_intent_id=expected_intent_id,
+            retire_not_sent=retire_not_sent,
+        )
         return record if updated is record else self._save(record, updated)
 
     def _applied(
@@ -715,9 +722,15 @@ class PositionManager:
         progress: ExecutionProgress,
         *,
         expected_intent_id: str | None = None,
+        retire_not_sent: bool = False,
     ) -> ManagementRecord:
         """The record after one execution observation, not yet journalled; ``record`` itself when
-        the observation changes nothing (a completed id or an old sequence)."""
+        the observation changes nothing (a completed id or an old sequence).
+
+        External NOT_SENT stays pending: a one-off decided action has not completed. Only the
+        explicit recovery retirement/re-prepare paths set ``retire_not_sent``. No observation
+        itself retries, renews a command or guesses that an uncertain send was never sent.
+        """
         progress = replace(progress)
         if expected_intent_id is not None and progress.intent_id != expected_intent_id:
             raise ValueError("execution answered a different intent")
@@ -729,6 +742,8 @@ class PositionManager:
         pending = matches[0]
         if progress.sequence <= pending.progress_sequence:
             return record
+        if progress.state is DispatchState.NOT_SENT:
+            _check_never_sent(pending, progress)
         if progress.cumulative_filled < pending.cumulative_filled:
             raise ValueError("cumulative fill cannot regress")
         step = pending.command.step
@@ -736,8 +751,7 @@ class PositionManager:
         terminal = progress.state in {
             DispatchState.COMPLETED,
             DispatchState.REJECTED,
-            DispatchState.NOT_SENT,
-        }
+        } or (retire_not_sent and progress.state is DispatchState.NOT_SENT)
         updated = replace(
             pending,
             state=progress.state,
@@ -831,10 +845,11 @@ class PositionManager:
         whose version an exit's fill moved, or that was stale already, is ended and re-prepared
         at the version in force in one commit (PM-8: a moved version or a closed record never
         ends it), so it never goes out stale (OP16). An old id proven never sent is never sent
-        again, and no id is submitted twice in one recovery, so no venue write repeats. A stale
-        TIGHTEN_STOP or ADD_TRAIL proven NOT_SENT ends here without a successor (``_unsent_fate``;
-        ``handle`` re-prepares one inside its own decision, ``_send_decided``): the stop in force
-        stays, and the next evaluation decides the move again.
+        again, and no id is submitted twice in one recovery, so no venue write repeats. Useful
+        stale protection also receives a current-version successor for the remaining quantity.
+        A superseded stop, a trail already placed, or protection after flat ends without a write.
+        A submit returning NOT_SENT remains pending for a later explicit recovery; it never
+        loops inside this invocation.
         """
         async with self._lock(trade_ref):
             record = self._load(trade_ref)
@@ -870,7 +885,7 @@ class PositionManager:
         if fate is _UnsentFate.REPREPARE:
             return await self._reprepared(record, [item])
         if fate is _UnsentFate.END:
-            return self._apply(record, progress)
+            return self._apply(record, progress, retire_not_sent=True)
         if record.availability is ExecutionAvailability.ACTIVE:
             return await self._submit(record, old.command.intent.intent_id)
         return record
@@ -884,7 +899,7 @@ class PositionManager:
         record, again = self._requeued(record, group)
         for intent_id in again:
             if record.availability is ExecutionAvailability.ACTIVE:
-                record = await self._submit(record, intent_id)
+                record = await self._send_decided(record, intent_id)
         return record
 
     @staticmethod
@@ -899,10 +914,8 @@ class PositionManager:
         the trade under the working entry), and a stale one is re-prepared: the CLOSE it was
         decided with bumps the version by its own fill (``_observed_state``) and the manager then
         never evaluates the closed trade again, so ending it would leave the entry order working
-        with nothing managing it. Any other stale request, or one of a closed record, ends: a
-        stale TIGHTEN_STOP or ADD_TRAIL too (unlike ``handle``, which re-prepares one inside its
-        own decision, ``_send_decided``): the stop in force stays and the next evaluation decides
-        the move again.
+        with nothing managing it. Useful stale protection is re-prepared for the quantity still
+        held; a superseded protective action or a protective action after flat ends.
         """
         action = old.command.step.action
         stale = old.command.state_ver != record.state.state_ver
@@ -912,7 +925,32 @@ class PositionManager:
             return _UnsentFate.SEND
         if action in _EXIT_ACTIONS and not record.closed:
             return _UnsentFate.REPREPARE
+        if (
+            not record.closed
+            and PositionManager._protective_successor(record, old.command.step) is not None
+        ):
+            return _UnsentFate.REPREPARE
         return _UnsentFate.END
+
+    @staticmethod
+    def _protective_successor(record: ManagementRecord, step: ManageStep) -> ManageStep | None:
+        """The still-useful protection, with cover bounded to the actual remaining position."""
+        if step.action is ManageAction.TIGHTEN_STOP:
+            if step.stop is None:
+                raise ValueError("a protective stop requires its decided trigger")
+            tighter = (
+                step.stop > record.state.stop
+                if record.trade.profile.side is PositionDirection.LONG
+                else step.stop < record.state.stop
+            )
+            if not tighter:
+                return None
+        elif step.action is ManageAction.ADD_TRAIL:
+            if record.state.exchange_trail_placed:
+                return None
+        else:
+            return None
+        return replace(step, quantity=record.state.quantity)
 
     def _requeued(
         self, record: ManagementRecord, group: Sequence[_Unsent]
@@ -920,7 +958,7 @@ class PositionManager:
         """End the stale NOT_SENT requests of one journal step and journal their re-prepared
         equivalents in ONE commit.
 
-        ``group`` is the stale exits of one deciding evaluation (``_by_decision`` in ``recover``),
+        ``group`` is stale exits/protection of one evaluation (``_by_decision`` in ``recover``),
         one cancel of a working entry (``recover``, after every exit was sent), or one stale step
         of the decision ``handle`` is sending (``_send_decided``: an exit, a protective step or a
         cancel); never an exit and a cancel together. Returns the journalled record and the new
@@ -933,7 +971,7 @@ class PositionManager:
         retired = record
         ended: list[PendingAction] = []
         for old, progress in group:
-            after = self._applied(retired, progress)
+            after = self._applied(retired, progress, retire_not_sent=True)
             if after is not retired:
                 ended.append(old)
             retired = after
@@ -983,9 +1021,10 @@ class PositionManager:
         """The step each ended request is re-prepared as (an exit or a protective step before a
         cancel, PM-8, should a group ever hold both). A REDUCE or CLOSE is re-based with the
         trade's filters (``rebased_exit``: no dust below the minimum quantity, PP-4); a
-        TIGHTEN_STOP or ADD_TRAIL (only ``_send_decided`` ends one stale) and a CANCEL_ENTRY are
-        the same decided step. A closed record re-prepares only a cancel. One request per action,
-        and a CLOSE covers every reduction and the trail (``_covered``)."""
+        useful TIGHTEN_STOP or ADD_TRAIL keeps its decided trigger and the remaining quantity;
+        a CANCEL_ENTRY keeps its decided step. A closed record re-prepares only a cancel. One
+        request per action, and a CLOSE covers every reduction and the trail (``_covered``).
+        """
         actions = {p.command.step.action for p in retired.pending}
         cancels: list[tuple[PendingAction, ManageStep]] = []
         others: list[tuple[PendingAction, ManageStep]] = []
@@ -1001,9 +1040,9 @@ class PositionManager:
             step = (
                 rebased_exit(old.command.step, retired.state, retired.trade.filters)
                 if action in _EXIT_ACTIONS
-                else replace(old.command.step)
+                else PositionManager._protective_successor(retired, old.command.step)
             )
-            if not _covered(step.action, actions):
+            if step is not None and not _covered(step.action, actions):
                 others.append((old, step))
                 actions.add(step.action)
         return [*others, *cancels]

@@ -76,8 +76,10 @@ from trader.positions.manager import (
     ManagementRequest,
     PositionManager,
 )
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.manage_eval import tighten_state_stop
 from trader_domain.manage_vocab import ClusterPolicy, ManageAction
-from trader_domain.risk_intent import IntentAction
+from trader_domain.risk_intent import IntentAction, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 
 D = Decimal
@@ -685,10 +687,14 @@ def _decided_in_handle(journal: _Journal, actions: list[ManageAction]) -> list[M
 
 
 def _assert_same_decision(
-    again: ManagementRequest, old: ManagementRequest, *, version: int
+    again: ManagementRequest,
+    old: ManagementRequest,
+    *,
+    version: int,
+    quantity: Decimal | None = None,
 ) -> None:
     """``again`` is ``old``'s decided step re-prepared at ``version`` under a new leg id."""
-    assert again.step == old.step
+    assert again.step == (old.step if quantity is None else replace(old.step, quantity=quantity))
     assert again.event_ref == old.event_ref
     assert again.parent_decision_id == old.parent_decision_id
     assert again.state_ver == version
@@ -783,7 +789,7 @@ def _golden_trail_after_a_partial_reduction(manager_type: type[PositionManager])
         trail_id, trail_again_id = _of(commands, ADD_TRAIL)
         assert trail_id == trail.intent.intent_id
         trail_again = commands[trail_again_id]
-        _assert_same_decision(trail_again, trail, version=1)
+        _assert_same_decision(trail_again, trail, version=1, quantity=D(8))
         assert trail_again.intent.leg == 6
         protection = trail_again.intent.protection
         assert protection is not None
@@ -851,7 +857,7 @@ def _golden_fallback_stop_after_a_partial_close(manager_type: type[PositionManag
         commands = _commands(journal)
         stop_id, stop_again_id = _of(commands, TIGHTEN_STOP)
         assert stop_id == stop.intent.intent_id
-        _assert_same_decision(commands[stop_again_id], stop, version=1)
+        _assert_same_decision(commands[stop_again_id], stop, version=1, quantity=D(3))
         assert commands[stop_again_id].intent.leg == 5
         close_id = close.intent.intent_id
         assert _ids(venue.submits) == venue.writes == [close_id, stop_again_id]
@@ -952,7 +958,9 @@ class _NotSentVenue(_StrictVenue):
     def observation(self, intent_id: str) -> ExecutionProgress:
         sequence = self.sequences.get(intent_id, -1) + 1
         self.sequences[intent_id] = sequence
-        return ExecutionProgress(intent_id=intent_id, sequence=sequence, state=DispatchState.NOT_SENT)
+        return ExecutionProgress(
+            intent_id=intent_id, sequence=sequence, state=DispatchState.NOT_SENT
+        )
 
     async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
         intent_id = command.intent.intent_id
@@ -980,6 +988,33 @@ class _NotSentVenue(_StrictVenue):
         return replace(progress, sequence=self.observation(intent_id).sequence)
 
 
+async def _not_sent_runtime(
+    action: ManageAction,
+) -> tuple[PositionManager, _Risk, _NotSentVenue, ManagementEvent]:
+    clock, journal = _Clock(), _Journal()
+    risk = _Risk(journal)
+    venue = _NotSentVenue(journal, action=action)
+    manager = PositionManager(
+        clock=clock,
+        risk=risk,
+        execution=venue,
+        journal=journal,
+        stop_interval_ns=INTERVAL_NS,
+    )
+    await manager.open(_cluster_trade() if action is REDUCE else _trade())
+    if action is REDUCE:
+        event = _event(mark="100")
+        event = replace(event, facts=replace(event.facts, cluster_reduce=SHARE))
+    else:
+        clock.now = FILL_NS + HOLD_NS
+        event = (
+            _deadline_with_a_working_entry()
+            if action is CANCEL_ENTRY
+            else _event(kind=EventKind.DEADLINE, mark="100")
+        )
+    return manager, risk, venue, event
+
+
 @pytest.mark.parametrize("delivery", ["submit", "progress"])
 @pytest.mark.parametrize("action", [REDUCE, CLOSE, CANCEL_ENTRY])
 def test_external_not_sent_keeps_the_decided_action_for_bounded_recovery(
@@ -993,27 +1028,7 @@ def test_external_not_sent_keeps_the_decided_action_for_bounded_recovery(
     """
 
     async def scenario() -> None:
-        clock, journal = _Clock(), _Journal()
-        risk = _Risk(journal)
-        venue = _NotSentVenue(journal, action=action)
-        manager = PositionManager(
-            clock=clock,
-            risk=risk,
-            execution=venue,
-            journal=journal,
-            stop_interval_ns=INTERVAL_NS,
-        )
-        await manager.open(_cluster_trade() if action is REDUCE else _trade())
-        if action is REDUCE:
-            event = _event(mark="100")
-            event = replace(event, facts=replace(event.facts, cluster_reduce=SHARE))
-        else:
-            clock.now = FILL_NS + HOLD_NS
-            event = (
-                _deadline_with_a_working_entry()
-                if action is CANCEL_ENTRY
-                else _event(kind=EventKind.DEADLINE, mark="100")
-            )
+        manager, risk, venue, event = await _not_sent_runtime(action)
         if delivery == "progress":
             venue.interrupt = True
             with pytest.raises(_TransportError):
@@ -1065,23 +1080,50 @@ def test_external_not_sent_keeps_the_decided_action_for_bounded_recovery(
     asyncio.run(scenario())
 
 
-class _RestartAfterPartialClose(Exception):
+class _RestartAfterPartialCloseError(Exception):
     """The process stops after the actual partial-fill journal commit, before its stop step."""
 
 
 class _CutBeforeFallback(PositionManager):
     async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
-        pending = next(item for item in record.pending if item.command.intent.intent_id == intent_id)
+        pending = next(
+            item for item in record.pending if item.command.intent.intent_id == intent_id
+        )
         if (
             pending.command.step.action is TIGHTEN_STOP
             and pending.command.state_ver != record.state.state_ver
             and not record.closed
         ):
-            raise _RestartAfterPartialClose
+            raise _RestartAfterPartialCloseError
         return await super()._send_decided(record, intent_id)
 
 
-def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity() -> None:
+async def _interrupted_close(side: PositionDirection, mark: str, initial_stop: str) -> Runtime:
+    trade = _trade()
+    if side is PositionDirection.SHORT:
+        document = trade.entry.model_dump(mode="json")
+        document["action"] = IntentAction.ENTER_SHORT.value
+        document["protection"]["stop"]["trigger_price"] = initial_stop
+        trade = replace(
+            trade,
+            entry=TradeIntent.model_validate(document),
+            profile=replace(trade.profile, side=side, stop=D(initial_stop)),
+        )
+    manager, clock, venue, journal = await _opened(_CutBeforeFallback, trade)
+    venue.partial = (CLOSE, PARTIAL_CLOSE)
+    event = _deadline_at_one_r()
+    with pytest.raises(_RestartAfterPartialCloseError):
+        await manager.handle(replace(event, facts=replace(event.facts, mark=D(mark))))
+    return manager, clock, venue, journal
+
+
+@pytest.mark.parametrize(
+    ("side", "mark", "initial_stop"),
+    [(PositionDirection.LONG, "102.5", "98"), (PositionDirection.SHORT, "97.5", "102")],
+)
+def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity(
+    side: PositionDirection, mark: str, initial_stop: str
+) -> None:
     """The uninterrupted handle already has a golden; this stops at its durable fill boundary.
 
     On restart the old CLOSE remains acknowledged with seven filled and three held. Its stale,
@@ -1090,10 +1132,7 @@ def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_q
     """
 
     async def scenario() -> None:
-        manager, clock, venue, journal = await _opened(_CutBeforeFallback)
-        venue.partial = (CLOSE, PARTIAL_CLOSE)
-        with pytest.raises(_RestartAfterPartialClose):
-            await manager.handle(_deadline_at_one_r())
+        manager, clock, venue, journal = await _interrupted_close(side, mark, initial_stop)
         cut = manager.snapshot(TRADE_ID)
         close, stop = _decided_in_handle(journal, [CLOSE, TIGHTEN_STOP])
         close_id, stop_id = close.intent.intent_id, stop.intent.intent_id
@@ -1101,7 +1140,11 @@ def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_q
             (CLOSE, PARTIAL_CLOSE),
             (TIGHTEN_STOP, D(0)),
         ]
-        assert (cut.state.state_ver, cut.remaining_quantity, cut.state.stop) == (1, D(3), D(98))
+        assert (cut.state.state_ver, cut.remaining_quantity, cut.state.stop) == (
+            1,
+            D(3),
+            D(initial_stop),
+        )
         assert venue.writes == [close_id]
         risk = _Risk(journal)
         recovered = PositionManager(
@@ -1112,7 +1155,7 @@ def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_q
             stop_interval_ns=INTERVAL_NS,
         )
         result = await recovered.recover(TRADE_ID)
-        assert result.state.stop == BREAK_EVEN, "restart lost the decided fallback stop"
+        assert result.state.stop == stop.step.stop, "restart lost the decided fallback stop"
         commands = _commands(journal)
         assert _of(commands, TIGHTEN_STOP)[0] == stop_id
         (again_id,) = _of(commands, TIGHTEN_STOP)[1:]
@@ -1131,13 +1174,59 @@ def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_q
             item.command.intent.intent_id == again_id and item.state is PREPARED
             for item in swap.pending
         )
-        assert [(item.command.intent.intent_id, item.cumulative_filled) for item in result.pending] == [
-            (close_id, PARTIAL_CLOSE)
-        ]
+        assert [
+            (item.command.intent.intent_id, item.cumulative_filled) for item in result.pending
+        ] == [(close_id, PARTIAL_CLOSE)]
         assert result.completed_ids == (stop_id, again_id)
         assert result.state.hard_deadline_ns == cut.state.hard_deadline_ns
         assert result.remaining_quantity == venue.position == D(3)
         assert not result.closed
         assert venue.stale == venue.refired == []
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("side", "mark", "initial_stop"),
+    [(PositionDirection.LONG, "102.5", "98"), (PositionDirection.SHORT, "97.5", "102")],
+)
+@pytest.mark.parametrize("extra_tightening", [False, True])
+def test_recovery_never_replays_a_stop_that_current_protection_already_supersedes(
+    side: PositionDirection, mark: str, initial_stop: str, *, extra_tightening: bool
+) -> None:
+    """A recovered journal may contain a later observed stop than an unsent old decision."""
+
+    async def scenario() -> None:
+        manager, clock, venue, journal = await _interrupted_close(side, mark, initial_stop)
+        cut = manager.snapshot(TRADE_ID)
+        close, stop = _decided_in_handle(journal, [CLOSE, TIGHTEN_STOP])
+        assert stop.step.stop is not None
+        current_stop = stop.step.stop
+        if extra_tightening:
+            current_stop += D(1) if side is PositionDirection.LONG else D(-1)
+        # This test journal explicitly holds the newer reconciled protection observation. Its
+        # state uses the same validated transition as a confirmed stop, not a second formula.
+        observed = replace(
+            cut,
+            revision=cut.revision + 1,
+            state=tighten_state_stop(cut.state, cut.trade.profile, current_stop),
+        )
+        journal.commit(cut.revision, observed)
+        recovered = PositionManager(
+            clock=clock,
+            risk=_Risk(journal),
+            execution=venue,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        result = await recovered.recover(TRADE_ID)
+        assert result.state.stop == current_stop
+        assert venue.writes == [close.intent.intent_id]
+        assert result.completed_ids == (stop.intent.intent_id,)
+        assert [item.command.intent.intent_id for item in result.pending] == [
+            close.intent.intent_id
+        ]
+        assert result.remaining_quantity == D(3)
+        assert result.state.hard_deadline_ns == cut.state.hard_deadline_ns
 
     asyncio.run(scenario())

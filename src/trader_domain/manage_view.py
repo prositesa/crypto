@@ -22,10 +22,11 @@ What the rows say, field by field, and what they never say:
   quantity, ``manage_eval.risk_usd``) and the open management orders.
 * ``current_price``, ``current_r``, ``unrealised_pnl`` and ``pnl_unit`` are all ``None`` unless the
   caller passes an OBSERVED mark: a row never invents a price, an R or a PnL, and has no balance
-  field. The PnL is P4's own (``risk_money.linear_pnl`` in the quote asset, ``inverse_pnl`` in the
-  coin), never a second formula.
+  field. The PnL is P4's own ``risk_money.linear_pnl`` in the quote asset, never a second formula.
 * An order's ``dispatch_state`` is transport progress (OP16 ``DispatchState``): PREPARED, UNKNOWN
   or ACKNOWLEDGED is NOT a venue effect, and only ``cumulative_filled`` reports observed fills.
+  A pending NOT_SENT remains visible until recovery proves its status; COMPLETED and REJECTED
+  are terminal and cannot be open orders.
 * The review rows carry the queue's day-wide quota (``reserved_today`` of ``max_per_day``: one unit
   per reserved batch of any book), each book's open batches, whether its cycle is missed and its
   missed-cycle alerts, and per position its last review, its queued wakes and when its periodic
@@ -90,8 +91,6 @@ class PnlUnit(StrEnum):
 
     QUOTE = "QUOTE"
     """A linear contract's quote asset (``linear_pnl``)."""
-    COIN = "COIN"
-    """An inverse contract's coin (``inverse_pnl``, to 8 decimals, never better than exact)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -183,6 +182,8 @@ class ManagementOrderRow:
         if type(self.action) is not ManageAction or type(self.reason) is not ManageReason:
             raise TypeError("an order row has a native ManageAction and ManageReason")
         _member(self.dispatch_state, DISPATCH_STATES, "the dispatch state")
+        if self.dispatch_state in {"COMPLETED", "REJECTED"}:
+            raise ValueError("a terminal dispatch is never an open order")
         _whole(self.state_ver, "the order's state version")
         _not_negative(self.cumulative_filled, "the cumulative filled quantity")
         _whole(self.created_ns, "the decision time")
@@ -193,8 +194,8 @@ class ManagedPositionRow:
     """One managed trade's Trading Center row (see the module docstring for every field).
 
     ``remaining_quantity`` is zero exactly when the trade is ``closed`` (a closed record keeps its
-    last open state, the row its actual remaining zero). Quantities are base units for a linear
-    contract and contracts for an inverse one (``ManageFilters``). ``stop`` is the stop in force,
+    last open state, the row its actual remaining zero). Quantities are base units of a linear
+    contract (``ManageFilters``). ``stop`` is the stop in force,
     ``entry_stop`` the one that defined R at entry. The four current fields are all present or
     all ``None``.
     """

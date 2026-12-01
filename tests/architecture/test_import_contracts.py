@@ -14,7 +14,6 @@ if the contracts were weakened:
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -59,6 +58,7 @@ from tests.architecture.rules.vault_crypto import (
     scan_primitive_packages,
 )
 from tests.conftest import PROJECT_ROOT
+from tests.support.owned_subprocess import run_owned
 from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
 
 # The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
@@ -1100,7 +1100,7 @@ def test_positions_http_root_forbids_the_native_http_client(tmp_path: Path) -> N
 def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
     # One real selected contract before the wider fixture batch; malformed
     # configuration must fail here before multiplying the same diagnostic.
-    done = subprocess.run(
+    done = run_owned(
         [
             str(Path(sys.executable).with_name("lint-imports")),
             "--config",
@@ -1118,11 +1118,8 @@ def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path) 
             "NO_COLOR": "1",
             "COLUMNS": "1000",
         },
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        check=False,
-        timeout=120,
+        timeout_s=120,
     )
     run = parse_output(done.stdout + done.stderr, done.returncode)
     assert run.returncode == 0, run.output
@@ -1180,7 +1177,7 @@ def test_labdata_cannot_import_the_native_http_client(tmp_path: Path) -> None:
 
 
 def test_labdata_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
-    done = subprocess.run(
+    done = run_owned(
         [
             str(Path(sys.executable).with_name("lint-imports")),
             "--config",
@@ -1198,11 +1195,8 @@ def test_labdata_new_contract_preflights_actual_native_source(tmp_path: Path) ->
             "NO_COLOR": "1",
             "COLUMNS": "1000",
         },
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        check=False,
-        timeout=120,
+        timeout_s=120,
     )
     run = parse_output(done.stdout + done.stderr, done.returncode)
     assert run.returncode == 0, run.output

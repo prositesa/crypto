@@ -173,3 +173,13 @@ def test_judge_requires_closed_facts_without_promoting_absence() -> None:
     assert not gate._p6_builder_facts_valid(
         facts
     )  # No daemon reply can exist for an absent socket.
+
+
+def test_judge_preserves_linux_errno_without_using_host_errno_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Python on the Windows host maps 111 differently; the native Linux fact remains ECONNREFUSED.
+    monkeypatch.setitem(gate.errno.errorcode, 111, "EIDRM")
+    assert gate._p6_remote_errno_valid({"status": "REFUSED", "errno": 111, "name": "ECONNREFUSED"})
+    assert not gate._p6_remote_errno_valid({"status": "REFUSED", "errno": 111, "name": "bad name"})
+    assert not gate._p6_remote_errno_valid({"status": "REFUSED", "errno": True, "name": "EPERM"})

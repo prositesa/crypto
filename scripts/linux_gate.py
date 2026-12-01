@@ -11901,6 +11901,22 @@ _P6_BUILDER_VERSION_MAX = 48
 _P6_BUILDER_API_MAX = 16
 
 
+def _p6_remote_errno_valid(item: object) -> bool:
+    """Validate Linux's reported DATA without applying the laptop's errno table."""
+    if (
+        type(item) is not dict
+        or set(item) != {"status", "errno", "name"}
+        or item["status"] != "REFUSED"
+        or type(item["errno"]) is not int
+        or item["errno"] < 0
+        or type(item["name"]) is not str
+    ):
+        return False
+    if item["errno"] == 0:
+        return item["name"] == "UNKNOWN"
+    return item["name"] == "UNKNOWN" or re.fullmatch(r"E[A-Z0-9_]{1,31}", item["name"]) is not None
+
+
 def _p6_builder_facts_valid(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Closed diagnostic DATA, never IMAGE acceptance.
     if type(value) is not dict or set(value) != {"executables", "sockets", "daemons"}:
         return False
@@ -11925,14 +11941,7 @@ def _p6_builder_facts_valid(value: object) -> bool:  # noqa: C901, PLR0911, PLR0
     for item in sockets.values():
         if item in ({"status": "ABSENT"}, {"status": "SOCKET"}, {"status": "OTHER"}):
             continue
-        if (
-            type(item) is not dict
-            or set(item) != {"status", "errno", "name"}
-            or item["status"] != "REFUSED"
-            or type(item["errno"]) is not int
-            or item["errno"] < 0
-            or item["name"] != errno.errorcode.get(item["errno"], "UNKNOWN")
-        ):
+        if not _p6_remote_errno_valid(item):
             return False
     if type(daemons) is not dict or set(daemons) != {"docker", "podman"}:
         return False
@@ -11946,12 +11955,7 @@ def _p6_builder_facts_valid(value: object) -> bool:  # noqa: C901, PLR0911, PLR0
         if type(item) is not dict:
             return False
         if item.get("status") == "REFUSED":
-            if (
-                set(item) != {"status", "errno", "name"}
-                or type(item["errno"]) is not int
-                or item["errno"] < 0
-                or item["name"] != errno.errorcode.get(item["errno"], "UNKNOWN")
-            ):
+            if not _p6_remote_errno_valid(item):
                 return False
             continue
         if (

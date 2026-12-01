@@ -1,4 +1,4 @@
-"""The LONG crp3 channel/margin clause, bound to its selected plan and rule version.
+"""The LONG crp3 channel/margin clause and V1 binding for its selected plan and rule version.
 
 P10 PLAN1706/1740-1741 and LR-10/2(a): the close must exceed the prior n-bar high
 plus k_f * ATR14. S5's fixed20 plain break is a separate published DATA token.
@@ -7,9 +7,10 @@ Engineering alignment: this clause reuses P10's public exact ATRr supplier on th
 candles, timeframe, evaluated opening time and explicit price tick. Its Wilder14 reference
 uses up to150 clean bars through t-1; LR-10 does not itself specify that endpoint/window.
 The selected n uses its approved discrete choices, without inventing a regular n grid.
-Only k_f has a shared numeric ParamSpec/learning binding here.
+The shared numeric bindings here cover k_f and the separately requested V1 threshold m_v.
 
-TRUE means this clause holds. Volume, CLV, regime, tier eligibility, authority, admission,
+TRUE from evaluate_closed_bar means the channel clause holds. The volume_predicate method
+binds m_v to the existing V1 evaluator; CLV, regime, tier eligibility, authority, admission,
 RuleBook/catalogue composition and dispatch remain separate obligations.
 """
 
@@ -24,7 +25,15 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import ParamSpec, RuleVersion
 from trader_domain.learn_vocab import Direction
 from trader_domain.plan_eval import Tri
-from trader_domain.plan_vocab import PlanSpec
+from trader_domain.plan_vocab import (
+    BarFrame,
+    PlanSpec,
+    Predicate,
+    PredicateKind,
+    PredicateOp,
+    PredicateUnit,
+    PriceSource,
+)
 from trader_domain.scan_features import bar_primitives
 from trader_domain.scan_vocab import BarState
 
@@ -32,6 +41,7 @@ CRP3_LINEAGE: Final = "crp3_breakout_volume"
 CRP3_LOOKBACKS: Final = (10, 20, 30, 55)
 CRP3_TIMEFRAMES: Final = (Timeframe.M15, Timeframe.H1, Timeframe.H4)
 K_F: Final = "k_f"
+M_V: Final = "m_v"
 LOOKBACK: Final = "n"
 
 
@@ -43,6 +53,19 @@ def crp3_k_f_spec(*, frequency_proxy: bool) -> ParamSpec:
         hi=Decimal("0.5"),
         grid_step=Decimal("0.05"),
         default=Decimal("0.25"),
+        direction_when_raised=Direction.TIGHTEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+def crp3_m_v_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """The approved m_v registration, with its frequency flag explicitly supplied."""
+    return ParamSpec(
+        name=M_V,
+        lo=Decimal(1),
+        hi=Decimal(3),
+        grid_step=Decimal("0.25"),
+        default=Decimal("1.5"),
         direction_when_raised=Direction.TIGHTEN,
         frequency_proxy=frequency_proxy,
     )
@@ -109,3 +132,28 @@ class Crp3RuleSpec:
         prior_high = max(Fraction(bar.high) for bar in channel)
         threshold = prior_high + self.k_f * primitives.classes.atr_ref
         return Tri.TRUE if Fraction(evaluated.close) > threshold else Tri.FALSE
+
+    def volume_predicate(self, registration: ParamSpec) -> Predicate:
+        """Bind selected m_v to V1's one-bar ratio against its prior 60-bar median.
+
+        Channel-only callers need no m_v value. Building this separate condition requires
+        its approved registration and the selected version's explicit, on-grid value.
+        """
+        if registration != crp3_m_v_spec(frequency_proxy=registration.frequency_proxy):
+            raise ValueError("m_v uses the approved bounds, grid, default and direction")
+        values = {item.name: item.value for item in self.version.params}
+        if M_V not in values:
+            raise ValueError("the volume condition needs an explicit m_v value")
+        if not registration.contains(values[M_V]):
+            raise ValueError("m_v is outside its registered bounds or grid")
+        return Predicate(
+            kind=PredicateKind.VOLUME_RATIO,
+            symbol=self.plan.symbol,
+            source=PriceSource.NONE,
+            tf=BarFrame(self.timeframe.value),
+            window_s=self.timeframe.milliseconds // 1000,
+            op=PredicateOp.GE,
+            value=values[M_V],
+            unit=PredicateUnit.RATIO,
+            ref="NONE",
+        )

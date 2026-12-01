@@ -23,7 +23,7 @@ from tests.unit.learn.test_adapt import (
     version as learn_version,
 )
 from tests.unit.scanner.support import candle
-from tests.unit.trigger.support.plans import SYMBOL, pred
+from tests.unit.trigger.support.plans import SYMBOL, T0, pred
 from tests.unit.trigger.support.plans import spec as plan_spec
 from trader_domain.candles import Candle, CandleKind, Timeframe
 from trader_domain.exchange_models import PositionDirection
@@ -38,16 +38,35 @@ from trader_domain.learn_adapt import (
     apply_change,
 )
 from trader_domain.learn_vocab import Direction, LearnLayer
-from trader_domain.plan_eval import Tri
+from trader_domain.plan_eval import (
+    INITIAL_STATE,
+    AdaptCell,
+    BarUpdate,
+    CellState,
+    CoverageFacts,
+    LastTrade,
+    PlanContext,
+    Tri,
+    TriggerTape,
+    evaluate,
+)
 from trader_domain.plan_vocab import (
+    AdmittedPlan,
     BarFrame,
     PlanOrigin,
     PlanSpec,
     PredicateKind,
     PredicateOp,
     PredicateUnit,
+    PriceSource,
+    admit_plan,
 )
-from trader_domain.rule_specs import CRP3_LINEAGE, Crp3RuleSpec, crp3_k_f_spec
+from trader_domain.rule_specs import (
+    CRP3_LINEAGE,
+    Crp3RuleSpec,
+    crp3_k_f_spec,
+    crp3_m_v_spec,
+)
 from trader_domain.scan_features import donchian_break
 from trader_domain.scan_vocab import DonchianToken
 
@@ -372,3 +391,146 @@ def test_unsorted_and_duplicate_inputs_keep_the_existing_supplier_refusal() -> N
     for malformed in ([*data, data[-1]], [*data[:-2], data[-1], data[-2]]):
         with pytest.raises(ValueError, match="strictly ascending"):
             rule(version()).evaluate_closed_bar(malformed, moment)
+
+
+def volume_version(m_v: str) -> RuleVersion:
+    selected = version()
+    return changed(
+        selected,
+        params=tuple(
+            sorted(
+                (*selected.params, ParamValue(name="m_v", value=D(m_v))),
+                key=lambda item: item.name,
+            )
+        ),
+    )
+
+
+def volume_value(selected: Crp3RuleSpec, quote_volume: str) -> Tri:
+    volume = selected.volume_predicate(crp3_m_v_spec(frequency_proxy=False))
+    price = pred(
+        PredicateKind.PRICE_LEVEL,
+        PredicateOp.GE,
+        "100",
+        PredicateUnit.PRICE,
+        source=PriceSource.LAST,
+    )
+    admitted = admit_plan(replace(selected.plan, trigger_all=(price, volume)))
+    assert isinstance(admitted, AdmittedPlan)
+    tape = TriggerTape()
+    frame = BarFrame(selected.timeframe.value)
+    # SYNTHETIC: 31 volumes of1000 and29 of9000 make the prior60 median1000,
+    # while their mean is14600/3. The final bar is excluded from that baseline.
+    volumes = (D(1000),) * 31 + (D(9000),) * 29 + (D(quote_volume),)
+    for index, amount in enumerate(volumes):
+        close_ms = T0 + (index - 60) * frame.milliseconds
+        tape.ingest(
+            BarUpdate(
+                seq=index + 1,
+                exch_ms=close_ms + 1,
+                receipt_ms=close_ms + 1,
+                symbol=selected.plan.symbol,
+                frame=frame,
+                open_ms=close_ms - frame.milliseconds + 1,
+                close_ms=close_ms,
+                quote_volume=amount,
+                taker_buy_quote=D(0),
+                closed=True,
+            )
+        )
+    event = LastTrade(62, T0 + 1, T0 + 1, selected.plan.symbol, D(101))
+    tape.ingest(event)
+    # Observe the actual trigger value without manufacturing entry/arming readiness.
+    context = PlanContext(
+        cell=AdaptCell(CellState.OFF, "ads_volume_fixture"),
+        cost=None,
+        coverage=CoverageFacts((), frozenset(), "UNKNOWN", "UNKNOWN"),
+    )
+    result = evaluate(admitted, INITIAL_STATE, tape, event, context)
+    assert result.state.previous is not None
+    return result.state.previous
+
+
+@pytest.mark.parametrize("frequency_proxy", [False, True])
+def test_crp3_volume_registration_is_the_approved_numeric_table(frequency_proxy: bool) -> None:
+    registered = crp3_m_v_spec(frequency_proxy=frequency_proxy)
+    assert (
+        registered.name,
+        registered.lo,
+        registered.hi,
+        registered.grid_step,
+        registered.default,
+        registered.direction_when_raised,
+    ) == ("m_v", D(1), D(3), D("0.25"), D("1.5"), Direction.TIGHTEN)
+    assert registered.frequency_proxy is frequency_proxy
+
+
+@pytest.mark.parametrize("timeframe", [Timeframe.M15, Timeframe.H1, Timeframe.H4])
+@pytest.mark.parametrize(
+    ("quote_volume", "expected"),
+    [("1499", Tri.FALSE), ("1500", Tri.TRUE), ("1501", Tri.TRUE)],
+)
+def test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator(
+    timeframe: Timeframe, quote_volume: str, expected: Tri
+) -> None:
+    selected = rule(volume_version("1.5"), timeframe=timeframe)
+    # The literal median threshold is1500; using the mean would refuse even1501.
+    assert Fraction(1501) / Fraction(14600, 3) < Fraction(3, 2)
+    assert volume_value(selected, quote_volume) is expected
+
+
+def test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition() -> None:
+    parent = volume_version("1.5")
+    current = manifest(parent)
+    registered = crp3_m_v_spec(frequency_proxy=True)
+    payload = ParamChange(
+        rule_version_id=parent.rule_version_id,
+        new_rule_version_id="rv_" + "1" * 26,
+        new_version_label="v1.1",
+        name="m_v",
+        old=D("1.5"),
+        new=D("1.75"),
+        predicted_frequency_before=D(10),
+        predicted_frequency_after=D(10),
+    )
+    proposal = learn_proposal(
+        payload, LearnLayer.RULE_PARAM, Direction.TIGHTEN, before_hash=current.digest()
+    )
+    candidate = apply_change(current, proposal, specs=(registered,), versions=(parent,))
+    child = candidate.new_rule_version
+    assert child is not None
+    # The same1600 bar exceeds1500 but not1750; k_f and n remain unchanged.
+    assert volume_value(rule(parent), "1600") is Tri.TRUE
+    assert volume_value(rule(child), "1600") is Tri.FALSE
+    assert child.parent_rule_version_id == parent.rule_version_id
+    assert child.lineage_id == parent.lineage_id
+
+
+@pytest.mark.parametrize("m_v", ["0.75", "3.25", "1.6"])
+def test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec(m_v: str) -> None:
+    with pytest.raises(ValueError, match="bounds or grid"):
+        rule(volume_version(m_v)).volume_predicate(crp3_m_v_spec(frequency_proxy=False))
+
+
+def test_crp3_volume_requires_its_selected_value_only_when_requested() -> None:
+    selected = rule(version())
+    with pytest.raises(ValueError, match="explicit m_v"):
+        selected.volume_predicate(crp3_m_v_spec(frequency_proxy=False))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"lo": D("0.75")},
+        {"hi": D("3.25")},
+        {"grid_step": D("0.125")},
+        {"default": D("1.75")},
+        {"direction_when_raised": Direction.LOOSEN},
+    ],
+)
+def test_crp3_volume_a_different_registration_is_not_the_approved_table(
+    changes: dict[str, object],
+) -> None:
+    registered = changed(crp3_m_v_spec(frequency_proxy=False), **changes)
+    with pytest.raises(ValueError, match="approved bounds, grid, default and direction"):
+        rule(volume_version("1.5")).volume_predicate(registered)

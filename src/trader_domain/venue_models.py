@@ -445,6 +445,9 @@ class VenueAlgo(_ScopedInstrument):
     ownership: Ownership
     price_protect: StrictBool | None = Field(default=None, exclude_if=lambda value: value is None)
     position_side: PositionSide | None = Field(default=None, exclude_if=lambda value: value is None)
+    empty_child_id_observed: StrictBool | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class VenueFill(_ScopedInstrument):

@@ -269,6 +269,15 @@ def test_position_observation_is_durable_when_history_is_unavailable(
     _account_recovery_lifecycle(tmp_path, monkeypatch, "0.01", retire=False, history_fault=True)
 
 
+def test_signed_working_stop_is_retained_before_history_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A real open venue stop remains observable even when history cannot be read."""
+    _account_recovery_lifecycle(
+        tmp_path, monkeypatch, "0.01", retire=False, history_fault=True, expect_stop=True
+    )
+
+
 def test_unknown_mode_revokes_prior_position_evidence_without_retiring_position(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -283,6 +292,7 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
     retire: bool,
     history_fault: bool = False,
     mode_fault: bool = False,
+    expect_stop: bool = False,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -309,8 +319,11 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
             assert placed.status == 200
             order_id = json.loads(placed.body)["orderId"]
             venue.fill(order_id, quantity, "60000", commission="0.01", commission_asset="USDT")
-            if history_fault:
-                stopped = venue.handle(algo_request(client_id="external-stop", quantity=quantity))
+            if history_fault or mode_fault:
+                stop_settings = {"workingType": "MARK_PRICE"} if expect_stop or mode_fault else {}
+                stopped = venue.handle(
+                    algo_request(client_id="external-stop", quantity=quantity, **stop_settings)
+                )
                 assert stopped.status == 200
             assert journal.status(client, BOOT_A).kind.value == "UNKNOWN"
 
@@ -385,7 +398,10 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                                 )
                                 (position,) = active
                                 assert position.position.signed_quantity == Decimal(quantity)
-                                assert position.stop_price is None
+                                if expect_stop:
+                                    assert position.stop_price == Decimal(59000)
+                                else:
+                                    assert position.stop_price is None
                                 assert len(venue.algos) == 1
                                 return
                             report = await recon.full("S5_BOOT", boot=True, execute=False)
@@ -448,7 +464,14 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                                         )
                                     )
                                 )
-                                assert still_active == active
+                                (uncertain,) = still_active
+                                assert uncertain.trade_ref == position.trade_ref
+                                assert uncertain.position == position.position
+                                assert uncertain.state_ver == position.state_ver + 1
+                                assert uncertain.stop_price is None
+                                assert uncertain.protection is None
+                                (venue_stop,) = venue.algos.values()
+                                assert venue_stop.status == "NEW"
                                 with pytest.raises(
                                     PrimaryRecoveryError,
                                     match="RECOVERY_ACCOUNT_MODE_EVIDENCE_UNAVAILABLE",
@@ -457,6 +480,10 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                                 exchange.unavailable = False
                                 assert await recon.full("MODE_RESTORED", execute=False) is not None
                                 assert await evidence() != first_evidence
+                                assert len(venue.algos) == 1
+                                assert (
+                                    next(iter(venue.algos.values())).identity == venue_stop.identity
+                                )
                                 return
                             if retire:
                                 stop = venue.handle(

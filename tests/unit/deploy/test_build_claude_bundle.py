@@ -206,9 +206,8 @@ def test_nonregular_and_oversized_inputs_are_refused(
     with pytest.raises(builder.QualificationError, match="INPUT_NOT_REGULAR"):
         _build(manifest, artifact, tmp_path / "out.tar.gz")
     selected.rmdir()
-    maximum = (
-        builder.CLAUDE_MANIFEST_MAX_BYTES if which == "manifest" else builder.CLAUDE_ARTIFACT_BYTES
-    )
+    # Independent fixture bounds: the contract is 64 KiB JSON and the ELF fixture is 128 B.
+    maximum = 64 * 1024 if which == "manifest" else 128
     selected.write_bytes(b"x" * (maximum + 1))
     with pytest.raises(builder.QualificationError, match="INPUT_SIZE"):
         _build(manifest, artifact, tmp_path / "out.tar.gz")

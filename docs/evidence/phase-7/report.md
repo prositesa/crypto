@@ -513,3 +513,10 @@ raw manifest2093B SHA64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b33
 The changed producer requires one new Linux two-build/Root-verifier comparison; old0eb40
 reproducibility remains historical. Common source retirement does not supply installed-tree,
 native, account/canary, B12 or phase acceptance.
+
+The first full static pre-gate on clean09721447 preserved source identity and returned
+RED1 before any Linux launch: the oversized-input fixture derived its manifest size from
+builder.CLAUDE_MANIFEST_MAX_BYTES instead of an independent bound. That payload now uses
+its original64KiB JSON/128B synthetic ELF contract directly. No builder/runtime limit or
+protection changed; the official pre-gate is rerun on the repaired source. Original report
+and mypy-09721447f5-ua406roq remain in canonical cache.

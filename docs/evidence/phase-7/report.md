@@ -520,3 +520,26 @@ builder.CLAUDE_MANIFEST_MAX_BYTES instead of an independent bound. That payload 
 its original64KiB JSON/128B synthetic ELF contract directly. No builder/runtime limit or
 protection changed; the official pre-gate is rerun on the repaired source. Original report
 and mypy-09721447f5-ua406roq remain in canonical cache.
+
+
+The P9/P6-released legacy discussion successor is implemented on isolated
+codex/p7-discussion-20261202, claim558351478c8498728089329f4eba8163a5c4a1ff. It adds the
+exact9d731/78bf433d baseline readviews module plus bounded26aff legacy DecisionRecord/V2
+facts and two-path direct tests. Actual JournalEntry hashes/count/tip and input order are
+retained; old fold branches, scoreboard/cal/log/status remain unchanged. The new list keeps
+opening/publication/FINAL UNKNOWN and exposes no raw answers, readiness, UTC sorting or
+wire position. No global record kinds/V3, Daily/clock/pool or writer/queue is added.
+
+Compile/Ruff/format/strict normal-import mypy pass; integrated independent source review
+is C0. Raw source SHA9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f
+and test55afe88be8ac10eb490a91094892725240676bee247c099da9c9eaf0d1a20e9c are bound by
+canonical discussion-kernel-static-558351/kernel-source.json SHAb546d478692b3a1f702ca6f3d88498f53d853cdbdefcd06f5141f48fa055019e.
+The seven prepared tests use actual owned BrainJournal entries/reopen/tails. Original9d
+B8 score fixtures require absent scores.py/test_scores.py; those unrelated writer/test
+contexts stay upstream and no full P9 test result is claimed.
+
+Runtime qualification, original healthy journal tail_from/binding and new private
+packet/HTTP/UI integration remain OPEN. RootP6 owns that journal hook. The pure projection
+constructor's empty input never substitutes for an unavailable source at the binding.
+Global V3 refusal remains; this legacy read path removes that authority-decoder dependency
+without changing any financial admission.

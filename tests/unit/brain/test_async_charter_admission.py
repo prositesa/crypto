@@ -50,6 +50,7 @@ WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 UNIT_DIGEST = CharterDigest(
     7, hashlib.sha256(b"synthetic public charter admission DATA").hexdigest()
 )
+OBSERVED_CLEANUP: dict[BaseException, BaseException] = {}
 
 
 @dataclass
@@ -132,6 +133,7 @@ def contains_error(error: BaseException, original: BaseException) -> bool:
     while pending:
         current = pending.pop()
         if current is original:
+            OBSERVED_CLEANUP[original] = error
             return True
         if id(current) in seen:
             continue
@@ -267,10 +269,19 @@ async def ready(
                 yield rig
             finally:
                 reader.release.set()
-                await runtime.close()
-                for future in rig.futures:
-                    if future.done() and not future.cancelled():
-                        future.exception()  # Observe completed errors on every assertion path.
+                expected = reader.cleanup_error if isinstance(reader, InterruptedReader) else None
+                observed = OBSERVED_CLEANUP.pop(expected, None) if expected is not None else None
+                try:
+                    await runtime.close()
+                except (RuntimeError, BaseExceptionGroup) as error:
+                    # Only the exact terminal failure explicitly observed by this test body
+                    # is an acknowledged duplicate. A new/different cleanup error still fails.
+                    if error is not observed:
+                        raise
+                finally:
+                    for future in rig.futures:
+                        if future.done() and not future.cancelled():
+                            future.exception()  # Observe completed errors on every assertion path.
 
 
 def test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop(
@@ -599,5 +610,33 @@ def test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadlin
             assert refused.value.code == "DEADLINE_ELAPSED"
             rig.no_debit_or_send(job)
             assert rig.reader.deadlines == [original_mono]
+
+    asyncio.run(run())
+
+
+def test_repeated_close_retains_the_original_read_cleanup_failure(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        reader = InterruptedReader()
+        async with ready(tmp_path, owned_status_files, reader=reader) as rig:
+            job = rig.decision()
+            future = rig.submit(job)
+            await asyncio.wait_for(reader.entered.get(), WAIT_S)
+            failure = RuntimeError("unit repeated-close read cleanup failed")
+            reader.cleanup_error = failure
+            with pytest.raises((RuntimeError, BaseExceptionGroup)) as first:
+                await asyncio.wait_for(rig.runtime.close(), WAIT_S)
+            assert contains_error(first.value, failure)
+            assert future.done()
+            assert reader.cancelled.is_set()
+            rig.no_debit_or_send(job)
+            original_journal = rig.journal.replay()
+            with pytest.raises((RuntimeError, BaseExceptionGroup)) as repeated:
+                await asyncio.wait_for(rig.runtime.close(), WAIT_S)
+            assert repeated.value is first.value
+            assert contains_error(repeated.value, failure)
+            assert rig.journal.replay() == original_journal
+            rig.no_debit_or_send(job)
 
     asyncio.run(run())

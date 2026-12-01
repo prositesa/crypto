@@ -61,6 +61,7 @@ from trader_domain.clock_service import (
     ClockRefreshResult,
     OwnedClockRound,
     OwnedClockService,
+    OwnedExchangeObservation,
     OwnedExchangeTime,
     OwnedRoundStop,
 )
@@ -220,6 +221,16 @@ class _OwnedExchangeTime:
 
     def estimate(self) -> OffsetEstimate:
         return self._owner.estimate()
+
+    def observe(self) -> OwnedExchangeObservation:
+        """Retain one captured history and the original mono-then-UTC read order."""
+        owned = self._owner.capture()
+        mono_now = self._clock.monotonic_ns()
+        utc_now = self._clock.now_utc_ns()
+        return OwnedExchangeObservation(
+            owned.source,
+            owned.snapshot.project(host_utc_ns=utc_now, monotonic_ns=mono_now),
+        )
 
     def corrected_utc_ns(self) -> int:
         estimate = self.estimate()

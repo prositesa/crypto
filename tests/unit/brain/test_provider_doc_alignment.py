@@ -594,8 +594,8 @@ MUTANTS: Final = (
     Mutant(
         "MA4",
         "ARCHITECTURE.md",
+        "The Phase 7 exit names are registered in `keys.PHASE_EXIT_NAMES`:",
         "(`keys.PHASE_EXIT_NAMES` has no entry for phase 7)",
-        "(`keys.PHASE_EXIT_NAMES` holds phases 1, 4, 7 and 8)",
         "exit_names",
     ),
     Mutant(

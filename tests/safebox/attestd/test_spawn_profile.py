@@ -1,5 +1,8 @@
 """Pinned SI6A data and strict preflight; synthetic pins are never runtime evidence."""
 
+import builtins
+import io
+import os
 import re
 import string
 import tomllib
@@ -8,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from deploy.router import brain_spawn_helper as image_helper
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -21,9 +25,7 @@ from trader_domain.brain_specs import (
     SPECS,
     env_name_forbidden,
 )
-from trader_harness.providers.chatgpt import prep as chatgpt_prep
 from trader_harness.providers.gemini import prep as gemini_prep
-from trader_harness.providers.grok import prep as grok_prep
 from trader_safebox import wire
 from trader_safebox.attestd.spawn_profile import (
     ARGV_PROMPT_LIMIT_BYTES,
@@ -358,8 +360,6 @@ def test_frozen_commands_are_the_only_status_and_version_argv_and_missing_rows_h
 
 ORACLES = {
     "agy_cli": gemini_prep,
-    "codex_cli": chatgpt_prep,
-    "grok_cli": grok_prep,
 }
 
 
@@ -386,6 +386,98 @@ def test_account_entries_equal_the_service_oracle_constants(provider: str) -> No
         )
     )
     assert shipped(provider).account == tuple(expected)
+
+
+@pytest.mark.parametrize(
+    ("provider", "directory"), [("codex_cli", ".codex"), ("grok_cli", ".grok")]
+)
+def test_account_entries_match_the_shipped_private_paths(provider: str, directory: str) -> None:
+    assert shipped(provider).account == (
+        AccountEntry(AccountEntryKind.DIR, directory, frozenset({0o700})),
+        AccountEntry(AccountEntryKind.FILE, f"{directory}/auth.json", frozenset({0o400, 0o600})),
+    )
+
+
+@pytest.mark.parametrize("provider", ["codex_cli", "grok_cli"])
+@pytest.mark.parametrize("auth_mode", [0o400, 0o600])
+@pytest.mark.parametrize(
+    ("mutation", "reason"),
+    [
+        ("none", None),
+        ("private_0710", "account_dir_mode"),
+        ("missing", "auth_missing"),
+        ("auth_symlink", "auth_symlink"),
+        ("private_symlink", "account_dir_symlink"),
+        ("wide_auth", "auth_mode"),
+        ("auth_directory", "auth_not_file"),
+        ("wrong_owner", "account_dir_owner"),
+    ],
+)
+def test_shipped_account_rows_use_physical_lstat_custody_without_opening_auth(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provider: str,
+    auth_mode: int,
+    mutation: str,
+    reason: str | None,
+) -> None:
+    # The account-subtree subject lives below pytest's foreign private basetemp.
+    # Its ancestor policy has separate original controls; keep home/entry lstat checks real.
+    monkeypatch.setattr(image_helper, "_ancestor_refusal", lambda _path: None)
+    rows = shipped(provider).account
+    assert rows is not None
+    entries = tuple(image_helper.AccountEntry(row.kind.value, row.path, row.modes) for row in rows)
+    home = tmp_path / "public-fixture-home"
+    home.mkdir(mode=0o700)
+    private, auth = (home / row.path for row in rows)
+    private.mkdir(mode=0o700)
+    # A public empty stand-in, never an actual provider credential.
+    auth.touch(mode=auth_mode)
+    if mutation == "private_0710":
+        private.chmod(0o710)
+    elif mutation == "missing":
+        auth.unlink()
+    elif mutation == "auth_symlink":
+        auth.unlink()
+        auth.symlink_to(private / "public-missing-target")
+    elif mutation == "private_symlink":
+        saved = home / "public-saved-directory"
+        private.rename(saved)
+        private.symlink_to(saved, target_is_directory=True)
+    elif mutation == "wide_auth":
+        auth.chmod(0o644)
+    elif mutation == "auth_directory":
+        auth.unlink()
+        auth.mkdir(mode=0o700)
+    uid = os.geteuid() + (1 if mutation == "wrong_owner" else 0)
+
+    def forbidden_open(*_args: object, **_kwargs: object) -> object:
+        pytest.fail("account custody must use lstat, never open provider auth")
+
+    with monkeypatch.context() as guarded:
+        for owner in (builtins, io, os, Path):
+            guarded.setattr(owner, "open", forbidden_open)
+        assert image_helper._account_refusal(home, entries, uid) == reason
+
+
+@pytest.mark.parametrize("provider", ["codex_cli", "grok_cli"])
+def test_shipped_account_path_mismatch_is_rejected_by_the_original_helper(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provider: str,
+) -> None:
+    # The account-subtree subject lives below pytest's foreign private basetemp.
+    # Its ancestor policy has separate original controls; keep home/entry lstat checks real.
+    monkeypatch.setattr(image_helper, "_ancestor_refusal", lambda _path: None)
+    rows = shipped(provider).account
+    assert rows is not None
+    entries = tuple(image_helper.AccountEntry(row.kind.value, row.path, row.modes) for row in rows)
+    home = tmp_path / "public-fixture-home"
+    home.mkdir(mode=0o700)
+    (home / entries[0].path).mkdir(mode=0o700)
+    bad = (entries[0], replace(entries[1], path="other/auth.json"))
+    with pytest.raises(image_helper.HelperError, match="account entries must form one chain"):
+        image_helper._account_refusal(home, bad, os.geteuid())
 
 
 def test_claude_account_entries_match_the_captured_private_paths() -> None:

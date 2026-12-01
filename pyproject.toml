@@ -709,3 +709,13 @@ forbidden_modules = ["trader.intel", "trader.intel.**", "trader.plans", "trader.
 allow_indirect_imports = false
 as_packages = false
 broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+
+# Brain B6 / AR-B-11: provider adapters use injected ports, never the privileged supervisor.
+[[tool.importlinter.contracts]]
+id = "AR-B-11"
+name = "AR-B-11: providers never import the supervisor"
+type = "forbidden"
+source_modules = ["trader_harness.providers"]
+forbidden_modules = ["trader_harness.supervisor"]
+allow_indirect_imports = false
+broken_contract_guidance = "AR-B-11 / brain PLAN B6: providers use injected ports and never reach the supervisor, including indirect imports."

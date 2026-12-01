@@ -10,7 +10,11 @@ The scope scanner and every existing restricted grant remain unchanged; no gener
 network, credential, process or trading capability is added.
 """
 
+import ast
+
+from tests.architecture.rules import scope
 from tests.architecture.rules.scope import Grant
+from tests.architecture.rules.sources import Resolver, Violation
 
 EARLY_PORTAL_PLANS = (".cache/linux-design/PLAN.md", ".cache/brain-design/PLAN.md")
 
@@ -87,7 +91,7 @@ def pinned_portal_http_stream_grants(
     )
 
 
-# L12/B11: original private read, HUMAN disable, public health and one market channel.
+# L12/B11: private reads and HUMAN writes on the selected Core socket.
 # Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
 # mandatory in test_tripwires; the socket import grants no second transport.
 PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
@@ -105,8 +109,8 @@ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
         "calls open_unix_connection",
         EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
         "Exactly five owned callsites to the same selected protected native Core endpoint: "
-        "original private-portal/v1 read, one original AdminWriteV2 provider.disable, and "
-        "one fresh original HealthRequest/HealthReply v1 public liveness exchange, plus one "
+        "private-portal/v1 read, one scalar HUMAN exchange for provider.disable and the "
+        "closed Claude B11 command families, one HealthRequest/HealthReply v1 exchange, plus one "
         "original Subscribe/Subscribed future-market channel for 1..64 symbols only; "
         "fresh original device/hash-CSRF after peer await, no-await to its fixed frame, "
         "correlation, EOF for scalar exchanges, peer rechecks and owned cleanup. The market "
@@ -140,48 +144,80 @@ PORTAL_APP_GRANTS: tuple[Grant, ...] = (
 )
 
 
-# Four exact browser-method DATA references; no generic STREAM/send permission.
-PINNED_PORTAL_DISABLE_METHODS: tuple[tuple[str, str], ...] = (
-    ("src/trader_dash/app.py", "_HTTP._disable"),
-    ("src/trader_dash/app.py", "_HTTP._send"),
-    ("src/trader_dash/app.py", "_HTTP._admit"),
-    ("src/trader_dash/core.py", "PortalCoreClient.disable"),
-)
-PORTAL_DISABLE_GRANTS: tuple[Grant, ...] = tuple(
-    Grant(
-        path,
-        "SCOPE-STREAM",
-        "identifier POST",
-        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
-        "Only the closed provider.disable browser-method argument in the four pinned "
-        "owner/method contexts; original same-custody current cookie/hash-CSRF at actual "
-        "bytes and private sends. Exact occurrence/auth/frame guards required; no stream, "
-        "listener, provider call or other write authority.",
-    )
-    for path in ("src/trader_dash/app.py", "src/trader_dash/core.py")
-)
-
-# The raw SCOPE-STREAM tripwires admit these two rows exactly like PORTAL_HTTP_GRANTS: only the
-# original identity-owned objects at their pinned (path, rule, detail); the occurrence and AST
-# context checks live in test_tripwires.
-PINNED_PORTAL_DISABLE_STREAM: tuple[tuple[str, str, str], ...] = (
-    ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
-    ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
-)
+# B11 browser method DATA. These permissions resolve each enum attribute in its
+# actual owner and line. Grant.matches alone cannot distinguish a private write
+# identifier elsewhere in the same file, or an extra identifier on the same line.
+_PORTAL_BROWSER_METHODS = {
+    "src/trader_dash/app.py": {
+        ("_ClaudeRoute", "method"): frozenset({"POST", "DELETE"}),
+        ("_Input", "of"): frozenset({"POST"}),
+        ("_HTTP", "_disable"): frozenset({"POST"}),
+    },
+    "src/trader_dash/core.py": {
+        ("PortalCoreClient", "_write"): frozenset({"POST", "DELETE"}),
+    },
+}
+PORTAL_BROWSER_METHOD_PATHS = tuple(_PORTAL_BROWSER_METHODS)
+_BROWSER_METHOD_ENUM = "trader_domain.portal_http_prelude.WriteMethod"
 
 
-def pinned_portal_disable_stream_grants(
-    table: tuple[Grant, ...] | None = None,
-) -> tuple[Grant, ...]:
-    """Only the original two identity-owned provider.disable browser-method rows."""
-    rows = PORTAL_DISABLE_GRANTS if table is None else table
-    return tuple(
-        grant
-        for grant in rows
-        if any(grant is owned for owned in PORTAL_DISABLE_GRANTS)
-        and grant.rule == "SCOPE-STREAM"
-        and (grant.path, grant.rule, grant.detail) in PINNED_PORTAL_DISABLE_STREAM
-    )
+def _browser_method_allowances(tree: ast.Module, path: str) -> set[Violation]:
+    if path not in _PORTAL_BROWSER_METHODS:
+        return set()
+    approved: set[ast.Attribute] = set()
+    methods = _PORTAL_BROWSER_METHODS[path]
+    resolver = Resolver(tree)
+    for owner in tree.body:
+        if not isinstance(owner, ast.ClassDef):
+            continue
+        for method in owner.body:
+            if not isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            names = methods.get((owner.name, method.name))
+            if names is None:
+                continue
+            pending: list[ast.AST] = list(method.body)
+            while pending:
+                node = pending.pop()
+                if isinstance(
+                    node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+                ):
+                    continue
+                if (
+                    isinstance(node, ast.Attribute)
+                    and isinstance(node.ctx, ast.Load)
+                    and node.attr in names
+                    and resolver.qualified(node.value) == _BROWSER_METHOD_ENUM
+                ):
+                    approved.add(node)
+                pending.extend(ast.iter_child_nodes(node))
+
+    allowed = {
+        Violation(path, node.lineno, "SCOPE-STREAM", f"identifier {node.attr}") for node in approved
+    }
+    # The scanner folds identical findings on one line. A second unapproved
+    # identifier with the same raw key keeps that finding visible.
+    tokens = {node.attr for node in approved}
+    unapproved = {
+        Violation(path, getattr(node, "lineno", 0), "SCOPE-STREAM", f"identifier {name}")
+        for node in ast.walk(tree)
+        if node not in approved
+        for name in scope._identifiers(node)
+        if name in tokens
+    }
+    return allowed - unapproved
+
+
+def without_portal_browser_methods(
+    findings: list[Violation], sources: dict[str, ast.Module]
+) -> list[Violation]:
+    """Allow each raw key only if every occurrence on that line is the approved enum."""
+    allowed = {
+        finding
+        for path, tree in sources.items()
+        for finding in _browser_method_allowances(tree, path)
+    }
+    return [finding for finding in findings if finding not in allowed]
 
 
 # L12 concrete HTTPS entry and paired public stream; only these exact import findings.

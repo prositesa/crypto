@@ -69,17 +69,15 @@ from tests.architecture.rules.scope_portal import (
     EARLY_PORTAL_GRANTS,
     EARLY_PORTAL_PACKAGES,
     EARLY_PORTAL_PLANS,
-    PINNED_PORTAL_DISABLE_METHODS,
-    PINNED_PORTAL_DISABLE_STREAM,
     PINNED_PORTAL_HTTP_STREAM,
     PORTAL_APP_GRANTS,
+    PORTAL_BROWSER_METHOD_PATHS,
     PORTAL_CORE_GRANTS,
-    PORTAL_DISABLE_GRANTS,
     PORTAL_HTTP_GRANTS,
     PORTAL_LISTENER_GRANTS,
     PORTAL_MARKET_HTTP_GRANTS,
-    pinned_portal_disable_stream_grants,
     pinned_portal_http_stream_grants,
+    without_portal_browser_methods,
 )
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_CONSENT_STREAM,
@@ -166,7 +164,6 @@ CODE_PACKAGES |= EARLY_PORTAL_PACKAGES
 ALL_GRANTS += EARLY_PORTAL_GRANTS
 ALL_GRANTS += PORTAL_HTTP_GRANTS
 ALL_GRANTS += PORTAL_CORE_GRANTS
-ALL_GRANTS += PORTAL_DISABLE_GRANTS
 ALL_GRANTS += PORTAL_APP_GRANTS
 ALL_GRANTS += PORTAL_LISTENER_GRANTS
 ALL_GRANTS += PORTAL_MARKET_HTTP_GRANTS
@@ -407,6 +404,14 @@ def test_no_float_in_a_money_field() -> None:
 # --- SCOPE: the Step 1b scope law -----------------------------------------------------------
 
 
+def _scope_findings_without_portal_browser_methods(findings: list[Violation]) -> list[Violation]:
+    sources = {
+        path: parse_source((PROJECT_ROOT / path).read_bytes(), path)
+        for path in PORTAL_BROWSER_METHOD_PATHS
+    }
+    return without_portal_browser_methods(findings, sources)
+
+
 def test_step_1b_scope_law_holds_in_src() -> None:
     """No network, credential, process, order, later-phase or private-stream code anywhere in
     src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
@@ -417,7 +422,8 @@ def test_step_1b_scope_law_holds_in_src() -> None:
     """
     _assert_e2_journal_denylist_context(_e2_journal_source())
     findings = scan_files(scan_scope_law, SRC_CODE)
-    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+    remaining = _scope_findings_without_portal_browser_methods(findings)
+    assert _render(apply_grants(remaining, ALL_GRANTS)) == []
 
 
 def test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach() -> None:
@@ -466,7 +472,6 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
         (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
     )
-    _assert_portal_disable_stream_occurrences(stream)
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
@@ -477,9 +482,9 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
         + pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
-        + pinned_portal_disable_stream_grants()  # L12/B11: exact provider.disable method DATA
     )
-    assert _render(apply_grants(stream, allowed)) == []
+    remaining = _scope_findings_without_portal_browser_methods(stream)
+    assert _render(apply_grants(remaining, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
     expected = {(grant.path, grant.detail) for grant in allowed}
     assert actual == expected
@@ -1276,7 +1281,6 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     safe_box += pinned_safe_box_page_stream_grants()
     safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
     safe_box += pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
-    safe_box += pinned_portal_disable_stream_grants()  # L12/B11: exact disable method DATA
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -4584,7 +4588,7 @@ def _assert_portal_core_exchange(tree: ast.Module, read: ast.AsyncFunctionDef) -
         and node.func.attr == "open_unix_connection"
     ]
     client = _portal_core_class(tree, "PortalCoreClient")
-    disable = _portal_core_function(client, "disable")
+    write = _portal_core_function(client, "_write")
     health = _portal_core_function(client, "health")
     market = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "_open")
     trade = _portal_core_function(client, "_trade_exchange")
@@ -4598,7 +4602,7 @@ def _assert_portal_core_exchange(tree: ast.Module, read: ast.AsyncFunctionDef) -
             ),
         )
         + _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(disable, "asyncio.open_unix_connection(self._path)")
+        + _portal_core_calls(write, "asyncio.open_unix_connection(self._path)")
         + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
         + _portal_core_calls(trade, "asyncio.open_unix_connection(self._path)")
     )
@@ -4708,7 +4712,6 @@ def _assert_portal_core_network_context(source: str) -> None:
     _assert_portal_core_frame_provenance(tree, read)
     _assert_portal_core_exchange(tree, read)
     _assert_portal_core_cleanup(tree, client, read)
-    _assert_portal_disable_exchange(tree, client)
     _assert_portal_health_exchange(tree, client)
     _assert_portal_market_context(tree)
     _assert_portal_trade_exchange(tree, client)
@@ -5129,436 +5132,6 @@ def test_portal_app_import_rows_do_not_grant_unrelated_capabilities(fault: str) 
     assert rule in {finding.rule for finding in remaining}
 
 
-def _portal_disable_qualified_owner(tree: ast.Module, node: ast.AST) -> str:
-    owners = [
-        candidate.name
-        for candidate in ast.walk(tree)
-        if isinstance(candidate, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
-        and any(child is node for child in ast.walk(candidate))
-    ]
-    return ".".join(owners)
-
-
-def _assert_portal_disable_methods(app_source: str, core_source: str) -> None:
-    contexts = []
-    for path, source in (
-        ("src/trader_dash/app.py", app_source),
-        ("src/trader_dash/core.py", core_source),
-    ):
-        tree = ast.parse(source)
-        imports = [
-            node
-            for node in tree.body
-            if isinstance(node, ast.ImportFrom)
-            and node.module == "trader_domain.portal_http_prelude"
-        ]
-        assert len(imports) == 1
-        assert ast.dump(imports[0]) == ast.dump(
-            ast.parse("from trader_domain.portal_http_prelude import WriteMethod").body[0]
-        )
-        assert not any(
-            isinstance(node, ast.Name)
-            and node.id == "WriteMethod"
-            and isinstance(node.ctx, (ast.Store, ast.Del))
-            for node in ast.walk(tree)
-        )
-        references = [
-            node
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Attribute) and ast.unparse(node) == "WriteMethod.POST"
-        ]
-        for node in sorted(references, key=lambda reference: reference.lineno):
-            contexts.append((path, _portal_disable_qualified_owner(tree, node)))
-            calls = [
-                call
-                for call in ast.walk(tree)
-                if isinstance(call, ast.Call) and any(arg is node for arg in call.args)
-            ]
-            assert len(calls) == 1
-            expected = (
-                "self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)"
-                if path.endswith("app.py")
-                else "security.paired_write(facts, cookie, WriteMethod.POST)"
-            )
-            assert ast.dump(calls[0]) == ast.dump(ast.parse(expected, mode="eval").body)
-    assert contexts == list(PINNED_PORTAL_DISABLE_METHODS)
-
-
-def _assert_portal_disable_exchange(tree: ast.Module, client: ast.ClassDef) -> None:
-    disable = _portal_core_function(client, "disable")
-    assert isinstance(disable, ast.AsyncFunctionDef)
-    assert [arg.arg for arg in disable.args.args] == [
-        "self",
-        "security",
-        "facts",
-        "cookie",
-        "provider",
-        "settings_sha256",
-    ]
-    assert not disable.args.defaults
-    assert not disable.args.kwonlyargs
-    assert disable.args.vararg is None
-    assert disable.args.kwarg is None
-    _portal_core_statements(
-        disable.body,
-        (
-            "_require(condition=not self._closed and not "
-            "self._busy and self._cleanup is None "
-            "and os.geteuid() == _PORTAL_UID and type(security) is PortalSecurity "
-            "and type(facts) is RequestFacts and type(provider) is ProviderId)"
-        ),
-    )
-    deadline = _portal_core_calls(disable, "asyncio.timeout(_TIMEOUT_S)")[0]
-    scopes = [
-        node
-        for node in ast.walk(disable)
-        if isinstance(node, ast.AsyncWith) and node.items[0].context_expr is deadline
-    ]
-    assert len(scopes) == 1
-    body = scopes[0].body
-    authority = _portal_core_calls(
-        disable, "security.paired_write(facts, cookie, WriteMethod.POST)"
-    )[0]
-    effects = [
-        node
-        for node in body
-        if isinstance(node, ast.With) and node.items[0].context_expr is authority
-    ]
-    assert len(effects) == 1
-    expected = ast.parse(
-        "with security.paired_write(facts, cookie, WriteMethod.POST):\n"
-        "    token = security._cookie(cookie)\n"
-        "    device = security._custody.lookup(token)\n"
-        "    if type(device) is not DeviceRecord:\n"
-        "        raise PortalCoreRefusedError\n"
-        "    message = aw.AdminWriteV2(v=2, request_id=os.urandom(16).hex(), "
-        "verb=AdminVerb.PROVIDER_DISABLE, device_id=d"
-        "evice.token_digest, provider_id=provider, "
-        "if_settings_sha256=settings_sha256, changes=())\n"
-        "    frame = aw.encode_request(message)\n"
-        "    _require(condition=not self._closed and "
-        "_peer(writer, endpoint) == original)\n"
-        "    writer.write(frame)\n"
-    ).body[0]
-    assert ast.dump(effects[0]) == ast.dump(expected)
-    assert not any(isinstance(node, ast.Await) for node in ast.walk(effects[0]))
-    _portal_core_single_local_binding(
-        tree,
-        disable,
-        "message",
-        (
-            "message = aw.AdminWriteV2(v=2, request_id=os.urandom(16).hex(), "
-            "verb=AdminVerb.PROVIDER_DISABLE, device_id=d"
-            "evice.token_digest, provider_id=provider, "
-            "if_settings_sha256=settings_sha256, changes=())"
-        ),
-    )
-    _portal_core_single_local_binding(tree, disable, "frame", "frame = aw.encode_request(message)")
-    positions = [
-        _portal_core_statements(body, source)[0].lineno
-        for source in (
-            "endpoint.open()",
-            "reader, writer = await asyncio.open_unix_connection(self._path)",
-            "original = _peer(writer, endpoint)",
-        )
-    ]
-    assert positions == sorted(positions)
-    assert positions[-1] < effects[0].lineno
-    body_read = _portal_core_statements(
-        body, "body = await reader.readexactly(frame_length(header))"
-    )[0]
-    decoded = _portal_core_statements(body, "reply = aw.decode_reply(header + body)")[0]
-    assert body.index(body_read) + 1 == body.index(decoded)
-    assert (
-        body[body.index(effects[0]) + 1] is _portal_core_statements(body, "await writer.drain()")[0]
-    )
-    _portal_core_statements(
-        body, "_require(condition=reply.request_id == message.request_id and reply.v == _VERSION)"
-    )
-    _portal_core_statements(
-        body,
-        (
-            "if not isinstance(reply, (aw.AdminStateV2, aw.AdminRefusedV2)):\n"
-            "    raise PortalCoreRefusedError"
-        ),
-    )
-    _portal_core_statements(
-        body, "_require(condition=type(reply) in (aw.AdminStateV2, aw.AdminRefusedV2))"
-    )
-    eof = _portal_core_statements(body, '_require(condition=await reader.read(1) == b"")')[0]
-    peers = _portal_core_statements(
-        body, "_require(condition=_peer(writer, endpoint) == original)", 2
-    )
-    assert peers[0].lineno < eof.lineno < peers[1].lineno
-    _portal_core_calls(disable, "_peer(writer, endpoint)", 4)
-    closing = _portal_core_calls(disable, "self._finish(writer, endpoint)", 2)
-    assert all(
-        any(isinstance(node, ast.Await) and node.value is call for node in ast.walk(disable))
-        for call in closing
-    )
-    outer = [node for node in disable.body if isinstance(node, ast.Try)]
-    assert len(outer) == 1
-    success = ast.parse("await self._finish(writer, endpoint)\nreturn reply").body
-    assert [ast.dump(node) for node in outer[0].orelse] == [ast.dump(node) for node in success]
-    assert not any(
-        isinstance(node, (ast.For, ast.While, ast.AsyncFor)) for node in ast.walk(disable)
-    )
-    _portal_core_statements(disable.body, "endpoint = _Endpoint(self._path)")
-    _assert_portal_disable_channel_uses(disable)
-
-
-def _assert_portal_disable_channel_uses(disable: ast.AsyncFunctionDef) -> None:
-    "Only the owned channel may consume the closed frame; no foreign handoff."
-    parents = {
-        child: parent for parent in ast.walk(disable) for child in ast.iter_child_nodes(parent)
-    }
-    templates = {
-        "writer": (
-            ("writer.write(frame)", 1),
-            ("writer.drain()", 1),
-            ("_peer(writer, endpoint)", 4),
-            ("self._finish(writer, endpoint)", 2),
-        ),
-        "reader": (
-            ("reader.readexactly(FRAME_HEADER_BYTES)", 1),
-            ("reader.readexactly(frame_length(header))", 1),
-            ("reader.read(1)", 1),
-        ),
-    }
-    for name, calls in templates.items():
-        allowed = [
-            call for source, count in calls for call in _portal_core_calls(disable, source, count)
-        ]
-        loads = [
-            node
-            for node in ast.walk(disable)
-            if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Load)
-        ]
-        assert len(loads) == len(allowed)
-        for node in loads:
-            parent = parents[node]
-            call = parents[parent] if isinstance(parent, ast.Attribute) else parent
-            assert any(call is owned for owned in allowed)
-        stores = [
-            node
-            for node in ast.walk(disable)
-            if isinstance(node, ast.Name)
-            and node.id == name
-            and isinstance(node.ctx, (ast.Store, ast.Del))
-        ]
-        assert len(stores) == (2 if name == "writer" else 1)
-
-
-def _assert_portal_disable_app(source: str) -> None:
-    tree = ast.parse(source)
-    route = _portal_core_function(tree, "_disable_route")
-    assert ast.dump(route.body[0]) == ast.dump(
-        ast.parse(
-            'return path.startswith("/api/v1/brains/") an'
-            'd path.endswith("/disable") '
-            'and "/" not in path[len("/api/v1/brains/") : -len("/disable")]'
-        ).body[0]
-    )
-    http = _portal_core_class(tree, "_HTTP")
-    dispatch = _portal_core_function(http, "_request")
-    _portal_core_statements(
-        dispatch.body,
-        "if _disable_route(value.path):\n    return await self._disable(value, receive)",
-    )
-    disable = _portal_core_function(http, "_disable")
-    assert isinstance(disable, ast.AsyncFunctionDef)
-    _portal_core_calls(
-        disable, "self._client.disable(self._security, value.facts, value.cookie, provider, digest)"
-    )
-    _portal_core_calls(
-        disable, 'self._security._read_body(body, frozenset({"if_settings_sha256"}))'
-    )
-    _portal_core_calls(disable, 'frozenset({"if_settings_sha256"})')
-    _portal_core_calls(disable, 'ProviderId(value.path[len("/api/v1/brains/") : -len("/disable")])')
-    _portal_core_calls(disable, "_SETTINGS_SHA.fullmatch(digest)")
-    statements = [node for node in ast.walk(disable) if isinstance(node, ast.If)]
-    refusal = [
-        node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"
-    ]
-    assert len(refusal) == 1
-    assert ast.dump(refusal[0].body[0]) == ast.dump(
-        ast.parse("return _Reply(_SAFE_BODY, status=409)").body[0]
-    )
-    _portal_core_calls(disable, 'canonical_bytes(reply.model_dump(mode="json"))')
-    for name in ("_disable", "_send", "_admit"):
-        function = _portal_core_function(http, name)
-        call = _portal_core_calls(
-            function, "self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)"
-        )[0]
-        scopes = [
-            node
-            for node in ast.walk(function)
-            if isinstance(node, ast.With) and node.items[0].context_expr is call
-        ]
-        assert len(scopes) == 1
-        if name == "_send":
-            assert ast.dump(scopes[0].body[0]) == ast.dump(
-                ast.parse('await send(cast("Message", message))').body[0]
-            )
-        elif name == "_disable":
-            assert scopes[0] in disable.body
-
-
-def _assert_portal_disable_owned_table(table: tuple[Grant, ...]) -> None:
-    assert len(table) == len(PORTAL_DISABLE_GRANTS) == 2
-    assert all(actual is owned for actual, owned in zip(table, PORTAL_DISABLE_GRANTS, strict=True))
-    assert [(row.path, row.rule, row.detail) for row in table] == [
-        ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
-        ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
-    ]
-    assert all(sum(row is owned for row in ALL_GRANTS) == 1 for owned in table)
-    assert all(
-        all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason for row in table
-    )
-
-
-def _assert_portal_disable_stream_occurrences(findings: list[Violation]) -> None:
-    """The provider.disable browser-method POST at exactly its pinned 3 + 1 raw occurrences in its
-    four owned contexts; any other stream finding in the two portal files fails."""
-    expected = (
-        ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST", 3),
-        ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST", 1),
-    )
-    actual = sorted(
-        (finding.path, finding.rule, finding.detail)
-        for finding in findings
-        if finding.path in {"src/trader_dash/app.py", "src/trader_dash/core.py"}
-        and finding.rule == "SCOPE-STREAM"
-    )
-    wanted = sorted(
-        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
-    )
-    assert actual == wanted
-    assert tuple(row[:3] for row in expected) == PINNED_PORTAL_DISABLE_STREAM
-    _assert_portal_disable_methods(
-        (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8"),
-        (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8"),
-    )
-
-
-def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -> None:
-    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
-    core_source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
-    _assert_portal_disable_owned_table(PORTAL_DISABLE_GRANTS)
-    _assert_portal_disable_methods(app_source, core_source)
-    _assert_portal_disable_methods(
-        ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(core_source))
-    )
-    _assert_portal_disable_app(app_source)
-    _assert_portal_disable_app(ast.unparse(ast.parse(app_source)))
-    _assert_portal_core_network_context(core_source)
-    findings = []
-    for path in ("trader_dash/app.py", "trader_dash/core.py", "trader_dash/security.py"):
-        source = (SRC_ROOT / path).read_text(encoding="utf-8")
-        findings.extend(scan_scope_law(ast.parse(source), "src/" + path))
-    assert len(findings) == 15
-    assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [
-        3,
-        1,
-    ]
-    assert (
-        apply_grants(
-            findings,
-            PORTAL_APP_GRANTS + PORTAL_CORE_GRANTS + PORTAL_HTTP_GRANTS + PORTAL_DISABLE_GRANTS,
-        )
-        == []
-    )
-
-
-@pytest.mark.parametrize("fault", ["foreign", "missing", "duplicate"])
-def test_portal_disable_method_grants_require_owned_identity(fault: str) -> None:
-    rows = PORTAL_DISABLE_GRANTS
-    if fault == "foreign":
-        original = rows[0]
-        rows = (
-            Grant(
-                original.path, original.rule, original.detail, original.document, original.reason
-            ),
-            rows[1],
-        )
-    elif fault == "missing":
-        rows = rows[:1]
-    else:
-        rows += rows[:1]
-    with pytest.raises(AssertionError):
-        _assert_portal_disable_owned_table(rows)
-
-
-def test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows() -> None:
-    "The raw SCOPE-STREAM tripwires admit only the two original disable row objects."
-    assert PINNED_PORTAL_DISABLE_STREAM == (
-        ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
-        ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
-    )
-    owned = pinned_portal_disable_stream_grants()
-    assert len(owned) == 2
-    assert all(row is grant for row, grant in zip(owned, PORTAL_DISABLE_GRANTS, strict=True))
-    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_PORTAL_DISABLE_STREAM
-    assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in owned)
-    assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_DISABLE_GRANTS) == list(owned)
-    for row in owned:
-        copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
-        foreign = Grant("src/trader/other.py", row.rule, row.detail, row.document, row.reason)
-        assert copied == row
-        assert copied is not row
-        assert pinned_portal_disable_stream_grants((copied, foreign)) == ()
-        assert pinned_portal_disable_stream_grants((row,)) == (row,)
-
-
-@pytest.mark.parametrize(
-    "fault", ["device", "verb", "changes", "lookup", "scope", "await", "frame", "correlation"]
-)
-def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: str) -> None:
-    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
-    replacements = {
-        "device": ("device_id=device.token_digest", 'device_id="caller"'),
-        "verb": ("verb=AdminVerb.PROVIDER_DISABLE", "verb=AdminVerb.PROVIDER_ENABLE"),
-        "changes": ("changes=(),", "changes=(foreign_change,),"),
-        "lookup": ("security._custody.lookup(token)", "security._custody.records()"),
-        "scope": (
-            "security.paired_write(facts, cookie, WriteMethod.POST)",
-            "security.paired_read(facts, cookie, WriteMethod.POST)",
-        ),
-        "await": (
-            "                        frame = aw.encode_request(message)",
-            (
-                "                        await asyncio.sleep(0)\n"
-                "                        frame = aw.encode_request(message)"
-            ),
-        ),
-        "frame": (
-            "                        frame = aw.encode_request(message)",
-            (
-                "                        frame = aw.encode_request(message)\n"
-                '                        frame = b"FOREIGN_DATA"'
-            ),
-        ),
-        "correlation": (
-            "reply.request_id == message.request_id",
-            "reply.request_id == reply.request_id",
-        ),
-    }
-    before, after = replacements[fault]
-    if fault == "correlation":
-        assert source.count(before) == 2
-        position = source.rindex(before)
-        changed = source[:position] + source[position:].replace(before, after, 1)
-    else:
-        assert source.count(before) == 1
-        changed = source.replace(before, after, 1)
-    assert changed != source
-    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
-    assert len(findings) == 7
-    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
-    with pytest.raises(AssertionError):
-        _assert_portal_core_network_context(changed)
-
-
 def _assert_portal_health_exchange(tree: ast.Module, client: ast.ClassDef) -> None:
     health = _portal_core_function(client, "health")
     assert isinstance(health, ast.AsyncFunctionDef)
@@ -5737,8 +5310,9 @@ def test_portal_health_third_owned_channel_refuses_same_raw_mutants(fault: str) 
     assert [(row.rule, row.detail) for row in findings] == [
         (row.rule, row.detail) for row in original
     ]
-    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
     changed_tree = ast.parse(changed)
+    remaining = without_portal_browser_methods(findings, {"src/trader_dash/core.py": changed_tree})
+    assert apply_grants(remaining, PORTAL_CORE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_health_exchange(
             changed_tree, _portal_core_class(changed_tree, "PortalCoreClient")
@@ -5768,13 +5342,9 @@ def _portal_static_decorated_function(owner: ast.ClassDef, name: str) -> ast.Fun
 def _portal_static_source_grants(relative: str) -> tuple[Grant, ...]:
     "Select existing identity-owned subject rows; this defines no new permission."
     assert relative in {"src/trader_dash/app.py", "src/trader_dash/security.py"}
-    original = (
-        PORTAL_APP_GRANTS + PORTAL_DISABLE_GRANTS
-        if relative == "src/trader_dash/app.py"
-        else PORTAL_HTTP_GRANTS
-    )
+    original = PORTAL_APP_GRANTS if relative == "src/trader_dash/app.py" else PORTAL_HTTP_GRANTS
     rows = tuple(grant for grant in original if grant.path == relative)
-    assert len(rows) == (3 if relative == "src/trader_dash/app.py" else 1)
+    assert len(rows) == (2 if relative == "src/trader_dash/app.py" else 1)
     return rows
 
 
@@ -5961,7 +5531,9 @@ def test_static_http_refuses_same_raw_context_mutants(fault: str) -> None:
     assert [(row.rule, row.detail) for row in findings] == [
         (row.rule, row.detail) for row in original
     ]
-    assert apply_grants(findings, _portal_static_source_grants("src/trader_dash/app.py")) == []
+    relative = "src/trader_dash/app.py"
+    remaining = without_portal_browser_methods(findings, {relative: ast.parse(changed)})
+    assert apply_grants(remaining, _portal_static_source_grants(relative)) == []
     with pytest.raises(AssertionError):
         _assert_portal_static_app(changed, assets_source)
 
@@ -6021,13 +5593,12 @@ def test_static_source_rows_are_original_subject_grants_without_new_authority(
     relative: str,
 ) -> None:
     rows = _portal_static_source_grants(relative)
-    original = PORTAL_APP_GRANTS + PORTAL_DISABLE_GRANTS + PORTAL_HTTP_GRANTS
+    original = PORTAL_APP_GRANTS + PORTAL_HTTP_GRANTS
     assert all(any(row is old for old in original) and row.path == relative for row in rows)
     assert [(row.rule, row.detail) for row in rows] == (
         [
             ("SCOPE-NET", "imports fastapi"),
             ("SCOPE-NET", "imports starlette"),
-            ("SCOPE-STREAM", "identifier POST"),
         ]
         if relative == "src/trader_dash/app.py"
         else [("SCOPE-STREAM", "identifier POST")]
@@ -6306,7 +5877,8 @@ def test_portal_market_annotation_bindings_cannot_move_into_runtime() -> None:
     assert [(row.rule, row.detail) for row in findings] == [
         (row.rule, row.detail) for row in original
     ]
-    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    remaining = without_portal_browser_methods(findings, {"src/trader_dash/core.py": tree})
+    assert apply_grants(remaining, PORTAL_CORE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_bindings(tree)
 
@@ -6440,9 +6012,11 @@ def test_portal_market_fourth_channel_refuses_same_raw_mutants(
     assert [(row.rule, row.detail) for row in findings] == [
         (row.rule, row.detail) for row in original
     ]
-    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    changed_tree = ast.parse(changed)
+    remaining = without_portal_browser_methods(findings, {"src/trader_dash/core.py": changed_tree})
+    assert apply_grants(remaining, PORTAL_CORE_GRANTS) == []
     with pytest.raises(AssertionError):
-        _assert_portal_market_context(ast.parse(changed))
+        _assert_portal_market_context(changed_tree)
 
 
 @pytest.mark.parametrize(
@@ -6532,9 +6106,11 @@ def test_portal_market_initial_currentness_failure_requires_owned_refusal_and_re
     assert [(row.rule, row.detail) for row in findings] == [
         (row.rule, row.detail) for row in original
     ]
-    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    changed_tree = ast.parse(changed)
+    remaining = without_portal_browser_methods(findings, {"src/trader_dash/core.py": changed_tree})
+    assert apply_grants(remaining, PORTAL_CORE_GRANTS) == []
     with pytest.raises(AssertionError):
-        _assert_portal_market_context(ast.parse(changed))
+        _assert_portal_market_context(changed_tree)
 
 
 def _assert_portal_trade_exchange(tree: ast.Module, client: ast.ClassDef) -> None:

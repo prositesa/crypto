@@ -10851,7 +10851,13 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
     if scenario == "SIGNIN_DEVICE":
         keys |= {"device_notice_bytes", "device_notice_sha256"}
     if scenario == "SIGNIN_TTL":
-        keys |= {"ttl_child_pid", "ttl_child_pgid", "ttl_child_sid", "heartbeat_writes"}
+        keys |= {
+            "ttl_child_pid",
+            "ttl_child_pgid",
+            "ttl_child_sid",
+            "heartbeat_writes",
+            "heartbeat_ms",
+        }
     if (
         type(seen) is not dict
         or set(seen) != keys
@@ -10951,7 +10957,11 @@ def _b6_signin_case_refused(case: object, scenario: str, root_pid: int) -> bool:
 
 _B6_TTL_MS: Final = 900_000
 _B6_IDLE_MS: Final = 600_000
-_B6_FUNCTIONAL_WAIT_MS: Final = 30_000
+_B6_FUNCTIONAL_WAIT_MS: Final = 90_000
+_B6_TTL_DIVISOR: Final = _B6_TTL_MS * 1000 // _B6_FUNCTIONAL_WAIT_MS
+_B6_EFFECTIVE_TTL_MS: Final = _B6_TTL_MS * 1000 // _B6_TTL_DIVISOR
+_B6_EFFECTIVE_IDLE_MS: Final = _B6_IDLE_MS * 1000 // _B6_TTL_DIVISOR
+_B6_HEARTBEAT_MS: Final = _B6_EFFECTIVE_IDLE_MS // 10
 _B6_NS_PER_MS: Final = 1_000_000
 _B6_MAX_READ_WINDOWS: Final = 64
 _B6_HEARTBEATS: Final = 16
@@ -10969,6 +10979,9 @@ def _b6_ttl_subject_refused(case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -
         "closed_mono_ns",
         "ttl_ms",
         "idle_ms",
+        "timing_divisor",
+        "effective_ttl_ms",
+        "effective_idle_ms",
         "clock",
     }
     if (
@@ -10976,6 +10989,19 @@ def _b6_ttl_subject_refused(case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -
         or set(subject) != required
         or subject["ttl_ms"] != _B6_TTL_MS
         or subject["idle_ms"] != _B6_IDLE_MS
+        or subject["timing_divisor"] != _B6_TTL_DIVISOR
+        or subject["effective_ttl_ms"] != _B6_EFFECTIVE_TTL_MS
+        or subject["effective_idle_ms"] != _B6_EFFECTIVE_IDLE_MS
+        or any(
+            type(subject[key]) is not int
+            for key in (
+                "ttl_ms",
+                "idle_ms",
+                "timing_divisor",
+                "effective_ttl_ms",
+                "effective_idle_ms",
+            )
+        )
         or subject["clock"] != "REAL_MONOTONIC"
         or case["uid_group_absent_after"] is not True
     ):
@@ -10991,8 +11017,8 @@ def _b6_ttl_subject_refused(case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -
     ] != sorted(subject[key] for key in clocks):
         return True
     runner = case["runner"]["clock"]
-    ttl_ns = _B6_TTL_MS * _B6_NS_PER_MS
-    idle_ns = _B6_IDLE_MS * _B6_NS_PER_MS
+    ttl_ns = subject["effective_ttl_ms"] * _B6_NS_PER_MS
+    idle_ns = subject["effective_idle_ms"] * _B6_NS_PER_MS
     functional_ns = _B6_FUNCTIONAL_WAIT_MS * _B6_NS_PER_MS
     if (
         not runner["started_mono_ns"]
@@ -11047,6 +11073,8 @@ def _b6_ttl_subject_refused(case: Mapping[str, Any]) -> bool:  # noqa: PLR0911 -
         or seen["ttl_child_pid"] == seen["pid"]
         or seen["ttl_child_pgid"] != seen["pgid"]
         or seen["ttl_child_sid"] != seen["sid"]
+        or type(seen["heartbeat_ms"]) is not int
+        or seen["heartbeat_ms"] != _B6_HEARTBEAT_MS
         or type(seen["heartbeat_writes"]) is not int
         or not 1 <= seen["heartbeat_writes"] < _B6_HEARTBEATS
     ):
@@ -11108,6 +11136,10 @@ def brain_signin_ttl_native_findings(
         "ttl_contract": {
             "ttl_ms": _B6_TTL_MS,
             "idle_ms": _B6_IDLE_MS,
+            "timing_divisor": _B6_TTL_DIVISOR,
+            "effective_ttl_ms": _B6_EFFECTIVE_TTL_MS,
+            "effective_idle_ms": _B6_EFFECTIVE_IDLE_MS,
+            "heartbeat_ms": _B6_HEARTBEAT_MS,
             "root_seconds": _B6_SIGNIN_TTL_ROOT_SECONDS,
             "default_root_seconds": 180,
             "functional_wait_ms": _B6_FUNCTIONAL_WAIT_MS,

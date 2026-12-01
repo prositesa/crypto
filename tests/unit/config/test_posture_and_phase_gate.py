@@ -542,3 +542,48 @@ def test_passing_phase_6_still_requires_every_phase_through_19_for_live() -> Non
     assert not live_lock_open(set(range(1, 20)) - {6}, 19)
     assert not live_lock_open(set(range(1, 20)) - {19}, 19)
     assert live_lock_open(set(range(1, 20)), 19)
+
+
+# --- Phase 7: required result names, never prefilled acceptance -------------------------------
+PHASE_7_NAMES = (
+    "claude_parser_scenarios_green",
+    "runner_scenarios_green",
+    "os_no_tools_secrets_green",
+    "genuine_mutations_green",
+    "approved_tree_install_green",
+    "install_restart_activation_rollback_green",
+    "official_portal_account_canary_status_green",
+    "router_native_container_green",
+    "b12_claude_read_only_cycle_green",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_7_registers_exact_names_without_configuration_results() -> None:
+    assert exit_names(7) == PHASE_7_NAMES
+    assert PHASE_7_NAMES[:-3] == k.PHASE_7_EXIT_NAMES
+    assert PHASE_7_NAMES[-3:] == k.COMMON_EXIT_NAMES
+    assert not [name for name in build_settings(valid_bootstrap()).values if ".exit." in name]
+
+
+def test_phase_7_requires_every_exact_boolean_result() -> None:
+    assert evaluate_phase_exit(7, dict.fromkeys(PHASE_7_NAMES, True)).passed
+    assert evaluate_phase_exit(7, {}).missing == PHASE_7_NAMES
+    for name in PHASE_7_NAMES:
+        for value in (False, 0, 1, "true", None):
+            verdict = evaluate_phase_exit(7, {**dict.fromkeys(PHASE_7_NAMES, True), name: value})
+            assert not verdict.passed
+            assert verdict.failed == (name,)
+    verdict = evaluate_phase_exit(7, {**dict.fromkeys(PHASE_7_NAMES, True), "canary_pass": True})
+    assert not verdict.passed
+    assert verdict.unexpected == ("canary_pass",)
+
+
+def test_passing_phase_7_preserves_predecessors_and_the_live_lock() -> None:
+    assert evaluate_phase_exit(7, dict.fromkeys(PHASE_7_NAMES, True)).passed
+    assert not live_lock_open({7}, 19)
+    assert not live_lock_open(set(range(1, 8)), 19)
+    assert not live_lock_open(set(range(1, 20)) - {6}, 19)
+    assert live_lock_open(set(range(1, 20)), 19)

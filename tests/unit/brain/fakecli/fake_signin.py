@@ -12,7 +12,6 @@ from pathlib import Path
 _SCENARIOS = {"SIGNIN_SUCCESS", "SIGNIN_DEVICE", "SIGNIN_PHISH", "SIGNIN_PASSWORD", "SIGNIN_TTL"}
 _PUBLIC_CODE = "B6-public-code"
 _DEVICE_DONE = b"B6 PUBLIC DEVICE COMPLETION; NO ACCOUNT AUTHORITY\n"
-_HEARTBEAT_SECONDS = 60
 _HEARTBEATS = 16
 
 
@@ -50,22 +49,26 @@ def _write(data: bytes) -> None:
         view = view[written:]
 
 
-def _ttl_subject(path: str, observation: dict[str, object]) -> int:
+def _ttl_subject(path: str, observation: dict[str, object], heartbeat_ms: int) -> int:
     # Each harmless PTY read renews idle only. The original relay's captured
     # fixed TTL is never replaced, advanced or renewed by this public fake.
+    assert type(heartbeat_ms) is int
+    assert heartbeat_ms > 0
+    heartbeat_seconds = heartbeat_ms / 1000
     child = os.fork()
     if child == 0:
-        select.select([], [], [], _HEARTBEAT_SECONDS * _HEARTBEATS)
+        select.select([], [], [], heartbeat_seconds * _HEARTBEATS)
         os._exit(125)
     observation.update(
         ttl_child_pid=child,
         ttl_child_pgid=os.getpgid(child),
         ttl_child_sid=os.getsid(child),
         heartbeat_writes=0,
+        heartbeat_ms=heartbeat_ms,
     )
     _record(path, observation)
     for index in range(_HEARTBEATS):
-        select.select([], [], [], _HEARTBEAT_SECONDS)
+        select.select([], [], [], heartbeat_seconds)
         _write(b".\r\n")
         observation["heartbeat_writes"] = index + 1
         _record(path, observation)
@@ -84,7 +87,7 @@ def main() -> int:
         "functional_wait_ms",
         "menu_keys",
         "device_notice",
-    }
+    } | ({"heartbeat_ms"} if value.get("scenario") == "SIGNIN_TTL" else set())
     scenario = value["scenario"]
     assert scenario in _SCENARIOS
     assert sys.argv[3:] == ["auth", "login"]
@@ -150,7 +153,7 @@ def main() -> int:
         _write(_screen(value["success_screen"]))
         return 0
     if scenario == "SIGNIN_TTL":
-        return _ttl_subject(value["observe"], observation)
+        return _ttl_subject(value["observe"], observation, value["heartbeat_ms"])
     # The original relay must cancel and obtain the real helper cleanup before
     # this finite fallback ends; the fake never labels a self-signal as refusal.
     select.select([], [], [], value["functional_wait_ms"] / 1000)

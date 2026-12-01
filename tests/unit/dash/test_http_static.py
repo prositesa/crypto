@@ -15,6 +15,7 @@ import weakref
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from hashlib import sha256
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -166,10 +167,10 @@ def exact_asset(reply: reads.Result, route: str, method: str) -> None:
     [
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.0af52748838f3bc7e81e4383c9aac820bbbb3c731f76e08adeee082e35577449.js",
+        "/static/app.e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.57f2e138410782d4172052bc555ced56f318da36950a1bcbc9ff1576c26f0e3a.json",
+        "/static/PROVENANCE.24f897550e7be8774d38b05111983bf0cdfbad2c722350a0990e183e8f675cb0.json",
     ],
 )
 @pytest.mark.parametrize("method", ["GET", "HEAD"])
@@ -187,6 +188,37 @@ def test_real_six_assets_use_exact_static_headers_and_original_package_bytes_wit
             assert set(calls) == {"asset_select"}
             assert observed == (before, fds)
             assert not owner(value)._busy
+
+    asyncio.run(run())
+
+
+class _ClaudeShell(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.inputs: list[dict[str, str | None]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "input":
+            self.inputs.append(dict(attrs))
+
+
+def test_claude_shell_offers_a_code_field_and_explains_quota_terms(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            shell = await probe(value.application)
+            assert shell.status == 200
+            markup = shell.body.decode("utf-8")
+            document = _ClaudeShell()
+            document.feed(markup)
+            document.close()
+            code = [row for row in document.inputs if row.get("id") == "claude-signin-code"]
+            assert len(code) == 1
+            assert (code[0].get("type"), code[0].get("autocomplete")) == ("text", "off")
+            assert "name" not in code[0]
+            assert all(row.get("type") != "password" for row in document.inputs)
+            assert "قد يخالف تبديل الحساب لمواصلة الاستخدام بعد بلوغ الحصة شروط المزوّد." in markup
 
     asyncio.run(run())
 

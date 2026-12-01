@@ -29,41 +29,51 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | Official closed native-case entry point | qualify.py and run_with_receipt.py support the existing B/test2 cases with source/target/terminal/archive/cleanup binding. Linux workflow harness passed 61 assertions and integrated review closed0. Actual composed/vendor cases await the shared source. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
 
+## Implemented on the current component candidate; qualification open
+
+The isolated `codex/p7-components-20261201` carrier includes released P6 source197e8700df,
+PR2040b52 and main. Baseline `a545b4b38ba69f6cdd92cc856a6930d650743627` binds the integration
+before the new P7 changes; it does not grant acceptance to inherited P6 work.
+
+The candidate registers the nine P7 names plus the existing COMMON3, adds the non-grantable
+SCOPE-PROVCRED/SCOPE-ENV rules and one providers-to-supervisor import contract, and prepares
+the bounded retirement of the unused chatgpt/grok preparation copies. Claude account actions,
+terms and honest account/status snapshots now reuse the paired-device/Core command path.
+They do not establish a live sign-in event stream or the P9 discussion projection. The closed
+SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
+expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
+the original wait error and bounded metadata. These are source changes awaiting Linux checks,
+not GREEN exits. Full pre-gate, affected B/required A, review and native component proofs remain.
+
 ## Remaining
 
-1. Integrate the shared production-chain source from PR217 with current main. PR217 already
-   carries the approved Claude install/restart case. Use the official qualifier's
-   `--native-case` for `brain-cli-approved-installed`, `brain-b6-composed` and
-   `brain-b6-signin-ttl`, each on B/test2. The approved install takes same-head x86 B and
-   required A receipt labels through `--focused-proof`. The workflow repair is verified.
-   Capture the attestd terminal result during the next composed run.
+1. Qualify the current component integration through the official workflow, using baseline
+   a545b4b38b and exact clean source. Include affected importers plus actual assets, pins,
+   scripts and dynamic consumers. Then run `brain-cli-approved-installed`, `brain-b6-composed`
+   and `brain-b6-signin-ttl`, each on B/test2. The approved install requires same-head x86 B
+   and required A proofs through `--focused-proof`. Preserve genuine RED/UNKNOWN outcomes
+   and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
 2. Phase 6 owner, on PR217: one bundle format, one builder and one verifier/installer for every
    provider (P6-BRAIN/B10/CLI-BUNDLES), including the rest of P7-S1/S2 in the installer (no
    inode ledger, no post-rename re-measure), and the P7-S3 root install lifecycle
    (shared-runtime-integration.md).
-3. P7-CLOSURE/ITEM5-CHAIN: the Phase 6 runner/attestd/spawn-helper chain and B7/B8/B9 plus the
-   early portal; the Claude parts follow the P7-BRAIN/B6-* rows, including the per-call env
-   rebuild and duplicate AR-B-11 module list retirement. PR217's composed B6 gate still
-   pins test2, the assigned target for proving S01-S26 end to end. The shared B6 change also
-   owns the credential-read and inherited-environment rules (P6-BRAIN/B6/SCOPE-RULES).
-   PRV-02 remains deferred in `tests/architecture/rules/contracts.py` on current main and
-   PR217. SCOPE-PROVCRED, SCOPE-ENV and the one provider-to-supervisor import contract remain
-   part of that owner-coordinated edit, as scheduled by the approved closing amendment.
+3. P7-CLOSURE/ITEM5-CHAIN: prove the actual runner/attestd/spawn-helper composition, original
+   S01-S26, environment rebuilding and real isolation/lifetime controls on the composed source.
+   The newly implemented static credential/environment rules and single AR-B-11 import contract
+   still need their affected Linux qualification and original mutation/evidence association.
+   P6/P9 service composition remains a real dependency; no duplicate producer or queue is added.
 4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test2 (baseline,
    install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
    with a receipt on that head.
-5. For P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900, `test_signin.py` already checks the
-   configured 900 s / 600 s values and relay expiry with a fake process. The composed
-   `brain-b6-signin-ttl` case on PR217 at `e5c7c9ecaa` still waits for 900 s. Its test profile
-   and the corresponding gate expectation must agree on a short deadline before the final
-   native run can prove that expiry terminates the real process group. The supplemental
-   helper-only PTY mode has no separate exit requirement.
-6. After the PR217 portal lands, reuse its paired-device routes, Core admin verbs and existing
-   provider/account projection for the Claude sign-in, account, status and test-canary surface
-   (P7-BRAIN/B11-*). The existing UI already reads accounts and disables a provider. It still
-   needs the Claude account actions and a read-only discussion list from B9. PR217 already
-   projects the terms source/date and stale warning; carry that projection into the Claude
-   surface. The compare page and decision log belong to Phase 17.
+5. P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900: qualify the new closed 90-second TTL /
+   60-second idle test conversion, heartbeat, Root expectation and strict judge together. It
+   preserves the image values 900000/600000 and original real monotonic/process-group checks;
+   native process termination is still unproved on this candidate. No helper-only PTY exit exists.
+6. P7-BRAIN/B11: qualify the implemented Claude account/sign-in/code/cancel/activate/signout/
+   remove/test/status/terms surface and its behavioral security/EOF tests. Complete the actual
+   live SIGNIN_EVENT-to-portal stream and existing B9 read-only discussion integration. The
+   current account snapshot is manual refresh, not a live SSE relay. P6 has no ready live event
+   producer to hand over; define any required owner hook narrowly and reuse the existing queue.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
    acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF). Its discussion-room dependency
    is the existing Phase 9 B7/B8/B9 protocol (closing amendment, PLAN line 1976).
@@ -77,7 +87,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
    need the P6 carrier's exact evidence association. The relay M63 control does not replace
    the composed native process-group expiry.
 9. Final train: ONE x86 whole gate plus ONE test2 router A/B run on the same frozen commit, ONE
-   integrated review, verified merge, release and deploy; the exit names of
+   integrated review, verified merge, release and deploy; the registered exit names of
    exit-checks-proposed.md shown at closure (EXIT-NAMES-P7-P8-20261113); the single portal
    sign-in session (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
 

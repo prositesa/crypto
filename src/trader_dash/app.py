@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Final, NoReturn, cast
 from urllib.parse import parse_qsl
 
 from fastapi import FastAPI
+from pydantic import TypeAdapter
 
 from trader_dash.assets import PortalAsset, PortalAssets, PortalAssetsHeldError
 from trader_dash.core import PortalCoreClient, PortalCoreRefusedError, PortalPageChangedError
@@ -37,10 +38,17 @@ from trader_dash.security import (
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain import portal_security as policy
-from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
+from trader_domain.brain_catalog import PLANS_OF, ProviderId, VendorPlan
+from trader_domain.brain_ids import (
+    ACCOUNT_ID_PATTERN,
+    MAX_INT64,
+    SHA256_PATTERN,
+    SIGNIN_SESSION_ID_PATTERN,
+)
 from trader_domain.brain_portal_view import PortalRead, private_view_bytes
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.brain_records import AdminVerb, SwitchReason
+from trader_domain.brain_wire import PASTE_CODE_MAX_CHARS, PasteCode
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import SystemClock
 from trader_domain.portal_devices import device_cookie_from_header
 from trader_domain.portal_http_prelude import WriteMethod
@@ -55,10 +63,10 @@ _STATIC_ROUTES: Final = frozenset(
     {
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.0af52748838f3bc7e81e4383c9aac820bbbb3c731f76e08adeee082e35577449.js",
+        "/static/app.e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.57f2e138410782d4172052bc555ced56f318da36950a1bcbc9ff1576c26f0e3a.json",
+        "/static/PROVENANCE.24f897550e7be8774d38b05111983bf0cdfbad2c722350a0990e183e8f675cb0.json",
     }
 )
 _STATIC_OK: Final = 200
@@ -97,6 +105,62 @@ def _held(*, condition: bool) -> None:
         raise PortalHTTPHeldError
 
 
+_CLAUDE_PREFIX = "/api/v1/brains/claude_cli/"
+_ACCOUNT_ID = re.compile(ACCOUNT_ID_PATTERN)
+_SIGNIN_ID = re.compile(SIGNIN_SESSION_ID_PATTERN)
+_PASTE_CODE: Final[TypeAdapter[str]] = TypeAdapter(PasteCode)
+# A JSON string may encode each character of the native limit as one Unicode escape.
+_CODE_BODY_BYTES = len(b'{"code":""}') + len(rb"\u0021") * PASTE_CODE_MAX_CHARS
+_SETTINGS_FIELD = "if_settings_sha256"
+_CLAUDE_WRITES = {
+    "accounts": AdminVerb.ACCOUNT_ADD,
+    "enable": AdminVerb.PROVIDER_ENABLE,
+    "test": AdminVerb.TEST,
+}
+_CLAUDE_ACCOUNT_WRITES = {
+    "signin": AdminVerb.SIGNIN_START,
+    "activate": AdminVerb.ACCOUNT_ACTIVATE,
+    "signout": AdminVerb.ACCOUNT_SIGNOUT,
+}
+_CLAUDE_SIGNIN_WRITES = {"code": AdminVerb.SIGNIN_CODE, "cancel": AdminVerb.SIGNIN_CANCEL}
+_CLAUDE_FIELDS = {
+    AdminVerb.ACCOUNT_ADD: frozenset({"plan"}),
+    AdminVerb.ACCOUNT_ACTIVATE: frozenset({"switch_reason"}),
+    AdminVerb.PROVIDER_ENABLE: frozenset({_SETTINGS_FIELD}),
+    AdminVerb.TEST: frozenset({_SETTINGS_FIELD}),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class _ClaudeRoute:
+    verb: AdminVerb
+    account_id: str | None = field(default=None, repr=False)
+    session_id: str | None = field(default=None, repr=False)
+
+    @property
+    def method(self) -> WriteMethod:
+        return WriteMethod.DELETE if self.verb is AdminVerb.ACCOUNT_REMOVE else WriteMethod.POST
+
+
+def _claude_route(path: str) -> _ClaudeRoute | None:
+    if not path.startswith(_CLAUDE_PREFIX):
+        return None
+    match path[len(_CLAUDE_PREFIX) :].split("/"):
+        case [end] if end in _CLAUDE_WRITES:
+            return _ClaudeRoute(_CLAUDE_WRITES[end])
+        case ["accounts", account] if _ACCOUNT_ID.fullmatch(account):
+            return _ClaudeRoute(AdminVerb.ACCOUNT_REMOVE, account_id=account)
+        case ["accounts", account, end] if end in _CLAUDE_ACCOUNT_WRITES and _ACCOUNT_ID.fullmatch(
+            account
+        ):
+            return _ClaudeRoute(_CLAUDE_ACCOUNT_WRITES[end], account_id=account)
+        case ["signin", session, end] if end in _CLAUDE_SIGNIN_WRITES and _SIGNIN_ID.fullmatch(
+            session
+        ):
+            return _ClaudeRoute(_CLAUDE_SIGNIN_WRITES[end], session_id=session)
+    return None
+
+
 @dataclass(frozen=True)
 class _Input:
     facts: policy.RequestFacts = field(repr=False)
@@ -104,6 +168,8 @@ class _Input:
     query: bytes = field(repr=False)
     cookie: object = field(repr=False)
     headers: dict[str, str] = field(repr=False)
+    claude: _ClaudeRoute | None = field(repr=False)
+    write_method: WriteMethod | None
 
     @classmethod
     def of(cls, scope: Scope) -> _Input:
@@ -120,6 +186,12 @@ class _Input:
         if client is None or scope.get("scheme") != "https":
             raise ValueError("PORTAL_NATIVE_HTTP_METADATA")
         path = scope["path"]
+        claude = _claude_route(path)
+        write_method = (
+            WriteMethod.POST
+            if _disable_route(path)
+            else (claude.method if claude is not None else None)
+        )
         facts = policy.RequestFacts(
             method=scope["method"],
             kind=(
@@ -130,7 +202,7 @@ class _Input:
                     if path in _STATIC_ROUTES
                     else (
                         policy.RequestKind.WRITE
-                        if path == PAIR_PATH or _disable_route(path)
+                        if path == PAIR_PATH or write_method is not None
                         else (
                             policy.RequestKind.STREAM
                             if path == STREAM_PATH
@@ -146,7 +218,15 @@ class _Input:
             csrf=headers.get("x-trader-csrf"),
             client_ip=client[0],
         )
-        return cls(facts, path, scope.get("query_string", b""), headers.get("cookie"), headers)
+        return cls(
+            facts,
+            path,
+            scope.get("query_string", b""),
+            headers.get("cookie"),
+            headers,
+            claude,
+            write_method,
+        )
 
 
 def _disable_route(path: str) -> bool:
@@ -334,6 +414,8 @@ class _HTTP:
             return await self._pair(value, receive)
         if _disable_route(value.path):
             return await self._disable(value, receive)
+        if value.claude is not None:
+            return await self._claude_write(value, value.claude, receive)
         return await self._get(value, receive)
 
     def _static_metadata(self, value: _Input) -> None:
@@ -494,6 +576,55 @@ class _HTTP:
                 return _Reply(_SAFE_BODY, status=409)
             return _Reply(canonical_bytes(reply.model_dump(mode="json")))
 
+    async def _claude_write(self, value: _Input, route: _ClaudeRoute, receive: Receive) -> _Reply:
+        with self._security.paired_write(value.facts, value.cookie, route.method):
+            if value.query:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            fields = await self._claude_fields(route.verb, receive)
+            self._check()
+            if route.account_id is not None:
+                fields["account_id"] = route.account_id
+            if route.session_id is not None:
+                fields["session_id"] = route.session_id
+            reply = await self._client.claude_write(
+                self._security, value.facts, value.cookie, route.verb, fields
+            )
+            self._check()
+            if isinstance(reply, aw.AdminRefusedV2):
+                if reply.code in {"CAPABILITY_UNAVAILABLE", "RUNNER_UNAVAILABLE"}:
+                    return _Reply(canonical_bytes({"error": "UNAVAILABLE"}), status=409)
+                return _Reply(_SAFE_BODY, status=409)
+            return _Reply(canonical_bytes(reply.model_dump(mode="json")))
+
+    async def _claude_fields(self, verb: AdminVerb, receive: Receive) -> dict[str, object]:
+        if verb is AdminVerb.SIGNIN_CODE:
+            body = await _body(receive, _CODE_BODY_BYTES)
+            try:
+                raw = loads_strict(body)
+                if type(raw) is dict and raw.keys() == {"code"}:
+                    return {"code": _PASTE_CODE.validate_python(raw["code"], strict=True)}
+            except ValueError:
+                # A JSON or model error may contain input. Refuse outside the exception scope.
+                pass
+            self._refuse(policy.RequestRefusal.MALFORMED)
+
+        body = await _body(receive, MAX_BODY_BYTES)
+        fields = self._security._read_body(  # noqa: SLF001 -- Original closed HTTP body decoder.
+            body, _CLAUDE_FIELDS.get(verb, frozenset())
+        )
+        if verb is AdminVerb.ACCOUNT_ADD:
+            plan = VendorPlan(cast("str", fields["plan"]))
+            if plan not in PLANS_OF[ProviderId.CLAUDE_CLI]:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            fields["plan"] = plan
+        elif verb is AdminVerb.ACCOUNT_ACTIVATE:
+            fields["switch_reason"] = SwitchReason(cast("str", fields["switch_reason"]))
+        elif verb in {AdminVerb.PROVIDER_ENABLE, AdminVerb.TEST}:
+            digest = fields[_SETTINGS_FIELD]
+            if type(digest) is not str or _SETTINGS_SHA.fullmatch(digest) is None:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+        return fields
+
     def _pair_current(self, reply: PrivateDeviceReply) -> None:
         _held(condition=reply.set_cookie is not None)
         if reply.set_cookie is None:
@@ -525,8 +656,8 @@ class _HTTP:
         ):
             self._check()
             if reply.pair is None:
-                if value.facts.kind is policy.RequestKind.WRITE:
-                    with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+                if value.write_method is not None:
+                    with self._security.paired_write(value.facts, value.cookie, value.write_method):
                         await send(cast("Message", message))
                 else:
                     with self._security.paired_read(value.facts, value.cookie):
@@ -595,8 +726,8 @@ class _HTTP:
                 _HTTP._static_metadata(self, value)
         elif value.path == PAIR_PATH:
             self._security._initial_metadata(value.facts, value.path, PAIR_PATH)  # noqa: SLF001 -- Concrete same-service resource and request owner.
-        elif _disable_route(value.path):
-            with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+        elif value.write_method is not None:
+            with self._security.paired_write(value.facts, value.cookie, value.write_method):
                 pass
         else:
             with self._security.paired_read(value.facts, value.cookie):

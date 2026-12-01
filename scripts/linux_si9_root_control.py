@@ -5613,7 +5613,7 @@ B6_SCENARIOS = (
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "c54fcccdca1e118c2394a35d94cb8636e21acaaae66dc4d3c5827d6b08e49034"
+B6_FIXTURE_SHA256 = "c0f7e43e0b24ea7b1edd93acb78c9ebd507c272e94f99e6ebcb620dbb78cf624"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
@@ -5971,12 +5971,18 @@ def _run_brain_composed_fixture(case: str) -> dict[str, Any]:  # noqa: C901, PLR
         report["process_control_ids"] = list(B6_PROCESS_CONTROLS)
         report["process_controls"] = process_rows
     if case == B6_TTL_CASE:
+        measured = cast("dict[str, Any]", signin_cases[0])
+        subject = measured["signin_pty"]["ttl_subject"]
         report["ttl_contract"] = {
             "ttl_ms": 900000,
             "idle_ms": 600000,
+            "timing_divisor": subject["timing_divisor"],
+            "effective_ttl_ms": subject["effective_ttl_ms"],
+            "effective_idle_ms": subject["effective_idle_ms"],
+            "heartbeat_ms": measured["observation"]["heartbeat_ms"],
             "root_seconds": B6_TTL_ROOT_SECONDS,
             "default_root_seconds": 180,
-            "functional_wait_ms": 30000,
+            "functional_wait_ms": 90000,
             "clock": "REAL_MONOTONIC",
             "separate_closed_subject": True,
         }

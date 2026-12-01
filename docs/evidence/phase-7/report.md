@@ -247,6 +247,22 @@ tools closed with zero findings in `.cache/integration/REVIEW-P7-9393DD-NATIVE-C
 (SHA256 `345f9ea6d01d3339dbbca499a058e5e1849857efbdfe434f771df01e16629b7b`).
 Actual approved-vendor installation and composed native acceptance remain open.
 
+## Current component continuation (2026-12-01)
+
+The isolated P7 component carrier integrates released P6 source197e8700df, PR2040b52 and
+main. Its pre-change baseline is a545b4b38ba69f6cdd92cc856a6930d650743627. New work covers
+Claude portal commands/assets, provider scope/import boundaries, exit-name registration,
+closed test-only TTL conversion and bounded late-worker diagnostics. Unused chatgpt/grok
+prep retirement is explicitly released by P6; actual account/physical custody protections
+remain. These changes have static syntax/diff checks only so far; no new Linux/native
+success, source acceptance or phase result is recorded by this section.
+
+P6 acknowledged test2 as P7's current native target. Source checks and component native
+proofs proceed before formal P6 closure; the latter remains required at formal P7 exit.
+Manual status refresh does not establish live sign-in SSE. Working P9 discussion composition,
+actual approved install/restart/expiry, full phase exits and final release/user acts remain
+in the single remaining-work list, closure-plan.md.
+
 ## Required before complete Phase 7 acceptance
 
 - The Phase 6 runner/attestd/helper/sign-in/image chain with real UID and process-boundary

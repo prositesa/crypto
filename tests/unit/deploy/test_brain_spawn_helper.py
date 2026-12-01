@@ -2915,6 +2915,21 @@ async def attestd_worker(
     finished: asyncio.Event,
     observation: dict[str, object],
 ) -> None:
+    """Keep the closed TTL conversion scoped across setup, completion and all cleanup paths."""
+    with signin_controls.signin_timing(case):
+        await _attestd_worker_scoped(
+            case, listener, ready=ready, finished=finished, observation=observation
+        )
+
+
+async def _attestd_worker_scoped(
+    case: CorpusCase | StatusCase | signin_controls.SignInCase,
+    listener: socket.socket,
+    *,
+    ready: asyncio.Event,
+    finished: asyncio.Event,
+    observation: dict[str, object],
+) -> None:
     """Original UID1120 worker; real peer, pool, drain, sealed output and helper client.
 
     The original role owns worker launch/stop and both Events. No start_call,
@@ -2979,7 +2994,7 @@ async def attestd_worker(
             profile = case.profiles.for_peer(1131)
             assert profile.login is not None
             # One subject plus four unchanged functional phases: startup/receive/close/finish.
-            completion_ms += profile.login.ttl_ms + 3 * FUNCTIONAL_JOURNAL_WAIT_MS
+            completion_ms += signin_controls.signin_ttl_ms(case) + 3 * FUNCTIONAL_JOURNAL_WAIT_MS
         async with asyncio.timeout(completion_ms / 1000):
             await finished.wait()
             endpoint.close()
@@ -3358,7 +3373,7 @@ def _b6_failure_metadata_valid(value: object, role: str) -> bool:  # noqa: PLR09
     return True
 
 
-def _b6_emit_worker_failures(fd: int, role: str, wait_status: int) -> None:
+def _b6_emit_worker_failures(fd: int, role: str, wait_status: int | None) -> None:
     """After actual reap, print only bounded validated metadata, never raw logs."""
     try:
         info = os.fstat(fd)
@@ -4072,8 +4087,16 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
         assert custody._wait(runner[0], 3) == 0
         runner[4]["wait_status"] = 0
         assert os.write(finish_write, b"F") == 1
-        assert custody._wait(attester[0], 3) == 0
-        attester[4]["wait_status"] = 0
+        try:
+            status = custody._wait(attester[0], 3)
+        except BaseException:
+            # Bounded validated worker metadata only; keep the original wait failure visible.
+            _b6_emit_worker_failures(log_fds["attestd"], "attestd", None)
+            raise
+        attester[4]["wait_status"] = status
+        if status != 0:
+            _b6_emit_worker_failures(log_fds["attestd"], "attestd", status)
+        assert status == 0
         runner_data = json.loads(os.read(runner[2], 32768))
         result_read = runner_data.pop("result_scan")
         assert isinstance(result_read, dict)

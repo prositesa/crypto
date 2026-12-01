@@ -1,9 +1,9 @@
 # Phase 7 exact exit-name draft
 
-Status: PROPOSED_NAMES_ONLY. No result is written, no check is declared passed,
-and no Phase7 acceptance, source adoption or exact-name presentation is claimed.
-The prepared source patch remains CACHE-only; this tracked draft makes the exact list reviewable.
-It does not establish the formal closure presentation or a user decision.
+Status: REGISTERED_IN_COMPONENT_CANDIDATE; LINUX_QUALIFICATION_OPEN. The nine names
+plus COMMON3 are now implemented in keys.py with posture tests and AR-P-07/MA4 alignment.
+No result is written, no check is declared passed, and no Phase7 acceptance or formal
+exact-name presentation is claimed. The required presentation remains part of closure.
 
 ## Existing decision and naming scope
 
@@ -60,19 +60,13 @@ may use already GREEN evidence only for its exact unchanged source/input scope.
 | `docs_updated` | Unchanged AR-P-00 common name and M85. Current report, exact receipt/source/archive pointers, remaining-debt/component dispositions, HANDOFF and existing canonical memory accurately reflect the final accepted source and deployment. | This draft, an old status line or a proposed patch is not closure evidence. Preserve original RED/INFRA outcomes and unfinished obligations. |
 | `user_approval` | Unchanged AR-P-00 common name; EXIT-NAMES-P7-P8-20261113 and actual closure decision. Show these exact names and current evidence at closure and record the user's actual phase approval through the original gate result path. | No value is supplied here. Plan approval, test capacity and "continue" are not fabricated phase_gate rows. No new endpoint or writer of gate results is proposed, and LIVE authorization remains separate. |
 
-## Suggested documentation text after authorized adoption
+## Registration limits
 
-Suggested AR-P-07 exit-cell update: replace the obsolete statement that a naming
-process is undecided with a pointer to EXIT-NAMES-P7-P8-20261113 and the adopted
-PHASE_7_EXIT_NAMES plus COMMON_EXIT_NAMES. State that names identify phase_gate
-result checks only: no configuration defaults or prefilled results. Keep the
-existing VOID passage on probe/soak/lockdown keys verbatim. Do not describe the
-proposed list as shown or adopted until that actual closure step occurs.
-
-The source proposal should only register names in the existing mapping and use
-the existing gate's exact-set/strict-bool checks. Keep LIVE_LOCK_PHASE19 and all
-other phase mappings unchanged. Registration does not record a passed row or
-grant a new API/AI authority to write phase_gate.
+AR-P-07 now lists the nine registered PHASE_7_EXIT_NAMES and unchanged COMMON_EXIT_NAMES
+individually while preserving its existing VOID passage. The gate evaluation and all other
+phase mappings remain unchanged. Registration supplies no defaults, prefilled results or
+new API/AI authority to write phase_gate. The final exact-name presentation and actual user
+closure decision remain open.
 
 Current state of all12 result rows: NOT_RECORDED_BY_THIS_PROPOSAL. The exact
 PHASE_7 list has not yet been presented under the existing closure decision.
@@ -81,3 +75,8 @@ PHASE_7 list has not yet been presented under the existing closure decision.
 ## Prepared implementation and limits
 
 Canonical proposal is `.cache/p7-claude-provider/continuation-20261124/phase7-exit-registration-proposal/MANIFEST.json`, SHA256 `37a048c40cdacdad92aa29e047ed76fb81fd1e01e2f667cfe9d87a838ca8788c`, regenerated on `9393dd7e65`. Its patch SHA256 is `ebe6d7395f8461e9dc2a2f03160e9cd78882c8d7b2cb16e82e9bcaac14fbdb3e`. It registers exactly the nine names above plus the three existing common names, changing only the tuple/mapping in `src/trader/config/keys.py` and three focused tests in `tests/unit/config/test_posture_and_phase_gate.py`. Static AST scope, diff checks and exact forward/reverse application passed. The original gate evaluation and other phase mappings retain their bytes. Linux runtime, protected source adoption, integrated review of this proposal and the existing exact-name closure presentation remain pending. Earlier 14-name static evidence retains its historical scope. No gate result is recorded.
+
+Current implementation also updates the AR-P-07 documentation and its existing MA4 control,
+so its actual affected scope is four files rather than the earlier two-file cache proposal.
+The earlier cache proposal and static checks are historical evidence, not Linux qualification
+of the current component candidate.

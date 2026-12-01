@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import errno
 import hashlib
@@ -9,11 +10,17 @@ import os
 import socket
 import stat
 import sys
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from scripts import linux_gate as gate
 from scripts import linux_si9_root_control as control
+
+from tests.safebox.attestd.test_slots import profiles
+from tests.unit.deploy import brain_signin_controls as signin_controls
+from trader_safebox.attestd import signin
+from trader_safebox.attestd.execution import AccountBinding
 
 CASE = "brain-b6-composed"
 SCENARIOS = (
@@ -322,7 +329,7 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
     }
     if scenario == "SIGNIN_TTL":
         origin = 10_000_000_000
-        ttl_ns = 900_000_000_000
+        ttl_ns = 90_000_000_000
         row["runner"]["states"] = ["STARTING", "WAITING_USER", "EXPIRED"]
         row["runner"]["clock"] = {
             "started_mono_ns": origin,
@@ -333,15 +340,19 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
             "subject_wait_finished_mono_ns": origin + ttl_ns,
         }
         row["observation"].update(
-            ttl_child_pid=pid + 8, ttl_child_pgid=pid, ttl_child_sid=pid, heartbeat_writes=14
+            ttl_child_pid=pid + 8,
+            ttl_child_pgid=pid,
+            ttl_child_sid=pid,
+            heartbeat_writes=14,
+            heartbeat_ms=6000,
         )
         row["signin_pty"]["ttl_subject"] = {
             "port_started_mono_ns": origin + 1_000_000,
             "port_returned_mono_ns": origin + 100_000_000,
             "read_windows": [
                 {
-                    "started_mono_ns": origin + 100_000_000 + index * 60_000_000_000 + 1,
-                    "finished_mono_ns": origin + 100_000_000 + index * 60_000_000_000 + 2,
+                    "started_mono_ns": origin + 100_000_000 + index * 6_000_000_000 + 1,
+                    "finished_mono_ns": origin + 100_000_000 + index * 6_000_000_000 + 2,
                     "bytes": 3,
                 }
                 for index in range(15)
@@ -350,6 +361,9 @@ def _signin_grammar_data(scenario: str, index: int) -> dict[str, Any]:
             "closed_mono_ns": origin + ttl_ns + 10_000_000,
             "ttl_ms": 900000,
             "idle_ms": 600000,
+            "timing_divisor": 10000,
+            "effective_ttl_ms": 90000,
+            "effective_idle_ms": 60000,
             "clock": "REAL_MONOTONIC",
         }
         row["ttl_image_clock"] = {
@@ -1600,9 +1614,13 @@ def _ttl_grammar_data() -> tuple[dict[str, Any], dict[str, Any]]:
         ttl_contract={
             "ttl_ms": 900000,
             "idle_ms": 600000,
+            "timing_divisor": 10000,
+            "effective_ttl_ms": 90000,
+            "effective_idle_ms": 60000,
+            "heartbeat_ms": 6000,
             "root_seconds": 1200,
             "default_root_seconds": 180,
-            "functional_wait_ms": 30000,
+            "functional_wait_ms": 90000,
             "clock": "REAL_MONOTONIC",
             "separate_closed_subject": True,
         },
@@ -1670,3 +1688,89 @@ def test_external_s20_requires_original_five_second_escalation() -> None:
     cell = next(row for row in result["root_control"]["cases"] if row["scenario"] == "S20")
     cell["term_escalation"]["term_to_kill_ns"] = 0
     assert gate.brain_composed_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("timing_divisor", 1000),
+        ("timing_divisor", True),
+        ("effective_ttl_ms", 900000),
+        ("effective_idle_ms", 600000),
+        ("ttl_ms", 90000),
+        ("idle_ms", 60000),
+    ],
+)
+def test_closed_ttl_judge_refuses_mismatched_actual_conversion(field: str, value: object) -> None:
+    result, inputs = _ttl_grammar_data()
+    subject = result["root_control"]["signin_cases"][0]["signin_pty"]["ttl_subject"]
+    subject[field] = value
+    assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)
+
+
+@pytest.mark.parametrize("field", ["heartbeat_ms", "heartbeat_writes"])
+def test_closed_ttl_judge_refuses_wrong_fake_heartbeat(field: str) -> None:
+    result, inputs = _ttl_grammar_data()
+    result["root_control"]["signin_cases"][0]["observation"][field] = 60000
+    assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)
+
+
+def test_closed_ttl_judge_refuses_idle_expiry_disguised_as_ttl() -> None:
+    result, inputs = _ttl_grammar_data()
+    subject = result["root_control"]["signin_cases"][0]["signin_pty"]["ttl_subject"]
+    subject["read_windows"] = subject["read_windows"][:1]
+    assert gate.brain_signin_ttl_native_findings(result, inputs, RUN)
+
+
+@pytest.fixture
+def closed_ttl_case() -> signin_controls.SignInCase:
+    """Public fixture DATA for conversion restoration, without a process/account operation."""
+    table = profiles()
+    profile = table.for_peer(1131)
+    binding = AccountBinding("public-fixture", profile.provider, profile.cli_uid, "/unused")
+    return signin_controls.SignInCase(
+        "SIGNIN_TTL", table, binding, Path("/unused-observation"), Path("/unused-tree")
+    )
+
+
+@pytest.mark.parametrize("failure", [None, RuntimeError, asyncio.CancelledError])
+def test_closed_ttl_conversion_restores_on_success_setup_error_and_cancellation(
+    closed_ttl_case: signin_controls.SignInCase,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: type[BaseException] | None,
+) -> None:
+    monkeypatch.setattr(signin_controls.os, "getresuid", lambda: (1120, 1120, 1120))
+    original = signin._MILLISECONDS
+
+    def subject() -> None:
+        with signin_controls.signin_timing(closed_ttl_case):
+            profile = closed_ttl_case.profiles.for_peer(1131)
+            assert profile.login is not None
+            assert (profile.login.ttl_ms, profile.login.idle_ms) == (900000, 600000)
+            assert profile.login.ttl_ms / signin._MILLISECONDS == 90
+            assert profile.login.idle_ms / signin._MILLISECONDS == 60
+            if failure is not None:
+                raise failure()
+
+    if failure is None:
+        subject()
+    else:
+        with pytest.raises(failure):
+            subject()
+    assert original == signin._MILLISECONDS
+
+
+def test_other_signin_subjects_cannot_enter_the_short_timing_profile(
+    closed_ttl_case: signin_controls.SignInCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace  # noqa: PLC0415 -- Fixture-only scenario variant.
+
+    monkeypatch.setattr(signin_controls.os, "getresuid", lambda: (1131, 1131, 1131))
+    for scenario in signin_controls.SIGNIN_SCENARIOS:
+        case = replace(closed_ttl_case, scenario=scenario)
+        with signin_controls.signin_timing(case):
+            assert signin._MILLISECONDS == 1000
+            assert signin_controls.signin_ttl_ms(case) == 900000
+    with pytest.raises(AssertionError), signin_controls.signin_timing(closed_ttl_case):
+        pass
+    assert signin._MILLISECONDS == 1000

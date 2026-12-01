@@ -3,10 +3,10 @@
   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
   "assets": {
     "index.html": {
-      "sha256": "dee97922778a4bf1da29b8b65c1e42f16084ec173afd80bd9adb752f091d9b2c",
-      "bytes": 18173,
+      "sha256": "81ceb8c410716f677f642e87a3ac17c176342d0ed2d13ac0f80016dabde464df",
+      "bytes": 21699,
       "origin": "Original project-authored minimum Arabic portal asset",
-      "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
+      "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
     "app.css": {
       "sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
@@ -15,10 +15,10 @@
       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
     },
     "app.js": {
-      "sha256": "0af52748838f3bc7e81e4383c9aac820bbbb3c731f76e08adeee082e35577449",
-      "bytes": 40245,
+      "sha256": "e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667",
+      "bytes": 60413,
       "origin": "Original project-authored minimum Arabic portal asset",
-      "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
+      "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
     "fonts/ArabicSans.woff2": {
       "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
@@ -100,7 +100,8 @@
     "Current new default Trade HTTP/SSE/UI source is not yet runtime-qualified with its actual upstream producer/server.",
     "Browser rendering, selected-style visual parity, full keyboard/mobile flows and installed-role native cohorts remain required.",
     "No price/volume/OI/trade values are synthesized; unavailable components remain explicit.",
-    "No provider signin, paid request, LIVE authority, Phase17 migration or full Phase6 acceptance follows from these assets."
+    "The Claude controls are source-prepared; actual provider sign-in, paid canary and native results still require qualification.",
+    "No LIVE authority, Phase17 migration or full Phase6 acceptance follows from these assets."
   ],
   "display_typography": {
     "body": "Bundled unchanged Noto Sans Arabic subset, weight100-900; system sans-serif fallback for Latin/Western digits",
@@ -123,6 +124,7 @@
       "route": "/api/v1/brains/{one_selected_existing_cli}",
       "query_fields_used": [
         "account_id",
+        "session_id",
         "after_account_id",
         "expected_journal_tip"
       ],
@@ -137,6 +139,20 @@
       ],
       "csrf_header": "X-Trader-CSRF from current-page pair reply only",
       "no_retry": "No automatic mutation retry or optimistic physical-stop/ready state"
+    },
+    "claude_accounts": {
+      "scope": "Claude only; paired-device JSON add, activate or switch with reason, sign-out and removal",
+      "terms": "Read the Core projection's status, source, checked date and stale warning",
+      "effect": "The browser shows request acknowledgement, deferred operations and separately read historical status"
+    },
+    "claude_signin": {
+      "scope": "Claude only; scoped manual JSON status read, explicit start, code and cancel",
+      "challenge": "Show current approved Claude link and code in the open dialog; clear on close, expiry, submit or page exit",
+      "code": "Current page memory only; JSON POST with the current paired-device CSRF header"
+    },
+    "claude_canary": {
+      "scope": "Claude only; explicit enable and human-confirmed test using the current settings hash",
+      "effect": "Acknowledgement is shown separately from the account status projection"
     },
     "market_universe": {
       "method": "GET",
@@ -167,9 +183,9 @@
     }
   },
   "source_boundaries": {
-    "scope": "L12 default TLS/SSE read-only Trade and existing paired provider view; no Phase17 framework migration",
-    "memory": "Current views, bounded paged table, selected detail and current-page CSRF only; no cookies read/storage/logging/challenge retention",
-    "network": "Fixed same-origin API paths and local assets only; upstream URLs below are provenance, never runtime network targets",
+    "scope": "L12 default TLS/SSE read-only Trade, paired provider view and B11 Claude account controls",
+    "memory": "Current views, bounded paged table, selected detail and current-page CSRF; transient Claude challenge only while its dialog is open",
+    "network": "Same-origin API paths and local assets; the user opens the approved Claude challenge link explicitly",
     "numeric_display": "Exact Decimal strings; source-token BigInt for large immutable display counters when supported, unknown otherwise; Number conversion only for SVG pixel coordinates. SettingsSHA/journalTIP/accountID authority remains exact."
   }
 }

@@ -13,10 +13,11 @@ import hashlib
 import json
 import os
 import sys
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
+from unittest.mock import patch
 
 from deploy.router import brain_root_policy as image_policy
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -25,12 +26,15 @@ from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_wire import SignInState
 from trader_domain.clock import SystemClock
 from trader_harness.supervisor.control_worker import AttestSignInClient, ControlWorkerError
+from trader_safebox.attestd import signin as signin_module
 from trader_safebox.attestd.execution import AccountBinding, HelperSignInPort
 from trader_safebox.attestd.helper_client import _encode, validate_account_binding
 from trader_safebox.attestd.signin import FINAL_RELAY_STATES, OwnedPty, SignInRelay
 from trader_safebox.attestd.spawn_profile import LoginKind
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from trader_harness.supervisor.control_worker import RelayEvent as ClientRelayEvent
     from trader_harness.supervisor.control_worker import SignInConnection
     from trader_safebox.attestd.helper_client import HelperClient
@@ -69,6 +73,30 @@ class SignInCase:
     public_canaries: dict[str, str] = field(default_factory=dict)
     probe_target: tuple[int, int] | None = None
     log_fd: int | None = None
+
+
+# Reuse the existing functional budget, preserving production TTL:idle and heartbeat:idle.
+SIGNIN_TTL_DIVISOR: Final = 900_000 * 1000 // FUNCTIONAL_JOURNAL_WAIT_MS
+
+
+def signin_ttl_ms(case: SignInCase) -> int:
+    """Effective subject duration; all production LoginRow values remain unchanged."""
+    profile = case.profiles.for_peer(1131)
+    assert profile.login is not None
+    divisor = SIGNIN_TTL_DIVISOR if case.scenario == SIGNIN_TTL_SCENARIO else 1000
+    return profile.login.ttl_ms * 1000 // divisor
+
+
+@contextmanager
+def signin_timing(case: object) -> Iterator[None]:
+    """Only the UID1120 closed TTL child changes the existing conversion seam; always restore."""
+    if not isinstance(case, SignInCase) or case.scenario != SIGNIN_TTL_SCENARIO:
+        yield
+        return
+    assert os.getresuid() == (1120, 1120, 1120)
+    assert signin_module._MILLISECONDS == 1000
+    with patch.object(signin_module, "_MILLISECONDS", SIGNIN_TTL_DIVISOR):
+        yield
 
 
 def prepare_signin_case(
@@ -131,6 +159,11 @@ def prepare_signin_case(
                 "success_screen": str(_LOGIN / _SUCCESS),
                 "observe": str(observation),
                 "functional_wait_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+                **(
+                    {"heartbeat_ms": base.login.idle_ms * 1000 // SIGNIN_TTL_DIVISOR // 10}
+                    if scenario == SIGNIN_TTL_SCENARIO
+                    else {}
+                ),
                 "menu_keys": list(base.login.menu_keys),
                 "device_notice": str(device_notice) if scenario == "SIGNIN_DEVICE" else None,
             },
@@ -141,14 +174,14 @@ def prepare_signin_case(
     shebang = "#!" + sys.executable + " -I"
     assert len(shebang.encode("utf-8")) < 256
     assert not any(map(str.isspace, sys.executable))
-    binary.write_text(
+    launcher = (
         shebang
         + "\nimport runpy,sys\n"
         + f"sys.argv[1:1]=['--config',{str(config)!r}]\n"
-        + f"runpy.run_path({str(_DRIVER)!r},run_name='__main__')\n",
-        encoding="utf-8",
-        newline="\n",
+        + f"runpy.run_path({str(_DRIVER)!r},run_name='__main__')\n"
     )
+    compile(launcher, str(binary), "exec")
+    binary.write_text(launcher, encoding="utf-8", newline="\n")
     binary.chmod(0o555)
     config.chmod(0o444)
     profile = replace(base, binary=str(binary), tree_sha256=image_policy.tree_sha256(tree))
@@ -256,6 +289,7 @@ class ObservedSignInPort:
         self.slot_at_start: int | None = None
         self.clock = SystemClock()
         self.port_started_ns = self.port_returned_ns = 0
+        self.timing: dict[str, int] = {}
 
     async def start(self, profile: LaunchProfile, account_id: str) -> SignInProcess:
         assert self.relay is not None
@@ -269,6 +303,14 @@ class ObservedSignInPort:
         self.session = sessions[0]
         self.slot_at_start = self.slots.snapshot().total
         assert self.slot_at_start == 1
+        if self.case.scenario == SIGNIN_TTL_SCENARIO:
+            assert profile.login is not None
+            divisor = signin_module._MILLISECONDS
+            self.timing = {
+                "timing_divisor": divisor,
+                "effective_ttl_ms": profile.login.ttl_ms * 1000 // divisor,
+                "effective_idle_ms": profile.login.idle_ms * 1000 // divisor,
+            }
         self.port_started_ns = self.clock.monotonic_ns()
         actual = await self.original.start(profile, account_id)
         self.port_returned_ns = self.clock.monotonic_ns()
@@ -314,6 +356,7 @@ class ObservedSignInPort:
                 "read_windows": process.read_windows,
                 "close_started_mono_ns": process.close_started_ns,
                 "closed_mono_ns": process.closed_ns,
+                **self.timing,
                 "ttl_ms": profile.login.ttl_ms,
                 "idle_ms": profile.login.idle_ms,
                 "clock": "REAL_MONOTONIC",
@@ -447,7 +490,7 @@ async def signin_runner(
     profile = case.profiles.for_peer(1131)
     assert profile.login is not None
     seconds = (
-        (profile.login.ttl_ms + FUNCTIONAL_JOURNAL_WAIT_MS) / 1000
+        (signin_ttl_ms(case) + FUNCTIONAL_JOURNAL_WAIT_MS) / 1000
         if case.scenario == SIGNIN_TTL_SCENARIO
         else FUNCTIONAL_JOURNAL_WAIT_MS / 1000
     )
@@ -471,7 +514,7 @@ async def signin_runner(
                     # terminal after real cleanup; duplicate challenge events are suppressed.
                     # Keep the original client's frame wait30; receive again near real TTL.
                     subject_end_ns = (
-                        clock_reads["started_mono_ns"] + profile.login.ttl_ms * 1_000_000
+                        clock_reads["started_mono_ns"] + signin_ttl_ms(case) * 1_000_000
                     )
                     await asyncio.sleep(
                         max(0, subject_end_ns - clock.monotonic_ns()) / 1_000_000_000

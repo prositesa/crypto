@@ -198,6 +198,18 @@ class ContractSpec:
 
 CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
+        contract_id="AR-B-11",
+        name="AR-B-11: providers never import the supervisor",
+        kind="forbidden",
+        document=".cache/brain-design/PLAN.md B6; ARCHITECTURE AR-B-11",
+        options={
+            "source_modules": frozenset({"trader_harness.providers"}),
+            "forbidden_modules": frozenset({"trader_harness.supervisor"}),
+        },
+        fixture={"trader_harness/providers/leak.py": "import trader_harness.supervisor\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
         contract_id="AR-R-01",
         name="AR-R-01: satellite processes never import the process core",
         kind="forbidden",
@@ -700,12 +712,5 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "(the vault is built as trader_safebox/vault)",
         "Both hold cryptography today (the Phase 2 read signer and vault); enforcing the rule on "
         "them now would break the real tree, and the plans move them rather than the contract.",
-    ),
-    Deferred(
-        "PRV-02 provider credential files",
-        "AI_PROVIDERS.md PRV-02; GLOSSARY 1.1",
-        "The harness never reads a provider credential file.",
-        "Phase 6 and Phase 7 (AR-P-06, AR-P-07)",
-        "The harness is empty; the path literals to forbid do not exist yet.",
     ),
 )

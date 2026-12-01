@@ -2763,3 +2763,7 @@ FinBERT is a required Phase 10 local financial-news/post pre-filter and positive
 ## 2026-12-01 - SYNC-UNTIL-PUBLISHED-20261201
 
 When the user asks for synchronization, monitor the official workflow and retry through `LOCK_HELD`, congestion and transient failures until publication of the eligible task scope is verified. Preserve locks, ownership, conflicts, deletion refusals and protected materials. Use the official path without bypasses or blanket deletion approvals. Treat excluded ZIP files and withheld stdout as unpublished. Stop only if the user explicitly requests it or a genuine blocker requires user action.
+
+## 2026-12-01 - P11-CONTINUE-TEST3-20261201
+
+The user directs Codex to continue Phase 11 with the latest updates, read its relevant plans/decisions/evidence, and borrow `test3` if needed. Resume PR28/codex/p11-position-management, preserving audit fixes and composing the newer maintained Phase 11 lane and saved repairs. Necessary native checks may use `test3` (`trader-test3`, 172.31.0.5) after Linux x86, sharing with Phase 8 under the official target lock: one job per target and at most three router jobs overall. Preserve active/held runs, source leases and historical evidence. This supersedes the earlier pause on P11 source/check work; formal phase exits retain their dependency order and required evidence. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts.

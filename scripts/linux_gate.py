@@ -8229,6 +8229,7 @@ else:
         except BlockingIOError:
             print("ROOT-ROLE-LOCK-BUSY")
         else:
+            fcntl.flock(fd, fcntl.LOCK_UN)  # Advisory observation; the later real acquire decides.
             record = _lock_record(fd)
             print("ROOT-ROLE-LOCK-BUSY" if _root_role_uncertain(record) or group_alive(record)
                   else "ROOT-ROLE-LOCK-CLEAR")

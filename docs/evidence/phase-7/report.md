@@ -167,6 +167,33 @@ recorded hashes, both archives were verified and both owned worktrees were remov
 The paired diagnostic is `.cache/integration/diagnostics/DIAG-P7-M22-2E109A-PAIR.json`
 (SHA256 `d3a134fee82932130813b604d420048059e4f8d498747634916b459ae38f657a`).
 
+The remaining independent provider-spec controls ran on x86 B with a four-test passing
+baseline at `9dd8bfe2be`. M24 omitted the actual update-off environment entry and failed both
+rendered-environment assertions. M28 added only the forbidden `--bare` argument and failed
+the Claude flag test. M29 allowed only the normalized Claude OAuth environment name through
+the effective predicate and failed its existing denial assertion. All expected nodes were
+collected without errors, skips or deselections, four archives were verified, and the four
+owned worktrees were removed. The group record is
+`.cache/integration/diagnostics/DIAG-P7-M24-M28-M29-9DD8BF-GROUP.json`
+(SHA256 `1cdb89cd1912b85af1e6a6c4311753006d25f9ea58ce303c5a75767ff949d000`).
+
+The relay/drain baseline at `77fc9db099` passed three existing tests. M14 omitted stderr
+reader registration and the stderr-first test reached its bounded TimeoutError. M60 omitted
+the hard sign-in code grammar check and its widened-profile test detected the missing
+refusal. The first M63 variant removed only the inner active TTL and survived because
+`_run` still bounded the whole monitor with its outer timeout. That survivor retains zero
+kill credit in `.cache/integration/diagnostics/DIAG-P7-RELAY-77FC9D-CAUSAL.json`
+(SHA256 `ff944d7bb25f76c59d38820576f3739feefe4754d1f67476edda6bf2e15565c4`).
+
+Corrected M63 `366ab0f5f8` removed both effective active-stream TTL guards while preserving
+bounded startup, idle, EOF wait, cleanup, profile constants and tests. The existing TTL
+test reached its bounded TimeoutError. Its unchanged original baseline was reused, the
+archive was verified and the owned worktree removed. The successor association is
+`.cache/integration/diagnostics/DIAG-P7-M63-366AB0-CAUSAL.json`
+(SHA256 `b394e58372531a0793c2061c48f281219d5d5c1ff602a08be5978a69f917d37f`).
+These records prove the scoped x86 causal controls. The composed native process-group
+expiry, shared helper/image controls and final-source mutation association remain open.
+
 CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
 (cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.
 

@@ -23,6 +23,8 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
 | M68 password-prompt control after plural matching changed | x86 B baseline 132 passed at 18766041e4; one-line mutant 50799bf79d failed all 16 intended password-prompt assertions, including L25. Paired diagnostic and both archives verified. |
 | M22 Claude no-tools argument control | x86 B baseline test passed at 2e109af0bc; isolated 3640a525c2 omitted only the --tools/empty-string pair and failed the intended captured argv assertion. Both archives and worktree cleanup verified. |
+| M24/M28/M29 provider-spec controls | x86 B baseline4 passed at 9dd8bfe2be; update-off omission, forbidden --bare and effective OAuth-env allowance produced their 2/1/1 intended failures. Archives and owned cleanup verified. |
+| M14/M60 and relay M63 controls | x86 B baseline3 passed at 77fc9db099. Stderr-drain and hard code-grammar faults were killed. The first partial M63 survived because the outer deadline remained effective; corrected 366ab0f5f8 removed both active-stream TTL guards and the existing bounded TTL test killed it. Native composed expiry remains open. |
 | Supplemental helper timeout retired | A89/B89 on x86 and A89/B89 on test2 at 9393dd7e65, exact-source receipts and archives verified, four frozen worktrees removed. Original helper and account controls retained. |
 | Official closed native-case entry point | qualify.py and run_with_receipt.py support the existing B/test2 cases with source/target/terminal/archive/cleanup binding. Linux workflow harness passed 61 assertions and integrated review closed0. Actual composed/vendor cases await the shared source. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
@@ -68,8 +70,8 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 8. Mutations: each mutant once on x86 leg B, recorded kills reused (P7-CLOSURE/EXIT-MUTATIONS,
    P7-BRAIN/B5-MUTATIONS, P7-BRAIN/B6-MUTATIONS). P7 requalifies once wave B removes the
    self-tamper fences (P7-BRAIN/CP-HYG8-DEBT).
-   Current independent controls are M24/M28/M29 provider-spec faults, M14 stderr drain,
-   M60 hard sign-in code grammar and relay-unit M63 expiry. Retained M23 init/lockdown and
+   Independent M24/M28/M29 provider-spec faults, M14 stderr drain, M60 hard sign-in code
+   grammar and relay-unit M63 expiry now have the paired evidence above. Retained M23 init/lockdown and
    M58a prompt-secret kills retain their recorded scope. Shared helper/process/image,
    static credential/environment rules and the changed installer `install_tree` subject
    need the P6 carrier's exact evidence association. The relay M63 control does not replace

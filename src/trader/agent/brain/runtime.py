@@ -818,9 +818,10 @@ class BrainRuntime:
         """Retain the existing owned clock's observation port before activity."""
         if (
             self._timing_observer is not None
-            or self._task is not None
             or self._queue
             or self._pending
+            or self._admitting is not None
+            or self._closing_task is not None
             or self._closed
         ):
             raise RuntimeRefusedError("TIMING_OWNER_BINDING_REFUSED")

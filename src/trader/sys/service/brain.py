@@ -57,6 +57,7 @@ from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_portal_view import BrainPortalProjection
+from trader.sys.service.brain_snapshots import production_daily_snapshots
 from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
@@ -67,6 +68,7 @@ from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
     from trader.agent.brain.cycle import BrainCycleEngine
+    from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
     from trader_domain.brain_catalog import ProviderId
@@ -560,10 +562,19 @@ class BrainService:
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
+        self._daily: DailySnapshots | None = None
+        self._daily_snapshot_result: DailySnapshotRun | None = None
+        self._started = False
+        self._cycle_started = False
         self._closed = False
         self.pack_builder: PackBuilder | None = None
         self._exchange_time: OwnedExchangeTime | None = None
         self._installation: _InstallationOwner | None = None
+
+    @property
+    def daily_snapshot_result(self) -> DailySnapshotRun | None:
+        """Last immutable daily-run DATA from the existing market notification owner."""
+        return self._daily_snapshot_result
 
     def _bind_installation(self) -> None:
         if self._installation is not None or self._closed:
@@ -578,14 +589,18 @@ class BrainService:
         # Native type check belongs to privileged composition, not a caller True.
         if type(hub) is not MarketHub:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
-        self.pack_builder = PackBuilder(HubFacts(hub), policy)
-        self._exchange_time = exchange_time
         if isinstance(exchange_time, ObservedExchangeTime):
             self.runtime.bind_timing_observer(exchange_time.observe)
+        self.pack_builder = PackBuilder(HubFacts(hub), policy)
+        self._exchange_time = exchange_time
         if self._settings_file is not None and self._packs is not None:
             self._cycle = production_cycle(
                 self.runtime, self._settings_file, self.build_pack, exchange_time, self._packs
             )
+            if isinstance(exchange_time, ObservedExchangeTime):
+                self._daily = production_daily_snapshots(
+                    self.runtime, self._settings_file, self._packs, exchange_time
+                )
             if self.admin is not None:
                 self.admin.bind_cycle_wake(self._cycle.wake)
             # Notifications only wake a fresh owned-clock/Hub read. No event DTO
@@ -596,6 +611,8 @@ class BrainService:
                 8,
                 FeedPolicy.CONFLATE_BY_KEY,
             )
+            if self._started:
+                self._event_task = asyncio.create_task(self._market_events())
 
     def build_current_pack(self, symbols: tuple[str, ...]) -> PackBuild:
         if self._closed or self._exchange_time is None:
@@ -618,8 +635,17 @@ class BrainService:
         if events is None or cycle is None:
             raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")
         try:
-            while not self._closed:
+            if not self._cycle_started:
+                if self._daily is not None:
+                    self._daily_snapshot_result = self._daily.tick()
+                await cycle.start()
+                self._cycle_started = True
+            while True:
                 await events.get()
+                if self._closed:
+                    return
+                if self._daily is not None:
+                    self._daily_snapshot_result = self._daily.tick()
                 cycle.wake()
         except FeedClosedError:
             self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
@@ -639,8 +665,12 @@ class BrainService:
             if self._canary_schedule is not None:
                 AutomaticCanaryOwner.start(self._canary_schedule)
             await self.server.start()
+            self._started = True
             if self._cycle is not None:
+                if self._daily is not None:
+                    self._daily_snapshot_result = self._daily.tick()
                 await self._cycle.start()
+                self._cycle_started = True
                 self._event_task = asyncio.create_task(self._market_events())
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
         except BaseException as primary:
@@ -678,7 +708,11 @@ class BrainService:
             finally:
                 if task is not None:
                     task.cancel()
-                    await asyncio.gather(task, return_exceptions=True)
+                    (retired,) = await asyncio.gather(task, return_exceptions=True)
+                    if isinstance(retired, BaseException) and not isinstance(
+                        retired, asyncio.CancelledError
+                    ):
+                        raise retired
         except BaseException as primary:
             try:
                 await self._close_admission_components()

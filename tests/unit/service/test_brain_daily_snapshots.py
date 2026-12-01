@@ -6,12 +6,15 @@ import asyncio
 import os
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Actual private short Unix-socket fixture.
+from tests.unit.brain.test_admin import request
+from tests.unit.brain.test_original_timing_runtime import Observations
 from tests.unit.brain.test_pack_builder import COUNTS
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.marketdata.hubrig import make_hub
@@ -19,22 +22,30 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime
+from trader.agent.brain.scores import ScorePolicy
 from trader.config.secret_scan import looks_like_prompt_secret
 from trader.config.settings import build_settings
 from trader.marketdata.events import MarketEvent, MarketEventKind
 from trader.sys.service.brain import BrainService
-from trader.sys.service.brain_admin import SettingsFile, snapshot
+from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, SettingsRefusedError, snapshot
 from trader.sys.service.brain_packs import PackStore, PackStoreError
+from trader.sys.service.brain_snapshots import daily_score_policy, production_daily_snapshots
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
+from trader_domain import brain_adminwire as aw
+from trader_domain.brain_records import DailySnapshotPlannedRecord
+from trader_domain.brain_weights import DEFAULT_PARENT, WeightPolicy
+from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetUnavailableError
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from pathlib import Path
 
     from tests.unit.marketdata.hubrig import HubRig
+    from trader_domain.clock import OffsetEstimate
 
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+DAY_NS = 86_400 * NS_PER_S
 
 
 class Log:
@@ -106,6 +117,193 @@ def test_start_then_actual_market_bind_while_idle_retains_the_same_owned_clock(
             )
             assert service.runtime.observe_timing().observation is not None
             assert service._event_task is not None
+
+    asyncio.run(run())
+
+
+class UnitObservedTime(Observations):
+    """Declared offset DATA on the same actual ManualClock, no native time authority."""
+
+    def estimate(self) -> OffsetEstimate:
+        return self.observe().point.estimate
+
+    def corrected_utc_ns(self) -> int:
+        point = self.observe().point
+        if not point.estimate.usable_for_signing or point.estimate.offset_ns is None:
+            raise ClockOffsetUnavailableError
+        return point.host_utc_ns + point.estimate.offset_ns
+
+    def signing_timestamp_ms(self) -> int:
+        return self.corrected_utc_ns() // NS_PER_MS
+
+
+def configured_policy(given: ServiceWorld) -> ScorePolicy:
+    files = given.service._settings_file
+    assert files is not None
+    controller = BrainAdmin(files._base, given.service.runtime, files)
+    reply = controller.handle(
+        request(
+            files,
+            changes=(
+                aw.SettingChangeV2(key="ai.early.cadence_s", value=1200),
+                aw.SettingChangeV2(key="ensemble.weights.min_n_eff", value=200),
+                aw.SettingChangeV2(key="ensemble.weights.shrink_n0", value=400),
+                aw.SettingChangeV2(key="ensemble.weights.half_life_days", value=42),
+                aw.SettingChangeV2(key="ensemble.weights.step_cap", value="0.12"),
+                aw.SettingChangeV2(key="ensemble.local.weight_cap", value="0.20"),
+                aw.SettingChangeV2(key="ensemble.pool.w_clim_initial", value="0.35"),
+            ),
+        )
+    )
+    assert isinstance(reply, aw.AdminStateV2)
+    return ScorePolicy(
+        1200,
+        WeightPolicy(200, 400, 42, Decimal("0.12"), Decimal("0.20"), Decimal("0.35")),
+        DEFAULT_PARENT,
+    )
+
+
+def test_actual_human_settings_supply_the_full_daily_factory_policy(tmp_path: Path) -> None:
+    async def run() -> None:
+        async with service_world(tmp_path) as given:
+            expected = configured_policy(given)
+            files, packs = given.service._settings_file, given.service._packs
+            assert files is not None
+            assert packs is not None
+            assert daily_score_policy(files) == expected
+            daily = production_daily_snapshots(
+                given.service.runtime, files, packs, UnitObservedTime(given.hub.clock)
+            )
+            result = daily.tick()
+            assert result.state == "COMPLETE"
+            plan = next(
+                entry.record
+                for entry in given.service.runtime.journal.replay()
+                if isinstance(entry.record, DailySnapshotPlannedRecord)
+            )
+            assert plan.policy.cadence_s == expected.cadence_s
+            assert plan.policy.parent == expected.parent
+            assert plan.policy.weights.to_policy() == expected.weights
+            files.close()
+            with pytest.raises(SettingsRefusedError):
+                daily_score_policy(files)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("late_bind", [False, True])
+def test_service_daily_tick_precedes_cycle_start_and_wake_and_runs_once_per_due_day(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, late_bind: bool
+) -> None:
+    async def run() -> None:
+        async with service_world(tmp_path) as given:
+            service = given.service
+            exchange = UnitObservedTime(given.hub.clock, offset_ns=17 * NS_PER_MS)
+            if late_bind:
+                await service.start()
+            service.bind_market(given.hub.hub, PackPolicy(COUNTS), exchange)
+            cycle = service._cycle
+            assert cycle is not None
+            started, woke = asyncio.Event(), asyncio.Event()
+            original_start, original_wake = cycle.start, cycle.wake
+
+            async def traced_start() -> None:
+                assert service.daily_snapshot_result is not None
+                assert service.daily_snapshot_result.state == "COMPLETE"
+                await original_start()
+                started.set()
+
+            def traced_wake() -> None:
+                assert service.daily_snapshot_result is not None
+                assert (
+                    service.daily_snapshot_result.utc_day == given.hub.clock.now_utc_ns() // DAY_NS
+                )
+                original_wake()
+                woke.set()
+
+            monkeypatch.setattr(cycle, "start", traced_start)
+            monkeypatch.setattr(cycle, "wake", traced_wake)
+            if not late_bind:
+                await service.start()
+            await asyncio.wait_for(started.wait(), WAIT_S)
+            task = service._event_task
+            first = service.daily_snapshot_result
+            assert first is not None
+            publish_notification(given)
+            await asyncio.wait_for(woke.wait(), WAIT_S)
+            assert service.daily_snapshot_result == first
+            assert (
+                sum(
+                    isinstance(entry.record, DailySnapshotPlannedRecord)
+                    for entry in service.runtime.journal.replay()
+                )
+                == 1
+            )
+            woke.clear()
+            given.hub.clock.advance_ns(DAY_NS)
+            publish_notification(given)
+            await asyncio.wait_for(woke.wait(), WAIT_S)
+            assert service.daily_snapshot_result is not None
+            assert service.daily_snapshot_result.plan_record_hash != first.plan_record_hash
+            assert (
+                sum(
+                    isinstance(entry.record, DailySnapshotPlannedRecord)
+                    for entry in service.runtime.journal.replay()
+                )
+                == 2
+            )
+            assert service._event_task is task
+
+    asyncio.run(run())
+
+
+def publish_notification(given: ServiceWorld) -> None:
+    assert (
+        given.hub.hub._broker.publish(
+            MarketEvent(
+                kind=MarketEventKind.INVALIDATED,
+                as_of_mono_ns=given.hub.clock.monotonic_ns(),
+                detail="public-daily-service-control",
+            )
+        )
+        == 1
+    )
+
+
+def test_service_unknown_clock_holds_without_host_fallback_then_fresh_event_publishes(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        async with service_world(tmp_path) as given:
+            service = given.service
+            exchange = UnitObservedTime(given.hub.clock, unavailable=True)
+            service.bind_market(given.hub.hub, PackPolicy(COUNTS), exchange)
+            await service.start()
+            assert service.daily_snapshot_result is not None
+            assert service.daily_snapshot_result.reason == "DAILY_EXCHANGE_TIME_UNAVAILABLE"
+            assert service.runtime.journal.replay() == ()
+            cycle = service._cycle
+            assert cycle is not None
+            woke = asyncio.Event()
+            original_wake = cycle.wake
+
+            def traced_wake() -> None:
+                original_wake()
+                woke.set()
+
+            monkeypatch = pytest.MonkeyPatch()
+            try:
+                monkeypatch.setattr(cycle, "wake", traced_wake)
+                exchange.unavailable = False
+                publish_notification(given)
+                await asyncio.wait_for(woke.wait(), WAIT_S)
+            finally:
+                monkeypatch.undo()
+            assert service.daily_snapshot_result is not None
+            assert service.daily_snapshot_result.state == "COMPLETE"
+            assert (
+                service.daily_snapshot_result.as_of_ms == given.hub.clock.now_utc_ns() // NS_PER_MS
+            )
 
     asyncio.run(run())
 

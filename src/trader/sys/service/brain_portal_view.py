@@ -31,7 +31,7 @@ from trader_domain.brain_portal_view import (
     private_view_bytes,
 )
 from trader_domain.brain_status import book_display
-from trader_domain.brain_wire import SIGNIN_FINAL_STATES
+from trader_domain.brain_wire import SIGNIN_FINAL_STATES, SignInState
 from trader_domain.clock import utc_datetime_from_ns
 
 if TYPE_CHECKING:
@@ -186,6 +186,19 @@ class BrainPortalProjection:
         )
 
     @staticmethod
+    def signin_display(signin: PortalSignIn | None) -> PortalSignIn | None:
+        """Additive private displays show challenge material only while WAITING_USER."""
+        if signin is None or signin.state is SignInState.WAITING_USER:
+            return signin
+        return PortalSignIn.model_validate(
+            {
+                **{name: getattr(signin, name) for name in PortalSignIn.model_fields},
+                "url": None, "user_code": None, "needs_paste": False,
+            },
+            strict=True,
+        )
+
+    @staticmethod
     def _page(
         book: AccountBook, query: PortalRead
     ) -> tuple[tuple[AccountRow, ...], int, str | None]:
@@ -213,7 +226,24 @@ class BrainPortalProjection:
         except _KNOWN_SOURCE_REFUSALS:
             raise PrivateProjectionRefusedError from None
 
+    def read_snapshot(self, query: PortalRead) -> tuple[BrainPortalView, PortalLastState | None]:
+        """The v2 display and provider-wide state share one original coherent builder."""
+        if type(query) is not PortalRead:
+            raise PrivateProjectionRefusedError
+        try:
+            query = PortalRead.model_validate(
+                {name: getattr(query, name) for name in PortalRead.model_fields}, strict=True
+            )
+            return self._build(query, include_provider_state=True)
+        except _KNOWN_SOURCE_REFUSALS:
+            raise PrivateProjectionRefusedError from None
+
     def _read(self, query: PortalRead) -> BrainPortalView:
+        return self._build(query, include_provider_state=False)[0]
+
+    def _build(
+        self, query: PortalRead, *, include_provider_state: bool
+    ) -> tuple[BrainPortalView, PortalLastState | None]:
         stamp = self._stamp()
         if query.expected_journal_tip is not None:
             _require(condition=query.expected_journal_tip == self._journal.tip)
@@ -223,6 +253,9 @@ class BrainPortalProjection:
         self._check()
         book = AccountBook.of(self._journal)
         states = ProviderBook(self._journal)
+        provider_state = (
+            _state(states.state_record(query.provider_id, None)) if include_provider_state else None
+        )
         page, total, cursor = self._page(book, query)
         values = SettingsFile.effective_values(self._files, self._files.values)
         models = {
@@ -257,8 +290,11 @@ class BrainPortalProjection:
             ),
             total_accounts=total,
             next_after_account_id=cursor,
-            signin=self._challenge(signin, now),
+            signin=(
+                self.signin_display(self._challenge(signin, now))
+                if include_provider_state else self._challenge(signin, now)
+            ),
         )
         private_view_bytes(view)
         _require(condition=self._stamp() == stamp and self._signin(query) == signin)
-        return view
+        return view, provider_state

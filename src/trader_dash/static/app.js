@@ -13,6 +13,8 @@
   const BRAINS_ROUTE = "/api/v1/brains/";
   const CLAUDE = "claude_cli";
   const CLAUDE_ROUTE = BRAINS_ROUTE + CLAUDE;
+  const CLAUDE_PROJECTION = "private-portal/v2";
+  const SIGNIN_FRAME_PREFIX = "event: signin\ndata: ";
   const SHA256 = /^[a-f0-9]{64}$/;
   const ACCOUNT_ID = /^acc_[0-9A-HJKMNP-TV-Z]{26}$/;
   const SIGNIN_ID = /^sgn_[0-9A-HJKMNP-TV-Z]{26}$/;
@@ -22,10 +24,10 @@
   const SWITCH_REASONS = new Set(["BLOCKED", "SIGNED_OUT", "PLAN_CHANGE", "REPLACED", "OTHER"]);
   const SIGNIN_FINAL = new Set(["DONE_OK", "FAILED", "EXPIRED", "CANCELLED"]);
   const SIGNIN_LABELS = Object.freeze({
-    STARTING: "بدأ طلب الدخول. حدّث الحالة يدويًا.",
+    STARTING: "بدأ طلب الدخول. بانتظار تعليمات Claude.",
     WAITING_USER: "أكمل الدخول في صفحة Claude الرسمية.",
-    CODE_SUBMITTED: "أُرسل الرمز. حدّث الحالة لمعرفة النتيجة.",
-    VERIFYING: "التحقق جارٍ. حدّث الحالة يدويًا.",
+    CODE_SUBMITTED: "أُرسل الرمز. بانتظار نتيجة التحقق.",
+    VERIFYING: "التحقق جارٍ.",
     DONE_OK: "اكتمل تسجيل الدخول. اعرض حالة الحساب للتحقق من الجاهزية.",
     FAILED: "تعذّر تسجيل الدخول.",
     EXPIRED: "انتهت صلاحية جلسة الدخول.",
@@ -45,7 +47,7 @@
   const state = {
     provider: "codex_cli", account: "", view: null, csrf: null,
     busy: false, controller: null, disableTarget: null,
-    accountTarget: null, signin: null, signinExpiry: null, signinDisplayRevision: 0,
+    accountTarget: null, signin: null, signinStream: null, signinExpiry: null, signinDisplayRevision: 0,
   };
   const byId = (id) => document.getElementById(id);
   const elements = Object.fromEntries([
@@ -120,7 +122,7 @@
     for (const button of elements["account-list"].querySelectorAll("button")) {
       button.disabled = !claudeWritable;
     }
-    elements["claude-signin-refresh"].disabled = busy || !state.signin;
+    elements["claude-signin-refresh"].disabled = busy || !state.signin || Boolean(state.signinStream);
     elements["claude-signin-cancel"].disabled = !claudeWritable || !state.signin || state.signin.final;
     elements["claude-signin-send"].disabled = !claudeWritable || elements["claude-signin-code-form"].hidden;
     elements["claude-signin-code"].disabled = elements["claude-signin-send"].disabled;
@@ -137,7 +139,7 @@
     state.accountTarget = null;
     state.signin = null;
     elements["claude-plan"].value = "";
-    clearChallenge();
+    stopSigninStream();
     elements["claude-signin-status"].textContent = "";
     if (elements["claude-signin-dialog"].open) elements["claude-signin-dialog"].close();
     if (elements["claude-action-dialog"].open) elements["claude-action-dialog"].close();
@@ -269,6 +271,17 @@
     };
   }
 
+  function claudeView(value) {
+    if (value?.projection !== CLAUDE_PROJECTION || Object.keys(value).length !== 3
+        || !Object.hasOwn(value, "view") || !Object.hasOwn(value, "provider_state")) throw new RequestRefused();
+    const providerState = value.provider_state;
+    if (providerState !== null && (typeof providerState?.state !== "string"
+        || (providerState.until_utc_ns !== null && momentLabel(providerState.until_utc_ns) === null))) {
+      throw new RequestRefused();
+    }
+    return { ...privateView(value.view), providerState };
+  }
+
   function count(value) {
     return Number.isSafeInteger(value) && value >= 0
       ? new Intl.NumberFormat("en-US").format(value) : "غير متاح";
@@ -383,7 +396,15 @@
     return reply;
   }
 
-  function presentClaudeAction(target, previous) {
+  function quotaReset(view, account) {
+    const holds = [view.providerState, account?.last_state].filter((row) =>
+      row?.state === "QUOTA" && (row.until_utc_ns === null || view.asOf < row.until_utc_ns));
+    if (holds.length === 0) return undefined;
+    return holds.some((row) => row.until_utc_ns === null)
+      ? null : Math.max(...holds.map((row) => row.until_utc_ns));
+  }
+
+  function presentClaudeAction(target, previous, currentView = target.view) {
     const [title, detail] = ACCOUNT_ACTIONS[target.action];
     state.accountTarget = target;
     elements["claude-action-title"].textContent = title;
@@ -393,13 +414,13 @@
     reason.value = "";
     reason.required = switching;
     elements["claude-reason-field"].hidden = !switching;
-    const quota = switching && previous?.last_state?.state === "QUOTA";
-    const warning = elements["claude-quota-warning"];
-    warning.hidden = !quota;
-    const reset = quota ? momentLabel(previous.last_state.until_utc_ns) : null;
-    elements["claude-quota-reset"].textContent = quota
-      ? (reset ? "موعد تجدد حصة الحساب المسجّل: " + reset : "موعد تجدد حصة الحساب غير معلوم.") : "";
-    elements["claude-quota-terms"].textContent = quota ? "الشروط: " + text(previous.terms.status) : "";
+    const quota = switching && currentView.active ? quotaReset(currentView, previous) : undefined;
+    const reset = momentLabel(quota);
+    elements["claude-quota-warning"].hidden = quota === undefined;
+    elements["claude-quota-reset"].textContent = quota === undefined ? ""
+      : (reset ? "موعد التجدد المسجّل: " + reset : "موعد التجدد غير معلوم.");
+    elements["claude-quota-terms"].textContent = quota === undefined
+      ? "" : "الشروط: " + text(previous?.terms.status);
     elements["claude-action-dialog"].showModal();
   }
 
@@ -413,10 +434,11 @@
       return;
     }
     perform(async () => {
-      const view = privateView(await jsonRequest(CLAUDE_ROUTE + "?account_id=" + active));
+      const params = new URLSearchParams({ account_id: active, projection: CLAUDE_PROJECTION });
+      const view = claudeView(await jsonRequest(CLAUDE_ROUTE + "?" + params));
       const old = view.accounts.find((row) => row.account_id === active);
       if (!old || view.active !== active) throw new RequestRefused();
-      presentClaudeAction(target, old);
+      presentClaudeAction(target, old, view);
       notice("تمت قراءة آخر حالة للحساب المفعّل.");
     });
   }
@@ -455,6 +477,13 @@
     elements["claude-signin-code-form"].hidden = true;
   }
 
+  function stopSigninStream() {
+    const controller = state.signinStream;
+    state.signinStream = null;
+    controller?.abort();
+    clearChallenge();
+  }
+
   function signinLink(value) {
     if (typeof value !== "string" || !/^https:\/\/[\x21-\x7e]+$/.test(value)) throw new RequestRefused();
     const url = new URL(value);
@@ -487,7 +516,7 @@
     } else {
       const seconds = Math.max(0, Math.ceil(remaining / 1000));
       const countdown = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-      output.textContent = "الوقت المتبقي: " + countdown + " · ينتهي في " + expiryLabel;
+      output.textContent = "الوقت المتبقي تقديريًا: " + countdown + " · ينتهي في " + expiryLabel;
     }
     if (remaining !== null) {
       state.signinExpiry = window.setTimeout(
@@ -522,7 +551,10 @@
       expireSigninChallenge();
       return;
     }
-    if (!usableSigninChallenge(scope)) return;
+    if (!usableSigninChallenge(scope) || value.state !== "WAITING_USER") {
+      controls();
+      return;
+    }
     if (value.url !== null) {
       const href = signinLink(value.url);
       const link = elements["claude-signin-link"];
@@ -567,18 +599,109 @@
     }
   }
 
+  function streamSigninEvent(scope, payload, sequence, requestId) {
+    const event = JSON.parse(payload);
+    if (event?.v !== 2 || event.verb !== "brain.signin.view" || event.projection !== "private-signin/v1"
+        || event.provider_id !== CLAUDE || event.account_id !== scope.account
+        || event.session_id !== scope.session || event.sequence !== sequence
+        || typeof event.terminal !== "boolean" || momentLabel(event.as_of_utc_ns) === null
+        || typeof event.request_id !== "string" || !/^[a-f0-9]{32}$/.test(event.request_id)
+        || (requestId !== null && event.request_id !== requestId)
+        || event.terminal !== (event.signin === null || SIGNIN_FINAL.has(event.signin?.state))) {
+      throw new RequestRefused();
+    }
+    return event;
+  }
+
+  async function readSigninStream(scope, controller) {
+    const query = new URLSearchParams({ account_id: scope.account, session_id: scope.session, stream: "signin" });
+    const response = await fetch(CLAUDE_ROUTE + "?" + query, {
+      credentials: "same-origin", cache: "no-store", redirect: "error",
+      signal: controller.signal, headers: { Accept: "text/event-stream" },
+    });
+    if (!response.ok) throw new RequestRefused(response.status);
+    if (response.headers.get("content-type")?.split(";", 1)[0].trim() !== "text/event-stream"
+        || !response.body) throw new RequestRefused();
+    const reader = response.body.getReader(), decoder = new TextDecoder("utf-8", { fatal: true });
+    const encoder = new TextEncoder();
+    let buffer = "", sequence = 0, requestId = null;
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (state.signinStream !== controller || state.signin !== scope
+            || !elements["claude-signin-dialog"].open) return;
+        if (part.done) throw new RequestRefused();
+        buffer += decoder.decode(part.value, { stream: true });
+        let end;
+        while ((end = buffer.indexOf("\n\n")) >= 0) {
+          const frame = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          if (!frame.startsWith(SIGNIN_FRAME_PREFIX) || frame.length > SSE_FRAME_BYTES) {
+            throw new RequestRefused();
+          }
+          const payload = frame.slice(SIGNIN_FRAME_PREFIX.length);
+          if (payload.includes("\n") || payload.includes("\r") || encoder.encode(payload).byteLength > FRAME_BYTES) {
+            throw new RequestRefused();
+          }
+          const event = streamSigninEvent(scope, payload, sequence, requestId);
+          sequence += 1;
+          requestId = event.request_id;
+          if (event.signin !== null) {
+            showSignin(event.signin, scope, event.as_of_utc_ns, performance.now());
+            elements["signin-state"].textContent = "جلسة الدخول: " + event.signin.state;
+          } else {
+            clearChallenge();
+            elements["claude-signin-status"].textContent = "حالة جلسة الدخول غير متاحة.";
+          }
+          if (event.terminal) {
+            if (buffer.length) throw new RequestRefused();
+            return;
+          }
+        }
+        if (buffer.length > SSE_FRAME_BYTES) throw new RequestRefused();
+      }
+    } finally {
+      buffer = "";
+      try { await reader.cancel(); } catch { /* The actual stream has already closed. */ }
+      reader.releaseLock();
+    }
+  }
+
+  function startSigninStream(scope) {
+    stopSigninStream();
+    const controller = state.signinStream = new AbortController();
+    controls();
+    void readSigninStream(scope, controller).catch((error) => {
+      if (state.signinStream !== controller) return;
+      clearChallenge();
+      if (error instanceof RequestRefused && (error.status === 401 || error.status === 403)) {
+        state.csrf = null;
+        clearPrivate();
+        elements["device-state"].textContent = "يلزم التحقق من الجهاز";
+      } else {
+        elements["claude-signin-status"].textContent = "توقف بث حالة الدخول. يمكنك تحديث الحالة يدويًا.";
+      }
+    }).finally(() => {
+      if (state.signinStream !== controller) return;
+      stopSigninStream();
+      controls();
+    });
+  }
+
   function openSignin(account) {
     if (state.busy || state.provider !== CLAUDE || !state.view) return;
     const current = state.signin?.account === account ? state.signin : state.view.signinScope;
     if (current?.account === account && !current.final) {
       state.signin = current;
-      showSigninDialog("حدّث حالة جلسة الدخول لعرض تعليماتها.");
+      showSigninDialog("بانتظار حالة جلسة الدخول من Core.");
+      startSigninStream(current);
       return;
     }
     perform(async () => {
       const reply = await claudeAction("/accounts/" + account + "/signin", "brain.signin.start", {}, { account });
       state.signin = { account, session: reply.session_id, final: false, deadline: null, expiryUtc: null };
       showSigninDialog(SIGNIN_LABELS.STARTING);
+      startSigninStream(state.signin);
       notice("سُجّل طلب بدء تسجيل الدخول.");
     }, true);
   }
@@ -591,9 +714,10 @@
       query.set("after_account_id", state.view.nextAfter);
       query.set("expected_journal_tip", state.view.journalTip);
     }
+    if (state.provider === CLAUDE) query.set("projection", CLAUDE_PROJECTION);
     const suffix = query.size ? "?" + query.toString() : "";
     const value = await jsonRequest(BRAINS_ROUTE + state.provider + suffix);
-    state.view = privateView(value);
+    state.view = state.provider === CLAUDE ? claudeView(value) : privateView(value);
     render(state.view);
   }
 
@@ -761,35 +885,41 @@
       elements["claude-signin-status"].textContent = "لم يُرسل الرمز. تحقق من الرمز وصلاحية جلسة الدخول.";
       return;
     }
-    clearChallenge();
+    stopSigninStream();
     perform(async () => {
       await claudeAction("/signin/" + scope.session + "/code", "brain.signin.code", { code },
         { account: scope.account, session: scope.session });
-      elements["claude-signin-status"].textContent = SIGNIN_LABELS.CODE_SUBMITTED;
+      if (state.signin === scope && !scope.final && elements["claude-signin-dialog"].open) {
+        elements["claude-signin-status"].textContent = SIGNIN_LABELS.CODE_SUBMITTED;
+        startSigninStream(scope);
+      }
       notice("سُجّل إرسال الرمز.");
     }, true, true);
   });
   elements["claude-signin-cancel"].addEventListener("click", () => {
     const scope = state.signin;
     if (!scope || scope.final || state.busy) return;
-    clearChallenge();
+    stopSigninStream();
     perform(async () => {
       await claudeAction("/signin/" + scope.session + "/cancel", "brain.signin.cancel", {},
         { account: scope.account, session: scope.session });
-      elements["claude-signin-status"].textContent = "سُجّل طلب الإلغاء. حدّث الحالة للتحقق منه.";
+      if (state.signin === scope && !scope.final && elements["claude-signin-dialog"].open) {
+        elements["claude-signin-status"].textContent = "سُجّل طلب الإلغاء. بانتظار حالة الجلسة.";
+        startSigninStream(scope);
+      }
       notice("سُجّل طلب إلغاء تسجيل الدخول.");
     }, true, true);
   });
   elements["claude-signin-close"].addEventListener("click", () => {
-    clearChallenge();
+    stopSigninStream();
     elements["claude-signin-dialog"].close();
   });
   elements["claude-signin-dialog"].addEventListener("cancel", (event) => {
     if (state.busy) event.preventDefault();
-    else clearChallenge();
+    else stopSigninStream();
   });
   elements["claude-signin-dialog"].addEventListener("close", () => {
-    clearChallenge();
+    if (!elements["claude-signin-dialog"].open) stopSigninStream();
     elements["claude-signin-status"].textContent = "";
   });
   elements["disable-open"].addEventListener("click", () => {

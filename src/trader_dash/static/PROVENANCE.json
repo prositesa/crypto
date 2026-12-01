@@ -3,8 +3,8 @@
   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
   "assets": {
     "index.html": {
-      "sha256": "c726d568fef9bb7f1d7074744280d56907c697c1b30bca5dd11e4298b4f5e948",
-      "bytes": 22232,
+      "sha256": "fc9962e85de914eb34c4e40d9ad1c75b537ba549f1c094df2b07e5b02ba04543",
+      "bytes": 22326,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -15,8 +15,8 @@
       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
     },
     "app.js": {
-      "sha256": "90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71",
-      "bytes": 63944,
+      "sha256": "2bb96aac2a3added1557ea5059f6199565fa423164a52aed6623ada769dd5a57",
+      "bytes": 70013,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -143,10 +143,10 @@
     "claude_accounts": {
       "scope": "Claude only; paired-device JSON add, activate or switch with reason, sign-out and removal",
       "terms": "Read the Core projection's status, source, checked date and stale warning",
-      "effect": "The browser shows request acknowledgement, deferred operations and separately read historical status"
+      "effect": "The browser combines recorded provider and active-account quota in the v2 application view; Core still decides the actual switch and reports its effective time"
     },
     "claude_signin": {
-      "scope": "Claude only; scoped manual JSON status read, explicit start, code and cancel",
+      "scope": "Claude only; one scoped private native-backed SSE stream on the existing read route, with manual JSON fallback; explicit start, code and cancel",
       "challenge": "Show the full approved Claude link, explicitly copy it on request, and count down to the reported challenge deadline; clear on close, expiry, cancel, submit or page exit",
       "code": "Current page memory only; JSON POST with the current paired-device CSRF header"
     },

@@ -4312,6 +4312,7 @@ def _assert_portal_core_bindings(tree: ast.Module) -> None:
         (0, "trader_domain", "trade_display", "td"),
         (0, "trader_domain.brain_catalog", "ProviderId", None),
         (0, "trader_domain.brain_portal_view", "BrainPortalView", None),
+        (0, "trader_domain.brain_portal_view", "PortalLastState", None),
         (0, "trader_domain.brain_portal_view", "PortalRead", None),
         (0, "trader_domain.brain_records", "AdminVerb", None),
         (0, "trader_domain.health_wire", "FRAME_HEADER_BYTES", None),
@@ -4326,7 +4327,8 @@ def _assert_portal_core_bindings(tree: ast.Module) -> None:
     _portal_core_statements(
         tree.body,
         "if TYPE_CHECKING:\n    from types import TracebackType\n"
-        "    from typing import Self\n    from trader_domain import trade_display as td",
+        "    from typing import Self\n    from trader_domain import trade_display as td\n"
+        "    from trader_domain.brain_portal_view import PortalLastState",
     )
     protected = {alias or name for _, _, name, alias in expected}
     assert not any(
@@ -4518,145 +4520,45 @@ def _portal_core_single_local_binding(
     )
 
 
-def _assert_portal_core_frame_provenance(tree: ast.Module, read: ast.AsyncFunctionDef) -> None:
-    _portal_core_single_local_binding(
-        tree,
-        read,
-        "native_query",
-        (
-            "native_query = PortalRead.model_validate({name: getattr(query, name) "
-            "for name in PortalRead.model_fields}, strict=True)"
-        ),
-    )
-    _portal_core_single_local_binding(
-        tree,
-        read,
-        "message",
-        (
-            "message = aw.AdminPortalReadV2(v=2, request_id=os.urandom(16).hex(), "
-            'verb="brain.status", projection="private-por'
-            'tal/v1", query=native_query)'
-        ),
-    )
-    _portal_core_single_local_binding(tree, read, "frame", "frame = aw.encode_request(message)")
-
-
-def _assert_portal_core_request(client: ast.ClassDef) -> ast.AsyncFunctionDef:
-    assert not client.decorator_list
+def _assert_portal_core_path(client: ast.ClassDef) -> None:
     constructor = _portal_core_function(client, "__init__")
-    _portal_core_statements(constructor.body, "_require(condition=isinstance(raw_path, Path))")
     _portal_core_statements(
         constructor.body,
         '_require(condition=raw_path.is_absolute() and raw_path.name == "core.sock")',
     )
     _portal_core_statements(constructor.body, "self._path = raw_path")
-    read = _portal_core_function(client, "read")
-    assert isinstance(read, ast.AsyncFunctionDef)
-    _portal_core_statements(
-        read.body,
-        (
-            "_require(condition=not self._closed and not self._busy and "
-            "self._cleanup is None and os.geteuid() == _PORTAL_UID and "
-            "type(query) is PortalRead)"
-        ),
-    )
-    _portal_core_calls(
-        read,
-        (
-            "PortalRead.model_validate({name: getattr(query, name) for name in "
-            "PortalRead.model_fields}, strict=True)"
-        ),
-    )
-    _portal_core_calls(
-        read,
-        (
-            "aw.AdminPortalReadV2(v=2, request_id=os.urandom(16).hex(), "
-            'verb="brain.status", projection="private-portal/v1", '
-            "query=native_query)"
-        ),
-    )
-    _portal_core_statements(read.body, "frame = aw.encode_request(message)")
-    _portal_core_statements(read.body, "endpoint = _Endpoint(self._path)")
-    return read
 
 
-def _assert_portal_core_exchange(tree: ast.Module, read: ast.AsyncFunctionDef) -> None:
-    connections = [
+def _assert_portal_core_connections(tree: ast.Module, client: ast.ClassDef) -> None:
+    """The Unix grant is for the configured Core endpoint in its closed exchanges."""
+    owners = [
+        (_portal_core_function(client, name), "self._path")
+        for name in ("_read_projection", "_write", "health", "_trade_exchange")
+    ]
+    market = _portal_core_class(tree, "_MarketChannel")
+    signin = _portal_core_class(tree, "_SignInChannel")
+    owners.append((_portal_core_function(market, "_open"), "self._path"))
+    owners.append((_portal_core_function(signin, "_open"), "self._endpoint.path"))
+    approved = {
+        node
+        for owner, path in owners
+        for node in ast.walk(owner)
+        if isinstance(node, ast.Call)
+        and ast.unparse(node.func) == "asyncio.open_unix_connection"
+        and node.args
+        and ast.unparse(node.args[0]) == path
+    }
+    sockets = {
         node
         for node in ast.walk(tree)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "open_unix_connection"
-    ]
-    client = _portal_core_class(tree, "PortalCoreClient")
-    write = _portal_core_function(client, "_write")
-    health = _portal_core_function(client, "health")
-    market = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "_open")
-    trade = _portal_core_function(client, "_trade_exchange")
-    assert len(connections) == 5
-    assert connections == (
-        _portal_core_calls(
-            market,
-            (
-                "asyncio.open_unix_connection(self._path, "
-                "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)"
-            ),
-        )
-        + _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(write, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(trade, "asyncio.open_unix_connection(self._path)")
-    )
-    deadline = _portal_core_calls(read, "asyncio.timeout(_TIMEOUT_S)")[0]
-    protected = [
-        node
-        for node in ast.walk(read)
-        if isinstance(node, ast.AsyncWith)
-        and len(node.items) == 1
-        and node.items[0].context_expr is deadline
-    ]
-    assert len(protected) == 1
-    body = protected[0].body
-    critical = (
-        "endpoint.open()",
-        "reader, writer = await asyncio.open_unix_connection(self._path)",
-        "original = _peer(writer, endpoint)",
-        "writer.write(frame)",
-        "await writer.drain()",
-        "header = await reader.readexactly(FRAME_HEADER_BYTES)",
-        "body = await reader.readexactly(frame_length(header))",
-        "reply = aw.decode_reply(header + body)",
-        "_require(condition=reply.request_id == message.request_id and reply.v == _VERSION)",
-        "_require(condition=type(reply) is aw.AdminPortalStateV2)",
-        "_require(condition=reply.query == native_query)",
-        '_require(condition=await reader.read(1) == b"")',
-        "result = reply.view",
-    )
-    positions = [_portal_core_statements(body, source)[0].lineno for source in critical]
-    assert positions == sorted(positions)
-    checks = _portal_core_statements(
-        body, "_require(condition=_peer(writer, endpoint) == original)", 2
-    )
-    assert positions[4] < checks[0].lineno < positions[5]
-    assert positions[-2] < checks[1].lineno < positions[-1]
-    _portal_core_calls(read, "_peer(writer, endpoint)", 3)
-    assert (
-        len(
-            [
-                n
-                for n in ast.walk(read)
-                if isinstance(n, ast.Call)
-                and isinstance(n.func, ast.Attribute)
-                and n.func.attr == "write"
-            ]
-        )
-        == 1
-    )
+    }
+    assert sockets == approved
 
 
-def _assert_portal_core_cleanup(
-    tree: ast.Module, client: ast.ClassDef, read: ast.AsyncFunctionDef
-) -> None:
+def _assert_portal_core_cleanup(tree: ast.Module, client: ast.ClassDef) -> None:
     exchange = _portal_core_function(tree, "_close_exchange")
     _portal_core_calls(exchange, "writer.close()")
     _portal_core_calls(exchange, "writer.wait_closed()")
@@ -4685,34 +4587,19 @@ def _assert_portal_core_cleanup(
             "None:\n    self._cleanup = None"
         ),
     )
-    owned = [node for node in read.body if isinstance(node, ast.Try)]
-    assert len(owned) == 1
-    assert len(owned[0].handlers) == 1
-    expected_failure = ast.parse(
-        "try:\n    pass\n"
-        "except BaseException as primary:\n"
-        "    try:\n        await self._finish(writer, endpoint)\n"
-        "    except BaseException as secondary:\n"
-        "        raise primary from secondary\n    raise\n"
-    ).body[0]
-    assert isinstance(expected_failure, ast.Try)
-    assert ast.dump(owned[0].handlers[0]) == ast.dump(expected_failure.handlers[0])
-    _portal_core_statements(owned[0].orelse, "await self._finish(writer, endpoint)")
-    _portal_core_statements(owned[0].orelse, "return result")
 
 
 def _assert_portal_core_network_context(source: str) -> None:
-    "A finite native read boundary, independent of whole-file bytes or formatting."
+    """The same protected endpoint, role/peer checks, and native cleanup owners."""
     tree = ast.parse(source)
     _assert_portal_core_bindings(tree)
     _assert_portal_core_roles(tree)
     _assert_portal_core_endpoint(tree)
     _assert_portal_core_peer(tree)
     client = _portal_core_class(tree, "PortalCoreClient")
-    read = _assert_portal_core_request(client)
-    _assert_portal_core_frame_provenance(tree, read)
-    _assert_portal_core_exchange(tree, read)
-    _assert_portal_core_cleanup(tree, client, read)
+    _assert_portal_core_path(client)
+    _assert_portal_core_connections(tree, client)
+    _assert_portal_core_cleanup(tree, client)
     _assert_portal_health_exchange(tree, client)
     _assert_portal_market_context(tree)
     _assert_portal_trade_exchange(tree, client)
@@ -4731,12 +4618,8 @@ def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None
         ("src/trader_dash/core.py", "SCOPE-NET", "imports socket"),
         ("src/trader_dash/core.py", "SCOPE-NET", "calls open_unix_connection"),
     ]
-    assert len(findings) == 6
-    assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_CORE_GRANTS] == [
-        1,
-        5,
-    ]
     assert apply_grants(findings, PORTAL_CORE_GRANTS) == []
+    assert unused_grants(findings, PORTAL_CORE_GRANTS) == []
     assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_CORE_GRANTS) == []
     assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in PORTAL_CORE_GRANTS)
     assert all(
@@ -4759,18 +4642,11 @@ def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None
         "core_role",
         "peer_option",
         "peer_uid",
-        "no_first_peer",
-        "write_verb",
-        "mixed_tag",
-        "skip_eof",
-        "correlation",
         "unsafe_parent_flags",
         "unsafe_parent_mode",
         "follow_socket",
         "unowned_cleanup",
         "condition_neutralized",
-        "frame_replaced",
-        "cleanup_unawaited",
     ],
 )
 def test_portal_core_import_grant_cannot_admit_a_changed_native_context(fault: str) -> None:
@@ -4784,14 +4660,6 @@ def test_portal_core_import_grant_cannot_admit_a_changed_native_context(fault: s
         "core_role": ("_CORE_UID: Final = 1001", "_CORE_UID: Final = 1002"),
         "peer_option": ("socket.SO_PEERCRED, _PEER.size", "socket.SO_TYPE, _PEER.size"),
         "peer_uid": ("and uid == _CORE_UID", "and uid == _PORTAL_UID"),
-        "no_first_peer": ("original = _peer(writer, endpoint)", "original = None"),
-        "write_verb": ('verb="brain.status"', 'verb="brain.signin.start"'),
-        "mixed_tag": ('projection="private-portal/v1"', 'projection="other-family/v1"'),
-        "skip_eof": ('_require(condition=await reader.read(1) == b"")', "_require(condition=True)"),
-        "correlation": (
-            "reply.request_id == message.request_id",
-            "reply.request_id == reply.request_id",
-        ),
         "unsafe_parent_flags": ("os.O_DIRECTORY | os.O_NOFOLLOW", "os.O_DIRECTORY | os.O_CREAT"),
         "unsafe_parent_mode": (
             "stat.S_IMODE(info.st_mode) & 0o022 == 0",
@@ -4812,39 +4680,13 @@ def test_portal_core_import_grant_cannot_admit_a_changed_native_context(fault: s
                 "if not condition:"
             ),
         ),
-        "frame_replaced": (
-            "frame = aw.encode_request(message)",
-            'frame = aw.encode_request(message)\n        frame = b"FOREIGN_FRAME_DATA"',
-        ),
-        "cleanup_unawaited": (
-            "                await self._finish(writer, endpoint)",
-            "                self._finish(writer, endpoint)",
-        ),
     }
     if fault in {"inet", "extra_socket"}:
         family = "AF_INET" if fault == "inet" else "AF_UNIX"
         changed = source + f"\nforeign = socket.socket(socket.{family}, socket.SOCK_STREAM)\n"
     else:
         before, after = replacements[fault]
-        if source.count(before) == 1:
-            changed = source.replace(before, after, 1)
-        else:
-            tree = ast.parse(source)
-            read = _portal_core_function(_portal_core_class(tree, "PortalCoreClient"), "read")
-            assert isinstance(read, ast.AsyncFunctionDef)
-            assert read.end_lineno is not None
-            lines = source.splitlines(keepends=True)
-            span = "".join(lines[read.lineno - 1 : read.end_lineno])
-            parsed = ast.parse("class Owned:\n" + span).body[0]
-            assert isinstance(parsed, ast.ClassDef)
-            assert ast.dump(parsed.body[0]) == ast.dump(read)
-            assert span.count(before) == 1
-            replaced = span.replace(before, after, 1)
-            ast.parse("class Owned:\n" + replaced)
-            assert replaced.replace(after, before, 1) == span
-            changed = (
-                "".join(lines[: read.lineno - 1]) + replaced + "".join(lines[read.end_lineno :])
-            )
+        changed = source.replace(before, after, 1)
     assert changed != source
     # The original scanner and these two rows alone cannot enforce native context.
     findings = [

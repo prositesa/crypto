@@ -18,11 +18,11 @@ from trader_domain import trade_display as td
 from trader_domain.canonical_json import canonical_bytes
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
     from starlette.types import Message, Receive, Send
 
-    from trader_dash.core import _MarketChannel
+    from trader_dash.core import _MarketChannel, _SignInChannel
     from trader_dash.security import PortalSecurity
 
 PATH: Final = "/api/v1/market/stream"
@@ -68,6 +68,15 @@ def _event(update: wire.MarketUpdate) -> bytes:
     return _json_event(b"market", update.model_dump(mode="python"))
 
 
+def _stream_headers() -> list[tuple[bytes, bytes]]:
+    headers = [
+        (key.lower().encode("ascii"), value.encode("ascii"))
+        for key, value in policy.response_headers(policy.ResponseKind.STREAM)
+    ]
+    headers.append((b"content-type", b"text/event-stream"))
+    return headers
+
+
 class HTTPMarketStream:
     """One native subscription; reservation survives a failed physical retirement."""
 
@@ -88,7 +97,7 @@ class HTTPMarketStream:
         self._details = details
         self._display_client = self._client if details else None
 
-        self._channel: _MarketChannel | None = None
+        self._channel: _MarketChannel | _SignInChannel | None = None
         self._operation: asyncio.Task[object] | None = None
         self._disconnect: asyncio.Task[None] | None = None
         self._watcher: asyncio.Task[None] | None = None
@@ -144,11 +153,6 @@ class HTTPMarketStream:
         self._check()
         channel = self._channel = self._client.subscribe(symbols, details=self._details)
         await self._wait(asyncio.create_task(channel.__aenter__()))
-        headers = [
-            (key.lower().encode("ascii"), value.encode("ascii"))
-            for key, value in policy.response_headers(policy.ResponseKind.STREAM)
-        ]
-        headers.append((b"content-type", b"text/event-stream"))
         await self._wait(
             asyncio.create_task(
                 self._deliver(
@@ -156,7 +160,7 @@ class HTTPMarketStream:
                     {
                         "type": "http.response.start",
                         "status": 200,
-                        "headers": headers,
+                        "headers": _stream_headers(),
                     },
                 )
             )
@@ -254,14 +258,52 @@ class HTTPMarketStream:
             # A coalesced selected ticker may stand for a book/candle change as well.
             await self._detail(change.symbol, send)
 
+    async def _relay_signin(self, account_id: str, session_id: str, send: Send) -> None:
+        self._check()
+        channel = self._channel = self._client.subscribe_signin(account_id, session_id)
+        event = await self._wait(asyncio.create_task(channel.next()))
+        await self._wait(
+            asyncio.create_task(
+                self._deliver(
+                    send,
+                    {"type": "http.response.start", "status": 200, "headers": _stream_headers()},
+                )
+            )
+        )
+        while True:
+            terminal = event.terminal
+            payload = _json_event(b"signin", event.model_dump(mode="json"))
+            del event
+            await self._wait(
+                asyncio.create_task(
+                    self._deliver(
+                        send, {"type": "http.response.body", "body": payload, "more_body": not terminal}
+                    )
+                )
+            )
+            del payload
+            if terminal:
+                return
+            event = await self._wait(asyncio.create_task(channel.next()))
+
     async def run(self, symbols: tuple[str, ...], receive: Receive, send: Send) -> None:
+        await self._run(lambda: self._relay(symbols, send), receive, send)
+
+    async def run_signin(
+        self, account_id: str, session_id: str, receive: Receive, send: Send
+    ) -> None:
+        await self._run(lambda: self._relay_signin(account_id, session_id, send), receive, send)
+
+    async def _run(
+        self, relay: Callable[[], Awaitable[None]], receive: Receive, send: Send
+    ) -> None:
         primary: BaseException | None = None
         try:
             self._check()
             self._disconnect = asyncio.create_task(self._disconnected(receive))
             self._watcher = asyncio.create_task(self._watch())
             try:
-                await self._relay(symbols, send)
+                await relay()
             except _DisconnectedError:
                 pass
             except StopAsyncIteration:

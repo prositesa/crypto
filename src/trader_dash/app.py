@@ -63,10 +63,10 @@ _STATIC_ROUTES: Final = frozenset(
     {
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71.js",
+        "/static/app.2bb96aac2a3added1557ea5059f6199565fa423164a52aed6623ada769dd5a57.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.1ca34b7e3c7624da308b3237e8b8f6a2d5cd5c16d703ace271829ad6c7ad865e.json",
+        "/static/PROVENANCE.6a3898a280ef22ebaf27cca9b025fea427c81833bc51037f6da997c11080c5ea.json",
     }
 )
 _STATIC_OK: Final = 200
@@ -105,7 +105,9 @@ def _held(*, condition: bool) -> None:
         raise PortalHTTPHeldError
 
 
-_CLAUDE_PREFIX = "/api/v1/brains/claude_cli/"
+_CLAUDE_VIEW = "/api/v1/brains/claude_cli"
+_CLAUDE_PREFIX = _CLAUDE_VIEW + "/"
+_CLAUDE_PROJECTION = "private-portal/v2"
 _ACCOUNT_ID = re.compile(ACCOUNT_ID_PATTERN)
 _SIGNIN_ID = re.compile(SIGNIN_SESSION_ID_PATTERN)
 # A JSON string may encode each character of the native limit as one Unicode escape.
@@ -210,7 +212,7 @@ class _Input:
                         if path == PAIR_PATH or write_method is not None
                         else (
                             policy.RequestKind.STREAM
-                            if path == STREAM_PATH
+                            if _stream_route(path, scope.get("query_string", b""))
                             else policy.RequestKind.READ
                         )
                     )
@@ -257,20 +259,49 @@ async def _body(receive: Receive, limit: int) -> bytes:
                 return bytes(body)
 
 
-def _query(value: _Input) -> PortalRead:
-    prefix = "/api/v1/brains/"
-    if not value.path.startswith(prefix) or "/" in value.path[len(prefix) :]:
-        raise ValueError("PORTAL_ROUTE")
-    if len(value.query) > _QUERY_BYTES:
+def _stream_route(path: object, query: bytes) -> bool:
+    return path == STREAM_PATH or (
+        path == _CLAUDE_VIEW and len(query) <= _QUERY_BYTES and b"stream=signin" in query.split(b"&")
+    )
+
+
+def _read_selectors(query: bytes) -> list[tuple[str, str]]:
+    if len(query) > _QUERY_BYTES:
         raise ValueError("PORTAL_QUERY_LIMIT")
-    fields: dict[str, object] = {"provider_id": ProviderId(value.path[len(prefix) :])}
-    for key, text in parse_qsl(
-        value.query.decode("ascii"),
+    return parse_qsl(
+        query.decode("ascii"),
         keep_blank_values=True,
         strict_parsing=True,
         encoding="utf-8",
         errors="strict",
+    )
+
+
+def _signin_scope(query: bytes) -> tuple[str, str]:
+    rows = _read_selectors(query)
+    fields = dict(rows)
+    if len(rows) != 3 or fields.keys() != {"stream", "account_id", "session_id"}:
+        raise ValueError("PORTAL_SIGNIN_SCOPE")
+    account, session = fields["account_id"], fields["session_id"]
+    if fields["stream"] != "signin" or not (
+        _ACCOUNT_ID.fullmatch(account) and _SIGNIN_ID.fullmatch(session)
     ):
+        raise ValueError("PORTAL_SIGNIN_SCOPE")
+    return account, session
+
+
+def _query(value: _Input) -> tuple[PortalRead, bool]:
+    prefix = "/api/v1/brains/"
+    if not value.path.startswith(prefix) or "/" in value.path[len(prefix) :]:
+        raise ValueError("PORTAL_ROUTE")
+    fields: dict[str, object] = {"provider_id": ProviderId(value.path[len(prefix) :])}
+    snapshot = False
+    for key, text in _read_selectors(value.query):
+        if key == "projection":
+            if snapshot or value.path != _CLAUDE_VIEW or text != _CLAUDE_PROJECTION:
+                raise ValueError("PORTAL_QUERY_PROJECTION")
+            snapshot = True
+            continue
         if key not in _QUERY_FIELDS or key in fields:
             raise ValueError("PORTAL_QUERY_FIELDS")
         if key in _INTEGERS:
@@ -279,7 +310,7 @@ def _query(value: _Input) -> PortalRead:
             fields[key] = int(text)
         else:
             fields[key] = text
-    return PortalRead.model_validate(fields, strict=True)
+    return PortalRead.model_validate(fields, strict=True), snapshot
 
 
 def _trade_query(value: _Input) -> hw.TradeUniverseRequest | hw.TradeDetailRequest:
@@ -355,7 +386,7 @@ class _HTTP:
                 self._refuse(policy.RequestRefusal.MALFORMED)
             await _body(receive, 0)
             try:
-                query = _query(value)
+                query, snapshot = _query(value)
             except (ValueError, TypeError):
                 self._refuse(
                     AdmissionReason.ROUTE
@@ -363,6 +394,22 @@ class _HTTP:
                     else policy.RequestRefusal.MALFORMED
                 )
             self._check()
+            if snapshot:
+                view, provider_state = await self._client.read_snapshot(query)
+                self._check()
+                return _Reply(
+                    canonical_bytes(
+                        {
+                            "projection": _CLAUDE_PROJECTION,
+                            "view": view.model_dump(mode="json"),
+                            "provider_state": (
+                                None
+                                if provider_state is None
+                                else provider_state.model_dump(mode="json")
+                            ),
+                        }
+                    )
+                )
             view = await self._client.read(query)
             self._check()
             return _Reply(private_view_bytes(view))
@@ -680,7 +727,8 @@ class _HTTP:
                 or "transfer-encoding" in value.headers
             ):
                 self._refuse(policy.RequestRefusal.MALFORMED)
-            symbols = stream_query(value.query)
+            scope = _signin_scope(value.query) if value.path == _CLAUDE_VIEW else None
+            symbols = () if scope is not None else stream_query(value.query)
             await _body(receive, 0)
         self._check()
         task = asyncio.current_task()
@@ -691,11 +739,14 @@ class _HTTP:
             value.facts,
             value.cookie,
             self._check,
-            details=True,
+            details=scope is None,
         )
         self._stream_owners[cast("asyncio.Task[object]", task)] = owner
         try:
-            await owner.run(symbols, receive, send)
+            if scope is None:
+                await owner.run(symbols, receive, send)
+            else:
+                await owner.run_signin(*scope, receive, send)
         finally:
             if owner.retired():
                 self._stream_owners.pop(cast("asyncio.Task[object]", task))
@@ -723,7 +774,7 @@ class _HTTP:
                     or "transfer-encoding" in value.headers
                 ):
                     self._refuse(policy.RequestRefusal.MALFORMED)
-        elif value.path == STREAM_PATH:
+        elif value.facts.kind is policy.RequestKind.STREAM:
             with self._security.paired_stream(value.facts, value.cookie):
                 pass
         elif value.path in _STATIC_ROUTES:
@@ -737,7 +788,7 @@ class _HTTP:
         else:
             with self._security.paired_read(value.facts, value.cookie):
                 pass
-        if value.path == STREAM_PATH:
+        if value.facts.kind is policy.RequestKind.STREAM:
             occupied = len(self._stream_tasks) >= MAX_STREAMS
         elif value.path in _STATIC_ROUTES:
             occupied = len(self._static_tasks) >= _MAX_STATIC_REQUESTS
@@ -774,7 +825,7 @@ class _HTTP:
             raise
 
     def _acquire(self, value: _Input) -> bool:
-        if value.path == STREAM_PATH:
+        if value.facts.kind is policy.RequestKind.STREAM:
             task = asyncio.current_task()
             _held(condition=task is not None)
             self._stream_tasks.add(cast("asyncio.Task[object]", task))
@@ -950,7 +1001,7 @@ class _Runtime:
         owned = self._binding()
         _HTTP._admit(owned.http, scope)  # noqa: SLF001 -- Concrete same-service resource and request owner.
         path = scope.get("path")
-        if path == STREAM_PATH:
+        if _stream_route(path, scope.get("query_string", b"")):
             occupied = len(self._stream_operations) >= MAX_STREAMS
         elif path in _STATIC_ROUTES:
             occupied = len(self._static_operations) >= _MAX_STATIC_REQUESTS
@@ -979,7 +1030,7 @@ class _Runtime:
         await _safe_error(send, status, _SAFE_HEADERS, _SAFE_BODY)
 
     def _publish(self, scope: Scope, task: asyncio.Task[object]) -> None:
-        if scope.get("path") == STREAM_PATH:
+        if _stream_route(scope.get("path"), scope.get("query_string", b"")):
             self._stream_operations.add(task)
         elif scope.get("path") in _STATIC_ROUTES:
             self._static_operations.add(task)

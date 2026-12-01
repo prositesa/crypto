@@ -9,6 +9,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED TOOL NOTICE 2026-12-01 (Codex 01a23026 / win-naji): isolated P6 native-capability extension will observe fixed local ARM builder executables and daemon-version availability on test; read-only facts only, no IMAGE build or phase qualification. Root reviews and owns adoption.
+
 - P6 ATTEST ADMISSION CANDIDATE 2026-12-01 (Codex 01a23026 / win-naji): isolated original frame deadline, lease stop wake, two-connection admission and SQLite retirement without mutex across I/O; Root retains sbox_release and sbx cleanup. Static only; diagnostic, independent source review and phase acceptance OPEN.
 
 - P6 CHARTER CANDIDATE 2026-12-01 (Codex 01a23026 / win-naji): isolated IMAGE first-init baseline, HUMAN ceiling, confirmed-slot Core digest and actual attest receiver composition; missing bound attest history stays HELD. Completed receipts survive slot changes; changed slot holds later authority. Brain runtime/brain.py remains with P9. Static checks only; independent source review, affected Linux, installed-image/native and phase qualification remain OPEN. 0d DIAG: 658 pass / 4 fail; Root release 55 pass. The clock, peer pin and per-venue ladder fixture repairs are prepared; base Risk import-cycle fix comes from its existing owner, and all repairs need affected Linux evidence.

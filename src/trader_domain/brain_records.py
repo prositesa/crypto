@@ -113,6 +113,8 @@ from trader_domain.brain_ids import (
     EpisodeId,
     LabelId,
     ModelId,
+    ManagementPackRef,
+    ManagementReviewId,
     PackRef,
     PredictionId,
     RequestId,
@@ -122,9 +124,15 @@ from trader_domain.brain_ids import (
     decision_id_of,
     episode_id_of,
     label_id_of,
+    management_request_id_of,
     pack_ref_of,
     prediction_id_of,
     request_id_of,
+)
+from trader_domain.brain_management import (
+    ManagementScopeV1,
+    check_management_scope,
+    management_pack_from_bytes,
 )
 from trader_domain.brain_outputs import (
     AbstainReason,
@@ -236,6 +244,7 @@ class RecordKind(StrEnum):
     CANARY_VERDICT = "CANARY_VERDICT"
     INSTALLATION_OBSERVATION = "INSTALLATION_OBSERVATION"
     VERSION_STATUS_CONSUMPTION = "VERSION_STATUS_CONSUMPTION"
+    MANAGEMENT_REVIEW = "MANAGEMENT_REVIEW"
 
 
 class AbortReason(StrEnum):
@@ -757,6 +766,170 @@ class AiCallRecord(BrainRecord):
                 raise ValueError("a check that abstains names its reason")
         elif self.check_reason is not None or self.check_message is not None:
             raise ValueError("only a check that abstains has a reason and a message")
+
+
+class ManagementReviewRecord(JournalRecord):
+    """The original durable MANAGEMENT request scope, never a completed result.
+
+    The canonical pack is retained for result replay after a Core restart. Prompt
+    bytes remain outside the journal; their complete request digest is bound here.
+    """
+
+    kind: Literal[RecordKind.MANAGEMENT_REVIEW] = RecordKind.MANAGEMENT_REVIEW
+    v: Literal[1] = 1
+    request_id: RequestId
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    attempt: AttemptNo
+    scope: ManagementScopeV1
+    pack_document: Annotated[StrictStr, Field(max_length=96 * 1024)]
+    request_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int:
+            raise ValueError("native management request version required")
+        try:
+            pack = management_pack_from_bytes(self.pack_document.encode("ascii"))
+        except (ValueError, UnicodeError):
+            raise ValueError("canonical management request pack required") from None
+        check_management_scope(self.scope, pack)
+        if (
+            self.request_id
+            != management_request_id_of(self.scope.review_id, self.provider_id, self.attempt)
+            or not pack.native_document().as_of_ns <= self.at_utc_ns < self.scope.deadline_utc_ns
+        ):
+            raise ValueError("management original request binding differs")
+        return self
+
+
+def _management_call_scope(
+    scope: ManagementScopeV1,
+    *,
+    request_id: str,
+    provider: ProviderId,
+    attempt: int,
+    review_id: str,
+    episode_id: str,
+    pack_ref: str,
+    pack_sha256: str,
+    deadline_utc_ns: int,
+) -> None:
+    if (
+        review_id != scope.review_id
+        or episode_id != scope.episode_id
+        or request_id != management_request_id_of(review_id, provider, attempt)
+        or pack_ref != scope.pack_ref
+        or pack_sha256 != scope.pack_sha256
+        or deadline_utc_ns != scope.deadline_utc_ns
+    ):
+        raise ValueError("management call and original scope differ")
+
+
+class AiDispatchRecordV2(JournalRecord):
+    """Explicit MANAGEMENT debit on the existing provider budget ledger."""
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    v: Literal[2] = 2
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    episode_id: EpisodeId
+    symbol: None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: Literal[0]
+    attempt: AttemptNo
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or type(self.round_no) is not int:
+            raise ValueError("native management version/round required")
+        _management_call_scope(
+            self.scope,
+            request_id=self.request_id,
+            provider=self.provider_id,
+            attempt=self.attempt,
+            review_id=self.cycle_id,
+            episode_id=self.episode_id,
+            pack_ref=self.pack_ref,
+            pack_sha256=self.pack_sha256,
+            deadline_utc_ns=self.deadline_utc_ns,
+        )
+        if self.deadline_utc_ns < self.at_utc_ns:
+            raise ValueError("management dispatch deadline elapsed")
+        return self
+
+
+class AiCallRecordV2(JournalRecord):
+    """Durable checked MANAGEMENT result; no entry or execution authority."""
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: Literal[2] = 2
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    episode_id: EpisodeId
+    symbol: None
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: Literal[0]
+    attempt: AttemptNo
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    prompt_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    result: BrainCallResult
+    check: CheckStatus
+    check_reason: BrainReason | None
+    check_message: MessageText | None
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or type(self.round_no) is not int:
+            raise ValueError("native management version/round required")
+        if self.result.request_id != self.request_id:
+            raise ValueError("management result belongs to another request")
+        _management_call_scope(
+            self.scope,
+            request_id=self.request_id,
+            provider=self.result.provider_id,
+            attempt=self.attempt,
+            review_id=self.cycle_id,
+            episode_id=self.episode_id,
+            pack_ref=self.pack_ref,
+            pack_sha256=self.pack_sha256,
+            deadline_utc_ns=self.deadline_utc_ns,
+        )
+        answered = self.result.outcome is CallOutcome.OK
+        if (self.check is CheckStatus.NOT_CHECKED) == answered:
+            raise ValueError("management answers require an actual semantic check")
+        if self.check is CheckStatus.ABSTAIN:
+            if self.check_reason is None:
+                raise ValueError("management check refusal needs its reason")
+        elif self.check_reason is not None or self.check_message is not None:
+            raise ValueError("only management check refusal has a reason/message")
+        return self
+
+
+type NativeAiDispatch = AiDispatchRecord | AiDispatchRecordV2
+type NativeAiCall = AiCallRecord | AiCallRecordV2
 
 
 # --- the pool, the gate and the decision ----------------------------------------------------------
@@ -1995,14 +2168,16 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.CANARY_VERDICT: CanaryVerdictRecordV1,
         RecordKind.INSTALLATION_OBSERVATION: InstallationObservationRecordV1,
         RecordKind.VERSION_STATUS_CONSUMPTION: VersionStatusConsumptionRecordV1,
+        RecordKind.MANAGEMENT_REVIEW: ManagementReviewRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 8
+RECORD_READER_REVISION: Final = 9
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
 Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
 Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.
 Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
@@ -2020,6 +2195,8 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
         (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
         (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
+        (RecordKind.AI_DISPATCH, 2): AiDispatchRecordV2,
+        (RecordKind.AI_CALL, 2): AiCallRecordV2,
     }
 )
 """Exact closed native pairs.

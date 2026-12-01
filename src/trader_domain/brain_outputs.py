@@ -92,6 +92,7 @@ from trader_domain.contract_family import ContractFamily, decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
 from trader_domain.guard_wire import AuthorityKind, AuthoritySide
 from trader_domain.risk_intent import RiskBook
+from trader_domain.manage_review import ReviewRefusal, ReviewV2, review_schema_bytes, review_v2_of_bytes
 from trader_domain.venues import VenueId
 
 MAX_OUTPUT_BYTES: Final = MAX_OUTPUT_JSON_BYTES
@@ -184,6 +185,7 @@ class OutputSchemaId(StrEnum):
     ADVISOR = "brain.advisor.v1"
     DECISION = "brain.decision.v1"
     ORDER_DECISION = "brain.decision.v2"
+    MANAGEMENT_REVIEW = "review.v2"
 
 
 class SchemaMode(StrEnum):
@@ -1422,12 +1424,18 @@ def _frozen_schema(build: Callable[[], dict[str, object]]) -> Mapping[str, objec
     return schema
 
 
+def _management_review_schema() -> dict[str, object]:
+    schema: dict[str, object] = json.loads(review_schema_bytes("review.v2"))
+    return schema
+
+
 PORTABLE_SCHEMAS: Final[Mapping[OutputSchemaId, Mapping[str, object]]] = MappingProxyType(
     {
         OutputSchemaId.FORECAST: _frozen_schema(_forecast_schema),
         OutputSchemaId.ADVISOR: _frozen_schema(_advisor_schema),
         OutputSchemaId.DECISION: _frozen_schema(_decision_schema),
         OutputSchemaId.ORDER_DECISION: _frozen_schema(_order_decision_schema),
+        OutputSchemaId.MANAGEMENT_REVIEW: _frozen_schema(_management_review_schema),
     }
 )
 """The hand-written portable schemas (read-only), one per output schema id."""
@@ -1439,12 +1447,14 @@ def schema_bytes(schema_id: str) -> bytes:
     Raises:
         ValueError: ``schema_id`` is not an output schema id.
     """
+    if schema_id == OutputSchemaId.MANAGEMENT_REVIEW:
+        return review_schema_bytes(schema_id)
     return canonical_bytes(PORTABLE_SCHEMAS[OutputSchemaId(schema_id)])
 
 
 # --- parsing ------------------------------------------------------------------------------------
 
-type OutputAnswer = ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
+type OutputAnswer = ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2 | ReviewV2
 
 _MODELS: Final[
     Mapping[
@@ -1464,6 +1474,7 @@ _ROLES: Final[Mapping[OutputSchemaId, frozenset[Role]]] = MappingProxyType(
         OutputSchemaId.ADVISOR: frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO}),
         OutputSchemaId.DECISION: frozenset({Role.FINAL}),
         OutputSchemaId.ORDER_DECISION: frozenset({Role.FINAL}),
+        OutputSchemaId.MANAGEMENT_REVIEW: frozenset({Role.FINAL}),
     }
 )
 """The roles that answer in each schema."""
@@ -1497,7 +1508,7 @@ class Parsed:
     """An answer that passed every check."""
 
     schema_id: OutputSchemaId
-    answer: ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
+    answer: OutputAnswer
 
 
 @dataclass(frozen=True, slots=True)
@@ -1682,6 +1693,8 @@ def _checked_call(
         target = OutputSchemaId(schema_id)
     except ValueError:
         raise ValueError("not an output schema id") from None
+    if target is OutputSchemaId.MANAGEMENT_REVIEW:
+        raise ValueError("management requires its original management context")
     if request.output_schema_id != target.value:
         raise ValueError("the request names another output schema")
     if request.purpose is not CallPurpose.DECISION:
@@ -1930,6 +1943,11 @@ def parse_recorded_output(raw: str, schema_id: str, *, mode: SchemaMode) -> Pars
     exact = _strict_json(body)
     if isinstance(exact, Abstain):
         return exact
+    if target is OutputSchemaId.MANAGEMENT_REVIEW:
+        review = review_v2_of_bytes(exact.encode("utf-8"))
+        if isinstance(review, ReviewRefusal):
+            return _abstain(BrainReason.INVALID_OUTPUT, "recorded management answer is invalid")
+        return Parsed(target, review)
     try:
         answer = _MODELS[target].model_validate_json(exact)
     except (ValidationError, ArithmeticError):

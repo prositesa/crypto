@@ -37,6 +37,7 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     AiDispatchRecord,
+    AiDispatchRecordV2,
     AiInvocationRecord,
     BrainAdminRecord,
     BrainAdminRecordV2,
@@ -46,7 +47,7 @@ from trader_domain.brain_records import (
     JournalEntry,
     read_entry,
 )
-from trader_domain.brain_wire import BrainInvocationV1, RunnerHello, SignInStart, request_sha256
+from trader_domain.brain_wire import BrainInvocationV1, ManagementCallRequest, RunnerHello, SignInStart, request_sha256
 from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
@@ -1426,7 +1427,7 @@ class AccountContextPublisher:
             _require(condition=type(dispatch) is JournalEntry and type(invocation) is JournalEntry)
             _require(condition=dispatch in entries and invocation in entries)
             debit, record = dispatch.record, invocation.record
-            if type(debit) is not AiDispatchRecord or type(record) is not AiInvocationRecord:
+            if type(debit) not in {AiDispatchRecord, AiDispatchRecordV2} or type(record) is not AiInvocationRecord:
                 raise _held()
             context, native = frame.context, frame.request
             _require(
@@ -1461,6 +1462,10 @@ class AccountContextPublisher:
                     native.deadline_utc_ns,
                     canonical_sha256((native.system_text, native.user_text)),
                 )
+            )
+            _require(
+                condition=(debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
+                == (native.scope if isinstance(native, ManagementCallRequest) else None)
             )
             issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
             identity = self._measured()

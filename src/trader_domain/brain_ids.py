@@ -287,6 +287,43 @@ def pack_ref_of(pack_sha256: str) -> str:
     return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]
 
 
+# Management identities have their own domain; an mrv_ is never an entry cycle.
+MANAGEMENT_REVIEW_PATTERN: Final = _id_pattern("mrv_")
+MANAGEMENT_PACK_PATTERN: Final = _id_pattern("mpk_")
+ManagementReviewId = Annotated[StrictStr, Field(pattern=MANAGEMENT_REVIEW_PATTERN)]
+ManagementPackRef = Annotated[StrictStr, Field(pattern=MANAGEMENT_PACK_PATTERN)]
+EvidenceRef = Annotated[
+    StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+]
+"""Opaque producer/evidence DATA references; their spelling grants no ownership."""
+_MANAGEMENT_REVIEW: Final = re.compile(MANAGEMENT_REVIEW_PATTERN)
+
+
+def management_episode_id_of(review_id: str) -> str:
+    """A genuine management conversation, independently of entry candidate episodes."""
+    return content_id(
+        EPISODE_PREFIX,
+        {"v": 1, "scope_kind": "MANAGEMENT", "review_id": _matching(
+            review_id, _MANAGEMENT_REVIEW, name="review_id"
+        )},
+    )
+
+
+def management_request_id_of(review_id: str, provider: ProviderId, attempt: int = 0) -> str:
+    """One explicit FINAL management request; this does not schedule a repair."""
+    return content_id(
+        REQUEST_PREFIX,
+        {
+            "v": 1,
+            "scope_kind": "MANAGEMENT",
+            "review_id": _matching(review_id, _MANAGEMENT_REVIEW, name="review_id"),
+            "role": Role.FINAL.value,
+            "provider": _provider(provider),
+            "attempt": _whole(attempt, 0, MAX_ATTEMPT, "attempt"),
+        },
+    )
+
+
 # Current STATUS has a separate full SHA256 operation identity, not a prefixed
 # cycle/request id or an authorization token. Existing id formulas stay exact.
 _CURRENT_STATUS_ACCOUNT: Final = re.compile(ACCOUNT_ID_PATTERN)

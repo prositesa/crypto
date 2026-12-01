@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from typing import Protocol, runtime_checkable
 
 from trader.risk.memory_store import AdmissionStamp
+from trader_domain.account_position_freshness import AccountPositionFreshnessSnapshot
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.manage_review import ReviewV2Action
 from trader_domain.manage_vocab import ManageFilters, ManageStep
@@ -51,6 +52,8 @@ class RecoveredRiskPacket:
     time_namespace: str
     audit_utc_ns: int | None
     current_filters: ManageFilters | None = None
+    account_freshness: AccountPositionFreshnessSnapshot | None = None
+    account_max_age_ns: int | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -59,6 +62,14 @@ class RecoveredRiskPacket:
             or (self.current is not None and type(self.current) is not RecoveredAccountPosition)
             or (
                 self.current_filters is not None and type(self.current_filters) is not ManageFilters
+            )
+            or (
+                self.account_freshness is not None
+                and type(self.account_freshness) is not AccountPositionFreshnessSnapshot
+            )
+            or (
+                self.account_max_age_ns is not None
+                and (type(self.account_max_age_ns) is not int or self.account_max_age_ns <= 0)
             )
             or any(
                 type(value) is not int or value < 0
@@ -232,6 +243,10 @@ def _packet_inputs(packet: RecoveredRiskPacket | None) -> dict[str, object] | No
     fields = asdict(packet)
     if packet.current_filters is None:
         fields.pop("current_filters")
+    if packet.account_freshness is None:
+        fields.pop("account_freshness")
+    if packet.account_max_age_ns is None:
+        fields.pop("account_max_age_ns")
     return fields
 
 

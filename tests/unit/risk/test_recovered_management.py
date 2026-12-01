@@ -14,6 +14,7 @@ from tests.unit.risk.input_support import make_spec
 from tests.unit.risk.state_support import state
 from tests.unit.risk.test_collector import _terms
 from tests.unit.risk.test_owned_clock_source import ControlledClock, ControlledSource, _config
+from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
 from trader.risk.engine import MemoryEmergencyJournal, PreviewPacket, RiskEngine
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
@@ -31,6 +32,7 @@ from trader.risk.recovered_management import (
     recovered_answer,
     recovered_check_record,
 )
+from trader_domain.account_position_freshness import AccountPositionFreshnessSnapshot
 from trader_domain.canonical_json import content_id
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import MarginType
@@ -54,6 +56,30 @@ from trader_domain.venues import InstrumentKey, VenueId
 
 BOOT = "12345678-1234-1234-1234-123456789abc"
 DOMAIN = "time:[123]"
+FRESHNESS_MONO_ORIGIN_NS = 1_000_000_000_000
+
+
+def account_max_age_ns() -> int:
+    milliseconds = RECON_ACCOUNT_MAX_AGE_MS.default.value
+    assert type(milliseconds) is int
+    assert milliseconds > 0
+    return milliseconds * 1_000_000
+
+
+def make_account_freshness(
+    request: RecoveredManagementRequest, *, monotonic_ns: int
+) -> AccountPositionFreshnessSnapshot:
+    return AccountPositionFreshnessSnapshot(
+        scope=request.position.position.scope,
+        trade_ref=request.position.trade_ref,
+        state_ver=request.position.state_ver,
+        uncertainty_epoch=0,
+        receive_boot_id=BOOT,
+        time_namespace=DOMAIN,
+        position_received_ns=monotonic_ns,
+        mode_received_ns=monotonic_ns,
+        algo_received_ns=monotonic_ns,
+    )
 
 
 def make_filters() -> ManageFilters:
@@ -75,6 +101,7 @@ def make_request(
     signed_quantity: Decimal = Decimal(2),
     book: RiskBook = RiskBook.PAPER,
     horizon: bool = True,
+    monotonic_origin_ns: int = 0,
 ) -> RecoveredManagementRequest:
     original = management_request(management_pack(book=book))
     native = VenuePosition(
@@ -129,8 +156,8 @@ def make_request(
             original_request_ref=original.scope.original_request_ref,
             issued_utc_ns=100,
             deadline_utc_ns=original.scope.deadline_utc_ns,
-            issued_mono_ns=200,
-            deadline_mono_ns=10000,
+            issued_mono_ns=monotonic_origin_ns + 200,
+            deadline_mono_ns=monotonic_origin_ns + 10000,
             boot_id=BOOT,
             time_namespace=DOMAIN,
         )
@@ -144,6 +171,12 @@ def make_packet(
     *,
     expected: AdmissionStamp | None = None,
 ) -> RecoveredRiskPacket:
+    command = request.final_command
+    freshness = (
+        make_account_freshness(request, monotonic_ns=400)
+        if command is not None and command.action is ManageAction.TIGHTEN_STOP
+        else None
+    )
     return RecoveredRiskPacket(
         request=request,
         expected=AdmissionStamp(request.book, 0, GENESIS_HASH) if expected is None else expected,
@@ -156,6 +189,8 @@ def make_packet(
         # This is a distinct exchange clock; it must not expire a Core call.
         audit_utc_ns=5_000_000_000,
         current_filters=make_filters(),
+        account_freshness=freshness,
+        account_max_age_ns=None if freshness is None else account_max_age_ns(),
     )
 
 
@@ -190,6 +225,122 @@ def make_repository(
         clock_config=_config(clock, source),
         audit_tap=audit,
     )
+
+
+def account_freshness_packet(packet: RecoveredRiskPacket, fault: str) -> RecoveredRiskPacket:
+    """One valid operation; change only the account-observation fact under test."""
+    now = FRESHNESS_MONO_ORIGIN_NS + 400
+    snapshot = make_account_freshness(packet.request, monotonic_ns=now)
+    max_age = account_max_age_ns()
+    packet = replace(
+        packet,
+        monotonic_ns=now,
+        account_freshness=snapshot,
+        account_max_age_ns=max_age,
+    )
+    if fault == "missing-snapshot":
+        return replace(packet, account_freshness=None)
+    if fault == "missing-max-age":
+        return replace(packet, account_max_age_ns=None)
+    if fault == "missing-algo":
+        snapshot = replace(snapshot, algo_received_ns=None)
+    elif fault == "stale-algo":
+        snapshot = replace(snapshot, algo_received_ns=now - max_age - 1)
+    elif fault == "future-algo":
+        snapshot = replace(snapshot, algo_received_ns=now + 1)
+    elif fault == "boot":
+        snapshot = replace(snapshot, receive_boot_id="87654321-1234-1234-1234-123456789abc")
+    elif fault == "namespace":
+        snapshot = replace(snapshot, time_namespace="time:[456]")
+    elif fault == "scope":
+        snapshot = replace(
+            snapshot,
+            scope=VenueScope(
+                book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+            ),
+        )
+    elif fault == "trade-ref":
+        snapshot = replace(snapshot, trade_ref="trd_" + "1" * 26)
+    elif fault == "state-ver":
+        snapshot = replace(snapshot, state_ver=snapshot.state_ver + 1)
+    elif fault != "fresh":
+        raise ValueError("unknown account freshness case")
+    return replace(packet, account_freshness=snapshot)
+
+
+@pytest.mark.parametrize(
+    "action", [ReviewV2Action.TIGHTEN_STOP, ReviewV2Action.CLOSE, ReviewV2Action.REDUCE]
+)
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing-snapshot",
+        "missing-max-age",
+        "missing-algo",
+        "stale-algo",
+        "future-algo",
+        "boot",
+        "namespace",
+        "scope",
+        "trade-ref",
+        "state-ver",
+    ],
+)
+def test_account_algo_freshness_binds_tightening_without_blocking_position_exits(
+    action: ReviewV2Action, fault: str
+) -> None:
+    request = make_request(action=action, monotonic_origin_ns=FRESHNESS_MONO_ORIGIN_NS)
+    packet = account_freshness_packet(make_packet(request), fault)
+    horizon = request.horizon
+    assert horizon is not None
+    assert (
+        horizon.remaining_ns(
+            monotonic_ns=packet.monotonic_ns,
+            boot_id=packet.boot_id,
+            time_namespace=packet.time_namespace,
+        )
+        == 9600
+    )
+    assert packet.current == request.position
+    assert packet.current_evidence_ref == request.scope.evidence_ref
+    source = Source(lambda original: account_freshness_packet(original, fault))
+    answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
+    if action is ReviewV2Action.TIGHTEN_STOP:
+        assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+    else:
+        assert answer.verdict.decision is VerdictDecision.APPROVED
+
+
+@pytest.mark.parametrize("boundary", ["now", "max-age"])
+def test_actual_tightening_accepts_current_algo_receipt_at_inclusive_age_limit(
+    boundary: str,
+) -> None:
+    request = make_request(
+        action=ReviewV2Action.TIGHTEN_STOP, monotonic_origin_ns=FRESHNESS_MONO_ORIGIN_NS
+    )
+
+    def at_boundary(packet: RecoveredRiskPacket) -> RecoveredRiskPacket:
+        packet = account_freshness_packet(packet, "fresh")
+        snapshot = packet.account_freshness
+        assert snapshot is not None
+        age = 0 if boundary == "now" else account_max_age_ns()
+        return replace(
+            packet,
+            account_freshness=replace(snapshot, algo_received_ns=packet.monotonic_ns - age),
+        )
+
+    answer = asyncio.run(
+        RiskEngine(make_repository(), Source(at_boundary)).evaluate_recovered(request)
+    )
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+
+
+@pytest.mark.parametrize("max_age", [0, True])
+def test_packet_requires_a_positive_native_account_max_age(max_age: int) -> None:
+    request = make_request()
+    packet = make_packet(request)
+    with pytest.raises(ValueError, match="exact recovered Risk source facts"):
+        replace(packet, account_max_age_ns=max_age)
 
 
 @pytest.mark.parametrize(

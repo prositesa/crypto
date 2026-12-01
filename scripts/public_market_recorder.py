@@ -1,7 +1,9 @@
 """Free public market recording for the router; no account or trading requests.
 
 Each published batch is an independently verified gzip file under its UTC day.
-Live recording reads the pinned Binance symbol inventory. Records retain exchange
+Live recording of one venue reads deploy/router/live.json. Binance 'pinned' keeps
+the fifty-symbol inventory; 'on' records every crypto USDT and USDC perpetual from
+the venue catalogue, as do Bybit raw 'on' and OKX 'on'. Records retain exchange
 payloads; overlapping REST pages are intentionally deduplicated by their source
 timestamp by downstream readers, never silently discarded here.
 
@@ -47,6 +49,7 @@ if TYPE_CHECKING:
 
 LOG = logging.getLogger("public-market")
 HOSTS = {
+    "binance": "https://fapi.binance.com",
     "bybit": "https://api.bybit.com",
     "okx": "https://www.okx.com",
 }
@@ -118,6 +121,17 @@ LIVE_VENUES = ("binance", "bybit", "okx")
 SETTINGS_REREAD_S = 60
 # Binance closes every market-stream connection after 24 h (LIVE-DESIGN 0.4).
 BINANCE_CONNECTION_LIFE_S = 86_400
+BINANCE_STREAM = "wss://fstream.binance.com/market/stream"
+# Half of Binance's 10 incoming messages per second, shared with the connection's pings.
+BINANCE_SUBSCRIBE_SPACING_S = 0.2
+BINANCE_LIVE_STATUSES = frozenset({"TRADING", "PENDING_TRADING"})
+BINANCE_LIVE_QUOTES = frozenset({"USDT", "USDC"})
+OKX_BUSINESS = "wss://ws.okx.com:443/ws/v5/business"
+# One subscribe request stays under OKX's 64 KB frame; an idle business socket is cut at 30 s.
+OKX_SUBSCRIBE_BYTES = 60_000
+OKX_IDLE_S = 25
+OKX_LIVE_QUOTES = frozenset({"USDT", "USDC"})
+OKX_LIVE_STATES = frozenset({"live", "preopen"})
 
 
 def now_ms() -> int:
@@ -796,11 +810,11 @@ def seal_stream_members(sealed: Path, sources: list[Path], expected: list[tuple[
         temporary.unlink(missing_ok=True)
 
 
-def compact_stream_day(root: Path, day: str) -> int:
-    """Seal only an owned closed Binance day; incomplete retirement is restartable."""
+def compact_stream_day(root: Path, day: str, venue: str = "binance") -> int:
+    """Seal only an owned closed stream day; incomplete retirement is restartable."""
     if dt.date.fromisoformat(day).isoformat() != day or day >= utc_day(now_ms()):
         raise ValueError("only a closed UTC stream day may be compacted")
-    folder = root / "trades" / "binance" / day
+    folder = root / "trades" / venue / day
     if any(path.is_symlink() for path in (root / "trades", folder.parent, folder)):
         raise ValueError("stream compaction directory must not be a symlink")
     chunks = stream_chunks(folder)
@@ -841,10 +855,10 @@ def compact_stream_day(root: Path, day: str) -> int:
 
 
 class StreamCompactor:
-    """One retained physical worker; only closed trades/binance days are eligible."""
+    """One retained physical worker; only closed trades/<venue> days are eligible."""
 
-    def __init__(self, root: Path) -> None:
-        self.root = root
+    def __init__(self, root: Path, venue: str = "binance") -> None:
+        self.root, self.venue = root, venue
         self.known: set[str] = set()
         self.finished: set[str] = set()
         self.failed: set[str] = set()
@@ -852,7 +866,7 @@ class StreamCompactor:
         self.future: Future[int] | None = None
         self.day: str | None = None
         try:
-            for path in (root / "trades" / "binance").iterdir():
+            for path in (root / "trades" / venue).iterdir():
                 if path.is_dir() and not path.is_symlink():
                     try:
                         if dt.date.fromisoformat(path.name).isoformat() == path.name:
@@ -870,7 +884,7 @@ class StreamCompactor:
             raise RuntimeError("compaction worker has no day")
         try:
             self.future.result()
-            if not stream_chunks(self.root / "trades" / "binance" / day):
+            if not stream_chunks(self.root / "trades" / self.venue / day):
                 self.finished.add(day)
         except (OSError, ValueError, EOFError, zlib.error):
             self.failed.add(day)
@@ -892,7 +906,7 @@ class StreamCompactor:
                     max_workers=1, thread_name_prefix="public-stream-seal"
                 )
             self.day = eligible[0]
-            self.future = self.pool.submit(compact_stream_day, self.root, self.day)
+            self.future = self.pool.submit(compact_stream_day, self.root, self.day, self.venue)
 
     async def close(self) -> None:
         try:
@@ -1389,6 +1403,7 @@ class BybitPool:
         *,
         source: Callable[[], Coroutine[Any, Any, BybitCatalogue]] | None = None,
         source_sha256: str = "",
+        raw: bool = False,
     ) -> None:
         self.root, self.cap_source, self.cap = root, cap, cap()
         self.symbols = sorted(set(symbols))
@@ -1401,6 +1416,9 @@ class BybitPool:
         self.journal = Journal(root)
         self.gaps = StreamBatch(self.journal, "gaps/bybit")
         self.takers = TakerBuckets()
+        # Raw publicTrade rows share this pool's one subscription (LIVE-DESIGN 5.2).
+        self.raw_rows = StreamBatch(self.journal, "trades/bybit") if raw else None
+        self.raw_compactor = StreamCompactor(root, "bybit") if raw else None
         self.folder = root / "progress" / "streams" / "bybit"
         self.assignment = root / "progress" / "catalogue" / "bybit.json"
         self.assignment_sha256 = ""
@@ -1697,6 +1715,8 @@ class BybitPool:
                 if not _cancelling():
                     raise
                 LOG.exception("bybit final flush failed while cancelled; its gaps stay open")
+            if self.raw_compactor is not None:
+                await self.raw_compactor.close()
 
     def _start(self, keys: Collection[str] | None = None) -> None:
         for key in self.connections if keys is None else keys:
@@ -1733,7 +1753,16 @@ class BybitPool:
                 self.gaps.append(connection.gap(None))
         self.gaps.flush()
 
+    def _flush_raw(self, *, final: bool) -> None:
+        if self.raw_rows is None or not self.raw_rows.rows:
+            return
+        days = {utc_day(row["ts"]) for row in self.raw_rows.rows}
+        self.raw_rows.flush()
+        if not final and self.raw_compactor is not None:
+            self.raw_compactor.schedule(days)
+
     def flush(self, *, final: bool = False) -> None:
+        self._flush_raw(final=final)
         latest = self.takers.flush_symbols(self.journal, all_rows=final)
         if not latest:
             return
@@ -1893,13 +1922,12 @@ class BybitPool:
             # An acknowledged topic is covered from now (no trade yet only means no trading).
             self._resumed(connection, [s for s in acked if s in connection.refused_since])
         # The taker writer keeps its own scope only: an unsubscribed topic's frames still arrive
-        # for a while (measured 2026-11-29) and are not bucketed.
+        # for a while (measured 2026-11-29) and are not bucketed. Raw rows use that same frame.
         symbol = topic.removeprefix("publicTrade.")
-        if (
-            not topic.startswith("publicTrade.")
-            or symbol not in self.taker_scope
-            or not self.takers.observe(value)
-        ):
+        in_scope = topic.startswith("publicTrade.") and symbol in self.taker_scope
+        if in_scope and self.raw_rows is not None:
+            self.raw_rows.append(value)
+        if not in_scope or not self.takers.observe(value):
             return
         if connection.down_since is not None:
             self.gaps.append(connection.gap(now_ms()))
@@ -1989,9 +2017,12 @@ async def bybit_stream(
     root: Path,
     cap: Callable[[], int] = _default_bybit_cap,
     rules: Callable[[], CatalogueRules] = _default_catalogue_rules,
+    *,
+    raw: bool = False,
 ) -> None:
     """Bybit taker buckets of the crypto scope over a connection pool whose catalogue is refreshed
-    on the open connections; a catalogue outage at start is retried every minute."""
+    on the open connections; raw also writes each publicTrade frame. A catalogue outage at start
+    is retried every minute."""
     while True:
         try:
             http = PublicHTTP()
@@ -2006,6 +2037,7 @@ async def bybit_stream(
                 rules,
                 source=_catalogue_source(http),
                 source_sha256=catalogue.source_sha256,
+                raw=raw,
             ).run()
         except CATALOGUE_ERRORS as exc:
             if _cancelling():
@@ -2013,6 +2045,541 @@ async def bybit_stream(
                 # retry: the TaskGroup cancels a child once, so SIGTERM would never finish.
                 raise asyncio.CancelledError from exc
             LOG.warning("Bybit catalogue unavailable: %s", exc)
+            await asyncio.sleep(60)
+
+
+def split_counted(symbols: list[str], per: int) -> dict[str, list[str]]:
+    """Split sorted symbols into c00, c01, ... with at most `per` names each."""
+    if per < 1:
+        raise ValueError("connection cap must be positive")
+    ordered = sorted(set(symbols))
+    count = (len(ordered) + per - 1) // per if ordered else 0
+    return {
+        connection_key(index): ordered[index * per : (index + 1) * per] for index in range(count)
+    }
+
+
+def binance_live_scope(row: dict[str, Any]) -> bool:
+    """A crypto USDT or USDC perpetual, trading or pending (LIVE-DESIGN 1). TradFi is its own
+    contractType, so it never matches PERPETUAL."""
+    quote = row.get("quoteAsset")
+    return (
+        row.get("contractType") == "PERPETUAL"
+        and row.get("status") in BINANCE_LIVE_STATUSES
+        and quote in BINANCE_LIVE_QUOTES
+        and row.get("marginAsset") == quote
+    )
+
+
+def binance_live_names(rows: list[dict[str, Any]]) -> tuple[str, ...]:
+    names: set[str] = set()
+    for item in rows:
+        row = mapping(item)
+        if not binance_live_scope(row):
+            continue
+        symbol, quote = row["symbol"], row["quoteAsset"]
+        if not isinstance(symbol, str) or re.fullmatch(rf"[A-Z0-9]+{quote}", symbol) is None:
+            raise ValueError(f"invalid Binance live symbol {symbol!r}")
+        names.add(symbol)
+    return tuple(sorted(names))
+
+
+async def binance_live_catalogue(http: PublicGET) -> tuple[tuple[str, ...], str]:
+    payload = mapping(await http.get("binance", "/fapi/v1/exchangeInfo"))
+    rows = [mapping(item) for item in sequence(payload["symbols"])]
+    return binance_live_names(rows), hashlib.sha256(canonical(payload)).hexdigest()
+
+
+def okx_live_scope(row: dict[str, Any]) -> bool:
+    """A crypto linear USDT or USDC swap, live or pre-open (LIVE-DESIGN 1). instCategory 1 is
+    crypto; coin-margined and dated contracts use another settle currency or instrument type."""
+    settle, inst = row.get("settleCcy"), row.get("instId")
+    return (
+        row.get("instType") == "SWAP"
+        and str(row.get("instCategory", "")) == "1"
+        and row.get("ctType") == "linear"
+        and row.get("state") in OKX_LIVE_STATES
+        and settle in OKX_LIVE_QUOTES
+        and isinstance(inst, str)
+        and inst.endswith(f"-{settle}-SWAP")
+        and NAME.fullmatch(inst) is not None
+    )
+
+
+def okx_live_names(rows: list[dict[str, Any]]) -> tuple[str, ...]:
+    names: set[str] = set()
+    for item in rows:
+        row = mapping(item)
+        if okx_live_scope(row):
+            names.add(row["instId"])
+    return tuple(sorted(names))
+
+
+async def okx_live_catalogue(http: PublicGET) -> tuple[tuple[str, ...], str]:
+    payload = mapping(await http.get("okx", "/api/v5/public/instruments", {"instType": "SWAP"}))
+    rows = [mapping(item) for item in sequence(payload["data"])]
+    return okx_live_names(rows), hashlib.sha256(canonical(payload)).hexdigest()
+
+
+def okx_subscribe_batches(
+    symbols: list[str], limit: int = OKX_SUBSCRIBE_BYTES
+) -> list[list[dict[str, str]]]:
+    """Subscribe args split so each request stays under OKX's frame cap."""
+    batches: list[list[dict[str, str]]] = []
+    current: list[dict[str, str]] = []
+    for symbol in symbols:
+        arg = {"channel": "trades-all", "instId": symbol}
+        trial = [*current, arg]
+        if current and len(json.dumps({"op": "subscribe", "args": trial}).encode()) > limit:
+            batches.append(current)
+            current = [arg]
+        else:
+            current = trial
+    if current:
+        batches.append(current)
+    return batches
+
+
+@dataclass
+class BinanceLink:
+    key: str
+    symbols: list[str]
+    down_since: int | None
+    socket: StreamSocket | None = None
+    latest_ms: int | None = None
+
+
+class BinancePool:
+    """Every crypto Binance perpetual, several connections of at most `per` streams (LIVE-DESIGN
+    4.1). The first batch is on the URL; the rest is SUBSCRIBE, paced at 5 per second. A server
+    cut reconnects with a gap row, the same as the pinned worker. The catalogue is re-read on the
+    open sockets."""
+
+    def __init__(
+        self,
+        root: Path,
+        symbols: list[str],
+        per: int,
+        batch: int,
+        http: PublicGET,
+        rules: Callable[[], CatalogueRules],
+    ) -> None:
+        if batch > per:
+            raise ValueError("subscribe batch must not exceed streams per connection")
+        self.root, self.per, self.batch, self.http, self.rules = root, per, batch, http, rules
+        self.journal = Journal(root)
+        self.trades = StreamBatch(self.journal, "trades/binance")
+        self.gaps = StreamBatch(self.journal, "gaps/binance")
+        self.compactor = StreamCompactor(root, "binance")
+        self.allowed = set(symbols)
+        self.links = self._links(sorted(self.allowed))
+        self.tasks: dict[str, asyncio.Task[None]] = {}
+        self.next_id = 1
+        self.next_refresh = 0.0
+        self.attempt_lock = asyncio.Lock()
+        self.next_attempt = 0.0
+
+    def _links(self, symbols: list[str]) -> dict[str, BinanceLink]:
+        legacy = self.root / "progress" / "streams" / "binance.json"
+        previous: dict[str, Any] = {}
+        if legacy.is_file():
+            previous = mapping(json.loads(legacy.read_bytes()))
+        start = previous.get("latest_ms", now_ms())
+        return {
+            key: BinanceLink(key, members, start)
+            for key, members in split_counted(symbols, self.per).items()
+        }
+
+    def _progress(self, link: BinanceLink) -> None:
+        if link.latest_ms is None:
+            return
+        folder = self.root / "progress" / "streams" / "binance"
+        publish_bytes(
+            folder / f"{link.key}.json",
+            canonical(
+                {
+                    "latest_ms": link.latest_ms,
+                    "symbols": link.symbols,
+                    "symbols_sha256": symbols_digest(link.symbols),
+                }
+            ),
+            replace=True,
+        )
+
+    def flush(self, *, final: bool = False) -> None:
+        if not self.trades.rows:
+            return
+        latest = max(row["ts"] for row in self.trades.rows)
+        days = {utc_day(row["ts"]) for row in self.trades.rows}
+        self.trades.flush()
+        for link in self.links.values():
+            if link.latest_ms == latest or link.latest_ms is not None:
+                self._progress(link)
+        if not final:
+            self.compactor.schedule(days)
+
+    async def _slot(self) -> None:
+        async with self.attempt_lock:
+            await asyncio.sleep(max(0.0, self.next_attempt - monotonic_s()))
+            self.next_attempt = monotonic_s() + CONNECT_SPACING_S
+
+    async def _subscribe(self, ws: StreamSocket, symbols: list[str]) -> None:
+        chunks = [
+            symbols[start : start + self.batch] for start in range(0, len(symbols), self.batch)
+        ]
+        for index, chunk in enumerate(chunks):
+            if index:
+                await asyncio.sleep(BINANCE_SUBSCRIBE_SPACING_S)
+            request = {
+                "method": "SUBSCRIBE",
+                "params": [f"{symbol.lower()}@aggTrade" for symbol in chunk],
+                "id": self.next_id,
+            }
+            self.next_id += 1
+            await ws.send(json.dumps(request))
+
+    def _take(self, link: BinanceLink, value: dict[str, Any]) -> None:
+        if value.get("error") is not None or (
+            "code" in value and value.get("e") is None and "stream" not in value
+        ):
+            detail = value.get("error", value.get("msg", value.get("code")))
+            raise ValueError(f"Binance refused {link.key}: {detail}")
+        data = mapping(value["data"]) if isinstance(value.get("data"), dict) else value
+        if data.get("e") != "aggTrade" or data.get("s") not in self.allowed:
+            return
+        if link.down_since is not None:
+            self.gaps.append({"from_ms": link.down_since, "to_ms": now_ms(), "conn": link.key})
+            self.gaps.flush()
+            link.down_since = None
+        received = now_ms()
+        link.latest_ms = received
+        self.trades.append(value)
+        if len(self.trades.rows) >= REST_PAGE_SIZE:
+            self.flush()
+
+    async def _session(self, link: BinanceLink) -> None:
+        first = link.symbols[: self.batch]
+        rest = link.symbols[self.batch :]
+        query = "/".join(f"{symbol.lower()}@aggTrade" for symbol in first)
+        url = BINANCE_STREAM + ("?streams=" + query if query else "")
+        await self._slot()
+        async with websockets.connect(url, open_timeout=20, close_timeout=5, max_size=2**22) as ws:
+            link.socket = ws
+            if rest:
+                await self._subscribe(ws, rest)
+            while True:
+                try:
+                    message = await asyncio.wait_for(ws.recv(), timeout=1)
+                except TimeoutError:
+                    self.flush()
+                    continue
+                self._take(link, mapping(json.loads(message)))
+
+    async def _connection(self, link: BinanceLink) -> None:
+        backoff = 1
+        while True:
+            try:
+                await self._session(link)
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                ArithmeticError,
+                websockets.WebSocketException,
+            ) as exc:
+                LOG.warning("binance %s stream disconnected: %s", link.key, exc)
+                if link.down_since is None:
+                    link.down_since = now_ms()
+                await asyncio.sleep(backoff + reconnect_jitter())
+                backoff = min(backoff * 2, BACKOFF_MAX_S)
+            finally:
+                link.socket = None
+
+    async def _refresh(self) -> None:
+        if monotonic_s() < self.next_refresh:
+            return
+        self.next_refresh = monotonic_s() + self.rules().refresh_s
+        try:
+            names, _digest = await binance_live_catalogue(self.http)
+        except CATALOGUE_ERRORS as exc:
+            LOG.warning("Binance catalogue refresh kept the last set: %s", exc)
+            return
+        wanted = set(names)
+        if (
+            self.allowed
+            and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction
+        ):
+            LOG.warning("Binance catalogue drop above the limit; kept the last set")
+            return
+        added = sorted(wanted - self.allowed)
+        removed = set(self.allowed - wanted)
+        self.allowed = wanted
+        for link in self.links.values():
+            gone = [symbol for symbol in link.symbols if symbol in removed]
+            if not gone:
+                continue
+            link.symbols = [symbol for symbol in link.symbols if symbol not in removed]
+            if link.socket is not None:
+                self.next_id += 1
+                await link.socket.send(
+                    json.dumps(
+                        {
+                            "method": "UNSUBSCRIBE",
+                            "params": [f"{symbol.lower()}@aggTrade" for symbol in gone],
+                            "id": self.next_id,
+                        }
+                    )
+                )
+        for symbol in added:
+            room = next(
+                (link for link in self.links.values() if len(link.symbols) < self.per), None
+            )
+            if room is None:
+                key = connection_key(len(self.links))
+                room = BinanceLink(key, [symbol], now_ms())
+                self.links[key] = room
+                self.tasks[key] = asyncio.create_task(self._connection(room))
+                continue
+            room.symbols.append(symbol)
+            if room.socket is not None:
+                await self._subscribe(room.socket, [symbol])
+
+    async def run(self) -> None:
+        self.next_refresh = monotonic_s() + self.rules().refresh_s
+        try:
+            async with asyncio.TaskGroup() as group:
+                for link in self.links.values():
+                    self.tasks[link.key] = group.create_task(self._connection(link))
+                group.create_task(self._tick())
+        finally:
+            for task in self.tasks.values():
+                task.cancel()
+            await asyncio.gather(*self.tasks.values(), return_exceptions=True)
+            try:
+                self.flush(final=True)
+                for link in self.links.values():
+                    if link.down_since is not None:
+                        self.gaps.append(
+                            {
+                                "from_ms": link.down_since,
+                                "to_ms": None,
+                                "conn": link.key,
+                                "stopped_ms": now_ms(),
+                            }
+                        )
+                self.gaps.flush()
+            finally:
+                await self.compactor.close()
+
+    async def _tick(self) -> None:
+        while True:
+            await asyncio.sleep(POOL_TICK_S)
+            self.flush()
+            await self._refresh()
+
+
+async def binance_catalogue_stream(
+    root: Path,
+    limits: Callable[[], tuple[int, int]],
+    rules: Callable[[], CatalogueRules],
+) -> None:
+    """Record every crypto Binance perpetual. A catalogue outage at start retries every minute."""
+    while True:
+        try:
+            http = PublicHTTP()
+            names, _digest = await binance_live_catalogue(http)
+            if not names:
+                raise ValueError("Binance subscription requires a nonempty instrument catalogue")
+            per, batch = limits()
+            await BinancePool(root, list(names), per, batch, http, rules).run()
+        except CATALOGUE_ERRORS as exc:
+            if _cancelling():
+                raise asyncio.CancelledError from exc
+            LOG.warning("Binance catalogue unavailable: %s", exc)
+            await asyncio.sleep(60)
+
+
+class OkxLink:
+    def __init__(self, symbols: list[str], down_since: int | None) -> None:
+        self.symbols = symbols
+        self.down_since = down_since
+        self.socket: StreamSocket | None = None
+        self.latest_ms: int | None = None
+
+
+class OkxPool:
+    """One OKX business connection for trades-all of every crypto linear swap (LIVE-DESIGN 4.1)."""
+
+    def __init__(
+        self,
+        root: Path,
+        symbols: list[str],
+        requests_per_hour: Callable[[], int],
+        http: PublicGET,
+        rules: Callable[[], CatalogueRules],
+    ) -> None:
+        self.root, self.pace, self.http, self.rules = root, requests_per_hour, http, rules
+        self.journal = Journal(root)
+        self.trades = StreamBatch(self.journal, "trades/okx")
+        self.gaps = StreamBatch(self.journal, "gaps/okx")
+        self.compactor = StreamCompactor(root, "okx")
+        self.allowed = set(symbols)
+        self.link = OkxLink(sorted(self.allowed), now_ms())
+        self.next_refresh = 0.0
+
+    def flush(self, *, final: bool = False) -> None:
+        if not self.trades.rows:
+            return
+        self.link.latest_ms = max(row["ts"] for row in self.trades.rows)
+        days = {utc_day(row["ts"]) for row in self.trades.rows}
+        self.trades.flush()
+        publish_bytes(
+            self.root / "progress" / "streams" / "okx" / "c00.json",
+            canonical(
+                {
+                    "latest_ms": self.link.latest_ms,
+                    "symbols": self.link.symbols,
+                    "symbols_sha256": symbols_digest(self.link.symbols),
+                }
+            ),
+            replace=True,
+        )
+        if not final:
+            self.compactor.schedule(days)
+
+    def _take(self, message: str | bytes) -> None:
+        if not isinstance(message, str):
+            raise TypeError("OKX frame must be text")
+        if message == "pong":
+            return
+        value = mapping(json.loads(message))
+        if value.get("event") == "error":
+            raise ValueError(f"OKX refused subscribe: {value.get('msg', value.get('code', ''))}")
+        arg = value.get("arg")
+        if not isinstance(arg, dict) or arg.get("channel") != "trades-all":
+            return
+        inst = arg.get("instId")
+        if inst not in self.allowed:
+            return
+        if self.link.down_since is not None:
+            self.gaps.append({"from_ms": self.link.down_since, "to_ms": now_ms(), "conn": "c00"})
+            self.gaps.flush()
+            self.link.down_since = None
+        self.trades.append(value)
+        if len(self.trades.rows) >= REST_PAGE_SIZE:
+            self.flush()
+
+    async def _send_subscribes(self, ws: StreamSocket, symbols: list[str]) -> None:
+        spacing = 3600 / max(1, self.pace())
+        for index, batch in enumerate(okx_subscribe_batches(symbols)):
+            if index:
+                await asyncio.sleep(spacing)
+            await ws.send(json.dumps({"op": "subscribe", "args": batch}))
+
+    async def _refresh(self) -> None:
+        if monotonic_s() < self.next_refresh:
+            return
+        self.next_refresh = monotonic_s() + self.rules().refresh_s
+        try:
+            names, _digest = await okx_live_catalogue(self.http)
+        except CATALOGUE_ERRORS as exc:
+            LOG.warning("OKX catalogue refresh kept the last set: %s", exc)
+            return
+        wanted = set(names)
+        if (
+            self.allowed
+            and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction
+        ):
+            LOG.warning("OKX catalogue drop above the limit; kept the last set")
+            return
+        added = sorted(wanted - self.allowed)
+        removed = sorted(self.allowed - wanted)
+        self.allowed = wanted
+        self.link.symbols = sorted(wanted)
+        if self.link.socket is None:
+            return
+        if removed:
+            args = [{"channel": "trades-all", "instId": symbol} for symbol in removed]
+            await self.link.socket.send(json.dumps({"op": "unsubscribe", "args": args}))
+        if added:
+            await self._send_subscribes(self.link.socket, added)
+
+    async def run(self) -> None:
+        self.next_refresh = monotonic_s() + self.rules().refresh_s
+        backoff = 1
+        try:
+            while True:
+                try:
+                    async with websockets.connect(
+                        OKX_BUSINESS, open_timeout=20, close_timeout=5, max_size=2**22
+                    ) as ws:
+                        self.link.socket = ws
+                        await self._send_subscribes(ws, self.link.symbols)
+                        opened = pinged = monotonic_s()
+                        while True:
+                            if monotonic_s() - pinged >= OKX_IDLE_S:
+                                await ws.send("ping")
+                                pinged = monotonic_s()
+                            try:
+                                message = await asyncio.wait_for(ws.recv(), timeout=1)
+                            except TimeoutError:
+                                self.flush()
+                                await self._refresh()
+                                continue
+                            self._take(message)
+                            if monotonic_s() - opened >= STABLE_STREAM_S:
+                                backoff = 1
+                            await self._refresh()
+                except (
+                    OSError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    ArithmeticError,
+                    websockets.WebSocketException,
+                ) as exc:
+                    LOG.warning("okx stream disconnected: %s", exc)
+                    if self.link.down_since is None:
+                        self.link.down_since = now_ms()
+                    await asyncio.sleep(backoff + reconnect_jitter())
+                    backoff = min(backoff * 2, BACKOFF_MAX_S)
+                finally:
+                    self.link.socket = None
+        finally:
+            try:
+                self.flush(final=True)
+                if self.link.down_since is not None:
+                    self.gaps.append(
+                        {
+                            "from_ms": self.link.down_since,
+                            "to_ms": None,
+                            "conn": "c00",
+                            "stopped_ms": now_ms(),
+                        }
+                    )
+                    self.gaps.flush()
+            finally:
+                await self.compactor.close()
+
+
+async def okx_catalogue_stream(
+    root: Path,
+    requests_per_hour: Callable[[], int],
+    rules: Callable[[], CatalogueRules],
+) -> None:
+    """Record every crypto OKX linear swap. A catalogue outage at start retries every minute."""
+    while True:
+        try:
+            http = PublicHTTP()
+            names, _digest = await okx_live_catalogue(http)
+            if not names:
+                raise ValueError("OKX subscription requires a nonempty instrument catalogue")
+            await OkxPool(root, list(names), requests_per_hour, http, rules).run()
+        except CATALOGUE_ERRORS as exc:
+            if _cancelling():
+                raise asyncio.CancelledError from exc
+            LOG.warning("OKX catalogue unavailable: %s", exc)
             await asyncio.sleep(60)
 
 
@@ -2062,17 +2629,16 @@ LIVE_SECTIONS: tuple[tuple[str, frozenset[str]], ...] = (
     ("prune", frozenset({"binance"})),
     ("prune.binance", frozenset({"enabled", "min_age_days"})),
 )
-# The exact values a key accepts in THIS release. A recording scope is accepted only when this
-# code implements it (Binance 'pinned', Bybit taker buckets with raw 'off', OKX 'off'); a later
-# release widens a set together with the code of that scope ('measure', 'on', the reconcile
-# prune). Live recording is crypto only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1)).
+# The exact values a key accepts in THIS release. 'on' records every crypto USDT/USDC perpetual.
+# 'measure' (one day, then back to the previous scope) and the reconcile prune stay unimplemented.
+# Live recording is crypto only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1)).
 LIVE_CHOICES: dict[str, tuple[object, ...]] = {
     "schema": (1,),
-    "binance.state": ("pinned",),
+    "binance.state": ("pinned", "on"),
     "binance.classes": (["crypto"],),
-    "bybit.raw": ("off",),
+    "bybit.raw": ("off", "on"),
     "bybit.classes": (["crypto"],),
-    "okx.state": ("off",),
+    "okx.state": ("off", "on"),
     "okx.classes": (["crypto"],),
     "prune.binance.enabled": (False,),
 }
@@ -2210,14 +2776,28 @@ def _venue_job(
     the current settings (default: this config's).
     """
     scope = config[venue]["raw" if venue == "bybit" else "state"]
+    rules = catalogue_rules or (lambda: _config_rules(config))
     if venue == "binance" and scope == "pinned" and symbols is not None:
         return stream(root, symbols, "binance")
-    if venue == "bybit" and scope == "off":
-        # The taker buckets always run; 'raw' off writes no trades/bybit rows (as today).
-        cap, rules = config["bybit"]["args_chars_per_connection"], _config_rules(config)
-        return bybit_stream(root, bybit_cap or (lambda: cap), catalogue_rules or (lambda: rules))
+    if venue == "binance" and scope == "on":
+
+        def limits() -> tuple[int, int]:
+            current = config["binance"]
+            return current["streams_per_connection"], current["subscribe_batch"]
+
+        return binance_catalogue_stream(root, limits, rules)
+    if venue == "bybit" and scope in ("off", "on"):
+        # The taker buckets always run. Raw 'on' also writes trades/bybit from the same frames.
+        cap = config["bybit"]["args_chars_per_connection"]
+        return bybit_stream(root, bybit_cap or (lambda: cap), rules, raw=scope == "on")
     if venue == "okx" and scope == "off":
         return None
+    if venue == "okx" and scope == "on":
+
+        def requests_per_hour() -> int:
+            return int(config["okx"]["requests_per_hour"])
+
+        return okx_catalogue_stream(root, requests_per_hour, rules)
     raise ValueError(f"live {venue} scope {scope!r} is not implemented by this release")
 
 

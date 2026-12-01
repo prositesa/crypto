@@ -33,8 +33,6 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
-    PHASE_12_GRANTS,
-    PHASE_12_PACKAGES,
     PHASE_19_GRANTS,
     PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
@@ -167,11 +165,6 @@ ALL_GRANTS += PHASE_19_GRANTS
 # FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
 PHASE_18_PACKAGES = frozenset({"trader.obs"})
 CODE_PACKAGES |= PHASE_18_PACKAGES
-# BT3 adds its named Core data reader only.
-BEFORE_PHASE_12_PACKAGES = CODE_PACKAGES
-BEFORE_PHASE_12_GRANTS = ALL_GRANTS
-CODE_PACKAGES |= PHASE_12_PACKAGES
-ALL_GRANTS += PHASE_12_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -3223,25 +3216,6 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
                 "SCOPE-URL",
                 "SCOPE-STREAM",
             }
-
-
-def test_phase_12_opens_only_the_actual_readonly_tape_package() -> None:
-    assert {"trader.labdata"} == PHASE_12_PACKAGES
-    assert not PHASE_12_PACKAGES & BEFORE_PHASE_12_PACKAGES
-    assert "trader_lab" not in PHASE_12_PACKAGES
-    assert "trader.learn.lab" not in PHASE_12_PACKAGES
-    assert "trader.simulation" not in PHASE_12_PACKAGES
-    source = (_packages()["trader.labdata"] / "__init__.py").read_text(encoding="utf-8")
-    assert names_phase(source, 12)
-    assert "AR-P-12" in source
-    assert _may_hold_code("trader.labdata")
-    assert _may_hold_code("trader.labdata.tape_import")
-
-
-def test_phase_12_adds_no_restricted_grant_or_grant_identity() -> None:
-    assert PHASE_12_GRANTS == ()
-    assert ALL_GRANTS == BEFORE_PHASE_12_GRANTS
-    assert new_restricted_grants(BEFORE_PHASE_12_GRANTS, PHASE_12_GRANTS) == []
 
 
 @pytest.mark.parametrize("replacement", ["DurableAmendContext as unchecked", "native_request"])

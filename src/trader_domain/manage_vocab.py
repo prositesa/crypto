@@ -166,7 +166,8 @@ class ExitCategory(StrEnum):
 
 class ManageReason(StrEnum):
     """Why management acts, in PRECEDENCE order: when two candidates tie (two closes, or two
-    stops at the same price), the one defined first names the step. Pinned and append-only."""
+    stops at the same price), the one defined first names the step. The approved K19 retirement
+    removes the unused automatic-reduction reason; historical P5 wire values remain intact."""
 
     LIQUIDATION_BUFFER = "LIQUIDATION_BUFFER"
     """PM-1: the stop no longer lies beyond the liquidation price plus the P4 buffer."""

@@ -919,3 +919,66 @@ def test_reentrant_apply_cannot_wait_for_its_own_delivery() -> None:
         assert not sink._pending
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("stage", ["applied", "current_state_ver"])
+@pytest.mark.parametrize("at_deadline", [False, True])
+def test_preliminary_reads_receive_and_enforce_the_original_deadline(
+    stage: str, at_deadline: bool
+) -> None:
+    """Each read owns the prepared deadline, including its admission after an external wait."""
+
+    async def scenario() -> None:
+        clock = _Clock()
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        seen: dict[str, int | None] = {}
+        admitted: list[str] = []
+
+        async def read_admission(name: str, deadline_ns: int | None) -> None:
+            seen[name] = deadline_ns
+            if name == stage:
+                entered.set()
+                await release.wait()
+            if deadline_ns is not None and clock.now >= deadline_ns:
+                raise TimeoutError("the preliminary read reached its original review deadline")
+            admitted.append(name)
+
+        class Port(_FakePort):
+            async def applied(self, delivery_ref: str, *, deadline_ns: int | None = None) -> bool:
+                await read_admission("applied", deadline_ns)
+                return delivery_ref in self.refs
+
+            async def current_state_ver(
+                self, book: RiskBook, trade_ref: str, *, deadline_ns: int | None = None
+            ) -> int | None:
+                assert book is RiskBook.PAPER
+                assert trade_ref == TRADE_ID
+                await read_admission("current_state_ver", deadline_ns)
+                return self.version
+
+        delivery = _unit_delivery()
+        original_deadline = delivery.prepared.deadline_ns
+        port = Port(0, clock=clock)
+        sink = ReviewApplySink(clock=clock, port=port)
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            async with asyncio.TaskGroup() as tasks:
+                intake = tasks.create_task(sink.intake(delivery))
+                try:
+                    await entered.wait()
+                    clock.now = original_deadline if at_deadline else original_deadline - 1
+                finally:
+                    release.set()
+            expected = ReviewIntake.LATE if at_deadline else ReviewIntake.APPLIED
+            assert intake.result() is expected
+        expected_reads = [] if at_deadline and stage == "applied" else ["applied"]
+        if not at_deadline:
+            expected_reads.append("current_state_ver")
+        assert admitted == expected_reads
+        expected_names = {"applied", "current_state_ver"}
+        if at_deadline and stage == "applied":
+            expected_names.remove("current_state_ver")
+        assert seen == dict.fromkeys(expected_names, original_deadline)
+        assert port.calls == ([] if at_deadline else [delivery.delivery_ref])
+
+    asyncio.run(scenario())

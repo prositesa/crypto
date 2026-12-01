@@ -42,6 +42,7 @@ from typing import Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.position.support import FILL_NS, HOLD_NS, HOUR_NS, make_profile
 from tests.unit.position.test_manager_recover import (
     BREAK_EVEN,
@@ -1228,5 +1229,109 @@ def test_recovery_never_replays_a_stop_that_current_protection_already_supersede
         ]
         assert result.remaining_quantity == D(3)
         assert result.state.hard_deadline_ns == cut.state.hard_deadline_ns
+
+    asyncio.run(scenario())
+
+
+class _PauseFirstRisk(_Risk):
+    """Pause just the first Risk call, so an overtaking dependent call can expose itself."""
+
+    def __init__(self, journal: _Journal) -> None:
+        super().__init__(journal)
+        self.entered = asyncio.Event()
+        self.resume = asyncio.Event()
+        self.paused = False
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await super().evaluate(intent)
+        if not self.paused:
+            self.paused = True
+            self.entered.set()
+            await self.resume.wait()
+        return answer
+
+
+class _PauseFirstSubmit(_StrictVenue):
+    """Pause just the first submit before its write, leaving later submits observable."""
+
+    def __init__(self, journal: _Journal) -> None:
+        super().__init__(journal, position=D(10))
+        self.entered = asyncio.Event()
+        self.resume = asyncio.Event()
+        self.paused = False
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        if not self.paused:
+            self.paused = True
+            self.entered.set()
+            await self.resume.wait()
+        return await super().submit(command, answer)
+
+
+@pytest.mark.parametrize("phase", ["risk", "submit"])
+@pytest.mark.parametrize("first_action", [CLOSE, TIGHTEN_STOP])
+def test_concurrent_recovery_never_sends_a_dependent_step_while_first_attempt_runs(
+    phase: str, first_action: ManageAction
+) -> None:
+    """Actual concurrent recovery must retain CLOSE→cancel and stop→reduction order.
+
+    The first command has a real in-flight Task in Risk or submit. Recovery can return without
+    waiting, but it must not write the dependent second command ahead of that first attempt.
+    Releasing the original attempt then lets the same handle finish the decision in order.
+    """
+
+    async def scenario() -> None:
+        clock, journal = _Clock(), _Journal()
+        blocker: _PauseFirstRisk | _PauseFirstSubmit
+        risk: _Risk
+        venue: _StrictVenue
+        if phase == "risk":
+            blocker = _PauseFirstRisk(journal)
+            risk, venue = blocker, _StrictVenue(journal, position=D(10))
+        else:
+            blocker = _PauseFirstSubmit(journal)
+            risk, venue = _Risk(journal), blocker
+        manager = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=venue,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        await manager.open(_trade() if first_action is CLOSE else _cluster_trade())
+        if first_action is CLOSE:
+            clock.now = FILL_NS + HOLD_NS
+            event = _deadline_with_a_working_entry()
+            actions = [CLOSE, CANCEL_ENTRY]
+        else:
+            event = _one_r_with_a_cluster_share()
+            actions = [TIGHTEN_STOP, REDUCE]
+        deciding = asyncio.create_task(manager.handle(event))
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await blocker.entered.wait()
+                before = manager.snapshot(TRADE_ID)
+                assert [item.command.step.action for item in before.pending] == actions
+                recovered = await manager.recover(TRADE_ID)
+                assert venue.writes == [], "dependent step overtook its active prerequisite"
+                assert [item.command.step.action for item in recovered.pending] == actions
+                assert recovered.completed_ids == ()
+                blocker.resume.set()
+                result = await deciding
+        finally:
+            blocker.resume.set()
+            if not deciding.done():
+                deciding.cancel()
+            await asyncio.gather(deciding, return_exceptions=True)
+        commands = _commands(journal)
+        assert [commands[intent_id].step.action for intent_id in venue.writes] == actions
+        assert venue.stale == venue.refired == []
+        assert result.pending == ()
+        if first_action is CLOSE:
+            assert result.closed
+            assert venue.entry_order is None
+        else:
+            assert result.state.stop == BREAK_EVEN
+            assert result.remaining_quantity == D(7)
 
     asyncio.run(scenario())

@@ -1194,7 +1194,8 @@ def _positions_codec_contract() -> PureUrlCodecForbiddenContract:
         {
             "source_modules": ["trader.positions"],
             "forbidden_modules": sorted(P11_POSITIONS_FORBIDDEN),
-            "allow_indirect_imports": False,
+            # Direct constructor fields consume raw text, before TOML normalization.
+            "allow_indirect_imports": "false",
         },
     )
 

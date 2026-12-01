@@ -1,0 +1,55 @@
+{
+  "case": "m63",
+  "verdict": "GREEN",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "selectors": [
+    "tests/safebox/attestd/test_signin.py::test_deadlines_cancel_and_zero_without_relaxing_the_pinned_profile[ttl]"
+  ],
+  "source": {
+    "utc": "2026-12-01T07:10:34Z",
+    "head": "d9428619f6eb5639bb8819b803e6b21ade7b165d",
+    "tree": "957682edc07d0747e663557943ebedf413188986",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2770,
+    "tracked_index_sha256": "9d2911531ef6876ce6b22e107efc8ef4f6e136dd1541775ff02018668d86c7e4"
+  },
+  "outcomes": {
+    "passed": 1
+  },
+  "deselected": 0,
+  "skips": {},
+  "failures": [],
+  "workflow_sha256": "0178ec624b039da19ada5461f3e263235616d051ff08913b6c52e43181377231",
+  "runner_summary_sha256": "ba9ec66755ae88c67db4311297acfce77d0f7f7791796f45ce75e52fbd578621",
+  "runner_log_sha256": "2591d5a9ef478025caf54e51a57a292ae3c3f26ead576f4b5e7de3676b9affcd",
+  "workflow_tools_sha256": {
+    "_wf/claude-85437152/qualify.py": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "_wf/claude-85437152/run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+    "_wf/recorder-health-20261125/validate_selectors.py": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+  },
+  "mutation_path": "src/trader_safebox/attestd/signin.py",
+  "mutation_patch_sha256": "503d1ae80b0625b06da4d86f6d120caffcdcc09f0c6df87fc4ca46c9d6283194",
+  "causal_disposition": "SURVIVED_ZERO_KILL_CREDIT",
+  "measured_cause": "SignInRelay._run keeps the same outer TTL across helper startup and active _monitor, mapping TimeoutError to the identical TTL relay event. The mutant only removed the nested active monitor TTL.",
+  "unchanged_test_runner_and_direct_input_blobs": {
+    "tests/safebox/attestd/test_drain.py": "ca72cb0f82897672d406073c354f91d912b27415",
+    "tests/safebox/attestd/test_signin.py": "6201ce5eba0c37db1f6d9d3e66c63ad49b6baac5",
+    "tests/safebox/attestd/test_slots.py": "3df0d7f5651947755b61203b59b3093649ee37fc",
+    "tests/unit/brain/test_login_corpus.py": "f142ccb6f503937359033cb7f326bfbb195392cb",
+    "src/trader_domain/brain_cli.py": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+    "src/trader_domain/brain_specs.py": "372aea0426885f11ffddc8130b262805e4a6aab2",
+    "src/trader_safebox/attestd/live_watch.py": "bb584c28b036682d24d3b53fa3dcb516ef7eab30",
+    "src/trader_safebox/attestd/reply.py": "c512bc61b1cc95a9774acb39d45145b587b0b72c",
+    "src/trader_safebox/attestd/slots.py": "e09519f4a177900f3ae5ef119d553ded016eb0f6",
+    "src/trader_safebox/attestd/spawn_profile.py": "534c834053bc715971db255b88d743435eabb84a",
+    "src/trader_safebox/attestd/data/deciders.toml": "9438e478a067846064c78ef454d93e6cf002ff93",
+    "scripts/linux_gate.py": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+    "pyproject.toml": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+    "src/trader_safebox/attestd/drain.py": "b7c492783ae4901fa04fa0a67ec1725debf01e2f"
+  },
+  "label": "DIAG-P7-M63-D94286-MUTANT-XB",
+  "archive": ".cache/integration/run-logs/DIAG-P7-M63-D94286-MUTANT-XB.zip",
+  "archive_sha256": "9585fe7d28934d0252bf4096b66f1be13f0d2b2e4da4c1f2d98ae29b152992fe",
+  "owned_worktree_removed": true
+}

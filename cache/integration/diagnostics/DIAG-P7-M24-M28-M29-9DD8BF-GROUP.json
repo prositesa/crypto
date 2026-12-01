@@ -1,0 +1,280 @@
+{
+  "status": "DIAGNOSTICS_COMPLETE",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "scope": "Linux x86_64 leg B. Isolated provider-spec causal checks.",
+  "baseline": "9dd8bfe2be0055390eb0b0c1343c05b7e0b251bf",
+  "base_subject_git_blob": "372aea0426885f11ffddc8130b262805e4a6aab2",
+  "unchanged_test_runner_consumer_git_blobs": {
+    "tests/unit/brain/test_specs.py": "1349040fa3e8f23621412b70df180819976cfbfe",
+    "scripts/linux_gate.py": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+    "src/trader/agent/brain/runtime.py": "a3b023a215141b9de7a61aa32ee319164bb286b9",
+    "src/trader/sys/service/brain.py": "6106853f2fc04793d744ab683acc66460c804f8b",
+    "src/trader/sys/service/brain_installation.py": "c3921da5b5bcc3f282f23d40f8877ba885b9e127",
+    "src/trader/sys/service/paper_brain_authority.py": "7e3fb6f836c63a75564b3b5a0e7c7168a65fe29f",
+    "src/trader_domain/brain_cli.py": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+    "src/trader_harness/providers/claude/status.py": "1600d60880fdfc1ba6b6d8f68da08b97252f001d",
+    "src/trader_harness/providers/gemini/status.py": "a31db2bef5889aeaf9234c32e3cb7198a5d36297",
+    "src/trader_harness/supervisor/account_control.py": "83c8de72b64652f84fc200a1920371d038be3854",
+    "src/trader_harness/supervisor/attest_result.py": "12d4ef5975ae45b0a614aea77a29c3a43ed2fe87",
+    "src/trader_harness/supervisor/control_worker.py": "bbd6d080a48f61f20a296ba027cb5f712c939c46",
+    "src/trader_harness/supervisor/env.py": "44f8721407ce9c0fd3a36cbf9a34adf0af12869c",
+    "src/trader_harness/supervisor/invocation.py": "cd8ca9b0fef487a8dc8d965ecff6639efb4376b5",
+    "src/trader_harness/supervisor/runner.py": "26180e8c7f4db13afea431999097eb8c7952724b",
+    "src/trader_harness/supervisor/startup.py": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b"
+  },
+  "test_workflow_tools": [
+    {
+      "path": "_wf/claude-85437152/qualify.py",
+      "sha256": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6"
+    },
+    {
+      "path": "_wf/claude-85437152/run_with_receipt.py",
+      "sha256": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/validate_selectors.py",
+      "sha256": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+    }
+  ],
+  "archive_workflow_tools": {
+    "_wf/claude-85437152/qualify.py": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "_wf/claude-85437152/run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+    "_wf/recorder-health-20261125/validate_selectors.py": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+  },
+  "results": [
+    {
+      "variant": "BASE",
+      "result": "PASS",
+      "label": "DIAG-P7-M24-M28-M29-9DD8BF-BASE-XB",
+      "verdict": "GREEN",
+      "source": {
+        "utc": "2026-12-01T07:02:58Z",
+        "head": "9dd8bfe2be0055390eb0b0c1343c05b7e0b251bf",
+        "tree": "a62cb0d57cb01e537f52c9a39970c3ba96dcefa9",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2770,
+        "tracked_index_sha256": "bf4b24a2c53e37dcfa78873882c0a35fb522748856dc377399314bd1522bbeea"
+      },
+      "selectors": [
+        "tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants",
+        "tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment",
+        "tests/unit/brain/test_specs.py::test_no_spec_passes_a_forbidden_flag[claude_cli]",
+        "tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]"
+      ],
+      "outcomes": {
+        "passed": 4
+      },
+      "deselected": 0,
+      "skips": {},
+      "failures": [],
+      "mutation_patch_sha256": null,
+      "workflow_sha256": "fe5435a2bc7eee45659a3753955d331a93b0dd8b4adb6a177cf820fb899592a1",
+      "workflow_tool_identity_sha256": "e0146dac60d6a37fe0ee7985fd4295ad68e80354d62701f9061224ffbd5272f9",
+      "runner_summary_sha256": "3bc1954dbbf69df76f66942992999efd9268cd11d87da0e8341d6888ef0410eb",
+      "runner_log_sha256": "d671f67cee742d920e2a91c5b4122e0d05ea0ab37dc1815f9afe9d20ff09fb30",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M24-M28-M29-9DD8BF-BASE-XB.zip",
+      "archive_sha256": "9c21f0de1a86eff244cc18db9767d99b0b45881eda58fe7f132e2171c926ce4e",
+      "owned_worktree_removed": true
+    },
+    {
+      "variant": "M24",
+      "result": "KILLED",
+      "label": "DIAG-P7-M24-A9A74E-MUTANT-XB",
+      "verdict": "RED",
+      "source": {
+        "utc": "2026-12-01T07:02:59Z",
+        "head": "a9a74e2817e96aab3a4764f6fe7025b68eed355a",
+        "tree": "84d089b940058868dadce906e7dc5e36b6219f1c",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2770,
+        "tracked_index_sha256": "1d6de469cc88335d9421106c422a2a4f3f344b5f9731a845747ecf69bea3ec02"
+      },
+      "selectors": [
+        "tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants",
+        "tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment"
+      ],
+      "outcomes": {
+        "failed": 2
+      },
+      "deselected": 0,
+      "skips": {},
+      "failures": [
+        {
+          "id": "tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants",
+          "kind": "failed",
+          "fingerprint": "21789466181e1a2fb7aba14926d7773cc1b3c64319a7f83492195c800765dbe7",
+          "lines": [
+            "E   AssertionError: assert (('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')) == (('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false",
+            "E",
+            "E     At index 2 diff: ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false') != ('DISABLE_AUTOUPDATER', '1')",
+            "E     Right contains one more item: ('API_TIMEOUT_MS', '{api_timeout_ms}')",
+            "E",
+            "E     Full diff:",
+            "E       (",
+            "E           (",
+            "E               'CLAUDE_CONFIG_DIR',",
+            "E               '{home}/.claude',",
+            "E           ),",
+            "E           (",
+            "E               'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC',",
+            "E     -         '1',",
+            "E     -     ),",
+            "E     -     (",
+            "E     -         'DISABLE_AUTOUPDATER',",
+            "E               '1',",
+            "E           ),",
+            "E           (",
+            "E               'ENABLE_CLAUDEAI_MCP_SERVERS',",
+            "E               'false',",
+            "E           ),",
+            "E           (",
+            "E               'CLAUDE_CODE_MAX_RETRIES',",
+            "E               '2',",
+            "E           ),",
+            "E           (",
+            "E               'API_TIMEOUT_MS',",
+            "E               '{api_timeout_ms}',",
+            "E           ),",
+            "E       )"
+          ]
+        },
+        {
+          "id": "tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment",
+          "kind": "failed",
+          "fingerprint": "5e987970a8e5b4b9455eed47e895b3411620fb52f8e3a29351fc701a87cef525",
+          "lines": [
+            "E   AssertionError: assert {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/home/ai/claude_cli/accounts/acc_X/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'TERM': 'dumb', 'NO_COLOR': '1', 'TMPDIR': '/r/tmp', 'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'ENABLE_CLAUDEAI_MCP_SERVERS': 'fals",
+            "E",
+            "E     Common items:",
+            "E     {'API_TIMEOUT_MS': '140000',",
+            "E      'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',",
+            "E      'CLAUDE_CODE_MAX_RETRIES': '2',",
+            "E      'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude',",
+            "E      'ENABLE_CLAUDEAI_MCP_SERVERS': 'false',",
+            "E      'HOME': '/home/ai/claude_cli/accounts/acc_X/home',",
+            "E      'LANG': 'C.UTF-8',",
+            "E      'LC_ALL': 'C.UTF-8',",
+            "E      'NO_COLOR': '1',",
+            "E      'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin',",
+            "E      'TERM': 'dumb',",
+            "E      'TMPDIR': '/r/tmp',",
+            "E      'TZ': 'UTC'}",
+            "E     Right contains 1 more item:",
+            "E     {'DISABLE_AUTOUPDATER': '1'}",
+            "E",
+            "E     Full diff:",
+            "E       {",
+            "E           'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin',",
+            "E           'HOME': '/home/ai/claude_cli/accounts/acc_X/home',",
+            "E           'LANG': 'C.UTF-8',",
+            "E           'LC_ALL': 'C.UTF-8',",
+            "E           'TZ': 'UTC',",
+            "E           'TERM': 'dumb',",
+            "E           'NO_COLOR': '1',",
+            "E           'TMPDIR': '/r/tmp',",
+            "E           'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude',",
+            "E           'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',",
+            "E     -     'DISABLE_AUTOUPDATER': '1',",
+            "E           'ENABLE_CLAUDEAI_MCP_SERVERS': 'false',",
+            "E           'CLAUDE_CODE_MAX_RETRIES': '2',",
+            "E           'API_TIMEOUT_MS': '140000',",
+            "E       }"
+          ]
+        }
+      ],
+      "mutation_patch_sha256": "3e6364a535be45e83749dfa79333eb6239fa51f13d2c68a9a006c92536e3c8b4",
+      "workflow_sha256": "6087098a7f975b1bc442f23f69f8cdd4062c836ff93a9e891cf46a420bee3868",
+      "workflow_tool_identity_sha256": "161c397ade607ef40bb1ef8d3998b192498973b5ab43f1213c87193b253d7715",
+      "runner_summary_sha256": "5f5c2ace2c292c71d4124576fe7048b2c57337d0df51d29438f94501e460f5f1",
+      "runner_log_sha256": "750d521d0317392687b094c34e5049e4cd507b7dc32f1138d8e8a27e0fea5ff7",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M24-A9A74E-MUTANT-XB.zip",
+      "archive_sha256": "314534175930e834f35196972294c02a07dc3e9c69d262eb15dfaae91eaf79ad",
+      "owned_worktree_removed": true
+    },
+    {
+      "variant": "M28",
+      "result": "KILLED",
+      "label": "DIAG-P7-M28-6855DD-MUTANT-XB",
+      "verdict": "RED",
+      "source": {
+        "utc": "2026-12-01T07:03:11Z",
+        "head": "6855dde541ddc0f44ac4cd90f7e66a05a74d4249",
+        "tree": "fab3af770118aadbb8ec59534179ab16968c8ec2",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2770,
+        "tracked_index_sha256": "326bbbfc7ca4468ebfa2bf682960511be2605b7637043c419f63de367f82f4ff"
+      },
+      "selectors": [
+        "tests/unit/brain/test_specs.py::test_no_spec_passes_a_forbidden_flag[claude_cli]"
+      ],
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "skips": {},
+      "failures": [
+        {
+          "id": "tests/unit/brain/test_specs.py::test_no_spec_passes_a_forbidden_flag[claude_cli]",
+          "kind": "failed",
+          "fingerprint": "ca6901cadc7912a9ef17b3134685d0a376745672a95a6898de49345f202283f2",
+          "lines": [
+            "E   assert not ({'', '--settings', '--output-format', '--tools', '--bare', '{schema_json}', '{\"disableAllHooks\":true,\"disableClaudeAiConnectors\":true}', '--system-prompt-file', 'dontAsk', '--strict-mcp-config', 'none', '--json-schema', '--model', '{system_file}', '--disallowedTools', 'mcp__*', '2', '--permission-mode', '-p', 'status', '--verbose', '--max-turns', '--no-session-persistence', 'login'"
+          ]
+        }
+      ],
+      "mutation_patch_sha256": "56b15127f7ce2173c438187849d6ed5ac61da0ee4cdcf8c6e5b1d8f2fe69fbb5",
+      "workflow_sha256": "06623a7f1603334ada1132e4dfe79508dd3fc46f5bf031d17e51eb330ffd517d",
+      "workflow_tool_identity_sha256": "34616998c2e9cee16d0d415c1da38ebd9eabb2491fbc652bed8de8ab152493b3",
+      "runner_summary_sha256": "84894c4f14df31c47d2493ba8d2b62fdf59c2f27bdc33693a5cf2a4c32f586c2",
+      "runner_log_sha256": "334bcd701f6ecf5c0fd9316117e058b42d5372c4f1b02a62d10e91ea309a7ac7",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M28-6855DD-MUTANT-XB.zip",
+      "archive_sha256": "2cceecbc1f41ee35fe79e4c28aadace7cba98f4a9428ca16de3d37a1b6718034",
+      "owned_worktree_removed": true
+    },
+    {
+      "variant": "M29",
+      "result": "KILLED",
+      "label": "DIAG-P7-M29-CB9657-MUTANT-XB",
+      "verdict": "RED",
+      "source": {
+        "utc": "2026-12-01T07:03:30Z",
+        "head": "cb96572f80eb237ab70efa46118d62069f109e45",
+        "tree": "6abe793bf5542475eec6a342b4704b297a6a2dc2",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2770,
+        "tracked_index_sha256": "d41738143f95280138e782d158aca26a0c47fef8ac388ac0865eba2ff2593c24"
+      },
+      "selectors": [
+        "tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]"
+      ],
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "skips": {},
+      "failures": [
+        {
+          "id": "tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]",
+          "kind": "failed",
+          "fingerprint": "69158f93db0cc233da70809a2510554d676aed2de9e96e41258826a03351c4b1",
+          "lines": [
+            "E   AssertionError: assert False",
+            "E    +  where False = env_name_forbidden('CLAUDE_CODE_OAUTH_TOKEN')"
+          ]
+        }
+      ],
+      "mutation_patch_sha256": "b596eea90c63509d8a3d82c04b2537f2746b7b43cc3bd13355e9e7d864f4e6ab",
+      "workflow_sha256": "53bb848ec605534361acbd9794134b48d48b674e9a50fc1feb1585a42f788062",
+      "workflow_tool_identity_sha256": "1d15495257f28f5441aeca6e7f8f368a686e989c50a083c2c2c1bdd631e64395",
+      "runner_summary_sha256": "ef9cd3d2a9c34862646f3489016b663be15de3bc1aefb30f9f2e42e54c08f9e9",
+      "runner_log_sha256": "5f9dc8156bfc9cf38d43e46805b5ed74723087451d453c7337d96bdb9df3d36a",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M29-CB9657-MUTANT-XB.zip",
+      "archive_sha256": "2688eef255ca7dedc8f9905a8b46d83af381e518e47c065abe9598661c759d70",
+      "owned_worktree_removed": true
+    }
+  ]
+}

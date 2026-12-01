@@ -1,0 +1,12 @@
+diff --git a/src/trader_safebox/attestd/signin.py b/src/trader_safebox/attestd/signin.py
+index 8e246ac7612de4e2800abfe4772254fb381d5b94..5b71128e8d479c35684869f3a04e71a79658651a 100644
+--- a/src/trader_safebox/attestd/signin.py
++++ b/src/trader_safebox/attestd/signin.py
+@@ -275,7 +275,6 @@ def code_bytes(value: object, row: LoginRow) -> bytes:
+     """The hard B6 grammar and the trusted provider pattern must BOTH admit the input."""
+     if (
+         type(value) is not str
+-        or _CODE.fullmatch(value) is None
+         or re.fullmatch(row.code_regex, value) is None
+     ):
+         raise SignInError("invalid sign-in code")

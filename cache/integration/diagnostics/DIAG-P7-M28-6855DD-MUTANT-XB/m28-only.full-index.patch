@@ -1,0 +1,12 @@
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+index 372aea0426885f11ffddc8130b262805e4a6aab2..105a16ebfd8440256f50bf351855c3d2d9fda8fd 100644
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -432,6 +432,7 @@ CLAUDE_ARGV: Final[tuple[str, ...]] = (
+     "--disable-slash-commands",
+     "--max-turns",
+     str(CLAUDE_MAX_TURNS),
++    "--bare",
+ )
+ """Brain plan 5.2, in the order O2 ran it (CAPTURED s01: 2.1.292 accepts every flag, including the
+ hidden ``--system-prompt-file`` and ``--max-turns``; ``--tools ""`` leaves only StructuredOutput).

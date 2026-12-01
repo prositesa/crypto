@@ -1,0 +1,103 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode tests/safebox/guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols tests/safebox/guard/test_view_facts.py::test_bybit_positions_refuse_unfinished_page
+FFFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_position_read_refuses_hedge_or_missing_mode[False-BINANCE-positionSide-BOTH-LONG] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-1] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-False] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[False-OKX-posSide-net-short] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[True-BINANCE-positionSide-BOTH-LONG] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-1] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-False] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_ test_position_read_refuses_hedge_or_missing_mode[True-OKX-posSide-net-short] _
+tests/safebox/guard/test_view_facts.py:110: in test_position_read_refuses_hedge_or_missing_mode
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+__________ test_position_read_refuses_duplicate_open_symbols[BINANCE] __________
+tests/safebox/guard/test_view_facts.py:131: in test_position_read_refuses_duplicate_open_symbols
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+___________ test_position_read_refuses_duplicate_open_symbols[BYBIT] ___________
+tests/safebox/guard/test_view_facts.py:131: in test_position_read_refuses_duplicate_open_symbols
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+____________ test_position_read_refuses_duplicate_open_symbols[OKX] ____________
+tests/safebox/guard/test_view_facts.py:131: in test_position_read_refuses_duplicate_open_symbols
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+__________ test_position_read_refuses_duplicate_open_symbols[KRAKEN] ___________
+tests/safebox/guard/test_view_facts.py:131: in test_position_read_refuses_duplicate_open_symbols
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+_________________ test_bybit_positions_refuse_unfinished_page __________________
+tests/safebox/guard/test_view_facts.py:141: in test_bybit_positions_refuse_unfinished_page
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BINANCE-positionSide-BOTH-LONG]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-1]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-False]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-OKX-posSide-net-short]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BINANCE-positionSide-BOTH-LONG]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-1]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-False]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-OKX-posSide-net-short]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[BINANCE]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[BYBIT]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[OKX]
+FAILED tests/safebox/guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[KRAKEN]
+FAILED tests/safebox/guard/test_view_facts.py::test_bybit_positions_refuse_unfinished_page
+13 failed in 1.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T06:52:00.932341+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 72524, "steps": {"snapshot": {"exit": 0, "seconds": 108.3, "tail": "{\"files\": 2800, \"directories\": 207, \"skipped\": 0}", "files": 2800, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13}, "deselected": 0, "failures": [{"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BINANCE-positionSide-BOTH-LONG]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-1]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-False]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-OKX-posSide-net-short]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BINANCE-positionSide-BOTH-LONG]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-1]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-False]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-OKX-posSide-net-short]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[BINANCE]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[BYBIT]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[OKX]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[KRAKEN]", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "guard/test_view_facts.py::test_bybit_positions_refuse_unfinished_page", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BINANCE-positionSide-BOTH-LONG]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-1]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-BYBIT-positionIdx-0-False]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[False-OKX-posSide-net-short]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BINANCE-positionSide-BOTH-LONG]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-1]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-BYBIT-positionIdx-0-False]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_hedge_or_missing_mode[True-OKX-posSide-net-short]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[BINANCE]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[BYBIT]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[OKX]
+  - failed: guard/test_view_facts.py::test_position_read_refuses_duplicate_open_symbols[KRAKEN]
+  - failed: guard/test_view_facts.py::test_bybit_positions_refuse_unfinished_page
+RED DIAG-P6-POSMODE-BEFORE-01A23026: pytest-B: 15 finding(s)

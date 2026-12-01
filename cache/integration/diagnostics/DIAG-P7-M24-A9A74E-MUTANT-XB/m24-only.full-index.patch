@@ -1,0 +1,12 @@
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+index 372aea0426885f11ffddc8130b262805e4a6aab2..21eba61d713df7da688c100089b90ee31ffbe638 100644
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -497,7 +497,6 @@ CLAUDE_SPEC: Final = ProviderSpec(
+     env_required=(
+         ("CLAUDE_CONFIG_DIR", "{home}/.claude"),
+         ("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"),
+-        ("DISABLE_AUTOUPDATER", "1"),
+         ("ENABLE_CLAUDEAI_MCP_SERVERS", "false"),
+         ("CLAUDE_CODE_MAX_RETRIES", "2"),
+         ("API_TIMEOUT_MS", "{api_timeout_ms}"),

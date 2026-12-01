@@ -1,0 +1,141 @@
+{
+  "status": "M22_KILLED",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "scope": "Linux x86_64 leg B. Captured Claude argv specification check.",
+  "selector": "tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set",
+  "baseline": "2e109af0bcaa0b2cf1b456251bfa78a368fd0f27",
+  "mutant": "3640a525c230bff5c0737eb6b5d338344deeaf81",
+  "mutation_patch_sha256": "49bff9dcee9163b12f07a91a5806c8793f5680dc15ae9dd119581d95be64fce4",
+  "unchanged_test_runner_consumer_git_blobs": {
+    "tests/unit/brain/test_specs.py": "1349040fa3e8f23621412b70df180819976cfbfe",
+    "scripts/linux_gate.py": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+    "src/trader/agent/brain/runtime.py": "a3b023a215141b9de7a61aa32ee319164bb286b9",
+    "src/trader/sys/service/brain.py": "6106853f2fc04793d744ab683acc66460c804f8b",
+    "src/trader/sys/service/brain_installation.py": "c3921da5b5bcc3f282f23d40f8877ba885b9e127",
+    "src/trader/sys/service/paper_brain_authority.py": "7e3fb6f836c63a75564b3b5a0e7c7168a65fe29f",
+    "src/trader_domain/brain_cli.py": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+    "src/trader_harness/providers/claude/status.py": "1600d60880fdfc1ba6b6d8f68da08b97252f001d",
+    "src/trader_harness/providers/gemini/status.py": "a31db2bef5889aeaf9234c32e3cb7198a5d36297",
+    "src/trader_harness/supervisor/account_control.py": "83c8de72b64652f84fc200a1920371d038be3854",
+    "src/trader_harness/supervisor/attest_result.py": "12d4ef5975ae45b0a614aea77a29c3a43ed2fe87",
+    "src/trader_harness/supervisor/control_worker.py": "bbd6d080a48f61f20a296ba027cb5f712c939c46",
+    "src/trader_harness/supervisor/env.py": "44f8721407ce9c0fd3a36cbf9a34adf0af12869c",
+    "src/trader_harness/supervisor/invocation.py": "cd8ca9b0fef487a8dc8d965ecff6639efb4376b5",
+    "src/trader_harness/supervisor/runner.py": "26180e8c7f4db13afea431999097eb8c7952724b",
+    "src/trader_harness/supervisor/startup.py": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b"
+  },
+  "test_workflow_tools": [
+    {
+      "path": "_wf/claude-85437152/qualify.py",
+      "sha256": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6"
+    },
+    {
+      "path": "_wf/claude-85437152/run_with_receipt.py",
+      "sha256": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/validate_selectors.py",
+      "sha256": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+    }
+  ],
+  "archive_workflow_tools": {
+    "_wf/claude-85437152/qualify.py": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "_wf/claude-85437152/run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+    "_wf/recorder-health-20261125/validate_selectors.py": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+  },
+  "results": [
+    {
+      "label": "DIAG-P7-M22-2E109A-BASE-XB",
+      "verdict": "GREEN",
+      "source": {
+        "utc": "2026-12-01T06:49:43Z",
+        "head": "2e109af0bcaa0b2cf1b456251bfa78a368fd0f27",
+        "tree": "e6a01408bcecd0c4670588d1ad7e29f45d56afa7",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2770,
+        "tracked_index_sha256": "08147e20cc2c01aa4c44b10d28b3816206601353b3e5022af307cf5329840729"
+      },
+      "outcomes": {
+        "passed": 1
+      },
+      "deselected": 0,
+      "skips": {},
+      "failures": [],
+      "workflow_sha256": "24066d9239a0af2b499efb63c2217e4a94365a78ee00d1965edcfa5d39d1b630",
+      "workflow_tool_identity_sha256": "dcb4fd43716004029477c292a451f286484b933b5eed4b7860d13970ae29447a",
+      "runner_summary_sha256": "7e8eed106a747b5538c141121f4bd5341325d7d64988f1d4839aac1c73578303",
+      "runner_log_sha256": "cf9de8b794ea03daba5ea41ee730038c54aee974305f2358ad74541e91c5430b",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M22-2E109A-BASE-XB.zip",
+      "archive_sha256": "ee4a6599642e9a91499664a0711fc91afca5c52c5908e1517c2c410406cc0acc",
+      "owned_worktree_removed": true
+    },
+    {
+      "label": "DIAG-P7-M22-3640A5-MUTANT-XB",
+      "verdict": "RED",
+      "source": {
+        "utc": "2026-12-01T06:49:44Z",
+        "head": "3640a525c230bff5c0737eb6b5d338344deeaf81",
+        "tree": "ddb256d0327d9f04c15458b22a1b7e623f1c7f4f",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2770,
+        "tracked_index_sha256": "86dac1a6ccb961c73adaaf27c129e951075ac4001d6d0891cb21b0d51e8ffcad"
+      },
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "skips": {},
+      "failures": [
+        {
+          "id": "tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set",
+          "kind": "failed",
+          "fingerprint": "f316a38627365a16cbedee9c4da2cbde12c6720b9a8b7425b1bf9718dd1df17e",
+          "lines": [
+            "E   assert ('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{\"disableAllHooks\":true,\"disableClaudeAiConnectors\":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-",
+            "E",
+            "E     At index 10 diff: '--disallowedTools' != '--tools'",
+            "E     Right contains 2 more items, first extra item: '--max-turns'",
+            "E",
+            "E     Full diff:",
+            "E       (",
+            "E           '-p',",
+            "E           '--json-schema',",
+            "E           '{schema_json}',",
+            "E           '--output-format',",
+            "E           'stream-json',",
+            "E           '--verbose',",
+            "E           '--model',",
+            "E           '{model}',",
+            "E           '--system-prompt-file',",
+            "E           '{system_file}',",
+            "E     -     '--tools',",
+            "E     -     '',",
+            "E           '--disallowedTools',",
+            "E           'mcp__*',",
+            "E           '--strict-mcp-config',",
+            "E           '--settings',",
+            "E           '{\"disableAllHooks\":true,\"disableClaudeAiConnectors\":true}',",
+            "E           '--permission-mode',",
+            "E           'dontAsk',",
+            "E           '--permission-prompts',",
+            "E           'none',",
+            "E           '--no-session-persistence',",
+            "E           '--disable-slash-commands',",
+            "E           '--max-turns',",
+            "E           '2',",
+            "E       )"
+          ]
+        }
+      ],
+      "workflow_sha256": "f0d41a9ca9d81b378886753f499778f4717746cc8b905bd02ded170cda412e30",
+      "workflow_tool_identity_sha256": "762a8351aa44b2b24366ee698268314481ff551c42ce93036e3ba6cb93f65df8",
+      "runner_summary_sha256": "a41a76bd764cdeed1da3654f5b177f32e7a73fbe22452ce706f5f20065891bee",
+      "runner_log_sha256": "1ee321f3b9dbf7516ab41cb1de41cad701a645c4cca21c67f9eff4e7ab804bdd",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M22-3640A5-MUTANT-XB.zip",
+      "archive_sha256": "ab410afe336e26abdb9d7755d746004f566cff990df2178cddc5669bcf01a5c8",
+      "owned_worktree_removed": true
+    }
+  ]
+}

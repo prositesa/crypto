@@ -1,0 +1,62 @@
+{
+  "case": "m60",
+  "verdict": "RED",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "selectors": [
+    "tests/safebox/attestd/test_signin.py::test_input_has_the_hard_code_grammar_even_if_the_profile_regex_is_widened[a bcd1234]"
+  ],
+  "source": {
+    "utc": "2026-12-01T07:08:02Z",
+    "head": "12585b5348dcb44e63b0f5360a238748b84ad1ed",
+    "tree": "9368901f21f3b7a44c40d9a64398081b291f9ed2",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2770,
+    "tracked_index_sha256": "9b77c08b79469a8c54927fed6d398e728945573a7f0b25bbede6e45140e4fb64"
+  },
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "skips": {},
+  "failures": [
+    {
+      "id": "attestd/test_signin.py::test_input_has_the_hard_code_grammar_even_if_the_profile_regex_is_widened[a bcd1234]",
+      "kind": "failed",
+      "fingerprint": "a9f560701456f1b637ff1b7585f532b814766c1d58f5ec9493aa174e2663b311",
+      "lines": [
+        "E   Failed: DID NOT RAISE SignInError"
+      ]
+    }
+  ],
+  "workflow_sha256": "c053d0e875043ba94b2c5f651dbf3fd8c1fc68478f57e534e897a2fd1aecc7de",
+  "runner_summary_sha256": "5457aa6d379e526690003a85d4fb64c72ad97c30dbefe521a403b40fc1dc0ed3",
+  "runner_log_sha256": "ce0c64e0642e6c7eb50055fd8e9527f5bd5e1b448d0ea11380df81f0f382f52d",
+  "workflow_tools_sha256": {
+    "_wf/claude-85437152/qualify.py": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "_wf/claude-85437152/run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+    "_wf/recorder-health-20261125/validate_selectors.py": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+  },
+  "mutation_path": "src/trader_safebox/attestd/signin.py",
+  "mutation_patch_sha256": "b2581aac4a74c6895ac13a7b4c234bd21b24b5349a7c171880cfdb3073e58f42",
+  "unchanged_test_runner_and_direct_input_blobs": {
+    "tests/safebox/attestd/test_drain.py": "ca72cb0f82897672d406073c354f91d912b27415",
+    "tests/safebox/attestd/test_signin.py": "6201ce5eba0c37db1f6d9d3e66c63ad49b6baac5",
+    "tests/safebox/attestd/test_slots.py": "3df0d7f5651947755b61203b59b3093649ee37fc",
+    "tests/unit/brain/test_login_corpus.py": "f142ccb6f503937359033cb7f326bfbb195392cb",
+    "src/trader_domain/brain_cli.py": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+    "src/trader_domain/brain_specs.py": "372aea0426885f11ffddc8130b262805e4a6aab2",
+    "src/trader_safebox/attestd/live_watch.py": "bb584c28b036682d24d3b53fa3dcb516ef7eab30",
+    "src/trader_safebox/attestd/reply.py": "c512bc61b1cc95a9774acb39d45145b587b0b72c",
+    "src/trader_safebox/attestd/slots.py": "e09519f4a177900f3ae5ef119d553ded016eb0f6",
+    "src/trader_safebox/attestd/spawn_profile.py": "534c834053bc715971db255b88d743435eabb84a",
+    "src/trader_safebox/attestd/data/deciders.toml": "9438e478a067846064c78ef454d93e6cf002ff93",
+    "scripts/linux_gate.py": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+    "pyproject.toml": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+    "src/trader_safebox/attestd/drain.py": "b7c492783ae4901fa04fa0a67ec1725debf01e2f"
+  },
+  "label": "DIAG-P7-M60-12585B-MUTANT-XB",
+  "archive": ".cache/integration/run-logs/DIAG-P7-M60-12585B-MUTANT-XB.zip",
+  "archive_sha256": "9f14b80a804ee0246d795b6318822c5cb7bfe397e450ced2622f22d4f07e203c",
+  "owned_worktree_removed": true
+}

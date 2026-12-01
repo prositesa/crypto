@@ -1,0 +1,27 @@
+{
+  "label": "DIAG-P8-MSTORE-F0BE-TB-HELD-SI5",
+  "source_head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "leg": "B",
+  "target": "test3",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "held_node": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999",
+  "hold_authority": "P6 direct coordination, timing row retained RED; no new calibration campaign",
+  "selected": [
+    "tests/architecture",
+    "tests/unit/deploy/test_ollama_model_store.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_ollama_model_store_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py",
+    "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids",
+    "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+    "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class",
+    "tests/safebox/gate/test_si5c_system.py::test_every_host_literal_of_the_safe_box_is_inside_the_allow_list",
+    "tests/safebox/gate/test_si5c_system.py::test_1000_terminal_deletes_send_zero_bytes_and_b1_still_places",
+    "tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015",
+    "tests/safebox/gate/test_si5c_system.py::test_protect_writes_obey_the_per_host_cap_and_go_first"
+  ],
+  "router_reason": "ARM native filesystem/privilege and UTF-8 affected runner controls on test3; P6 owns held SI5 timing RED and forbids rerunning that unchanged benchmark. All other affected B nodes only; explicitly non-qualifying, no phase or full B GREEN."
+}

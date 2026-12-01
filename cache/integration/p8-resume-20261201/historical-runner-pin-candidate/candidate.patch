@@ -1,0 +1,51 @@
+--- a/pregate.py
++++ b/pregate.py
+@@ -104,22 +104,35 @@
+     (1684, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_financial_source.py", None),
+     (2002, ("current_test_contract_repair", "source_sha256"), "tests/unit/service/test_default_paper_execution.py", None),
+     (2101, ("current_native_posttrain_diagnostics", "debt_read_scope_repair"), "src/trader/store/repos/paper.py", "sha256"),
++    (2174, ("current_final_acceptance",), "scripts/linux_gate.py", "runner_sha256"),
+ )
++P5_PHASE_EXIT_SHA = "d5538a673bc6d766d8e7cca7d2a80d5de599b7b72c157d7c9fca19b5f751a2c9"
++P5_HISTORICAL_CONSUMERS = {
++    "docs/evidence/phase-5/exit-evidence.json": (P5_LEDGER_SHA, "product_head", P5_LEDGER_FIELDS),
++    "docs/evidence/phase-5/phase-exit.json": (
++        P5_PHASE_EXIT_SHA, "accepted_head",
++        ((7, (), "scripts/linux_gate.py", "runner_sha256"),),
++    ),
++}
+ 
+ 
+ def verified_p5_ledger_pins(consumer, raw, read_object):
+-    """Verify the published closure record and its recorded fields against the qualified product."""
+-    if hashlib.sha256(raw).hexdigest() != P5_LEDGER_SHA:
++    """Verify only the two byte-identical published closure consumers and their exact fields."""
++    selected = P5_HISTORICAL_CONSUMERS.get(consumer)
++    if selected is None:
++        return {}
++    raw_sha, product_key, recorded_fields = selected
++    if hashlib.sha256(raw).hexdigest() != raw_sha:
+         return {}
+     try:
+         if read_object(P5_PUBLICATION_HEAD, consumer) != raw:
+             return {}
+         record = json.loads(raw)
+-        product = record["product_head"]
++        product = record[product_key]
+         lines = raw.decode("utf-8").splitlines()
+         original_hashes = {}
+         pins = {}
+-        for line_number, fields, target, leaf in P5_LEDGER_FIELDS:
++        for line_number, fields, target, leaf in recorded_fields:
+             node = record
+             for field in fields:
+                 node = node[field]
+@@ -680,7 +693,7 @@
+                         if archived_valid:
+                             notes.append(f"ARCHIVED_ORIGINAL_INPUT {f}:{n}: {stale_of[value]} at {ARCHIVED_PIN_HEAD} sha256={value}; exact reviewed consumer, not a current-file pin")
+                             continue
+-                    if f == "docs/evidence/phase-5/exit-evidence.json":
++                    if f in P5_HISTORICAL_CONSUMERS:
+                         if p5_ledger_pins is None:
+                             p5_ledger_pins = verified_p5_ledger_pins(
+                                 f, raw, lambda head, path: git(wt, "show", f"{head}:{path}", binary=True)

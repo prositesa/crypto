@@ -1,0 +1,90 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_the_child_environment_is_built_from_constants ______________
+tests/unit/brain/test_specs.py:236: in test_the_child_environment_is_built_from_constants
+    assert CLAUDE_SPEC.env_required == CLAUDE_ENV
+E   AssertionError: assert (('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')) == (('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}'))
+E     
+E     At index 2 diff: ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false') != ('DISABLE_AUTOUPDATER', '1')
+E     Right contains one more item: ('API_TIMEOUT_MS', '{api_timeout_ms}')
+E     
+E     Full diff:
+E       (
+E           (
+E               'CLAUDE_CONFIG_DIR',
+E               '{home}/.claude',
+E           ),
+E           (
+E               'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC',
+E     -         '1',
+E     -     ),
+E     -     (
+E     -         'DISABLE_AUTOUPDATER',
+E               '1',
+E           ),
+E           (
+E               'ENABLE_CLAUDEAI_MCP_SERVERS',
+E               'false',
+E           ),
+E           (
+E               'CLAUDE_CODE_MAX_RETRIES',
+E               '2',
+E           ),
+E           (
+E               'API_TIMEOUT_MS',
+E               '{api_timeout_ms}',
+E           ),
+E       )
+______________ test_render_env_gives_the_whole_claude_environment ______________
+tests/unit/brain/test_specs.py:253: in test_render_env_gives_the_whole_claude_environment
+    assert env == {
+E   AssertionError: assert {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/home/ai/claude_cli/accounts/acc_X/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'TERM': 'dumb', 'NO_COLOR': '1', 'TMPDIR': '/r/tmp', 'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'CLAUDE_CODE_MAX_RETRIES': '2', 'API_TIMEOUT_MS': '140000'} == {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/home/ai/claude_cli/accounts/acc_X/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'TERM': 'dumb', 'NO_COLOR': '1', 'TMPDIR': '/r/tmp', 'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'DISABLE_AUTOUPDATER': '1', 'ENABLE_CLAUDEAI_MCP_SERVERS': 'false', 'CLAUDE_CODE_MAX_RETRIES': '2', 'API_TIMEOUT_MS': '140000'}
+E     
+E     Common items:
+E     {'API_TIMEOUT_MS': '140000',
+E      'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',
+E      'CLAUDE_CODE_MAX_RETRIES': '2',
+E      'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude',
+E      'ENABLE_CLAUDEAI_MCP_SERVERS': 'false',
+E      'HOME': '/home/ai/claude_cli/accounts/acc_X/home',
+E      'LANG': 'C.UTF-8',
+E      'LC_ALL': 'C.UTF-8',
+E      'NO_COLOR': '1',
+E      'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin',
+E      'TERM': 'dumb',
+E      'TMPDIR': '/r/tmp',
+E      'TZ': 'UTC'}
+E     Right contains 1 more item:
+E     {'DISABLE_AUTOUPDATER': '1'}
+E     
+E     Full diff:
+E       {
+E           'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin',
+E           'HOME': '/home/ai/claude_cli/accounts/acc_X/home',
+E           'LANG': 'C.UTF-8',
+E           'LC_ALL': 'C.UTF-8',
+E           'TZ': 'UTC',
+E           'TERM': 'dumb',
+E           'NO_COLOR': '1',
+E           'TMPDIR': '/r/tmp',
+E           'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude',
+E           'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',
+E     -     'DISABLE_AUTOUPDATER': '1',
+E           'ENABLE_CLAUDEAI_MCP_SERVERS': 'false',
+E           'CLAUDE_CODE_MAX_RETRIES': '2',
+E           'API_TIMEOUT_MS': '140000',
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants
+FAILED tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment
+2 failed in 0.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T07:00:47.729890+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80068, "steps": {"snapshot": {"exit": 0, "seconds": 87.4, "tail": "{\"files\": 2771, \"directories\": 206, \"skipped\": 0}", "files": 2771, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants", "kind": "failed", "fingerprint": "21789466181e1a2fb7aba14926d7773cc1b3c64319a7f83492195c800765dbe7", "lines": ["E   AssertionError: assert (('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')) == (('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false", "E", "E     At index 2 diff: ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false') != ('DISABLE_AUTOUPDATER', '1')", "E     Right contains one more item: ('API_TIMEOUT_MS', '{api_timeout_ms}')", "E", "E     Full diff:", "E       (", "E           (", "E               'CLAUDE_CONFIG_DIR',", "E               '{home}/.claude',", "E           ),", "E           (", "E               'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC',", "E     -         '1',", "E     -     ),", "E     -     (", "E     -         'DISABLE_AUTOUPDATER',", "E               '1',", "E           ),", "E           (", "E               'ENABLE_CLAUDEAI_MCP_SERVERS',", "E               'false',", "E           ),", "E           (", "E               'CLAUDE_CODE_MAX_RETRIES',", "E               '2',", "E           ),", "E           (", "E               'API_TIMEOUT_MS',", "E               '{api_timeout_ms}',", "E           ),", "E       )"]}, {"id": "tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment", "kind": "failed", "fingerprint": "5e987970a8e5b4b9455eed47e895b3411620fb52f8e3a29351fc701a87cef525", "lines": ["E   AssertionError: assert {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/home/ai/claude_cli/accounts/acc_X/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'TERM': 'dumb', 'NO_COLOR': '1', 'TMPDIR': '/r/tmp', 'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude', 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'ENABLE_CLAUDEAI_MCP_SERVERS': 'fals", "E", "E     Common items:", "E     {'API_TIMEOUT_MS': '140000',", "E      'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',", "E      'CLAUDE_CODE_MAX_RETRIES': '2',", "E      'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude',", "E      'ENABLE_CLAUDEAI_MCP_SERVERS': 'false',", "E      'HOME': '/home/ai/claude_cli/accounts/acc_X/home',", "E      'LANG': 'C.UTF-8',", "E      'LC_ALL': 'C.UTF-8',", "E      'NO_COLOR': '1',", "E      'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin',", "E      'TERM': 'dumb',", "E      'TMPDIR': '/r/tmp',", "E      'TZ': 'UTC'}", "E     Right contains 1 more item:", "E     {'DISABLE_AUTOUPDATER': '1'}", "E", "E     Full diff:", "E       {", "E           'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin',", "E           'HOME': '/home/ai/claude_cli/accounts/acc_X/home',", "E           'LANG': 'C.UTF-8',", "E           'LC_ALL': 'C.UTF-8',", "E           'TZ': 'UTC',", "E           'TERM': 'dumb',", "E           'NO_COLOR': '1',", "E           'TMPDIR': '/r/tmp',", "E           'CLAUDE_CONFIG_DIR': '/home/ai/claude_cli/accounts/acc_X/home/.claude',", "E           'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1',", "E     -     'DISABLE_AUTOUPDATER': '1',", "E           'ENABLE_CLAUDEAI_MCP_SERVERS': 'false',", "E           'CLAUDE_CODE_MAX_RETRIES': '2',", "E           'API_TIMEOUT_MS': '140000',", "E       }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants
+  - failed: tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment
+RED DIAG-P7-M24-A9A74E-MUTANT-XB: pytest-B: 4 finding(s)

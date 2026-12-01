@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN] _
+tests/unit/brain/test_specs.py:287: in test_every_name_of_the_plan_is_forbidden_in_a_child
+    assert env_name_forbidden(name)
+E   AssertionError: assert False
+E    +  where False = env_name_forbidden('CLAUDE_CODE_OAUTH_TOKEN')
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]
+1 failed in 0.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T07:00:37.704235+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79820, "steps": {"snapshot": {"exit": 0, "seconds": 82.6, "tail": "{\"files\": 2771, \"directories\": 206, \"skipped\": 0}", "files": 2771, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]", "kind": "failed", "fingerprint": "69158f93db0cc233da70809a2510554d676aed2de9e96e41258826a03351c4b1", "lines": ["E   AssertionError: assert False", "E    +  where False = env_name_forbidden('CLAUDE_CODE_OAUTH_TOKEN')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]
+RED DIAG-P7-M29-CB9657-MUTANT-XB: pytest-B: 3 finding(s)

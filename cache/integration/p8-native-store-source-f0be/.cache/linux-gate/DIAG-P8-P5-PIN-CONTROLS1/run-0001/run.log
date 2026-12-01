@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_changed_or_missing_publication_git_object_refuses_both_records (__main__.HistoricalRunnerPins.test_changed_or_missing_publication_git_object_refuses_both_records) ... ok
+test_each_consumer_has_its_own_record_hash (__main__.HistoricalRunnerPins.test_each_consumer_has_its_own_record_hash) ... ok
+test_every_existing_field_remains_identical_to_the_original_classifier (__main__.HistoricalRunnerPins.test_every_existing_field_remains_identical_to_the_original_classifier) ... ok
+test_exact_original_publications_and_runner_are_fixture_inputs (__main__.HistoricalRunnerPins.test_exact_original_publications_and_runner_are_fixture_inputs) ... ok
+test_exact_qualified_source_head_is_used_for_each_new_runner_field (__main__.HistoricalRunnerPins.test_exact_qualified_source_head_is_used_for_each_new_runner_field) ... ok
+test_missing_qualified_source_git_object_refuses_both_records (__main__.HistoricalRunnerPins.test_missing_qualified_source_git_object_refuses_both_records) ... ok
+test_modified_record_and_wrong_literal_refuse_before_git_lookup (__main__.HistoricalRunnerPins.test_modified_record_and_wrong_literal_refuse_before_git_lookup) ... ok
+test_same_bytes_at_another_consumer_are_not_an_exception (__main__.HistoricalRunnerPins.test_same_bytes_at_another_consumer_are_not_an_exception) ... ok
+test_two_measured_runner_fields_classify_at_their_exact_lines (__main__.HistoricalRunnerPins.test_two_measured_runner_fields_classify_at_their_exact_lines) ... ok
+test_wrong_location_target_or_literal_cannot_match_a_returned_pin (__main__.HistoricalRunnerPins.test_wrong_location_target_or_literal_cannot_match_a_returned_pin) ... ok
+test_wrong_qualified_source_blob_refuses_both_records (__main__.HistoricalRunnerPins.test_wrong_qualified_source_blob_refuses_both_records) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.354s
+
+OK
+{"controls": 11, "failures": 0, "errors": 0, "candidate_only": true, "real_public_git_blob_fixtures": true, "router_contacted": false}
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T06:55:42.667757+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55816, "steps": {"snapshot": {"exit": 0, "seconds": 80.5, "tail": "{\"files\": 2801, \"directories\": 212, \"skipped\": 0}", "files": 2801, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "run": {"exit": 0, "seconds": 0.9, "tail": ""}}}

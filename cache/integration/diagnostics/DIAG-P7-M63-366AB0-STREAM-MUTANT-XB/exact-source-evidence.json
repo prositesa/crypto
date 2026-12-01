@@ -1,0 +1,59 @@
+{
+  "case": "m63-stream",
+  "verdict": "RED",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "selectors": [
+    "tests/safebox/attestd/test_signin.py::test_deadlines_cancel_and_zero_without_relaxing_the_pinned_profile[ttl]"
+  ],
+  "source": {
+    "utc": "2026-12-01T07:19:08Z",
+    "head": "366ab0f5f8a1a4eddb1f192427db3c6bcb060d88",
+    "tree": "65bdff7ef841493e2a626648cac53218f07813b6",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2770,
+    "tracked_index_sha256": "3d081c06efa01170096a70b377d9b6d93f5d8d88563dcaa48122d4789743a0d3"
+  },
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "skips": {},
+  "failures": [
+    {
+      "id": "attestd/test_signin.py::test_deadlines_cancel_and_zero_without_relaxing_the_pinned_profile[ttl]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+        "E   asyncio.exceptions.CancelledError",
+        "E   TimeoutError"
+      ]
+    }
+  ],
+  "workflow_sha256": "1be1d1f9dd26baf0f3a6124c2d9519698b9425fe48c2ff5bfa416e46bdce8238",
+  "runner_summary_sha256": "6a0ad507b4e572e5701776eea890aee52095eeac3da0efceb8cff7d8c0da4ec3",
+  "runner_log_sha256": "d7694f12df2d47a6f186789f3a57b1d0f7758ca2d4aa43c8c538eb7baa4faa33",
+  "workflow_tools_sha256": {
+    "_wf/claude-85437152/qualify.py": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "_wf/claude-85437152/run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+    "_wf/recorder-health-20261125/validate_selectors.py": "4af20a0eb3e1a2863dbcff6b68f6d26a7daa4c8a04b6ff6b13ac52b49278d309"
+  },
+  "mutation_path": "src/trader_safebox/attestd/signin.py",
+  "mutation_patch_sha256": "59fd2a2480660c3a316bcadbf96e95c9030df223ca87c0581ad7afa4c9681cd1",
+  "unchanged_test_runner_and_direct_input_blobs": {
+    "tests/safebox/attestd/test_drain.py": "ca72cb0f82897672d406073c354f91d912b27415",
+    "tests/safebox/attestd/test_signin.py": "6201ce5eba0c37db1f6d9d3e66c63ad49b6baac5",
+    "tests/safebox/attestd/test_slots.py": "3df0d7f5651947755b61203b59b3093649ee37fc",
+    "tests/unit/brain/test_login_corpus.py": "f142ccb6f503937359033cb7f326bfbb195392cb",
+    "src/trader_domain/brain_cli.py": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+    "src/trader_domain/brain_specs.py": "372aea0426885f11ffddc8130b262805e4a6aab2",
+    "src/trader_safebox/attestd/live_watch.py": "bb584c28b036682d24d3b53fa3dcb516ef7eab30",
+    "src/trader_safebox/attestd/reply.py": "c512bc61b1cc95a9774acb39d45145b587b0b72c",
+    "src/trader_safebox/attestd/slots.py": "e09519f4a177900f3ae5ef119d553ded016eb0f6",
+    "src/trader_safebox/attestd/spawn_profile.py": "534c834053bc715971db255b88d743435eabb84a",
+    "src/trader_safebox/attestd/data/deciders.toml": "9438e478a067846064c78ef454d93e6cf002ff93",
+    "scripts/linux_gate.py": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+    "pyproject.toml": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+    "src/trader_safebox/attestd/drain.py": "b7c492783ae4901fa04fa0a67ec1725debf01e2f"
+  }
+}

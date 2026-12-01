@@ -1,0 +1,23 @@
+diff --git a/src/trader_safebox/attestd/signin.py b/src/trader_safebox/attestd/signin.py
+index 8e246ac7612de4e2800abfe4772254fb381d5b94..56f9ab06c2ab3f4a70a04dc0dbb62054ffe47926 100644
+--- a/src/trader_safebox/attestd/signin.py
++++ b/src/trader_safebox/attestd/signin.py
+@@ -702,16 +702,12 @@ class SignInRelay:
+             await process.write(key.encode("ascii"))
+         reason: RelayReason | None
+         while True:
+-            remaining = deadline - loop.time()
+-            if remaining <= 0:
+-                return RelayEvent(item.session_id, RelayState.EXPIRED, reason=RelayReason.TTL)
+             idle_s = row.idle_ms / _MILLISECONDS
+             try:
+-                async with asyncio.timeout(min(remaining, idle_s)):
++                async with asyncio.timeout(idle_s):
+                     data = await process.read(_READ_BYTES)
+             except TimeoutError:
+-                reason = RelayReason.TTL if loop.time() >= deadline else RelayReason.IDLE
+-                return RelayEvent(item.session_id, RelayState.EXPIRED, reason=reason)
++                return RelayEvent(item.session_id, RelayState.EXPIRED, reason=RelayReason.IDLE)
+             if not data:
+                 reason = self._screen(item, eof=True)
+                 if reason is not None:

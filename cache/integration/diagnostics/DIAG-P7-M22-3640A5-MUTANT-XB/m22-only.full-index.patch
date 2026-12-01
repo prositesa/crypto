@@ -1,0 +1,13 @@
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+index 372aea0426885f11ffddc8130b262805e4a6aab2..b1f20df47f6cf1ec25c8efd33859792de0c4129d 100644
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -417,8 +417,6 @@ CLAUDE_ARGV: Final[tuple[str, ...]] = (
+     "{model}",
+     "--system-prompt-file",
+     "{system_file}",
+-    "--tools",
+-    "",
+     "--disallowedTools",
+     "mcp__*",
+     "--strict-mcp-config",

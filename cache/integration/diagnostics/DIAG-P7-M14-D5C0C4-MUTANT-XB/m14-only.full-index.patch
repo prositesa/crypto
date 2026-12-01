@@ -1,0 +1,14 @@
+diff --git a/src/trader_safebox/attestd/drain.py b/src/trader_safebox/attestd/drain.py
+index b7c492783ae4901fa04fa0a67ec1725debf01e2f..7729eae890ef93f695f1f96f51af91bf966f992f 100644
+--- a/src/trader_safebox/attestd/drain.py
++++ b/src/trader_safebox/attestd/drain.py
+@@ -219,8 +219,7 @@ async def drain_owned_pipes(
+     loop = asyncio.get_running_loop()
+     pair = _PipePair(loop, descriptors, limits, scan)
+     try:
+-        for descriptor in descriptors:
+-            loop.add_reader(descriptor, pair.ready, descriptor)
++        loop.add_reader(stdout_fd, pair.ready, stdout_fd)
+         await pair.finished
+     finally:
+         for descriptor in descriptors:

@@ -1,0 +1,78 @@
+{
+ "label": "QUAL-P8-MSTORE-F0BE-XB",
+ "head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+ "base": "bfa3bd59959c0c7798ed4fa7d2474aca19e50b89",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-native-store-source-f0be",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-MSTORE-F0BE-XB",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 102308,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-MSTORE-F0BE-XB.json",
+ "before": {
+  "utc": "2026-12-01T07:05:55Z",
+  "head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "tree": "0dc0aa56dfd223e7838b14a1e11d181ca47ad0e2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2800,
+  "tracked_index_sha256": "bcedd8025b7251c13c0bd23fdad1fec3f2b7eed79f2be9259b45ad47661687c3"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_ollama_model_store.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_ollama_model_store_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_ollama_model_store.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_ollama_model_store_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "pregate_stdout_sha256": "e625448373e7a701bcf7a49d923f4674ef0354bb7ac865f862e58c38c2807317",
+  "source_head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "source_tree": "0dc0aa56dfd223e7838b14a1e11d181ca47ad0e2",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/deploy/test_ollama_model_store.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_ollama_model_store_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T07:19:08Z",
+  "head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "tree": "0dc0aa56dfd223e7838b14a1e11d181ca47ad0e2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2800,
+  "tracked_index_sha256": "bcedd8025b7251c13c0bd23fdad1fec3f2b7eed79f2be9259b45ad47661687c3"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

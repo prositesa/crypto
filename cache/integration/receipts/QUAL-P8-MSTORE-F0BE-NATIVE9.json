@@ -1,0 +1,51 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-MSTORE-F0BE-NATIVE9",
+ "label": "QUAL-P8-MSTORE-F0BE-NATIVE9",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-MSTORE-F0BE-NATIVE9",
+  "--target",
+  "test3",
+  "--root-control",
+  "ollama-model-store"
+ ],
+ "before": {
+  "utc": "2026-12-01T07:01:36Z",
+  "head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "tree": "0dc0aa56dfd223e7838b14a1e11d181ca47ad0e2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2800,
+  "tracked_index_sha256": "bcedd8025b7251c13c0bd23fdad1fec3f2b7eed79f2be9259b45ad47661687c3"
+ },
+ "after": {
+  "utc": "2026-12-01T07:02:37Z",
+  "head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "tree": "0dc0aa56dfd223e7838b14a1e11d181ca47ad0e2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2800,
+  "tracked_index_sha256": "bcedd8025b7251c13c0bd23fdad1fec3f2b7eed79f2be9259b45ad47661687c3"
+ },
+ "scope": {
+  "base": "bfa3bd59959c0c7798ed4fa7d2474aca19e50b89",
+  "leg": "B",
+  "target": "test3",
+  "native_case": "ollama-model-store",
+  "qualification": "NATIVE_CASE_ONLY",
+  "pytest_leg_accepted": false,
+  "phase_accepted": false
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-MSTORE-F0BE-NATIVE9: ollama-model-store component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\QUAL-P8-MSTORE-F0BE-NATIVE9\\run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 442148
+}

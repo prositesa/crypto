@@ -1,0 +1,51 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-POSMODE-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "52bf72685b20c5be6a90872b6d5e046986bd32c3",
+ "status_before": [
+  " M src/trader/adapters/binance/recon_reads.py",
+  " M src/trader/execution/oms.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/store/repos/recon_runtime.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/exec_publication.py",
+  " M src/trader_domain/recon_model.py",
+  " M src/trader_domain/venue_models.py",
+  " M src/trader_safebox/guard/economic_state.py",
+  " M src/trader_safebox/guard/shell.py",
+  " M tests/safebox/guard/test_view_facts.py",
+  "?? src/trader/store/repos/primary_recovery.py",
+  "?? src/trader_domain/recovered_primary.py",
+  "?? tests/safebox/guard/test_lost_primary_recovery.py",
+  "?? tests/unit/recon/test_primary_recovery.py",
+  "?? tests/unit/service/lost_primary_guard_support.py",
+  "?? tests/unit/service/test_lost_primary_native.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-POSMODE-BEFORE-01A23026: pytest-B: 15 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/adapters/binance/recon_reads.py",
+  " M src/trader/execution/oms.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/store/repos/recon_runtime.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/exec_publication.py",
+  " M src/trader_domain/recon_model.py",
+  " M src/trader_domain/venue_models.py",
+  " M src/trader_safebox/guard/economic_state.py",
+  " M src/trader_safebox/guard/shell.py",
+  " M tests/safebox/guard/test_view_facts.py",
+  "?? src/trader/store/repos/primary_recovery.py",
+  "?? src/trader_domain/recovered_primary.py",
+  "?? tests/safebox/guard/test_lost_primary_recovery.py",
+  "?? tests/unit/recon/test_primary_recovery.py",
+  "?? tests/unit/service/lost_primary_guard_support.py",
+  "?? tests/unit/service/test_lost_primary_native.py"
+ ],
+ "head_after": "52bf72685b20c5be6a90872b6d5e046986bd32c3"
+}

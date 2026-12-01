@@ -1,0 +1,13 @@
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+index 372aea0426885f11ffddc8130b262805e4a6aab2..58ae72e789f213f10cbc52076573ffc6c813e7d0 100644
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -289,7 +289,7 @@ def env_name_forbidden(name: str) -> bool:
+     key name (``https_proxy``) is honoured by many tools.
+     """
+     upper = name.upper()
+-    return (
++    return upper != "CLAUDE_CODE_OAUTH_TOKEN" and (
+         upper in ENV_FORBIDDEN_NAMES
+         or upper.startswith(ENV_FORBIDDEN_PREFIXES)
+         or upper.endswith(ENV_FORBIDDEN_SUFFIXES)

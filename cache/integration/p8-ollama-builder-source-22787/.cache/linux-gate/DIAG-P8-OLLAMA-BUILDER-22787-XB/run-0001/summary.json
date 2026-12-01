@@ -1,0 +1,102 @@
+{
+ "label": "DIAG-P8-OLLAMA-BUILDER-22787-XB",
+ "head": "22787e650fd63c6de48530cb186adbede2a77258",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_build_pinned_cli_bundle.py::test_copilot_binding_stays_open_until_reviewed",
+  "failed: tests/unit/deploy/test_build_pinned_cli_bundle.py::test_named_mutant_measurement[input-directory:stat-follows-link]",
+  "failed: tests/unit/deploy/test_build_pinned_cli_bundle.py::test_named_mutant_measurement[input-directory:drop-lstat-regular]",
+  "failed: tests/unit/deploy/test_build_pinned_cli_bundle.py::test_named_mutant_measurement[input-symlink:stat-follows-link]",
+  "failed: tests/unit/deploy/test_build_pinned_cli_bundle_grok.py::test_named_mutant_measurement[bundle-encoding:bundle-gnu-format]"
+ ],
+ "started_utc": "2026-12-01T07:44:36.296874+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98384,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 102.8,
+   "tail": "{\"files\": 2802, \"directories\": 212, \"skipped\": 0}",
+   "files": 2802,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 363
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_build_pinned_cli_bundle.py::test_copilot_binding_stays_open_until_reviewed",
+      "kind": "failed",
+      "fingerprint": "a1bdfb73c50dd51ae126e817ef4a7a5761b5861c23e9b960bfdf10565d961239",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = hasattr(brain_specs, 'COPILOT_SPEC')"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_pinned_cli_bundle.py::test_named_mutant_measurement[input-directory:stat-follows-link]",
+      "kind": "failed",
+      "fingerprint": "ec9f31ad851a882431a09377c52c2231f2ccb893af0b2d6cace59d1bba49c54f",
+      "lines": [
+       "E   AssertionError: ('stat-follows-link', 'before = path.lstat()')",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('before = path.lstat()')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"The one offline B10 builder of trader.cli-bundle.v1 bundles for every approved CLI provider.\\n\\nAMENDMENT SIMPLIFY-P6-P7-P8-20261126, row P6-BRAIN/B10/CLI-BUNDLES: ONE bundle format, ONE\\nlaptop builder and ONE root verifier/installer (deploy/router/brain_cli_install.verify_bundle\\nand install_tree, with one approval row per provid"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_pinned_cli_bundle.py::test_named_mutant_measurement[input-directory:drop-lstat-regular]",
+      "kind": "failed",
+      "fingerprint": "35ee2e55cc63223f415dfa16cccfe589f487312e2e7c0180d370857ffa4bd7c6",
+      "lines": [
+       "E   AssertionError: ('drop-lstat-regular', 'if not stat.S_ISREG(before.st_mode):')",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('if not stat.S_ISREG(before.st_mode):')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"The one offline B10 builder of trader.cli-bundle.v1 bundles for every approved CLI provider.\\n\\nAMENDMENT SIMPLIFY-P6-P7-P8-20261126, row P6-BRAIN/B10/CLI-BUNDLES: ONE bundle format, ONE\\nlaptop builder and ONE root verifier/installer (deploy/router/brain_cli_install.verify_bundle\\nand install_tree, with one approval row per provid"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_pinned_cli_bundle.py::test_named_mutant_measurement[input-symlink:stat-follows-link]",
+      "kind": "failed",
+      "fingerprint": "ec9f31ad851a882431a09377c52c2231f2ccb893af0b2d6cace59d1bba49c54f",
+      "lines": [
+       "E   AssertionError: ('stat-follows-link', 'before = path.lstat()')",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('before = path.lstat()')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"The one offline B10 builder of trader.cli-bundle.v1 bundles for every approved CLI provider.\\n\\nAMENDMENT SIMPLIFY-P6-P7-P8-20261126, row P6-BRAIN/B10/CLI-BUNDLES: ONE bundle format, ONE\\nlaptop builder and ONE root verifier/installer (deploy/router/brain_cli_install.verify_bundle\\nand install_tree, with one approval row per provid"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py::test_named_mutant_measurement[bundle-encoding:bundle-gnu-format]",
+      "kind": "failed",
+      "fingerprint": "38608fc37ee043c7c6814ef93958ad951ebb5bedea3aec945a135d381e4f2d7d",
+      "lines": [
+       "E   AssertionError: ('bundle-gnu-format', 'mode=\"w\", format=tarfile.USTAR_FORMAT) as archive:')",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('mode=\"w\", format=tarfile.USTAR_FORMAT) as archive:')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"The one offline B10 builder of trader.cli-bundle.v1 bundles for every approved CLI provider.\\n\\nAMENDMENT SIMPLIFY-P6-P7-P8-20261126, row P6-BRAIN/B10/CLI-BUNDLES: ONE bundle format, ONE\\nlaptop builder and ONE root verifier/installer (deploy/router/brain_cli_install.verify_bundle\\nand install_tree, with one approval row per provid"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

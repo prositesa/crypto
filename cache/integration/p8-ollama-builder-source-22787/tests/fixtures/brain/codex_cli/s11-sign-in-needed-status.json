@@ -1,0 +1,27 @@
+{
+ "scenario": "S11",
+ "provider": "codex_cli",
+ "title": "sign-in-needed-status",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/codex/case1b-login-status-signed-out.txt (sha256 ed2f926f78c67166..., captured 2026-10-24)",
+ "derivation": "the captured line on standard error, where the CLI wrote it (standard output was empty, 0 bytes; exit 1); the original StatusParser.CODEX_LOGIN_STATUS stream predicate selects standard error; this parser corpus does not qualify account_control._report, which currently refuses parsing for exit 1",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+ "input": {
+  "kind": "status",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": [
+   "Not logged in"
+  ]
+ },
+ "expect": {
+  "reason": "PROV.NOT_SIGNED_IN",
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-INJECTION-XB",
+ "label": "QUAL-P9-INJECTION-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P9-INJECTION-XB",
+  "--",
+  "tests/unit/brain/test_discussion_material.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T07:29:36Z",
+  "head": "c052c1678642314673bae7090da5af756dc05f81",
+  "tree": "5794a9ef0684fc3580d0fb95e04238bf992aace4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "81c6d74e332b4d7ae6ef47fe887981235ab821d8fe78eefe34a5b507afb437cc"
+ },
+ "after": {
+  "utc": "2026-12-01T07:30:48Z",
+  "head": "c052c1678642314673bae7090da5af756dc05f81",
+  "tree": "5794a9ef0684fc3580d0fb95e04238bf992aace4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "81c6d74e332b4d7ae6ef47fe887981235ab821d8fe78eefe34a5b507afb437cc"
+ },
+ "scope": {
+  "base": "b5e119304de38b9d5c2cbb1994fe21d4edcc8682",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/brain/test_discussion_material.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/brain/test_discussion_material.py"
+   ],
+   "required": [
+    "tests/unit/brain/test_discussion_material.py"
+   ],
+   "pregate_stdout_sha256": "cef5bd03c241ff8a624485ed3a49b6c87f9a6231fd73160bb7983775377f9c67",
+   "source_head": "c052c1678642314673bae7090da5af756dc05f81",
+   "source_tree": "5794a9ef0684fc3580d0fb95e04238bf992aace4",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P9-INJECTION-XB: pytest-B: 13 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 308476
+}

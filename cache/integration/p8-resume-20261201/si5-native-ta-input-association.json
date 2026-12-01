@@ -1,0 +1,50 @@
+{
+  "baseline": "bfa3bd59959c0c7798ed4fa7d2474aca19e50b89",
+  "new": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "native_failure": "QUAL-P8-MSTORE-F0BE-TA",
+  "measure": {
+    "writes": 3000,
+    "p50_ms": "1.944",
+    "p99_ms": "4.174",
+    "p999_ms": "11.141",
+    "max_ms": "13.426",
+    "documents": 9,
+    "p999_limit_ms": "10.0"
+  },
+  "unchanged": {
+    "src": {
+      "old_object": "fbacef669f8bfb8602f11af9af4878119fa2777f",
+      "new_object": "fbacef669f8bfb8602f11af9af4878119fa2777f",
+      "equal": true
+    },
+    "deps": {
+      "old_object": "5d6af913f6eedd25f7a63416cbee75afb39d953d",
+      "new_object": "5d6af913f6eedd25f7a63416cbee75afb39d953d",
+      "equal": true
+    },
+    "pyproject.toml": {
+      "old_object": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "new_object": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "equal": true
+    },
+    "tests/safebox/gate/test_si5c_system.py": {
+      "old_object": "4ee4594b3954537e2c97c31832e71ab98b586368",
+      "new_object": "4ee4594b3954537e2c97c31832e71ab98b586368",
+      "equal": true
+    }
+  },
+  "changed_existing_gate_callables": [
+    "RouterJob",
+    "_RootRoleFence",
+    "_role_prepare_courier",
+    "_InstalledRoleControl",
+    "_router_role_run",
+    "router_role_inner_main",
+    "router_findings",
+    "router_role_main",
+    "router_main",
+    "_parser"
+  ],
+  "ordinary_pytest_hooks_unchanged": true,
+  "classification": "SI5 input source unchanged; measured performance RED retained, external/load cause not yet proven; P6 calibration owner decides remedy"
+}

@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/recon/test_primary_recovery.py tests/unit/service/test_lost_primary_native.py
+..                                                                       [100%]
+==================================== ERRORS ====================================
+_______ ERROR collecting tests/unit/service/test_lost_primary_native.py ________
+ImportError while importing test module '/work/tests/unit/service/test_lost_primary_native.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/service/test_lost_primary_native.py:17: in <module>
+    from tests.unit.service.test_app import settings_at
+tests/unit/service/test_app.py:65: in <module>
+    from trader.sys.service import app, brain
+src/trader/sys/service/app.py:48: in <module>
+    from trader.sys.service.admin_composition import AdminServerFactory, SafetyLifetimeRevokedError
+src/trader/sys/service/admin_composition.py:37: in <module>
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+src/trader/sys/service/execution_bootstrap.py:73: in <module>
+    from trader.sys.service.runtime_inputs import (
+src/trader/sys/service/runtime_inputs.py:63: in <module>
+    from trader.sys.service.recon_runtime import NativeLocalStateSource
+src/trader/sys/service/recon_runtime.py:22: in <module>
+    from trader.adapters.base.sbox_verbs import SboxGateReader, WriteStatusKind
+E   ImportError: cannot import name 'WriteStatusKind' from 'trader.adapters.base.sbox_verbs' (/work/src/trader/adapters/base/sbox_verbs.py)
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_lost_primary_native.py
+2 passed, 1 error in 9.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T06:58:15.170724+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 220000, "steps": {"snapshot": {"exit": 0, "seconds": 42.7, "tail": "{\"files\": 2800, \"directories\": 207, \"skipped\": 0}", "files": 2800, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_lost_primary_native.py", "kind": "collect", "fingerprint": "48f3ac941b12d1fd17bfdf4927f933c5daa53c3da717c9fc7dda5f19615d4568", "lines": ["E   ImportError: cannot import name 'WriteStatusKind' from 'trader.adapters.base.sbox_verbs' (/work/src/trader/adapters/base/sbox_verbs.py)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - collect: tests/unit/service/test_lost_primary_native.py
+RED DIAG-P6-LOST-CORE-DEADLINE-01A23026-R1: pytest-B: 2 finding(s)

@@ -1,0 +1,95 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-CONTINUE-NB",
+ "label": "QUAL-P9-CONTINUE-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P9-CONTINUE-NB",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/safebox/attestd/test_protocol.py",
+  "tests/safebox/attestd/test_render.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/service/test_paper_brain_authority.py",
+  "tests/unit/trigger/test_plan_vocab.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T06:49:20Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "after": {
+  "utc": "2026-12-01T07:11:17Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "scope": {
+  "base": "7b7afba3e0e55dacc74d4a5f2b86911d1320da7b",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/safebox/attestd/test_protocol.py",
+   "tests/safebox/attestd/test_render.py",
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/unit/brain",
+   "tests/unit/service/test_paper_brain_authority.py",
+   "tests/unit/trigger/test_plan_vocab.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ],
+   "pregate_stdout_sha256": "04dabc71feaed518227db534c93c7f26374b7ace8639515f76757935f5bebc7f",
+   "source_head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+   "source_tree": "2a178287b412e105904b47c2b31671e38a287fae",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 3,
+ "result_lines": [
+  "RED QUAL-P9-CONTINUE-NB: router pytest-B: the run could not be judged (.cache/linux-gate/QUAL-P9-CONTINUE-NB/run-0001); target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 269736
+}

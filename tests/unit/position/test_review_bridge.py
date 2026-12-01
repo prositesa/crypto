@@ -16,9 +16,10 @@ from decimal import Decimal
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.position.support import FILL_NS, HOUR_NS, make_facts
 from tests.unit.position.test_manager_runtime import _Execution, _runtime, _trade
-from tests.unit.position.test_review_due import INTERVAL_NS, TIMEOUT_NS, _Clock, _Store
+from tests.unit.position.test_review_due import INTERVAL_NS, OTHER_TRADE, TIMEOUT_NS, _Clock, _Store
 from tests.unit.risk.support import TRADE_ID
 from trader.plans import review_bridge as rb
 from trader.plans.review import (
@@ -676,5 +677,121 @@ def test_queue_journals_the_delivery_reference_the_sink_recomputes() -> None:
         (delivery,) = run.deliveries()
         assert rb._delivery_ref_of(delivery) == delivery.delivery_ref
         assert list(run.port.records) == [delivery.delivery_ref]
+
+    asyncio.run(scenario())
+
+
+def test_waiting_for_one_apply_does_not_block_an_unrelated_trade() -> None:
+    """A paused external apply leaves another trade free to reach its own apply port."""
+
+    async def scenario() -> None:
+        entered: asyncio.Queue[str] = asyncio.Queue()
+        release = asyncio.Event()
+
+        class Port(_FakePort):
+            async def current_state_ver(self, book: RiskBook, trade_ref: str) -> int | None:
+                assert book is RiskBook.PAPER
+                assert trade_ref in {TRADE_ID, OTHER_TRADE}
+                return self.version
+
+            async def apply(
+                self,
+                delivery_ref: str,
+                book: RiskBook,
+                answer: ReviewedPosition,
+                *,
+                deadline_ns: int | None = None,
+            ) -> None:
+                assert book is RiskBook.PAPER
+                assert deadline_ns is None or deadline_ns == UNIT_DEADLINE
+                if answer.trade_ref == TRADE_ID:
+                    entered.put_nowait("first_apply_waiting")
+                    await release.wait()
+                else:
+                    assert answer.trade_ref == OTHER_TRADE
+                    entered.put_nowait("unrelated_apply")
+                self.calls.append(delivery_ref)
+                self.refs.add(delivery_ref)
+
+        port = Port(0)
+        sink = ReviewApplySink(clock=_Clock(), port=port)
+        first = _unit_delivery()
+        other = replace(
+            first,
+            answer=replace(first.answer, trade_ref=OTHER_TRADE),
+            delivery_ref=content_id(
+                "rvd_", {"batch": UNIT_BATCH, "trade": OTHER_TRADE, "state_ver": 0}
+            ),
+        )
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            async with asyncio.TaskGroup() as tasks:
+                first_task = tasks.create_task(sink.intake(first))
+                checkpoint: asyncio.Handle | None = None
+                try:
+                    assert await entered.get() == "first_apply_waiting"
+                    other_task = tasks.create_task(sink.intake(other))
+                    # FIFO call_soon order gives the already-scheduled intake one turn. Its
+                    # port is immediate, so it reaches apply before this checkpoint unless
+                    # another trade's external await holds it back.
+                    checkpoint = asyncio.get_running_loop().call_soon(
+                        entered.put_nowait, "scheduler_checkpoint"
+                    )
+                    assert await entered.get() == "unrelated_apply"
+                    assert await other_task is ReviewIntake.APPLIED
+                    assert other.delivery_ref in port.refs
+                    assert not first_task.done()
+                finally:
+                    release.set()
+                    if checkpoint is not None:
+                        checkpoint.cancel()
+            assert first_task.result() is ReviewIntake.APPLIED
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("at_deadline", [False, True])
+def test_apply_admission_receives_and_enforces_the_original_prepared_deadline(
+    at_deadline: bool,
+) -> None:
+    """The owner receives the immutable deadline and checks it after its own external wait."""
+
+    async def scenario() -> None:
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        clock = _Clock()
+        received: list[int | None] = []
+
+        class Port(_FakePort):
+            async def apply(
+                self,
+                delivery_ref: str,
+                book: RiskBook,
+                answer: ReviewedPosition,
+                *,
+                deadline_ns: int | None = None,
+            ) -> None:
+                received.append(deadline_ns)
+                entered.set()
+                await release.wait()
+                if deadline_ns is not None and clock.now >= deadline_ns:
+                    return
+                await super().apply(delivery_ref, book, answer)
+
+        port = Port(0)
+        sink = ReviewApplySink(clock=clock, port=port)
+        delivery = _unit_delivery()
+        original_deadline = delivery.prepared.deadline_ns
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            async with asyncio.TaskGroup() as tasks:
+                apply_task = tasks.create_task(sink.intake(delivery))
+                try:
+                    await entered.wait()
+                    clock.now = original_deadline if at_deadline else original_deadline - 1
+                finally:
+                    release.set()
+            if not at_deadline:
+                assert apply_task.result() is ReviewIntake.APPLIED
+        assert port.calls == ([] if at_deadline else [delivery.delivery_ref])
+        assert received == [original_deadline]
 
     asyncio.run(scenario())

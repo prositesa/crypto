@@ -9,7 +9,7 @@ through the ``TradePath`` validators. All numbers are SYNTHETIC; this is HOST ev
 
 from collections.abc import Callable
 from dataclasses import replace
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
@@ -480,3 +480,42 @@ def test_trade_path_validator_refuses_a_float_r() -> None:
     data["mfe_r"] = 2.0
     with pytest.raises(ValueError, match="Decimal"):
         TradePath.model_validate(data)
+
+
+@pytest.mark.parametrize("precision", [6, 28, 60])
+def test_exact_exit_quantities_do_not_depend_on_ambient_precision(precision: int) -> None:
+    observation = _short_observation()
+    quantity = D("10.000000000000000000000000000001")
+    with localcontext() as context:
+        context.prec = precision
+        observation = replace(
+            observation,
+            profile=replace(observation.profile, quantity=quantity),
+            state=replace(observation.state, quantity=quantity),
+            exit_fills=(replace(observation.exit_fills[0], quantity=quantity),),
+        )
+    assert observation.exit_fills[0].quantity == quantity
+
+
+@pytest.mark.parametrize("precision", [6, 28, 60])
+def test_funding_amounts_remain_exact_under_ambient_precision(precision: int) -> None:
+    observation = _short_observation()
+    amount = D("0.123456789012345678901234567890")
+    funding = (
+        CashEvent(
+            event_ref="precise-payment", asset="USDT", amount=amount.copy_negate(),
+            at_ns=FILL_NS + 1, liquidity="FUNDING",
+        ),
+        CashEvent(
+            event_ref="precise-credit", asset="USDT", amount=amount,
+            at_ns=FILL_NS + 2, liquidity="FUNDING",
+        ),
+    )
+    observation = replace(observation, funding=funding)
+    with localcontext() as context:
+        context.prec = precision
+        fields = manage_record(observation)
+    assert fields.exit.funding is not None
+    assert [(item.paid, item.received) for item in fields.exit.funding] == [(amount, amount)], (
+        "ambient Decimal context rounded recorded funding"
+    )

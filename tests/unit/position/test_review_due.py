@@ -537,3 +537,34 @@ def test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_d
         assert len(producer.calls) == 1
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fast", [False, True])
+@pytest.mark.parametrize("wake", [None, ReviewWake.BTC_SHOCK])
+def test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared(
+    fast: bool, wake: ReviewWake | None
+) -> None:
+    async def scenario() -> None:
+        queue, clock, store, producer, sink = _queue()
+        position = _position(fast=fast)
+        profile = replace(
+            position.profile,
+            time_stop=replace(position.profile.time_stop, hard_hold_ns=4 * INTERVAL_NS),
+        )
+        position = replace(position, profile=profile, state=start_state(profile, fill_ns=FILL_NS))
+        await queue.observe(position, sequence=0)
+        if fast:
+            initial = await queue.run_once(producer, sink)
+            assert initial is not None and initial.purpose is ReviewPurpose.FAST_REVIEW
+        clock.now = (FILL_NS + HOUR_NS if fast else FILL_NS) + INTERVAL_NS
+        if wake is not None:
+            await queue.notice(RiskBook.PAPER, TRADE_ID, wake, sequence=1)
+        batch = await queue.run_once(producer, sink)
+        assert batch is not None and batch.purpose is ReviewPurpose.MANAGE
+        assert store.state is not None and not store.state.slots[0].wakes
+        assert getattr(batch, "wake_reasons", None) == ((wake or ReviewWake.PERIODIC,),), (
+            "the producer lost the original routine/event routing cause"
+        )
+        assert getattr(batch, "external_review_required", None) is (wake is not None)
+
+    asyncio.run(scenario())

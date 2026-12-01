@@ -8,65 +8,21 @@ Risk, Store and the native execution owner still perform their own current check
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, model_validator
 
-from trader_domain.brain_ids import EvidenceRef, RequestId, Sha256Hex
-from trader_domain.brain_management import ManagementScopeV1, ManagementTime
+from trader_domain.brain_ids import RequestId, Sha256Hex
+from trader_domain.brain_management import ManagementScopeV1
 from trader_domain.canonical_json import content_id
 from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recovered_primary import RecoveredAccountPosition
 from trader_domain.risk_intent import RiskBook
 
-_BOOT_PATTERN = r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
-_TIME_DOMAIN_PATTERN = r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$"
+__all__ = ("ManagementOperationHorizonV1", "RecoveredManagementRequest")
+
 _DELIVERY_PATTERN = r"^rvd_[0-9A-HJKMNP-TV-Z]{26}$"
-
-
-class ManagementOperationHorizonV1(BaseModel):
-    """The original Core call and native monotonic cap, never a renewed timeout.
-
-    A conservative native bracket can shorten the UTC duration. A later result or
-    reboot cannot manufacture a new bracket for this original request reference.
-    """
-
-    model_config = ConfigDict(frozen=True, strict=True, extra="forbid", hide_input_in_errors=True)
-
-    v: Literal[1] = 1
-    original_request_ref: EvidenceRef
-    issued_utc_ns: ManagementTime
-    deadline_utc_ns: ManagementTime
-    issued_mono_ns: ManagementTime
-    deadline_mono_ns: ManagementTime
-    boot_id: Annotated[StrictStr, Field(pattern=_BOOT_PATTERN)]
-    time_namespace: Annotated[StrictStr, Field(pattern=_TIME_DOMAIN_PATTERN)]
-
-    @field_validator("v", mode="before")
-    @classmethod
-    def _native_version(cls, value: object) -> object:
-        if type(value) is not int or value != 1:
-            raise ValueError("native management horizon version1 required")
-        return value
-
-    @model_validator(mode="after")
-    def _original_bounds(self) -> Self:
-        utc_duration = self.deadline_utc_ns - self.issued_utc_ns
-        mono_duration = self.deadline_mono_ns - self.issued_mono_ns
-        if utc_duration <= 0 or mono_duration <= 0 or mono_duration > utc_duration:
-            raise ValueError("original positive management horizon required")
-        return self
-
-    def remaining_ns(self, *, monotonic_ns: int, boot_id: str, time_namespace: str) -> int | None:
-        """The same native domain's remaining cap; unknown or retired domains return None."""
-        if (
-            type(monotonic_ns) is not int
-            or monotonic_ns < self.issued_mono_ns
-            or (boot_id, time_namespace) != (self.boot_id, self.time_namespace)
-            or monotonic_ns >= self.deadline_mono_ns
-        ):
-            return None
-        return self.deadline_mono_ns - monotonic_ns
 
 
 class RecoveredManagementRequest(BaseModel):

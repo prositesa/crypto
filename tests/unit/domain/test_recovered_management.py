@@ -11,6 +11,7 @@ from trader_domain.canonical_json import content_id
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
 from trader_domain.manage_vocab import ExitCategory
+from trader_domain.management_horizon import ManagementOperationHorizonV1 as NeutralHorizon
 from trader_domain.recovered_management import (
     ManagementOperationHorizonV1,
     RecoveredManagementRequest,
@@ -87,6 +88,7 @@ def recovered_request(**changes: object) -> RecoveredManagementRequest:
 
 
 def test_original_horizon_has_no_budget_after_expiry_or_reboot() -> None:
+    assert NeutralHorizon is ManagementOperationHorizonV1
     original = horizon()
     assert original.remaining_ns(monotonic_ns=101, boot_id=BOOT, time_namespace=DOMAIN) == 8999
     assert original.remaining_ns(monotonic_ns=9100, boot_id=BOOT, time_namespace=DOMAIN) is None

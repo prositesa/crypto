@@ -47,7 +47,7 @@ from trader_safebox import wire
 from trader_safebox.attestd.protocol import ProtocolError, bind_call, decode_call
 
 
-def invocation() -> BrainInvocationV1:
+def invocation(*, model_id: str = "gpt-5.2") -> BrainInvocationV1:
     pack = management_pack_of(
         book=RiskBook.PAPER,
         producer_ref="unit:actual-producer-record",
@@ -81,7 +81,7 @@ def invocation() -> BrainInvocationV1:
         pack_ref=pack.pack_ref,
         system_text=management_system_text(pack.pack_ref),
         user_text=pack.document.decode("ascii"),
-        model_id="gpt-5.2",
+        model_id=model_id,
         account_id=ACCOUNT,
         deadline_utc_ns=scope.deadline_utc_ns,
         scope_kind="MANAGEMENT",
@@ -113,7 +113,7 @@ def invocation() -> BrainInvocationV1:
 
 
 def test_actual_final_adapters_deliver_pack_reference_and_exact_management_data() -> None:
-    frame = invocation()
+    frame = invocation(model_id=protocol_tests.request().model)
     assert isinstance(frame.request, ManagementCallRequest)
     context = context_of(frame)
     payload = encode_call_payload(context, frame.request)

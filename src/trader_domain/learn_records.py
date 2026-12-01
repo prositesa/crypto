@@ -723,8 +723,7 @@ class TrainingExample(LabModel):
         if len(set(roles)) != len(roles):
             raise ValueError("each brain role occurs once in a training example")
         must_exclude = (
-            identity.origin is TrainingOrigin.MANUAL
-            or bool(self.outcome.quality_flags)
+            bool(self.outcome.quality_flags)
             or (self.context.dq_verdict not in (VerdictStatus.PASS, VerdictStatus.WARN))
             or data.fees is None
             or data.funding is None

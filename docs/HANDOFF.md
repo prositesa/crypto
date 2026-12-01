@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P9 SHARED CLAIM 2026-12-02 (Root Codex 01a23055 / win-naji): isolated registry9 candidate on Root2a75624c owns only PHASE_9_EXIT_NAMES and its PHASE_EXIT_NAMES entry in src/trader/config/keys.py, plus new tests/unit/config/test_phase9_exit_gate.py. P6 explicitly released these hunks; preserve Phase6, actual COMMON_EXIT_NAMES, future P7/P8 rows, all financial/default values, LIVE1-19 and dependency-only policy. First direct original control precedes the registration fix. No Settings default, phase_gate passed row, native or phase acceptance is produced by registration.
+
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 
 - SHARED-TOOL CLAIM 2026-12-02 (Root Codex 01a23026 / win-naji): adopt only independently reviewed enum-alias helper cb734ec1 and pregate historical-P5 classifier d991b3cf after matching actual original bytes. Actual measured financial symbolic-code false refusals and immutable historical pin references only; current/numeric/custom/unknown checks and closed P5 records remain. No skipped check, historical record edit or phase acceptance.

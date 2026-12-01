@@ -1,7 +1,7 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex d4ff / win-naji, successor to
-Codex01a20b61. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
+Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex 01a22ec1 / win-naji, successor to
+Codex d4ff. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
 through final closure (P6-RESUME-TO-FINAL-CLOSURE-20261130). This report states
 only the current position; git history keeps every earlier dated entry. A component pass, a
 diagnostic or a merge is never whole-phase acceptance: each exit needs its own evidence on the
@@ -68,6 +68,27 @@ NativeHistory.check_consumption, LockoutScope) was deleted; the budget admission
 STATUS exchange each became one shared path. These changes are static-checked only and enter the
 final train. The findings left open (P6C-8, P6C-9, P6C-10, the compose_http_app part of P6C-11)
 and the empty hooks kept for PR216-owned pins and callers are listed under "Open work".
+
+## Transfers from Phase 5
+
+PR216 merged at `69fb46ff018b`. Its final [Phase 5 report](../phase-5/report.md)
+records 18 accepted exits and the work assigned to later phases. The following obligations belong
+to this phase and remain open until their own evidence is attached.
+
+| Handoff | Evidence required from Phase 6 |
+|---|---|
+| First Core installation and the installed C3/C4 checks | Install the qualified Core and SafeBox image, run the actual role, default Gate egress and private-stream composition checks, and verify the installed isolation before key entry. Record the SI9 check executors, including CSB1/2/3/10, in P6S-25. |
+| Executed position whose original PRIMARY record is lost | On a bot-dedicated account, provide exchange-side protection immediately, reconstruct ownership from the venue's orders and fills, and reconcile before another entry. The backend and portal must both refuse GO LIVE until the SI9 repair is proven. The retained RED run is the starting evidence. |
+| Shared AI harness recovery (RC-FT27) | If the provider CLI dies while a write is in flight, record UNKNOWN_OUTCOME, retire its process tree and complete QUICK reconciliation before the next entry cycle. A retry must preserve the original order identity and prevent a second send. |
+| Default PAPER path on the release source | Requalify the P5S-39 default startup, order, durable FULL and restart/recovery nodes on the Phase 6 source in `test`. Preserve the original Phase 5 receipts and the separate PR239 risk/ACK evidence. |
+
+The controlling texts are the closing amendments in `.cache/p5-design/PLAN.md`,
+`.cache/si-design/PLAN.md` and `.cache/brain-design/PLAN.md`, the current
+[decisions](../../spec/readme-answers.md), and
+`.cache/claude-85437152/p6-remaining-20261129/HANDOVER-TO-CODEX.md`.
+Account sign-ins and real provider canaries are assigned to Phase 7/8. The U13 power-restore
+exercise belongs to Phase 20 DR1. For keyless release, retain AUTOSTART data services and verify
+them after V6, then record the real two-container PA-1/H3-G06 operation at visit A before key entry.
 
 ## Open work
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import io
 import os
 from pathlib import Path
@@ -63,3 +64,77 @@ def test_membership_observation_does_not_present_truncated_or_non_ascii_data() -
         "status": "OVERSIZE"
     }
     assert capabilities._membership_observation(b"\xff")["membership"] == {"status": "NON_ASCII"}
+
+
+def test_membership_refusal_preserves_read_and_descriptor_close_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path_open = Path.open
+    original_open = os.open
+    original_fstat = os.fstat
+    original_close = os.close
+    target_fd = -1
+
+    def membership(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if str(path) == "/proc/self/cgroup":
+            return io.BytesIO(b"0::/synthetic-non-root\n")
+        return path_open(path, *args, **kwargs)
+
+    def opening(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        nonlocal target_fd
+        fd = original_open(path, flags, *args, **kwargs)
+        if path == "/sys/fs/cgroup":
+            target_fd = fd
+        return fd
+
+    def stat_error(fd: int) -> os.stat_result:
+        if fd == target_fd:
+            raise OSError(errno.EIO, "synthetic read failure")
+        return original_fstat(fd)
+
+    def close_error(fd: int) -> None:
+        original_close(fd)
+        if fd == target_fd:
+            raise OSError(errno.EBUSY, "synthetic close failure")
+
+    monkeypatch.setattr(Path, "open", membership)
+    monkeypatch.setattr(os, "open", opening)
+    monkeypatch.setattr(os, "fstat", stat_error)
+    monkeypatch.setattr(os, "close", close_error)
+    control = SimpleNamespace(_role_active=lambda _timer: None)
+    result = capabilities.run_engine(control, 1, None, -1, -1)
+    observation = result["membership_observation"]
+    assert result["cleanup"] == "INCOMPLETE"
+    assert observation["filesystem"] == {"status": "UNAVAILABLE", "errno": errno.EIO}
+    assert observation["cleanup"] == [{"resource": "cgroup", "errno": errno.EBUSY}]
+
+
+def test_mountinfo_read_and_close_failures_are_reported_separately(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path_open = Path.open
+
+    class FailedMount:
+        def __init__(self, source: Any) -> None:
+            self.source = source
+
+        def read(self, _size: int) -> bytes:
+            raise OSError(errno.EIO, "synthetic mountinfo read failure")
+
+        def close(self) -> None:
+            self.source.close()
+            raise OSError(errno.EBUSY, "synthetic mountinfo close failure")
+
+    def opening(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if str(path) == "/proc/self/cgroup":
+            return io.BytesIO(b"0::/synthetic-non-root\n")
+        source = path_open(path, *args, **kwargs)
+        return FailedMount(source) if str(path) == "/proc/self/mountinfo" else source
+
+    monkeypatch.setattr(Path, "open", opening)
+    control = SimpleNamespace(_role_active=lambda _timer: None)
+    result = capabilities.run_engine(control, 1, None, -1, -1)
+    observation = result["membership_observation"]
+    assert result["cleanup"] == "INCOMPLETE"
+    assert observation["mountinfo"] == {"status": "UNAVAILABLE", "errno": errno.EIO}
+    assert observation["cleanup"] == [{"resource": "mountinfo", "errno": errno.EBUSY}]

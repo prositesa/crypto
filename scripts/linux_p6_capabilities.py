@@ -354,9 +354,13 @@ def _mkdir_engine_cgroup(parent_fd: int, name: str) -> dict[str, Any] | None:
     return None
 
 
-def _membership_observation(membership: bytes) -> dict[str, Any]:
+def _membership_observation(  # noqa: C901, PLR0912, PLR0915 -- Preserve each read and close result.
+    membership: bytes,
+) -> dict[str, Any]:
     """Report bounded facts from the owner process without changing its cgroup."""
     result: dict[str, Any] = {}
+    cleanup: list[dict[str, Any]] = []
+    result["cleanup"] = cleanup
     if len(membership) > _LIMIT:
         result["membership"] = {"status": "OVERSIZE"}
     else:
@@ -366,33 +370,38 @@ def _membership_observation(membership: bytes) -> dict[str, Any]:
             result["membership"] = {"status": "NON_ASCII"}
 
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    fd = -1
     try:
         fd = os.open("/sys/fs/cgroup", flags)
-        try:
-            info = os.fstat(fd)
-            vfs = os.fstatvfs(fd)
-            libc = ctypes.CDLL(None, use_errno=True)
-            filesystem = ctypes.create_string_buffer(256)
-            if libc.fstatfs(fd, ctypes.byref(filesystem)) != 0:
-                raise OSError(ctypes.get_errno(), "cgroup fstatfs")
-            result["filesystem"] = {
-                "status": "OK",
-                "magic": ctypes.c_long.from_buffer(filesystem).value,
-                "readonly": bool(vfs.f_flag & os.ST_RDONLY),
-                "device": info.st_dev,
-                "inode": info.st_ino,
-                "mode": info.st_mode,
-                "uid": info.st_uid,
-                "gid": info.st_gid,
-            }
-        finally:
-            os.close(fd)
+        info = os.fstat(fd)
+        vfs = os.fstatvfs(fd)
+        libc = ctypes.CDLL(None, use_errno=True)
+        filesystem = ctypes.create_string_buffer(256)
+        if libc.fstatfs(fd, ctypes.byref(filesystem)) != 0:
+            raise OSError(ctypes.get_errno(), "cgroup fstatfs")  # noqa: TRY301
+        result["filesystem"] = {
+            "status": "OK",
+            "magic": ctypes.c_long.from_buffer(filesystem).value,
+            "readonly": bool(vfs.f_flag & os.ST_RDONLY),
+            "device": info.st_dev,
+            "inode": info.st_ino,
+            "mode": info.st_mode,
+            "uid": info.st_uid,
+            "gid": info.st_gid,
+        }
     except OSError as error:
         result["filesystem"] = {"status": "UNAVAILABLE", "errno": error.errno or 0}
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError as error:
+                cleanup.append({"resource": "cgroup", "errno": error.errno or 0})
 
+    source = None
     try:
-        with Path("/proc/self/mountinfo").open("rb") as source:
-            raw = source.read(_LIMIT + 1)
+        source = Path("/proc/self/mountinfo").open("rb")  # noqa: SIM115 -- Record close independently.
+        raw = source.read(_LIMIT + 1)
         if len(raw) > _LIMIT:
             result["mountinfo"] = {"status": "OVERSIZE"}
         else:
@@ -409,6 +418,12 @@ def _membership_observation(membership: bytes) -> dict[str, Any]:
         result["mountinfo"] = {"status": "UNAVAILABLE", "errno": error.errno or 0}
     except UnicodeDecodeError:
         result["mountinfo"] = {"status": "NON_ASCII"}
+    finally:
+        if source is not None:
+            try:
+                source.close()
+            except OSError as error:
+                cleanup.append({"resource": "mountinfo", "errno": error.errno or 0})
     return result
 
 
@@ -431,10 +446,11 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
         with Path("/proc/self/cgroup").open("rb") as source:
             membership = source.read(_LIMIT + 1)
         if membership != b"0::/\n":
+            observation = _membership_observation(membership)
             return {
-                "cleanup": "COMPLETE",
+                "cleanup": "INCOMPLETE" if observation["cleanup"] else "COMPLETE",
                 "cgroup_create": {"status": "REFUSED_MEMBERSHIP"},
-                "membership_observation": _membership_observation(membership),
+                "membership_observation": observation,
             }
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
         base_fd = os.open(base, flags)

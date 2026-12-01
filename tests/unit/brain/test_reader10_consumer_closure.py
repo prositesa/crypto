@@ -211,20 +211,25 @@ def timed_history(journal: BrainJournal, *, closed: bool, corrupt: bool = False)
     pack = packs.evidence_pack()
     start_template = given[r.RecordKind.CYCLE_STARTED, 3]
     assert isinstance(start_template, r.CycleStartedRecordV3)
+    plan_template = given[r.RecordKind.AI_CALL_PLANNED, 1]
+    assert isinstance(plan_template, r.AiCallPlannedRecord)
     original_policy = r.CyclePolicySnapshotV1.model_validate(
         {**start_template.original_cycle_policy.model_dump(mode="python"), "horizons_s": (3600,)},
         strict=True,
     )
     start = r.CycleStartedRecordV3.model_validate(
-        {**start_template.body(), "horizons_s": (3600,), "original_cycle_policy": original_policy},
+        {
+            **start_template.body(),
+            "providers": (plan_template.provider_id,) if closed else start_template.providers,
+            "horizons_s": (3600,),
+            "original_cycle_policy": original_policy,
+        },
         strict=True,
     )
     snapshots(journal)
     opened = journal.append(start)
     if not closed:
         return start.cycle_id
-    plan_template = given[r.RecordKind.AI_CALL_PLANNED, 1]
-    assert isinstance(plan_template, r.AiCallPlannedRecord)
     plan = r.AiCallPlannedRecord.model_validate(
         {**plan_template.body(), "started_record_hash": opened.record_hash}, strict=True
     )
@@ -344,7 +349,7 @@ def test_real_reopen_reads_closed_v3_history_with_exact_original_hash_join(
         before = restored.replay()
         result = pool.persist(cycle)
         if corrupt:
-            assert result.reason is not None
+            assert result.reason == "POOL_CALL_BINDING_REFUSED"
             assert not result.record_hashes
             assert restored.replay() == before
         else:

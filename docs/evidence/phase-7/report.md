@@ -154,10 +154,26 @@ CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610
 The LOGIN timeout fixture at `ed55fd3785` adds a client that keeps its PTY open and waits
 for the helper's timeout. It checks termination of a same-group child and cleanup of the run
 directory. On `081afb101e` the x86 preflight found two stale fixture calls and a formatting
-error. After the repair, `QUAL-P7-LOGIN-TIMEOUT-D1FD92-XB` on `d1fd92f1f8` reported only
-the pending publication of the target decision on `main` (PR244). The preflight stopped
-before pytest. The archive SHA256 is `61e1555a47a34e4bd291003bef14c4df2e4badba488971dbe1db2886eaee6580`.
-The fixture's native execution and the separate composed sign-in expiry check remain open.
+error. After the repair, `QUAL-P7-LOGIN-TIMEOUT-D1FD92-XB` on `d1fd92f1f8` stopped before
+pytest pending publication of the test2 decision (archive SHA256
+`61e1555a47a34e4bd291003bef14c4df2e4badba488971dbe1db2886eaee6580`). PR244 published
+that decision on `main` at `de8d013aa9`.
+
+Four focused pytest runs on `43322935949837e12dde97ba028228ae06f4015f` each passed 89
+tests with zero failures, skips or deselections. Each terminal receipt recorded clean,
+unchanged source. The four archive digests matched the qualification results, and the
+workflow removed all four frozen worktrees.
+
+| Qualification label | Archive SHA256 |
+|---|---|
+| `QUAL-P7-LOGIN-433229-XB` | `753193260a662c62ee24ff53518ab160e56d0fb5780ac73262eaa3bb3a792493` |
+| `QUAL-P7-LOGIN-433229-XA` | `c3feb13d637e2f0647aab3d2a5e8cb6937ab7173106cc3b97a99ce14a58a7192` |
+| `QUAL-P7-LOGIN-433229-T2B` | `b264fc0ef34daf94b0b198786d1785e0dd6c2834ccd8f23c9678b46b33a668c5` |
+| `QUAL-P7-LOGIN-433229-T2A` | `5acaeb89c2766c86f67038f2bd22639a9c6be973911c376d1e0171bda81398fc` |
+
+The x86 and trader-test2 A/B commands ran ordinary pytest. The separate native
+`--root-native-pty` mode was not invoked. The composed sign-in expiry case, the Claude
+installation and restart, and the account portal still require the shared PR217 runtime.
 
 ## Required before complete Phase 7 acceptance
 

@@ -1,0 +1,44 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base de8d013aa9655bcf3d668f3bf126c43a35b3dc35 merge-base de8d013aa, HEAD 22b203e31, 29 changed files (24 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-22b203e31b-3muiaf1q
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=22b203e31b
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\brain\test_ensemble_properties.py:388: error: Argument 2 to "debit" has incompatible type "**dict[str, object]"; expected "int"  [arg-type]
+  Found 1 error in 1 file (checked 24 source files)
+ - tests/unit/brain/test_availability.py:452: unpinned subject constant trader_domain.risk_verdict.VerdictDecision.APPROVED in fixture/row/oracle
+ - tests/unit/brain/test_availability.py:452: unpinned subject constant trader_domain.risk_verdict.VerdictDecision.APPROVED_CLIPPED in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:162: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:265: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:268: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:305: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:310: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:319: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:390: unpinned subject constant trader_domain.brain_ensemble.MAX_HOPS in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:460: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:462: unpinned subject constant trader_domain.brain_ensemble.MAX_HOPS in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:504: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:595: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:644: unpinned subject constant trader_domain.brain_ensemble.SkipReason.DEBATE_CAP in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:661: unpinned subject constant trader_domain.brain_ensemble.SkipReason.DEBATE_CAP in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:663: unpinned subject constant trader_domain.brain_ensemble.SkipReason.DEBATE_CAP in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:724: unpinned subject constant trader_domain.brain_ensemble.SkipReason.DEBATE_CAP in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:806: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_debate.py:860: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:1082: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:1085: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:1092: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:200: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:203: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:400: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:525: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:729: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:836: unpinned subject constant trader_domain.brain_outputs.EntryKind.LIMIT in fixture/row/oracle
+ - tests/unit/brain/test_discussion_material.py:895: unpinned subject constant trader_domain.brain_outputs.EntryKind.LIMIT in fixture/row/oracle
+ - tests/unit/brain/test_ensemble_units.py:498: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_ensemble_units.py:515: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_ensemble_units.py:516: unpinned subject constant trader_domain.brain_catalog.Role.RISK in fixture/row/oracle
+ - tests/unit/brain/test_readviews.py:453: unpinned subject constant trader_domain.brain_ids.MAX_INT64 in fixture/row/oracle
+ - tests/unit/brain/test_readviews.py:996: unpinned subject constant trader.agent.brain.readviews.MAX_LOG_ROWS in fixture/row/oracle

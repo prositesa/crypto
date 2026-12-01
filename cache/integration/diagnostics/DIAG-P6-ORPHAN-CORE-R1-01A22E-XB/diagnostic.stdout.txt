@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/recon/test_primary_recovery.py tests/unit/service/test_native_recon_adoption.py tests/unit/recon/test_recon_fakebinance.py
+FF........................................                               [100%]
+=================================== FAILURES ===================================
+___ test_original_status_joins_all_executions_without_a_core_dispatch[0.005] ___
+tests/unit/recon/test_primary_recovery.py:65: in test_original_status_joins_all_executions_without_a_core_dispatch
+    exposure = recover_primary(result.read, BTC, client, response)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/recovered_primary.py:82: in recover_primary
+    raise PrimaryRecoveryError("RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED
+___ test_original_status_joins_all_executions_without_a_core_dispatch[0.01] ____
+tests/unit/recon/test_primary_recovery.py:65: in test_original_status_joins_all_executions_without_a_core_dispatch
+    exposure = recover_primary(result.read, BTC, client, response)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/recovered_primary.py:82: in recover_primary
+    raise PrimaryRecoveryError("RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch[0.005]
+FAILED tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch[0.01]
+2 failed, 40 passed in 67.07s (0:01:07)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T02:15:04.601480+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 230960, "steps": {"snapshot": {"exit": 0, "seconds": 77.7, "tail": "{\"files\": 2791, \"directories\": 206, \"skipped\": 0}", "files": 2791, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 69.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 40}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch[0.005]", "kind": "failed", "fingerprint": "f16a0ac69596d33e0a0ff9e0bcbc75eb32fd0991c7bbe89d16ec39a81d073d10", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED"]}, {"id": "tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch[0.01]", "kind": "failed", "fingerprint": "f16a0ac69596d33e0a0ff9e0bcbc75eb32fd0991c7bbe89d16ec39a81d073d10", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch[0.005]
+  - failed: tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch[0.01]
+RED DIAG-P6-ORPHAN-CORE-R1-01A22E-XB: pytest-B: 3 finding(s)

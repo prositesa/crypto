@@ -169,6 +169,65 @@ def test_request_refuses_invalid_bounds_and_identity(change: dict[str, Any]) -> 
         replace(request(), **change)
 
 
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.USD_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+@pytest.mark.parametrize(
+    "family", [ContractFamily.CRYPTO_PERPETUAL, ContractFamily.TRADIFI_PERPETUAL]
+)
+def test_request_accepts_each_linear_quantity_contract(
+    segment: ContractVenue, family: ContractFamily
+) -> None:
+    original = request()
+    key = InstrumentKey(segment, KEY.symbol)
+    item = replace(original, key=key, family=family)
+    assert item.key == key
+    assert item.family is family
+    assert item.context == original.context
+
+
+@pytest.mark.parametrize(
+    "family", [ContractFamily.CRYPTO_PERPETUAL, ContractFamily.TRADIFI_PERPETUAL]
+)
+def test_inverse_segment_is_refused_even_with_a_retained_family(family: ContractFamily) -> None:
+    key = InstrumentKey(ContractVenue.COIN_M, KEY.symbol)
+    with pytest.raises(ValueError, match="retained perpetual"):
+        replace(request(), key=key, family=family)
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.USD_M,
+        ContractVenue.COIN_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+@pytest.mark.parametrize(
+    "family",
+    [
+        ContractFamily.QUARTERLY_DELIVERY,
+        ContractFamily.COIN_M_PERPETUAL,
+        ContractFamily.COIN_M_DELIVERY,
+        ContractFamily.UNKNOWN,
+    ],
+)
+def test_removed_and_unknown_families_are_refused_on_every_segment(
+    segment: ContractVenue, family: ContractFamily
+) -> None:
+    key = InstrumentKey(segment, KEY.symbol)
+    with pytest.raises(ValueError, match="retained perpetual"):
+        replace(request(), key=key, family=family)
+
+
 @pytest.mark.parametrize("fault", ["gap", "forming", "mixed", "late-receipt", "future-close"])
 def test_request_refuses_noncausal_or_broken_context(fault: str) -> None:
     item = request()

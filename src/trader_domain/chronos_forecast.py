@@ -22,7 +22,7 @@ from typing import Final
 
 from trader_domain.candles import Candle, CandleKind, Timeframe
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.contract_family import ContractFamily, QuantityUnit, quantity_unit_of
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
 from trader_domain.market_models import MAX_INT64
 from trader_domain.venues import InstrumentKey
@@ -149,7 +149,12 @@ class ChronosRequest:
             raise TypeError("key and timeframe need their existing domain types")
         if not isinstance(family, ContractFamily):
             raise TypeError("family must be a ContractFamily")
-        if key.segment is ContractVenue.COIN_M or self.family not in (
+        # The canonical quantity contract distinguishes linear base/contract
+        # quantities from inverse fixed-USD contracts on every listing segment.
+        if quantity_unit_of(key.segment) not in (
+            QuantityUnit.BASE,
+            QuantityUnit.CONTRACT_LINEAR,
+        ) or self.family not in (
             ContractFamily.CRYPTO_PERPETUAL,
             ContractFamily.TRADIFI_PERPETUAL,
         ):

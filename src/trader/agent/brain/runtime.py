@@ -68,6 +68,7 @@ from trader_domain.brain_records import (
     GateVerdict,
     JournalEntry,
     ManagementReviewRecord,
+    ManagementReviewRecordV2,
     NativeAiDispatch,
     ProviderBookState,
     ProviderStateRecord,
@@ -120,6 +121,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from trader_domain.brain_pack import EvidencePack
+    from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_intent import RiskBook
 
 _TaskValue = TypeVar("_TaskValue")
@@ -533,7 +535,7 @@ class CoreInvocationProducer:
         scopes = [
             entry
             for entry in entries
-            if type(entry.record) is ManagementReviewRecord
+            if isinstance(entry.record, ManagementReviewRecord)
             and entry.record.request_id == request.request_id
         ]
         if len(scopes) != 1:
@@ -546,6 +548,12 @@ class CoreInvocationProducer:
             or original.account_id != request.account_id
             or original.model_id != request.model_id
             or original.attempt != job.attempt
+            or (
+                original.operation_horizon
+                if isinstance(original, ManagementReviewRecordV2)
+                else None
+            )
+            != job.management.operation_horizon
             or original.at_utc_ns > self.clock.now_utc_ns()
             or any(
                 isinstance(entry.record, AiCallRecordV2)
@@ -555,6 +563,19 @@ class CoreInvocationProducer:
         ):
             raise RuntimeRefusedError("MANAGEMENT_REQUEST_BINDING_REFUSED")
         return scopes[0].record_hash
+
+    def check_management_horizon(self, horizon: ManagementOperationHorizonV1) -> int:
+        """Ask the existing publisher's actual clock/domain owner; never issue a new cap."""
+        checker = getattr(self._publisher, "check_management_horizon", None)
+        if not callable(checker):
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        try:
+            remaining = checker(horizon)
+        except (OSError, RuntimeError, ValueError):
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED") from None
+        if type(remaining) is not int or remaining <= 0:
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        return remaining
 
     def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
         intent, request = self._intent(job), job.request
@@ -2628,7 +2649,11 @@ class BrainRuntime:
         request = native_request(job.request)
         if not isinstance(request, ManagementCallRequest):
             raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
-        prepared = PreparedManagementContext(request, job.management.pack)
+        prepared = PreparedManagementContext(
+            request,
+            job.management.pack,
+            operation_horizon=job.management.operation_horizon,
+        )
         if prepared.request != job.management.request:
             raise RuntimeRefusedError("MANAGEMENT_CONTEXT_REFUSED")
         CoreInvocationProducer._intent(job)  # noqa: SLF001 -- Same Core producer validates intent before its request is persisted.
@@ -2659,10 +2684,16 @@ class BrainRuntime:
             "pack_document": prepared.pack.document.decode("ascii"),
             "request_sha256": request_sha256(request),
         }
+        record_type: type[ManagementReviewRecord | ManagementReviewRecordV2] = (
+            ManagementReviewRecord
+        )
+        if prepared.operation_horizon is not None:
+            record_type = ManagementReviewRecordV2
+            fields["operation_horizon"] = prepared.operation_horizon
         if previous:
             if len(previous) != 1:
                 raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
-            expected = ManagementReviewRecord.model_validate(
+            expected = record_type.model_validate(
                 {"at_utc_ns": previous[0].record.at_utc_ns, **fields}, strict=True
             )
             if previous[0].record != expected:
@@ -2671,7 +2702,7 @@ class BrainRuntime:
             if request.deadline_utc_ns <= self.clock.now_utc_ns():
                 raise RuntimeRefusedError("DEADLINE_ELAPSED")
             self.journal.append(
-                ManagementReviewRecord.model_validate(
+                record_type.model_validate(
                     {"at_utc_ns": self.clock.now_utc_ns(), **fields}, strict=True
                 )
             )
@@ -2744,12 +2775,24 @@ class BrainRuntime:
             job.invocation,
             job.management,
         )
-        future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
-        queued = _Queued(held, future)
-        if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
+        horizon = (
+            held.management.operation_horizon
+            if isinstance(request, ManagementCallRequest) and held.management is not None
+            else None
+        )
+        deadline_mono_ns = None
+        if horizon is not None:
+            if self._invocations is None:
+                raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+            self._invocations.check(held)
+            self._invocations.check_management_horizon(horizon)
+            deadline_mono_ns = horizon.deadline_mono_ns
+        elif request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
             # Convert once for this queue lifetime. Budget retries never renew it.
             remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
-            queued.charter_deadline_mono_ns = self.clock.monotonic_ns() + remaining
+            deadline_mono_ns = self.clock.monotonic_ns() + remaining
+        future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
+        queued = _Queued(held, future, charter_deadline_mono_ns=deadline_mono_ns)
         priority = 0 if request.role is Role.FORECASTER else 1
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
         self._queued.add(request.request_id)
@@ -2778,6 +2821,7 @@ class BrainRuntime:
         request, reader = queued.job.request, self._charter_reader
         if request.purpose is not CallPurpose.DECISION or reader is None:
             return None
+        self._management_remaining(queued.job)
         self._check_prompt(queued.job)
         deadline = queued.charter_deadline_mono_ns
         if deadline is None:
@@ -2905,6 +2949,7 @@ class BrainRuntime:
             raise RuntimeRefusedError("REQUEST_CANCELLED")
         if self._closed:
             raise RuntimeRefusedError("CORE_STOPPED")
+        self._management_remaining(queued.job)
         if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
         if (
@@ -2912,6 +2957,18 @@ class BrainRuntime:
             and self.clock.monotonic_ns() >= queued.charter_deadline_mono_ns
         ):
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
+
+    def _management_remaining(self, job: BrainJob) -> int | None:
+        horizon = (
+            job.management.operation_horizon
+            if isinstance(job.request, ManagementCallRequest) and job.management is not None
+            else None
+        )
+        if horizon is None:
+            return None
+        if self._invocations is None:
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        return self._invocations.check_management_horizon(horizon)
 
     def _prepare(
         self, queued: _Queued, *, charter: CharterDigest | None = None
@@ -3166,6 +3223,17 @@ class BrainRuntime:
                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
                     + [p.debit.deadline_utc_ns + 1 for p in self._pending.values()]
                     + [
+                        now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
+                        for row in (
+                            [item[3] for item in self._queue]
+                            + [item.queued for item in self._pending.values()]
+                        )
+                        if isinstance(row.job.request, ManagementCallRequest)
+                        and row.job.management is not None
+                        and row.job.management.operation_horizon is not None
+                        and row.charter_deadline_mono_ns is not None
+                    ]
+                    + [
                         now + max(0, row.intent.expires_mono_ns - self.clock.monotonic_ns())
                         for row in self._status_rows()
                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
@@ -3184,8 +3252,13 @@ class BrainRuntime:
 
     def _expire(self, now: int) -> None:
         for key, pending in tuple(self._pending.items()):
-            if now > pending.debit.deadline_utc_ns:
-                self._refuse(pending.queued, "DEADLINE_ELAPSED")
+            refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
+            try:
+                self._management_remaining(pending.queued.job)
+            except RuntimeRefusedError as error:
+                refusal = error.code
+            if refusal is not None:
+                self._refuse(pending.queued, refusal)
                 del self._pending[key]
                 if self._canary_event is not None:
                     self._canary_event.set()
@@ -3230,7 +3303,7 @@ class BrainRuntime:
             )
             self._canaries.discard((native.provider_id, native.account_id, native.model))
             return None
-        parsed = None if pending.check is None else pending.check.check(native)
+        parsed = self._checked_result(pending, native)
         answered = (
             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
         )
@@ -3293,6 +3366,16 @@ class BrainRuntime:
         elif self._order_decision_consumer is not None:
             self._order_decision_consumer(record)
         return receipt
+
+    def _checked_result(
+        self, pending: _Pending, result: BrainCallResult
+    ) -> Parsed | Abstain | None:
+        """The original retained cap remains authoritative over the semantic-only B2 clone."""
+        try:
+            self._management_remaining(pending.queued.job)
+        except RuntimeRefusedError:
+            return Abstain(BrainReason.STALE_RESPONSE, "original management horizon is unavailable")
+        return None if pending.check is None else pending.check.check(result)
 
     def _probe_current(self, pending: _Pending) -> bool:
         """A completed probe grants readiness only in its original still-current context."""

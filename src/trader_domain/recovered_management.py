@@ -8,6 +8,7 @@ Risk, Store and the native execution owner still perform their own current check
 
 from __future__ import annotations
 
+from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Annotated, Self
 
@@ -32,21 +33,38 @@ from trader_domain.review_admissibility import review_action_refusal
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
-    from decimal import Decimal
+    from trader_domain.risk_inputs import InstrumentRiskSpec
 
 __all__ = (
     "ManagementOperationHorizonV1",
     "RecoveredManagementRequest",
+    "management_filters_from_spec",
     "normalize_recovered_review",
 )
 
 _DELIVERY_PATTERN = r"^rvd_[0-9A-HJKMNP-TV-Z]{26}$"
 
 
+def management_filters_from_spec(spec: InstrumentRiskSpec) -> ManageFilters:
+    """Use the actual MARKET filters, without entry risk or an unknown-spec default.
+
+    InstrumentRiskSpec's segment rules permit a None min_notional only for a
+    known absent rule. ManageFilters represents that absence by disabled zero.
+    A missing InstrumentRiskSpec is unknown and must not call this constructor.
+    """
+    return ManageFilters(
+        tick=spec.tick,
+        step=spec.market_step,
+        min_qty=spec.market_min_qty,
+        min_notional=Decimal(0) if spec.min_notional is None else spec.min_notional,
+        contract_size=spec.contract_size,
+    )
+
+
 def normalize_recovered_review(
     position: RecoveredAccountPosition,
     advice: ReviewV2Position,
-    filters: ManageFilters,
+    filters: ManageFilters | None,
     *,
     mark: Decimal | None,
 ) -> ManageStep | None:
@@ -72,7 +90,7 @@ def normalize_recovered_review(
     reason = ManageReason.REVIEW_INVALIDATED
     if action is ManageAction.REDUCE:
         share = advice.reduce_fraction
-        if share is None or mark is None:
+        if share is None or mark is None or filters is None:
             return None
         rounded = floor_step(Fraction(share) * Fraction(quantity), Fraction(filters.step))
         action, quantity = minimum_remainder_exit(
@@ -86,6 +104,7 @@ def normalize_recovered_review(
             or stop is None
             or current is None
             or mark is None
+            or filters is None
             or sign * (Fraction(stop) - Fraction(current)) <= 0
             or sign * (Fraction(mark) - Fraction(stop)) <= 0
             or Fraction(stop) % Fraction(filters.tick) != 0

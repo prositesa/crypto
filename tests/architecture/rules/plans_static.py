@@ -34,6 +34,7 @@ L0_PLAN_FILES: Final = frozenset(
         "plan_vocab",
         "arming",
         "plan_eval",
+        "plan_params",
         "rule_specs",
         "scan_vocab",
         "scan_features",

@@ -500,6 +500,7 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
     retained = {
         "src/trader_domain/plan_vocab.py",
         "src/trader_domain/plan_eval.py",
+        "src/trader_domain/plan_params.py",
         "src/trader_domain/scan_features.py",
         "src/trader_domain/scan_vocab.py",
         "src/trader_domain/scan_rank.py",

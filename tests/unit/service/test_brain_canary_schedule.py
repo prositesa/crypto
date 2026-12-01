@@ -399,6 +399,7 @@ def test_failed_human_future_keeps_original_debt_ahead_of_automatic_work(
                     len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
                     == 1
                 )
+            rig.channel.fail = False  # The measured outage ends before actual CancelCall cleanup.
 
     asyncio.run(run())
 
@@ -929,7 +930,10 @@ def _published_hidden_queue_snapshot(
     rig: data.CodexRig, target: _Issued, other: _Issued, channel: _HeldInvocationChannel
 ) -> None:
     assert target.job.request.request_id in rig.runtime._queued
-    assert not any(row[3].future is target.future for row in rig.runtime._queue)
+    # The original heap retains each row across I/O until that row's retirement.
+    assert [row[3].future for row in rig.runtime._queue if row[3].future is target.future] == [
+        target.future
+    ]
     assert target.job.request.request_id not in rig.runtime._pending
     assert rig.runtime._pending[other.job.request.request_id].queued.future is other.future
     assert not other.future.done()

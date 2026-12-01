@@ -3205,6 +3205,10 @@ class BrainRuntime:
                     row = self._queue[index]
                     queued = row[3]
                     attempted.add(row[2])
+                    try:
+                        self._management_remaining(queued.job)
+                    except RuntimeRefusedError as error:
+                        self._refuse(queued, error.code)
                     if queued.future.done() or queued.job.request.deadline_utc_ns < now:
                         self._refuse(queued, "DEADLINE_ELAPSED")
                     elif queued.retry_utc_ns > now or not await self._one(queued):

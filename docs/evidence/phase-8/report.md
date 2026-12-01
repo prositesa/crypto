@@ -6,7 +6,8 @@ remain dependencies for final closure. Native Phase 8 tests use `test3` when nee
 
 ## Current work and exit evidence, 2026-12-01
 
-The source incorporates main `fb3be7c710` and the Phase 8 audit fixes at `cc194cf5b8`.
+PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
+PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
 Both PR53 and PR143 heads are in its ancestry. The earlier sections below retain the
 results and limitations on the versions that produced them.
 
@@ -15,7 +16,7 @@ results and limitations on the versions that produced them.
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
 | Ollama | The loopback adapter and its synthetic generate/tags controls come from the reviewed local-adapter branch. The model builder emits a dedicated data-bundle format. The same verifier checks the earlier model envelopes against the original pinned contents. | Connect the adapter and supervised service under UID 1109. Verify installation including the third model's original release and pin. Measure the three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
 | Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. | Connect the check at the actual P6-owned launch boundary, implement the spec/parser and tool-event lockdown, and qualify the real runner and wire captures at official sign-in. |
-| Codex, Grok and Copilot | Reuse the Codex/Grok parsing and fixture work and the pinned Copilot package. The provider-by-provider table below records the original version and capture scope. | Finish missing authenticated captures, native installed-tree and runner checks, the Copilot adapter and the canaries. Determine quotas only from observed output. |
+| Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and the pinned Copilot package are available. The Copilot pre-call check binds both home variables to the leased account and verifies the environment and persistent auto-update switches. | Connect the Copilot check at the launch boundary. Finish missing authenticated captures, native installed-tree and runner checks, the Copilot parser and the canaries. Determine quotas only from observed output. |
 | Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
 
 The controlling sources are the master prompt §§79–80 and 84, ARCHITECTURE AR-P-08,
@@ -28,7 +29,10 @@ The three resident models are Qwen3.5-2B, Llama 3.2 3B and the approved Jackrong
 Qwen3.5-4B, subject to native measurement. One model serves a role per cycle. P9 owns
 routing and externally available AI quorum. A read-only check on `trader-test3` returned
 `memory.max=4294967296` and `memory.high=3758096384`. Its 4 GiB limit is below the plan's
-7–9 GB estimate for the three models. Combined residency has not been demonstrated.
+7–9 GB estimate for the three models. The three authenticated GGUF tensor sections
+occupy 6,047,452,672 bytes (5.632 GiB) on disk. Including the two projectors raises the
+total to 7,085,684,224 bytes (6.599 GiB). A native run under representative load is still
+needed to measure resident memory, context buffers and the remaining bot and CLI workload.
 
 ### Cross-phase requirements checked against the source
 
@@ -78,17 +82,26 @@ Per-provider and model receipts live under `.cache/integration/p8-resume-2026120
 projector total 3,150,343,488 bytes. Their SHA256 digests match the versioned distribution
 and its Ollama registry manifest. The upstream prompt branch contains literal
 ` .Prompt }}`. Correct rendering still needs verification before a canary. The pinned
-manifest's namespace, layers and config differ from the first two model rows. No production
-row admits this candidate yet. Cache record
+offline builder and verifier now bind the original namespace, layer types and config.
+The config declares file type `unknown` and lists the projector and template in the
+reverse of manifest order. The request adapter still excludes this candidate. Cache record
 `.cache/p8-cli-artifacts/deepseek-v4-pro-qwen3.5-4b-q4_k_m/PROVENANCE.json`,
 SHA256 `582b27a8a1d3bbf3de600603c26edddd10adcbc7408d16fb826350a7fbcd96d3`.
+
+For two fixed user messages with the same system message, the registry template yields
+the same 104-byte prefix before the response. The embedded GGUF template includes
+the supplied text and yields distinct 119-byte and 124-byte prefixes. This offline
+comparison traces the literal branches. Native Ollama prompt handling remains open.
+Receipt `model-proof/third-candidate-template-receipt.json`, SHA256
+`d81a710fa949b3acc7041aa501e1503a3ea25f57f1e7659c446042375b0fd4e0`.
 
 The first x86 diagnostic `DIAG-P8-PROVIDERS-DEC01-X1` on `50c0903fed` recorded 572
 passes, four failures and one collection error. The repaired x86 diagnostic
 `DIAG-P8-PROVIDERS-DEC01-X2` on `7254d3fb0f` passed all 79 selected cases, including
 the previously uncollected adapter and all four failed cases. Its report recorded zero skips.
 The pre-gate for `QUAL-P8-PROVIDERS-DEC01-XB1` stopped before launching the qualifying leg.
-Its only failure was the pending decision on main (coordination PR243).
+Its only failure was the then-pending decision on main. After PR243 merged, the
+pre-gate on `27ef183004` passed and selected nine paths for leg B and one for leg A.
 
 ## Audit consolidation, 2026-11-27
 

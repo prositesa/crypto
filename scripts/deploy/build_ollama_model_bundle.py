@@ -2,11 +2,13 @@
 
 Phase 8 (readme-answers P8-CODEX-COPILOT-LLAMA-20261112: the user wants Meta's Llama beside the
 approved Qwen). Brain plan B10 delivers the local model bundle (Ollama plus the model blob) the
-same way as the CLI bundles, in B14; this tool covers the model half for two closed pin rows. The
+same way as the CLI bundles, in B14; this tool covers the model half for three closed pin rows. The
 manifest size and SHA256 of that row are the values measured at the approved download
 (.cache/p8-cli-artifacts/PROVENANCE.json, local-model row, verdict VERIFIED, 2026-11-12).
 The Qwen 3.5 2b row binds its 2026-11-17 original manifest and preserves its projector and
 model from fields. The Ollama server is a separate artifact; this model tool does not install it.
+The distilled Qwen 4B row binds the approved Hugging Face registry manifest, including the
+publisher's projector, template and params verbatim. Its candidate store uses the hf.co name.
 
 Qualification, all of it before the output file exists:
 - The vendor manifest is one no-follow snapshot: lstat regular, O_NOFOLLOW open, fstat identity
@@ -81,7 +83,9 @@ STATUS_BUILT: Final = "BUNDLE_BUILT_RUNTIME_OPEN"
 # The value of trader_domain.brain_catalog ProviderId.OLLAMA (brain_catalog.py line 48).
 PROVIDER: Final = "ollama"
 QWEN_MODEL: Final = "qwen3.5:2b-q4_K_M"
-MODELS: Final = ("llama3.2:3b", QWEN_MODEL)
+DISTILLED_REPOSITORY: Final = "mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF"
+DISTILLED_MODEL: Final = f"hf.co/{DISTILLED_REPOSITORY}:Q4_K_M"
+MODELS: Final = ("llama3.2:3b", QWEN_MODEL, DISTILLED_MODEL)
 REGISTRY: Final = "registry.ollama.ai"
 NAMESPACE: Final = "library"
 MANIFEST_MEMBER: Final = "manifest.json"
@@ -184,6 +188,18 @@ PINS: Final[Mapping[str, ModelPin]] = MappingProxyType(
             model_family="qwen35",
             file_type="Q4_K_M",
         ),
+        # The approved GGUF distribution at 3b746d1e binds the model and projector LFS IDs.
+        # Q4_K_M is its published tag; its original registry config declares file_type unknown.
+        DISTILLED_MODEL: ModelPin(
+            model=DISTILLED_MODEL,
+            provider="ollama",
+            source_url=f"https://huggingface.co/v2/{DISTILLED_REPOSITORY}/manifests/Q4_K_M",
+            manifest_bytes=863,
+            manifest_sha256="97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+            licence="Apache-2.0",
+            model_family="qwen35",
+            file_type="unknown",
+        ),
     }
 )
 
@@ -256,6 +272,8 @@ def _parts(model: str) -> tuple[str, str]:
     """The registry name and tag of a model reference such as llama3.2:3b."""
     if model == QWEN_MODEL:
         return "qwen3.5", "2b-q4_K_M"
+    if model == DISTILLED_MODEL:
+        return DISTILLED_REPOSITORY, "Q4_K_M"
     match = _MODEL_TEXT.fullmatch(model)
     if match is None:
         raise QualificationError("PIN_TABLE")
@@ -263,10 +281,14 @@ def _parts(model: str) -> tuple[str, str]:
 
 
 def _source_url(name: str, tag: str) -> str:
+    if name == DISTILLED_REPOSITORY:
+        return f"https://huggingface.co/v2/{name}/manifests/{tag}"
     return f"https://{REGISTRY}/v2/{NAMESPACE}/{name}/manifests/{tag}"
 
 
 def _store_manifest(name: str, tag: str) -> str:
+    if name == DISTILLED_REPOSITORY:
+        return f"manifests/hf.co/{name}/{tag}"
     return f"manifests/{REGISTRY}/{NAMESPACE}/{name}/{tag}"
 
 
@@ -426,10 +448,19 @@ def _descriptor(value: object) -> Blob:
     return Blob(media_type, match.group(1), size)
 
 
-def _layers(value: object) -> tuple[Blob, ...]:
+def _layers(value: object, *, distilled: bool) -> tuple[Blob, ...]:
     if type(value) is not list or not 0 < len(value) <= MAX_LAYERS:
         raise QualificationError("MANIFEST_LAYER_COUNT")
     layers = tuple(_descriptor(item) for item in value)
+    if distilled:
+        if tuple(layer.media_type for layer in layers) != (
+            MODEL_MEDIA_TYPE,
+            TEMPLATE_MEDIA_TYPE,
+            PROJECTOR_MEDIA_TYPE,
+            PARAMS_MEDIA_TYPE,
+        ):
+            raise QualificationError("DISTILLED_LAYER_LAYOUT")
+        return layers
     if any(layer.media_type not in LAYER_MEDIA_TYPES for layer in layers):
         raise QualificationError("MANIFEST_LAYER_TYPE")
     kinds = [layer.media_type for layer in layers]
@@ -438,7 +469,7 @@ def _layers(value: object) -> tuple[Blob, ...]:
     return layers
 
 
-def _parse_manifest(content: bytes) -> tuple[Blob, ...]:
+def _parse_manifest(content: bytes, *, distilled: bool = False) -> tuple[Blob, ...]:
     """Return the config descriptor followed by the layers, in manifest order."""
     data = _strict_json(content, _MANIFEST_JSON)
     version = data.get("schemaVersion")
@@ -452,7 +483,7 @@ def _parse_manifest(content: bytes) -> tuple[Blob, ...]:
     config = _descriptor(data["config"])
     if config.media_type != CONFIG_MEDIA_TYPE:
         raise QualificationError("MANIFEST_CONFIG")
-    blobs = (config, *_layers(data["layers"]))
+    blobs = (config, *_layers(data["layers"], distilled=distilled))
     digests = [blob.sha256 for blob in blobs]
     if len(set(digests)) != len(digests):
         raise QualificationError("MANIFEST_DIGEST_DUPLICATE")
@@ -505,7 +536,9 @@ def _qwen_manifest(content: bytes) -> tuple[Blob, ...]:
 
 
 def _model_manifest(content: bytes, row: ModelPin) -> tuple[Blob, ...]:
-    return _qwen_manifest(content) if row.model == QWEN_MODEL else _parse_manifest(content)
+    if row.model == QWEN_MODEL:
+        return _qwen_manifest(content)
+    return _parse_manifest(content, distilled=row.model == DISTILLED_MODEL)
 
 
 def _blobs_directory(path: Path) -> None:
@@ -550,8 +583,46 @@ def _data_text(value: object) -> str | None:
     return value if type(value) is str else None
 
 
+def _distilled_config_facts(
+    config: dict[str, object], layers: tuple[Blob, ...]
+) -> dict[str, str | None]:
+    # The pinned registry orders the template before the projector in its manifest,
+    # and the projector before the template in its config diff_ids.
+    model, template, projector, params = layers
+    if config != {
+        "model_format": "gguf",
+        "model_family": "qwen35",
+        "model_families": ["qwen35"],
+        "model_type": "4.33B",
+        "file_type": "unknown",
+        "architecture": "amd64",
+        "os": "linux",
+        "config": {
+            "format": "gguf",
+            "architecture": "qwen35",
+            "parameters": "4.33B",
+            "size": "2.78B",
+        },
+        "descriptor": {"created": "2026-08-02T05:40:26.000Z"},
+        "rootfs": {
+            "type": "layers",
+            "diff_ids": [f"sha256:{blob.sha256}" for blob in (model, projector, template, params)],
+        },
+    }:
+        raise QualificationError("DISTILLED_CONFIG_FACTS")
+    return {
+        "model_format": "gguf",
+        "model_family": "qwen35",
+        "file_type": "unknown",
+        "architecture": "amd64",
+        "os": "linux",
+    }
+
+
 def _config_facts(content: bytes, layers: tuple[Blob, ...], row: ModelPin) -> dict[str, str | None]:
     config = _strict_json(content, _CONFIG_JSON)
+    if row.model == DISTILLED_MODEL:
+        return _distilled_config_facts(config, layers)
     if row.model == QWEN_MODEL:
         if (
             set(config)

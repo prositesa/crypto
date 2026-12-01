@@ -1085,7 +1085,8 @@ def test_named_mutant_turns_its_control_red(
 def test_approved_pin_is_the_measured_download() -> None:
     # RED if any approved value moves: the PROVENANCE.json local-model row of 2026-11-12 and the
     # measured config facts of its config blob.
-    assert builder.MODELS == ("llama3.2:3b", "qwen3.5:2b-q4_K_M")
+    distilled = "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M"
+    assert ("llama3.2:3b", "qwen3.5:2b-q4_K_M", distilled) == builder.MODELS
     assert {
         "llama3.2:3b": builder.ModelPin(
             model="llama3.2:3b",
@@ -1106,6 +1107,16 @@ def test_approved_pin_is_the_measured_download() -> None:
             licence="Apache-2.0",
             model_family="qwen35",
             file_type="Q4_K_M",
+        ),
+        distilled: builder.ModelPin(
+            model=distilled,
+            provider="ollama",
+            source_url="https://huggingface.co/v2/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/manifests/Q4_K_M",
+            manifest_bytes=863,
+            manifest_sha256="97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+            licence="Apache-2.0",
+            model_family="qwen35",
+            file_type="unknown",
         ),
     } == builder.PINS
 
@@ -1247,7 +1258,7 @@ def test_pin_table_is_closed_and_bound_to_its_model(
     change: Callable[[builder.ModelPin], dict[str, builder.ModelPin]],
 ) -> None:
     inputs = _prepare(tmp_path, monkeypatch)
-    table = {"qwen3.5:2b-q4_K_M": builder.PINS["qwen3.5:2b-q4_K_M"], **change(builder.PINS[MODEL])}
+    table = {**builder.PINS, **change(builder.PINS[MODEL])}
     monkeypatch.setattr(builder, "PINS", MappingProxyType(table))
     assert _outcome(builder, inputs) == "PIN_TABLE"
     assert not inputs.output.exists(follow_symlinks=False)

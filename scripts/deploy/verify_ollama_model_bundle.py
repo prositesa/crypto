@@ -26,8 +26,7 @@ size (REGTYPE, mode MEMBER_MODE, mtime 0, uid/gid 0, empty owner names, tobuf US
 strict); names must be strictly increasing (the sorted order of _stream_members); padding is
 zero; after the last member come exactly TAR_END_BLOCKS zero blocks and the RECORDSIZE fill of
 _TarSink.finish, and nothing after. The members must be exactly manifest.json, the vendor manifest
-at artifact/manifests/registry.ollama.ai/library/<name>/<tag> and artifact/blobs/sha256-<hex> for
-every descriptor.
+at the exact path of its pinned registry and artifact/blobs/sha256-<hex> for every descriptor.
 
 Content, decided after the last byte because manifest.json sorts last: the model named by
 manifest.json must be in the builder's closed MODELS and its pin row (builder._row, read at call
@@ -529,7 +528,7 @@ def _check(records: Mapping[str, _Record]) -> _Verified:
     qualified = _qualified(records, blobs, row)
     expected = builder._bundle_manifest(row, vendor, blobs, qualified)  # noqa: SLF001
     bundle_format = builder.BUNDLE_FORMAT
-    if data.get("format") == _LEGACY_MODEL_FORMAT:
+    if data.get("format") == _LEGACY_MODEL_FORMAT and model != builder.DISTILLED_MODEL:
         bundle_format = _LEGACY_MODEL_FORMAT
         expected["format"] = bundle_format
     if builder._canonical(expected) != raw:  # noqa: SLF001

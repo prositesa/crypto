@@ -38,6 +38,7 @@ from scripts.deploy import build_ollama_model_bundle as builder
 from scripts.deploy import verify_ollama_model_bundle as verifier
 
 MODEL = "llama3.2:3b"
+DISTILLED = "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M"
 STATUS = "BUNDLE_VERIFIED_RUNTIME_OPEN"
 MANIFEST_MEMBER = "manifest.json"
 VENDOR_MEMBER = "artifact/manifests/registry.ollama.ai/library/llama3.2/3b"
@@ -1198,7 +1199,7 @@ def test_named_mutant_turns_its_control_red(
 
 def test_the_builder_values_these_controls_rely_on_are_pinned() -> None:
     # RED if a builder value this file copies or bounds by literal moves.
-    assert builder.MODELS == ("llama3.2:3b", "qwen3.5:2b-q4_K_M")
+    assert builder.MODELS == ("llama3.2:3b", "qwen3.5:2b-q4_K_M", DISTILLED)
     approved = builder.PINS[MODEL]
     assert (
         approved.model,
@@ -1314,6 +1315,102 @@ def test_main_reports_and_refuses_with_closed_reasons(
         captured = capsys.readouterr()
         assert json.loads(captured.out) == {"status": "REFUSED", "reason": reason}
         assert "hidden-5b1e" not in captured.out + captured.err
+
+
+def _build_distilled(
+    root: Path, monkeypatch: pytest.MonkeyPatch, change: str = "original"
+) -> Built:
+    model = _gguf(tensors=8, values=6)
+    projector = _gguf(tensors=9, values=5)
+    template = b"{{ if .Prompt }} .Prompt }}<|im_end|>{{ end }}"
+    params = b'{"stop":["<think>",".Prompt }}<|im_end|>"]}'
+    layers: Layers = (
+        (MODEL_TYPE, model),
+        (TEMPLATE_TYPE, template),
+        ("application/vnd.ollama.image.projector", projector),
+        (PARAMS_TYPE, params),
+    )
+    rootfs = [model, projector, template, params]
+    if change == "manifest-order":
+        layers = (layers[0], layers[2], layers[1], layers[3])
+    if change == "rootfs-order":
+        rootfs = [model, template, projector, params]
+    config = _canonical(
+        {
+            "model_format": "gguf",
+            "model_family": "qwen35",
+            "model_families": ["qwen35"],
+            "model_type": "4.33B",
+            "file_type": "Q4_K_M" if change == "inferred-file-type" else "unknown",
+            "architecture": "amd64",
+            "os": "linux",
+            "config": {
+                "format": "gguf",
+                "architecture": "qwen35",
+                "parameters": "4.33B",
+                "size": "2.78B",
+            },
+            "descriptor": {"created": "2026-08-02T05:40:26.000Z"},
+            "rootfs": {"type": "layers", "diff_ids": [_digest(content) for content in rootfs]},
+        }
+    )
+    vendor = _manifest(config, layers)
+    row = dataclasses.replace(
+        builder.PINS[DISTILLED], manifest_bytes=len(vendor), manifest_sha256=_sha(vendor)
+    )
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, DISTILLED: row}))
+    blobs = root / "blobs"
+    blobs.mkdir()
+    for body in (config, *(payload for _, payload in layers)):
+        (blobs / f"sha256-{_sha(body)}").write_bytes(body)
+    manifest = root / "vendor.json"
+    manifest.write_bytes(vendor)
+    bundle = root / "model.tar.gz"
+    builder.build_bundle(DISTILLED, manifest, blobs, bundle)
+    return Built(root, bundle, gzip.decompress(bundle.read_bytes()), vendor, config, layers)
+
+
+def test_distilled_registry_bundle_preserves_publisher_bytes_and_namespace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built = _build_distilled(tmp_path, monkeypatch)
+    path = "manifests/hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/Q4_K_M"
+    members = dict(built.members())
+    expected = {f"artifact/{path}": built.vendor}
+    expected.update({_blob_name(body): body for _, body in built.contents()})
+    declared = json.loads(members.pop(MANIFEST_MEMBER))
+    assert members == expected
+    assert declared["config_facts"]["file_type"] == "unknown"
+    assert declared["projector_gguf"] == {"version": 3, "tensor_count": 9, "kv_count": 5}
+    report = verifier.verify_bundle(built.bundle)
+    assert report["model"] == DISTILLED
+    assert report["tar_sha256"] == _sha(built.tar)
+    assert report["installed"] is report["loaded"] is report["executed"] is False
+    store = report["model_store_plan"]
+    assert isinstance(store, dict)
+    assert store["rows"][0]["path"] == path
+
+    # Only the two models distributed before the new format can have a legacy envelope.
+    declared["format"] = "trader.cli-bundle.v1"
+    members[MANIFEST_MEMBER] = _canonical(declared)
+    changed = _write(built, _gzip(_pack(sorted(members.items()))))
+    assert _outcome(verifier, changed) == "BUNDLE_MANIFEST_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        ("manifest-order", "DISTILLED_LAYER_LAYOUT"),
+        ("rootfs-order", "DISTILLED_CONFIG_FACTS"),
+        ("inferred-file-type", "DISTILLED_CONFIG_FACTS"),
+    ],
+)
+def test_distilled_registry_bundle_rejects_changed_distribution_facts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str, reason: str
+) -> None:
+    with pytest.raises(builder.QualificationError, match=f"^{reason}$"):
+        _build_distilled(tmp_path, monkeypatch, change)
+    assert not (tmp_path / "model.tar.gz").exists()
 
 
 QWEN_MODEL = "qwen3.5:2b-q4_K_M"

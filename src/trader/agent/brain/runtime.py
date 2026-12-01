@@ -2625,6 +2625,22 @@ class BrainRuntime:
             )
         )
 
+    def management_review_submission(self, request_id: str) -> JournalEntry | None:
+        """Read one durable original request, without admission or delivery authority.
+
+        Expiry/restart cannot renew the retained scope or operation horizon.
+        A broken or closed journal refuses through its existing replay owner.
+        """
+        originals = [
+            entry
+            for entry in self.journal.replay()
+            if isinstance(entry.record, ManagementReviewRecord)
+            and entry.record.request_id == request_id
+        ]
+        if len(originals) > 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        return originals[0] if originals else None
+
     def submit_management_review_job(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         """Persist the real recovered review before the existing queue may debit it.
 

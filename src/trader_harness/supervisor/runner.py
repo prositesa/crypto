@@ -1,7 +1,7 @@
 """Typed B6 call coordination, with no CLI/backend implementation.
 
 Brain AMENDMENT 6 makes attestd and the IMAGE helper the execution owners. This
-component therefore passes only BrainCallRequest to an explicit port, never argv,
+component therefore passes only NativeBrainRequest to an explicit port, never argv,
 environment overrides, process handles or a claimed attestation. It performs local
 admission and response correlation, and never retries or switches accounts.
 
@@ -21,7 +21,14 @@ from pydantic_core import PydanticSerializationError
 from trader_domain.brain_cli import classify_attestd_tool_fault
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    ManagementCallRequest,
+    NativeBrainRequest,
+    native_request,
+)
 from trader_domain.clock import Clock
 from trader_harness.supervisor.attest_client import AuthenticatedCallFault
 from trader_harness.supervisor.attest_output import ADMISSION_CODES, PreSpawnCode, PreSpawnFault
@@ -65,15 +72,15 @@ class CallPort(Protocol):
     """The authenticated attestd boundary, including refusals before any spawn."""
 
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> BrainCallResult | AuthenticatedCallFault | PreSpawnFault: ...
 
 
-def _native_request(value: BrainCallRequest) -> BrainCallRequest | AdmissionRefusal:
-    if type(value) is not BrainCallRequest:
+def _native_request(value: NativeBrainRequest) -> NativeBrainRequest | AdmissionRefusal:
+    if type(value) not in {BrainCallRequest, ManagementCallRequest}:
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "request_type")
     try:
-        return BrainCallRequest.model_validate_json(value.model_dump_json(warnings="error"))
+        return native_request(value)
     except (ValidationError, PydanticSerializationError, ValueError, TypeError):
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "request_invalid")
 
@@ -104,7 +111,7 @@ class BrainRunner:
         return self._scope
 
     def _admit(
-        self, request: BrainCallRequest, run_dir: Path, started_ns: int
+        self, request: NativeBrainRequest, run_dir: Path, started_ns: int
     ) -> AdmissionRefusal | None:
         spec = self._scope.spec
         if request.account_id != self._scope.account_id:
@@ -119,7 +126,7 @@ class BrainRunner:
             request, run_dir, started_ns
         )
 
-    def _prompt_refusal(self, request: BrainCallRequest) -> AdmissionRefusal | None:
+    def _prompt_refusal(self, request: NativeBrainRequest) -> AdmissionRefusal | None:
         spec = self._scope.spec
         for text in (request.system_text, request.user_text):
             if _SECRET.search(text) is not None:
@@ -132,7 +139,7 @@ class BrainRunner:
         return None
 
     def _environment_refusal(
-        self, request: BrainCallRequest, run_dir: Path, started_ns: int
+        self, request: NativeBrainRequest, run_dir: Path, started_ns: int
     ) -> AdmissionRefusal | None:
         spec = self._scope.spec
         api_timeout_ms = None
@@ -150,7 +157,7 @@ class BrainRunner:
 
     def _correlate(
         self,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         result: BrainCallResult,
         started_ns: int,
         started_mono_ns: int,
@@ -172,7 +179,7 @@ class BrainRunner:
 
     def _response_time(
         self,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         result: BrainCallResult,
         started_ns: int,
         started_mono_ns: int,
@@ -190,7 +197,7 @@ class BrainRunner:
         return None
 
     async def run(
-        self, request: BrainCallRequest, *, run_dir: Path
+        self, request: NativeBrainRequest, *, run_dir: Path
     ) -> BrainCallResult | AdmissionRefusal:
         """Admit once, await the port once, validate and correlate; never retry.
 
@@ -219,7 +226,7 @@ class BrainRunner:
     async def _call(
         self,
         execution: CallPort,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         started_ns: int,
         started_mono_ns: int,
     ) -> BrainCallResult | AdmissionRefusal:
@@ -238,7 +245,7 @@ class BrainRunner:
         return result if refused is None else refused
 
     def _prespawn_refusal(
-        self, request: BrainCallRequest, fault: PreSpawnFault
+        self, request: NativeBrainRequest, fault: PreSpawnFault
     ) -> AdmissionRefusal:
         if fault.provider_id != self._scope.spec.provider.value:
             return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "prespawn_scope")
@@ -270,7 +277,7 @@ class BrainRunner:
         return AdmissionRefusal(reason, detail)
 
     def _fault_refusal(
-        self, request: BrainCallRequest, value: AuthenticatedCallFault
+        self, request: NativeBrainRequest, value: AuthenticatedCallFault
     ) -> AdmissionRefusal:
         try:
             fault = value.consume_for(

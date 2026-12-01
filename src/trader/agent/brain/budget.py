@@ -15,10 +15,14 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     AiCallRecord,
+    AiCallRecordV2,
     AiDispatchRecord,
+    AiDispatchRecordV2,
     BrainAdminRecord,
     CheckStatus,
     JournalEntry,
+    NativeAiCall,
+    NativeAiDispatch,
     ProviderBookState,
     ProviderStateRecord,
     read_entry,
@@ -65,16 +69,16 @@ def _time(value: object) -> int:
 
 def _debits(
     entries: tuple[JournalEntry, ...],
-) -> tuple[dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
-    dispatched: dict[str, AiDispatchRecord] = {}
-    completed: dict[str, AiCallRecord] = {}
+) -> tuple[dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
+    dispatched: dict[str, NativeAiDispatch] = {}
+    completed: dict[str, NativeAiCall] = {}
     for entry in entries:
         record = entry.record
-        if isinstance(record, AiDispatchRecord):
+        if isinstance(record, (AiDispatchRecord, AiDispatchRecordV2)):
             if record.request_id in dispatched or record.request_id in completed:
                 raise JournalBrokenError
             dispatched[record.request_id] = record
-        elif isinstance(record, AiCallRecord):
+        elif isinstance(record, (AiCallRecord, AiCallRecordV2)):
             if record.request_id in completed:
                 raise JournalBrokenError
             debit = dispatched.get(record.request_id)
@@ -92,11 +96,16 @@ def _debits(
                 record.purpose,
             ):
                 raise JournalBrokenError
+            if debit is not None and (
+                (debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
+                != (record.scope if isinstance(record, AiCallRecordV2) else None)
+            ):
+                raise JournalBrokenError
             completed[record.request_id] = record
     return dispatched, completed
 
 
-def _repair_scope(record: AiDispatchRecord) -> tuple[object, ...]:
+def _repair_scope(record: NativeAiDispatch) -> tuple[object, ...]:
     return (
         record.provider_id,
         record.account_id,
@@ -115,10 +124,11 @@ def _repair_scope(record: AiDispatchRecord) -> tuple[object, ...]:
         record.context_generation,
         record.context_sha256,
         record.deadline_utc_ns,
+        record.scope if isinstance(record, AiDispatchRecordV2) else None,
     )
 
 
-def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
+def _checked_original(debit: NativeAiDispatch, result: NativeAiCall) -> bool:
     declared = (
         result.request_id,
         result.cycle_id,
@@ -151,6 +161,8 @@ def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
     )
     return (
         declared == original
+        and (result.scope if isinstance(result, AiCallRecordV2) else None)
+        == (debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
         and result.result.outcome is CallOutcome.OK
         and result.check is CheckStatus.ABSTAIN
         and result.check_reason is BrainReason.INVALID_OUTPUT
@@ -164,9 +176,9 @@ def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
 
 
 def _invalid_repair(
-    record: AiDispatchRecord,
-    dispatches: dict[str, AiDispatchRecord],
-    completed: dict[str, AiCallRecord],
+    record: NativeAiDispatch,
+    dispatches: dict[str, NativeAiDispatch],
+    completed: dict[str, NativeAiCall],
 ) -> bool:
     # An attempt number supplied by a caller is never enough. Only the actual
     # native journal's real debit + Core-checked invalid result can exempt this
@@ -250,7 +262,7 @@ class CallBudget:
 
     def _ledger(
         self, now: int
-    ) -> tuple[tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
+    ) -> tuple[tuple[JournalEntry, ...], dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
         entries = self._journal.replay()
         if any(entry.record.at_utc_ns > now for entry in entries):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
@@ -295,8 +307,8 @@ class CallBudget:
     @staticmethod
     def _calls(
         provider: ProviderId,
-        dispatches: dict[str, AiDispatchRecord],
-        completed: dict[str, AiCallRecord],
+        dispatches: dict[str, NativeAiDispatch],
+        completed: dict[str, NativeAiCall],
     ) -> tuple[int, ...]:
         # Legacy completed v1 calls still count; adding dispatch records never double-debits them.
         return tuple(
@@ -353,7 +365,7 @@ class CallBudget:
         account: str,
         limits: ProviderBudget,
         ledger: tuple[
-            tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]
+            tuple[JournalEntry, ...], dict[str, NativeAiDispatch], dict[str, NativeAiCall]
         ],
         now: int,
     ) -> int:
@@ -379,16 +391,16 @@ class CallBudget:
             raise BudgetRefusedError(BrainReason.DISABLED)
         return cadence
 
-    def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord:
-        if type(record) is not AiDispatchRecord:
+    def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch:
+        if type(record) not in {AiDispatchRecord, AiDispatchRecordV2}:
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         held = read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
-        if type(held) is not AiDispatchRecord:
+        if type(held) is not AiDispatchRecord and type(held) is not AiDispatchRecordV2:
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
         if held.at_utc_ns > now or held.deadline_utc_ns < now:
             raise BudgetRefusedError(BrainReason.LATE)
-        held = AiDispatchRecord.model_validate(
+        held = type(record).model_validate(
             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
         )
         limits = self._settings.budget(held.provider_id)

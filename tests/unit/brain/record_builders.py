@@ -27,6 +27,7 @@ from tests.unit.brain.discussion_builders import (
     score_snapshot,
     weights,
 )
+from tests.unit.brain.management_builders import management_review_record
 from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
 from trader_domain.brain_catalog import UID_OF, Role, TermsStatus
 from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
@@ -378,6 +379,7 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
         )
     )
     records.extend((installation_observation(), version_consumption()))
+    records.append(management_review_record())
     return {record.kind: record for record in records}
 
 

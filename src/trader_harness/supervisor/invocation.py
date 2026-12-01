@@ -19,7 +19,6 @@ from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_specs import ProviderSpec
 from trader_domain.brain_wire import (
-    BrainCallRequest,
     BrainCallResult,
     BrainInvocationV1,
     BrainReason,
@@ -29,6 +28,7 @@ from trader_domain.brain_wire import (
     InvocationReplayGuard,
     LinkFrame,
     LinkVerb,
+    NativeBrainRequest,
     RunnerHello,
 )
 from trader_domain.clock import NS_PER_S, Clock
@@ -207,7 +207,7 @@ class _WorkPort:
         self._client = client
 
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> BrainCallResult | AuthenticatedCallFault | PreSpawnFault:
         value = await self._client.execute(request)
         if isinstance(value, ProbeOutput):

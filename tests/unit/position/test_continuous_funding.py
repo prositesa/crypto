@@ -10,7 +10,7 @@ text is risk_money's record contract and is read as its exact Decimal.
 """
 
 from dataclasses import replace
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
@@ -25,12 +25,18 @@ from tests.unit.position.support import (
     make_short,
     make_state,
 )
+from trader_domain import manage_eval as management
+from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_eval import continuous_funding_close_due, decide_manage, funding_close_due
 from trader_domain.manage_vocab import (
     ContinuousFundingFacts,
+    ExitProfile,
     HoldNote,
     ManageAction,
+    ManageFacts,
+    ManageFilters,
     ManageReason,
+    ManageState,
     TrailSpec,
     Truth,
 )
@@ -40,6 +46,43 @@ D = Decimal
 NOW = FILL_NS + HOUR_NS
 MAX_RATE = D("0.005")
 MIN_RATE = D("-0.005")
+
+# Public capture: kr-design/quant-xarb/hist/kr_fund_NEAR.json, original rates index398 onward.
+# SHA256 f1578a8fd69897fc7909f8c66b01d03a312d4871e153a2ee2922f2ca5112531c.
+# These are 24 OBSERVED hourly rate rows, not account-log observations. The missing 2025-11-01
+# 16:00Z/17:00Z intervals are not zero-filled. The model holds notional constant and settles only
+# these sampled rows; 24 observed one-hour intervals lie inside a 26-hour calendar span. The
+# retained plan's "hour20" is zero-based row20 (2025-11-01T20:00Z), not elapsed hour20.
+NEAR_ROWS = (
+    (0, "2025-10-31T22:00:00Z", "-0.000000992065277778"),
+    (1, "2025-10-31T23:00:00Z", "-0.000008321268055556"),
+    (2, "2025-11-01T00:00:00Z", "0.000033101851388889"),
+    (3, "2025-11-01T01:00:00Z", "0.000015331519444444"),
+    (4, "2025-11-01T02:00:00Z", "-0.000043114798611111"),
+    (5, "2025-11-01T03:00:00Z", "0.000020489591666667"),
+    (6, "2025-11-01T04:00:00Z", "-0.000060002330555556"),
+    (7, "2025-11-01T05:00:00Z", "0.000023499091666667"),
+    (8, "2025-11-01T06:00:00Z", "0.000002362679166667"),
+    (9, "2025-11-01T07:00:00Z", "0.000009116640277778"),
+    (10, "2025-11-01T08:00:00Z", "-0.000002579834722222"),
+    (11, "2025-11-01T09:00:00Z", "0.000011357633333333"),
+    (12, "2025-11-01T10:00:00Z", "-0.000020755384722222"),
+    (13, "2025-11-01T11:00:00Z", "0.000002701554166667"),
+    (14, "2025-11-01T12:00:00Z", "0.000009976431944444"),
+    (15, "2025-11-01T13:00:00Z", "0.000015393768055556"),
+    (16, "2025-11-01T14:00:00Z", "-0.000016535747222222"),
+    (17, "2025-11-01T15:00:00Z", "-0.000017693391666667"),
+    (20, "2025-11-01T18:00:00Z", "0.0025"),
+    (21, "2025-11-01T19:00:00Z", "0.0025"),
+    (22, "2025-11-01T20:00:00Z", "0.0025"),
+    (23, "2025-11-01T21:00:00Z", "0.0025"),
+    (24, "2025-11-01T22:00:00Z", "0.0025"),
+    (25, "2025-11-01T23:00:00Z", "0.0025"),
+)
+NEAR_START_NS = 1_761_948_000_000_000_000
+NEAR_NOTIONAL = D("49.6825")  # Original refuter: E198.73 x0.25, before display rounding.
+NEAR_RISK = D("0.99365")  # Original refuter: E198.73 x0.005.
+NEAR_CUMULATIVE = "the sampled NEAR cumulative rule first closes at row20 net of credits"
 
 
 def _hourly(rate: Decimal, prediction: Decimal | None) -> HourlyFunding:
@@ -299,3 +342,130 @@ def test_normalized_decimal_input_limits_are_safe_at_the_equal_bounds() -> None:
     boundary = D("1.123456789012345678901234567890123456789")
     assert len(boundary.as_tuple().digits) == 40
     assert _reading(_funding(adverse_paid_since_entry_usd=boundary)) is Truth.FALSE
+
+
+@pytest.mark.parametrize("field", ["adverse_paid_since_entry_usd", "adverse_unrealised_usd"])
+def test_signed_net_funding_credit_is_retained_before_the_exit_check(field: str) -> None:
+    """Synthetic normalized debits5 and credit0.2 net to4.8, before the next0.1 cost."""
+    changes = {"adverse_paid_since_entry_usd": D(5), "adverse_unrealised_usd": D(5)}
+    changes[field] = D("-0.2")
+    funding = _funding(**changes)
+    assert getattr(funding, field) == D("-0.2")
+    assert Fraction(5) - Fraction("0.2") + Fraction("0.1") == Fraction("4.9")
+    assert _reading(funding) is Truth.FALSE
+
+
+def _check_sampled_near_net_cost() -> None:
+    """Modelled payments on captured rows only; never account-log or missing-hour evidence."""
+    profile = make_profile(
+        entry_price=NEAR_NOTIONAL,
+        stop=NEAR_NOTIONAL - NEAR_RISK,
+        quantity=D(1),
+        trail=TrailSpec(exchange_trail=False),
+    )
+    state = management.start_state(profile, fill_ns=NEAR_START_NS)
+    net_paid = Fraction(0)
+    results: list[Truth] = []
+    close: tuple[int, str, Fraction] | None = None
+    for index, (elapsed_hours, timestamp, rate_text) in enumerate(NEAR_ROWS):
+        rate = D(rate_text)
+        published = NEAR_START_NS + elapsed_hours * HOUR_NS
+        # The actual expected cost is kept as an exact Fraction. This conversion terminates
+        # exactly and does not depend on the ambient Decimal context or product arithmetic.
+        with localcontext() as context:
+            context.prec = 50
+            paid = D(net_paid.numerator) / D(net_paid.denominator)
+        assert Fraction(paid) == net_paid
+        funding = _funding(
+            adverse_paid_since_entry_usd=paid,
+            adverse_unrealised_usd=D(0),
+            hourly=_hourly(rate, None),
+            published_ns=published,
+            next_publication_ns=published + HOUR_NS,
+        )
+        facts = make_facts(now_ns=published, mark=NEAR_NOTIONAL, funding=funding)
+        result = management.continuous_funding_close_due(profile, state, facts, make_filters())
+        results.append(result)
+        if result is Truth.TRUE:
+            close = (index, timestamp, net_paid / Fraction(NEAR_RISK))
+            break
+        # Only the completed modelled interval enters the next publication's cost. The
+        # just-published coming-hour rate is not paid yet, and no next row is inspected here.
+        net_paid += Fraction(rate) * Fraction(NEAR_NOTIONAL)
+    assert results == [Truth.FALSE] * 20 + [Truth.TRUE], NEAR_CUMULATIVE
+    assert close == (
+        20,
+        "2025-11-01T20:00:00Z",
+        Fraction("0.2486667970138889"),
+    ), NEAR_CUMULATIVE
+    payments_r = [
+        Fraction(rate) * Fraction(NEAR_NOTIONAL) / Fraction(NEAR_RISK) for _, _, rate in NEAR_ROWS
+    ]
+    assert max(payments_r) == Fraction("0.125")
+    assert sum(payments_r, Fraction(0)) == Fraction("0.7486667970138889")
+
+
+def test_sampled_near_net_cost_golden_kills_per_payment_rule(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _check_sampled_near_net_cost()
+    original = management.continuous_funding_close_due
+
+    def per_payment(
+        profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
+    ) -> Truth:
+        assert isinstance(facts.funding, ContinuousFundingFacts)
+        funding = replace(
+            facts.funding, adverse_paid_since_entry_usd=D(0), adverse_unrealised_usd=D(0)
+        )
+        return original(profile, state, replace(facts, funding=funding), filters)
+
+    monkeypatch.setattr(management, "continuous_funding_close_due", per_payment)
+    with pytest.raises(AssertionError, match=NEAR_CUMULATIVE):
+        _check_sampled_near_net_cost()
+
+
+def test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The captured rate units plus a SYNTHETIC net-paid0.01 distinguish even a capped error."""
+    profile = make_profile(
+        entry_price=D(49), stop=D("48.01"), quantity=D(1), trail=TrailSpec(exchange_trail=False)
+    )
+    hourly = HourlyFunding(
+        relative_rate=D("0.0000191"),
+        relative_prediction=D("0.0000191"),
+        absolute_rate=D("1.5668"),
+        absolute_prediction=D("1.5668"),
+    )
+    funding = _funding(hourly=hourly, adverse_paid_since_entry_usd=D("0.01"))
+    facts = make_facts(now_ns=NOW, mark=D(49), funding=funding)
+    assert Fraction("0.01") + Fraction("0.0000191") * 49 == Fraction("0.0109359")
+    assert Fraction("0.01") + Fraction("0.005") * 49 == Fraction("0.255")
+    assert Fraction("0.0109359") < Fraction("0.2475") < Fraction("0.255")
+    message = "a capped absolute funding amount must not become the relative rate"
+
+    def control() -> None:
+        actual = management.continuous_funding_close_due(
+            profile, make_state(profile), facts, make_filters()
+        )
+        assert actual is Truth.FALSE, message
+
+    control()
+    original_rate = management.adverse_hourly_rate
+
+    def absolute_as_relative(
+        side: PositionDirection, hourly: HourlyFunding, caps: FundingCaps
+    ) -> Decimal:
+        assert hourly.absolute_rate is not None
+        assert hourly.absolute_prediction is not None
+        wrong = replace(
+            hourly,
+            relative_rate=hourly.absolute_rate,
+            relative_prediction=hourly.absolute_prediction,
+        )
+        return original_rate(side, wrong, caps)
+
+    monkeypatch.setattr(management, "adverse_hourly_rate", absolute_as_relative)
+    with pytest.raises(AssertionError, match=message):
+        control()

@@ -658,8 +658,6 @@ def native_request(value: object) -> NativeBrainRequest:
     if type(value) not in (BrainCallRequest, ManagementCallRequest):
         raise ValueError("native request required")
     held = cast("NativeBrainRequest", value)
-    if held.__pydantic_extra__ is not None or set(held.__dict__) != set(type(held).model_fields):
-        raise ValueError("exact native request fields required")
     return type(held).model_validate_json(held.model_dump_json(warnings="error"))
 
 

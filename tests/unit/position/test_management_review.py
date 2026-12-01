@@ -58,9 +58,9 @@ def parsed(record: object) -> ReviewV2:
     return found
 
 
-def refused(found: object, code: ReviewFaultCode) -> None:
+def refused(found: object, code: str) -> None:
     assert isinstance(found, ReviewRefusal), found
-    assert code in found.codes
+    assert code in {fault.code.value for fault in found.faults}
 
 
 def index(
@@ -111,18 +111,18 @@ def test_version_echo_is_an_explicit_native_nonnegative_integer(version: object)
 @pytest.mark.parametrize(
     ("changes", "code"),
     [
-        ({"horizon": "240"}, ReviewFaultCode.UNKNOWN_FIELD),
-        ({"reduce_fraction": 0.5}, ReviewFaultCode.WRONG_TYPE),
-        ({"action": "REDUCE", "reduce_fraction": "0.6"}, ReviewFaultCode.REDUCE_FRACTION),
-        ({"action": "RE_STUDY", "reduce_fraction": "0.25"}, ReviewFaultCode.REDUCE_FRACTION),
-        ({"action": "RE_STUDY", "stop_price": "99"}, ReviewFaultCode.STOP_PRICE),
-        ({"action": "RE_STUDY", "trail_callback_pct": "1"}, ReviewFaultCode.TRAIL_CALLBACK),
-        ({"data_used": [False]}, ReviewFaultCode.DATA_USED),
-        ({"reason": "UNKNOWN"}, ReviewFaultCode.OUTSIDE_ENUM),
+        ({"horizon": "240"}, "UNKNOWN_FIELD"),
+        ({"reduce_fraction": 0.5}, "WRONG_TYPE"),
+        ({"action": "REDUCE", "reduce_fraction": "0.6"}, "REDUCE_FRACTION"),
+        ({"action": "RE_STUDY", "reduce_fraction": "0.25"}, "REDUCE_FRACTION"),
+        ({"action": "RE_STUDY", "stop_price": "99"}, "STOP_PRICE"),
+        ({"action": "RE_STUDY", "trail_callback_pct": "1"}, "TRAIL_CALLBACK"),
+        ({"data_used": [False]}, "DATA_USED"),
+        ({"reason": "UNKNOWN"}, "OUTSIDE_ENUM"),
     ],
 )
 def test_v2_keeps_the_original_field_and_action_restrictions(
-    changes: dict[str, object], code: ReviewFaultCode
+    changes: dict[str, object], code: str
 ) -> None:
     row = position()
     row.update(changes)

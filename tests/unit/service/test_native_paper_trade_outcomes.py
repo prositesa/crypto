@@ -147,7 +147,41 @@ async def _wait_cut(
         execution = service._execution
         assert execution is not None
         if execution._last_error is not None:
-            raise execution._last_error
+            error = execution._last_error
+            trace = error.__traceback__
+            while trace is not None:
+                facts = trace.tb_frame.f_locals
+                if trace.tb_frame.f_code.co_name == "_check_cover_position":
+                    trade = facts["trade"]
+                    engine = facts["engine"]
+                    image = facts["image"]
+                    error.add_note(
+                        "P6_FILL_JOIN "
+                        + str(
+                            {
+                                "actual_entry": str(facts["filled"]),
+                                "trade_entry": str(trade.filled_quantity),
+                                "actual_reduction": str(facts["reduced"]),
+                                "trade_reduction": str(trade.reduced_quantity),
+                                "actual_ids": len(facts["trade_fill_ids"]),
+                                "trade_ids": len(trade.fill_ids),
+                                "ids_equal": facts["trade_fill_ids"] == set(trade.fill_ids),
+                                "actual_net": str(facts["net"]),
+                                "engine_position": str(engine.quantity),
+                                "cover_state": image.status,
+                                "trade_state": trade.state.value,
+                                "algo_state": None if image.algo is None else image.algo.state.value,
+                            }
+                        )
+                    )
+                elif trace.tb_frame.f_code.co_name == "on_native_event":
+                    event = facts["event"]
+                    error.add_note(
+                        "P6_DELIVERY "
+                        + str((type(event).__name__, event.status.value, len(facts["fills"])))
+                    )
+                trace = trace.tb_next
+            raise error
         # The financial FULL can precede protection and event acknowledgement.
         # The service publishes this MARKET only after its receiver finishes.
         observed = execution._last_market

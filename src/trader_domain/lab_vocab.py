@@ -1,8 +1,11 @@
-"""Phase 12 BT1 shared lab records; S6/S8 labels and canonical bytes (pure L0).
+"""Shared strict record base for the learning (LE1/LE2) and lab records (pure L0).
 
 Explicit caller facts describe reproducibility, never authentication or permission to trade.
-Model calibration labels are declarations; actual calibration evidence belongs to BT19.
 No configuration defaults, host clocks, entropy, storage or strategy grammar live here.
+This is the subset of Codex PR #28's BT1 module that LE1/LE2 import; the Phase 12 result
+labels and contexts arrive with their own task and only append to this module.
+The Phase 12 BT1 result labels and contexts (S6/S8) are appended at the end. Model
+calibration labels are declarations; actual calibration evidence belongs to BT19.
 """
 
 import hashlib

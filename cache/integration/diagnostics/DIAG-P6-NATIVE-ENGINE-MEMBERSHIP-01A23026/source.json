@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-MEMBERSHIP-01A23026",
+ "head": "68eedee6bd4f03cbc0ecf0092e38066d95129bdf",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-MEMBERSHIP-01A23026",
+ "status": "DIAGNOSTIC_RED",
+ "leg_launched": true,
+ "owner_pid": 476376,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-MEMBERSHIP-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Record the actual cgroup membership and filesystem causing the previous ARM builder prerequisite refusal; same original owner, no host configuration change",
+ "before": {
+  "utc": "2026-12-01T22:33:15Z",
+  "head": "68eedee6bd4f03cbc0ecf0092e38066d95129bdf",
+  "tree": "a1ee41dd8f7597c59dc5a98ff7ee8a03908621ce",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3055,
+  "tracked_index_sha256": "0b0e589d1000c4ce7409e1776a64112a3bba5316380a2d6fb752e4b48fda9cd3"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 1,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "RED",
+  "gate_verdict": "RED",
+  "namespace_removed": true,
+  "summary_sha256": "b59c5eeadef43dc1aa4effc98b8dd458af1485ce97e3802ff94b153f7a6a7559",
+  "exit": 1,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "b59c5eeadef43dc1aa4effc98b8dd458af1485ce97e3802ff94b153f7a6a7559",
+ "after": {
+  "utc": "2026-12-01T22:35:00Z",
+  "head": "68eedee6bd4f03cbc0ecf0092e38066d95129bdf",
+  "tree": "a1ee41dd8f7597c59dc5a98ff7ee8a03908621ce",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3055,
+  "tracked_index_sha256": "0b0e589d1000c4ce7409e1776a64112a3bba5316380a2d6fb752e4b48fda9cd3"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

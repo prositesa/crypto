@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-PREREQ-01A23026",
+ "head": "4c2674617a754bc77ab8407dc5b45df26b045e47",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-PREREQ-01A23026",
+ "status": "DIAGNOSTIC_RED",
+ "leg_launched": true,
+ "owner_pid": 565484,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-PREREQ-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Verify actual ARM64 Docker daemon, delegated cgroup and original owned retirement needed for Phase 6 image construction",
+ "before": {
+  "utc": "2026-12-01T21:31:38Z",
+  "head": "4c2674617a754bc77ab8407dc5b45df26b045e47",
+  "tree": "c7b79c47ac7e161662ce952293605bfa8520764c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3053,
+  "tracked_index_sha256": "c420300024b71058f3e1f0e67f43a59c443c259e5d06c6aa094a5a79d7f6f119"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 1,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "RED",
+  "gate_verdict": "RED",
+  "namespace_removed": true,
+  "summary_sha256": "18d4a6120be7d910b717f2b91247520144000d5a7a102225a3e738bf45f5fd06",
+  "exit": 1,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "18d4a6120be7d910b717f2b91247520144000d5a7a102225a3e738bf45f5fd06",
+ "after": {
+  "utc": "2026-12-01T21:52:56Z",
+  "head": "4c2674617a754bc77ab8407dc5b45df26b045e47",
+  "tree": "c7b79c47ac7e161662ce952293605bfa8520764c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3053,
+  "tracked_index_sha256": "c420300024b71058f3e1f0e67f43a59c443c259e5d06c6aa094a5a79d7f6f119"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

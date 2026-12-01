@@ -7,6 +7,7 @@ tests chain them, read them back, and change one field at a time.
 
 import hashlib
 import json
+from dataclasses import asdict
 from decimal import Decimal
 from typing import Final
 
@@ -30,18 +31,32 @@ from tests.unit.brain.discussion_builders import (
 from tests.unit.brain.management_builders import management_review_record
 from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
 from trader_domain.brain_catalog import UID_OF, Role, TermsStatus
-from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
+from trader_domain.brain_ensemble import (
+    DEFAULT_ENSEMBLE_POLICY,
+    DEFAULT_ROUTING,
+    Candidate,
+    PoolResult,
+    candidate_gate,
+    discussion_outcome,
+    pool,
+)
 from trader_domain.brain_ids import (
     CurrentStatusOperationData,
     current_status_operation_id_of,
+    episode_id_of,
     request_id_of,
 )
 from trader_domain.brain_invocation import InvocationKind, invocation_id_of
-from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
+from trader_domain.brain_outputs import DEFAULT_GROUNDING, SchemaMode
+from trader_domain.brain_pack import OutcomeClass, PackSession, pack_bytes, pack_sha256
 from trader_domain.brain_records import (
+    DAILY_DUE_UTC_NS,
+    DAILY_UTC_DAY_NS,
+    GENESIS_HASH,
     AbortReason,
     AccountOperationRecordV1,
     AdminVerb,
+    AiCallPlannedRecord,
     AiCallRecord,
     AiDispatchRecord,
     AiInvocationRecord,
@@ -57,18 +72,26 @@ from trader_domain.brain_records import (
     CycleFinishState,
     CycleSkippedRecord,
     CycleStartedRecord,
+    DailySnapshotPlannedRecord,
     DayAnchorRecord,
     DecisionRecord,
+    EnsemblePolicySnapshotV1,
+    EpisodeOpenedRecord,
+    ExchangeTimingV1,
     ForecastCall,
     InstallationObservationRecordV1,
+    JournalEntry,
     JournalRecord,
     KindCount,
+    OriginalDeadlineV1,
     OutcomeLabelRecord,
     PoolRecord,
     PredictionRecord,
     ProviderBookState,
     ProviderStateRecord,
     RecordKind,
+    RoutingSnapshotV1,
+    ScorePolicySnapshotV1,
     ScoreRecord,
     SecurityEventKind,
     SecurityEventRecord,
@@ -77,15 +100,21 @@ from trader_domain.brain_records import (
     WeightSnapshotRecord,
 )
 from trader_domain.brain_targets import DirectionLabel, LabelStatus
+from trader_domain.brain_weights import WeightPolicy
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainCallResult,
     CallOutcome,
     CallPurpose,
     CallUsage,
     InvocationMetadataV1,
+    request_sha256,
 )
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+from trader_domain.clock import NS_PER_S, ClockOffsetPolicy, ClockOffsetSnapshot, OffsetSample
+from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.market_quality import VerdictStatus
+from trader_domain.venues import VenueId
 
 AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
 """When the records are written: 400 s after the cycle's boundary (UTC nanoseconds)."""
@@ -380,7 +409,123 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
     )
     records.extend((installation_observation(), version_consumption()))
     records.append(management_review_record())
+    started = next(row for row in records if isinstance(row, CycleStartedRecord))
+    records.extend(ordinary_plan_samples(started))
+    records.append(daily_snapshot_plan())
     return {record.kind: record for record in records}
+
+
+def ordinary_plan_samples(
+    started: CycleStartedRecord,
+) -> tuple[EpisodeOpenedRecord, AiCallPlannedRecord]:
+    """Three typed prefix records and a forecast plan are codec DATA, not producer proof.
+
+    The original sample START and a kernel-built Candidate are sealed in order.
+    This independently supplied unit observation is not a recovered clock fact,
+    a deadline backfill, a debit, a native call or ENTRY permission.
+    """
+    sample = OffsetSample(0, 0, 0, AT_NS, NS_PER_S, AT_NS // 1_000_000)
+    observed = ExchangeTimingV1.from_owned(
+        OwnedExchangeObservation(
+            VenueId.BINANCE,
+            ClockOffsetSnapshot(
+                policy=ClockOffsetPolicy(), samples=(sample,), invalidated=False
+            ).project(host_utc_ns=AT_NS, monotonic_ns=NS_PER_S),
+        )
+    )
+    deadline = OriginalDeadlineV1(
+        deadline_utc_ns=AT_NS + 100 * NS_PER_S,
+        deadline_exch_ms=(AT_NS + 100 * NS_PER_S) // 1_000_000,
+        origin=observed,
+    )
+    start_entry = JournalEntry.seal(GENESIS_HASH, started)
+    result = pool(
+        [forecast(P.CLAUDE_CLI, probs(6, 2, 2)), forecast(P.AGY_CLI, probs(6, 2, 2))],
+        {P.CLAUDE_CLI: Decimal("0.5"), P.AGY_CLI: Decimal("0.5")},
+        CLIM,
+        W_CLIM,
+        subject=SUBJECT,
+    )
+    verdict = candidate_gate(result, VerdictStatus.PASS, PackSession.CONTINUOUS, NO_COUNTERS)
+    assert isinstance(verdict, Candidate)
+    candidate = CandidateRecord.of(result, verdict, cycle_id=CYCLE, at_utc_ns=AT_NS)
+    candidate_entry = JournalEntry.seal(start_entry.record_hash, candidate)
+    opening = EpisodeOpenedRecord(
+        at_utc_ns=AT_NS,
+        cycle_id=CYCLE,
+        episode_id=episode_id_of(CYCLE, SYMBOL),
+        symbol=SYMBOL,
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        started_record_hash=start_entry.record_hash,
+        candidate_record_hash=candidate_entry.record_hash,
+        t0_next_ms=AS_OF_MS + 900_000,
+        deadline=deadline,
+        opened=observed,
+        original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(DEFAULT_ENSEMBLE_POLICY),
+        original_routing=RoutingSnapshotV1.from_routing(DEFAULT_ROUTING),
+    )
+    document = pack_bytes(PACK)
+    request = BrainCallRequest(
+        request_id=FORECAST_REQUEST,
+        cycle_id=CYCLE,
+        role=Role.FORECASTER,
+        purpose=CallPurpose.DECISION,
+        output_schema_id="brain.forecast.v1",
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        system_text=f"Forecast supplied unit DATA {PACK_REF}.",
+        user_text=document.decode("ascii"),
+        model_id=MODEL,
+        account_id=ACCOUNT,
+        deadline_utc_ns=deadline.deadline_utc_ns,
+    )
+    planned = AiCallPlannedRecord(
+        at_utc_ns=AT_NS,
+        provider_id=P.CLAUDE_CLI,
+        request=request,
+        request_sha256=request_sha256(request),
+        prompt_sha256=canonical_sha256((request.system_text, request.user_text)),
+        episode_id=None,
+        symbol=None,
+        round_no=0,
+        attempt=0,
+        started_record_hash=start_entry.record_hash,
+        episode_opened_record_hash=None,
+        original_deadline=deadline,
+        pack_document=document.decode("ascii"),
+        pack_document_sha256=hashlib.sha256(document).hexdigest(),
+        material_document=None,
+        material_sha256=None,
+        schema_mode=SchemaMode.NATIVE,
+        max_entry_deviation=DEFAULT_GROUNDING.max_entry_deviation,
+    )
+    return opening, planned
+
+
+def daily_snapshot_plan() -> DailySnapshotPlannedRecord:
+    """A declared empty daily codec roster, never a real owner publication."""
+    day = AT_NS // DAILY_UTC_DAY_NS
+    at = day * DAILY_UTC_DAY_NS + DAILY_DUE_UTC_NS
+    sample = OffsetSample(0, 0, 0, at, NS_PER_S, at // 1_000_000)
+    observation = OwnedExchangeObservation(
+        VenueId.BINANCE,
+        ClockOffsetSnapshot(
+            policy=ClockOffsetPolicy(), samples=(sample,), invalidated=False
+        ).project(host_utc_ns=at, monotonic_ns=NS_PER_S),
+    )
+    return DailySnapshotPlannedRecord(
+        at_utc_ns=at,
+        utc_day=day,
+        observed=ExchangeTimingV1.from_owned(observation),
+        as_of_ms=at // 1_000_000,
+        source_tip_hash=GENESIS_HASH,
+        policy=ScorePolicySnapshotV1.model_validate(
+            {"cadence_s": 900, "parent": Decimal(0), "weights": asdict(WeightPolicy())}, strict=True
+        ),
+        expected_weights=(),
+        calibration_sha256=None,
+    )
 
 
 def installation_source() -> dict[str, object]:

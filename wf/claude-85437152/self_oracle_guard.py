@@ -198,48 +198,101 @@ def findings(source, path, added=None, read_module=None, in_scope=financial_scop
             return None
         return next((node for node in parsed.body if isinstance(node, ast.ClassDef) and node.name == name), None)
 
-    def enum_ref(node):
-        ref = reference(node)
-        if not ref or "." not in ref:
+    enum_cache = {}
+
+    def enum_values(owner, seen=frozenset()):
+        # Only a plain, immutable Enum declaration and literal/imported-enum values
+        # are evidence; no module or product code is imported or executed.
+        if owner in seen:
             return None
-        owner, member = ref.rsplit(".", 1)
+        if owner in enum_cache:
+            return enum_cache[owner]
         cls = declaration(owner)
         if cls is None or cls.decorator_list or len(cls.bases) != 1:
             return None
         module = parsed_module(owner.rsplit(".", 1)[0])
+        if sum(isinstance(entry, ast.ClassDef) and entry.name == cls.name for entry in module.body) != 1:
+            return None
         imports = {}
         assigned = set()
         for entry in module.body:
-            if isinstance(entry, ast.ImportFrom) and entry.module == "enum" and not entry.level:
-                imports.update((i.asname or i.name, "enum." + i.name) for i in entry.names)
+            if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
+                for item in entry.names:
+                    name = item.asname or item.name
+                    imports.setdefault(name, []).append(entry.module + "." + item.name)
             elif isinstance(entry, ast.Import):
-                imports.update((i.asname or i.name, i.name) for i in entry.names)
-            elif isinstance(entry, (ast.Assign, ast.AnnAssign, ast.FunctionDef, ast.AsyncFunctionDef)):
+                for item in entry.names:
+                    name = item.asname or item.name.split(".")[0]
+                    imports.setdefault(name, []).append(item.name if item.asname else name)
+            elif isinstance(entry, (ast.Assign, ast.AnnAssign, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target] if isinstance(entry, ast.AnnAssign) else []
                 assigned.update(name for target in targets for name in names(target))
-                if isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     assigned.add(entry.name)
-        base = ast.unparse(cls.bases[0])
-        first, dot, tail = base.partition(".")
+
+        def imported_ref(node):
+            parts = []
+            while isinstance(node, ast.Attribute):
+                parts.append(node.attr)
+                node = node.value
+            if not isinstance(node, ast.Name) or node.id in assigned:
+                return None
+            targets = imports.get(node.id, [])
+            if len(targets) != 1:
+                return None
+            for entry in ast.walk(module):
+                if isinstance(entry, ast.Name) and entry.id == node.id and isinstance(entry.ctx, (ast.Store, ast.Del)):
+                    return None
+                if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+                    targets_written = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+                    if any(ast.unparse(target).startswith(node.id + ".") for target in targets_written):
+                        return None
+                if isinstance(entry, (ast.Import, ast.ImportFrom)) and entry not in module.body:
+                    if any((item.asname or item.name.split(".")[0]) == node.id for item in entry.names):
+                        return None
+            return ".".join([targets[0], *reversed(parts)])
+
+        base = imported_ref(cls.bases[0])
+        first = ast.unparse(cls.bases[0]).partition(".")[0]
         for entry in ast.walk(module):
             if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
                 targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
                 if any(first in names(target) or cls.name in names(target) or ast.unparse(target).startswith(cls.name + ".") for target in targets):
                     return None
-        if first in assigned or imports.get(first, first) + (dot + tail if dot else "") not in {"enum.Enum", "enum.StrEnum"}:
+        if base not in {"enum.Enum", "enum.StrEnum"}:
             return None
-        members = set()
+        members = {}
         for entry in cls.body:
             if isinstance(entry, ast.Expr) and isinstance(entry.value, ast.Constant) and isinstance(entry.value.value, str):
                 continue
-            if isinstance(entry, ast.Assign) and len(entry.targets) == 1 and isinstance(entry.targets[0], ast.Name) and UPPER.fullmatch(entry.targets[0].id) and isinstance(entry.value, ast.Constant) and type(entry.value.value) in {str, int}:
-                members.add(entry.targets[0].id)
-                continue
+            if isinstance(entry, ast.Assign) and len(entry.targets) == 1 and isinstance(entry.targets[0], ast.Name) and UPPER.fullmatch(entry.targets[0].id):
+                value = entry.value
+                if isinstance(value, ast.Constant) and type(value.value) in {str, int}:
+                    members[entry.targets[0].id] = value.value
+                    continue
+                if isinstance(value, ast.Attribute) and value.attr == "value":
+                    ref = imported_ref(value.value)
+                    if ref and "." in ref:
+                        other, member = ref.rsplit(".", 1)
+                        values = enum_values(other, seen | {owner})
+                        if values is not None and member in values:
+                            members[entry.targets[0].id] = values[member]
+                            continue
+                return None
             # Ordinary properties do not change Enum identity/equality/value creation.
             if isinstance(entry, ast.FunctionDef) and entry.name not in {"value", "name"} and not entry.name.startswith("_") and len(entry.decorator_list) == 1 and isinstance(entry.decorator_list[0], ast.Name) and entry.decorator_list[0].id == "property":
                 continue
             return None
-        return ref if member in members else None
+        enum_cache[owner] = members
+        return members
+
+    def enum_ref(node):
+        ref = reference(node)
+        if not ref or "." not in ref:
+            return None
+        owner, member = ref.rsplit(".", 1)
+        values = enum_values(owner)
+        return ref if values is not None and member in values else None
 
     def symbolic_enum(node):
         """A proved plain enum member whose source value is a symbolic string, never an amount.
@@ -252,14 +305,7 @@ def findings(source, path, added=None, read_module=None, in_scope=financial_scop
         if not ref:
             return False
         owner, member = ref.rsplit(".", 1)
-        cls = declaration(owner)
-        value = next(
-            entry.value.value
-            for entry in cls.body
-            if isinstance(entry, ast.Assign)
-            and isinstance(entry.targets[0], ast.Name)
-            and entry.targets[0].id == member
-        )
+        value = enum_values(owner)[member]
         if not isinstance(value, str) or not re.fullmatch(
             r"[A-Za-z][A-Za-z0-9_]*(?:[./:-][A-Za-z][A-Za-z0-9_]*)*", value
         ):

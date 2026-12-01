@@ -1,0 +1,217 @@
+{
+ "schema": "p10-crp3-volume-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_crp3_rule_diagnostic.py",
+  "sha256": "461e9412cb2b71eb0bd5a6ad2252944a659bc7263270af0f786e3faabdd0a191",
+  "authority": "Root-approved exact original CRP3 controller; unchanged lifecycle, task constants/docstrings only; prepared m_v successor, never execution evidence"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-CRP3-VOLUME-XB",
+ "leg": "B",
+ "target": "x86",
+ "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+ "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T22:05:05Z",
+  "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+  "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "f6b7dc596731fa2ecd0a59347de0be4bae42ad18713b5ccd87dabee78db4ce28"
+ },
+ "selected_scope": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_registration_is_the_approved_numeric_table",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_requires_its_selected_value_only_when_requested",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_different_registration_is_not_the_approved_table"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-volume-current.json",
+  "sha256": "2544c6a823428f8c1a211c4b60ed43d55f6b7eca7459729bd191f4a61d07b6a1",
+  "carrier_head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+  "carrier_tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Only the new crp3 selected m_v registration and existing V1 predicate binding are intended here; selector binding is still PENDING_ROOT_BINDING and the prior43 channel/margin cases are not selected. Complete RuleSpec/catalogue, CLV/regime/tier/authority and RuleBook/runtime composition, worker/profile/IPC, native PAPER/recovery, final qualification and whole-phase acceptance remain OPEN.",
+ "worktree_removed": false,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T22:05:11Z",
+  "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+  "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "f6b7dc596731fa2ecd0a59347de0be4bae42ad18713b5ccd87dabee78db4ce28"
+ },
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P10-CRP3-VOLUME-XB: pytest-B: 11 finding(s)"
+ ],
+ "verdict": "RED",
+ "after": {
+  "utc": "2026-12-01T22:06:43Z",
+  "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+  "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "f6b7dc596731fa2ecd0a59347de0be4bae42ad18713b5ccd87dabee78db4ce28"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 10,
+  "passed": 11
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1499-FALSE-15m]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1499-FALSE-1h]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1499-FALSE-4h]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1500-TRUE-15m]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1500-TRUE-1h]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1500-TRUE-4h]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1501-TRUE-15m]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1501-TRUE-1h]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator[1501-TRUE-4h]",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition",
+   "kind": "failed",
+   "fingerprint": "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = isinstance(PlanRefusal(faults=(Fault(code=<FaultCode.NO_DATA_PRICE_PREDICATE: 'NO_DATA_PRICE_PREDICATE'>, where='trigger.all'),)), AdmittedPlan)"
+   ]
+  }
+ ],
+ "fingerprints": [
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05",
+  "6f3cb627a7a058030ba7ffdf5199d74c9087df6bbb578704548d9b4f9c8e6f05"
+ ],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.9
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-XB.zip",
+ "archive_sha256": "2ede6a9e5b1ce1d42cd32ea2ac9008c94c7fbe7a0a97f6d7ec9dfb54994ed48f",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "da5458124772eb1a54c29b3e01443bbdf2ca679239e2afd92ee31fd5d32f84ee",
+  "workflow/diagnostic.process.json": "2caa99c0d0a665aa3823299c10120d62506abfa6a0bc05222d749f25871f350d",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "342d98469d5e406d86cf2df416cdb82883827cc5dcb2251def145a266e11e6ad",
+  "workflow/selected-scope-association.json": "e475817c0f33d72421b64f687abd34b8e8d415bdaa65c52935a5559ac67dd52c",
+  "workflow/terminal-source-observation.json": "cbead72b4afec64829b8e3d56efc45e1cf1e632c4975ba074642ab810eb7fe0c",
+  "linux-gate/run-0001/pytest-B.log": "b4bdabe6281947ffbe9c9293ae4a8e1126d84529b562e6c589a98d5634bea911",
+  "linux-gate/run-0001/summary.json": "33c176fa04ff3fb8130aaeb24b255ed98566bd1f8fb4fee3b706678b658f8f4d"
+ },
+ "archive_members": 8,
+ "summary_sha256": "33c176fa04ff3fb8130aaeb24b255ed98566bd1f8fb4fee3b706678b658f8f4d",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_deferred": "Nonzero terminal diagnostic: archived evidence and exact source preserved for root review; no automatic retry."
+}

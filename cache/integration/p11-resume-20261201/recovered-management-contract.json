@@ -2,12 +2,12 @@
   "kind": "P11_RECOVERED_MANAGEMENT_INTEGRATION_OPEN",
   "phase_acceptance": "OPEN",
   "remaining_work_authority": "docs/evidence/phase-11/report.md",
-  "root_feature_head": "6dc9657c50ebc4ad9ba015d95fd8111b9039bcef",
+  "root_feature_head": "305ca8b32f77dafacfb4e4ef08591367c6bdccb7",
   "root_feature_pr": "https://github.com/prositesa/crypto/pull/28",
-  "candidate_head": "9a23bc0f3cde86ab56ee125b4d95ffd8f910f164",
-  "p6_handoff_head": "1a1509bec8c05f32a0001ce392480cf0fc624216",
-  "p9_horizon_candidate": "26b3583454c2bafd7d7b77af5d14bd6a1280a251",
-  "p9_horizon_consumption": "NOT_APPLIED: check-only three-way conflicts on old8eca management.py/brain_records.py; preserve and integrate current P6 first",
+  "candidate_head": "e2b302d7d7d1980ee23cd7303c47b7fc971695bc",
+  "p6_handoff_head": "b6cd1378c8caf11f3ba8ab87b9e88a9e9ecb3c12",
+  "p9_horizon_candidate": "764d7b0dc54373164c628ccbb953863994d16d36",
+  "p9_horizon_consumption": "bounded six-path hunks f978b018b3be4c30b125e63a6f1e5bd045e22932; exact neutral b0 class unchanged",
   "horizon_type": "trader_domain.management_horizon.ManagementOperationHorizonV1",
   "delivery_field": "operation_horizon",
   "pending_action": "execution.recovered-management.pending.v1",
@@ -48,15 +48,100 @@
       "runner_findings": 7,
       "cause": "six actual E19/planner constructors reject incomplete Sim STOP metadata",
       "included_passes": "31 Risk,4 Store-payload FULL/restart/rollback/retained-entry controls,13 OMS controls; not genuine P9 deliver/native proof"
+    },
+    {
+      "label": "DIAG-P11-RECOVERED-AUDIT-B53E-B",
+      "source": "b53e530ec59ed13f9a672a5a11201cea5a175bb5",
+      "passed": 35,
+      "failed": 0,
+      "limit": "raw optional audit UTC is stamped by actual reduction clock; no native acceptance"
+    },
+    {
+      "label": "DIAG-P11-RECOVERED-JOIN-0D67-B",
+      "source": "0d67fc171c3f6e5127f5fe9539de1d96bb8af42d",
+      "passed": 187,
+      "failed": 26,
+      "cause": "all26 OMS fixture preparations converted native dataclasses to dict before strict validation",
+      "repair": "TEST-ONLY9c4f6ec876ebce0b8c635ae90b71b14e7cd2909a retains native values and strict constructors/oracles"
+    },
+    {
+      "label": "DIAG-P11-RECOVERED-OMS-9C4F-B",
+      "source": "9c4f6ec876ebce0b8c635ae90b71b14e7cd2909a",
+      "passed": 116,
+      "failed": 1,
+      "cause": "dust fixture normalized min_qty1 but Risk fixture supplied min_qty0.1; unchanged Risk correctly refused final-command mismatch",
+      "actual_refusal": "REDUCE_ONLY_REQUIRED",
+      "repair": "TEST-ONLYcf2c72356f99464efa5be5df3ffd61021c9288ce supplies same captured filters and asserts actual audit preserves advice/final command",
+      "scope": "whole recovered OMS file plus existing test_protection.py and test_protection_closes.py",
+      "unaffected_reuse": "116 cases retain exact9c4 evidence; do not sum overlapping earlier cohorts"
+    },
+    {
+      "label": "DIAG-P11-DUST-FILTERS-B",
+      "source": "cf2c72356f99464efa5be5df3ffd61021c9288ce",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 6.3,
+      "association": "repair only failed dust fixture;116 unchanged9c4 cases retain their own receipt"
+    },
+    {
+      "label": "DIAG-P11-NORMAL-JOURNAL-C945-B",
+      "source": "c9457581953d7d7a644638cef05ff2a89ac52434",
+      "passed": 7,
+      "failed": 4,
+      "cause": "two fixture audit-count calls supplied a full action where rows_with_prefix requires a namespace; all four controls reached that tail"
+    },
+    {
+      "label": "DIAG-P11-JOURNAL-PREFIX-5982-B",
+      "source": "5982177250337194d2611b7b351ea4fc00b095d3",
+      "passed": 4,
+      "failed": 0,
+      "seconds": 2.87,
+      "association": "TEST-ONLY two namespace calls with exact action filter; unchanged count oracles; seven unaffected C945 cases retain receipt",
+      "limit": "strict codec/async journal client reviewCLOSED0; manager ABI/actual P6 owner/execution horizon/native acceptance remainOPEN"
+    },
+    {
+      "label": "DIAG-P11-ASYNC-MANAGER-E0CE-B",
+      "source": "e0cebd5fad1d7292fc47c59a30bf24acc87404ae",
+      "passed": 56,
+      "failed": 1,
+      "seconds": 6.98,
+      "cause": "actual final recovered FULL was collected, then a gratuitous new async read at the original DB bound raised TimeoutError and masked completion",
+      "scope": "all17 direct journal/manager controls and40 exit-order controls"
+    },
+    {
+      "label": "DIAG-P11-ASYNC-RECOVER-305C-B",
+      "source": "305ca8b32f77dafacfb4e4ef08591367c6bdccb7",
+      "passed": 2,
+      "failed": 0,
+      "seconds": 2.57,
+      "association": "failed late-FULL case plus affected real-Core lost-response/cold-recover case; other56 baseline passes retain own source, with one overlap not summed",
+      "repair": "return actual observed async record; preserve sync final-load hook and immutable DB bound"
+    },
+    {
+      "label": "DIAG-P11-ALGO-FRESHNESS-BEFORE-B",
+      "source": "d3bdae0f323c50ee431e474a429ffd873b516bf0",
+      "passed": 67,
+      "failed": 10,
+      "cause": "ten missing/stale/future/domain/scope/version algo observations were ignored before TIGHTEN normalization; empty refusal codes accepted them",
+      "included_passes": "CLOSE/REDUCE counterparts, inclusive age bounds, legacy hash and existing durable Risk controls",
+      "repair": "e2b302d7d7d1980ee23cd7303c47b7fc971695bc bounded TIGHTEN-only predicate, reviewCLOSED0; affected Linux pending"
     }
   ],
   "integrated_review": {
-    "status": "OPEN",
+    "status": "OPEN_FOR_PRODUCTION_COMPOSITION",
     "scope": "same independent integrated review",
-    "findings": [
-      "review admissibility before pending and dispatch",
-      "retire only captured completed tasks while retaining new work/errors",
-      "normal minimum remainder policy before final Risk/command"
+    "source_repairs_through": "e2b302d7d7d1980ee23cd7303c47b7fc971695bc",
+    "bounded_source_result": "CLOSED0",
+    "fixed_findings": [
+      "shared review admissibility before pending and dispatch",
+      "retire only captured completed tasks while preserving new work and observed errors",
+      "normal minimum-remainder policy fixes immutable command before Risk"
+    ],
+    "remaining": [
+      "actual P6 retained transaction and fresh-source clock-v2/filters/identity",
+      "actual Guard stop ownership handoff",
+      "normal known-entry manager journal/execution/service composition",
+      "native PAPER/restart/recovery acceptance"
     ]
   },
   "owned_cleanup": "diagnostic source worktree retained for next exact run; official records remain canonical while phase open",
@@ -69,5 +154,41 @@
       "claude-memory/project_pr-workflow.md"
     ],
     "new_record_not_yet_verified_published": true
+  },
+  "p6_consumption": "ordinary merge99ec87bc9a71c85101a4906fdd8a5657199f57f9; only fixture session_liveness_allowed=False conflict retained; no acceptance transfer",
+  "p9_submission_getter_consumption": "df31162fe98f25739854ec3fd3efc91c13b0dc92 via ea0a8fdc6145cb794c35de2af4608a490d5e7fb4",
+  "formal_exit": {
+    "decision": "PHASE-EXIT-DEPENDENCY-ONLY-20261202",
+    "requires": [
+      5
+    ],
+    "phase_5": "CLOSED",
+    "phase_10_formal_exit_required": false,
+    "own_acceptance_required": true,
+    "live_lock": "all phases 1-19 unchanged",
+    "PR257": "user merged actual e037a103f3d11994a2287f6a6526911ba4ba4cb0 via a0025ce7990d35cab3eacebeddd5a8aee039735b; ordinarily integrated c945758195; map/live source unchanged from reviewed3196"
+  },
+  "root_feature_published_head": "305ca8b32f77dafacfb4e4ef08591367c6bdccb7",
+  "neutral_freshness_type": "exact79a8c61916a67bd22f1ec4b5c1417a0172d88ef1 new L0 file viae087; current Store has no snapshot class yet, so no duplicate definition/alias was authored",
+  "normal_manager_integration": {
+    "status": "OPEN",
+    "source_work": "explicit async journal ABI in current manager; original DB call bound is not execution authority",
+    "source": "305ca8b32f77dafacfb4e4ef08591367c6bdccb7",
+    "review": "bounded source/control repair CLOSED0; actual e0ce56PASS/1FAIL repaired305c2PASS, one overlapping passing control not summed",
+    "owner_contract": "retain original logical manager call or explicitly collect its own pending Writer result before a different public retry load; never report old write as new read/ACK"
+  },
+  "workflow_current_verified": {
+    "helper_sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+    "pregate_sha256": "d991b3cf2d19f76c493995c88e74b663a93b486ab423bab65a5584991b67c003",
+    "owner_evidence": "reviewC0;39PASS/3oldassertFAIL then repaired affected11PASS; original21/exact2AST included in original passes",
+    "old_pins": "historical25c/446 receipts unchanged; no parallel live copy or repeated controls"
+  },
+  "p9_reader10_union": {
+    "source": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+    "proposal_sha256": "e89261a5d13dfd889c7ed692566420009a852acfe14b96fd8506dfa8d4eb6270",
+    "status": "NOT_APPLIED; integration review reopened3; successor required",
+    "verified_preparation": "12 declared source blobs matched;3 already exact on carrier and9 source paths prepared as diff only",
+    "new_findings": "escaped malformed external secret handling; Cycle/Pool V3/V4 history consumers",
+    "limit": "old765PASS/11fixtureFAIL and repaired210DIAG retain their exact scope; no current broaderC0/native/financial acceptance"
   }
 }

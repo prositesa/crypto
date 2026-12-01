@@ -104,20 +104,27 @@
   "sync-backup/win-naji/codex/p5-verified-checkpoint-unconditional-mutant-20261126",
   "sync-backup/win-naji/codex/p6-charter-attest-01a23026",
   "sync-backup/win-naji/codex/p6-charter-owner-01a23026",
+  "sync-backup/win-naji/codex/p6-engine-metadata-01a23026",
+  "sync-backup/win-naji/codex/p6-engine-observation-before-01a23026",
   "sync-backup/win-naji/codex/p6-engine-retirement-before-01a23026",
   "sync-backup/win-naji/codex/p6-funding-interleave-witness-01a23026",
+  "sync-backup/win-naji/codex/p6-git-batch-01a23026",
   "sync-backup/win-naji/codex/p6-git-batch-candidate-01a23026",
+  "sync-backup/win-naji/codex/p6-identity-composition-01a23026",
   "sync-backup/win-naji/codex/p6-lock-probe-retire-01a23026",
+  "sync-backup/win-naji/codex/p6-management-intake-01a23026",
   "sync-backup/win-naji/codex/p6-native-builder-probe-01a23026",
   "sync-backup/win-naji/codex/p6-native-capabilities-01a23026",
   "sync-backup/win-naji/codex/p6-native-image-build-01a23026",
   "sync-backup/win-naji/codex/p6-native-tls-retirement-01a23026",
   "sync-backup/win-naji/codex/p6-oracle-symbolic-alias-01a23026",
+  "sync-backup/win-naji/codex/p6-p5-historical-pin-01a23026",
   "sync-backup/win-naji/codex/p6-paper-full-witness-01a23026",
   "sync-backup/win-naji/codex/p6-paper-funding-witness-01a23026",
   "sync-backup/win-naji/codex/p6-read-owned-time-01a23026",
   "sync-backup/win-naji/codex/p6-review-v2-policy-01a23026",
   "sync-backup/win-naji/codex/p6-role-refusal-candidate-01a23026",
+  "sync-backup/win-naji/codex/p6-service-halt-repair-01a23026",
   "sync-backup/win-naji/codex/p6-static-fixtures-01a23026",
   "sync-backup/win-naji/codex/p6-workflow-carrier-01a23026",
   "sync-backup/win-naji/codex/p6-workflow-v3-carrier-01a23026",
@@ -240,7 +247,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "fa02dc9f49ce01a5180c1d216f8d508ff487396b",
+ "commit": "a0025ce7990d35cab3eacebeddd5a8aee039735b",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -55754,21 +55761,6 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 644,
-   "path": "cache/integration/diagnostics/DIAG-P6-ORIGINAL-ACCOUNT-FRESHNESS-AFTER-01A23026/diagnostic.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 38,
-   "path": "cache/integration/diagnostics/DIAG-P6-ORIGINAL-ACCOUNT-FRESHNESS-AFTER-01A23026/diagnostic.process.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/integration/diagnostics/DIAG-P6-ORIGINAL-ACCOUNT-FRESHNESS-AFTER-01A23026/diagnostic.stdout.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 2853,
    "path": "cache/integration/diagnostics/DIAG-P8-GEMMA-48D5-TB/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -55777,6 +55769,11 @@
    "bytes": 23250,
    "path": "cache/integration/diagnostics/DIAG-P8-MSTORE-F0BE-TB-HELD-SI5/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 81159,
+   "path": "cache/integration/diagnostics/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/diagnostic.stdout.txt",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 833128,
@@ -86634,11 +86631,6 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 71821,
-   "path": "cache/integration/p7-browser-20261202/public-artifacts/metadata/resolved-packages.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 312776,
    "path": "cache/integration/p7-browser-20261202/public-artifacts/metadata/trixie-security.Packages.xz",
    "reason": "excluded suffix"
@@ -86647,6 +86639,16 @@
    "bytes": 9679304,
    "path": "cache/integration/p7-browser-20261202/public-artifacts/metadata/trixie.Packages.xz",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 31742176,
+   "path": "cache/integration/p7-browser-20261202/public-artifacts/payloads/chromium-common_156.0.8078.114-1~deb13u1_amd64.deb",
+   "reason": "too large"
+  },
+  {
+   "bytes": 91691864,
+   "path": "cache/integration/p7-browser-20261202/public-artifacts/payloads/chromium_156.0.8078.114-1~deb13u1_amd64.deb",
+   "reason": "too large"
   },
   {
    "bytes": 0,
@@ -87717,6 +87719,86 @@
    "bytes": 7211,
    "path": "cache/integration/p7-cli-image-mode-source-adf1-20261124/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 3194880,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2891776,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3223552,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2306048,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2547712,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2772992,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2191360,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2691072,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3129344,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4042752,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4014080,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2736128,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2994176,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2740224,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3444736,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2670592,
+   "path": "cache/integration/p7-components-20261201/browser-static-0ow85qke/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 71,
@@ -89027,6 +89109,11 @@
    "bytes": 2396160,
    "path": "cache/integration/p9-resume-20261201/pr31-integration-mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 244693,
+   "path": "cache/integration/p9-resume-20261201/review-b64543.json",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 2850,
@@ -98304,7 +98391,7 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 12245,
+   "bytes": 20478,
    "path": "cache/integration/receipts/QUAL-P7-COMP-4D557-XB.stdout.txt",
    "reason": "ChangedWhileReadingError"
   },
@@ -99506,6 +99593,31 @@
   {
    "bytes": 4825,
    "path": "cache/integration/run-logs/DIAG-P10-CRP3-SOURCE-READERS-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4908,
+   "path": "cache/integration/run-logs/DIAG-P10-CRP3-VOLUME-R2-READERS-XA.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4250,
+   "path": "cache/integration/run-logs/DIAG-P10-CRP3-VOLUME-R2-READERS-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4241,
+   "path": "cache/integration/run-logs/DIAG-P10-CRP3-VOLUME-R2-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4886,
+   "path": "cache/integration/run-logs/DIAG-P10-CRP3-VOLUME-READERS-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 6278,
+   "path": "cache/integration/run-logs/DIAG-P10-CRP3-VOLUME-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -101939,6 +102051,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2724,
+   "path": "cache/integration/run-logs/DIAG-P6-ENGINE-OBSERVATION-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 4220,
    "path": "cache/integration/run-logs/DIAG-P6-ENGINE-OBSERVATION-BEFORE-01A23026.zip",
    "reason": "excluded suffix"
@@ -102054,6 +102171,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2913,
+   "path": "cache/integration/run-logs/DIAG-P6-HORIZON-SUBMISSION-JOIN-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 5288,
    "path": "cache/integration/run-logs/DIAG-P6-HOST-DOCSTRINGS-REPAIR-NA-01A23026.zip",
    "reason": "excluded suffix"
@@ -102076,6 +102198,11 @@
   {
    "bytes": 7103,
    "path": "cache/integration/run-logs/DIAG-P6-HTTP400-WIRE-36A9-X86-20261126.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3005,
+   "path": "cache/integration/run-logs/DIAG-P6-IDENTITY-LATE-MODE-RECEIPT-01A23026.zip",
    "reason": "excluded suffix"
   },
   {
@@ -102184,6 +102311,21 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2859,
+   "path": "cache/integration/run-logs/DIAG-P6-MANAGEMENT-INTAKE-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2714,
+   "path": "cache/integration/run-logs/DIAG-P6-MANAGEMENT-INTAKE-AFTER2-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4022,
+   "path": "cache/integration/run-logs/DIAG-P6-MANAGEMENT-INTAKE-BEFORE-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 4138,
    "path": "cache/integration/run-logs/DIAG-P6-MANAGEMENT-OWNER-CANCEL-BEFORE-01A23026.zip",
    "reason": "excluded suffix"
@@ -102274,6 +102416,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 363757,
+   "path": "cache/integration/run-logs/DIAG-P6-NATIVE-ENGINE-MEMBERSHIP-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 362680,
+   "path": "cache/integration/run-logs/DIAG-P6-NATIVE-ENGINE-PREREQ-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 9025,
    "path": "cache/integration/run-logs/DIAG-P6-NATIVE-HOLD-R10-01A22E-XB.zip",
    "reason": "excluded suffix"
@@ -102339,6 +102491,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 3507,
+   "path": "cache/integration/run-logs/DIAG-P6-ORIGINAL-ACCOUNT-FRESHNESS-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 4755,
    "path": "cache/integration/run-logs/DIAG-P6-ORIGINAL-MODE-RECEIPT-BEFORE-01A23026.zip",
    "reason": "excluded suffix"
@@ -102366,6 +102523,31 @@
   {
    "bytes": 10492,
    "path": "cache/integration/run-logs/DIAG-P6-OUTCOMES-E6BFCC-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2703,
+   "path": "cache/integration/run-logs/DIAG-P6-P5-HISTORICAL-PINS-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3690,
+   "path": "cache/integration/run-logs/DIAG-P6-P5-HISTORICAL-PINS-BEFORE-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3163,
+   "path": "cache/integration/run-logs/DIAG-P6-PACK-HANDOFF-FRESHNESS-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5287,
+   "path": "cache/integration/run-logs/DIAG-P6-PACK-HANDOFF-FRESHNESS-BEFORE-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 9493,
+   "path": "cache/integration/run-logs/DIAG-P6-PACKET-PRODUCER-DOMAIN-AFTER-01A23026.zip",
    "reason": "excluded suffix"
   },
   {
@@ -102481,6 +102663,36 @@
   {
    "bytes": 3117,
    "path": "cache/integration/run-logs/DIAG-P6-PROTECT-OBSERVED-R2-01A22E-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7540,
+   "path": "cache/integration/run-logs/DIAG-P6-PROTECTION-ALGO-CORRECTED-BEFORE-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 9042,
+   "path": "cache/integration/run-logs/DIAG-P6-PROTECTION-PACKET-DOMAIN-BEFORE-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3646,
+   "path": "cache/integration/run-logs/DIAG-P6-PUBLIC-GIT-BATCH-FIRST-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2873,
+   "path": "cache/integration/run-logs/DIAG-P6-PUBLIC-GIT-JOIN-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3681,
+   "path": "cache/integration/run-logs/DIAG-P6-PUBLIC-GIT-JOIN-BEFORE-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2908,
+   "path": "cache/integration/run-logs/DIAG-P6-PUBLIC-GIT-STATIC-AFTER-01A23026.zip",
    "reason": "excluded suffix"
   },
   {
@@ -102669,6 +102881,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 3116,
+   "path": "cache/integration/run-logs/DIAG-P6-RISK-ORIGINAL-ALGO-PACKET-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 8349,
    "path": "cache/integration/run-logs/DIAG-P6-RISK-PAYLOAD-CURRENT-01A23026.zip",
    "reason": "excluded suffix"
@@ -102776,6 +102993,16 @@
   {
    "bytes": 3078,
    "path": "cache/integration/run-logs/DIAG-P6-SERVICE-D48B-20261124.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5526,
+   "path": "cache/integration/run-logs/DIAG-P6-SERVICE-HALT-AFTER-01A23026.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2824,
+   "path": "cache/integration/run-logs/DIAG-P6-SERVICE-HALT-AFTER2-01A23026.zip",
    "reason": "excluded suffix"
   },
   {
@@ -103334,6 +103561,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 3757,
+   "path": "cache/integration/run-logs/DIAG-P9-BASELINE-C7F5-ORIGINAL-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2650,
    "path": "cache/integration/run-logs/DIAG-P9-BASELINES-4177-XB.zip",
    "reason": "excluded suffix"
@@ -103474,6 +103706,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2837,
+   "path": "cache/integration/run-logs/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14303,
+   "path": "cache/integration/run-logs/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2717,
    "path": "cache/integration/run-logs/DIAG-P9-HB1-D541-ACTUAL-XB.zip",
    "reason": "excluded suffix"
@@ -103596,6 +103838,21 @@
   {
    "bytes": 8684,
    "path": "cache/integration/run-logs/DIAG-P9-NATIVECHARTER-AFCB-FIX-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3136,
+   "path": "cache/integration/run-logs/DIAG-P9-READER10-0FF2-REPAIR-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10482,
+   "path": "cache/integration/run-logs/DIAG-P9-READER10-145E-MANAGEMENT-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5189,
+   "path": "cache/integration/run-logs/DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -104176,6 +104433,11 @@
   {
    "bytes": 5780,
    "path": "cache/integration/run-logs/MUT-P10-M10-50-CRP3-KF-BOUNDS-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5848,
+   "path": "cache/integration/run-logs/MUT-P10-M10-50-CRP3-MV-BOUNDS-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -272899,6 +273161,506 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 1511424,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1429504,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1699840,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1732608,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1597440,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1609728,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1089536,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1994752,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1916928,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1519616,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 929792,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1617920,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2093056,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1802240,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2641920,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1765376,
+   "path": "cache/p9-baseline-original/.cache/mypy/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 66,
+   "path": "cache/p9-baseline-original/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p9-baseline-original/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p9-baseline-original/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p9-baseline-original/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p9-baseline-original/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p9-baseline-original/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p9-baseline-original/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p9-baseline-original/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p9-baseline-original/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p9-baseline-original/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p9-baseline-original/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/p9-baseline-original/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p9-baseline-original/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p9-baseline-original/tests/unit/brain/__pycache__/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p9-baseline-original/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p9-baseline-original/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p9-baseline-original/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p9-baseline-original/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p9-baseline-original/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p9-baseline-original/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p9-baseline-original/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 28545,
+   "path": "cache/p9-baseline-original/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p9-baseline-original/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p9-baseline-original/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p9-baseline-original/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p9-baseline-original/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65453,
+   "path": "cache/p9-baseline-original/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p9-baseline-original/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p9-baseline-original/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/p9-baseline-original/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p9-baseline-original/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p9-baseline-original/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p9-baseline-original/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p9-baseline-original/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 2945024,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2752512,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3096576,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2248704,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2519040,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2547712,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2097152,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2600960,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3076096,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3989504,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3903488,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2646016,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2838528,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2539520,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3334144,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2531328,
+   "path": "cache/p9-baseline-production/.cache/mypy/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 68,
+   "path": "cache/p9-baseline-production/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p9-baseline-production/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p9-baseline-production/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p9-baseline-production/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p9-baseline-production/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p9-baseline-production/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p9-baseline-production/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p9-baseline-production/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p9-baseline-production/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p9-baseline-production/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p9-baseline-production/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/p9-baseline-production/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p9-baseline-production/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p9-baseline-production/tests/unit/brain/__pycache__/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 13441,
+   "path": "cache/p9-baseline-production/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p9-baseline-production/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p9-baseline-production/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p9-baseline-production/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p9-baseline-production/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p9-baseline-production/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p9-baseline-production/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 24796,
+   "path": "cache/p9-baseline-production/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p9-baseline-production/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p9-baseline-production/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p9-baseline-production/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p9-baseline-production/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65453,
+   "path": "cache/p9-baseline-production/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p9-baseline-production/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p9-baseline-production/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/p9-baseline-production/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p9-baseline-production/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p9-baseline-production/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p9-baseline-production/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p9-baseline-production/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 63,
    "path": "cache/p9-code-baselines/.git",
    "reason": "unsafe name"
@@ -274686,6 +275448,191 @@
   {
    "bytes": 7211,
    "path": "cache/p9-h-config-prerequisite/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 78030,
+   "path": "cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/run-0001/pytest-B.log",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18240,
+   "path": "cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/run-0001/summary.json",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 69,
+   "path": "cache/p9-hb1-malformed-escape/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p9-hb1-malformed-escape/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p9-hb1-malformed-escape/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p9-hb1-malformed-escape/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p9-hb1-malformed-escape/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p9-hb1-malformed-escape/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p9-hb1-malformed-escape/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p9-hb1-malformed-escape/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p9-hb1-malformed-escape/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p9-hb1-malformed-escape/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p9-hb1-malformed-escape/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/p9-hb1-malformed-escape/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11097,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/brain/test_hb1_malformed_escape.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13441,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 24796,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65453,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p9-hb1-malformed-escape/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -276884,7 +277831,282 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 2347008,
+   "bytes": 2342912,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2207744,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2482176,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2011136,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1892352,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2101248,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1593344,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2109440,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2359296,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3674112,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3538944,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2162688,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2433024,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2043904,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2793472,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2007040,
+   "path": "cache/p9-reader10-consumer-closure/.cache/mypy/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 228,
+   "path": "cache/p9-reader10-consumer-closure/.cache/ruff/0.16.10/5913508548345123710",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 74,
+   "path": "cache/p9-reader10-consumer-closure/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 61645,
+   "path": "cache/p9-reader10-consumer-closure/docs/HANDOFF.md",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 34071,
+   "path": "cache/p9-reader10-consumer-closure/src/trader/agent/brain/cycle.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 18736,
+   "path": "cache/p9-reader10-consumer-closure/src/trader/agent/brain/pool.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p9-reader10-consumer-closure/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p9-reader10-consumer-closure/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p9-reader10-consumer-closure/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p9-reader10-consumer-closure/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p9-reader10-consumer-closure/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p9-reader10-consumer-closure/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p9-reader10-consumer-closure/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p9-reader10-consumer-closure/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p9-reader10-consumer-closure/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p9-reader10-consumer-closure/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/p9-reader10-consumer-closure/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/brain/__pycache__/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 16559,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/brain/test_reader10_consumer_closure.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13441,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 24796,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65453,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p9-reader10-consumer-closure/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 2392064,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
@@ -276894,32 +278116,32 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2478080,
+   "bytes": 2482176,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2002944,
+   "bytes": 2007040,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.11.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1892352,
+   "bytes": 1933312,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2142208,
+   "bytes": 2150400,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1589248,
+   "bytes": 1593344,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2121728,
+   "bytes": 2129920,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
@@ -276929,7 +278151,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 3665920,
+   "bytes": 3682304,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
@@ -276949,12 +278171,12 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2043904,
+   "bytes": 2125824,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2781184,
+   "bytes": 2826240,
    "path": "cache/p9-reader10-management-union/.cache/mypy/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
@@ -276967,11 +278189,6 @@
    "bytes": 74,
    "path": "cache/p9-reader10-management-union/.git",
    "reason": "unsafe name"
-  },
-  {
-   "bytes": 62075,
-   "path": "cache/p9-reader10-management-union/docs/HANDOFF.md",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -277097,6 +278314,11 @@
    "bytes": 354335,
    "path": "cache/p9-reader10-management-union/tests/unit/scanner/data/fx4_crash.json.gz",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p9-reader10-management-union/tests/unit/service/__pycache__/",
+   "reason": "excluded directory"
   },
   {
    "bytes": 65453,
@@ -290004,10 +291226,8 @@
   "sync-wip/win-naji/claude/live-status-storage-20261129",
   "sync-wip/win-naji/codex/p11-recovered-management-ef34",
   "sync-wip/win-naji/codex/p6-lost-primary-01a23026",
-  "sync-wip/win-naji/codex/p6-management-pack-source-01a23026",
-  "sync-wip/win-naji/codex/p6-native-image-build-01a23026",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
-  "sync-wip/win-naji/codex/p9-reader10-management-union",
+  "sync-wip/win-naji/codex/p7-browser-20261202",
   "sync-wip/win-naji/e18-uid-integration-20261126",
   "sync-wip/win-naji/e18-v3-integration-20261126",
   "sync-wip/win-naji/native-witness-tree",
@@ -290021,7 +291241,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "fa02dc9f49ce01a5180c1d216f8d508ff487396b",
+   "commit": "a0025ce7990d35cab3eacebeddd5a8aee039735b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -290081,9 +291301,33 @@
   },
   {
    "branch": "",
+   "commit": "f9e264b8e2bffd52da166aafaf3fb72753e8540f",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-controls-frozen-01a23026"
+  },
+  {
+   "branch": "",
    "commit": "fe361c3a0e3fed78ada9f712706a993729d86e48",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-input-frozen-01a23026"
+  },
+  {
+   "branch": "",
+   "commit": "dc198b8f93add1b2704d5f9573d142977d0f545c",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-observation-after-frozen-01a23026"
+  },
+  {
+   "branch": "codex/p6-engine-observation-before-01a23026",
+   "commit": "84a3850958b262a7774468c4ab01e7c58c99a2e6",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-observation-before-01a23026"
+  },
+  {
+   "branch": "",
+   "commit": "84a3850958b262a7774468c4ab01e7c58c99a2e6",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-observation-before-frozen-01a23026"
   },
   {
    "branch": "",
@@ -290110,12 +291354,6 @@
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-retirement-before-frozen-01a23026"
   },
   {
-   "branch": "",
-   "commit": "57051453966762932989692df750a2dea57e3474",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-workflow-test-01a23026"
-  },
-  {
    "branch": "codex/p6-funding-interleave-witness-01a23026",
    "commit": "be267c086927cc752caf6d331d5bc04ae8f918aa",
    "dirty": false,
@@ -290134,8 +291372,14 @@
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-guard-repair-01a23026"
   },
   {
+   "branch": "codex/p6-identity-composition-01a23026",
+   "commit": "3266ce347b8c4fe6bd90e0584b7144241cb65586",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-identity-composition-01a23026"
+  },
+  {
    "branch": "codex/p6-join-preview-01a23026",
-   "commit": "80ff2b93292ab597a7acb79259cb97cdc954952c",
+   "commit": "4053b26eb3fc9c51c4c00073effd7a4a5fff23fd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-join-preview-01a23026"
   },
@@ -290164,9 +291408,27 @@
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-maintenance-owner-debt-witness-01a23026"
   },
   {
+   "branch": "codex/p6-management-intake-01a23026",
+   "commit": "b6f9cfa0112312d19070a052aaea885d24cfccd5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-management-intake-01a23026"
+  },
+  {
+   "branch": "",
+   "commit": "b6f9cfa0112312d19070a052aaea885d24cfccd5",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-management-intake-after-frozen-01a23026"
+  },
+  {
+   "branch": "",
+   "commit": "a511bebc6a7d2df04515f7d515d2afd42a39dca8",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-management-intake-before-frozen-01a23026"
+  },
+  {
    "branch": "codex/p6-management-pack-source-01a23026",
-   "commit": "9de60e940353119cb22bff734d33dcec3d76ce02",
-   "dirty": true,
+   "commit": "2828f07c3a6e277c51bde4bd3ce896573b67a044",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-management-pack-source-01a23026"
   },
   {
@@ -290189,8 +291451,8 @@
   },
   {
    "branch": "codex/p6-native-image-build-01a23026",
-   "commit": "64ffa60f4c83ffc40e658e85c22cea4f200bb6a9",
-   "dirty": true,
+   "commit": "4c2674617a754bc77ab8407dc5b45df26b045e47",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026"
   },
   {
@@ -290207,9 +291469,15 @@
   },
   {
    "branch": "codex/p6-oracle-symbolic-alias-01a23026",
-   "commit": "4a6e61c8f05a1f72c64053a16b92218cd72b7639",
+   "commit": "412a610ae8f447817ad75fe797b29f103aaee5aa",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-oracle-symbolic-alias-01a23026"
+  },
+  {
+   "branch": "codex/p6-p5-historical-pin-01a23026",
+   "commit": "45cba2fdf19baa016b6c049b37fc9598f8c6a4a1",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-p5-historical-pin-01a23026"
   },
   {
    "branch": "codex/p6-paper-full-witness-01a23026",
@@ -290284,6 +291552,24 @@
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-sbx-serve-witness-01a23026"
   },
   {
+   "branch": "",
+   "commit": "8ea9e7f5dc59dc9b721df46753ccdffacdb5b469",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-service-halt-after-frozen-01a23026"
+  },
+  {
+   "branch": "",
+   "commit": "5ccfa2c43a2518bdecbde502c0f2257ebabd1fa3",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-service-halt-after2-frozen-01a23026"
+  },
+  {
+   "branch": "codex/p6-service-halt-repair-01a23026",
+   "commit": "5ccfa2c43a2518bdecbde502c0f2257ebabd1fa3",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-service-halt-repair-01a23026"
+  },
+  {
    "branch": "codex/p6-static-fixtures-01a23026",
    "commit": "dac8d922e9be68ddd5577b48ad207587b3c800f3",
    "dirty": false,
@@ -290303,19 +291589,25 @@
   },
   {
    "branch": "codex/p11-position-management",
-   "commit": "6dc9657c50ebc4ad9ba015d95fd8111b9039bcef",
+   "commit": "5982177250337194d2611b7b351ea4fc00b095d3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\ef34\\CRYPTO"
   },
   {
    "branch": "",
-   "commit": "b53e530ec59ed13f9a672a5a11201cea5a175bb5",
+   "commit": "cf2c72356f99464efa5be5df3ffd61021c9288ce",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\ef34\\CRYPTO\\.cache\\p11-horizon-diag-source"
   },
   {
+   "branch": "",
+   "commit": "5982177250337194d2611b7b351ea4fc00b095d3",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\ef34\\CRYPTO\\.cache\\p11-normal-journal-diag"
+  },
+  {
    "branch": "codex/p11-recovered-management-ef34",
-   "commit": "ea0a8fdc6145cb794c35de2af4608a490d5e7fb4",
+   "commit": "e0875d9920eb3c0775671cf92eaf3b41e1dba9e5",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\ef34\\CRYPTO\\.cache\\p11-recovered-management"
   },
@@ -290540,12 +291832,6 @@
    "commit": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126"
-  },
-  {
-   "branch": "",
-   "commit": "650601bfc3d9802470d26c2e12608ec69d299c3c",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-ALL-HEAD-NB"
   },
   {
    "branch": "",
@@ -290849,7 +292135,7 @@
   },
   {
    "branch": "codex/p9-original-timing-contract",
-   "commit": "53ac4d63dbf3e98f7d086df063cb5a7aebf93bd4",
+   "commit": "c012e72e8a0aefa4b5bd175bd07eaff5d961361b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-original-timing-contract"
   },
@@ -290861,8 +292147,8 @@
   },
   {
    "branch": "codex/p9-reader10-management-union",
-   "commit": "454bd537d6872737a36219a1be2310b267307763",
-   "dirty": true,
+   "commit": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-reader10-management-union"
   },
   {
@@ -290945,7 +292231,7 @@
   },
   {
    "branch": "codex/p10-l0-current-e4de",
-   "commit": "658ab77504a76f7802327d5bd62978d109d20c16",
+   "commit": "d2e9e3331d85419087e90cdf62388f12d63e4299",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de"
   },
@@ -290957,7 +292243,7 @@
   },
   {
    "branch": "codex/p10-resume-decision-20261201",
-   "commit": "5d05e4dd514121c5e902daa66c50e11a94ba74c2",
+   "commit": "a3368d6f54953e39a8cc5eb5b9c9c75cd929c418",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-resume-decision-e4de"
   },
@@ -291584,6 +292870,12 @@
    "commit": "08905107f3799a98a78531eed59184b585ac4733",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test3\\p8-next"
+  },
+  {
+   "branch": "codex/p7-browser-20261202",
+   "commit": "3fe86a078c92542f3da89bd379bc59244c9eb67b",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-browser"
   }
  ]
 }

@@ -1,0 +1,181 @@
+{
+ "label": "DIAG-P9-READER10-145E-MANAGEMENT-XB",
+ "head": "145e06ee9931174f8b1f18bd3590eee21216517f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+  "failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]",
+  "failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]",
+  "failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]",
+  "failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]",
+  "failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]",
+  "failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]",
+  "failed: tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+  "failed: tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+  "failed: tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+  "failed: tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+ ],
+ "started_utc": "2026-12-01T21:36:03.552433+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 268084,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.2,
+   "tail": "{\"files\": 3052, \"directories\": 211, \"skipped\": 0}",
+   "files": 3052,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 161.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 765
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+      "kind": "failed",
+      "fingerprint": "f582c83cae73b0828065cd7c4308652f74a1be704fec235ea08220ff662999ba",
+      "lines": [
+       "E   AssertionError: assert {<RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.ACCOUNT_OPERATION:",
+       "E",
+       "E     Extra items in the right set:",
+       "E     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>",
+       "E     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>",
+       "E     <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E           <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+       "E           <RecordKind.AI_CALL: 'AI_CALL'>,",
+       "E     -     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>,",
+       "E           <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,",
+       "E           <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+       "E           <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+       "E           <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+       "E           <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>,",
+       "E           <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+       "E           <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+       "E           <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+       "E           <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+       "E           <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+       "E           <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+       "E     -     <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>,",
+       "E           <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+       "E           <RecordKind.DECISION: 'DECISION'>,",
+       "E     -     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>,",
+       "E           <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>,",
+       "E           <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>,",
+       "E           <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+       "E           <RecordKind.POOL: 'POOL'>,",
+       "E           <RecordKind.PREDICTION: 'PREDICTION'>,",
+       "E           <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+       "E           <RecordKind.SCORE: 'SCORE'>,",
+       "E           <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+       "E           <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>,",
+       "E           <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+       "E       }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]",
+      "kind": "failed",
+      "fingerprint": "1d6cd41367ca17c7a099935afb408ac019ea62c9301cd20eace51ad93a5f2a28",
+      "lines": [
+       "E   KeyError: <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]",
+      "kind": "failed",
+      "fingerprint": "e9b0e5c89e187bfe7839501f5fe965e69698a725372d04f644d6d4bb42586d2e",
+      "lines": [
+       "E   KeyError: <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]",
+      "kind": "failed",
+      "fingerprint": "de743c319cc599446a7807f858aa0d6852d3cb123bacbd476b0081bfcecd5194",
+      "lines": [
+       "E   KeyError: <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]",
+      "kind": "failed",
+      "fingerprint": "1d6cd41367ca17c7a099935afb408ac019ea62c9301cd20eace51ad93a5f2a28",
+      "lines": [
+       "E   KeyError: <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]",
+      "kind": "failed",
+      "fingerprint": "e9b0e5c89e187bfe7839501f5fe965e69698a725372d04f644d6d4bb42586d2e",
+      "lines": [
+       "E   KeyError: <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]",
+      "kind": "failed",
+      "fingerprint": "de743c319cc599446a7807f858aa0d6852d3cb123bacbd476b0081bfcecd5194",
+      "lines": [
+       "E   KeyError: <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+       "E   OSError: synthetic uncertain delivery"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+       "E   OSError: synthetic uncertain delivery"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+       "E   OSError: synthetic uncertain delivery"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+      "kind": "failed",
+      "fingerprint": "a118e76b8215db44b015baf8afda8972061a9e4376a10444ac08ee3644792f7d",
+      "lines": [
+       "E   assert not True",
+       "E    +  where True = any(<generator object _published_hidden_queue_snapshot.<locals>.<genexpr> at 0x?>)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

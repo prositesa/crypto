@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/position/test_native_journal.py tests/unit/position/test_manager_exit_order.py
+.........F...............................................                [100%]
+=================================== FAILURES ===================================
+_ test_manager_recover_retains_collected_full_result_at_original_journal_deadline _
+tests/unit/position/test_native_journal.py:520: in test_manager_recover_retains_collected_full_result_at_original_journal_deadline
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_native_journal.py:505: in scenario
+    result = await recovering
+             ^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:1193: in recover
+    return deepcopy(await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:605: in _load_async
+    record = await self._journal_load(trade_ref, journal_deadline_ns=journal_deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:595: in _journal_load
+    return await self._journal.load_async(
+src/trader/positions/native_journal.py:147: in load_async
+    document = await self._owner.read_state(trade_ref, deadline_ns=deadline_ns)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/position/test_native_journal.py:147: in read_state
+    return await self._run(("read", trade_ref, deadline_ns), read, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/position/test_native_journal.py:113: in _run
+    self._current(deadline_ns)
+tests/unit/position/test_native_journal.py:103: in _current
+    raise TimeoutError("original journal operation expired")
+E   TimeoutError: original journal operation expired
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_native_journal.py::test_manager_recover_retains_collected_full_result_at_original_journal_deadline
+1 failed, 56 passed in 6.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T21:59:46.064366+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108040, "steps": {"snapshot": {"exit": 0, "seconds": 80.1, "tail": "{\"files\": 2840, \"directories\": 212, \"skipped\": 0}", "files": 2840, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_native_journal.py::test_manager_recover_retains_collected_full_result_at_original_journal_deadline", "kind": "failed", "fingerprint": "cd579a3536c6da7f349f2ae09ad44c78e597fc1ea7b156fba6c79de98f7eb6db", "lines": ["E   TimeoutError: original journal operation expired"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_native_journal.py::test_manager_recover_retains_collected_full_result_at_original_journal_deadline
+RED DIAG-P11-ASYNC-MANAGER-E0CE-B: pytest-B: 2 finding(s)

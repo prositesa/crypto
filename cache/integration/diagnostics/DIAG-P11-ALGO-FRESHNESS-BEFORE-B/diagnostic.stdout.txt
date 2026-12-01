@@ -1,0 +1,172 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_recovered_management.py tests/unit/risk/test_recovered_management_durable.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-snapshot-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-max-age-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-algo-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[stale-algo-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[future-algo-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[boot-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[namespace-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[scope-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[trade-ref-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[state-ver-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}
+............................................ [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-snapshot-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-max-age-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-algo-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[stale-algo-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[future-algo-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[boot-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[namespace-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[scope-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[trade-ref-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+_ test_account_algo_freshness_binds_tightening_without_blocking_position_exits[state-ver-TIGHTEN_STOP] _
+tests/unit/risk/test_recovered_management.py:309: in test_account_algo_freshness_binds_tightening_without_blocking_position_exits
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)
+E     
+E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E     - )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-snapshot-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-max-age-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-algo-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[stale-algo-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[future-algo-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[boot-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[namespace-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[scope-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[trade-ref-TIGHTEN_STOP]
+FAILED tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[state-ver-TIGHTEN_STOP]
+10 failed, 67 passed in 17.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T22:06:17.256006+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 197192, "steps": {"snapshot": {"exit": 0, "seconds": 86.3, "tail": "{\"files\": 3072, \"directories\": 211, \"skipped\": 0}", "files": 3072, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 20.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 67}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-snapshot-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-max-age-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-algo-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[stale-algo-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[future-algo-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[boot-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[namespace-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[scope-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[trade-ref-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}, {"id": "tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[state-ver-TIGHTEN_STOP]", "kind": "failed", "fingerprint": "e9ec373e90e4417dfa5154c9c85daefe1d5c6e0fac684645db46c738707a901a", "lines": ["E   AssertionError: assert () == (<RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,)", "E", "E     Right contains one more item: <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,", "E     - )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-snapshot-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-max-age-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[missing-algo-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[stale-algo-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[future-algo-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[boot-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[namespace-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[scope-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[trade-ref-TIGHTEN_STOP]
+  - failed: tests/unit/risk/test_recovered_management.py::test_account_algo_freshness_binds_tightening_without_blocking_position_exits[state-ver-TIGHTEN_STOP]
+RED DIAG-P11-ALGO-FRESHNESS-BEFORE-B: pytest-B: 11 finding(s)

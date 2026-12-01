@@ -143,7 +143,106 @@ def verified_p5_ledger_pins(consumer, raw, read_object):
             if value != original_hashes[target] or f'"{key}": "{value}"' not in lines[line_number - 1]:
                 return {}
             pins[line_number, target] = value
+        pins.update(verified_p5_historical_extras(consumer, raw, read_object))
         return pins
+    except (OSError, subprocess.CalledProcessError, KeyError, IndexError, TypeError, ValueError):
+        return {}
+
+
+def verified_p5_historical_extras(consumer, raw, read_object):
+    """Classify only structurally bound fields of the exact published P5 consumers."""
+    try:
+        if consumer not in P5_HISTORICAL_CONSUMERS:
+            return {}
+        own_sha = P5_HISTORICAL_CONSUMERS[consumer][0]
+        if hashlib.sha256(raw).hexdigest() != own_sha or read_object(P5_PUBLICATION_HEAD, consumer) != raw:
+            return {}
+        ledger_path = "docs/evidence/phase-5/exit-evidence.json"
+        exit_path = "docs/evidence/phase-5/phase-exit.json"
+        records = {}
+        for path in (ledger_path, exit_path):
+            data = raw if path == consumer else read_object(P5_PUBLICATION_HEAD, path)
+            if hashlib.sha256(data).hexdigest() != P5_HISTORICAL_CONSUMERS[path][0]:
+                return {}
+            records[path] = json.loads(data)
+        ledger, phase = records[ledger_path], records[exit_path]
+        acceptance = ledger["current_final_acceptance"]
+        head, tree = acceptance["qualified_head"], acceptance["qualified_tree"]
+        if (head != ledger["product_head"] or head != phase["accepted_head"]
+                or tree != phase["accepted_tree"]):
+            return {}
+        text = raw.decode("utf-8")
+        output = {}
+
+        def add_unique(key, value, target):
+            pattern = re.escape(json.dumps(key)) + r"[ \t]*:[ \t]*" + re.escape(json.dumps(value))
+            matches = list(re.finditer(pattern, text))
+            if len(matches) != 1:
+                raise ValueError("historical scalar is not structurally unique")
+            line = text.count("\n", 0, matches[0].start()) + 1
+            output[line, target] = value
+
+        if consumer == ledger_path:
+            repair = ledger["final_workflow"]["measured_passive_stop_repair"]
+            repair_head = repair["affected_x86"]["head"]
+            for target in ("src/trader/sys/service/execution_bootstrap.py",
+                           "tests/unit/service/test_default_paper_bootstrap.py"):
+                value = repair["current_source_sha256"][target]
+                if hashlib.sha256(read_object(repair_head, target)).hexdigest() != value:
+                    return {}
+                add_unique(target, value, target)
+            repair = ledger["current_test_contract_repair"]
+            correction = repair["report_schema_correction"]
+            target = "tests/unit/config/test_posture_and_phase_gate.py"
+            value = repair["source_sha256"][target]
+            if (value != correction["after_sha256"]
+                    or hashlib.sha256(read_object(correction["runtime"]["head"], target)).hexdigest() != value):
+                return {}
+            add_unique(target, value, target)
+            add_unique("after_sha256", value, target)
+
+        # The same original head/tree/path/digest appears independently in both
+        # closure consumers. Validate Git bytes and each selected JSON pointer;
+        # the path+sha pair itself must occur exactly as often as the selected fields.
+        references = acceptance["references"]
+        phase_refs = phase["evidence"]
+        for key, target in (("baseline_exit-evidence.json", ledger_path),
+                            ("baseline_report.md", "docs/evidence/phase-5/report.md")):
+            ref = references[key]
+            if ref != phase_refs[key] or ref["head"] != head or ref["tree"] != tree:
+                return {}
+            original = read_object(head, target)
+            value, path = ref["sha256"], ref["path"]
+            if hashlib.sha256(original).hexdigest() != value:
+                return {}
+            selected = [ref]
+            if consumer == ledger_path and target == ledger_path:
+                original_ledger = json.loads(original)
+                for row in acceptance["row_evidence"].values():
+                    for item in row["retained_references"]:
+                        if item.get("path") != path or item.get("sha256") != value:
+                            continue
+                        pointer = item["json_pointer"]
+                        if not isinstance(pointer, str) or not pointer.startswith("/"):
+                            return {}
+                        node = original_ledger
+                        for part in pointer[1:].split("/"):
+                            if re.search(r"~(?![01])", part):
+                                return {}
+                            part = part.replace("~1", "/").replace("~0", "~")
+                            node = node[int(part)] if isinstance(node, list) else node[part]
+                        selected.append(item)
+            pattern = (r"(?m)^[ \t]*" + re.escape(json.dumps("path")) + r"[ \t]*:[ \t]*"
+                       + re.escape(json.dumps(path)) + r"[ \t]*,\r?\n[ \t]*"
+                       + re.escape(json.dumps("sha256")) + r"[ \t]*:[ \t]*"
+                       + re.escape(json.dumps(value)))
+            matches = list(re.finditer(pattern, text))
+            if len(matches) != len(selected):
+                return {}
+            for match in matches:
+                line = text.count("\n", 0, match.end()) + 1
+                output[line, target] = value
+        return output
     except (OSError, subprocess.CalledProcessError, KeyError, IndexError, TypeError, ValueError):
         return {}
 
@@ -334,7 +433,7 @@ def literal_pass_findings(tree, lines, where_prefix, wanted=None):
 
 # The candidate binds and executes one immutable in-memory helper snapshot per invocation.
 # Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
-ORACLE_HELPER_SHA256 = "25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804"
+ORACLE_HELPER_SHA256 = "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
 # Step 9 (P0-NO-NEW-FENCE-GUARD): the reviewed fence_guard.py; a changed tool needs a new pin here.
 FENCE_GUARD_SHA256 = "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
 

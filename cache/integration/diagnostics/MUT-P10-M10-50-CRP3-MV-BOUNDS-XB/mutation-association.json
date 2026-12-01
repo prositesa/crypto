@@ -1,0 +1,112 @@
+{
+ "schema": "p10-m10-50-crp3-mv-bounds-mutation/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_crp3_kf_bounds_mutation.py",
+  "sha256": "02ae00fdaf58e53b93e8e8bee75a98de620ad0471b130cf3fc4b925b3ecf31a1",
+  "authority": "Root-approved canonical02ae CRP3 k_f mutation lifecycle; prepared only for the new selected m_v caller with explicit selected-control scope"
+ },
+ "status": "EXPECTED_KILL_OBSERVED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-M10-50-CRP3-MV-BOUNDS-XB",
+ "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair\\mv-bounds-mutant-source",
+ "branch": "codex/p10-crp3-mv-bounds-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair\\results.json",
+  "sha256": "21829a2a0232f076eccfe9fdb5a573cb85ea40c5e604ea09dbfbe4d57f4fbeea",
+  "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+  "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+  "archive_sha256": "d8e06b05c7865f806cad11c5c3a8477cb356859414ac0b8d5fbfe4d352bfbf91",
+  "outcomes": {
+   "passed": 13
+  },
+  "case_basis": "Existing three-value m_v bounds/grid case in identical13-pass selected-three-function repair control; only this new volume caller contains refusal disabled; pinned table/n/k_f/rv/lineage/side and generic Predicate constructors remain; no whole RuleCatalogue acceptance",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair-association.json",
+   "sha256": "eeaf04aec4860281d9988586ebdb3064379dcf3c5a7c70d61bb80dd36fe0728b",
+   "carrier_head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+   "carrier_tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "f4f8b5e2fa81227a030c879dbf36182870664ab1f2b1f87b2ccb60de1db00c0a",
+ "worktree_removed": false,
+ "mutation_id": "M10-50",
+ "subject_scope": "New crp3 m_v selected-value bounds/grid caller only; model/runtime/native/full RuleCatalogue/phase scope OPEN",
+ "whole_rule_catalogue_accepted": false,
+ "head": "7b3ed94d0d6eb64882f6df3fb44186870388c023",
+ "tree": "a315cda70907f8cb5daf684898d488861e86e052",
+ "before": {
+  "utc": "2026-12-01T22:24:09Z",
+  "head": "7b3ed94d0d6eb64882f6df3fb44186870388c023",
+  "tree": "a315cda70907f8cb5daf684898d488861e86e052",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "2411db6f39660329dd10e026a01e9c1058fef204dbf155778a3faf6f3f38ba49"
+ },
+ "source_before_sha256": "b32802063221883be576c78028c748231a37b74d6e124eda601efca09003b317",
+ "source_after_sha256": "53ecb44265916bb5431dd6b3726f8afba821597c13591437c5fb7b4b94a778c2",
+ "exact_edit": {
+  "before": "        if not registration.contains(values[M_V]):",
+  "after": "        if False:"
+ },
+ "expected_assertion_line": 512,
+ "expected_failure_nodes": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec[0.75]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec[3.25]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec[1.6]"
+ ],
+ "expected_remaining_rows": "Only existing positive out-of-range/off-grid m_v rows selected; the generic Predicate accepts all three when this new consumer contains check alone is disabled",
+ "after": {
+  "utc": "2026-12-01T22:25:39Z",
+  "head": "7b3ed94d0d6eb64882f6df3fb44186870388c023",
+  "tree": "a315cda70907f8cb5daf684898d488861e86e052",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "2411db6f39660329dd10e026a01e9c1058fef204dbf155778a3faf6f3f38ba49"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec[0.75]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec[3.25]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec[1.6]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "raw_log_sha256": "7e7da0e7558378e04f1e371be8954917c2fef9be985b9af8ccd66c9b438e96d3",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96380
+}

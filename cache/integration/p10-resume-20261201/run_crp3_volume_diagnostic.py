@@ -1,0 +1,160 @@
+"""Prepared CRP3 m_v volume-binding x86 DIAG; exact root binding is still required.
+
+Prepare/read/compile this file freely. Only an explicitly approved execution of main() creates
+canonical evidence or launches the official Linux diagnostic. It never installs dependencies,
+loads model assets, edits product source, retries, or claims qualification/native inference.
+
+PREPARE ONLY: SCOPE has an explicit pending-node placeholder. Root must replace it with
+the actual test_crp3_volume_ function nodes and supply actual head/tree/review before any run.
+The official diagnostic accepts paths/nodes only; no -k filter is used.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import traceback
+import zipfile
+from pathlib import Path
+from typing import Any
+
+CANON = Path("C:/Users/NSDAA/CRYPTO")
+STAGING = CANON / ".claude/worktrees/p10-l0-current-e4de"
+PARENT = CANON / ".cache/integration/p10-resume-20261201/crp3-volume"
+SOURCE = PARENT / "source"
+LABEL = "DIAG-P10-CRP3-VOLUME-XB"
+SCOPE = ('tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_registration_is_the_approved_numeric_table', 'tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator', 'tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition', 'tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec', 'tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_requires_its_selected_value_only_when_requested', 'tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_different_registration_is_not_the_approved_table')
+OPEN = 'Only the new crp3 selected m_v registration and existing V1 predicate binding are intended here; selector binding is still PENDING_ROOT_BINDING and the prior43 channel/margin cases are not selected. Complete RuleSpec/catalogue, CLV/regime/tier/authority and RuleBook/runtime composition, worker/profile/IPC, native PAPER/recovery, final qualification and whole-phase acceptance remain OPEN.'
+CONTROLLER_INPUT = {'path': 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_crp3_rule_diagnostic.py', 'sha256': '461e9412cb2b71eb0bd5a6ad2252944a659bc7263270af0f786e3faabdd0a191', 'authority': 'Root-approved exact original CRP3 controller; unchanged lifecycle, task constants/docstrings only; prepared m_v successor, never execution evidence'}
+
+
+def require(condition: bool, detail: str) -> None:
+    if not condition:
+        raise RuntimeError(detail)
+
+
+def hex_arg(length: int):
+    def parse(value: str) -> str:
+        if re.fullmatch(r"[0-9a-f]{" + str(length) + r"}", value) is None:
+            raise argparse.ArgumentTypeError(f"expected {length} lowercase hex characters")
+        return value
+    return parse
+
+
+def options() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--head", required=True, type=hex_arg(40))
+    parser.add_argument("--tree", required=True, type=hex_arg(40))
+    parser.add_argument("--review", required=True, type=Path, help="Root-selected actual review report")
+    parser.add_argument("--review-sha256", required=True, type=hex_arg(64))
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = options()
+    canon, staging = CANON.resolve(strict=True), STAGING.resolve(strict=True)
+    parent, source = PARENT.resolve(), SOURCE.resolve()
+    require(source == parent / "source" and source.is_relative_to(canon), "owned source path escaped canonical parent")
+    spec = importlib.util.spec_from_file_location("p10_runtime_official_qualify", canon / "_wf/claude-85437152/qualify.py")
+    require(spec is not None and spec.loader is not None, "official qualify module unavailable")
+    q = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(q)
+    require(q.CANON.resolve() == canon, "official canonical workspace differs")
+    require(q.common_dir(staging) == q.common_dir(canon), "staging is not canonical repository worktree")
+    staged = q.receipt.ident(staging)
+    require(not staged["status_porcelain"] and staged["head"] == args.head and staged["tree"] == args.tree, "staging must be clean at the explicit head/tree")
+    require(q.receipt.git(canon, "rev-parse", "--verify", args.head + "^{tree}").stdout.strip() == args.tree, "pinned commit/tree differ")
+    review = args.review.resolve(strict=True)
+    review_raw = review.read_bytes()
+    require(hashlib.sha256(review_raw).hexdigest() == args.review_sha256, "review bytes differ from root-supplied pin")
+    output = canon / ".cache/integration/diagnostics" / LABEL
+    archive_path = canon / ".cache/integration/run-logs" / (LABEL + ".zip")
+    for candidate in (parent, source, output, archive_path, canon / ".cache/integration/qualifications" / LABEL, canon / ".cache/integration/frozen" / LABEL, canon / ".cache/linux-gate" / LABEL):
+        require(not q.receipt.present(candidate), "existing run/source evidence preserved: " + str(candidate))
+    receipts = canon / ".cache/integration/receipts"
+    require(not any(p.name.startswith(LABEL + ".") for p in (receipts.iterdir() if receipts.exists() else ())), "existing labelled receipt preserved")
+    require(source not in [Path(line[9:]).resolve() for line in q.receipt.git(canon, "worktree", "list", "--porcelain").stdout.splitlines() if line.startswith("worktree ")], "owned source already registered")
+    association = {"path": str(review), "sha256": args.review_sha256, "carrier_head": args.head, "carrier_tree": args.tree, "authority": "Root-supplied source/review association; no inferred runtime or phase approval"}
+    record: dict[str, Any] = {"schema": "p10-crp3-volume-diagnostic/1", "controller_input": CONTROLLER_INPUT, "status": "PREPARING", "qualification": "DIAGNOSTIC_NOT_QUALIFYING", "label": LABEL, "leg": "B", "target": "x86", "head": args.head, "tree": args.tree, "source": str(source), "staging_observation": staged, "selected_scope": list(SCOPE), "review_association": association, "known_open": OPEN, "worktree_removed": False, "new_model_or_dependency_acquisition": False, "product_execution_on_windows": False}
+    result_path = parent / "results.json"
+    removed = False
+    parent.mkdir(parents=True, exist_ok=False)
+    try:
+        q.receipt.write_json(result_path, record)
+        print("Creating one exact owned detached source", flush=True)
+        q.receipt.git(canon, "worktree", "add", "--detach", str(source), args.head)
+        before = q.receipt.ident(source)
+        require(before["detached"] and not before["status_porcelain"] and before["head"] == args.head and before["tree"] == args.tree, "owned source identity is not exact clean detached")
+        require(q.common_dir(source) == q.common_dir(canon), "owned source common repository differs")
+        record.update(before=before, status="DIAGNOSTIC_RUNNING")
+        q.receipt.write_json(result_path, record)
+        command = [str(source), LABEL, "--leg", "B", "--target", "x86", "--diagnostic", "--", *SCOPE]
+        print("Launching exactly one official non-qualifying Linux x86 diagnostic", flush=True)
+        code = q.main(command)  # The only execution path; no retry or alternative runner.
+        diagnostic = json.loads((output / "diagnostic.json").read_bytes())
+        process = json.loads((output / "diagnostic.process.json").read_bytes())
+        require(process.get("terminal") is True and process.get("exit") == diagnostic.get("exit") == code, "terminal diagnostic process/exit not proven")
+        require(diagnostic.get("status") == "DIAGNOSTIC_NOT_QUALIFYING" and diagnostic.get("label") == LABEL and diagnostic.get("leg") == "B" and diagnostic.get("target") == "x86", "official diagnostic identity differs")
+        require(diagnostic.get("head") == diagnostic.get("head_after") == args.head and diagnostic.get("status_before") == diagnostic.get("status_after") == [], "diagnostic source changed or dirty")
+        summaries = list((source / ".cache/linux-gate" / LABEL).glob("run-*/summary.json"))
+        require(len(summaries) == 1, "one actual terminal Linux summary required")
+        summary_raw = summaries[0].read_bytes()
+        summary = json.loads(summary_raw)
+        require(summary.get("label") == LABEL and summary.get("head") == args.head and summary.get("machine") == "x86_64", "Linux summary source/target differs")
+        verdict = "GREEN" if code == 0 else "RED"
+        expected_line = verdict + " " + LABEL + ": pytest-B"
+        if code != 0:
+            findings = summary.get("findings")
+            require(isinstance(findings, list) and bool(findings), "terminal RED has no actual findings")
+            expected_line += ": " + str(len(findings)) + " finding(s)"
+        require(summary.get("verdict") == verdict and diagnostic.get("result_lines") == [expected_line], "terminal verdict/result line differs")
+        report = summary["steps"]["pytest-B"]["report"]
+        require(report["exit_status"] == code, "actual pytest report exit differs")
+        after = q.receipt.ident(source)
+        require(after["detached"] and not after["status_porcelain"] and q.receipt.unchanged(before, after), "full owned source identity changed; preserve")
+        q.receipt.write_json(output / "terminal-source-observation.json", {"before": before, "after": after, "identity": "PROVEN_CLEAN_AND_UNCHANGED"})
+        q.receipt.write_json(output / "selected-scope-association.json", {"head": args.head, "tree": args.tree, "selected_scope": list(SCOPE), "review": association, "qualification": "DIAGNOSTIC_NOT_QUALIFYING", "known_open": OPEN})
+        archive, archive_sha = q.archive_logs(output, source, LABEL)
+        with zipfile.ZipFile(archive) as saved:
+            require(saved.testzip() is None, "independent archive CRC failed")
+            member = "linux-gate/" + summaries[0].relative_to(source / ".cache/linux-gate" / LABEL).as_posix()
+            require(saved.read(member) == summary_raw, "independent summary readback differs")
+            require(saved.read("workflow/diagnostic.json") == (output / "diagnostic.json").read_bytes(), "independent diagnostic readback differs")
+            hashes = {name: hashlib.sha256(saved.read(name)).hexdigest() for name in saved.namelist()}
+        require(hashlib.sha256(archive.read_bytes()).hexdigest() == archive_sha, "archive digest changed after readback")
+        refs = q.receipt.git(canon, "for-each-ref", "--contains", args.head, "--format=%(refname)", "refs/heads", "refs/remotes").stdout.splitlines()
+        require(bool(refs), "control commit has no retained branch/remote reference")
+        failures = report["failures"]
+        record.update(status="TERMINAL", exit=code, result_lines=diagnostic["result_lines"], verdict=verdict, after=after, source_identity="PROVEN_CLEAN_AND_UNCHANGED", outcomes=report["outcomes"], failures=failures, fingerprints=[row["fingerprint"] for row in failures if isinstance(row, dict) and "fingerprint" in row], skips=report["skips"], skip_ids=report.get("skip_ids", {}), deselected=report["deselected"], machine=summary["machine"], python=summary["python"], max_rss_kib=summary["max_rss_kib"], steps={name: {key: value for key, value in step.items() if key in ("exit", "seconds")} for name, step in summary["steps"].items()}, archive=str(archive), archive_sha256=archive_sha, archive_crc_and_source_bytes_verified=True, archive_member_sha256=hashes, archive_members=len(hashes), summary_sha256=hashlib.sha256(summary_raw).hexdigest(), retained_commit_refs=refs, official_install="Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads")
+        q.receipt.write_json(result_path, record)
+        if code != 0:
+            record["cleanup_deferred"] = "Nonzero terminal diagnostic: archived evidence and exact source preserved for root review; no automatic retry."
+            q.receipt.write_json(result_path, record)
+            print(json.dumps({"status": "TERMINAL_RED_PRESERVED", "results": str(result_path), "archive_sha256": archive_sha, "outcomes": report["outcomes"]}), flush=True)
+            return code
+        require(source.resolve() == parent.resolve() / "source" and source.resolve().is_relative_to(canon), "exact absolute removal target differs")
+        q.cleanup(source, parent, staging, before)
+        removed = True
+        registered = [Path(line[9:]).resolve() for line in q.receipt.git(canon, "worktree", "list", "--porcelain").stdout.splitlines() if line.startswith("worktree ")]
+        require(not q.receipt.present(source) and source.resolve() not in registered, "owned source cleanup/registration absence not proven")
+        record.update(worktree_removed=True, cleanup_method="official qualify.cleanup", worktree_registered_after=False)
+        q.receipt.write_json(result_path, record)
+        print(json.dumps({"status": record["status"], "qualification": record["qualification"], "head": args.head, "tree": args.tree, "outcomes": report["outcomes"], "archive": str(archive), "archive_sha256": archive_sha, "worktree_removed": True, "results": str(result_path), "results_sha256": hashlib.sha256(result_path.read_bytes()).hexdigest()}), flush=True)
+        return code
+    except BaseException as error:
+        record.update(status="ERROR_PRESERVED", error=f"{type(error).__name__}: {error}", worktree_removed=removed)
+        try:
+            q.receipt.write_json(result_path, record)
+        except BaseException as persistence_error:
+            error.add_note(f"result persistence also failed: {persistence_error}")
+        raise
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception:
+        traceback.print_exc()
+        raise SystemExit(3)

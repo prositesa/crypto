@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-BASELINE-C7F5-ORIGINAL-XB",
+ "head": "c7f501f882b4cf06aaee69aab6135b79906efde6",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_baseline_original.py::test_actual_disabled_cycle_keeps_a_durable_quota_free_cohort"
+ ],
+ "started_utc": "2026-12-01T22:11:01.372209+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111284,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.8,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_baseline_original.py::test_actual_disabled_cycle_keeps_a_durable_quota_free_cohort",
+      "kind": "failed",
+      "fingerprint": "defb9ed57b5c5e8541b7b4bde78fbc33bb3a68f4a1abfe3da1443dd6e3108c7d",
+      "lines": [
+       "E   assert []"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

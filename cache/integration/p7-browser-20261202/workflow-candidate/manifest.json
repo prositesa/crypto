@@ -1,0 +1,68 @@
+{
+  "schema": "p7.portal-browser-workflow-proposal.v1",
+  "status": "PROPOSED_NOT_LIVE_NOT_QUALIFIED",
+  "workflow": {
+    "qualify.py": {
+      "canonical_path": "_wf/claude-85437152/qualify.py",
+      "base_sha256": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+      "proposed_sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc",
+      "bytes": 101557,
+      "existing_functions_changed": [
+        "archive_logs",
+        "main",
+        "options"
+      ]
+    },
+    "run_with_receipt.py": {
+      "canonical_path": "_wf/claude-85437152/run_with_receipt.py",
+      "base_sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+      "proposed_sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b",
+      "bytes": 44248,
+      "existing_functions_changed": [
+        "run_receipted"
+      ]
+    }
+  },
+  "patch": {
+    "file": "browser-workflow.patch",
+    "sha256": "87077ab186cfefa23d1372e9b510f9266d665f01a0172118bfeae030c43f9e8f",
+    "bytes": 21508
+  },
+  "case": "portal-claude",
+  "cli": "qualify.py SOURCE LABEL --browser-case portal-claude --leg B --target x86 [--base SHA]",
+  "node": "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks",
+  "scope": "PORTAL_BROWSER_CALLBACKS_ONLY",
+  "gate_summary_key": "portal_browser",
+  "gate_profile_sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+  "gate_summary_image_keys": [
+    "tag",
+    "id",
+    "parent_id",
+    "profile_sha256",
+    "binaries",
+    "packages"
+  ],
+  "terminal_result_key": "browser_case_result",
+  "terminal_result_proof": [
+    "verdict",
+    "proven",
+    "qualification",
+    "summary_member",
+    "summary_sha256",
+    "portal_browser"
+  ],
+  "pytest_leg_accepted": false,
+  "phase_accepted": false,
+  "validation": [
+    "Python static compilation",
+    "No new Ruff diagnostics versus canonical inputs at identical canonical paths",
+    "Existing native/recovery/final-delta functions byte-identical",
+    "Git patch dry application against pinned canonical bytes"
+  ],
+  "executed_linux": false,
+  "canonical_files_changed": false,
+  "child_result_key": "browser_child_result",
+  "qualification_commit": "exact terminal child proof, clean source identity, verified archive and confirmed owned cleanup",
+  "label_collision": "preallocation refusal for existing output, frozen leaf, diagnostics, zip, native logs or case-insensitive receipt prefix",
+  "terminal_report": "exact node execution; collection-only or missing result retains the frozen source"
+}

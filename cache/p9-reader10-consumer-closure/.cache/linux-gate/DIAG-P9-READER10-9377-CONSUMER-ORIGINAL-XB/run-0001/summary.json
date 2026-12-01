@@ -1,0 +1,77 @@
+{
+ "label": "DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB",
+ "head": "9377dbd301b4b6b88bd599cb9b2b48660b629927",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_reader10_consumer_closure.py::test_actual_runtime_completion_is_terminal_for_cycle_pool_and_restart[True]",
+  "failed: tests/unit/brain/test_reader10_consumer_closure.py::test_real_reopen_recovers_an_open_v3_cycle_once_without_dispatch",
+  "failed: tests/unit/brain/test_reader10_consumer_closure.py::test_real_reopen_reads_closed_v3_history_with_exact_original_hash_join[False]"
+ ],
+ "started_utc": "2026-12-01T22:24:44.341061+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118900,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 83.2,
+   "tail": "{\"files\": 3053, \"directories\": 211, \"skipped\": 0}",
+   "files": 3053,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_reader10_consumer_closure.py::test_actual_runtime_completion_is_terminal_for_cycle_pool_and_restart[True]",
+      "kind": "failed",
+      "fingerprint": "ceed6c68ba44db2bf23d601254980c31763eebe7ff590e00dc9f63192d8974ed",
+      "lines": [
+       "E   AssertionError: assert 'INCOMPLETE' == 'COMPLETE'",
+       "E",
+       "E     - COMPLETE",
+       "E     + INCOMPLETE",
+       "E     ? ++"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_reader10_consumer_closure.py::test_real_reopen_recovers_an_open_v3_cycle_once_without_dispatch",
+      "kind": "failed",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "lines": [
+       "E   assert 0 == 1",
+       "E    +  where 0 = len([])"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_reader10_consumer_closure.py::test_real_reopen_reads_closed_v3_history_with_exact_original_hash_join[False]",
+      "kind": "failed",
+      "fingerprint": "629ffdf83d726e7c7170ac9c0a00c37d0b19e0dbdea7ea45fa671b31cd5dd29d",
+      "lines": [
+       "E   AssertionError: assert 'POOL_CLOSED_CYCLE_REQUIRED' is None",
+       "E    +  where 'POOL_CLOSED_CYCLE_REQUIRED' = PoolRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_CLOSED_CYCLE_REQUIRED').reason"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

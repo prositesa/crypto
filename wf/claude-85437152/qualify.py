@@ -94,7 +94,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         ):
             parser.error("native recovery needs a new label, explicit original leg/target and no launch/case/batch/selection options")
         return args
-    p6_capabilities = args.native_case == "p6-native-capabilities"
+    p6_capabilities = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
     if p6_capabilities and (not args.diagnostic or args.base):
         parser.error("P6 capability case is diagnostic only and takes no pre-gate base")
     if args.native_case is not None and (
@@ -462,7 +462,7 @@ def native_case(
     frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str] | None,
     base: str | None, output: Path, logs: Path, data: dict[str, Any],
 ) -> tuple[int, bool]:
-    diagnostic_case = args.native_case == "p6-native-capabilities"
+    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
     if args.native_case == "brain-cli-approved-installed":
         data["focused_proofs"] = install_focused_proof(frozen, before, pre, args.focused_proof)
     data.update(
@@ -492,7 +492,7 @@ def native_case(
     run_dir = dirs[0]
     data["native_run"] = run_dir.name
     if diagnostic_case:
-        terminal = p6_diagnostic_terminal(run_dir, args.label, run)
+        terminal = p6_diagnostic_terminal(run_dir, args.label, run, args.native_case)
         data["diagnostic"] = terminal
         data["native_summary_sha256"] = terminal["summary_sha256"]
         observed = terminal["observation"]
@@ -638,7 +638,7 @@ def final_delta_leg(frozen: Path, args: argparse.Namespace, before: dict[str, An
 
 
 def p6_diagnostic_terminal(
-    run_dir: Path, label: str, run: dict[str, Any]
+    run_dir: Path, label: str, run: dict[str, Any], case: str = "p6-native-capabilities"
 ) -> dict[str, Any]:
     """Observe this closed diagnostic only; any incomplete identity remains UNKNOWN."""
     result: dict[str, Any] = {
@@ -646,6 +646,8 @@ def p6_diagnostic_terminal(
         "summary_sha256": None, "exit": 3,
         "phase_accepted": None, "pytest_leg_accepted": None,
     }
+    if case not in {"p6-native-capabilities", "p6-native-engine-prerequisite"}:
+        return result
     path = run_dir / "summary.json"
     try:
         if path.is_symlink() or path.is_junction() or not path.is_file():
@@ -671,7 +673,7 @@ def p6_diagnostic_terminal(
             or target.get("name") != "test"
             or target.get("hostname") != "trader-test"
             or target.get("host") != "root@172.31.0.3"
-            or summary.get("native_case") != "p6-native-capabilities"
+            or summary.get("native_case") != case
             or summary.get("head") != before.get("head")
             or summary.get("phase_accepted") is not False
             or summary.get("pytest_leg_accepted") is not False
@@ -688,18 +690,18 @@ def p6_diagnostic_terminal(
             summary.get("complete") is True and summary.get("namespace_removed") is True
             and type(snapshot) is dict and type(snapshot.get("exit")) is int
             and snapshot["exit"] == 0
-            and type(control) is dict and control.get("case") == "p6-native-capabilities"
+            and type(control) is dict and control.get("case") == case
         )
         if (
             summary.get("verdict") == "RED" and code != 0 and completed
-            and lines[-1].startswith(f"RED {label}: p6-native-capabilities component only;")
+            and lines[-1].startswith(f"RED {label}: {case} component only;")
             and summary.get("qualification") == "UNQUALIFIED"
         ):
             result.update(observation="RED", exit=code)
             return result
         if (
             code == 0 and summary.get("verdict") == "GREEN"
-            and lines[-1].startswith(f"GREEN {label}: p6-native-capabilities component only;")
+            and lines[-1].startswith(f"GREEN {label}: {case} component only;")
             and summary.get("qualification") == "DIAGNOSTIC_NOT_QUALIFYING"
             and completed
         ):
@@ -1370,7 +1372,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     ):
         raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous native case evidence")
     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
-    diagnostic_case = args.native_case == "p6-native-capabilities"
+    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
     if args.diagnostic and not diagnostic_case:
         return diagnostic(args, source, output)
     source_id = receipt.ident(source)

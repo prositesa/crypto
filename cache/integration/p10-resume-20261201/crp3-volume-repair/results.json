@@ -1,0 +1,112 @@
+{
+ "schema": "p10-crp3-volume-repair-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_crp3_volume_diagnostic.py",
+  "sha256": "64625c54c695a603549bdf10ff5b15ffe71c6504d2af46f7c472da7792b736da",
+  "authority": "Root-approved64625 volume positive lifecycle; test-only repair task constants and three-node scope only"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-CRP3-VOLUME-R2-XB",
+ "leg": "B",
+ "target": "x86",
+ "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+ "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T22:20:04Z",
+  "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+  "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "3d21bcac4800c6717806d83f4c3f97ec4437394f856a07910a1edefc845972cc"
+ },
+ "selected_scope": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair-association.json",
+  "sha256": "eeaf04aec4860281d9988586ebdb3064379dcf3c5a7c70d61bb80dd36fe0728b",
+  "carrier_head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+  "carrier_tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Test-only P1 fixture repair after original e61d RED11PASS/10FAIL. Only the three selected volume functions run here (planned13 cases); the other eight actual e61d passes retain original-source evidence. Product source is unchanged. Full RuleSpec/catalogue, RuleBook/runtime/authority composition, worker/profile/IPC, native PAPER/recovery, final qualification and whole-phase acceptance remain OPEN.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T22:20:27Z",
+  "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+  "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "3d21bcac4800c6717806d83f4c3f97ec4437394f856a07910a1edefc845972cc"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-CRP3-VOLUME-R2-XB: pytest-B"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T22:22:51Z",
+  "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+  "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "3d21bcac4800c6717806d83f4c3f97ec4437394f856a07910a1edefc845972cc"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 13
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96144,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 129.0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.0
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-R2-XB.zip",
+ "archive_sha256": "d8e06b05c7865f806cad11c5c3a8477cb356859414ac0b8d5fbfe4d352bfbf91",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "1e12c1be3cb3e0ac20fe4c9db2b679c32359986b273952c32e0d161f3f5c5ecc",
+  "workflow/diagnostic.process.json": "fad42ceb1df36134d97234fe74efa5ac0befe6480ccadac4fdee938b6c3d9cd3",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "ca2350dda1774391ae5333cd196612d7b38ad4c447be6db22f0cf90d8b940dfc",
+  "workflow/selected-scope-association.json": "edf9f34bdce0da5cb549d5c803dbf817a8c3cca9d96bfe5b79a9bb98e0f1c048",
+  "workflow/terminal-source-observation.json": "669ecc0977aae7ce0797230be29873b11443d60d8b8cffa32eb3a7f82217f246",
+  "linux-gate/run-0001/pytest-B.log": "b807a6c8ea28beb0dfeee27f3aeda6e7dc90099b3c2f395b82cac9b9e894ee52",
+  "linux-gate/run-0001/summary.json": "744d48ea504f4cf6dd163493b4f8308c0618789bd17ce346b58d4d5901552599"
+ },
+ "archive_members": 8,
+ "summary_sha256": "744d48ea504f4cf6dd163493b4f8308c0618789bd17ce346b58d4d5901552599",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

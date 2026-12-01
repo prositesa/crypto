@@ -1,0 +1,244 @@
+{
+  "schema": "p7.browser-continuation.v1",
+  "status": "STATIC_REVIEWED_RUNTIME_OPEN",
+  "source": {
+    "head": "fe6d589f55a4c91d02a5c6a6cc9dcecb32d2d9fc",
+    "tree": "58eba814365dc9eccf3c70a41b118feef96caf43",
+    "branch": "codex/p7-browser-20261202",
+    "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "main_merge": "a0025ce7990d35cab3eacebeddd5a8aee039735b"
+  },
+  "files": {
+    "scripts/linux_gate.py": {
+      "bytes": 554246,
+      "sha256": "b66ad79678e3379a594f9edae74282ce5a796a6a6b0f7c5af75ebef4e87b9d97"
+    },
+    "scripts/linux-browser-runner.Dockerfile": {
+      "bytes": 5544,
+      "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86"
+    },
+    "deps/profiles/portal-browser-amd64.json": {
+      "bytes": 121903,
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea"
+    },
+    "tests/browser/__init__.py": {
+      "bytes": 76,
+      "sha256": "3b8cef3a1798f1a4e21db945703774ff3433e0f22dcb0b5854d3d2d503db71a2"
+    },
+    "tests/browser/cdp.py": {
+      "bytes": 29303,
+      "sha256": "f38a560df9132205bca85ef90062fb6072a509de09a4d39b179e6f51ec438afb"
+    },
+    "tests/browser/portal_claude.py": {
+      "bytes": 22113,
+      "sha256": "80e1bc666d99cf2f15c558550fce1d3e3c3fa34f6c749e876fe328d6b7a626fe"
+    },
+    "tests/unit/scaffold/test_linux_browser_profile.py": {
+      "bytes": 6460,
+      "sha256": "89977ff769b8467019cc1e6d0b793dc0e515ff5862c049fce48fcc23ad5ddd7c"
+    }
+  },
+  "static": {
+    "ruff": "PASS",
+    "format": "PASS",
+    "compile": "PASS",
+    "mypy_strict_normal_imports": "PASS",
+    "independent_source_review": "CLOSED0",
+    "browser_review_findings": {
+      "causal_DOM_busy_wait": "REPAIRED",
+      "partial_profile_pipe_birth": "REPAIRED",
+      "CDP_send_reply_one_deadline": "REPAIRED"
+    },
+    "dockerfile_embedded_child_sha256": "af0c5763ac537fdfaba4e74a925d596978a0004ce9a0148a6488123290ea1b2c"
+  },
+  "private_workflow_proposal": {
+    "canonical_changed": false,
+    "canonical_qualify_sha256": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+    "canonical_receipt_sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+    "files": {
+      "qualify.py": {
+        "bytes": 101557,
+        "sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc"
+      },
+      "run_with_receipt.py": {
+        "bytes": 44248,
+        "sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b"
+      },
+      "browser-workflow.patch": {
+        "bytes": 21508,
+        "sha256": "87077ab186cfefa23d1372e9b510f9266d665f01a0172118bfeae030c43f9e8f"
+      },
+      "manifest.json": {
+        "bytes": 2576,
+        "sha256": "52d15fdd38d7eaba2bfa85686222085c4720e0f7da58c13587a46c22c738007b"
+      },
+      "browser_workflow_harness.py": {
+        "bytes": 22861,
+        "sha256": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504"
+      }
+    },
+    "static_independent_review": "CLOSED0",
+    "linux_controller_controls": "NOT_RUN",
+    "owner_adoption": "PENDING"
+  },
+  "runtime": {
+    "browser_image_built": false,
+    "browser_callbacks": "NOT_RUN",
+    "browser_sandbox_facts": "NOT_RUN",
+    "kernel_fact_scope": "held browser and one owned renderer, not portal-target PID or namespace-layer proof",
+    "core_qualification": "QUAL-P7-COMP-4D557-XB",
+    "core_state": "LEG_RUNNING",
+    "core_pregate": "GREEN",
+    "first_failure": {
+      "row": "GATE-SI5-05",
+      "kind": "BASELINE_RED",
+      "observed": "Sender.ready control ACK TimeoutError at original 5s before accept/Admission",
+      "underlying_broker_child_cause": "UNKNOWN",
+      "mutant_executed": false
+    }
+  },
+  "phase_accepted": false,
+  "remaining_work_pointer": "docs/evidence/phase-7/closure-plan.md",
+  "publication": {
+    "last_proven_eligible_cutoff": {
+      "ref": "377b65988e1d7aa4c96f924342617f130e60a3bd",
+      "count": 32
+    },
+    "this_record_and_new_proposal": "PENDING_OFFICIAL_SYNC",
+    "exclusions_and_active_locks": "PRESERVED"
+  },
+  "impact": {
+    "changed_inputs_vs_frozen_4d": [
+      {
+        "status": "M",
+        "path": "deploy/router/README.md"
+      },
+      {
+        "status": "M",
+        "path": "deploy/router/live.json"
+      },
+      {
+        "status": "A",
+        "path": "deps/profiles/portal-browser-amd64.json"
+      },
+      {
+        "status": "M",
+        "path": "docs/ARCHITECTURE.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/HANDOFF.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/evidence/phase-7/closure-plan.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/evidence/phase-7/exit-checks-proposed.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/evidence/phase-7/openmausbot-reference.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/evidence/phase-7/report.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/evidence/phase-7/shared-runtime-integration.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/spec/RULES-PRECEDENCE.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/spec/operations.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/spec/readme-answers.md"
+      },
+      {
+        "status": "A",
+        "path": "scripts/linux-browser-runner.Dockerfile"
+      },
+      {
+        "status": "M",
+        "path": "scripts/linux_gate.py"
+      },
+      {
+        "status": "M",
+        "path": "scripts/public_market_recorder.py"
+      },
+      {
+        "status": "M",
+        "path": "src/trader/config/phase_gate.py"
+      },
+      {
+        "status": "A",
+        "path": "tests/browser/__init__.py"
+      },
+      {
+        "status": "A",
+        "path": "tests/browser/cdp.py"
+      },
+      {
+        "status": "A",
+        "path": "tests/browser/portal_claude.py"
+      },
+      {
+        "status": "A",
+        "path": "tests/unit/config/test_phase_exit_dependencies.py"
+      },
+      {
+        "status": "A",
+        "path": "tests/unit/scaffold/test_linux_browser_profile.py"
+      },
+      {
+        "status": "M",
+        "path": "tests/unit/scaffold/test_public_market_recorder.py"
+      },
+      {
+        "status": "M",
+        "path": "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+      }
+    ],
+    "gate_direct_test_importers": [
+      "tests/unit/scaffold/test_root_namespace_view.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_browser_profile.py",
+      "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+      "tests/unit/scaffold/test_p6_native_capabilities.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/safebox/gate/test_si5c_system.py"
+    ],
+    "browser_companion": "Only the exact x86 B browser node selects the separate image; ordinary directory discovery uses the original image/spec. No default runner/ARM/locks changes.",
+    "dynamic_consumers": [
+      "Gate pytest recorder result and summary fields consumed by original receipts/archive/cleanup",
+      "Closed router selector rejection path, original native Engine/capability bodies unchanged",
+      "Dockerfile/profile/public artifact intake/signatures/packages/licenses/binary hashes",
+      "Original Core socket and shipped portal assets through actual browser callbacks"
+    ],
+    "inherited_current_main_inputs": [
+      "PR257 phase_gate formal dependency API + its Linux tests, no changed live-lock result contract",
+      "public_market_recorder.py + live release metadata + two direct tests from current main; no production deployment by P7"
+    ],
+    "required_followup": [
+      "Official full pre-gate derives transitive/dynamic affected scope; this inventory alone is not runtime qualification",
+      "Affected Gate/profile/scaffold Linux controls + private Git/CLI/receipt harness before workflow adoption",
+      "Dedicated browser case remains a component proof and never supplies an ordinary pytest leg or Phase7 GREEN",
+      "Reuse frozen4d only after actual terminal/source/evidence association; preserve its failures separately"
+    ],
+    "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
+    "production_deployment": false
+  }
+}

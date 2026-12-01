@@ -1,0 +1,183 @@
+{
+  "schema": "p10.crp3-volume-evidence-association.v1",
+  "reviewer": "/root/p10_integrated_review",
+  "status": "FINAL_SIX_ACTUAL_RUNS_ASSOCIATED",
+  "finalized": true,
+  "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+  "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+  "identity_basis": "Root supplied clean real-owner Git identity; reviewer independently verified public FS blobs and actual raw official evidence. No reviewer Git, product imports or test execution.",
+  "source_verdict": "CLOSED0_REUSED_EXACT_PRODUCT_BLOB",
+  "source_sha256": "b32802063221883be576c78028c748231a37b74d6e124eda601efca09003b317",
+  "current_test_sha256": "f4f8b5e2fa81227a030c879dbf36182870664ab1f2b1f87b2ccb60de1db00c0a",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-volume-current.json",
+    "sha256": "2544c6a823428f8c1a211c4b60ed43d55f6b7eca7459729bd191f4a61d07b6a1",
+    "original_head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+    "original_tree": "7a47bb465810fbfaa6220057847611ee789f7503"
+  },
+  "repair_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair-association.json",
+    "sha256": "eeaf04aec4860281d9988586ebdb3064379dcf3c5a7c70d61bb80dd36fe0728b"
+  },
+  "fixture_assessment_correction": "The initial reviewer missed DATA_PRICE_KINDS: P2 PRICE_LEVEL caused NO_DATA_PRICE_PREDICATE before ten cases reached evaluate. Original RED11PASS/10FAIL stays RED. The test-only repair uses genuine P1 CROSS_UP100 and original-clock trades99->101; product source, admission guard and OFF context are unchanged. Actual R2 numeric13 now demonstrates the repaired evaluator/learning cases.",
+  "original_RED_cleanup": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume\\original-red-cleanup.json",
+    "sha256": "46e1aab86a67c0fef9567864372e5423bb66c930674c7767c6297c0ef102d74a",
+    "original_RED_record_unchanged": true,
+    "owned_source_removed_FS": true
+  },
+  "runs": [
+    {
+      "kind": "original_numeric_RED",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume\\results.json",
+      "result_sha256": "3807c415e5842404c176d9f8f2c3bf0cbe9f77d0279b60fe0c42bbe420179361",
+      "label": "DIAG-P10-CRP3-VOLUME-XB",
+      "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+      "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-XB.zip",
+      "archive_sha256": "2ede6a9e5b1ce1d42cd32ea2ac9008c94c7fbe7a0a97f6d7ec9dfb54994ed48f",
+      "outcomes": {
+        "failed": 10,
+        "passed": 11
+      },
+      "actual_exit": 1,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Earlier independent raw log/summary/process/archive SHA/full CRC/member-hash/source verification reused; no CRC repeated in final assembly."
+    },
+    {
+      "kind": "original_reader_B",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-source-readers\\B\\results.json",
+      "result_sha256": "8d00acef1a69303bac1e3e12530505ebdc2d9971ea664461fb30012b4490f230",
+      "label": "DIAG-P10-CRP3-VOLUME-READERS-XB",
+      "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+      "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-READERS-XB.zip",
+      "archive_sha256": "00e0782b7edc53a397b1300724f4c0811bb9cad398398598d891e944015429b2",
+      "outcomes": {
+        "passed": 10
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Earlier independent raw log/summary/process/archive SHA/full CRC/member-hash/source verification reused; no CRC repeated in final assembly."
+    },
+    {
+      "kind": "numeric_R2",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair\\results.json",
+      "result_sha256": "21829a2a0232f076eccfe9fdb5a573cb85ea40c5e604ea09dbfbe4d57f4fbeea",
+      "label": "DIAG-P10-CRP3-VOLUME-R2-XB",
+      "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+      "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-R2-XB.zip",
+      "archive_sha256": "d8e06b05c7865f806cad11c5c3a8477cb356859414ac0b8d5fbfe4d352bfbf91",
+      "outcomes": {
+        "passed": 13
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Earlier independent raw log/summary/process/archive SHA/full CRC/member-hash/source verification reused; no CRC repeated in final assembly."
+    },
+    {
+      "kind": "reader_R2_A",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair-source-readers\\A\\results.json",
+      "result_sha256": "caaa7480ab7399d415b056d48b3e2d5256dc6f2f800befde13a102a5b091b3c2",
+      "label": "DIAG-P10-CRP3-VOLUME-R2-READERS-XA",
+      "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+      "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-R2-READERS-XA.zip",
+      "archive_sha256": "68e5d6bd62ddea2ddff8a43514495579fa5a1e37bbd5e5559bae0e1b1e9e032c",
+      "outcomes": {
+        "passed": 10
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Earlier independent raw log/summary/process/archive SHA/full CRC/member-hash/source verification reused; no CRC repeated in final assembly."
+    },
+    {
+      "kind": "m_v_mutation",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair\\m10-50-mv-bounds-mutation.json",
+      "result_sha256": "58dc1fc68ea78184256ca206a061af1496d31a742753dec0264753825bc0f219",
+      "label": "MUT-P10-M10-50-CRP3-MV-BOUNDS-XB",
+      "head": "7b3ed94d0d6eb64882f6df3fb44186870388c023",
+      "tree": "a315cda70907f8cb5daf684898d488861e86e052",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-M10-50-CRP3-MV-BOUNDS-XB.zip",
+      "archive_sha256": "d39ad0e4911b398271b8432dbe43f61d54a622bfab7cfd7a7d209d5f28548a75",
+      "outcomes": {
+        "failed": 3
+      },
+      "actual_exit": 1,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Earlier independent raw log/summary/process/archive SHA/full CRC/member-hash/source verification reused; no CRC repeated in final assembly.",
+      "exact_edit": {
+        "before": "        if not registration.contains(values[M_V]):",
+        "after": "        if False:"
+      },
+      "mutated_source_sha256": "53ecb44265916bb5431dd6b3726f8afba821597c13591437c5fb7b4b94a778c2",
+      "unchanged_test_sha256": "f4f8b5e2fa81227a030c879dbf36182870664ab1f2b1f87b2ccb60de1db00c0a",
+      "actual_failure_fingerprints": [
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+      ],
+      "assertion_line": 512,
+      "retained_ref": "refs/heads/codex/p10-crp3-mv-bounds-mutant-e4de",
+      "retained_ref_basis": "Official record and Root pushed-ref statement; no reviewer Git"
+    },
+    {
+      "kind": "reader_R2_B",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-repair-source-readers\\B\\results.json",
+      "result_sha256": "66e2b2b91766e04ebec858fa4ac483ae3280afd02d65b57cd17d602c45f2d5ac",
+      "label": "DIAG-P10-CRP3-VOLUME-R2-READERS-XB",
+      "head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+      "tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-VOLUME-R2-READERS-XB.zip",
+      "archive_sha256": "68f3b0c429e08e15162d4ecc873d40b83decae244821b3a13fe252b69f8a8d10",
+      "outcomes": {
+        "passed": 3
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Earlier independent raw log/summary/process/archive SHA/full CRC/member-hash/source verification reused; no CRC repeated in final assembly."
+    }
+  ],
+  "actual_run_count": 6,
+  "bounded_coverage": {
+    "numeric": {
+      "current395_passed": 13,
+      "retained_e61_passed": 8,
+      "selected_cases_covered": 21,
+      "basis": "R2 reruns9 failed median/frame cases+1 failed learning case+3 bounds controls. Original8 successes (2 registration flags,1 missing value,5 table refusals) never call repaired volume_value and retain originale61 inputs. This is composed evidence, not one21-pass run at395."
+    },
+    "reader_B": {
+      "current395_passed": 3,
+      "retained_e61_src_only_passed": 7,
+      "mapped_readers_covered": 10,
+      "basis": "Only test text changed in the repair. R2 B3 reads ALL_CODE; seven source-only outcomes from originale61 B10 use unchanged src bytes/inputs. The old receipt is not retagged395."
+    },
+    "reader_A": {
+      "current395_passed": 10,
+      "basis": "All ten current required byte/text I/O readers ran at395."
+    },
+    "M10_50_m_v": {
+      "mutant_runs": 1,
+      "expected_causal_failures": 3,
+      "basis": "Only new selected-value contains caller disabled. Actual three native-value refusal cases produced DIDNOTRAISE ValueError at512. Fingerprint65248898 was observed in this run, not borrowed from oldk_f."
+    }
+  },
+  "verification": {
+    "archives": "The four new archives independently passed SHA/fullCRC/all member hashes/raw summary/log/process/source checks. Earlier originalRED/readerB/cleanup verification is reused fromeeaf without reopening old archives.",
+    "scopes": "Actual archived scope associations match eeaf numeric13/B3/A10. No unrelated43/148/194 replay, scope widening or synthetic receipt.",
+    "mutation": "Exact contains->False replacement reconstructs53ecb44265916bb5431dd6b3726f8afba821597c13591437c5fb7b4b94a778c2 fromb328. Killing testf4f8 is unchanged. Mutant7b3e/a315 retains its separate identity; parent395 supplied by Root/control records.",
+    "cleanup": "All six sources have official cleanup records and independent public FS absence. Original RED worktree_removed=false remains immutable; separate46e1 proves later owned removal. Mutant retained ref uses official record/Root pushed-ref facts, not reviewer Git."
+  },
+  "immutability": "Initial11c7, old six-runac9, volume source review2544 and repaireeaf are unchanged. Original16f11 channel43/three named mutants remain separate original-source facts. OriginalRED3807 is not rewritten GREEN.",
+  "pending_bounded_results": [],
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "scope_limit": "Scoped selected m_v/V1 binding and mapped readers only. No full-source/profile/runtime integration, RuleBook/catalogue, native PAPER/durable result/restart recovery or wholePhase10 GREEN is claimed.",
+  "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-volume-evidence-association.json"
+}

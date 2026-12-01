@@ -381,9 +381,46 @@
       "cache/integration/diagnostics/DIAG-P11-RECOVERED-RISK-18150-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-RECOVERED-RISK-F385-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-OP15-MUTANTS-6DC965-B/diagnostic.json",
-      "cache/integration/diagnostics/DIAG-P11-RECOVERED-INTAKE-OMS-9A23-B/diagnostic.json"
+      "cache/integration/diagnostics/DIAG-P11-RECOVERED-INTAKE-OMS-9A23-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-RECOVERED-AUDIT-B53E-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-RECOVERED-JOIN-0D67-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-RECOVERED-OMS-9C4F-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-DUST-FILTERS-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NORMAL-JOURNAL-C945-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ASYNC-MANAGER-E0CE-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ASYNC-RECOVER-305C-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-BEFORE-B/diagnostic.json"
     ],
     "memory_updates_require_new_blob_comparison": true,
-    "phase_acceptance": "OPEN"
+    "phase_acceptance": "OPEN",
+    "latest_official_sync": {
+      "session": 75329,
+      "exit": 0,
+      "up": 6169,
+      "down": 0,
+      "conflicts": 0,
+      "refused_local_deletions": 160181,
+      "full_mirror_claimed": false,
+      "latest_metadata_remote_verification": "PENDING"
+    },
+    "later_retry": {
+      "session": 8221,
+      "exit": 1,
+      "result": "LOCK_HELD preserved"
+    },
+    "scoped_observation": {
+      "snapshot": "377b65988e1d7aa4c96f924342617f130e60a3bd",
+      "observed_utc": "2026-12-01T21:38:27Z",
+      "matched": 27,
+      "total": 30,
+      "pending": [
+        "claude-memory/project_ai-trader-desktop.md",
+        "cache/integration/p11-resume-20261201/recovered-management-contract.json",
+        "cache/integration/diagnostics/DIAG-P11-RECOVERED-OMS-9C4F-B/diagnostic.json"
+      ],
+      "scoped_conflict_markers": 0,
+      "limit": "later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
+    }
   }
 }

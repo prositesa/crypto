@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-READER10-0FF2-REPAIR-XB",
+ "head": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T21:54:11.172083+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 168152,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.1,
+   "tail": "{\"files\": 3052, \"directories\": 211, \"skipped\": 0}",
+   "files": 3052,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 15.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 210
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

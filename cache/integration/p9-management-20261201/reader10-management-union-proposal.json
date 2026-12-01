@@ -1,0 +1,433 @@
+{
+  "schema": "p9.reader10-management-union-prerequisite.v1",
+  "prepared_utc": "2026-12-01 22:01:46 UTC",
+  "status": "BOUNDED_SOURCE_REVIEWED_DIAGNOSTIC_REPAIR_COMPLETE_NOT_QUALIFIED",
+  "branch": "codex/p9-reader10-management-union",
+  "workspace": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-management-union",
+  "delivery": {
+    "head": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+    "tree": "7af2a9e66bf335267e6cfebf3b3decba5c2ba696",
+    "source_subtree": "bbea9a80cc39521f024baf816806b14104998df2",
+    "implementation_head": "145e06ee9931174f8b1f18bd3590eee21216517f",
+    "implementation_tree": "9be824bf982f298313671a49fd15cd47edd98b40",
+    "base": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "base_tree": "1974772256f4ed9afdfddc55d3421cd7c2619c27",
+    "source_equals_implementation": true,
+    "whole_branch_merge_authorized": false,
+    "method": "Reconcile only the named bounded hunks on actual Root source; do not replace whole foreign Runtime files or merge preview ancestry."
+  },
+  "source_paths": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "blob": "eba9939b312ab9a3ef295051fac6165f3216f22e",
+      "git_blob_bytes_sha256": "f6563ee297c7380801e1170274922c8f0bc4bd0e57d16d412904a7470d3ef582",
+      "base_blob": "40f2fcecb99bc79b860ef80fe0d5824c88ca1b33",
+      "hooks": [
+        "Existing clock observation/deadline DTOs; ordinary/Daily historical record blocks",
+        "AiCallRecordV4; ManagementReviewRecordV2",
+        "NativeAiDispatch/NativeAiCall aliases and explicit RECORD_MODELS/RECORD_PAIRS reader10 union"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "blob": "6818dd277f8ace3599efdecbcdff68e0cd71ad8a",
+      "git_blob_bytes_sha256": "af69c8f0247463dcd8fa2dffd24b8f1395c8af0d5779872749b87cee123f4aad",
+      "base_blob": "83ec0e0a8c0e8b35244e76489a49ba269cf691af",
+      "hooks": [
+        "_needs_modern_checkpoint: record.v >= 2 for legacy-kind V3/V4 before the first modern checkpoint"
+      ]
+    },
+    {
+      "path": "src/trader_domain/management_horizon.py",
+      "blob": "826eccae6b83fb85d8ab60d8f8b639641f047498",
+      "git_blob_bytes_sha256": "17edb7a90ca81c86dbcd5cdbe3b043cf35e38e28b437fdccf380d925f61833c5",
+      "base_blob": null,
+      "hooks": [
+        "Exact neutral ManagementOperationHorizonV1 from P11 b0bd, no recovered-position dependency"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_management_context.py",
+      "blob": "adb6c018e6f3f41c2634cdfe8c1c87e654623e4e",
+      "git_blob_bytes_sha256": "832bd356f7e26debcdc6ad540da1d48f14a81783022254307d63491987906ecb",
+      "base_blob": "0654770cbe5c2a4f54e71018697829c7cb4d799e",
+      "hooks": [
+        "PreparedManagementContext operation_horizon carrier, original scope/deadline match"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "blob": "c529036838ddbb0b74cadede2cb756e28f31dc07",
+      "git_blob_bytes_sha256": "81465650264fdc6e0c6ad4753c020f989718f6d8c643aa0149538674875b224d",
+      "base_blob": "f0af8def8e8c9b56bd1f65b1aac2d33973c84281",
+      "hooks": [
+        "CoreInvocationProducer._management_scope/check_management_horizon",
+        "management_review_submission; submit_management_review_job/history/event and original-cap queue/receive/export checks",
+        "bind_timing_observer/observe_timing with explicit unavailable default",
+        "receive/_complete_call/_debit_record_hash: secret completion before raw persistence",
+        "_state/_record_canary_verdict: actual V4 completion disposition",
+        "_pump: original management cap before retry-not-due bypass"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/budget.py",
+      "blob": "7dda6948da7f1536a4cd2e2abf18acd4588289c1",
+      "git_blob_bytes_sha256": "3296471b6c0708f1133b5909a514184e8425215a46d375a901e3f61f26fb10d7",
+      "base_blob": "76bcfa06881ded88d8cb519971e839a8eed4d7a9",
+      "hooks": [
+        "_debits/_checked_original/CallBudget._calls read V3/V4 and original debit/hash; reserve unchanged"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/health.py",
+      "blob": "6f916940072465c4f444078b4f6a7506f524f1ef",
+      "git_blob_bytes_sha256": "bdc50f7c5458e6a4f2c901867fd4fa3436fea6e2aac1ffedae11d8e2e314550c",
+      "base_blob": "7ec927403b32ad02364b594d6923318e905e72c1",
+      "hooks": [
+        "_malformed/BrainJournalHealth._fold read original V4 dispatch identity"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/canary_history.py",
+      "blob": "fc55cf23fe50e94f7989e65a362c23ea73d937dd",
+      "git_blob_bytes_sha256": "f45c740b627bc3c27c500b5d8300a6ce9d0ad9a8adead869008f2c733bdca62c",
+      "base_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+      "hooks": [
+        "_call_facts/_invocation/_project accept actual V4 completion, never ACCEPTED_CURRENT"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/management.py",
+      "blob": "abefc26d7ea6291c5ed6724630e64c23d144e9ff",
+      "git_blob_bytes_sha256": "95531ade4bb0f9c82082160eee03a9ef00cab99b1d2de843d288428d6fdb5d0f",
+      "base_blob": "12c3b68010b91709d268166867eb2320d593ea36",
+      "hooks": [
+        "ManagementReviewDelivery.operation_horizon",
+        "_bound_call/_parsed_call/_result_index and pending normalize original Review1/2, INV2/3, Call2/management4; actual invocation required"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "blob": "de589dec33a565cc4c1c42c2d9908fecb3e44e2f",
+      "git_blob_bytes_sha256": "d43a124a75ddfe722853c7767a87ecdbaf0e076b804524d49d7829be807555f3",
+      "base_blob": "7190f2119acf1b2d60b9e7090dd5102c04112a74",
+      "hooks": [
+        "_management_window/check_management_horizon and publish_invocation original-cap clamp using actual _measured identity"
+      ]
+    },
+    {
+      "path": "src/trader/config/secret_scan.py",
+      "blob": "0bb8c8d72552f30b4c904c6c7c8b596ae021f7b5",
+      "git_blob_bytes_sha256": "366e4c39702749fba2ae8e1b507cabee3ea80d31ce76b57b5ed719b5d40bbcfc",
+      "base_blob": "b621776fc3d013ba07eb5424296153dffac19391",
+      "hooks": [
+        "Contextual looks_like_brain_secret/brain_output_has_secret using unchanged generic detector and existing strict decoder/_strings walker"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_canary.py",
+      "blob": "234699d10aa2075ef6eca0045c3bdf3292e00849",
+      "git_blob_bytes_sha256": "42b1142e4b7035f84d67417e42221445efc9015822d86baa8ce3720df79c8e7e",
+      "base_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+      "hooks": [
+        "AiCallRecordV4 import and HumanCanaryOwner._retire_index only, exact dfff blob"
+      ]
+    }
+  ],
+  "closed_reader": {
+    "revision": 10,
+    "kind_count": 28,
+    "pair_count": 43,
+    "explicit_pairs": {
+      "ACCOUNT_OPERATION/1": "AccountOperationRecordV1",
+      "AI_CALL/1": "AiCallRecord",
+      "AI_CALL/2": "AiCallRecordV2",
+      "AI_CALL/3": "AiCallRecordV3",
+      "AI_CALL/4": "AiCallRecordV4",
+      "AI_CALL_PLANNED/1": "AiCallPlannedRecord",
+      "AI_DISPATCH/1": "AiDispatchRecord",
+      "AI_DISPATCH/2": "AiDispatchRecordV2",
+      "AI_DISPATCH/3": "AiDispatchRecordV3",
+      "AI_INVOCATION/2": "AiInvocationRecord",
+      "AI_INVOCATION/3": "AiInvocationRecordV3",
+      "BRAIN_ADMIN/1": "BrainAdminRecord",
+      "BRAIN_ADMIN/2": "BrainAdminRecordV2",
+      "CALIBRATION_SNAPSHOT/1": "CalibrationSnapshotRecord",
+      "CALIBRATION_SNAPSHOT/2": "CalibrationSnapshotRecordV2",
+      "CANARY_VERDICT/1": "CanaryVerdictRecordV1",
+      "CANDIDATE/1": "CandidateRecord",
+      "CHECKPOINT/1": "CheckpointRecord",
+      "CHECKPOINT/2": "CheckpointRecordV2",
+      "CYCLE_ABORTED/1": "CycleAbortedRecord",
+      "CYCLE_FINISHED/2": "CycleFinishedRecord",
+      "CYCLE_SKIPPED/1": "CycleSkippedRecord",
+      "CYCLE_STARTED/1": "CycleStartedRecord",
+      "CYCLE_STARTED/2": "CycleStartedRecordV2",
+      "CYCLE_STARTED/3": "CycleStartedRecordV3",
+      "DAILY_SNAPSHOT_PLANNED/1": "DailySnapshotPlannedRecord",
+      "DAY_ANCHOR/1": "DayAnchorRecord",
+      "DECISION/1": "DecisionRecord",
+      "DECISION/2": "DecisionRecordV2",
+      "DECISION/3": "DecisionRecordV3",
+      "EPISODE_OPENED/1": "EpisodeOpenedRecord",
+      "INSTALLATION_OBSERVATION/1": "InstallationObservationRecordV1",
+      "MANAGEMENT_REVIEW/1": "ManagementReviewRecord",
+      "MANAGEMENT_REVIEW/2": "ManagementReviewRecordV2",
+      "OUTCOME_LABEL/1": "OutcomeLabelRecord",
+      "POOL/1": "PoolRecord",
+      "PREDICTION/1": "PredictionRecord",
+      "PROVIDER_STATE/1": "ProviderStateRecord",
+      "SCORE/1": "ScoreRecord",
+      "SECURITY_EVENT/1": "SecurityEventRecord",
+      "VERSION_STATUS_CONSUMPTION/1": "VersionStatusConsumptionRecordV1",
+      "WEIGHT_SNAPSHOT/1": "WeightSnapshotRecord",
+      "WEIGHT_SNAPSHOT/2": "WeightSnapshotRecordV2"
+    },
+    "original_reader9_pair_count": 31,
+    "base_pair_count": 32,
+    "base_additional_native_pair": "AI_INVOCATION/3",
+    "additional_pairs_vs_fixed_base": {
+      "AI_CALL/3": "AiCallRecordV3",
+      "AI_CALL/4": "AiCallRecordV4",
+      "AI_CALL_PLANNED/1": "AiCallPlannedRecord",
+      "AI_DISPATCH/3": "AiDispatchRecordV3",
+      "CALIBRATION_SNAPSHOT/2": "CalibrationSnapshotRecordV2",
+      "CYCLE_STARTED/3": "CycleStartedRecordV3",
+      "DAILY_SNAPSHOT_PLANNED/1": "DailySnapshotPlannedRecord",
+      "DECISION/3": "DecisionRecordV3",
+      "EPISODE_OPENED/1": "EpisodeOpenedRecord",
+      "MANAGEMENT_REVIEW/2": "ManagementReviewRecordV2",
+      "WEIGHT_SNAPSHOT/2": "WeightSnapshotRecordV2"
+    },
+    "original_reader8_9_pairs_preserved": true,
+    "native_wire_outer_version": 1,
+    "reader11_or_downgrade": false,
+    "compatibility_is_installation_authority": false,
+    "modern_checkpoint": "Any record version >=2 requires the modern checkpoint. A standalone CYCLE_STARTED/3 legacy-kind prefix before any v2/new kind, and standalone AI_CALL/4, exercise the causal physical rotation/reopen path."
+  },
+  "constructors": {
+    "horizon": "ManagementOperationHorizonV1(*, v=1, original_request_ref, issued_utc_ns, deadline_utc_ns, issued_mono_ns, deadline_mono_ns, boot_id, time_namespace)",
+    "horizon_provenance": {
+      "commit": "b0bd2a9987f94549ffb52ce1537ee6c291d4e3ac",
+      "path": "src/trader_domain/management_horizon.py",
+      "blob": "826eccae6b83fb85d8ab60d8f8b639641f047498"
+    },
+    "prepared": "PreparedManagementContext(request: ManagementCallRequest, pack: ManagementPack, *, operation_horizon: ManagementOperationHorizonV1 | None = None)",
+    "record": "ManagementReviewRecordV2 extends unchanged Review1 fields; operation_horizon defaultNone/exclude-ifNone; original_request_ref and UTC deadline equal original scope",
+    "submit": "BrainRuntime.submit_management_review_job(job: BrainJob) -> asyncio.Future[CallReceipt]",
+    "getter": "BrainRuntime.management_review_submission(request_id: str) -> JournalEntry | None",
+    "checker": "AccountContextPublisher.check_management_horizon(horizon: ManagementOperationHorizonV1) -> int",
+    "delivery": "ManagementReviewDelivery(..., operation_horizon: ManagementOperationHorizonV1 | None = None)",
+    "outbox": "ManagementReviewResults(journal: BrainJournal).pending() -> tuple[ManagementReviewDelivery, ...]; async drain(sink: ManagementReviewIntake) -> None",
+    "clock": "BrainRuntime.bind_timing_observer(observer: Callable[[], OwnedExchangeObservation]); observe_timing() -> ExchangeTimingV1"
+  },
+  "required_binding": {
+    "request_before_io": "Persist the supplied original Review1/2 scope/pack/request hash before charter/provider I/O. A refused original may remain auditable; no later effect/debit/charter/provider I/O follows cap refusal.",
+    "original_identity": "original_request_ref, original UTC deadline, actual retained native boot/namespace/monotonic bracket, request SHA, original pack and actual positions remain unchanged.",
+    "invocation_required": true,
+    "result_order": "Original Review1/2 < actual debit2 < actual AI_INVOCATION2/3 < Call2 or management Call4. No fabricated/nullable invocation.",
+    "authenticated_links": [
+      "original scope_record_hash",
+      "original dispatch_record_hash",
+      "request_sha256",
+      "actual provider/account/model/schema/episode and attempt",
+      "INV3 expected_charter_sha256 equals original debit charter_sha256"
+    ],
+    "output_completion": "Call4 is completion of the same charged debit and exact dispatch record hash, with original output SHA/native result SHA and actual receipt facts. It stores no unsafe answer/check_message. No modified native result or invented pre-spawn result/receipt.",
+    "outbox": "Normalize existing variants in one replay/outbox path; delivery_ref stays original request/result record hash identity. The actual P6 sink owns atomic current identity/version/evidence/deadline check and durable disposition.",
+    "queue": "Check original supplied cap before retry-not-due bypass; no renewed cap on enqueue/result/restart and no new timer/queue.",
+    "export": "Actual AccountContextPublisher._measured identity and same Core clock validate supplied native domain; existing _LIFETIME_NS=300000ms clamps the original cap, without UTC remap.",
+    "getter": "Actual journal.replay only; absentNone; duplicate same-ID originals MANAGEMENT_HISTORY_CONFLICT; broken/closed journal refuses. Frozen JournalEntry is DATA, no admission/ACK/recall/cache/renewal.",
+    "human_canary": "Retire only the completed local HUMAN index using matching V4 embedded debit/hash before original deadline. No readiness promotion, automatic recall, additional debit or quota refund."
+  },
+  "unknown_and_authority": {
+    "legacy_missing_horizon": "None remains absent/UNKNOWN in legacy bytes and Delivery; never backfill from pack.as_of, request UTC, current time or current settings. Legacy unit ports remain usable; financial adapter needs its actual original facts.",
+    "unavailable_exchange": "Unbound timing observer returns SOURCE_UNAVAILABLE; no legacy hostUTC-to-exchange conversion. Source observation is detached DATA, never native clock authority.",
+    "legacy_native_context": "Old V1 wire/PROBE/history and existing negative payloads/goldens remain. Older missing expected-charter facts are historical DATA, not new native DECISION authority.",
+    "provider_identity": "Only actual existing closed ProviderId/account/model lineage; no synthetic baseline provider, AAL entry, voter or substituted account.",
+    "no_new_authorities": [
+      "queue",
+      "health producer",
+      "delivery datastore",
+      "parser",
+      "protocol",
+      "clock source",
+      "financial Risk/OMS approval"
+    ]
+  },
+  "preservation": {
+    "src_subtree_same_145e": "bbea9a80cc39521f024baf816806b14104998df2",
+    "original_record_class_function_asts_unchanged_except_additive_RecordKind": true,
+    "generic_looks_like_secret_tree_has_secret_redact_name_asts_unchanged": true,
+    "CallBudget_reserve_and_CoreInvocationProducer_produce_asts_unchanged": true,
+    "native_wire_invocation_and_SafeBox_unchanged_from_fixed_base": true,
+    "unrelated_P6_financial_Guard_and_P7_P8_source_unchanged_from_fixed_base": true,
+    "manifest": {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "matching_rows_for_named12paths": 0,
+      "changed": false
+    }
+  },
+  "tests": {
+    "new_paths": [
+      "tests/unit/brain/test_reader10_union.py",
+      "tests/unit/brain/test_management_v4_union.py"
+    ],
+    "new_control_scope": "Exact43/old31/oldV1 bytes, wrong closed pairs, isolated modern legacy-kind checkpoint/fsync/rotation/reopen and missing-checkpoint refusal; actual owned-status Runtime Review2/debit2/INV3/Call4/healthy Call2, original cap/restart/outbox/intake; actual HUMAN secret-PROBE local retirement. All synthetic fixture input is declared unit DATA, not native custody.",
+    "existing_paths_changed_since_base": [
+      "tests/unit/brain/test_canary_verdict_journal.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_records.py",
+      "tests/unit/domain/test_brain_records_installation.py",
+      "tests/unit/brain/record_builders.py",
+      "tests/unit/brain/test_management_runtime.py",
+      "tests/unit/brain/test_runtime.py",
+      "tests/unit/service/test_brain_canary_schedule.py"
+    ],
+    "test_only_repair": "Seven missing SAMPLES failures receive3 additive strict codec DATA kinds, FORECASTER request/actual pack canonical hashes and sealed START/kernel Candidate opening; exact c028 daily AST, original25/body/order retained. Exact60dd ends declared send fault only after primary uncertainty/debit/no-recall assertions. Service fixes end its outage before unsuppressed cleanup and assert exactly one retained original heap Future.",
+    "repair_actual_selectors": [
+      "tests/unit/brain/test_records.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_reader10_union.py",
+      "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+      "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+    ],
+    "selector_count": 7,
+    "management_v4_union_rerun_in_repair": false,
+    "unchanged_management_v4_evidence": "Its original PASS belongs to765/11 at145e, reused with exact product and NEW test byte preservation; no eighth repair selector.",
+    "shared_builder_consumers": "All other sample_records call sites select unchanged fixed old kinds. test_records enumerates kinds/legacy filter; reader10_union iterates the supplied map. Hidden-queue helper has two calls only in the single selected unparameterized failed test.",
+    "static": {
+      "compile": "GREEN4",
+      "ruff_no_cache": "GREEN4",
+      "ruff_format_check_no_cache": "GREEN4",
+      "mypy": "GREEN4 --strict --follow-imports=normal --no-incremental --cache-dir=nul",
+      "mypy_session": 97705,
+      "diff_check": "GREEN",
+      "product_and_new_union_tests_byte_identical_145e": true
+    },
+    "no_tests_linux_or_native_calls_by_helpers": true
+  },
+  "review": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-resume-20261201/review-b64543.json",
+    "packet_sha256_observed": "a2c5a57ee3f8bb392850e50bd6adacb489e7217913fa49cd4a21b5763d49618b",
+    "section": "reader10_management_native_hb_union_review",
+    "result": "CLOSED0_SOURCE_ONLY",
+    "reviewed_source": "145e06ee9931174f8b1f18bd3590eee21216517f",
+    "test_only_repair_requires_new_source_review": false
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-READER10-145E-MANAGEMENT-XB",
+      "head": "145e06ee9931174f8b1f18bd3590eee21216517f",
+      "verdict": "RED",
+      "outcomes": {
+        "failed": 11,
+        "passed": 765
+      },
+      "deselected": 0,
+      "pytest_seconds": 161.5,
+      "snapshot_seconds": 89.2,
+      "summary_sha256": "4b632939c55633cf153ae579d4cf827decf562308fe726380bab519fc424440d",
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-management-union/.cache/linux-gate/DIAG-P9-READER10-145E-MANAGEMENT-XB/run-0001/summary.json",
+      "failed_nodes": [
+        "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+        "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]",
+        "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]",
+        "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]",
+        "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]",
+        "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]",
+        "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]",
+        "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+        "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+        "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+        "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+      ],
+      "diagnostic_status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-145E-MANAGEMENT-XB/diagnostic.json",
+      "archive_sha256": "956a4f08e83503984728bfcc29070b4a5b5b14b019551fea44f3c0a9ccb9c2ee",
+      "archive_custody": "Existing official Root-owned archive, independently verified6 members/CRC/raw6 bytes; no archive copied or created by this proposal.",
+      "root_terminal_confirmed": true,
+      "exact_clean_source_unchanged": true,
+      "exact_label_containers": 0,
+      "selected_module_count": 30
+    },
+    {
+      "label": "DIAG-P9-READER10-0FF2-REPAIR-XB",
+      "head": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "verdict": "GREEN",
+      "outcomes": {
+        "passed": 210
+      },
+      "deselected": 0,
+      "pytest_seconds": 15.5,
+      "snapshot_seconds": 87.1,
+      "summary_sha256": "58da0773de9420bdf5fe778759d130ad762019fd36fef5d40de0b5e807b49ec1",
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-management-union/.cache/linux-gate/DIAG-P9-READER10-0FF2-REPAIR-XB/run-0001/summary.json",
+      "failed_nodes": [],
+      "diagnostic_status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-0FF2-REPAIR-XB/diagnostic.json",
+      "archive_sha256": "5e8972f7fa716401cfa6b8eac3b11764df1be824c923db76e726209b49227f80",
+      "archive_custody": "Existing official Root-owned archive, independently verified6 members/CRC/raw6 bytes; no archive copied or created by this proposal.",
+      "root_terminal_confirmed": true,
+      "exact_clean_source_unchanged": true,
+      "exact_label_containers": 0,
+      "zero_container_observed_utc": "2026-12-01 21:56:48 UTC",
+      "actual_selector_count": 7
+    }
+  ],
+  "evidence_association": "Do not sum overlapping counts. Keep original145e RED765/11 immutable. Reuse its unaffected successes only with exact source/test-input association;0ff2 GREEN210/0 reruns the actual7 failed/affected selectors on the same product source. Diagnostics remain non-qualifying; these facts do not make the phase/native/financial pipeline accepted.",
+  "excluded": {
+    "running_idle_timing_binder": {
+      "commit": "5c60c953dd18f057ede523fb3b671f3df7b40efd",
+      "tree": "67c394c9db1a6748f5a7adcfe50a131c2cca8042",
+      "path": "src/trader/agent/brain/runtime.py",
+      "method": "bind_timing_observer",
+      "included": false,
+      "reason": "Union preserves bind-before-start contract. Separate5c60 reviewed hunk permits actual running-but-idle service binding while retaining _admitting/_closing_task guards; it must be reconciled separately in the real service composition."
+    },
+    "production_daily_service": {
+      "included": false,
+      "paths": [
+        "src/trader/sys/service/brain_snapshots.py",
+        "src/trader/sys/service/brain.py"
+      ],
+      "reason": "No DAILY scheduler/WeightBook service activation or lifecycle adapter is delivered by a codec union."
+    },
+    "full_P9": {
+      "included": false,
+      "scope": [
+        "ordinary live timed writers/cycle/discussion",
+        "private READ projections and notices",
+        "full HB1 corpus/mutations",
+        "production charter/timing/service composition",
+        "quota-free baseline integration",
+        "P6 retained producer's actual original-cap provenance and atomic Risk/OMS apply",
+        "P7 sign-in/custody",
+        "P8 isolation/image/held paths",
+        "native PAPER order/result/restart/recovery and phase acceptance"
+      ]
+    },
+    "source_lease_exclusions": [
+      "service/brain.py",
+      "P7 signin_code/newcode_submissions",
+      "P8 brain_root_policy.py/brain_spawn_helper.py/entrypoint.sh/supervisor_image.py",
+      "ordinary writer/cycle/discussion/Dailyservice/scores"
+    ]
+  },
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "financial_apply_authority_granted_by_this_package": false,
+  "formal_acceptance_of_another_phase_is_required_to_continue": false,
+  "production_or_live_changes": false,
+  "remaining_work_authority": "Existing docs/evidence/phase-9/report.md on the P9 carrier; this handoff is no parallel remaining-work list.",
+  "sync": {
+    "method": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/scripts/sync_state.py sync",
+    "claim_attempts": "50048/80217 terminal LOCK_HELD",
+    "final_attempt_session": 52297,
+    "final_attempt_status": "terminal LOCK_HELD; no sync-success claim",
+    "locks_preserved": true
+  }
+}

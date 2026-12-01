@@ -1,0 +1,120 @@
+{
+  "schema": "p9.hb1-malformed-escape-prerequisite.v1",
+  "immutable": true,
+  "status": "FINDING1_SOURCE_CLOSED0_AND_AFFECTED_DIAG_VERIFIED_NOT_QUALIFIED",
+  "branch": "codex/p9-hb1-malformed-escape",
+  "workspace": "C:/Users/NSDAA/CRYPTO/.cache/p9-hb1-malformed-escape",
+  "head": "736638c01f15c561069c12c44fe79d504cc5131a",
+  "tree": "f23a8e8ac72ab78cc55a23502f31d9bb013b81fd",
+  "base": "c98d275a851c1e04400185921074f495acd1e1f7",
+  "base_tree": "549d617ad51fce2ecd17ca5e0c18ff1c5feabb48",
+  "adoption": "Reconcile only this existing scanner hunk on the actual owner source; no whole-branch/Runtime/context/wire transfer.",
+  "scanner": {
+    "path": "src/trader/config/secret_scan.py",
+    "blob": "bd7d871f727f3473885fde17000d64bb613a50d9",
+    "sha256": "71972ff8b24a4291a6f4f3b12a5a4ee6021bc9ae3e4f8a56fc243e7d381ce4c7",
+    "base_blob": "0bb8c8d72552f30b4c904c6c7c8b596ae021f7b5",
+    "unified_diff": "diff --git a/src/trader/config/secret_scan.py b/src/trader/config/secret_scan.py\nindex 0bb8c8d725..bd7d871f72 100644\n--- a/src/trader/config/secret_scan.py\n+++ b/src/trader/config/secret_scan.py\n@@ -51,6 +51,25 @@ _BRAIN_TEXT_SECRET: Final = re.compile(\n     r\"[A-Za-z0-9._~+/-]{4,}\",\n     re.IGNORECASE,\n )\n+# A lexical DATA projection for a malformed answer, not a JSON reader. Consume\n+# whole escape units once, left to right; substituted backslashes are not scanned\n+# again. Invalid/truncated units remain raw, and no projected text is retained.\n+_JSON_ESCAPE: Final = re.compile(r'\\\\(?:u[0-9a-fA-F]{4}|[\"\\\\/bfnrt])')\n+_JSON_SIMPLE_ESCAPES: Final = {\n+    '\"': '\"',\n+    \"\\\\\": \"\\\\\",\n+    \"/\": \"/\",\n+    \"b\": \"\\b\",\n+    \"f\": \"\\f\",\n+    \"n\": \"\\n\",\n+    \"r\": \"\\r\",\n+    \"t\": \"\\t\",\n+}\n+\n+\n+def _json_escape_data(match: re.Match[str]) -> str:\n+    unit = match.group()[1:]\n+    return chr(int(unit[1:], 16)) if unit.startswith(\"u\") else _JSON_SIMPLE_ESCAPES[unit]\n \n \n def looks_like_brain_secret(text: str) -> bool:\n@@ -63,13 +82,15 @@ def brain_output_has_secret(text: str) -> bool:\n \n     Native envelope/provenance hashes are outside this operand. The unchanged\n     strict reader exposes JSON escapes even when a schema/enum is invalid.\n+    A failed document still exposes valid escape units to the same detector;\n+    this neither accepts its JSON nor changes its original text or hash.\n     \"\"\"\n     if looks_like_brain_secret(text):\n         return True\n     try:\n         tree = loads_strict(text.encode(\"utf-8\"))\n     except ValueError:\n-        return False\n+        return looks_like_brain_secret(_JSON_ESCAPE.sub(_json_escape_data, text))\n     return any(looks_like_brain_secret(part) for part in _strings(tree, max_depth=MAX_NESTING))\n \n \n"
+  },
+  "contract": "brain_output_has_secret(text: str) -> bool; Runtime.receive is the only production consumer of this contextual output predicate. The raw native answer/envelope/digests remain unchanged.",
+  "repair": "Only the existing loads_strict ValueError branch applies the same secret predicate to a single transient lexical projection. Consume whole lowercase-u+four-hex or eight simple JSON escape units left-to-right; consume doubled backslash first, never rescan replacements. Invalid/truncated units remain raw. Surrogates are regex-only transient DATA, never encoded/logged/hashed/persisted. No JSON structure is accepted/repaired and benign malformed output retains its semantic diagnostic.",
+  "preserved": "Every prior scanner function/class other than the approved fallback is AST-identical, including generic config/tree/redaction and the same brain predicate. Raw and successful strict-decode statements are unchanged. No new secret classifier/parser, envelope hash exemption, blanket malformed refusal, Runtime/wire/record/queue/budget/health/clock/cycle/pool/discussion change.",
+  "tests": {
+    "path": "tests/unit/brain/test_hb1_malformed_escape.py",
+    "blob": "2c42a184e02754c0f59e11ce9125fe9b34f7edfe",
+    "sha256": "4124da6348e4db60658982b988ddda1803642c6e5ee784293e30d94360fb5a06",
+    "base_blob": "146442c129542cf6b4be2cf7e370f6f889082760",
+    "original27_prefix_bytes": 9034,
+    "original27_prefix_sha256": "54044d84fe04eea033eb4b5bd8eced92f43a88d3ea42da3bb36e2a00452aab77",
+    "original_file_is_exact_prefix": true,
+    "actual_cases": 37,
+    "appended_cases": 10,
+    "provenance": "Existing owned STATUS/account fixture earns the canary; actual Core creates ordinary forecast debit, INV3/frameV2, native output SHA, receipt and fsynced completion. Only original START/pack are declared unit DATA; no supplied completed row/_calls/native authority.",
+    "original_cases": "Eight public synthetic values (existing seven HB1 families plus sk20) times two malformed shapes; eight complete escaped refusals, two benign malformed diagnostics and one clean parsed/native-hash positive.",
+    "appended_edges": "Two benign double-escaped malformed literals; four invalid/truncated/unsupported/surrogate siblings beside a valid canary; four adjacent Unicode/simple slash/whitespace marker joins.",
+    "protected_input_used": false
+  },
+  "static": {
+    "compile": "GREEN2",
+    "ruff_check_no_cache": "GREEN2",
+    "ruff_format_check_no_cache": "GREEN2",
+    "mypy": "GREEN2 --strict --follow-imports=normal --no-incremental --cache-dir=nul",
+    "mypy_session": 81294,
+    "diff_check": "GREEN",
+    "other_product_paths_equal_base": true
+  },
+  "review": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-resume-20261201/review-b64543.json",
+    "observed_packet_sha256": "ecf0dc4edb59a14661062e3db2e79a2cd4f6aed29e5537d9e86d31a6b83af2b3",
+    "finding": "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+    "source_section": "malformed_escaped_output_single_pass_source_recheck",
+    "result_section": "malformed_escaped_output_affected_linux_association",
+    "result": "Finding1 bounded source CLOSED0 and affected diagnostic verified; other two union findings remain MEASURED_OPEN."
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB",
+      "head": "c98d275a851c1e04400185921074f495acd1e1f7",
+      "verdict": "RED",
+      "outcomes": {
+        "failed": 16,
+        "passed": 11
+      },
+      "deselected": 0,
+      "pytest_seconds": 49.1,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/run-0001/summary.json",
+      "summary_sha256": "98eb74dab55ffc742a95ebfbda0093afa689cfc4d9e57a852c9a9751025cf641",
+      "archive_sha256": "876e53da298df0ded5759aa48bc535d3ac1de7da2c2d64fb4bf823ce68e61b43",
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/diagnostic.json",
+      "diagnostic_not_qualifying": true,
+      "terminal": true,
+      "source_clean_unchanged": true,
+      "archive_verification": "Root/reviewer independently verified six official members, CRC/SHA and original raw bytes; no archive created/copied here.",
+      "exact_label_containers": 0,
+      "zero_container_observed_utc": "22:21:01 UTC",
+      "first_failure": "All16 fail intended safe-V4 oracle after actual ordinary completion, not setup/import/collection/timeout."
+    },
+    {
+      "label": "DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB",
+      "head": "736638c01f15c561069c12c44fe79d504cc5131a",
+      "verdict": "GREEN",
+      "outcomes": {
+        "passed": 189
+      },
+      "deselected": 0,
+      "pytest_seconds": 49.9,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB/run-0001/summary.json",
+      "summary_sha256": "61cb31149e8abd3dd7ba3bbddc58e680860358a342f70bd70515e357d6c99c3a",
+      "archive_sha256": "59abe17155fac376f2e29883217cbde2c3aa971c71d799859c89182b090d82a8",
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB/diagnostic.json",
+      "diagnostic_not_qualifying": true,
+      "terminal": true,
+      "source_clean_unchanged": true,
+      "archive_verification": "Root/reviewer independently verified six official members, CRC/SHA and original raw bytes; no archive created/copied here.",
+      "exact_label_containers": 0,
+      "zero_container_observed_utc": "22:31:28 UTC",
+      "actual_selectors": [
+        "tests/unit/brain/test_hb1_malformed_escape.py",
+        "tests/unit/config/test_secret_names_and_depth.py",
+        "tests/unit/brain/test_management_v4_union.py",
+        "tests/unit/brain/test_reader10_union.py"
+      ]
+    }
+  ],
+  "association": "Preserve original c98d RED16FAIL/11PASS and repair7366 GREEN189PASS as separate exact-source diagnostics. Do not sum overlapping counts, rewrite/relabel old RED, infer whole-union GREEN or issue a qualifying/native receipt.",
+  "prior_union_handoff": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/reader10-management-union-proposal.json",
+    "sha256": "e89261a5d13dfd889c7ed692566420009a852acfe14b96fd8506dfa8d4eb6270",
+    "unchanged": true
+  },
+  "outside_scope": [
+    "admitted-V3 Cycle/Pool history finding: MEASURED_OPEN, separate owner repair",
+    "V4 terminal-classification finding: MEASURED_OPEN, separate owner repair",
+    "full HB1 corpus/mutations, actual native custody, production composition, PAPER/restart and full P9 acceptance",
+    "MarketHub work remains read-only/paused; no market source hunk included"
+  ],
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "future_evidence": "Add later observations to the existing association/review packet; do not rewrite this immutable handoff."
+}

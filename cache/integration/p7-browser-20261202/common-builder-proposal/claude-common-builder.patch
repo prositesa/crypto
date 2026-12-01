@@ -1,0 +1,163 @@
+--- a/scripts/deploy/build_pinned_cli_bundle.py
++++ b/scripts/deploy/build_pinned_cli_bundle.py
+@@ -11,6 +11,8 @@
+ The model builder streams the registry blobs and verify_ollama_model_bundle.py verifies them.
+ 
+ Rows (provider: layout):
++- claude_cli 2.1.292: approved raw Linux ARM64 ELF and original vendor JSON, artifact_format
++  raw-elf; retains the original Claude v1 manifest and tar identity.
+ - agy_cli 1.4.10, kimi_cli 2.1.1, codex_cli 0.162.1, copilot_cli 1.0.95: the approved vendor
+   tar.gz holding one executable member, artifact_format tar.gz-single-member (PINS).
+ - grok_cli 1.0.52: the two official npm tarballs plus the separately decoded ELF,
+@@ -94,7 +96,16 @@
+ STATUS_BUILT: Final = "BUNDLE_BUILT_RUNTIME_OPEN"
+ PROVIDERS: Final = ("kimi_cli", "codex_cli", "copilot_cli", "agy_cli")
+ GROK_PROVIDER: Final = "grok_cli"
+-ALL_PROVIDERS: Final = (*PROVIDERS, GROK_PROVIDER, "ollama")
++CLAUDE_PROVIDER: Final = "claude_cli"
++CLAUDE_VERSION: Final = "2.1.292"
++CLAUDE_SOURCE_URL: Final = (
++    "https://downloads.claude.ai/claude-code-releases/2.1.292/linux-arm64/claude"
++)
++CLAUDE_ARTIFACT_BYTES: Final = 250_798_072
++CLAUDE_ARTIFACT_SHA256: Final = "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
++CLAUDE_ARTIFACT_MEMBER: Final = "artifact/claude_linux_arm64"
++CLAUDE_MANIFEST_MAX_BYTES: Final = 64 * 1024
++ALL_PROVIDERS: Final = (*PROVIDERS, GROK_PROVIDER, "ollama", CLAUDE_PROVIDER)
+ # Mode of the vendor archive member; the installed file is read-only (IMAGE admits 0444/0555).
+ ARCHIVE_MEMBER_MODE: Final = 0o755
+ INSTALLED_DIR_MODE: Final = 0o755
+@@ -1623,11 +1634,97 @@
+     return report
+ 
+ 
++def _claude_vendor_manifest(raw: bytes) -> None:
++    """The source manifest corroborates the independently approved raw ELF row."""
++    try:
++        data = json.loads(raw, object_pairs_hook=_pairs, parse_constant=_constant)
++    except QualificationError as exc:
++        reason = (
++            "MANIFEST_DUPLICATE_KEY" if str(exc) == "PACKAGE_DUPLICATE_KEY" else "MANIFEST_JSON"
++        )
++        raise QualificationError(reason) from exc
++    except (ValueError, RecursionError) as exc:
++        raise QualificationError("MANIFEST_JSON") from exc
++    if type(data) is not dict or data.get("version") != CLAUDE_VERSION:
++        raise QualificationError("MANIFEST_VERSION")
++    platforms = data.get("platforms")
++    if type(platforms) is not dict:
++        raise QualificationError("MANIFEST_PLATFORM")
++    selected = platforms.get(PLATFORM)
++    if type(selected) is not dict:
++        raise QualificationError("MANIFEST_PLATFORM")
++    if (
++        selected.get("binary") != "claude"
++        or selected.get("checksum") != CLAUDE_ARTIFACT_SHA256
++        or type(selected.get("size")) is not int
++        or selected["size"] != CLAUDE_ARTIFACT_BYTES
++    ):
++        raise QualificationError("MANIFEST_PIN")
++
++
++def _build_claude(source_manifest: Path, artifact: Path, output: Path) -> dict[str, object]:
++    raw = _snapshot(source_manifest, CLAUDE_MANIFEST_MAX_BYTES)
++    _claude_vendor_manifest(raw)
++    content = _snapshot(artifact, CLAUDE_ARTIFACT_BYTES)
++    digest = hashlib.sha256(content).hexdigest()
++    if len(content) != CLAUDE_ARTIFACT_BYTES or digest != CLAUDE_ARTIFACT_SHA256:
++        raise QualificationError("ARTIFACT_PIN")
++    if len(content) < ELF_HEADER_BYTES:
++        raise QualificationError("ELF_HEADER")
++    try:
++        _elf(content[:ELF_HEADER_BYTES])
++    except QualificationError as exc:
++        reason = "ELF_HEADER" if str(exc) == "BINARY_ELF" else "ELF_TARGET"
++        raise QualificationError(reason) from exc
++    manifest: dict[str, object] = {
++        "format": BUNDLE_FORMAT,
++        "provider": CLAUDE_PROVIDER,
++        "version": CLAUDE_VERSION,
++        "platform": PLATFORM,
++        "source_url": CLAUDE_SOURCE_URL,
++        "source_manifest_sha256": hashlib.sha256(raw).hexdigest(),
++        "artifact_path": CLAUDE_ARTIFACT_MEMBER,
++        "artifact_format": "raw-elf",
++        "artifact_bytes": len(content),
++        "artifact_sha256": digest,
++        "vendor_sha256": CLAUDE_ARTIFACT_SHA256,
++        **_trees("bin/claude", len(content), digest),
++        "installed_tree_measured": False,
++        "qualification": QUALIFICATION,
++        "signature_verified": False,
++        "executed": False,
++        "installed": False,
++    }
++    archive = _tar_bytes(
++        ((CLAUDE_ARTIFACT_MEMBER, content), (MANIFEST_MEMBER, _canonical(manifest)))
++    )
++    bundle = _gzip(archive)
++    _write_new(output, bundle)
++    return {
++        "status": STATUS_BUILT,
++        "format": BUNDLE_FORMAT,
++        "provider": CLAUDE_PROVIDER,
++        "version": CLAUDE_VERSION,
++        "bundle_bytes": len(bundle),
++        "bundle_sha256": hashlib.sha256(bundle).hexdigest(),
++        "tar_bytes": len(archive),
++        "tar_sha256": hashlib.sha256(archive).hexdigest(),
++        "tree_sha256": manifest["tree_sha256"],
++        "installed_tree_format": INSTALLED_TREE_FORMAT,
++        "candidate_installed_tree_sha256": manifest["candidate_installed_tree_sha256"],
++        "installed_tree_measured": False,
++        "signature_verified": False,
++        "executed": False,
++        "installed": False,
++    }
++
++
+ def build_bundle(
+     provider: str,
+     artifact: Path,
+     output: Path,
+     *,
++    source_manifest: Path | None = None,
+     npm_wrapper: Path | None = None,
+     npm_platform: Path | None = None,
+ ) -> dict[str, object]:
+@@ -1635,8 +1732,15 @@
+ 
+     ``artifact`` is the vendor archive of a single-member row, or the decoded ELF of grok_cli,
+     whose two npm tarballs are ``npm_wrapper`` and ``npm_platform``. For ollama it is the
+-    original pinned vendor Zstd archive; no other row takes npm arguments.
++    original pinned vendor Zstd archive. Claude takes the raw ELF and original vendor JSON
++    as source_manifest; only Grok takes npm arguments.
+     """
++    if provider == CLAUDE_PROVIDER:
++        if source_manifest is None or npm_wrapper is not None or npm_platform is not None:
++            raise QualificationError("INPUT_LAYOUT")
++        return _build_claude(source_manifest, artifact, output)
++    if source_manifest is not None:
++        raise QualificationError("INPUT_LAYOUT")
+     if provider == OLLAMA_PROVIDER:
+         if npm_wrapper is not None or npm_platform is not None:
+             raise QualificationError("INPUT_LAYOUT")
+@@ -1684,8 +1788,9 @@
+         "--artifact",
+         type=Path,
+         required=True,
+-        help="the vendor archive; for grok_cli the separately decoded ELF",
++        help="the vendor archive, Claude raw ELF or Grok decoded ELF",
+     )
++    parser.add_argument("--manifest", type=Path, help="claude_cli only: original vendor JSON")
+     parser.add_argument("--npm-wrapper", type=Path, help="grok_cli only: the wrapper tarball")
+     parser.add_argument("--npm-platform", type=Path, help="grok_cli only: the platform tarball")
+     parser.add_argument("--output", type=Path, required=True)
+@@ -1695,6 +1800,7 @@
+             args.provider,
+             args.artifact,
+             args.output,
++            source_manifest=args.manifest,
+             npm_wrapper=args.npm_wrapper,
+             npm_platform=args.npm_platform,
+         )

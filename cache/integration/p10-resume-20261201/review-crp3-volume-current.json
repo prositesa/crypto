@@ -1,0 +1,181 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated independent P10 source review: bounded selected-version CRP3 m_v binding to existing one-bar V1 predicate",
+  "reviewer": "/root/p10_integrated_review",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+  "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+  "binding": "ROOT_PROVIDED_REAL_OWNER_GIT_IDENTITY_WITH_REVIEWER_PUBLIC_FS_SHA256",
+  "root_provided_identity": {
+    "head": "e61d926d8654c4322c477dffc0e18403bfbb0a0f",
+    "tree": "7a47bb465810fbfaa6220057847611ee789f7503",
+    "clean": true,
+    "current_main_included": "a0025ce7990d35cab3eacebeddd5a8aee039735b",
+    "delta_base": "d2e9e333",
+    "scope": "Four paths only: rule_specs.py, its direct test, own HANDOFF/report prose. Root performed real-owner Git inspection; reviewer did not use Git/hidden objects/trust overrides."
+  },
+  "sha256": {
+    "src/trader_domain/rule_specs.py": "b32802063221883be576c78028c748231a37b74d6e124eda601efca09003b317",
+    "tests/unit/rules/test_crp3_rule_spec.py": "68c7b83c0a305e64b314d7afb4c01e09103bc61e6c6a55b1362fd5573028c572",
+    "tests/unit/rules/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/HANDOFF.md": "a677637d5b9bfe42f8283bf02315ec4028b3ba7999f043d6ee9f740bd2dc5295",
+    "docs/evidence/phase-10/report.md": "5738ceccff6f1e5491a9a2c55e1c3e88f371ee07f5a8b947dcfecbdcc8216151",
+    "src/trader_domain/plan_vocab.py": "a8f84a04dd149abfac45da34b9494ca71b2e8ac897c436557eabcb07e48e452a",
+    "src/trader_domain/plan_eval.py": "43c430ba3bf7655c06ff39a036dae54a6204910e670e30d4f4bccaa6c31cddb0",
+    "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+    "tests/unit/learn/test_adapt.py": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+    "tests/architecture/test_plans_static.py": "d9cbe547a9244e712eb22b436584b086386af6adab3875dce077050dbf2efb49",
+    "tests/architecture/test_source_text.py": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+    "tests/architecture/test_tripwires.py": "065d30d6da22ad959f6f34436fed36d7973ce3636175a830285c34122fb19fe2",
+    "tests/architecture/rules/plans_static.py": "ef09ef867fe57acdb1fb6e34f6a6d81aadbc4e92337e5f918bf6c0591ff8a4fa",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "reviewed_delta": {
+    "source": [
+      "crp3_m_v_spec",
+      "Crp3RuleSpec.volume_predicate",
+      "M_V constant plus named imports/header"
+    ],
+    "tests": [
+      {
+        "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_registration_is_the_approved_numeric_table",
+        "line": 455,
+        "cases_static": 2
+      },
+      {
+        "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator",
+        "line": 473,
+        "cases_static": 9
+      },
+      {
+        "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition",
+        "line": 482,
+        "cases_static": 1
+      },
+      {
+        "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec",
+        "line": 510,
+        "cases_static": 3
+      },
+      {
+        "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_requires_its_selected_value_only_when_requested",
+        "line": 515,
+        "cases_static": 1
+      },
+      {
+        "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_different_registration_is_not_the_approved_table",
+        "line": 531,
+        "cases_static": 5
+      }
+    ],
+    "new_cases_static_total": 21,
+    "statements": "Actual saved public source/test and new test bodies read independently; static case counting uses AST only, not product execution."
+  },
+  "authority": [
+    "P10 PLAN1706: crp3_breakout_volume LONG includes V1 >= m_v as a separate condition at its setup bar close.",
+    "P10 PLAN1742: m_v lo1.0/hi3.0/step0.25/default1.5/TIGHTEN. The frequency_proxy flag remains explicit.",
+    "Existing Predicate/V1 grammar is reused; no alternate volume algorithm, evidence producer, service, runtime admission or trading authority is introduced."
+  ],
+  "source_assessment": [
+    "crp3_m_v_spec matches the exact approved table and requires caller-supplied frequency_proxy; ParamSpec retains its strict external/native constructor rules.",
+    "volume_predicate requires an exact approved registration, requires an explicit m_v in the selected RuleVersion, and calls contains on that selected value before constructing a Predicate. Missing/out-of-bounds/off-grid values are refused; no neutral/default value is guessed.",
+    "The existing Crp3RuleSpec constructor already binds plan rv/lineage and LONG identity to the selected version. The new method uses that plan symbol and its declared M15/H1/H4 timeframe, converting to the existing BarFrame; no alternate evaluation clock/ATR/channel behavior is added.",
+    "The produced Predicate is VOLUME_RATIO, source NONE, selected symbol/frame, one whole bar window in seconds, GE selected Decimal m_v, RATIO and ref NONE. This matches existing plan_vocab V1 grammar and the canonical B2 one-bar V1 mapping.",
+    "V1 execution remains the existing plan_eval._Pass.bars: closed bars of the selected symbol/frame at the evaluation exchange coordinate, existing last-bar freshness bound, prior60 median excluding the current one-bar window, exact Fraction comparison and UNKNOWN on insufficient/zero baseline. The builder supplies no data or fabricated stamp and changes none of those semantics.",
+    "The new method is a predicate builder, not complete CRP3 or a publisher. Future composition must supply the real matching bar/clock and all CLV/regime/tier/authority/RuleBook checks. Neither it nor an observed TRUE grants an entry or alters financial/coordinate authority."
+  ],
+  "test_assessment": [
+    "The six new test functions statically collect21 cases:2 registration flags,9 real evaluator boundary cases across3 timeframes,1 actual LE2 step,3 selected-value refusals,1 missing-value refusal and5 registration-table refusals.",
+    "volume_value constructs the actual Predicate, uses actual admit_plan with the selected PlanSpec, feeds typed closed BarUpdate rows into TriggerTape and reads evaluate result.state.previous. It does not substitute a formula or self-oracle for the product evaluator.",
+    "Prior60 volumes deliberately differ in mean and median:31*1000 plus29*9000 has median1000 and mean14600/3. Current1499/1500/1501 at selected m_v1.5 pins FALSE/TRUE/TRUE on each M15/H1/H4, distinguishing the declared median/GE/one-bar behavior.",
+    "Actual apply_change with explicit frequency_proxy=True advances selected m_v1.5->1.75 by one grid step within20%; the same1600 final bar changes actual V1 TRUE->FALSE while child lineage/parent are checked.",
+    "Context uses OFF cell and absent cost/coverage, and inspects predicate truth rather than manufacturing entry readiness. These numerical observations do not claim activation/admission/financial execution."
+  ],
+  "unchanged_reuse_proof": {
+    "origin": "ROOT_MEASURED_OLD_AST_AND_IMPORT_MODULE_COMPARISON; baseline source identity comes from immutable initial review and actual16f11 evidence. Reviewer did not reconstruct cleaned scratch or read Git objects.",
+    "root_measurement": "Root compared real-owner git show16f11:path with current text using AST/compile only: original source function/class AST equal after removing only new volume_predicate; all original test/helper bodies/defaults equal; imported module sets unchanged.",
+    "baseline_head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+    "baseline_tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+    "baseline_source_sha256": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+    "baseline_test_sha256": "d6b8a5c7d51dc75ed30aa8055bd80ae66bf466201f2c750d524464cde38ce710",
+    "initial_review_sha256": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+    "six_run_association_sha256": "ac9c47d389c8774acd4bd425325b72f0f25500e88eb6f021db561535ed3372fc",
+    "limits": "Old43 numeric controls and3 named mutant kills remain actual16f11 facts. Their unchanged original subjects/killing bodies are associated as unaffected; they are not fresh e61d executions or relabelled receipts. Old full-test-file hashes and assertion lines remain historical."
+  },
+  "impact_scope": {
+    "new_numeric_B_function_nodes": [
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_registration_is_the_approved_numeric_table",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_uses_the_declared_bar_and_prior_median_in_the_real_evaluator",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_permitted_learning_step_changes_the_actual_v1_condition",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_requires_its_selected_value_only_when_requested",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_a_different_registration_is_not_the_approved_table"
+    ],
+    "new_numeric_static_cases": 21,
+    "new_numeric_A": "No new file-I/O subject in these six numeric tests; they construct DTOs and call pure existing evaluation/LE2 APIs. The actual source readers are independently selected in A.",
+    "dynamic_reader_B": [
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+    ],
+    "dynamic_reader_A": [
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+    ],
+    "mapping_basis_sha256": "a8808f6205cb76a42893ea989f5d20133a312fbe80dc492bc807f2df9a38a99f",
+    "rationale": "Changed actual source/test texts reach the existing ten content-reading nodes. Their old16f11 B10/A10 do not observe these new bytes. The earlier monotonic positive-witness/package/grant and unchanged synthetic/enum/table exclusions still apply to this bounded delta; no whole148/194 or old43 replay follows merely from the filename.",
+    "mutation_pending": {
+      "subject": "M10-50 new CRP3 m_v selected-value contains caller",
+      "operator": "Only volume_predicate if not registration.contains(values[M_V]): -> if False:",
+      "existing_selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_volume_selected_bounds_and_grid_use_the_shared_spec",
+      "cases": [
+        "0.75",
+        "3.25",
+        "1.6"
+      ],
+      "why": "All are finite positive valid native Decimal/Predicate values if this new consumer call is disabled; the unchanged ParamSpec math and other callers’ kills do not prove this call. Actual outcome/fingerprint is pending, not inferred."
+    }
+  },
+  "validation_status": {
+    "root_reported": "AST/compile GREEN; Ruff check/format GREEN; strict mypy2 GREEN. Corrected CLI-only uppercase NUL argument error occurred before product analysis; no source fix or product-test verdict was involved.",
+    "reviewer": "Read/AST metadata inventory only; no product imports, tests, source edits or Git.",
+    "actual_new_source_Linux": "UNRUN/PENDING",
+    "source_CLOSED0_is_not_qualification": true
+  },
+  "docs_consistency": "Actual own report/HANDOFF describe the volume addition as separately built/static-green with affected Linux/review/causal evidence pending. The old16f11 channel TRUE and its6-run evidence remain separately identified; no full RuleSpec/catalogue/runtime/native/phase claim was found.",
+  "open": [
+    "Actual new21 numerical controls,10B/10A reader execution and selected m_v caller mutation evidence remain pending.",
+    "Full CRP3 includes CLV, regime, tier, BTC/arming/trigger and risk/intake composition; this predicate leaf does not complete those.",
+    "RuleBook/catalogue/runtime producers, integration contracts, native PAPER/durable result/restart recovery, release and final Phase10 acceptance remain OPEN."
+  ],
+  "qualification": "SOURCE_REVIEW_ONLY_NOT_PHASE_OR_RUNTIME_QUALIFICATION",
+  "operations": {
+    "product_imports": false,
+    "tests": false,
+    "source_edits": false,
+    "Git": false,
+    "writes": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-volume-current.json"
+    ],
+    "prior_records_modified": false,
+    "authorization": "Root explicitly authorized this one new canonical cache JSON for the same integrated review."
+  }
+}

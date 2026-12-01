@@ -1,0 +1,54 @@
+{
+  "status": "PROPOSED_UNAPPLIED_OWNER_ACK_PENDING",
+  "p8_common_builder_base": "6851d620c1cb0f707706c2c39c8e7510be3f3745",
+  "p8_common_builder_blob": "724334fbaf32cc297da733ae228a59bb9449d585",
+  "p6_direct_consumer_base": "b6cd1378c8caf11f3ba8ab87b9e88a9e9ecb3c12",
+  "p7_handover_base": "d7b610564ecdd500933b8e3b6d1819c9c94bb9c0",
+  "common_builder_sha256": "d02fb1dcad2a18e68cf4a1e0a64e6a8b66e8469e2d6d54d9e1a6a103cade3356",
+  "consumer_sha256": {
+    "tests/unit/deploy/test_brain_cli_install.py": "c3c7806302d5ec838a482c1f6264977e980167c366dcdaa409a9ff98ac599bd1",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py": "cead9fa227374eb082b511214a26121f530301cd23eb3221d557fab4f61152dd",
+    "scripts/linux_si9_root_control.py": "6328142dc3794622620feecf464cb2cc8c4ce7cf5eb39d2377912a74598c249f",
+    "scripts/linux_gate.py": "c1c79b7f330072d461b09c85335d6c247edb349c0fe0b12782284acb9d8962db",
+    "tests/unit/scaffold/test_linux_gate_router.py": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+    "scripts/linux_cli_install_control.py": "1d59f8d7c382ed41aa69a59248fa2a4cf02d8a3293011e65355300cca798064d",
+    "tests/unit/scaffold/test_linux_cli_install_control.py": "e675f135d9923976db4015111752a627c44ccdd43546fe6077e2b8eed26747be"
+  },
+  "common_builder_top_level_stdlib_imports": [
+    "argparse",
+    "base64",
+    "collections.abc",
+    "dataclasses",
+    "gzip",
+    "hashlib",
+    "importlib",
+    "io",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "re",
+    "stat",
+    "struct",
+    "tarfile",
+    "types",
+    "typing",
+    "zlib"
+  ],
+  "patch_sha256": {
+    "claude-builder-handover-tests.patch": "5df5226a59d073de3401c1d997e5334d7cf649f565a6a1ba3c08c64d639a0487",
+    "claude-common-builder.patch": "73a8e63595b780e9bdb37f98bb49ac32807343dea85333d6026c1ff880ab149f",
+    "claude-direct-consumers.patch": "8aab0f00ac1c5a380dc57a530ba839f2adc532af2983e8f3af822ba33eaf422a"
+  },
+  "runtime_executed": false,
+  "actual_artifact_read_or_executed": false,
+  "source_worktrees_or_canonical_tools_changed": false,
+  "inventory_sha256": "b3a882587bfcc15c3446628e7efc04e05d19f5e6bac45a5b252cb3a67b59ec32",
+  "owner_retirement_after_verified_affected_cutover": [
+    "scripts/deploy/build_claude_bundle.py",
+    "scripts/deploy/verify_claude_bundle.py"
+  ],
+  "s2_extra_hash_node": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_hashes_approved_artifact_once",
+  "deployment_authority_changed": false,
+  "handover_test_sha256": "2894dc50c86dc52fb582e05439771d303d8d588669fd11c6972f815c153d7ff5"
+}

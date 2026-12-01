@@ -2046,6 +2046,7 @@ class RouterJob:
             self.root_control
             not in {
                 "si9-fd3",
+                "ollama-model-store",
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
@@ -2055,11 +2056,16 @@ class RouterJob:
             or self.args
         ):
             raise UsageError("Root control accepts only a closed case, without pytest args")
+        if self.root_control == "ollama-model-store" and (
+            self.leg != "B" or self.target != "test3"
+        ):
+            raise UsageError("Ollama model-store control requires leg B on test3")
 
     @property
     def step(self) -> str:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
         if self.root_control in {
+            "ollama-model-store",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -2523,7 +2529,12 @@ class _RootRoleFence:
             raise InfraError("installed-role uncertainty marker changed")
 
     def retire(  # noqa: C901, PLR0912 -- Exact original prefix/owner retirement plus fixed Gate DATA proof.
-        self, scope: _RootRoleScope, *, metadata: bool = False, gate_read: bool = False
+        self,
+        scope: _RootRoleScope,
+        *,
+        metadata: bool = False,
+        gate_read: bool = False,
+        model_store: bool = False,
     ) -> None:
         self.verify(scope)
         try:
@@ -2532,13 +2543,23 @@ class _RootRoleFence:
             pass
         else:
             raise InfraError("installed-role descendants are not proven retired")
+        if (
+            model_store
+            and scope.directory is not None
+            and any(name.startswith("p8-model-store-") for name in os.listdir(scope.directory))  # noqa: PTH208 -- Enumerate only the held protected directory descriptor.
+        ):
+            raise InfraError("Ollama model-store transaction scratch is not retired")
         for raw in (
-            "/usr/local/lib/trader-vps",
-            "/opt/wheels",
-            "/opt/bootstrap",
-            "/opt/sbox-bootstrap",
-            "/run/sbox-local",
-            "/run/trader-image-control",
+            ()
+            if model_store
+            else (
+                "/usr/local/lib/trader-vps",
+                "/opt/wheels",
+                "/opt/bootstrap",
+                "/opt/sbox-bootstrap",
+                "/run/sbox-local",
+                "/run/trader-image-control",
+            )
         ):
             try:
                 Path(raw).lstat()
@@ -3993,11 +4014,18 @@ def _role_prepare_courier(
     metadata: bool = False,
     gate_read: bool = False,
     gate_write: bool = False,
+    model_store: bool = False,
 ) -> dict[str, Any]:
     """Fixed source/payload DATA; original builder verification, no install or approval."""
     source, rows = _role_pack_inputs(pack)
     artifacts = (
-        _role_fresh_artifacts(
+        {
+            "model-store-case.json": _role_canonical(
+                {"case": "ollama-model-store", "transactions": 9}
+            )
+        }
+        if model_store
+        else _role_fresh_artifacts(
             source, cache, metadata=True, packet=_role_gate_current_packet(source, cache)
         )
         if gate_read or gate_write
@@ -4027,7 +4055,9 @@ def _role_prepare_courier(
     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
         raise InfraError("installed-role actual Git identity refused")
     document = {
-        "format": "linux-gate.sbox-gate-write-payload.v1"
+        "format": "linux-gate.ollama-model-store-payload.v1"
+        if model_store
+        else "linux-gate.sbox-gate-write-payload.v1"
         if gate_write
         else "linux-gate.sbox-gate-read-payload.v1"
         if gate_read or gate_write
@@ -4056,6 +4086,16 @@ def _role_prepare_courier(
     encoded = _role_canonical(binding)
     (staging / "binding.json").write_bytes(encoded)
     # This is provenance/count DATA, not tests passed, Root birth or release authority.
+    if model_store:
+        return {
+            "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+            "source_pack_sha256": pack_sha,
+            "payload_pack_sha256": binding["payload_sha256"],
+            "source_files": len(source),
+            "sidecar_files": len(artifacts),
+            "head": head,
+            "source_sha256": document["source_sha256"],
+        }
     return {
         "binding_sha256": hashlib.sha256(encoded).hexdigest(),
         "source_pack_sha256": pack_sha,
@@ -5399,6 +5439,8 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
 
 
 class _InstalledRoleControl(Protocol):
+    def run_ollama_model_store(self) -> dict[str, Any]: ...
+
     def _role_gate_data(self) -> Any: ...  # noqa: ANN401 -- Same dynamically loaded stdlib resource helper.
 
     def run_installed_role(
@@ -5508,7 +5550,9 @@ def _router_role_run(
         ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
     )
     inputs = (
-        _role_prepare_courier(staging, pack, _root_role_cache(), gate_write=True)
+        _role_prepare_courier(staging, pack, _root_role_cache(), model_store=True)
+        if job.root_control == "ollama-model-store"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), gate_write=True)
         if job.root_control == "sbox-installed-gate-write"
         else _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
         if job.root_control == "sbox-installed-gate-read"
@@ -5773,7 +5817,7 @@ def _root_role_cached_app(key: str) -> Path:
     return python
 
 
-def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single native owner lifecycle with fixed Gate selection.
+def router_role_inner_main(run: str) -> int:  # noqa: PLR0912, PLR0915 -- Original native owner lifecycle plus one closed P8 control.
     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
     run = validate_root_role_run(run)
     base = Path(ROOT_ROLE_RUNS) / run
@@ -5783,6 +5827,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single
     if (
         job.root_control
         not in {
+            "ollama-model-store",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -5813,7 +5858,9 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single
             for name in ("linux_gate.py", "linux_si9_root_control.py")
         }
         report = (
-            module.run_installed_role(gate_write=True, app_python=_root_role_cached_app(_key))
+            module.run_ollama_model_store()
+            if job.root_control == "ollama-model-store"
+            else module.run_installed_role(gate_write=True, app_python=_root_role_cached_app(_key))
             if job.root_control == "sbox-installed-gate-write"
             else module.run_installed_role(gate_read=True, app_python=_root_role_cached_app(_key))
             if job.root_control == "sbox-installed-gate-read"
@@ -5821,21 +5868,28 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single
             if job.root_control == "sbox-installed-metadata"
             else module.run_installed_role()
         )
-        if job.root_control in {"sbox-installed-gate-read", "sbox-installed-gate-write"}:
+        if job.root_control == "ollama-model-store":
+            fence.retire(scope, model_store=True)
+        elif job.root_control in {"sbox-installed-gate-read", "sbox-installed-gate-write"}:
             fence.retire(scope, gate_read=True)
         elif job.root_control == "sbox-installed-metadata":
             fence.retire(scope, metadata=True)
         else:
             fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+        snapshot_after = (
+            check_unpacked(ROOT, files)
+            if job.root_control == "ollama-model-store"
+            else {"exit": 0, "files": files}
+        )
         result = {
             "machine": os.uname().machine,
             "root_control": report,
             "root_control_source": pins,
-            "complete": True,
+            "complete": snapshot_after["exit"] == 0,
             "steps": {
                 "snapshot": {"exit": 0, "files": files},
                 "root-control": {"exit": 0},
-                "snapshot-after": {"exit": 0, "files": files},
+                "snapshot-after": snapshot_after,
             },
             "router": {"run": run, "stale_lock": lock.stale},
         }
@@ -5890,6 +5944,76 @@ def _router_root_control(
         "root_control_source": pins,
         "complete": code == 0 and report is not None and after.get("exit") == 0,
     }
+
+
+_OLLAMA_MODEL_STORE_SOURCE: Final = (
+    "scripts/linux_ollama_model_store_control.py",
+    "scripts/deploy/build_ollama_model_bundle.py",
+    "scripts/deploy/verify_ollama_model_bundle.py",
+    "scripts/deploy/ollama_model_store.py",
+)
+_OLLAMA_MODEL_STORE_TRANSACTIONS: Final = (
+    "llama-install-idempotent",
+    "qwen-install-idempotent",
+    "distilled-install-idempotent",
+    "foreign-lease-refusal-retry",
+    "lease-sync-failure-cleanup",
+    "cross-device-refusal",
+    "manifest-sync-failure-retains-debt",
+    "stream-cancellation-cleanup",
+    "post-commit-cancellation-result",
+)
+
+
+def ollama_model_store_findings(result: Mapping[str, Any]) -> list[str]:
+    """Finite native storage evidence only; never a pytest or phase acceptance."""
+    failure = ["the closed Ollama model-store control did not provide exact native evidence"]
+    steps = result.get("steps")
+    if (
+        result.get("machine") != ROUTER_MACHINE
+        or result.get("complete") is not True
+        or not isinstance(result.get("root_control"), dict)
+        or not isinstance(steps, dict)
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            not isinstance(step, dict) or type(step.get("exit")) is not int or step["exit"] != 0
+            for step in steps.values()
+        )
+    ):
+        return failure
+    try:
+        outer_pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        source_pins = {
+            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+            for name in _OLLAMA_MODEL_STORE_SOURCE
+        }
+    except OSError:
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.ollama-model-store.v1",
+        "case": "ollama-model-store",
+        "source": source_pins,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "machine": ROUTER_MACHINE,
+        "python_version": "3.14.8",
+        "transactions": [
+            {"name": name, "result": "PASS"} for name in _OLLAMA_MODEL_STORE_TRANSACTIONS
+        ],
+        "cleanup": "COMPLETE",
+        "operational_approvals": 0,
+        "production_installed": False,
+        "loaded": False,
+        "executed": False,
+    }
+    if result.get("root_control_source") != outer_pins or _role_canonical(
+        result.get("root_control", {})
+    ) != _role_canonical(expected):
+        return failure
+    return []
 
 
 def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - closed grammar
@@ -6259,6 +6383,8 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     if result.get("machine") != ROUTER_MACHINE:
         findings.append(f"the run reports machine {result.get('machine')!r}, not "
                         f"{ROUTER_MACHINE}: it did not run on the router")  # fmt: skip
+    if job.root_control == "ollama-model-store":
+        return findings + ollama_model_store_findings(result)
     if job.root_control:
         return findings + root_control_findings(result)
     if job.mode == "arm64":
@@ -6289,12 +6415,16 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             },
         )
         return EXIT_INFRA
-    findings = root_role_findings(
-        result or {},
-        counts["role_inputs"],
-        metadata=job.root_control == "sbox-installed-metadata",
-        gate_read=job.root_control == "sbox-installed-gate-read",
-        gate_write=job.root_control == "sbox-installed-gate-write",
+    findings = (
+        ollama_model_store_findings(result or {})
+        if job.root_control == "ollama-model-store"
+        else root_role_findings(
+            result or {},
+            counts["role_inputs"],
+            metadata=job.root_control == "sbox-installed-metadata",
+            gate_read=job.root_control == "sbox-installed-gate-read",
+            gate_write=job.root_control == "sbox-installed-gate-write",
+        )
     )
     if not removed:
         findings.append("the owned namespace was not proven retired")
@@ -6307,7 +6437,9 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "qualification": "UNQUALIFIED"
             if findings
             else (
-                "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY"
+                "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY"
+                if job.root_control == "ollama-model-store"
+                else "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-gate-write"
                 else "NATIVE_GATE_READ_PREREQUISITE_ONLY"
                 if job.root_control == "sbox-installed-gate-read"
@@ -6322,6 +6454,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "namespace_removed": removed,
             "pytest_leg_accepted": False,
             "phase_accepted": False,
+            **(
+                {"head": git_head(), "native_case": "ollama-model-store"}
+                if job.root_control == "ollama-model-store"
+                else {}
+            ),
         },
     )
     print(
@@ -6334,6 +6471,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
 def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """One router job: run it (``_router_run``) and judge its result strictly."""
     if job.root_control in {
+        "ollama-model-store",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -6429,6 +6567,7 @@ def _parser() -> argparse.ArgumentParser:
         "--root-control",
         choices=(
             "si9-fd3",
+            "ollama-model-store",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",

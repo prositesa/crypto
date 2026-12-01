@@ -7,7 +7,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 
-- BOUNDED SYNC RESULT 2026-12-01 Root01a2302b: exact public-API Linux baseline on adb8eea0ca failed because per-ref remote error was discarded while FAILED status stayed correct. Applied reviewed candidate v3 only to push diagnostics and 17 synthetic controls; prior punctuation/Unicode attribution findings are closed. Linux affected qualification pending. Preserve all PR207 privacy/pack hunks, source/ref policy, filters, scrub, locks and deletion refusals; no force or competing watcher.
+- SYNC PUBLICATION OPEN 2026-12-01 Root01a2302b: PR251 diagnostics source7ac6b4cca is SAME review CLOSED0 and official Linux x86 B2098/A562 GREEN, clean/unchanged with verified archives and owned cleanup. Original adb8ee baseline RED proved lost stderr detail, not the real server cause. Diagnostic source lease returned after adoption; publication still needs an actual remote receipt. Preserve PR207 privacy/pack, all push/ref/filter/scrub/lock/deletion policy and live owners; official retries continue without blocking independent work.
 
 ## Now
 

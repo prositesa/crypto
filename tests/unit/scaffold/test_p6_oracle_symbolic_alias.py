@@ -61,17 +61,17 @@ def test_actual_consumer_recognizes_symbolic_risk_code(
 
 
 @pytest.mark.parametrize(
-    ("upstream", "expression", "report"),
+    ("upstream", "expression", "previous_report", "report"),
     [
-        ("class Origin(StrEnum):\n    CODE='RISK.CLOSED'\n", "Alias.MAX_LOSS", False),
-        ("class Origin(StrEnum):\n    CODE='RISK.CLOSED'\n", "Alias.MAX_LOSS.value", False),
-        ("class Origin(Enum):\n    CODE=3\n", "Alias.MAX_LOSS", True),
-        ("class Origin(Enum):\n    CODE=3\n", "Alias.MAX_LOSS.value", True),
-        ("class Origin(StrEnum):\n    CODE='3'\n", "Alias.MAX_LOSS", True),
-        ("class Origin(StrEnum):\n    CODE='1e3'\n", "Alias.MAX_LOSS.value", True),
-        ("class Origin(StrEnum):\n    CODE='NaN'\n", "Alias.MAX_LOSS", True),
-        ("class Origin(StrEnum):\n    CODE='Infinity'\n", "Alias.MAX_LOSS", True),
-        ("class Origin(Enum):\n    CODE=Decimal('3')\n", "Alias.MAX_LOSS", True),
+        ("class Origin(StrEnum):\n    CODE='RISK.CLOSED'\n", "Alias.MAX_LOSS", True, False),
+        ("class Origin(StrEnum):\n    CODE='RISK.CLOSED'\n", "Alias.MAX_LOSS.value", False, False),
+        ("class Origin(Enum):\n    CODE=3\n", "Alias.MAX_LOSS", True, True),
+        ("class Origin(Enum):\n    CODE=3\n", "Alias.MAX_LOSS.value", False, True),
+        ("class Origin(StrEnum):\n    CODE='3'\n", "Alias.MAX_LOSS", True, True),
+        ("class Origin(StrEnum):\n    CODE='1e3'\n", "Alias.MAX_LOSS.value", False, True),
+        ("class Origin(StrEnum):\n    CODE='NaN'\n", "Alias.MAX_LOSS", True, True),
+        ("class Origin(StrEnum):\n    CODE='Infinity'\n", "Alias.MAX_LOSS", True, True),
+        ("class Origin(Enum):\n    CODE=Decimal('3')\n", "Alias.MAX_LOSS", True, True),
         (
             (
                 "class Origin(StrEnum):\n    CODE='RISK.CLOSED'\n"
@@ -79,12 +79,13 @@ def test_actual_consumer_recognizes_symbolic_risk_code(
             ),
             "Alias.MAX_LOSS",
             True,
+            True,
         ),
-        ("class Origin(StrEnum):\n    OTHER='RISK.CLOSED'\n", "Alias.MAX_LOSS", True),
+        ("class Origin(StrEnum):\n    OTHER='RISK.CLOSED'\n", "Alias.MAX_LOSS", True, True),
     ],
 )
 def test_alias_keeps_non_symbolic_and_unproved_values_guarded(
-    guards: tuple[dict, dict], upstream: str, expression: str, report: bool
+    guards: tuple[dict, dict], upstream: str, expression: str, previous_report: bool, report: bool
 ) -> None:
     modules = {
         "trader_domain.risk_origin": (
@@ -97,7 +98,7 @@ def test_alias_keeps_non_symbolic_and_unproved_values_guarded(
     }
     source = "from trader_domain.risk_alias import Alias\nrows=[" + expression + "]\n"
     before, after = guards
-    assert before["findings"](source, "alias", read_module=modules.get)
+    assert bool(before["findings"](source, "alias", read_module=modules.get)) is previous_report
     assert bool(after["findings"](source, "alias", read_module=modules.get)) is report
 
 

@@ -10,6 +10,7 @@ import select
 import stat
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 _CASE = "p6-native-capabilities"
@@ -22,6 +23,8 @@ _MS_NODEV = 4
 _MS_NOEXEC = 8
 _MS_REC = 16384
 _MS_PRIVATE = 1 << 18
+_CGROUP2_MAGIC = 0x63677270
+_PID_TEXT_LIMIT = 32
 
 
 def _result_error(error: OSError) -> dict[str, Any]:
@@ -161,6 +164,9 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement life
     signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
     path: Path,
     identity: tuple[int, int],
+    *,
+    engine_fds: tuple[int, int, int] | None = None,
+    engine_group: tuple[int, str, tuple[int, int, int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """The same fork/pipe/pidfd/subreaper transaction; path is owned by its fixed caller."""
     owner = control._RoleChildren()  # noqa: SLF001 -- Original protected subreaper.
@@ -173,9 +179,19 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement life
         if pid == 0:
             try:
                 os.close(read_fd)
-                payload = json.dumps(
-                    _child(path, identity), sort_keys=True, separators=(",", ":")
-                ).encode("ascii")
+                if engine_fds is None:
+                    observations = _child(path, identity)
+                else:
+                    helper = Path(__file__).with_name("linux_p6_engine_probe.py")
+                    source = control._role_source_data(helper)  # noqa: SLF001 -- Protected fixed source.
+                    program = compile(source, str(helper), "exec", dont_inherit=True)
+                    namespace = ModuleType("_governed_p6_engine_prerequisite")
+                    namespace.__file__ = str(helper)
+                    exec(program, namespace.__dict__)  # noqa: S102 -- Compiled protected source.
+                    observations = namespace.child(control, timer, path, identity, *engine_fds)
+                payload = json.dumps(observations, sort_keys=True, separators=(",", ":")).encode(
+                    "ascii"
+                )
                 if len(payload) > _PIPE_LIMIT:
                     os._exit(2)
                 os.write(write_fd, payload)
@@ -205,10 +221,39 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement life
             cleanup = control._role_containment_timer()  # noqa: SLF001 -- Existing 2s allowance.
         except BaseException as error:  # noqa: BLE001 -- Still attempt owned retirement.
             failures.append(error)
+        retired = False
         try:
             owner.retire(cleanup)
+            retired = True
         except BaseException as error:  # noqa: BLE001 -- Preserve original and cleanup failures.
             failures.append(error)
+        if engine_group is not None and retired:
+            try:
+                control._role_active(cleanup)  # noqa: SLF001 -- The one original containment budget.
+                parent_fd, name, expected = engine_group
+                now = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+                actual = (now.st_dev, now.st_ino, now.st_mode, now.st_uid, now.st_gid)
+                if actual != expected:
+                    raise RuntimeError("owned cgroup changed before retirement")  # noqa: TRY301
+                os.rmdir(name, dir_fd=parent_fd)
+                try:
+                    os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise RuntimeError("owned cgroup retirement unproved")
+                if value is not None:
+                    value["cgroup_cleanup"] = {"status": "REMOVED"}
+            except BaseException as error:  # noqa: BLE001 -- Retain the completed observation.
+                if value is None or primary is not None:
+                    failures.append(error)
+                else:
+                    value["cleanup"] = "DEBT"
+                    value["cgroup_cleanup"] = {
+                        "status": "REFUSED",
+                        "type": type(error).__name__,
+                        "message": str(error)[:256],
+                    }
         for fd in (read_fd, write_fd, pidfd, cleanup):
             if fd >= 0:
                 try:
@@ -253,3 +298,141 @@ def run(
     value = _run_owned(control, timer, signals, path, (info.st_dev, info.st_ino))
     _retire_mountpoint(path, info, value)
     return value
+
+
+def _mkdir_engine_cgroup(parent_fd: int, name: str) -> dict[str, Any] | None:
+    """Create the single name under the validated parent, or report its native refusal."""
+    try:
+        os.mkdir(name, 0o700, dir_fd=parent_fd)
+    except OSError as error:
+        return {"status": "REFUSED", "errno": error.errno or 0}
+    return None
+
+
+def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retirement scope.
+    control: Any,  # noqa: ANN401 -- Existing protected Root control.
+    timer: int,
+    signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
+    engine_fd: int,
+    buildx_fd: int,
+) -> dict[str, Any]:
+    """Own a fresh delegated cgroup before the original child/retirement lifetime."""
+    base = Path(__file__).resolve().parent.parent.parent.parent
+    name = "p6-engine-" + base.name[-32:]
+    descriptors: list[int] = []
+    try:
+        control._role_active(timer)  # noqa: SLF001 -- The original job deadline.
+        with Path("/proc/self/cgroup").open("rb") as source:
+            membership = source.read(_LIMIT + 1)
+        if membership != b"0::/\n":
+            return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_MEMBERSHIP"}}
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        base_fd = os.open(base, flags)
+        descriptors.append(base_fd)
+        parent_fd = os.open("/sys/fs/cgroup", flags)
+        descriptors.append(parent_fd)
+        parent = os.fstat(parent_fd)
+        if not stat.S_ISDIR(parent.st_mode) or (parent.st_uid, parent.st_gid) != (0, 0):
+            raise RuntimeError("delegated cgroup parent refused")
+        libc = ctypes.CDLL(None, use_errno=True)
+        filesystem = ctypes.create_string_buffer(256)
+        if libc.fstatfs(parent_fd, ctypes.byref(filesystem)) != 0:
+            raise OSError(ctypes.get_errno(), "cgroup fstatfs")
+        if ctypes.c_long.from_buffer(filesystem).value != _CGROUP2_MAGIC:
+            return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_FILESYSTEM"}}
+        member_fd = os.open(
+            "cgroup.procs", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent_fd
+        )
+        descriptors.append(member_fd)
+        own_pid = str(os.getpid()).encode("ascii")
+        pending = b""
+        found = False
+        while not found:
+            control._role_active(timer)  # noqa: SLF001 -- The original job deadline.
+            chunk = os.read(member_fd, 4096)
+            if not chunk:
+                break
+            lines = (pending + chunk).split(b"\n")
+            pending = lines.pop()
+            if len(pending) > _PID_TEXT_LIMIT:
+                raise RuntimeError("delegated cgroup membership malformed")
+            found = own_pid in lines
+        if not found:
+            return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_PARENT_BINDING"}}
+        parent_id = (parent.st_dev, parent.st_ino, parent.st_mode, parent.st_uid, parent.st_gid)
+        intent = json.dumps(
+            {
+                "format": "p6.engine-cgroup-intent.v1",
+                "run": base.name,
+                "name": name,
+                "parent": list(parent_id),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        control._role_write(base_fd, "p6-engine-cgroup-intent.json", intent, 0o444, timer)  # noqa: SLF001
+        refusal = _mkdir_engine_cgroup(parent_fd, name)
+        if refusal is not None:
+            return {
+                "cleanup": "COMPLETE",
+                "cgroup_create": refusal,
+            }
+        group_fd = os.open(name, flags, dir_fd=parent_fd)
+        descriptors.append(group_fd)
+        group = os.fstat(group_fd)
+        group_id = (group.st_dev, group.st_ino, group.st_mode, group.st_uid, group.st_gid)
+        current = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+        if not stat.S_ISDIR(group.st_mode) or (group.st_uid, group.st_gid) != (0, 0):
+            raise RuntimeError("owned cgroup identity refused")
+        if group_id != (
+            current.st_dev,
+            current.st_ino,
+            current.st_mode,
+            current.st_uid,
+            current.st_gid,
+        ):
+            raise RuntimeError("owned cgroup changed")
+        owner = json.dumps(
+            {
+                "format": "p6.engine-cgroup-owner.v1",
+                "run": base.name,
+                "name": name,
+                "parent": list(parent_id),
+                "group": list(group_id),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        control._role_write(base_fd, "p6-engine-cgroup-owner.json", owner, 0o444, timer)  # noqa: SLF001
+        path = base / "p6-engine-prerequisite-mount"
+        path.mkdir(mode=0o700)
+        info = path.lstat()
+        if not stat.S_ISDIR(info.st_mode) or (
+            info.st_uid,
+            info.st_gid,
+            stat.S_IMODE(info.st_mode),
+        ) != (0, 0, 0o700):
+            raise RuntimeError("engine prerequisite directory refused")
+        value = _run_owned(
+            control,
+            timer,
+            signals,
+            path,
+            (info.st_dev, info.st_ino),
+            engine_fds=(engine_fd, buildx_fd, group_fd),
+            engine_group=(parent_fd, name, group_id),
+        )
+        _retire_mountpoint(path, info, value)
+        return value
+    finally:
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        for fd in reversed(descriptors):
+            try:
+                os.close(fd)
+            except BaseException as error:  # noqa: BLE001 -- Preserve every retirement error.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "engine cgroup descriptor cleanup", ([primary] if primary else []) + failures
+            ) from None

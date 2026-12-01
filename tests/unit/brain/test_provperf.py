@@ -1099,10 +1099,21 @@ def check_a_strong_unpaired_rival_blocks_naming(module: ModuleType) -> None:
 
 def check_a_forecasting_successor_supersedes_before_its_labels(module: ModuleType) -> None:
     """C32 as ScoreBook chains it: A forecasts on CLI 3 from cycle 25, and B is no longer asked.
-    Between that cycle's boundary and its first final label, A3 has no row yet but is ScoreBook's
-    newest cell of A (its FORECASTs): A2 is superseded already, B has departed, nobody leads."""
-    for as_of in (boundary(FLOOR_CYCLES) + 1, ready_ms(FLOOR_CYCLES) - 1):
-        result = perf(module, successor(), as_of, min_n_eff=50)
+    A2 remains current until A3's original exchange receipt. From that receipt until its first
+    final label A3 has no scored row but supersedes A2; B has departed and nobody leads."""
+    given = successor()
+    receipt = min(
+        row.receipt_exch_ms
+        for row in given.records
+        if isinstance(row, PredictionRecord)
+        and row.provider is A
+        and row.cycle_id == cycle_id_of(boundary(FLOOR_CYCLES))
+    )
+    before = leader_of(perf(module, given, receipt - 1, min_n_eff=50), RegimeBucket.UP_NORMAL)
+    assert (before.leader, before.candidate) == (cell(A, 2), cell(A, 2))
+    assert counts(before) == (0, 0, 0, 0, 0, 1)
+    for as_of in (receipt, ready_ms(FLOOR_CYCLES) - 1):
+        result = perf(module, given, as_of, min_n_eff=50)
         assert row_at(result, cell(A, 2), "REGIME", "UP_NORMAL").skill_all.n_eff == 50
         assert [row for row in result.rows if row.cell == cell(A, 3)] == []
         assert result.providers == (A,)

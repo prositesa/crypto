@@ -408,7 +408,7 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
         if (
             prediction.role is not Role.FORECASTER
             or prediction.status is not ForecastStatus.FORECAST
-            or prediction.as_of_exch_ms > as_of_ms
+            or prediction.receipt_exch_ms > as_of_ms
         ):
             continue
         major = _major(_call_of(prediction, journal.calls).result.cli_version)

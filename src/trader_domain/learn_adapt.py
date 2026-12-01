@@ -682,7 +682,7 @@ def _symbol_update(
     current: AdaptationSet, p: Proposal, payload: SymbolChange
 ) -> tuple[SymbolThrottle, ...]:
     found = next((x for x in current.symbol_throttles if x.symbol == payload.symbol), None)
-    in_force = _symbol_in_force(found, p.effect_ns)
+    in_force = D(1) if found is None else found.m
     if payload.old != in_force:
         raise ValueError("symbol old value is stale; an absent or expired throttle is one")
     # Only a throttle actually in force (m < 1, not yet expired) can be shortened; an m = 1 entry

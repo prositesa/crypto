@@ -906,3 +906,59 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["--root-native-policy"]:
         raise RuntimeError("explicit --root-native-policy fixture mode required")
     _native_policy_main()
+
+
+@pytest.mark.parametrize(
+    ("path", "target", "leaf"),
+    [
+        ("lib/ollama/libggml.so", "libggml.so.0", "lib/ollama/libggml.so.0.25.3"),
+        ("lib/ollama/libllama.so", "libllama.so.0", "lib/ollama/libllama.so.0.5.0"),
+        ("lib/ollama/libgomp.so.1", "libgomp.so.1.0.0", "lib/ollama/libgomp.so.1.0.0"),
+    ],
+)
+def test_ollama_v2_original_link_chains_end_at_regular_cpu_file(
+    path: str, target: str, leaf: str
+) -> None:
+    assert policy.ollama_link_leaf(path, target) == leaf
+
+
+@pytest.mark.parametrize("target", ["/outside", "../outside", "libggml.so", "foreign.so"])
+def test_ollama_v2_link_target_is_literal_and_never_followed(target: str) -> None:
+    with pytest.raises(helper.HelperError) as error:
+        policy.ollama_link_leaf("lib/ollama/libggml.so", target)
+    assert error.value.args == ("Ollama literal link target refused",)
+
+
+def test_installed_tree_format_is_selected_by_closed_provider_version(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    selected: list[str] = []
+
+    def legacy(_root: Path) -> str:
+        selected.append("v1")
+        return "a" * 64
+
+    def ollama(_root: Path) -> str:
+        selected.append("v2")
+        return "b" * 64
+
+    monkeypatch.setattr(policy, "tree_sha256", legacy)
+    monkeypatch.setattr(policy, "ollama_tree_sha256", ollama)
+    assert policy.installed_tree_sha256(tmp_path, "claude_cli", "2.1.292") == "a" * 64
+    assert policy.installed_tree_sha256(tmp_path, "ollama", "0.40.4") == "a" * 64
+    assert policy.installed_tree_sha256(tmp_path, "ollama", "0.40.3") == "b" * 64
+    assert selected == ["v1", "v1", "v2"]
+
+
+def test_ollama_v2_measurement_refuses_actual_foreign_tree_before_reading(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(helper, "_root_parents", lambda _root: None)
+    tree = tmp_path / "ollama"
+    tree.mkdir(mode=0o555)
+    assert tree.stat().st_uid == os.geteuid() == 1000
+    with pytest.raises(helper.HelperError) as error:
+        policy.ollama_tree_sha256(tree)
+    assert error.value.args == ("Ollama immutable directory refused",)

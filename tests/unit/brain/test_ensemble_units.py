@@ -261,7 +261,7 @@ def scenario_a_hundred_children_do_not_outvote_a_blocking() -> None:
         result = outcome(discussion(block, *children))
         assert is_vetoed(result)
         assert result.veto == RiskVeto((block.request_id,), None)
-        assert len(quorum(discussion(block, *children)).risk_units) == 1
+        assert len(ens.voting_units(quorum(discussion(block, *children)).risks)) == 1
         # The children are kept as evidence: every one of them is a recorded vote.
         assert len(result.votes) == len(outcome(discussion(block)).votes) + len(children)
     # The BLOCKING is one child among 100 of the only RISK family: it still stands.
@@ -293,6 +293,8 @@ def _facts(answers: list[RoleAnswer]) -> tuple[object, ...]:
     result = outcome(answers)
     found = quorum(answers)
     veto = ens.risk_veto(found)
+    risk_units = ens.voting_units(found.risks)
+    side_units = ens.voting_units(found.sides)
     relief = [answer for answer in answers if answer.request_id == veto.relieved_by]
     return (
         result.kind,
@@ -300,10 +302,10 @@ def _facts(answers: list[RoleAnswer]) -> tuple[object, ...]:
         result.source,
         veto.vetoed,
         sorted({FAMILY_OF[answer.provider].value for answer in relief}),
-        len(found.risk_units),
-        len(found.side_units),
-        [(unit.role, unit.family, unit.objection_level) for unit in found.risk_units],
-        [(unit.role, unit.family) for unit in found.side_units],
+        len(risk_units),
+        len(side_units),
+        [(unit.role, unit.family, unit.objection_level) for unit in risk_units],
+        [(unit.role, unit.family) for unit in side_units],
     )
 
 
@@ -311,8 +313,9 @@ def scenario_duplicate_answers_change_neither_quorum_veto_nor_unit_count() -> No
     for name, rows in _BASES:
         base = discussion(*(risk(provider, level) for level, provider in rows))
         families = {FAMILY_OF[provider] for _, provider in rows}
-        assert len(quorum(base).risk_units) == len(families) == len(rows), name
-        assert len(quorum(base).side_units) == 2, name
+        base_quorum = quorum(base)
+        assert len(ens.voting_units(base_quorum.risks)) == len(families) == len(rows), name
+        assert len(ens.voting_units(base_quorum.sides)) == 2, name
         for copies in (1, 2, CHILDREN):
             duplicates = [
                 child(answer.role, answer.provider, number, answer.answer)
@@ -325,7 +328,7 @@ def scenario_duplicate_answers_change_neither_quorum_veto_nor_unit_count() -> No
             assert _facts(crowded) == _facts(base), (name, copies)
             # Evidence is kept: every duplicate is a recorded vote and a member of its unit.
             assert len(outcome(crowded).votes) == len(outcome(base).votes) + len(duplicates)
-            units = quorum(crowded).risk_units
+            units = ens.voting_units(quorum(crowded).risks)
             assert [len(unit.members) for unit in units] == [copies + 1] * len(rows)
             # Removing the duplicates again gives the very bytes of the base.
             kept = [answer for answer in crowded if answer not in duplicates]
@@ -356,8 +359,10 @@ def scenario_one_answer_per_family_is_judged_as_v1() -> None:
         assert ens.risk_veto(found) == expected
         assert veto_of(list(reversed(answers))) == expected
         assert is_vetoed(outcome(answers)) == expected.vetoed
-        assert len(found.risk_units) == len(found.risks)
-        assert [unit.members for unit in found.side_units] == [(item,) for item in found.sides]
+        assert len(ens.voting_units(found.risks)) == len(found.risks)
+        assert [unit.members for unit in ens.voting_units(found.sides)] == [
+            (item,) for item in found.sides
+        ]
         relieved += expected.relieved_by is not None
     # The cases do reach a relief with two relieving families (where "first" and "last" differ).
     assert relieved > 0
@@ -373,7 +378,9 @@ def scenario_an_abstaining_child_relieves_nothing() -> None:
     abstain = role_answer(Role.RISK, P.AGY_CLI, advice("RISK", "ABSTAIN", "NONE"))
     answers = discussion(block, abstain)
     assert is_vetoed(outcome(answers))
-    assert [unit.family for unit in quorum(answers).risk_units] == [ProviderFamily.CHATGPT]
+    assert [unit.family for unit in ens.voting_units(quorum(answers).risks)] == [
+        ProviderFamily.CHATGPT
+    ]
 
 
 def scenario_a_local_child_relieves_nothing() -> None:
@@ -381,7 +388,9 @@ def scenario_a_local_child_relieves_nothing() -> None:
     block = risk(P.CODEX_CLI, "BLOCKING")
     answers = discussion(block, risk(P.OLLAMA, "NONE"))
     assert is_vetoed(outcome(answers))
-    assert [unit.family for unit in quorum(answers).risk_units] == [ProviderFamily.CHATGPT]
+    assert [unit.family for unit in ens.voting_units(quorum(answers).risks)] == [
+        ProviderFamily.CHATGPT
+    ]
 
 
 def scenario_a_child_of_an_older_pack_relieves_nothing() -> None:
@@ -390,7 +399,9 @@ def scenario_a_child_of_an_older_pack_relieves_nothing() -> None:
     old = role_answer(Role.RISK, P.AGY_CLI, advice("RISK", "HOLD", "NONE"), pack_ref=OLD_PACK_REF)
     answers = discussion(block, old)
     assert is_vetoed(outcome(answers))
-    assert [unit.family for unit in quorum(answers).risk_units] == [ProviderFamily.CHATGPT]
+    assert [unit.family for unit in ens.voting_units(quorum(answers).risks)] == [
+        ProviderFamily.CHATGPT
+    ]
 
 
 def scenario_children_never_replace_a_missing_seat() -> None:
@@ -408,7 +419,7 @@ def scenario_children_never_replace_a_missing_seat() -> None:
             NoDecisionReason.AI_UNAVAILABLE
         )
     whole = quorum([*risks, *bulls, final])
-    assert (len(whole.risk_units), len(whole.side_units)) == (1, 1)
+    assert (len(ens.voting_units(whole.risks)), len(ens.voting_units(whole.sides))) == (1, 1)
     assert is_moderators(outcome([*risks, *bulls, final]))
 
 

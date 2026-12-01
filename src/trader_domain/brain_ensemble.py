@@ -1199,16 +1199,6 @@ class Quorum:
     risks: tuple[RoleAnswer, ...]
     sides: tuple[RoleAnswer, ...]
 
-    @property
-    def risk_units(self) -> tuple[VotingUnit, ...]:
-        """The RISK answers as voting units: one per family."""
-        return voting_units(self.risks)
-
-    @property
-    def side_units(self) -> tuple[VotingUnit, ...]:
-        """The BULL and BEAR answers as voting units: one per role and family."""
-        return voting_units(self.sides)
-
 
 @dataclass(frozen=True, slots=True)
 class NoDecision:

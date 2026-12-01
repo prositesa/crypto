@@ -36,14 +36,21 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 3. P7-CLOSURE/ITEM5-CHAIN: the Phase 6 runner/attestd/spawn-helper chain and B7/B8/B9 plus the
    early portal; the Claude parts follow the P7-BRAIN/B6-* rows, including the per-call env
    rebuild and duplicate AR-B-11 module list retirement. PR217's composed B6 gate still
-   pins test2, the assigned target for proving S01-S26 end to end.
+   pins test2, the assigned target for proving S01-S26 end to end. The shared B6 change also
+   owns the credential-read and inherited-environment rules (P6-BRAIN/B6/SCOPE-RULES).
 4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test2 (baseline,
    install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
    with a receipt on that head.
-5. P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900: expiry proven with the injected deadline, the
-   900 s / 600 s values pinned by a constant test, one short native group-kill case in the final
-   train.
-6. P7-BRAIN/B11-*: the Claude sign-in/account/status/test-canary surface and the read-only tiles.
+5. For P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900, `test_signin.py` already checks the
+   configured 900 s / 600 s values and relay expiry with a fake process. The composed
+   `brain-b6-signin-ttl` case on PR217 at `e5c7c9ecaa` still waits for 900 s. Its test profile
+   and the corresponding gate expectation must agree on a short deadline before the final
+   native run can prove that expiry terminates the real process group.
+6. After the PR217 portal lands, reuse its paired-device routes, Core admin verbs and existing
+   provider/account projection for the Claude sign-in, account, status and test-canary surface
+   (P7-BRAIN/B11-*). The existing UI already reads accounts and disables a provider. It still
+   needs the Claude account actions, terms source/date and stale warning, and a read-only
+   discussion list from B9. The compare page and decision log belong to Phase 17.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
    acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF).
 8. Mutations: each mutant once on x86 leg B, recorded kills reused (P7-CLOSURE/EXIT-MUTATIONS,

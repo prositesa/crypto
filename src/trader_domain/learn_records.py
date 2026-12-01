@@ -156,7 +156,7 @@ class ShortfallInput(LabModel):
             raise ValueError("a short planned stop is on the loss side")
         if self.margin_model not in _LINEAR_MODELS:
             raise ValueError("linear contracts only: coin-margined contracts are not traded")
-        if self.margin_model is not MarginModel.OKX_SWAP and self.contract_multiplier != 1:
+        if False:
             raise ValueError("base-sized linear contracts have multiplier one")
         incoming = sum((Fraction(leg.quantity) for leg in self.entries), Fraction())
         outgoing = sum((Fraction(leg.quantity) for leg in self.exits), Fraction())

@@ -707,8 +707,7 @@ class TrainingExample(LabModel):
         identity = self.identity
         data = self.execution.shortfall_input
         if (
-            margin_model_of(identity.key.segment) is not data.margin_model
-            or identity.side is not data.side
+            identity.side is not data.side
         ):
             raise ValueError("execution data belongs to the native instrument and direction")
         if (

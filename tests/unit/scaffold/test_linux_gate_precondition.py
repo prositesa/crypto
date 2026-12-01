@@ -2729,3 +2729,21 @@ def test_approved_brain_cli_missing_declaration_refuses_before_fence(
     env = s3_env("brain-cli-approved-installed", _module(ROLE_PRECONDITIONS=table))
     _, refused = _refused_before_the_fence(env, capsys, ["DECLARATION"])
     assert refused.words == ("DECLARATION",)
+
+
+def test_census_rejects_duplicate_fields_at_its_json_boundary() -> None:
+    raw = b'{"format":1,"format":1}'
+    with pytest.raises(gate.PreconditionRefusedError) as refused:
+        gate.precondition_census_problems("role", raw)
+    assert refused.value.words == ("OUTPUT",)
+
+
+def test_precondition_receipt_is_written_once_without_replacing_the_first(tmp_path: Path) -> None:
+    path = tmp_path / "precondition.json"
+    first = {"recorded_refusals": [], "enforced": [], "verdict": "RECORDED"}
+    digest = gate._precondition_write(path, first)
+    original = path.read_bytes()
+    assert digest == hashlib.sha256(original).hexdigest()
+    with pytest.raises(FileExistsError):
+        gate._precondition_write(path, {**first, "verdict": "CHANGED"})
+    assert path.read_bytes() == original

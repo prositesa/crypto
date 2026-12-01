@@ -884,8 +884,7 @@ def test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line(
 def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes() -> None:
     """ROOT_BENCH_LEAF_ACK Q-B11: the installed-role courier lays out every IMAGE library file.
 
-    The already-loaded safebox_state/adv12 modules (the sbox start's sbgk owner and init step 0)
-    were the missing rows; each row keeps the Dockerfile's own COPY mode and is source-pinned.
+    Each retained module keeps the Dockerfile's own COPY mode and source binding.
     """
     docker = (gate.ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
     modes: dict[str, int] = {}
@@ -901,7 +900,9 @@ def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_m
             dict.fromkeys((word for word in words[1:-1] if not word.startswith("--")), chmod[0])
         )
     assert modes == control.ROLE_LIBRARY_MODES
-    assert {"safebox_state.py", "adv12_keyowner.py", "adv12_pins.py"} <= set(modes)
+    assert "safebox_state.py" in modes
+    assert "adv12_keyowner.py" not in modes
+    assert "adv12_pins.py" not in modes
     assert modes["brain_cli_install.py"] == 0o644  # P7 installer is a required IMAGE library.
     assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE
 

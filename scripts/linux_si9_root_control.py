@@ -148,11 +148,8 @@ ROLE_LIBRARY_MODES = {
     "brain_startup.py": 0o644,
     "brain_runtime_policy.py": 0o644,
     "brain_startup_coordinator.py": 0o644,
-    # The already-loaded SI9 IMAGE modules (Dockerfile COPY --chmod=0644): the sbox start's
-    # sbgk owner and init step 0 load them from this library (ROOT_BENCH_LEAF_ACK Q-B11).
+    # The explicit SafeBox init state module is part of the current IMAGE.
     "safebox_state.py": 0o644,
-    "adv12_keyowner.py": 0o644,
-    "adv12_pins.py": 0o644,
     # PR201's release receiver library (Dockerfile COPY --chown=0:0 --chmod=0644 into this
     # library): the installed-role courier lays out every IMAGE library file (Q-B11).
     "trader_release.py": 0o644,

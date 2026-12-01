@@ -30,6 +30,8 @@ _MS_PRIVATE = 1 << 18
 _MS_NOSUID = 2
 _MS_NODEV = 4
 _MS_NOEXEC = 8
+_MS_BIND = 4096
+_CGROUP2_MAGIC = 0x63677270
 _LOG_LIMIT = 2 * 1024 * 1024  # Existing container_checks.MAX_REPLY.
 _FACT_LIMIT = 16384  # Existing capability report limit.
 _DRIVER_LIMIT = 256
@@ -57,6 +59,34 @@ def _syscall(libc: Any, name: str, *args: object) -> None:  # noqa: ANN401
     ctypes.set_errno(0)
     if getattr(libc, name)(*args) != 0:
         raise OSError(ctypes.get_errno(), name)
+
+
+def _verify_bound_cgroup(libc: Any, owned_fd: int) -> None:  # noqa: ANN401 -- Native libc.
+    """Check the mounted view against the actual held cgroup before starting Docker."""
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    target = os.open("/sys/fs/cgroup", flags)
+    try:
+        owned = os.fstat(owned_fd)
+        mounted = os.fstat(target)
+        if (owned.st_dev, owned.st_ino) != (mounted.st_dev, mounted.st_ino):
+            raise ProbeError("private cgroup bind identity differs from owned group")
+        filesystem = ctypes.create_string_buffer(256)
+        libc.fstatfs.argtypes = [ctypes.c_int, ctypes.c_void_p]
+        libc.fstatfs.restype = ctypes.c_int
+        ctypes.set_errno(0)
+        if libc.fstatfs(target, ctypes.byref(filesystem)) != 0:
+            raise OSError(ctypes.get_errno(), "private cgroup fstatfs")
+        if ctypes.c_long.from_buffer(filesystem).value != _CGROUP2_MAGIC:
+            raise ProbeError("private cgroup bind filesystem differs from cgroup2")
+        required_flags = os.ST_NOSUID | os.ST_NODEV | os.ST_NOEXEC
+        if os.fstatvfs(target).f_flag & required_flags != required_flags:
+            raise ProbeError("private cgroup bind mount flags unavailable")
+        with Path("/proc/self/cgroup").open("rb") as source:
+            membership = source.read(_FACT_LIMIT + 1)
+        if membership != b"0::/\n":
+            raise ProbeError("private cgroup root unavailable")
+    finally:
+        _close_fds((target,), sys.exception())
 
 
 def _egress() -> dict[str, object]:
@@ -346,13 +376,14 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
         _syscall(
             libc,
             "mount",
-            b"cgroup2",
+            os.fsencode(f"/proc/self/fd/{owned_cgroup_fd}"),
             b"/sys/fs/cgroup",
-            b"cgroup2",
-            _MS_NOSUID | _MS_NODEV | _MS_NOEXEC,
+            None,
+            _MS_BIND,
             None,
         )
         cgroup_mounted = True
+        _verify_bound_cgroup(libc, owned_cgroup_fd)
         observations["private_cgroup"] = "CREATED"
         observations["cgroup"] = _cgroup()
         for name in ("bin", "home", "config", "config/cli-plugins", "data", "exec", "tmp"):

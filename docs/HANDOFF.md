@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 CGROUP BIND CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated ef81 carrier; own native engine private cgroup mount and direct namespace/retirement controls only. No host changes, expanded view, new deadline or native launch; Root reviews.
+- P6 CGROUP BIND CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated ef81 carrier; own native engine private cgroup mount and direct namespace/retirement controls only. DIAG-P6-CGROUP-BIND-BEFORE-01A23026 RED on ef81 at old cgroup mount; AFTER 24 PASS on 4fa0 plus measured dirty source, archive ef9165398f7a918e61d299c54495e6d3edc3f6430d1a5b35f6e1ca1e5a6f8599. Strict mypy/Ruff PASS. No host changes, new deadline or native launch; Root reviews.
 
 - P6 CGROUP PARENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 68eed carrier; actual v2 membership parent, owned-child identity/retirement record v2 and legacy v1 read, independent fence and direct controls only. Init-parent and intent-only fence BEFORE each RED; DIAG-P6-CGROUP-PARENT-AFTER-01A23026 x86 41 PASS on 2f4a plus measured dirty source, archive f6ad9aec69ea77298f274b1d68b76044c433ba10679f8d5a5c94e8297d0acdf0. Strict mypy/Ruff PASS; independent review and native remain OPEN; no changed deadlines.
 

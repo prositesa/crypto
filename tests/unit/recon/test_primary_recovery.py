@@ -15,7 +15,7 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.recon.recon import Recon, ReconKeys
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
-from trader_domain.recovered_primary import PrimaryRecoveryError, recover_primary
+from trader_domain.recovered_primary import PrimaryRecoveryError, recover_account, recover_primary
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -28,6 +28,45 @@ class OneWayGate(ReadOnlyGate):
         if request.read_id.endswith("POSITION-SIDE-DUAL"):
             return sent(request.request_id, {"dualSidePosition": False})
         return await super().read(request, deadline_ns=deadline_ns)
+
+
+@pytest.mark.parametrize("quantity", ["0.005", "0.01"])
+def test_dedicated_account_recovery_joins_native_fills_without_a_sent_receipt(
+    quantity: str,
+) -> None:
+    venue, clock = world()
+    client = "external-account-entry"
+    placed = venue.handle(order_request(client_id=client))
+    assert placed.status == 200
+    order_id = json.loads(placed.body)["orderId"]
+    venue.fill(order_id, quantity, "60000", commission="0.01", commission_asset="USDT")
+    reader = BinanceReconReads(
+        VenueScope(book=RiskBook("LIVE"), venue_id=VenueId("BINANCE"), segment=ContractVenue.USD_M),
+        reader=OneWayGate(venue),
+        clock=clock,
+        listing=LISTING,
+    )
+    recon = Recon(
+        book=RiskBook("LIVE"),
+        venue_id=VenueId("BINANCE"),
+        reads={ContractVenue.USD_M: reader},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=Belief(),
+        keys=ReconKeys(),
+        boot_id="account-recovery",
+        history_start_ms=clock.now_utc_ns() // 1_000_000 - 1000,
+    )
+    report = asyncio.run(recon.full("S5_BOOT", boot=True))
+    assert report is not None
+    exposure = recover_account(report.read, BTC, str(order_id))
+    assert exposure.origin == "RECOVERED_ACCOUNT"
+    assert exposure.original_response is None
+    assert exposure.order.client_id == client
+    assert exposure.position.signed_quantity == Decimal(quantity)
+    assert sum((fill.quantity for fill in exposure.fills), Decimal(0)) == Decimal(quantity)
+    with pytest.raises(PrimaryRecoveryError, match="RECOVERY_ORDER_POSITION_IDENTITY_AMBIGUOUS"):
+        recover_account(report.read, BTC, "unknown-order")
 
 
 @pytest.mark.parametrize("quantity", ["0.005", "0.01"])

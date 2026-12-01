@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field
 
@@ -120,10 +120,14 @@ class RecoveredPrimary:
     order: VenueOrder
     fills: tuple[VenueFill, ...]
     position: VenuePosition
-    original_response: str
+    original_response: str | None
     working_stop: Annotated[
         RecoveredWorkingStop | None, Field(exclude_if=lambda value: value is None)
     ] = None
+    origin: Annotated[
+        Literal["ORIGINAL_PRIMARY", "RECOVERED_ACCOUNT"],
+        Field(exclude_if=lambda value: value == "ORIGINAL_PRIMARY"),
+    ] = "ORIGINAL_PRIMARY"
 
     def __post_init__(self) -> None:
         if (
@@ -133,8 +137,16 @@ class RecoveredPrimary:
             or any(type(fill) is not VenueFill for fill in self.fills)
         ):
             raise PrimaryRecoveryError("RECOVERY_EXACT_NATIVE_MODELS_REQUIRED")
-        raw = loads_strict(self.original_response.encode("utf-8"))
         order = self.order
+        if self.origin == "RECOVERED_ACCOUNT":
+            if self.original_response is not None:
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_MUST_NOT_CLAIM_SENT")
+            if self.working_stop is not None and not self.working_stop.covers(self.position):
+                raise PrimaryRecoveryError("RECOVERY_WORKING_STOP_DOES_NOT_COVER")
+            return
+        if self.origin != "ORIGINAL_PRIMARY" or type(self.original_response) is not str:
+            raise PrimaryRecoveryError("RECOVERY_ORIGINAL_SENT_RESPONSE_REQUIRED")
+        raw = loads_strict(self.original_response.encode("utf-8"))
         if (
             type(raw) is not dict
             or type(raw.get("orderId")) not in (str, int)
@@ -189,22 +201,46 @@ def recover_primary(
     previous: RecoveredPrimary | None = None,
 ) -> RecoveredPrimary:
     """Join one isolated primary order, all its venue executions and the exact current inventory."""
+    return _recover(read, key, client_id, original_response, previous, account_origin=False)
+
+
+def recover_account(
+    read: ReadSet,
+    key: InstrumentKey,
+    order_id: str,
+    previous: RecoveredPrimary | None = None,
+) -> RecoveredPrimary:
+    """Join a dedicated account's original position, orders and fills without inventing SENT."""
+    return _recover(read, key, order_id, None, previous, account_origin=True)
+
+
+def _recover(
+    read: ReadSet,
+    key: InstrumentKey,
+    identity: str,
+    original_response: str | None,
+    previous: RecoveredPrimary | None,
+    *,
+    account_origin: bool,
+) -> RecoveredPrimary:
     packet = _one_way_packet(read, key)
-    if classify_client_id(client_id) is not Ownership.OWN or not client_id.startswith(
-        ClientIdRole.ENT.value
+    if not account_origin and (
+        classify_client_id(identity) is not Ownership.OWN
+        or not identity.startswith(ClientIdRole.ENT.value)
     ):
         raise PrimaryRecoveryError("RECOVERY_ORIGINAL_ENTRY_REQUIRED")
     orders = tuple(
         item
         for item in _complete(packet.all_orders)
-        if item.key == key and item.client_id == client_id
+        if item.key == key
+        and (item.order_id == identity if account_origin else item.client_id == identity)
     )
     positions = tuple(item for item in _complete(packet.positions) if item.key == key)
     if len(orders) != 1 or len(positions) != 1:
         raise PrimaryRecoveryError("RECOVERY_ORDER_POSITION_IDENTITY_AMBIGUOUS")
     order, position = orders[0], positions[0]
     if (
-        order.ownership is not Ownership.OWN
+        (not account_origin and order.ownership is not Ownership.OWN)
         or order.reduce_only is not False
         or order.status
         not in {
@@ -223,7 +259,7 @@ def recover_primary(
     ):
         raise PrimaryRecoveryError("RECOVERY_ORIGINAL_OPEN_EXPOSURE_REQUIRED")
     working = tuple(
-        row for row in _complete(packet.orders) if row.key == key and row.client_id == client_id
+        row for row in _complete(packet.orders) if row.key == key and row.order_id == order.order_id
     )
     if working != ((order,) if order.status is OrderStatus.PARTIALLY_FILLED else ()):
         raise PrimaryRecoveryError("RECOVERY_RESTING_REMAINDER_CHANGED")
@@ -239,8 +275,9 @@ def recover_primary(
             previous.order.order_id != order.order_id
             or previous.order.scope != packet.scope
             or previous.order.key != key
-            or previous.order.client_id != client_id
+            or previous.order.client_id != order.client_id
             or previous.original_response != original_response
+            or (previous.origin == "RECOVERED_ACCOUNT") != account_origin
             or any(row.trade_id in existing and existing[row.trade_id] != row for row in fills)
         ):
             raise PrimaryRecoveryError("RECOVERY_PRIOR_NATIVE_EXECUTION_CHANGED")
@@ -257,9 +294,9 @@ def recover_primary(
         or len({row.trade_id for row in fills}) != len(fills)
         or any(
             row.order_id != order.order_id
-            or row.client_id != client_id
+            or row.client_id != order.client_id
             or row.scope != packet.scope
-            or row.ownership is not Ownership.OWN
+            or (not account_origin and row.ownership is not Ownership.OWN)
             or row.side is not order.side
             or row.commission is None
             or row.commission_asset is None
@@ -284,4 +321,10 @@ def recover_primary(
         or average != Fraction(position.entry_price)
     ):
         raise PrimaryRecoveryError("RECOVERY_NATIVE_FILL_INVENTORY_DIFFERS")
-    return RecoveredPrimary(order, fills, position, original_response)
+    return RecoveredPrimary(
+        order,
+        fills,
+        position,
+        original_response,
+        origin="RECOVERED_ACCOUNT" if account_origin else "ORIGINAL_PRIMARY",
+    )

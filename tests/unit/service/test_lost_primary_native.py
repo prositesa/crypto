@@ -82,6 +82,127 @@ class AccountFrame:
 
 
 @pytest.mark.parametrize("quantity", ["0.005", "0.01"])
+def test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt(  # noqa: PLR0915 -- One real account/OMS FULL/restart witness with independent cleanup scopes.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, quantity: str
+) -> None:
+    """Loss of both Core and SENT must not turn account exposure into a foreign position."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "core"
+    directory.mkdir(mode=0o700)
+    gate_path = tmp_path / "journal"
+    gate_path.mkdir(mode=0o700)
+    venue, venue_clock = world()
+    exchange = OneWayGate(venue)
+    account, book = VenueId("BINANCE"), RiskBook("LIVE")
+    client = "account-entry-without-own-prefix"
+    journal = Journal(gate_path, boot_id=BOOT_B, clock=FakeClock())
+    try:
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = risk.runtime.clock
+            assert type(clock) is ManualClock
+            venue_clock.step_utc_ns(clock.now_utc_ns() - venue_clock.now_utc_ns())
+            placed = venue.handle(order_request(client_id=client))
+            assert placed.status == 200
+            order_id = json.loads(placed.body)["orderId"]
+            venue.fill(order_id, quantity, "60000", commission="0.01", commission_asset="USDT")
+            assert journal.status(client, BOOT_A).kind.value == "UNKNOWN"
+
+            async def open_model(opener: NativeReadOpener, *, deadline_ns: int) -> AccountFrame:
+                return AccountFrame(exchange, journal, opener._purpose, deadline_ns)
+
+            monkeypatch.setattr(NativeReadOpener, "open", open_model)
+
+            async def run() -> None:
+                profile = NativeImageChannelProfile(settings, clock)
+                read = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+                status = NativeReadOpener(clock, profile_source=profile, purpose="write.status")
+                gate = SboxGateReader(read, clock, status_opener=status)
+                policy = ReconKeys.from_settings(
+                    settings,
+                    settle_window_ms=settings.get(keys.EXEC_SETTLE_WINDOW_MS),
+                    indeterminate_recheck_ms=settings.get(keys.EXEC_INDETERMINATE_RECHECK_MS),
+                    reduce_only_attempts=settings.get(keys.EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
+                )
+                account_reads = RetainedAccountReader(
+                    venue=account, clock=clock, max_age_ms=policy.account_max_age_ms
+                )
+                readers = {
+                    segment: BinanceReconReads(
+                        VenueScope(book=book, venue_id=account, segment=segment),
+                        reader=gate,
+                        clock=clock,
+                        listing=LISTING,
+                    )
+                    for segment in (ContractVenue("USD_M"), ContractVenue("COIN_M"))
+                }
+                try:
+                    async with compose_records(settings, risk, evaluate=False) as current:
+                        source = NativeLocalStateSource(
+                            risk.runtime,
+                            risk.durable,
+                            current.records._machine,
+                            book=book,
+                            venue_id=account,
+                        )
+                        recon = Recon(
+                            book=book,
+                            venue_id=account,
+                            reads=readers,
+                            clock=clock,
+                            corrected=Corrected(clock),
+                            local=source,
+                            keys=policy,
+                            boot_id=current.records._machine.boot_id,
+                            account=account_reads,
+                            async_local=source,
+                        )
+                        source.bind_recon(recon, account_reads, settings=settings)
+                        await source.start(settings)
+                        try:
+                            before = await source.read_local_state()
+                            assert not before.orders
+                            assert not before.journal_clients
+                            report = await recon.full("S5_BOOT", boot=True, execute=False)
+                            assert report is not None, recon.incidents
+                            (usd_m,) = (
+                                row
+                                for row in report.read.segments
+                                if row.scope.segment is ContractVenue("USD_M")
+                            )
+                            assert usd_m.positions is not None
+                            assert usd_m.positions.complete
+                            assert usd_m.positions.result.snapshot is not None
+                            assert any(
+                                row.key.symbol == "BTCUSDT"
+                                and row.signed_quantity == Decimal(quantity)
+                                for row in usd_m.positions.result.snapshot
+                            )
+                            assert usd_m.fills is not None
+                            assert usd_m.fills.complete
+                            assert usd_m.fills.result.snapshot is not None
+                            assert any(
+                                row.order_id == str(order_id) for row in usd_m.fills.result.snapshot
+                            )
+                            assert not report.read.sbox_sent_cids
+                            restored = await source.read_local_state()
+                            (exposure,) = restored.recovered
+                            assert exposure.position.signed_quantity == Decimal(quantity)
+                            assert exposure.order.order_id == str(order_id)
+                            assert exposure.order.client_id == client
+                            assert not restored.journal_clients
+                        finally:
+                            await source.quiesce()
+                finally:
+                    await read.close()
+                    await status.close()
+                    await profile.close()
+
+            asyncio.run(run())
+    finally:
+        journal.close()
+
+
+@pytest.mark.parametrize("quantity", ["0.005", "0.01"])
 @pytest.mark.parametrize("guard_enabled", [False, True])
 @pytest.mark.parametrize(
     ("entry_side", "stop_side", "stop_price"), [("BUY", "SELL", "59000"), ("SELL", "BUY", "61000")]

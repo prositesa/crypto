@@ -65,7 +65,7 @@ from trader_domain.recon_model import (
     ReconPolicy,
     ReconVerdicts,
 )
-from trader_domain.recovered_primary import RecoveredPrimary, recover_primary
+from trader_domain.recovered_primary import RecoveredPrimary, recover_account, recover_primary
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
@@ -685,15 +685,31 @@ class OMS:
         )
         for exposure in recovered:
             client = exposure.order.client_id
-            prior = next((row for row in durable_recovered if row.order.client_id == client), None)
-            if (
-                client is None
-                or client in previous_by_cid
-                or writer.query("SELECT dk FROM dispatch WHERE client_id=?", (client,))
-                or recover_primary(
+            prior = next(
+                (
+                    row
+                    for row in durable_recovered
+                    if (row.order.scope, row.order.key, row.order.order_id)
+                    == (exposure.order.scope, exposure.order.key, exposure.order.order_id)
+                ),
+                None,
+            )
+            joined = (
+                recover_account(read, exposure.order.key, exposure.order.order_id, prior)
+                if exposure.origin == "RECOVERED_ACCOUNT"
+                else recover_primary(
                     read, exposure.order.key, client, exposure.original_response, prior
                 )
-                != replace(exposure, working_stop=None)
+                if client is not None and exposure.original_response is not None
+                else None
+            )
+            if (
+                (client is not None and client in previous_by_cid)
+                or (
+                    client is not None
+                    and writer.query("SELECT dk FROM dispatch WHERE client_id=?", (client,))
+                )
+                or joined != replace(exposure, working_stop=None)
                 or (exposure.working_stop is not None and not exposure.working_stop.observed(read))
             ):
                 raise OmsConflictError("OMS_LOST_PRIMARY_PREDECESSOR_CHANGED")

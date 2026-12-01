@@ -1451,8 +1451,14 @@ class Recon:
             if type(recovery_deadline) is not int:
                 raise ReconError("RECON_RECOVERY_DEADLINE_REFUSED")
             if discoveries:
-                retained = {item.order.client_id: item for item in base.recovered}
-                retained.update((item.order.client_id, item) for item in discoveries)
+                retained = {
+                    (item.order.scope, item.order.key, item.order.order_id): item
+                    for item in base.recovered
+                }
+                retained.update(
+                    ((item.order.scope, item.order.key, item.order.order_id), item)
+                    for item in discoveries
+                )
                 base = replace(base, recovered=tuple(retained.values()))
         state, verdicts = self._judge(base, read, full=full)
         # N13 before anything is adopted or dispatched: the candidate ids of every surviving
@@ -1503,7 +1509,7 @@ class Recon:
                 )
             for item in discoveries:
                 client = item.order.client_id
-                if client is not None:
+                if item.origin == "ORIGINAL_PRIMARY" and client is not None:
                     self._n13_resolved.add(ClientBinding(item.order.scope, item.order.key, client))
             if discoveries:
                 self._n13_pending = {

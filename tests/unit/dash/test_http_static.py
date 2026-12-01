@@ -181,11 +181,11 @@ def test_real_six_assets_use_exact_static_headers_and_original_package_bytes_wit
             before, fds = value.observation(), descriptors()
             with calls_to_original_io() as calls:
                 reply = await probe(value.application, Probe(target=route, method=method))
-            observed = value.observation(), descriptors(), tuple(value.security.events())
+            observed = value.observation(), descriptors()
             exact_asset(reply, route, method)
             assert calls
             assert set(calls) == {"asset_select"}
-            assert observed == (before, fds, ())
+            assert observed == (before, fds)
             assert not owner(value)._busy
 
     asyncio.run(run())

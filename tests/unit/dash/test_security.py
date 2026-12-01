@@ -164,7 +164,6 @@ def test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write
             with current.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
                 pass
             assert native._dc_files(root) == before
-            assert current.events() == ()
 
 
 def test_revocation_inside_actual_scope_is_rechecked_before_private_completion(

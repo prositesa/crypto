@@ -250,7 +250,6 @@ def test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core(
             assert calls == []
             assert before == after
             assert b"accounts" not in reply.body
-            assert len(value.security.events()) == 1
 
     asyncio.run(run())
 

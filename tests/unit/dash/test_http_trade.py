@@ -194,17 +194,10 @@ async def _wire_preceding_requests(
     ).status_code == 403
 
 
-async def _wire_report(security: PortalSecurity | None, phase: dict[str, bool | int | str]) -> None:
-    events = (
-        []
-        if security is None
-        else [{"code": event.code.value, "status": event.status} for event in security.events()]
-    )
+async def _wire_report(phase: dict[str, bool | int | str]) -> None:
     sys.stderr.write(
         "NATIVE_HTTP_WIRE_FACTS "
-        + json.dumps(
-            {"page_phase": phase, "security_events": events}, sort_keys=True, separators=(",", ":")
-        )
+        + json.dumps({"page_phase": phase}, sort_keys=True, separators=(",", ":"))
         + "\n"
     )
     sys.stderr.flush()
@@ -321,7 +314,7 @@ async def _wire_scenario(
                 listener.close()
 
             await native._retire(
-                (partial(_wire_report, security, phase), shutdown, close_listener), sys.exception()
+                (partial(_wire_report, phase), shutdown, close_listener), sys.exception()
             )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import threading
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -107,3 +108,35 @@ def test_interruption_retires_the_held_git_process(
         gate._public_git_batch((("test", "100644", "a" * 40),))
     assert len(children) == 1
     assert children[0].poll() is not None
+
+
+def test_join_failure_preserves_error_and_still_closes_stderr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_popen = subprocess.Popen
+    original_join = threading.Thread.join
+    children: list[subprocess.Popen[bytes]] = []
+
+    def spawn(argv: list[str], **kwargs: Any) -> subprocess.Popen[bytes]:
+        child = original_popen(argv, **kwargs)
+        children.append(child)
+        return child
+
+    def failed_join(thread: threading.Thread, *args: Any, **kwargs: Any) -> None:
+        original_join(thread, *args, **kwargs)
+        if thread.name == "public-git-stderr":
+            raise RuntimeError("synthetic join failure")
+
+    monkeypatch.setattr(gate.subprocess, "Popen", spawn)
+    monkeypatch.setattr(threading.Thread, "join", failed_join)
+    try:
+        with pytest.raises(BaseExceptionGroup, match="public Git batch retirement") as caught:
+            gate._public_git_batch(())
+        assert any(str(error) == "synthetic join failure" for error in caught.value.exceptions)
+        assert len(children) == 1
+        stderr = cast("IO[bytes]", children[0].stderr)
+        assert stderr.closed
+    finally:
+        for child in children:
+            if child.stderr is not None and not child.stderr.closed:
+                child.stderr.close()

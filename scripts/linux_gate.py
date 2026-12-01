@@ -4688,8 +4688,11 @@ def _public_git_batch(  # noqa: C901, PLR0912, PLR0915 -- One process/pipe owner
         try:
             if stderr_started:
                 stderr_reader.join()
-            stderr.close()
         except BaseException as error:  # noqa: BLE001 -- Preserve original failure.
+            cleanup_failures.append(error)
+        try:
+            stderr.close()
+        except BaseException as error:  # noqa: BLE001 -- Attempt close even when join failed.
             cleanup_failures.append(error)
         cleanup_failures.extend(stderr_failures)
     if cleanup_failures:

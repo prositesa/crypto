@@ -12,16 +12,19 @@ import hashlib
 import inspect
 import json
 import os
+import sqlite3
 from collections.abc import Iterator
-from contextlib import suppress
+from contextlib import closing, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 from tests.safebox.vault.writer_support import ManualClock
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox import bootstrap
 from trader_safebox import sbx as sbox
+from trader_safebox.gate.attest import AttestError, AttestStore
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
 from trader_safebox.vault import init_owner as owner_module
 from trader_safebox.vault.filekeys import FileKeys
@@ -41,7 +44,6 @@ from trader_safebox.vault.state_binding import (
     InitIntent,
     StateBindingError,
     binding_for,
-    encode_intent,
     genesis_fields,
 )
 from trader_safebox.vault.subkeys import derive
@@ -57,8 +59,19 @@ def canonical(value: object) -> bytes:
 
 
 PINS = canonical({"format": 1, "pins": {}, "seq": 1})
+CHARTER = (ROOT / "src/trader_safebox/data/BRAIN_CHARTER_V1.txt").read_bytes()
 BASIS = canonical(
-    {"files": {}, "format": "trader.sbox-bootstrap-source.v1", "source_bytes": 0, "source_files": 0}
+    {
+        "files": {
+            "trader_safebox/data/BRAIN_CHARTER_V1.txt": {
+                "sha256": hashlib.sha256(CHARTER).hexdigest(),
+                "size": len(CHARTER),
+            }
+        },
+        "format": "trader.sbox-bootstrap-source.v1",
+        "source_bytes": len(CHARTER),
+        "source_files": 1,
+    }
 )
 
 
@@ -687,3 +700,22 @@ def test_normal_serve_is_reachable_only_through_the_verified_selector() -> None:
     assert "_bound" in calls["_start"]
     assert "verify_bound_state" in calls["_bound"]
     assert all("sbx.serve" not in found and "sbx.main" not in found for found in calls.values())
+
+
+def test_attest_bound_store_refuses_lost_history_without_reseeding(world: World) -> None:
+    initialized(world)
+    bound = verify(world)
+    path = world.state / "sbox.db"
+    store = AttestStore.from_bound(bound, path, clock=ManualClock(10))
+    store.close()
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("DROP TABLE attest_v1")
+    with pytest.raises(AttestError, match="STORE_FAILED"):
+        AttestStore.from_bound(bound, path, clock=ManualClock(11))
+    with closing(sqlite3.connect(path)) as db:
+        assert (
+            db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='attest_v1'"
+            ).fetchone()
+            is None
+        )

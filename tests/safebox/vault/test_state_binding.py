@@ -8,6 +8,7 @@ from types import MappingProxyType
 
 import pytest
 
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox.ledger import GENESIS, Ledger, LedgerKind
 from trader_safebox.vault import state_binding as sb
 from trader_safebox.vault.state_binding import (
@@ -20,7 +21,6 @@ from trader_safebox.vault.state_binding import (
     decode_genesis_fields,
     decode_intent,
     encode_binding,
-    encode_intent,
     genesis_fields,
     verified_genesis,
 )
@@ -172,6 +172,11 @@ def test_intent_round_trips_as_one_canonical_record_line() -> None:
     data = encode_intent(INTENT)
     assert data == _text(_intent_dict()) + b"\n"
     assert decode_intent(data) == INTENT
+
+
+def test_intent_fixture_rejects_an_unvalidated_record() -> None:
+    with pytest.raises(StateBindingError, match=r"^init intent refused$"):
+        encode_intent(_intent_dict())  # type: ignore[arg-type] -- Unvalidated fixture data.
 
 
 def _intent_variant(change: Callable[[dict[str, object]], object]) -> bytes:

@@ -17,6 +17,7 @@ import pytest
 
 from tests.safebox.gate.wirepeer import lease_for
 from tests.safebox.vault.writer_support import ManualClock
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox.gate import rootsock
 from trader_safebox.gate.server import ServerError
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
@@ -38,7 +39,6 @@ from trader_safebox.vault.state_binding import (
     StateBindingError,
     binding_for,
     encode_init_result,
-    encode_intent,
     genesis_fields,
     read_binding,
     write_binding,
@@ -52,12 +52,20 @@ def canonical(value: object) -> bytes:
 
 
 PINS = canonical({"format": 1, "pins": {}, "seq": 1})
+CHARTER = (
+    Path(__file__).resolve().parents[3] / "src/trader_safebox/data/BRAIN_CHARTER_V1.txt"
+).read_bytes()
 BASIS = canonical(
     {
-        "files": {},
+        "files": {
+            "trader_safebox/data/BRAIN_CHARTER_V1.txt": {
+                "sha256": hashlib.sha256(CHARTER).hexdigest(),
+                "size": len(CHARTER),
+            }
+        },
         "format": "trader.sbox-bootstrap-source.v1",
-        "source_bytes": 0,
-        "source_files": 0,
+        "source_bytes": len(CHARTER),
+        "source_files": 1,
     }
 )
 OWNER = (os.getuid(), os.getgid())
@@ -194,7 +202,7 @@ def test_a_key_like_pipe_descriptor_is_never_accepted(records: Records) -> None:
 def test_records_not_hashed_by_the_intent_are_refused(tmp_path: Path, which: str) -> None:
     intent = intent_for()
     pins = PINS if which != "pins" else PINS.replace(b'"seq":1', b'"seq":2')
-    basis = BASIS if which != "basis" else BASIS.replace(b'"source_files":0', b'"source_files":1')
+    basis = BASIS if which != "basis" else BASIS.replace(b'"source_files":1', b'"source_files":2')
     paths = (
         write_record(tmp_path / "releases" / "INIT_INTENT", encode_intent(intent)),
         write_record(tmp_path / "trust" / "pins.json", pins),
@@ -274,7 +282,17 @@ def test_init_writes_the_genesis_then_the_binding_and_answers_bound(
         row = ledger.first_row()
         assert row is not None
         assert row.kind == "SBOX_INIT"
-        assert ledger.head()[0] == 1
+        assert ledger.head()[0] == 2
+        rows = ledger.read("SELECT revision, core, sha256, origin, bundle_sha256 FROM charter_core")
+        assert rows == [
+            (
+                1,
+                CHARTER,
+                hashlib.sha256(CHARTER).hexdigest(),
+                "INITIAL_IMAGE",
+                records.intent.basis_sha256,
+            )
+        ]
     finally:
         ledger.close()
     assert result == InitResult(
@@ -388,7 +406,7 @@ def test_crash_after_genesis_before_binding_resumes_only_with_the_identical_inte
     )
     ledger = Ledger(state / "sbox.db", clock=ManualClock(12))
     try:
-        assert ledger.head()[0] == 1  # the same genesis row, never a second one
+        assert ledger.head()[0] == 2  # the same genesis and baseline, never a second one
         row = ledger.first_row()
         assert row is not None
     finally:
@@ -850,3 +868,65 @@ def test_the_init_handler_needs_its_verbs_in_roots_matrix_row(
     monkeypatch.setattr(rootsock, "root_verbs", lambda: verbs)
     with pytest.raises(ServerError, match=r"^root init verb unavailable$"):
         rootsock.serve_root_init(_never, ManualClock(1), importer=_never if with_importer else None)
+
+
+def test_genesis_and_charter_rollback_together_on_baseline_failure(
+    tmp_path: Path, records: Records, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader_safebox.consent import charter  # noqa: PLC0415 -- Inject failure at the actual transaction seam.
+
+    material = keys()
+    vault = imported(tmp_path / "state", material)
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("baseline write failed")
+
+    monkeypatch.setattr(charter, "_seed_initial_in", fail)
+    with pytest.raises(RuntimeError, match="baseline write failed"):
+        initialize(
+            held_of(records),
+            material,
+            state=tmp_path / "state",
+            uid=os.getuid(),
+            clock=ManualClock(7),
+        )
+    assert read_binding(vault) is None
+    ledger = Ledger(tmp_path / "state" / "sbox.db", clock=ManualClock(8))
+    try:
+        assert ledger.first_row() is None
+    finally:
+        ledger.close()
+
+
+def test_bound_init_never_reseeds_a_lost_charter_row(tmp_path: Path, records: Records) -> None:
+    from trader_safebox.consent.charter import CharterError, CharterStore  # noqa: PLC0415 -- Actual existing owner, not a reconstructed baseline.
+    from trader_safebox.gate.web import Devices  # noqa: PLC0415 -- Same test ledger's real device store.
+
+    material = keys()
+    imported(tmp_path / "state", material)
+    held = held_of(records)
+    initial = initialize(
+        held, material, state=tmp_path / "state", uid=os.getuid(), clock=ManualClock(7)
+    )
+    ledger = Ledger(tmp_path / "state" / "sbox.db", clock=ManualClock(8))
+    try:
+        with ledger.transaction() as tx:
+            tx.change("DELETE FROM charter_core")
+        assert ledger.read("SELECT revision FROM charter_core") == []
+        assert len(ledger.timeline((LedgerKind.CHARTER_BASELINE,))) == 1
+    finally:
+        ledger.close()
+    resumed = initialize(
+        held, material, state=tmp_path / "state", uid=os.getuid(), clock=ManualClock(9)
+    )
+    assert resumed.sbox_db_genesis_sha256 == initial.sbox_db_genesis_sha256
+    ledger = Ledger(tmp_path / "state" / "sbox.db", clock=ManualClock(10))
+    devices = Devices(tmp_path / "state" / "sbox.db")
+    try:
+        assert ledger.read("SELECT revision FROM charter_core") == []
+        assert len(ledger.timeline((LedgerKind.CHARTER_BASELINE,))) == 1
+        with pytest.raises(CharterError):
+            CharterStore(ledger, devices, ManualClock(10), max_core_bytes=3072).history()
+    finally:
+        devices.close()
+        ledger.close()

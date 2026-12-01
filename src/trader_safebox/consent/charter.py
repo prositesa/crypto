@@ -25,8 +25,9 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, cast
+from typing import Final, Protocol, cast
 
+from trader_safebox.consent.ceilings import CeilingError, CeilingStore
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.web import Devices, LeaseWebHandler, require_web_lease
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTransaction
@@ -34,6 +35,7 @@ from trader_safebox.vault.clock import Clock
 
 MIN_CORE_BYTES: Final = 1_024
 MAX_CORE_BYTES: Final = 16 * 1_024
+DEFAULT_CORE_BYTES: Final = 3 * 1_024
 PROPOSAL_PERIOD_NS: Final = 7 * 24 * 60 * 60 * 1_000_000_000
 PROPOSAL_LIFETIME_NS: Final = 30 * 24 * 60 * 60 * 1_000_000_000
 _MAX_STAMP: Final = (1 << 63) - 1
@@ -158,6 +160,52 @@ def _proposal_fingerprint(proposal: CharterProposal) -> str:
     return _digest(_json(_proposal_content(proposal)).encode("ascii"))
 
 
+def _seed_initial_in(
+    transaction: LedgerTransaction, core: bytes, *, basis_sha256: str, at_ns: int
+) -> None:
+    """The original IMAGE init transaction only; this does not confirm a release."""
+    if (
+        type(core) is not bytes
+        or not 0 < len(core) <= DEFAULT_CORE_BYTES
+        or b"\x00" in core
+        or _text(basis_sha256, _HASH) == _ZERO
+    ):
+        raise CharterError
+    try:
+        core.decode("utf-8")
+    except UnicodeError:
+        raise CharterError from None
+    _integer(at_ns)
+    CharterStore._prepare_schema_in(transaction)  # noqa: SLF001 -- One original init transaction.
+    if transaction.rows("SELECT revision FROM charter_core LIMIT 1"):
+        raise CharterError
+    genesis = transaction.rows("SELECT kind, fields FROM ledger WHERE seq = 1")
+    if (
+        len(genesis) != 1
+        or genesis[0][0] != LedgerKind.SBOX_INIT.value
+        or _document(genesis[0][1]).get("basis_sha256") != basis_sha256
+        or transaction.rows(
+            "SELECT seq FROM ledger WHERE kind = ?", (LedgerKind.CHARTER_BASELINE.value,)
+        )
+    ):
+        raise CharterError
+    digest = _digest(core)
+    fields = {
+        "revision": 1,
+        "sha256": digest,
+        "parent_sha256": _ZERO,
+        "approval_id": "initial_image",
+        "device_sha256": "",
+        "origin": "INITIAL_IMAGE",
+        "bundle_sha256": basis_sha256,
+    }
+    seq = transaction.record(LedgerKind.CHARTER_BASELINE, fields)
+    transaction.change(
+        "INSERT INTO charter_core VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (1, core, digest, _ZERO, "initial_image", "", at_ns, seq, "INITIAL_IMAGE", basis_sha256),
+    )
+
+
 class CharterStore:
     """Existing sbox.db history only; max_core_bytes needs a real HUMAN owner.
 
@@ -166,17 +214,28 @@ class CharterStore:
     """
 
     def __init__(
-        self, ledger: Ledger, devices: Devices, clock: Clock, *, max_core_bytes: int
+        self,
+        ledger: Ledger,
+        devices: Devices,
+        clock: Clock,
+        *,
+        max_core_bytes: int | None = None,
+        ceilings: CeilingStore | None = None,
     ) -> None:
         if type(ledger) is not Ledger or type(devices) is not Devices:
             raise CharterError
-        if (
-            type(max_core_bytes) is not int
-            or not MIN_CORE_BYTES <= max_core_bytes <= MAX_CORE_BYTES
+        if ceilings is not None:
+            if type(ceilings) is not CeilingStore or ceilings._ledger is not ledger:  # noqa: SLF001 -- Same original SafeBox ledger owner.
+                raise CharterError
+            if max_core_bytes is not None:
+                raise CharterError
+        elif type(max_core_bytes) is not int or not (
+            MIN_CORE_BYTES <= max_core_bytes <= MAX_CORE_BYTES
         ):
             raise CharterError
         self._ledger, self._devices, self._clock = ledger, devices, clock
         self._max_core_bytes = max_core_bytes
+        self._ceilings = ceilings
 
     @staticmethod
     def prepare_schema(ledger: Ledger) -> None:
@@ -184,11 +243,13 @@ class CharterStore:
         if type(ledger) is not Ledger:
             raise CharterError
         with ledger.transaction() as transaction:
-            for statement in _SCHEMA.values():
-                transaction.change(
-                    statement.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1)
-                )
-            CharterStore._check_schema(transaction)
+            CharterStore._prepare_schema_in(transaction)
+
+    @staticmethod
+    def _prepare_schema_in(transaction: LedgerTransaction) -> None:
+        for statement in _SCHEMA.values():
+            transaction.change(statement.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ", 1))
+        CharterStore._check_schema(transaction)
 
     @staticmethod
     def _check_schema(transaction: LedgerTransaction) -> None:
@@ -206,11 +267,11 @@ class CharterStore:
                 self._check_schema(transaction)
                 self._ledger.verify()
                 yield transaction
-        except (sqlite3.Error, LedgerError, TypeError):
+        except (sqlite3.Error, LedgerError, CeilingError, TypeError):
             raise CharterError from None
 
     def _core(self, value: object) -> bytes:
-        if type(value) is not bytes or not 0 < len(value) <= self._max_core_bytes:
+        if type(value) is not bytes or not 0 < len(value) <= MAX_CORE_BYTES:
             raise CharterError("INVALID")
         try:
             text = value.decode("utf-8")
@@ -219,6 +280,13 @@ class CharterStore:
         if "\x00" in text:
             raise CharterError("INVALID")
         return value
+
+    def _limit(self, transaction: LedgerTransaction) -> int:
+        if self._ceilings is not None:
+            return self._ceilings.charter_max_bytes_in(transaction)
+        if type(self._max_core_bytes) is not int:
+            raise CharterError
+        return self._max_core_bytes
 
     def _now(self, transaction: LedgerTransaction) -> int:
         now = _integer(self._clock.now_utc_ns())
@@ -261,11 +329,22 @@ class CharterStore:
         _integer(revision.at_ns)
         _text(revision.approval_id, _ID)
         kind = LedgerKind.CHARTER_BASELINE if index == 1 else LedgerKind.CHARTER_APPROVED
-        origin = "CONFIRMED_RELEASE" if index == 1 else "HUMAN_SAFEBOX"
-        if revision.origin != origin or (
-            index > 1 and _HASH.fullmatch(revision.device_sha256) is None
+        origin = revision.origin if index == 1 else "HUMAN_SAFEBOX"
+        origins = {"INITIAL_IMAGE", "CONFIRMED_RELEASE"} if index == 1 else {"HUMAN_SAFEBOX"}
+        if (
+            origin not in origins
+            or revision.origin != origin
+            or (index > 1 and _HASH.fullmatch(revision.device_sha256) is None)
         ):
             raise CharterError
+        if index == 1 and origin == "INITIAL_IMAGE":
+            genesis = transaction.rows("SELECT kind, fields FROM ledger WHERE seq = 1")
+            if (
+                len(genesis) != 1
+                or genesis[0][0] != LedgerKind.SBOX_INIT.value
+                or _document(genesis[0][1]).get("basis_sha256") != revision.bundle_sha256
+            ):
+                raise CharterError
         rows = transaction.rows(
             "SELECT kind, fields FROM ledger WHERE seq = ?",
             (_integer(revision.ledger_seq, minimum=1),),
@@ -323,6 +402,8 @@ class CharterStore:
         expected_revision = _integer(expected_revision, minimum=1)
         expected_sha256 = _text(expected_sha256, _HASH)
         with self._transaction() as transaction:
+            if len(core) > self._limit(transaction):
+                raise CharterError("INVALID")
             head = self._history(transaction)[-1]
             if (head.revision, head.sha256) != (expected_revision, expected_sha256):
                 raise CharterError("CONFLICT")
@@ -448,6 +529,8 @@ class CharterStore:
                 head = self._history(transaction)[-1]
                 proposal = self._proposal(transaction, approval_id)
                 self._admit_decision(proposal, head, args, now)
+                if verb == "charter.approve" and len(proposal.core) > self._limit(transaction):
+                    raise CharterError("INVALID")
                 answer = self._apply(
                     transaction,
                     verb,
@@ -638,3 +721,33 @@ class CharterStore:
                 self._replay(transaction, row, _text(row[0], _HASH), _text(row[1], _HASH))
                 for row in rows
             )
+
+
+class CharterHistory(Protocol):
+    def history(self) -> tuple[CharterRevision, ...]: ...
+
+
+class CharterGet:
+    """Core/portal read-only digest from the actual verified SafeBox history."""
+
+    def __init__(self, store: CharterHistory | None) -> None:
+        self._store = store
+
+    def __call__(
+        self, lease: AcceptedConnection, payload: Mapping[str, object]
+    ) -> Mapping[str, object] | None:
+        lease.require_verb("charter.get")
+        if payload:
+            return None
+        if self._store is None:
+            return {"refused": "CHARTER_UNAVAILABLE"}
+        try:
+            head = self._store.history()[-1]
+        except (CharterError, IndexError):
+            return {"refused": "CHARTER_UNAVAILABLE"}
+        return {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": head.revision,
+            "core_sha256": head.sha256,
+        }

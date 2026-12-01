@@ -193,6 +193,27 @@ def _current(sv: str) -> tuple[int, ...]:
 class RootConfirmedSlotReader:
     """The concrete native fixed-path reader used by the normal bound SafeBox."""
 
+    def __init__(self) -> None:
+        self._charter_identity: (
+            tuple[str, tuple[int, ...], tuple[int, ...], tuple[int, ...], tuple[int, ...]] | None
+        ) = None
+
+    def charter_current(self) -> bool:
+        """Recheck the same actual protected slot after the confirmation exchange."""
+        identity = self._charter_identity
+        if identity is None:
+            return False
+        sv, state, current, archive, manifest = identity
+        try:
+            return (
+                snapshot(STATE.lstat()) == state
+                and _current(sv) == current
+                and snapshot((RELEASES / sv / "release.tar").lstat()) == archive
+                and snapshot((RELEASES / sv / "MANIFEST.toml").lstat()) == manifest
+            )
+        except (OSError, ExportOwnerError):
+            return False
+
     @contextmanager
     def confirmed(
         self,
@@ -200,8 +221,31 @@ class RootConfirmedSlotReader:
         payload: Mapping[str, object],
         descriptors: tuple[int, ...],
     ) -> Iterator[ConfirmedSlot]:
+        with self._confirmed(lease, payload, descriptors, verb="release.export") as slot:
+            yield slot
+
+    @contextmanager
+    def confirmed_charter(
+        self,
+        lease: AcceptedConnection,
+        payload: Mapping[str, object],
+        descriptors: tuple[int, ...],
+    ) -> Iterator[ConfirmedSlot]:
+        """The same actual confirmed slot for the distinct charter read owner."""
+        with self._confirmed(lease, payload, descriptors, verb="charter.confirm") as slot:
+            yield slot
+
+    @contextmanager
+    def _confirmed(
+        self,
+        lease: AcceptedConnection,
+        payload: Mapping[str, object],
+        descriptors: tuple[int, ...],
+        *,
+        verb: str,
+    ) -> Iterator[ConfirmedSlot]:
         del payload  # Correlation is checked by ExportOwner; never source eligibility.
-        lease.require_verb("release.export")
+        lease.require_verb(verb)
         if lease.uid != 0 or lease.pid <= 0 or len(descriptors) != _HELD_FILES:
             raise ExportOwnerError("EXPORT_SLOT_ROOT_REFUSED")
         _private_mount()
@@ -232,7 +276,7 @@ class RootConfirmedSlotReader:
             cast("str", source["archive_sha256"]),
             hashlib.sha256(raw_state).hexdigest(),
         )
-        lease.require_verb("release.export")
+        lease.require_verb(verb)
         if (
             snapshot(os.fstat(descriptors[0])) != state_identity
             or snapshot(STATE.lstat()) != state_identity
@@ -244,3 +288,11 @@ class RootConfirmedSlotReader:
             or _public(slot / "release.json") != raw_source
         ):
             raise ExportOwnerError("EXPORT_SLOT_CHANGED_DURING_JOB")
+        if verb == "charter.confirm":
+            self._charter_identity = (
+                sv,
+                state_identity,
+                current,
+                archive_identity,
+                manifest_identity,
+            )

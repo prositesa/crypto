@@ -384,6 +384,7 @@ class NativeReadOpener:
             "gate.read",
             "stream.attach",
             "write.status",
+            "charter.get",
         }:
             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
         self._clock, self._source, self._purpose = clock, profile_source, purpose

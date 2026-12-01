@@ -59,8 +59,12 @@ from trader_safebox.approve.pairing import Pairing
 from trader_safebox.approve.views import ApprovalViews, HeaderView, NumbersView
 from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, RootActs
 from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
+from trader_safebox.consent.charter import CharterGet, CharterStore
+from trader_safebox.consent.confirmed_charter import ConfirmedCharter
 from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
 from trader_safebox.consent.venues import ACTOR_START, SwitchReason
+from trader_safebox.gate.admission import AcceptedConnection
+from trader_safebox.gate.attest import AttestError, AttestStore, Receiver
 from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.decoder import settle_heap
 from trader_safebox.gate.http import Origins
@@ -364,6 +368,8 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     clock: Clock,
     consent: Consent,
     shell: GuardShell | None = None,
+    charter: ConfirmedCharter | None = None,
+    attest_state: Mapping[str, str] | None = None,
 ) -> dict[str, VerbHandler]:
     inner: MoveDecider = seams.move_guard if shell is None else shell.runtime
     move_guard = LatchMoveGuard(inner, stops, unstable)  # a move skips LatchGuard
@@ -385,8 +391,14 @@ def _verbs(  # noqa: PLR0913 - every part explicit
         "gate.replace_stop": replace_stop,
         "halt": Halt(stops),
         "venue.stop": VenueStop(stops),
-        "status": Status(stops, word),
+        "status": Status(
+            stops,
+            word,
+            charter=None if charter is None else charter.status,
+            attest_store=attest_state,
+        ),
         "ceilings.get": CeilingsGet(consent),
+        "charter.get": CharterGet(charter),
         "mail.send": MailSend(consent, ledger),
     }
     if seams.portal_ca is not None or seams.portal_issuer is not None:
@@ -637,6 +649,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
     ready: Callable[[Venue], bool],
     ledger: Ledger,
     clock: Clock,
+    charter: ConfirmedCharter | None = None,
 ) -> ConnectionHandler:
     """web.sock: pairing without a device; his acts, the devices and the views after the check."""
     approvals = ApprovalViews(ledger, clock)
@@ -663,6 +676,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
         web.devices,
         ledger,
         clock,
+        lease_handlers=None if charter is None else charter.handlers(),
         no_device=web.pairing.web_handlers(),
     )
 
@@ -679,6 +693,7 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
     clock: Clock,
     pins: PinTable | None,
     web: _WebStores | None,
+    charter: ConfirmedCharter | None = None,
 ) -> list[Listener]:
     """web.sock (pairing, then his SI5/SI7 acts after the device check) and attest.sock."""
     found: list[Listener] = []
@@ -687,7 +702,7 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
             raise ValueError("web.sock without its stores")
         handler = _web_handler(
             web, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
-            ledger=ledger, clock=clock,
+            ledger=ledger, clock=clock, charter=charter,
         )  # fmt: skip
         found.append(
             Listener(
@@ -746,6 +761,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     clock: Clock,
     web: _WebStores | None,
     startup_report: selftest.SelftestReport | None = None,
+    charter: ConfirmedCharter | None = None,
 ) -> list[Listener]:
     """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
     pins = (
@@ -774,12 +790,14 @@ def _listeners(  # noqa: PLR0913 - every part explicit
             },
             descriptor_handlers={
                 "release.export": export.handle,
+                **({"charter.confirm": charter.confirm} if charter is not None else {}),
                 **(
                     {"tls.initialize": seams.tls_owner.handle}
                     if seams.tls_owner is not None
                     else {}
                 ),
             },
+            charter_complete=None if charter is None else charter.complete,
         )
     listeners.extend(
         [
@@ -805,12 +823,12 @@ def _listeners(  # noqa: PLR0913 - every part explicit
     )
     listeners.extend(_side_listeners(
         layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
-        ledger=ledger, clock=clock, pins=pins, web=web,
+        ledger=ledger, clock=clock, pins=pins, web=web, charter=charter,
     ))  # fmt: skip
     return listeners
 
 
-def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-selftest result.
+def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox runtime lifetime.
     layout: Layout,
     *,
     clock: Clock,
@@ -866,31 +884,56 @@ def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-sel
             return "HALT"
         return "LIVE_OFF" if any(io.dispatcher.ready(v) for v in Venue) else "KEY_MISSING"
 
-    verbs = _verbs(
-        journal=journal,
-        pipeline=pipeline,
-        reads=reads,
-        stops=stops,
-        unstable=unstable,
-        word=word,
-        seams=seams,
-        ledger=ledger,
-        clock=clock,
-        consent=consent,
-        shell=shell,
-    )
     io.start()
     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
     web: _WebStores | None = None
+    extra_devices: Devices | None = None
+    attest_store: AttestStore | None = None
     try:
         protected = protect(journal, steps)
         if shell is not None:
             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
         web = _served_web_stores(layout, ledger=ledger, clock=clock)
+        charter: ConfirmedCharter | None = None
+        if seams.bound_state is not None:
+            if web is None:
+                extra_devices = Devices(layout.state / "sbox.db")
+            devices = web.devices if web is not None else extra_devices
+            assert devices is not None  # noqa: S101 -- One owned device store was just created.
+            charter = ConfirmedCharter(
+                CharterStore(ledger, devices, clock, ceilings=consent.ceilings)
+            )
+        attest_state: Mapping[str, str] | None = None
+        if seams.bound_state is not None and layout.attest_address is not None:
+            try:
+                attest_store = AttestStore.from_bound(
+                    seams.bound_state, layout.state / "sbox.db", clock=clock
+                )
+            except AttestError:
+                attest_state = {"state": "HELD", "reason": "STORE_UNAVAILABLE"}
+
+                def unavailable(
+                    _lease: AcceptedConnection, _payload: Mapping[str, object]
+                ) -> Mapping[str, object]:
+                    return {"type": "attest.refused", "format": 1, "code": "STORE_FAILED"}
+
+                seams = replace(
+                    seams, attest_handlers={"attest": unavailable, "charter.get": unavailable}
+                )
+            else:
+                attest_state = {"state": "AVAILABLE", "reason": "STORE_OPEN"}
+                seams = replace(
+                    seams, attest_handlers=Receiver(attest_store, charter=charter).handlers()
+                )
+        verbs = _verbs(
+            journal=journal, pipeline=pipeline, reads=reads, stops=stops, unstable=unstable,
+            word=word, seams=seams, ledger=ledger, clock=clock, consent=consent, shell=shell,
+            charter=charter, attest_state=attest_state,
+        )  # fmt: skip
         listeners = _listeners(
             layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
             unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
-            clock=clock, web=web, startup_report=startup_report,
+            clock=clock, web=web, startup_report=startup_report, charter=charter,
         )  # fmt: skip
         started: list[Listener] = []
         try:
@@ -914,7 +957,15 @@ def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-sel
             for listener in reversed(started):
                 listener.stop()
     finally:
-        _stop_run(shell, io, web)
+        try:
+            _stop_run(shell, io, web)
+        finally:
+            try:
+                if attest_store is not None:
+                    attest_store.close()
+            finally:
+                if extra_devices is not None:
+                    extra_devices.close()
     return EXIT_OK
 
 

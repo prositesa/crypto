@@ -23,13 +23,14 @@ import pytest
 from deploy.router import safebox_state as state
 from deploy.router import supervisor as sup
 from deploy.router import supervisor_image as image
+from tests.support.sbox_init_intent import encode_intent
 
 from trader_safebox.gate import peerauth
 from trader_safebox.vault.state_binding import (
     InitIntent,
     InitResult,
+    decode_intent,
     encode_init_result,
-    encode_intent,
 )
 
 if TYPE_CHECKING:
@@ -102,6 +103,7 @@ def test_root_refuses_non_canonical_or_malformed_pins(raw: bytes) -> None:
 
 
 def test_root_reads_the_daemons_intent_codec_byte_for_byte() -> None:
+    """The public fixture matches the original Root writer and daemon decoder."""
     assert state.parse_init_intent(RAW_INTENT) == {
         "basis_sha256": INTENT.basis_sha256,
         "format": "trader.sbox-init-intent.v1",
@@ -117,6 +119,7 @@ def test_root_reads_the_daemons_intent_codec_byte_for_byte() -> None:
         }
     )
     assert root_written == RAW_INTENT
+    assert decode_intent(root_written) == INTENT
 
 
 @pytest.mark.parametrize(

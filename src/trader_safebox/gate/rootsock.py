@@ -128,12 +128,13 @@ RootDescriptorOwner = Callable[
 ]
 
 
-def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite native-FD routes in one admission table.
+def serve_root_owned(  # noqa: C901, PLR0915 -- Keep the old Root acts and the finite native-FD routes in one admission table.
     handlers: Mapping[str, RootHandler],
     clock: Clock,
     *,
     native_handlers: Mapping[str, TableHandler],
     descriptor_handlers: Mapping[str, RootDescriptorOwner],
+    charter_complete: Callable[[Mapping[str, object]], Mapping[str, object]] | None = None,
 ) -> ConnectionHandler:
     """Actual normal Root verbs plus native health/export; old acts keep their table.
 
@@ -144,9 +145,13 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
     plain = root_handlers(handlers)
     native = MappingProxyType(dict(native_handlers))
     owners = MappingProxyType(dict(descriptor_handlers))
+    if ("charter.confirm" in owners) != (charter_complete is not None):
+        raise ServerError("charter confirmation retirement owner refused")
     if set(native) != {"release.health", "approval.initialize"} or set(owners) not in (
         {"release.export"},
         {"release.export", "tls.initialize"},
+        {"release.export", "charter.confirm"},
+        {"release.export", "tls.initialize", "charter.confirm"},
     ):
         raise ServerError("native Root production table refused")
     if (set(native) | set(owners)) & set(plain) or not (
@@ -154,7 +159,7 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
     ) <= root_verbs():
         raise ServerError("native Root verb unavailable")
 
-    def handle(lease: AcceptedConnection) -> None:  # noqa: PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
+    def handle(lease: AcceptedConnection) -> None:  # noqa: C901, PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
         while True:
             owned: tuple[int, ...] = ()
             primary: BaseException | None = None
@@ -186,7 +191,14 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
                         return
                     answer = selected(request.payload)
                 closing, owned = owned, ()
-                close_import_descriptors(closing)
+                try:
+                    close_import_descriptors(closing)
+                except FrameError as failure:
+                    raise ServerError("root descriptor retirement failed") from failure
+                if operation == "charter.confirm":
+                    if charter_complete is None or answer is None:
+                        raise ServerError("charter confirmation retirement owner unavailable")  # noqa: TRY301 -- Keep retirement failure in the owned boundary.
+                    answer = charter_complete(answer)
                 send_answer(lease, request.verb, answer)
                 if operation in owners:
                     return

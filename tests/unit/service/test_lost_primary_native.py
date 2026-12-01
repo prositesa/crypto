@@ -1076,3 +1076,124 @@ def test_full_recovers_real_executions_and_reopened_store_keeps_the_same_origina
         assert exchange.methods == {"GET"}
     finally:
         reopened.close()
+
+
+@pytest.mark.parametrize("refresh_mark", [False, True], ids=["control", "mark-append"])
+def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # noqa: PLR0915 -- One real risk/Store/venue lifetime.
+    tmp_path: Path, refresh_mark: bool
+) -> None:
+    """A real same-version account observation cannot change retained entry inputs."""
+    from tests.unit.execution.test_engine import (  # noqa: PLC0415 -- Existing real-entry harness.
+        DEADLINE,
+        START_MONO,
+        AnsweringWrites,
+        NativePlans,
+        Orders,
+        native_engine,
+        snapshot_of,
+    )
+    from tests.unit.execution.test_native_tx1 import publication  # noqa: PLC0415
+    from tests.unit.execution.test_reservations_handoff import handoff_rig  # noqa: PLC0415
+    from tests.unit.recon.test_recon_fakebinance import BTC, Belief  # noqa: PLC0415
+    from trader.execution.engine import ExecStatus  # noqa: PLC0415
+    from trader.store.audit_db import AuditHead  # noqa: PLC0415
+    from trader.store.connection import WriterConnection  # noqa: PLC0415
+    from trader.store.repos.primary_recovery import record_account_position  # noqa: PLC0415
+    from trader.sys.service.entry_admission import NativeEntryAdmission  # noqa: PLC0415
+    from trader_domain.exec_ids import DispatchKey  # noqa: PLC0415
+    from trader_domain.exec_machine import OrderState  # noqa: PLC0415
+    from trader_domain.exec_plan import PlanFacts  # noqa: PLC0415
+    from trader_domain.outcomes import OutcomeClass  # noqa: PLC0415
+    from trader_domain.recovered_primary import RecoveredAccountPosition  # noqa: PLC0415
+    from trader_domain.risk_inputs import InstrumentRiskSpec  # noqa: PLC0415
+    from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+    from trader_domain.venue_models import OrderStatus  # noqa: PLC0415
+    from trader_domain.venues import venue_of  # noqa: PLC0415
+
+    directory = tmp_path / "core"
+    directory.mkdir(mode=0o700)
+    venue, venue_clock = world()
+    placed = venue.handle(order_request(client_id="account-mark-existing"))
+    assert placed.status == 200
+    venue.fill(
+        json.loads(placed.body)["orderId"],
+        "0.01",
+        "60000",
+        commission="0.01",
+        commission_asset="USDT",
+    )
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        clock = risk.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+        venue_clock.step_utc_ns(clock.now_utc_ns() - venue_clock.now_utc_ns())
+        scope = VenueScope(
+            book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+        )
+        reader = BinanceReconReads(scope, reader=OneWayGate(venue), clock=clock, listing=LISTING)
+        recon = Recon(
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+            reads={ContractVenue.USD_M: reader},
+            clock=clock,
+            corrected=Corrected(clock),
+            local=Belief(),
+            keys=ReconKeys(),
+            boot_id="account-mark-audit-impact",
+            history_start_ms=clock.now_utc_ns() // 1_000_000 - 1000,
+        )
+
+        async def account_read() -> ReadSet:
+            report = await recon.full("ACCOUNT_MARK_AUDIT_IMPACT", boot=True, execute=False)
+            assert report is not None
+            return report.read
+
+        def save(read: ReadSet) -> tuple[RecoveredAccountPosition, str, AuditHead]:
+            def write(writer: WriterConnection) -> tuple[RecoveredAccountPosition, str, AuditHead]:
+                with writer.transaction():
+                    position = record_account_position(writer, clock, read, BTC)
+                    assert position is not None
+                    audit = AuditLog(writer, clock)
+                    evidence = account_position_evidence_ref(audit, (position.trade_ref,))
+                    return position, evidence, audit.head()
+
+            return risk.runtime.core_writer.call(write)
+
+        initial_position, initial_evidence, _initial_head = save(asyncio.run(account_read()))
+        intent = risk.world.intents[0]
+        orders = Orders(risk.runtime.journal, OrderState.SENT)
+        writes = AnsweringWrites(
+            VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+            OutcomeClass.ACCEPTED,
+            snapshot_of(orders, OrderStatus.NEW),
+        )
+        engine, _admission = native_engine(risk, writes, orders, intent)
+        engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+
+        class MarkPlans(NativePlans):
+            async def inputs(
+                self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+            ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+                original = await super().inputs(approved, key, deadline_ns=deadline_ns)
+                if refresh_mark:
+                    before_head = await asyncio.to_thread(
+                        lambda: risk.runtime.core_writer.call(
+                            lambda writer: AuditLog(writer, clock).head()
+                        )
+                    )
+                    venue.set_prices("fapi", "BTCUSDT", mark="60100", contract="60100")
+                    updated_read = await account_read()
+                    position, evidence, head = await asyncio.to_thread(save, updated_read)
+                    assert head != before_head
+                    assert position.trade_ref == initial_position.trade_ref
+                    assert position.state_ver == initial_position.state_ver
+                    assert position.position.mark_price != initial_position.position.mark_price
+                    assert evidence == initial_evidence
+                return original
+
+        engine._plans = MarkPlans(risk)
+        report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+        assert report.status is ExecStatus.RECORDED
+        assert report.order_state is OrderState.ACKED
+        assert len(writes.calls) == 1

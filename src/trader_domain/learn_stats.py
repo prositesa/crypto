@@ -220,7 +220,7 @@ class DecayedMoments:
     def update(self, item: Observation) -> None:
         if type(item) is not Observation:
             raise TypeError("native Observation required")
-        item = Observation(item.at_ns, item.sample_ref, winsor(item.value))
+        item = Observation(item.at_ns, item.sample_ref, item.value)
         key = (item.at_ns, item.sample_ref)
         if self.last_key is not None and key <= self.last_key:
             raise ValueError("observations require distinct canonical time/source order")

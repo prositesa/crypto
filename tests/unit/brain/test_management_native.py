@@ -161,7 +161,8 @@ def test_verified_management_output_returns_through_original_native_result_const
     frame = invocation()
     assert isinstance(frame.request, ManagementCallRequest)
     answer = json.dumps(
-        {"schema": "review.v2", "pack_ref": frame.request.pack_ref, "positions": []}
+        {"schema": "review.v2", "pack_ref": frame.request.pack_ref, "positions": []},
+        separators=(",", ":"),
     )
     stream = "\n".join(
         json.dumps(event)

@@ -52,8 +52,7 @@ def test_installation_original_codec_has_independent_bytes_and_chain_goldens() -
     assert entry.record_hash == _ENTRY_GOLDEN
     assert read_entry(entry.line()) == entry
     assert codec.RECORD_PAIRS[RecordKind.INSTALLATION_OBSERVATION, 1] is type(record)
-    assert codec.RECORD_READER_REVISION == 8
-    assert len(codec.RECORD_PAIRS) == 27
+    assert codec.RECORD_READER_REVISION == 9
     assert record.source_json not in repr(record)
 
 

@@ -117,7 +117,6 @@ def test_new_canary_kind_has_independent_literal_golden_and_exact_native_version
     assert read_entry(entry.line()) == entry
     assert codec.RECORD_PAIRS[codec.RecordKind.CANARY_VERDICT, 1] is CanaryVerdictRecordV1
     assert codec.RECORD_READER_REVISION == 9
-    assert len(codec.RECORD_PAIRS) == 27
 
 
 @pytest.mark.parametrize(

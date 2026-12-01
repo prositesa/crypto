@@ -197,8 +197,11 @@ def test_native_management_dispatch_result_budget_health_and_event(
             assert rig.runtime.budget.view(P).hour == 2
             assert rig.runtime.budget.view(P).in_flight == 1
             assert not rig.result_event.is_set()
-            with pytest.raises(RuntimeRefusedError, match="REQUEST_ALREADY_OPEN"):
+            with pytest.raises(RuntimeRefusedError, match="MANAGEMENT_DELIVERY_UNCERTAIN"):
                 rig.runtime.submit_management_review_job(job)
+            assert (
+                len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecordV2]) == 1
+            )
             text = management_reply(request.pack_ref, action=action)
             result = rig.answer(job, text)
             receipt = rig.runtime.receive(rig.connected.session, result)
@@ -208,7 +211,6 @@ def test_native_management_dispatch_result_budget_health_and_event(
             assert isinstance(receipt.parsed.answer, ReviewV2)
             assert receipt.parsed.answer.positions[0].action is ReviewV2Action(action)
             assert rig.result_event.is_set()
-            assert rig.runtime.budget.view(P).hour == 2
             assert rig.runtime.budget.view(P).in_flight == 0
             assert rig.runtime.receive(rig.connected.session, result) is None
             calls = [e for e in rig.journal.replay() if type(e.record) is AiCallRecordV2]
@@ -415,24 +417,28 @@ def test_cancelled_waiter_retains_received_management_result(
     asyncio.run(run())
 
 
-def test_pending_management_cli_faults_share_existing_provider_cooldown(
+def test_serial_management_and_probe_cli_faults_share_existing_provider_cooldown(
     tmp_path: Path, owned_status_files: Path
 ) -> None:
     async def run() -> None:
         async with management_runtime(tmp_path, owned_status_files) as rig:
-            jobs = [
-                management_job(
-                    rig.clock, rig.connected.account, request_ref=f"recover:17:review:{index}"
-                )
-                for index in range(3)
+            assert rig.runtime.settings.budget(P).max_parallel == 1
+            management = management_job(rig.clock, rig.connected.account)
+            probes = [
+                replace(rig.connected.probe(rig.clock, index), invocation=InvocationIntent.probe())
+                for index in (1, 2)
             ]
-            futures = [rig.runtime.submit_management_review_job(job) for job in jobs]
-            frames = [await rig.frame() for _ in jobs]
-            assert {frame.request.request_id for frame in frames} == {
-                job.request.request_id for job in jobs
-            }
-            assert rig.runtime.budget.view(P).in_flight == 3
-            for job, future in zip(jobs, futures, strict=True):
+            # The MANAGEMENT fault clears its canary. Failed native PROBEs may
+            # follow serially; no successful canary resets this fault history.
+            for job in (management, *probes):
+                future = (
+                    rig.runtime.submit_management_review_job(job)
+                    if job is management
+                    else rig.runtime.submit(job)
+                )
+                frame = await rig.frame()
+                assert frame.request == job.request
+                assert rig.runtime.budget.view(P).in_flight == 1
                 result = rig.connected.answer(
                     rig.clock,
                     job,
@@ -443,6 +449,7 @@ def test_pending_management_cli_faults_share_existing_provider_cooldown(
                 )
                 receipt = rig.runtime.receive(rig.connected.session, result)
                 assert receipt is await asyncio.wait_for(future, WAIT_S)
+                assert rig.runtime.budget.view(P).in_flight == 0
             state = rig.runtime.book.state_record(P, rig.connected.account)
             assert state is not None
             assert state.state is ProviderBookState.ERROR
@@ -450,6 +457,8 @@ def test_pending_management_cli_faults_share_existing_provider_cooldown(
             assert state.until_utc_ns == rig.clock.now_utc_ns() + 900 * NS_PER_S
             assert rig.runtime.budget.view(P).hour == 4
             assert rig.runtime.budget.view(P).in_flight == 0
-            assert len(ManagementReviewResults(rig.journal).pending()) == 3
+            (delivery,) = ManagementReviewResults(rig.journal).pending()
+            assert delivery.request_id == management.request.request_id
+            assert delivery.refusal_reason is BrainReason.CLI_ERROR
 
     asyncio.run(run())

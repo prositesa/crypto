@@ -460,7 +460,7 @@ CLAUDE_KIND = b'"auth", "login"], kind = "PASTE_CODE"'
 CLAUDE_HOSTS = b'url_hosts = ["claude.ai", "claude.com"]'
 CLAUDE_LOGOUT = b'logout = {argv = ["auth", "logout"]}'
 AGY_PROMPT = b"Please visit the URL to log in:', "
-FINAL_IDS = b'FINAL = ["brain.decision.v1"]'
+FINAL_IDS = b'FINAL = ["brain.decision.v1", "review.v2"]'
 
 
 @pytest.mark.parametrize(

@@ -43,6 +43,7 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.risk.recovered_management import (
     RecoveredRiskPacket,
     RecoveredRiskUnstampedError,
+    _codes,
     recovered_audit_stamp,
 )
 from trader.store.audit_db import AuditLog
@@ -122,6 +123,9 @@ if TYPE_CHECKING:
         "recovered-risk-stale",
         "recovered-risk-legacy",
         "recovered-risk-missing-mode-receipt",
+        "recovered-risk-missing-algo-receipt",
+        "recovered-risk-identity-after-stale",
+        "producer-legacy-clock-domain",
         "recovered-risk-other-domain",
         "recovered-risk-bound-identity",
         "recovered-risk-other-identity",
@@ -338,6 +342,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-stale",
             "recovered-risk-legacy",
             "recovered-risk-missing-mode-receipt",
+            "recovered-risk-missing-algo-receipt",
+            "recovered-risk-identity-after-stale",
             "recovered-risk-other-domain",
             "recovered-risk-bound-identity",
             "recovered-risk-other-identity",
@@ -397,6 +403,37 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 if kind != "recovered-risk-legacy":
                     case.store.core_writer.call(retain_original_domain)
                 pack = producer.capture(producer_ref="test:actual-account-owner")
+                if kind == "recovered-risk-missing-algo-receipt":
+                    legacy_reader = BinanceReconReads(
+                        scope, reader=account_gate, clock=clock, listing=LISTING
+                    )
+                    legacy_algos = await legacy_reader.working_algos(
+                        BTC, deadline_ns=horizon.deadline_mono_ns
+                    )
+                    assert legacy_algos.snapshot is not None
+                    assert not legacy_algos.clock_receipts
+                    algo_read = CapturedRead(
+                        scope, clock.monotonic_ns(), legacy_algos, complete=True
+                    )
+
+                    def retain_without_algo_receipt(writer: WriterConnection) -> None:
+                        from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Original Store transaction.
+                            record_account_position_captured,
+                        )
+
+                        with writer.transaction():
+                            record_account_position_captured(
+                                writer,
+                                clock,
+                                account_segment.positions,
+                                mode_read,
+                                BOOT_B,
+                                BTC,
+                                algo_read,
+                                observation_domain=(BOOT_B, "kernel-global"),
+                            )
+
+                    case.store.core_writer.call(retain_without_algo_receipt)
                 job = recovered_management_job(
                     pack,
                     provider_id=ProviderId.CODEX_CLI,
@@ -413,9 +450,11 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 action = ReviewV2Position(
                     position.trade_ref,
                     position.state_ver,
-                    ReviewV2Action.CLOSE,
+                    ReviewV2Action.TIGHTEN_STOP
+                    if kind == "recovered-risk-missing-algo-receipt"
+                    else ReviewV2Action.CLOSE,
                     None,
-                    None,
+                    Decimal(59001) if kind == "recovered-risk-missing-algo-receipt" else None,
                     None,
                     ExitCategory.THESIS_INVALIDATED,
                     (),
@@ -460,12 +499,25 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             raise TimeoutError("test risk read release")
                         return super().measure()
 
+                class DelayedSecondIdentity(Identity):
+                    calls = 0
+
+                    def measure(self) -> ContextIdentity:
+                        self.calls += 1
+                        if self.calls == 2:
+                            age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                            assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+                            clock.advance_ns(age_ms * 1_000_000)
+                        return super().measure()
+
                 try:
                     identity = None if kind == "recovered-risk-no-identity" else Identity()
                     if kind == "recovered-risk-bound-identity":
                         identity = bound_identity
                     if kind == "recovered-risk-cancel":
                         identity = WaitingIdentity()
+                    if kind == "recovered-risk-identity-after-stale":
+                        identity = DelayedSecondIdentity()
                     source = source_type(owner=owner, identity=identity)
                     if kind == "recovered-risk-stale":
                         age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
@@ -580,6 +632,36 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     assert isinstance(packet, RecoveredRiskPacket)
                     assert packet.request is request
                     assert packet.expected == expected.stamp
+                    if kind == "recovered-risk-missing-algo-receipt":
+                        assert position.stop_price == Decimal(59000)
+
+                        def with_action(
+                            next_action: ReviewV2Position,
+                        ) -> RecoveredManagementRequest:
+                            return RecoveredManagementRequest(
+                                position=request.position,
+                                action=next_action,
+                                scope=request.scope,
+                                delivery_ref=request.delivery_ref,
+                                request_id=request.request_id,
+                                request_record_hash=request.request_record_hash,
+                                dispatch_record_hash=request.dispatch_record_hash,
+                                invocation_record_hash=request.invocation_record_hash,
+                                result_record_hash=request.result_record_hash,
+                                horizon=request.horizon,
+                            )
+
+                        close = replace(action, action=ReviewV2Action.CLOSE, stop_price=None)
+                        close_request = with_action(close)
+                        assert not _codes(close_request, replace(packet, request=close_request))
+                        reduce = replace(
+                            close, action=ReviewV2Action.REDUCE, reduce_fraction=Decimal("0.5")
+                        )
+                        reduce_request = with_action(reduce)
+                        assert not _codes(reduce_request, replace(packet, request=reduce_request))
+                        assert _codes(request, packet), (
+                            "a stop decision requires its original fresh algo receipt"
+                        )
                     if kind in {
                         "recovered-risk-wrong-namespace",
                         "recovered-risk-writer-expired",
@@ -590,6 +672,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         "recovered-risk-stale",
                         "recovered-risk-legacy",
                         "recovered-risk-missing-mode-receipt",
+                        "recovered-risk-identity-after-stale",
                         "recovered-risk-other-domain",
                     }:
                         assert packet.current == position
@@ -844,6 +927,12 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             return
         if kind == "stale":
             clock.advance_ns((case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1) * 1_000_000)
+        if kind == "producer-legacy-clock-domain":
+            legacy_pack = producer.capture(producer_ref="test:actual-account-owner")
+            (legacy_position,) = legacy_pack.native_document().positions
+            assert legacy_position.present.mark_price == UNKNOWN
+            assert legacy_position.present.protection == UNKNOWN
+            return
         if kind == "no-current-time":
             case.bundle.repository.clock_source().invalidate()
             with pytest.raises(

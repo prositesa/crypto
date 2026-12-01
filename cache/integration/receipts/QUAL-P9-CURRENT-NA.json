@@ -1,0 +1,79 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-CURRENT-NA",
+ "label": "QUAL-P9-CURRENT-NA",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P9-CURRENT-NA",
+  "--target",
+  "test2",
+  "--",
+  "tests/unit/brain/test_discussion_engine.py",
+  "tests/unit/brain/test_discussion_material.py",
+  "tests/unit/brain/test_readviews.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T08:41:43Z",
+  "head": "4df13fd50dc3cbd7843f9d34d96577141b24f764",
+  "tree": "18e0900767472a350f3cb04f9c47dabf8bc19868",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "7e0fb034f9009f11db8d9ed6078102580a4eb7a8b2e4f22d401aae4121e027b9"
+ },
+ "after": {
+  "utc": "2026-12-01T08:43:18Z",
+  "head": "4df13fd50dc3cbd7843f9d34d96577141b24f764",
+  "tree": "18e0900767472a350f3cb04f9c47dabf8bc19868",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "7e0fb034f9009f11db8d9ed6078102580a4eb7a8b2e4f22d401aae4121e027b9"
+ },
+ "scope": {
+  "base": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/brain/test_discussion_engine.py",
+   "tests/unit/brain/test_discussion_material.py",
+   "tests/unit/brain/test_readviews.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/brain/test_discussion_engine.py",
+    "tests/unit/brain/test_discussion_material.py",
+    "tests/unit/brain/test_readviews.py"
+   ],
+   "required": [
+    "tests/unit/brain/test_discussion_engine.py",
+    "tests/unit/brain/test_discussion_material.py",
+    "tests/unit/brain/test_readviews.py"
+   ],
+   "pregate_stdout_sha256": "ee34cd019643040cca7abfccf06b517234b380ab6750c72142a075bb10948e6c",
+   "source_head": "4df13fd50dc3cbd7843f9d34d96577141b24f764",
+   "source_tree": "18e0900767472a350f3cb04f9c47dabf8bc19868",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P9-CURRENT-NA: router pytest-A: strict checks passed; pytest-A {'passed': 164}; .cache/linux-gate/QUAL-P9-CURRENT-NA/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 429132
+}

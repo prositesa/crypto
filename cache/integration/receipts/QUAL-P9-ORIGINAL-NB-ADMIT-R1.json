@@ -1,0 +1,129 @@
+{
+ "schema": "original-native-admission-receipt-v1",
+ "label": "QUAL-P9-ORIGINAL-NB-ADMIT-R1",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "before": {
+  "utc": "2026-12-01T06:49:20Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "after": {
+  "utc": "2026-12-01T07:45:34Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "command": [
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+  "C:\\Users\\NSDAA\\CRYPTO",
+  "QUAL-P9-ORIGINAL-NB-ADMIT-R1",
+  "--leg",
+  "B",
+  "--target",
+  "test2",
+  "--admit-native-recovery",
+  "QUAL-P9-CONTINUE-NB-RECOVER-R1"
+ ],
+ "command_kind": "LOCAL_ADMISSION_ONLY",
+ "scope": {
+  "base": "7b7afba3e0e55dacc74d4a5f2b86911d1320da7b",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/safebox/attestd/test_protocol.py",
+   "tests/safebox/attestd/test_render.py",
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/unit/brain",
+   "tests/unit/service/test_paper_brain_authority.py",
+   "tests/unit/trigger/test_plan_vocab.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ],
+   "pregate_stdout_sha256": "04dabc71feaed518227db534c93c7f26374b7ace8639515f76757935f5bebc7f",
+   "source_head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+   "source_tree": "2a178287b412e105904b47c2b31671e38a287fae",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "result_lines": [
+  "GREEN QUAL-P9-ORIGINAL-NB-ADMIT-R1: admitted original execution QUAL-P9-CONTINUE-NB at ede12951d2ed40f5892e7e3a191b8e7109245d61; no new native execution"
+ ],
+ "qualification": "RECOVERED_ORIGINAL_FOCUSED_LEG",
+ "original_execution_only": true,
+ "phase_accepted": false,
+ "execution_label": "QUAL-P9-CONTINUE-NB",
+ "execution_command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P9-CONTINUE-NB",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/safebox/attestd/test_protocol.py",
+  "tests/safebox/attestd/test_render.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/service/test_paper_brain_authority.py",
+  "tests/unit/trigger/test_plan_vocab.py"
+ ],
+ "original_courier_exit": 3,
+ "ssh_exit": 255,
+ "recovery_label": "QUAL-P9-CONTINUE-NB-RECOVER-R1",
+ "new_native_execution": false,
+ "admission_source": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO",
+  "identity": {
+   "utc": "2026-12-01T08:30:06Z",
+   "head": "f66ac9afb928e9a3e4fe374fedb360b2ca05213a",
+   "tree": "309b1ccf970d747565f9b7aab8b1e28314bed15b",
+   "detached": false,
+   "status_porcelain": [
+    "?? lg.py"
+   ],
+   "tracked_files": 2767,
+   "tracked_index_sha256": "a69e519fdd6e233d21df0a038170a7900e4f39c28085d24f231cdb78e069fe5f"
+  }
+ },
+ "admission_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-ORIGINAL-NB-ADMIT-R1\\result.json",
+ "publication_contract": "This canonical TERMINAL record is effective only as the exact exclusive atomic receipt commit declared by admission_result.commit_condition; that immutable result stays ADMISSION_READY."
+}

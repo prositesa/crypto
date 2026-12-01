@@ -1,0 +1,373 @@
+{
+  "schema": "p9-official-native-recovery-tool-controls-v1",
+  "tool": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+    "original_sync_ref": "origin/sync-state:wf/claude-85437152/qualify.py",
+    "original_sha256": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "first_review_candidate_sha256": "d71e01dab0bc12bf08b1a93adaeab061343b99d6ca33f389bf1e2774cd137858",
+    "accepted_repair_sha256": "d92599d56039a44d7abdea6d756b6e09bee3d47d1db3fc6002819ee97828ff53",
+    "collection_repair_sha256": "3dc3d4dadea4555222a31f41c2557a863e550f5fac627e971cb10110263fc2ad",
+    "superseded_admission_review_candidate_sha256": "d1fcb78cc142c3e2301f852d81e942fb1de93d499225e46e0afac3b5fe640bd5"
+  },
+  "bounded_change": [
+    "--recover-native parser branch",
+    "recovery_context: exact immutable original source/job/target/receipt/archive proof",
+    "recovery_unchanged: preserve original evidence identity",
+    "recover_native: one original-result collection; capture archive; exact owner/job cleanup; final archive; owned frozen cleanup",
+    "one early main recovery dispatch",
+    "--admit-native-recovery local-only parser/dispatch",
+    "admission_context and admission_unchanged: original Git head/tree/index, original/R1 archives and scoped native facts",
+    "admission_write and admission_commit_complete: exclusive immutable writes and read-only completed-commit inspection",
+    "admit_native_recovery: seal/verify all artifacts before final atomic no-overwrite canonical receipt commit"
+  ],
+  "ast_preservation": {
+    "status": "PASS",
+    "existing_function_differences": [
+      "options",
+      "main"
+    ],
+    "all_other_existing_function_and_class_asts_identical": true,
+    "original_main_ast_identical_after_removing_one_recovery_dispatch": true,
+    "new_functions": [
+      "recover_native",
+      "recovery_context",
+      "recovery_unchanged"
+    ],
+    "admission_extension_against_3dc": {
+      "status": "PASS",
+      "existing_function_differences": [
+        "options",
+        "main"
+      ],
+      "all_existing_collection_helpers_identical": true,
+      "original_main_ast_identical_after_removing_one_admission_dispatch": true,
+      "no_SSH_or_native_launch_in_admission_helpers": true
+    }
+  },
+  "offline_controls": {
+    "execution": "C:/Python314/python.exe -I -",
+    "storage": "The control programs ran through stdin and were not saved as scripts. These are structured command/result summaries, not session transcripts.",
+    "compile_and_help": {
+      "calls": [
+        "compile(tool_bytes, tool_path, exec)",
+        "options(normal_SOURCE_LABEL_leg_B_target_x86)",
+        "options([--help])"
+      ],
+      "result": "PASS"
+    },
+    "parser_refusals": {
+      "call": "options(recovery_argv + conflicting option)",
+      "count": 7,
+      "cases": [
+        "same original/new label",
+        "x86 target",
+        "manual selectors",
+        "diagnostic",
+        "native-batch",
+        "base override",
+        "join-final-delta"
+      ],
+      "result": "PASS"
+    },
+    "original_local_preflight": {
+      "calls": [
+        "recovery_context(args, original_frozen)",
+        "recovery_unchanged(context)"
+      ],
+      "pinned_original_inputs": 16,
+      "source_head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+      "target": "test2",
+      "result": "PASS",
+      "remote_calls": 0
+    },
+    "additional_input_refusals": {
+      "cases": [
+        "changed original target",
+        "actual final_delta_plan metadata field"
+      ],
+      "result": "PASS"
+    },
+    "collection_lifetime": {
+      "call": "recover_native(args, frozen, in_memory_output) with workflow-only mocked effects",
+      "count": 5,
+      "cases": [
+        "incomplete result: no archive/cleanup",
+        "active owner: capture archive then guarded refusal; no frozen cleanup",
+        "complete result: capture before remote cleanup before final archive before frozen cleanup",
+        "strict RED: DATA_ONLY remains RED",
+        "changed source: no archive/cleanup"
+      ],
+      "result": "PASS"
+    },
+    "cancellation_lifetime": {
+      "call": "recover_native(args, frozen, in_memory_output), preserving identical raised cancellation object",
+      "count": 13,
+      "stages": [
+        "fetch",
+        "capture archive",
+        "owned remote cleanup",
+        "final archive",
+        "owned frozen cleanup",
+        "error-log write"
+      ],
+      "exception_classes": [
+        "KeyboardInterrupt",
+        "SystemExit"
+      ],
+      "cross_product_controls": 12,
+      "additional_control": "metadata write failure preserves original cancellation and attaches persistence-error note",
+      "persisted_status": "NATIVE_RECOVERY_CANCELLED",
+      "qualification": "DATA_ONLY",
+      "cleanup_fallback_calls": 0,
+      "result": "PASS"
+    },
+    "no_launch_ast": {
+      "forbidden_calls": [
+        "run_receipted",
+        "router_main",
+        "_router_run",
+        "start_command",
+        "Popen"
+      ],
+      "result": "PASS"
+    },
+    "execution_limits": {
+      "workflow_logic_only": true,
+      "product_tests_run": false,
+      "SSH_calls": 0,
+      "recovery_invocations": 0
+    }
+  },
+  "review_repairs": [
+    "Persist cancellation/cleanup uncertainty metadata in finally and preserve original pending exception",
+    "Use stored final_delta_plan field for exclusion",
+    "Delayed collection alone is not a qualification barrier: admit actual complete/strict/owned closed facts under a NEW original-execution-only identity; preserve original UNKNOWN and R1 DATA_ONLY.",
+    "All immutable proof/archive/result artifacts are written and verified first. Canonical receipt is the final atomic exclusive commit; ADMISSION_READY alone is not acceptance. Cancellation before commit publishes no authority; cancellation after commit preserves completed authority."
+  ],
+  "original_log_contract": "Scope-plan pregate hash uses newline-normalized text, matching original producer; exact archived CRLF bytes are separately pinned and verified.",
+  "actual_parent_recovery": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\result.json",
+      "sha256": "eb2bc8b82738a05d0ab72d3437fdcd6d10196e9c68332222bff4d1f223c9f194"
+    },
+    "status": "RECOVERED_NATIVE_DATA_ONLY",
+    "native_verdict": "GREEN",
+    "strict_findings": [],
+    "remote_removed": true,
+    "worktree_removed": true,
+    "pytest_leg_accepted": false,
+    "phase_accepted": false,
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-CONTINUE-NB-RECOVER-R1.zip",
+      "sha256": "0a33750d071fde1c531db34fa6dc34cff9170921e00974fb535cb6e8e9b224c7"
+    },
+    "capture_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-CONTINUE-NB-RECOVER-R1-CAPTURE.zip",
+      "sha256": "611571c76a34dcaa7424de5669bab8858648019f67cf099b93ca25d6201cfa81"
+    },
+    "original_receipt_unchanged": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.json",
+      "sha256": "ae392e0c13c972cde289cad216d4d2c275aed59124bbbbeaba97139943ba287c"
+    },
+    "original_archive_unchanged": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-CONTINUE-NB.zip",
+      "sha256": "5d74842d1053831b3c84265f790ad93be390f7e050d536d230e28266c84466f6"
+    },
+    "original_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\result.json",
+      "sha256": "3826737ab40798b26592d5c77a89cae7bd8b22b29094f9929d1dc874d0821b88"
+    },
+    "original_status_preserved": "TERMINALITY_OR_IDENTITY_UNPROVEN"
+  },
+  "custody": {
+    "status": "RELEASED",
+    "from": "/root/p9_source",
+    "to": "/root",
+    "scope": "Only bounded --recover-native/--admit-native-recovery regions of canonical _wf/claude-85437152/qualify.py; no other case/runner/schema ownership transfer",
+    "owned_atomic_stage_files": [],
+    "pending_helper_tool_sessions": []
+  },
+  "admission_offline_controls": {
+    "execution": "C:/Python314/python.exe -I -",
+    "storage": "Inline workflow controls; structured results only, no transcript/script copies.",
+    "closed_original_evidence_validation": {
+      "status": "PASS",
+      "source_head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+      "target": "test2",
+      "native_B_passed": 7246,
+      "input_pins": 21,
+      "observation_utc_fields_preserved": [
+        "2026-12-01T06:49:20Z",
+        "2026-12-01T07:45:34Z"
+      ]
+    },
+    "parser_refusals": {
+      "count": 7,
+      "status": "PASS",
+      "cases": [
+        "reused recovery label",
+        "x86 target",
+        "selectors",
+        "recover-native mixed mode",
+        "diagnostic",
+        "base override",
+        "native-batch"
+      ]
+    },
+    "evidence_refusals": {
+      "count": 6,
+      "status": "PASS",
+      "cases": [
+        "bad archive",
+        "changed original input pin",
+        "changed job",
+        "incomplete native result",
+        "remote cleanup false",
+        "local cleanup false"
+      ]
+    },
+    "publication_controls": {
+      "count": 42,
+      "status": "PASS",
+      "success_cases": [
+        "GREEN",
+        "strict RED"
+      ],
+      "write_stages": [
+        "admission-proof.json",
+        "summary.json",
+        "receipt.json",
+        "native-result.json",
+        "observed-results.json",
+        "failures.json",
+        "result.json"
+      ],
+      "other_stages": [
+        "first old-input recheck",
+        "archive creation",
+        "second old-input recheck",
+        "stdout flush",
+        "atomic commit"
+      ],
+      "injected_before_commit_failures": [
+        "OSError",
+        "KeyboardInterrupt",
+        "SystemExit"
+      ],
+      "before_commit_stage_controls": 36,
+      "post_commit_cancellation_controls": 2,
+      "exclusive_commit_collision_controls": 2,
+      "same_bytes_foreign_inode_refused": true,
+      "before_commit_canonical_receipt_absent": true,
+      "after_commit_authority_preserved": true,
+      "sealed_artifacts_never_rewritten": true
+    },
+    "actual_Windows_primitive_control": {
+      "status": "PASS",
+      "scope": "Owned synthetic temporary files only; exclusive artifact creation, atomic hard-link, existing/foreign target preservation, exact committed inode/bytes inspection",
+      "owned_temporary_files_removed": true
+    },
+    "compile_normal_CLI_and_AST": {
+      "status": "PASS",
+      "normal_functions_and_collection_helpers_preserved": true
+    },
+    "execution_limits": {
+      "actual_admission_invocations": 0,
+      "SSH_calls": 0,
+      "product_tests_run": false
+    }
+  },
+  "actual_parent_admission": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-ORIGINAL-NB-ADMIT-R1\\result.json",
+      "sha256": "5121f0f7f4267cf2fd5100ed8a18b253a1a81439f4aa3e8079f19bc081dd65c2"
+    },
+    "immutable_result_status": "ADMISSION_READY",
+    "effective_status": "GREEN",
+    "on_commit_exit": 0,
+    "authority_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-ORIGINAL-NB-ADMIT-R1.json",
+      "sha256": "b75c45d97292c2272e7caa66ab2741acbbb2a5fca2b2f296bed37808a22718b4"
+    },
+    "prepared_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-ORIGINAL-NB-ADMIT-R1\\receipt.json",
+      "sha256": "b75c45d97292c2272e7caa66ab2741acbbb2a5fca2b2f296bed37808a22718b4"
+    },
+    "commit_condition": {
+      "kind": "ATOMIC_EXCLUSIVE_CANONICAL_RECEIPT",
+      "canonical_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-ORIGINAL-NB-ADMIT-R1.json",
+      "prepared_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-ORIGINAL-NB-ADMIT-R1\\receipt.json",
+      "receipt_sha256": "b75c45d97292c2272e7caa66ab2741acbbb2a5fca2b2f296bed37808a22718b4",
+      "effective_status": "GREEN",
+      "condition": "Qualification becomes effective only when the canonical TERMINAL receipt exists with these exact staged bytes after every required proof/archive/result write and verification. ADMISSION_READY alone is not acceptance; no post-commit metadata rewrite occurs."
+    },
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-ORIGINAL-NB-ADMIT-R1.zip",
+      "sha256": "263c3b86f56835e3b0825205684d077e7b7a8020f44f468a03c517b662bd6a91"
+    },
+    "proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-ORIGINAL-NB-ADMIT-R1\\admission-proof.json",
+      "sha256": "434d71e70183dcfeda638ca6e3f3c7bea485cfa4a48c75bf8522996b3e47faeb"
+    },
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-ORIGINAL-NB-ADMIT-R1\\summary.json",
+      "sha256": "abc01d542c38ba0a5c59446a65b4ad72d5afa401b98cce22d6b137c6c707d309"
+    },
+    "qualified_execution": {
+      "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+      "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+      "base": "7b7afba3e0e55dacc74d4a5f2b86911d1320da7b",
+      "execution_label": "QUAL-P9-CONTINUE-NB",
+      "recovery_label": "QUAL-P9-CONTINUE-NB-RECOVER-R1",
+      "leg": "B",
+      "target": "test2",
+      "required": [
+        "tests/architecture",
+        "tests/safebox/attestd/test_protocol.py",
+        "tests/safebox/attestd/test_render.py",
+        "tests/safebox/attestd/test_spawn_profile.py",
+        "tests/unit/brain",
+        "tests/unit/service/test_paper_brain_authority.py",
+        "tests/unit/trigger/test_plan_vocab.py"
+      ]
+    },
+    "actual_local_command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "C:\\Users\\NSDAA\\CRYPTO",
+      "QUAL-P9-ORIGINAL-NB-ADMIT-R1",
+      "--leg",
+      "B",
+      "--target",
+      "test2",
+      "--admit-native-recovery",
+      "QUAL-P9-CONTINUE-NB-RECOVER-R1"
+    ],
+    "original_execution_command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--leg",
+      "B",
+      "--label",
+      "QUAL-P9-CONTINUE-NB",
+      "--target",
+      "test2",
+      "--",
+      "tests/architecture",
+      "tests/safebox/attestd/test_protocol.py",
+      "tests/safebox/attestd/test_render.py",
+      "tests/safebox/attestd/test_spawn_profile.py",
+      "tests/unit/brain",
+      "tests/unit/service/test_paper_brain_authority.py",
+      "tests/unit/trigger/test_plan_vocab.py"
+    ],
+    "original_courier_exit": 3,
+    "ssh_exit": 255,
+    "current_source_qualified": false,
+    "phase_accepted": false,
+    "new_native_execution": false,
+    "old_original_status_unchanged": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+    "old_R1_status_unchanged": "RECOVERED_NATIVE_DATA_ONLY",
+    "old_R1_qualification_unchanged": "DATA_ONLY",
+    "original_and_R1_refs_unchanged": true
+  }
+}

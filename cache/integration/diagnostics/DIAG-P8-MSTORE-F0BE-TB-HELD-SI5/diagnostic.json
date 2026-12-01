@@ -5,5 +5,11 @@
  "target": "test3",
  "router_reason": "ARM native filesystem/privilege and UTF-8 affected runner controls on test3; P6 owns held SI5 timing RED and forbids rerunning that unchanged benchmark. All other affected B nodes only; explicitly non-qualifying, no phase or full B GREEN.",
  "head": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
- "status_before": []
+ "status_before": [],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P8-MSTORE-F0BE-TB-HELD-SI5: router pytest-B: strict checks passed; pytest-B {'passed': 2204}; .cache/linux-gate/DIAG-P8-MSTORE-F0BE-TB-HELD-SI5/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b"
 }

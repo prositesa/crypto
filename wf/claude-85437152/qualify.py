@@ -6,7 +6,10 @@ qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
 qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
 qualify.py ORIGINAL_FROZEN NEW_LABEL --leg A|B --target test|test2|test3 --recover-native ORIGINAL_LABEL
-Native recovery collects once, without tests; its separately archived result is DATA_ONLY.
+Native recovery preserves its DATA_ONLY collection. A separate local admission can qualify only that original execution.
+Admission result stays ADMISSION_READY: the exact canonical TERMINAL receipt is the atomic commit/qualification authority.
+Derive its effective admitted_verdict from result.commit_condition; ordinary whole/batch/current-source consumers do not accept this local focused admission.
+qualify.py SOURCE NEW_LABEL --leg A|B --target test|test2|test3 --admit-native-recovery RECOVERY_LABEL
 Append --join-native-batch to join an already completed pending batch, without tests.
 Native DIAG additionally requires --target test|test2|test3 --router-reason TEXT.
 Use a fresh label for every leg/batch. The explicit approved native batch alone
@@ -18,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -51,6 +55,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--diagnostic", action="store_true")
     parser.add_argument("--recover-native", metavar="ORIGINAL_LABEL", help="collect one later-terminal ordinary native job into a fresh DATA_ONLY identity; never launch tests")
+    parser.add_argument("--admit-native-recovery", metavar="RECOVERY_LABEL", help="locally validate closed recovery evidence into a NEW original-execution-only focused receipt; no SSH/tests")
     parser.add_argument("--final-delta", type=Path, help="pinned complete original-train/actual-impact proof; one exact current Linux delta leg")
     parser.add_argument("--join-final-delta", type=Path, help="validate four actual delta legs/tools plus unaffected original evidence; no tests")
     parser.add_argument("--show-passing-output", action="store_true", help="DIAG only: retain captured output from passed tests")
@@ -67,6 +72,16 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(values[:split])
     args.selectors = values[split + 1 :]
     receipt.valid_label(args.label)
+    if args.admit_native_recovery:
+        receipt.valid_label(args.admit_native_recovery)
+        if (
+            args.label == args.admit_native_recovery or args.target == "x86" or args.base
+            or split != len(values) or args.recover_native or args.diagnostic or args.final_delta
+            or args.join_final_delta or args.show_passing_output or args.router_reason
+            or args.native_batch or args.join_native_batch or args.native_case or args.focused_proof
+        ):
+            parser.error("native admission needs a NEW label, original leg/target and one closed recovery; no launch/selection options")
+        return args
     if args.recover_native:
         receipt.valid_label(args.recover_native)
         receipt.valid_label(args.label + "-CAPTURE")
@@ -864,6 +879,348 @@ def recover_native(args: argparse.Namespace, frozen: Path, output: Path) -> int:
     return code
 
 
+def admission_context(args: argparse.Namespace, source: Path) -> tuple[dict[str, Any], dict[str, Any], Any, Any]:
+    """Validate original and recovered closed facts locally; source supplies Git objects only."""
+    pins: dict[str, str] = {}
+    cached: dict[str, bytes] = {}
+
+    def read(path: Path) -> bytes:
+        key = str(path)
+        if key not in cached:
+            if (not path.resolve(strict=True).is_relative_to(CANON.resolve()) or path.is_symlink()
+                or path.is_junction() or not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode)):
+                raise receipt.ReceiptRefusedError("NATIVE_ADMISSION: noncanonical or linked evidence")
+            cached[key] = path.read_bytes()
+            pins[key] = hashlib.sha256(cached[key]).hexdigest()
+        return cached[key]
+
+    def need(condition: object, message: str) -> None:
+        if not condition:
+            raise receipt.ReceiptRefusedError("NATIVE_ADMISSION: " + message)
+
+    def git_bytes(*values: str) -> bytes:
+        return subprocess.run(["git", "-C", str(source), *values], capture_output=True, check=True, env=receipt.ENV).stdout
+
+    recovery_dir = CANON / ".cache/integration/qualifications" / args.admit_native_recovery
+    for path in collected_logs(recovery_dir, "recovery").values():
+        read(path)
+    recovered = json.loads(read(recovery_dir / "result.json"))
+    association = json.loads(read(recovery_dir / "association.json"))
+    need(recovered.get("schema") == "native-later-terminal-collection-v1"
+         and recovered.get("label") == args.admit_native_recovery
+         and recovered.get("status") == "RECOVERED_NATIVE_DATA_ONLY"
+         and recovered.get("qualification") == "DATA_ONLY" and recovered.get("exit") == 0
+         and recovered.get("leg_launched") is False and recovered.get("automatic_wait_or_relaunch") is False
+         and recovered.get("pytest_leg_accepted") is False and recovered.get("phase_accepted") is False
+         and recovered.get("remote_removed") is True and recovered.get("worktree_removed") is True
+         and recovered.get("association") == association, "recovery is not closed original-only collection/cleanup")
+    original = receipt.valid_label(association.get("original_label", ""))
+    need(args.label not in {original, args.admit_native_recovery}, "new admission identity required")
+    old_dir = CANON / ".cache/integration/qualifications" / original
+    for path in collected_logs(old_dir, "original").values():
+        read(path)
+    old = json.loads(read(old_dir / "result.json"))
+    old_receipt_path = CANON / ".cache/integration/receipts" / f"{original}.json"
+    run_raw = read(old_receipt_path)
+    run = json.loads(run_raw)
+    before = run.get("before", {})
+    after = association.get("before", {})  # Preserve the actual R1 observation, never fabricate one.
+    head, tree = before.get("head", ""), before.get("tree", "")
+    need(re.fullmatch(r"[0-9a-f]{40}", head) and re.fullmatch(r"[0-9a-f]{40}", tree), "original commit/tree missing")
+    need(receipt.git(source, "rev-parse", "--verify", f"{head}^{{commit}}").stdout.strip() == head
+         and receipt.git(source, "rev-parse", f"{head}^{{tree}}").stdout.strip() == tree, "Git original commit/tree differs")
+    index_lines = []
+    for line in git_bytes("ls-tree", "-r", "--full-tree", head).decode("utf-8").splitlines():
+        fields, name = line.split("\t", 1)
+        mode, _kind, oid = fields.split(" ")
+        index_lines.append(f"{mode} {oid} 0\t{name}\n")
+    need(len(index_lines) == before.get("tracked_files")
+         and hashlib.sha256("".join(index_lines).encode("utf-8")).hexdigest() == before.get("tracked_index_sha256"), "original tracked identity is not its Git tree")
+    need(before.get("detached") is True and before.get("status_porcelain") == []
+         and all(receipt.unchanged(before, identity) for identity in (run.get("after", {}), old.get("before", {}), old.get("after", {}), after)), "before/after original identity differs")
+    need(old.get("label") == original and old.get("head") == head and association.get("head") == head
+         and association.get("tree") == tree and association.get("original_status") == old.get("status")
+         and old.get("status") == "TERMINALITY_OR_IDENTITY_UNPROVEN" and old.get("leg_launched") is True
+         and old.get("pregate_exit") == 0 and old.get("exit") == 3 and old.get("worktree_removed") is False
+         and old.get("identity") == "PROVEN_CLEAN_AND_UNCHANGED" and run.get("state") == "TERMINAL"
+         and run.get("identity") == "PROVEN_CLEAN_AND_UNCHANGED" and run.get("label") == original and run.get("exit") == 3
+         and old.get("leg") == args.leg and old.get("target") == args.target
+         and not any(old.get(key) for key in ("native_case", "native_batch_plan", "final_delta_plan")), "original focused qualification differs")
+    frozen = CANON / ".cache/integration/frozen" / original
+    need(Path(association.get("frozen", "")).resolve() == frozen.resolve()
+         and Path(old.get("frozen", "")).resolve() == frozen.resolve()
+         and Path(run.get("worktree", "")).resolve() == frozen.resolve()
+         and Path(association.get("original_receipt", "")).resolve() == old_receipt_path.resolve(), "original frozen/receipt association differs")
+    gate_raw = git_bytes("show", f"{head}:scripts/linux_gate.py")
+    name = "native_admission_original_gate"
+    spec = importlib.util.spec_from_file_location(name, source / "scripts/linux_gate.py")
+    need(spec is not None, "original strict gate unavailable")
+    gate = importlib.util.module_from_spec(spec)
+    sys.modules[name] = gate
+    exec(compile(gate_raw, f"{head}:scripts/linux_gate.py", "exec"), gate.__dict__)  # noqa: S102 -- Exact original stdlib judge from Git, no native dispatch.
+
+    def archive(path: Path, expected_sha256: str) -> dict[str, bytes]:
+        raw = read(path)
+        need(hashlib.sha256(raw).hexdigest() == expected_sha256, "archive bytes changed")
+        with zipfile.ZipFile(io.BytesIO(raw)) as saved:
+            names = saved.namelist()
+            need(len(names) == len(set(names)) and all(gate.snapshot_refusal(name) is None for name in names), "archive member census/path refused")
+            need(saved.testzip() is None, "archive CRC differs")
+            return {name: saved.read(name) for name in names}
+
+    old_archive = CANON / ".cache/integration/run-logs" / f"{original}.zip"
+    capture_archive = CANON / ".cache/integration/run-logs" / f"{args.admit_native_recovery}-CAPTURE.zip"
+    final_archive = CANON / ".cache/integration/run-logs" / f"{args.admit_native_recovery}.zip"
+    need(Path(old.get("archive", "")).resolve() == old_archive.resolve()
+         and Path(association.get("original_archive", "")).resolve() == old_archive.resolve()
+         and old.get("archive_sha256") == association.get("original_archive_sha256")
+         and Path(recovered.get("capture_archive", "")).resolve() == capture_archive.resolve()
+         and Path(recovered.get("archive", "")).resolve() == final_archive.resolve(), "archive association paths differ")
+    original_members = archive(old_archive, old["archive_sha256"])
+    capture_members = archive(capture_archive, recovered["capture_archive_sha256"])
+    final_members = archive(final_archive, recovered["archive_sha256"])
+    for key, raw in cached.copy().items():
+        path = Path(key)
+        if path.parent == recovery_dir and path.name not in {"result.json", "collection.json"}:
+            member = "workflow/" + path.name
+            need(capture_members.get(member) == raw and final_members.get(member) == raw, "captured/final recovery input differs: " + path.name)
+    need(final_members.get("workflow/collection.json") == read(recovery_dir / "collection.json"), "final recovery metadata changed")
+    for archived, remote_removed in ((capture_members, False), (final_members, True)):
+        collection = json.loads(archived["workflow/collection.json"])
+        need(collection.get("label") == args.admit_native_recovery and collection.get("association") == association
+             and collection.get("qualification") == "DATA_ONLY" and collection.get("phase_accepted") is False
+             and collection.get("pytest_leg_accepted") is False and collection.get("leg_launched") is False
+             and collection.get("automatic_wait_or_relaunch") is False and collection.get("remote_removed") is remote_removed
+             and collection.get("worktree_removed") is False
+             and all(collection.get(key) == recovered.get(key) for key in ("original_owner", "original_job_sha256", "native_verdict", "strict_findings")), "capture/final collection lifecycle differs")
+    original_pins = association.get("original_inputs", {})
+    need(bool(original_pins), "original input pins missing")
+    for key, digest in original_pins.items():
+        path = Path(key)
+        if path.is_relative_to(frozen):
+            relative = path.relative_to(frozen)
+            if relative.as_posix() == "scripts/linux_gate.py":
+                need(hashlib.sha256(gate_raw).hexdigest() == digest, "original gate Git bytes differ")
+                continue
+            prefix = Path(".cache/linux-gate") / original
+            need(relative.is_relative_to(prefix), "unsupported removed source input")
+            suffix = relative.relative_to(prefix).as_posix()
+            for members, member in ((original_members, "linux-gate/" + suffix), (capture_members, f"linux-gate/{original}/" + suffix), (final_members, f"linux-gate/{original}/" + suffix)):
+                need(member in members and hashlib.sha256(members[member]).hexdigest() == digest, "removed source evidence/archive differs")
+        else:
+            need(path.is_relative_to(old_dir) or path == old_archive
+                 or (path.parent == old_receipt_path.parent and path.name.startswith(original + ".")), "unsupported original evidence path")
+            need(hashlib.sha256(read(path)).hexdigest() == digest, "original input changed")
+    need(original_members.get(f"receipts/{original}.json") == run_raw
+         and capture_members.get(f"receipts/{original}.json") == run_raw
+         and final_members.get(f"receipts/{original}.json") == run_raw, "original receipt archive bytes differ")
+    summaries = [name for name in original_members if name.startswith("linux-gate/run-") and name.endswith("/summary.json")]
+    need(len(summaries) == 1, "one original summary required")
+    host_summary = json.loads(original_members[summaries[0]])
+    transport = json.loads(original_members[summaries[0].rsplit("/", 1)[0] + "/transport.json"])
+    need(host_summary.get("label") == original and host_summary.get("head") == head
+         and host_summary.get("verdict") == "INFRA" and host_summary.get("router", {}).get("removed") is False
+         and transport.get("ssh_exit") == 255 and transport.get("matched_original_completion") is False
+         and transport.get("automatic_wait_or_relaunch") is False, "original courier disposition differs")
+    native_raw = read(recovery_dir / "router-result.json")
+    native = json.loads(native_raw)
+    captured_job_raw = read(recovery_dir / "transport-job.json")
+    captured_job = json.loads(captured_job_raw)
+    owner = json.loads(read(recovery_dir / "transport-owner.json"))
+    job, files, key = gate._loaded_job(captured_job)
+    required = old.get("required")
+    need(job.mode == "pytest" and not job.root_control and job.leg == args.leg and job.target == args.target
+         and list(job.args) == required and old.get("scope_plan") == run.get("scope", {}).get("scope_plan")
+         and run.get("scope", {}).get("required") == required and run.get("scope", {}).get("platform") == "native"
+         and run.get("command") == ["scripts/linux_gate.py", "router-pytest", "--leg", args.leg, "--label", original, "--target", args.target, "--", *(required or [])], "original execution argv/scope differs")
+    pre_raw = read(old_dir / "pregate.stdout.txt")
+    pre_text = pre_raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    process = json.loads(read(old_dir / "pregate.process.json"))
+    need(process.get("terminal") is True and process.get("exit") == 0
+         and any(line.startswith("PREGATE GREEN ") for line in pre_text.splitlines())
+         and old.get("scope_plan", {}).get("source_head") == head and old.get("scope_plan", {}).get("source_tree") == tree
+         and old.get("scope_plan", {}).get("pregate_stdout_sha256") == hashlib.sha256(pre_text.encode("utf-8")).hexdigest()
+         and original_members.get("workflow/pregate.stdout.txt") == pre_raw, "original pre-gate scope/source differs")
+    venv_digest = hashlib.sha256()
+    for lock in gate.IMAGE_LOCKS:
+        need(gate.snapshot_refusal(lock) is None, "original lock path refused")
+        venv_digest.update(hashlib.sha256(git_bytes("show", f"{head}:{lock}")).digest())
+    expected_document = gate.job_document(original, job, venv=venv_digest.hexdigest())
+    expected_target = gate.target_record(gate.RouterTarget(host=gate.ROUTER_TEST_TARGETS[args.target][0], name=args.target))
+    original_run = gate.validate_run(association.get("original_run", ""))
+    need(captured_job == {**expected_document, "files": files} and association.get("job_document") == expected_document
+         and files == before["tracked_files"] == host_summary.get("pack", {}).get("files") == association.get("pack", {}).get("files")
+         and key == venv_digest.hexdigest() and association.get("target") == expected_target
+         and host_summary.get("target") == expected_target and transport.get("target") == expected_target
+         and transport.get("original_run") == original_run and original_run.startswith(original + "-")
+         and host_summary.get("router", {}).get("host") == expected_target["host"]
+         and host_summary.get("router", {}).get("run") == f"{gate.ROUTER_RUNS}/{original_run}"
+         and native.get("complete") is True and native.get("machine") == gate.ROUTER_MACHINE
+         and native.get("router", {}).get("run") == original_run, "complete original job/target/source/result differs")
+    need(set(owner) == {"pgid", "leader_start"} and all(type(value) is int and value > 0 for value in owner.values())
+         and owner["pgid"] > 1 and recovered.get("original_owner") == owner
+         and recovered.get("original_job_sha256") == hashlib.sha256(captured_job_raw).hexdigest(), "owned cleanup job/owner differs")
+    findings = gate.router_findings(job, native)
+    need(recovered.get("strict_findings") == findings
+         and recovered.get("native_verdict") == ("RED" if findings else "GREEN"), "recovered strict findings differ")
+    verdict = "RED" if findings else "GREEN"
+    proof = {
+        "schema": "original-native-execution-admission-v1", "execution_label": original,
+        "recovery_label": args.admit_native_recovery, "head": head, "tree": tree, "base": old["base"],
+        "before": before, "after": after, "original_courier_after": run["after"],
+        "source_identity_basis": "Archived original before/after and R1 captured source identity; R1 unchanged checks passed after collection and cleanup. Observation UTC fields are copied verbatim.",
+        "original_frozen": str(frozen), "execution_command": run["command"], "scope": run["scope"],
+        "target": expected_target, "original_run": original_run, "job": host_summary["job"],
+        "pack": host_summary["pack"], "policy": host_summary["policy"],
+        "original_owner": owner, "original_job_sha256": recovered["original_job_sha256"],
+        "remote_removed": True, "worktree_removed": True, "native_verdict": verdict, "strict_findings": findings,
+        "original_receipt": str(old_receipt_path), "original_qualification": str(old_dir / "result.json"),
+        "recovery_result": str(recovery_dir / "result.json"), "original_status": old["status"],
+        "original_courier_exit": run["exit"], "ssh_exit": transport["ssh_exit"],
+        "input_pins": pins, "original_gate_sha256": hashlib.sha256(gate_raw).hexdigest(),
+    }
+    return proof, native, gate, job
+
+
+def admission_unchanged(proof: dict[str, Any]) -> None:
+    """Immutable original/R1 evidence remains unchanged before publication; no live re-execution."""
+    if any(hashlib.sha256(Path(path).read_bytes()).hexdigest() != digest for path, digest in proof["input_pins"].items()):
+        raise receipt.ReceiptRefusedError("NATIVE_ADMISSION: original/recovery evidence changed; no admission")
+
+
+def admission_write(path: Path, raw: bytes) -> str:
+    """Create one owned immutable artifact exclusively, flush it and verify its literal bytes."""
+    with path.open("xb") as saved:
+        saved.write(raw)
+        saved.flush()
+        os.fsync(saved.fileno())
+    if path.read_bytes() != raw:
+        raise receipt.ReceiptRefusedError("NATIVE_ADMISSION: immutable artifact readback differs")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def admission_commit_complete(staged: Path, canonical: Path, expected_sha256: str) -> bool:
+    """Read-only interruption inspection; only our exact hard-linked record completed commit."""
+    try:
+        if canonical.is_symlink() or canonical.is_junction():
+            return False
+        return os.path.samefile(staged, canonical) and hashlib.sha256(canonical.read_bytes()).hexdigest() == expected_sha256
+    except FileNotFoundError:
+        return False
+
+
+def admit_native_recovery(args: argparse.Namespace, source: Path, output: Path) -> int:
+    """Seal all evidence first; atomic exclusive canonical receipt publication commits it."""
+    canonical_receipt = CANON / ".cache/integration/receipts" / f"{args.label}.json"
+    for path in (output, CANON / ".cache/integration/diagnostics" / args.label,
+                 CANON / ".cache/integration/run-logs" / f"{args.label}.zip",
+                 CANON / ".cache/integration/frozen" / args.label, CANON / ".cache/linux-gate" / args.label):
+        if receipt.present(path):
+            raise receipt.ReceiptRefusedError("LABEL_USED: preserve existing native admission evidence")
+    if any(p.name.startswith(args.label + ".") for p in canonical_receipt.parent.iterdir()):
+        raise receipt.ReceiptRefusedError("LABEL_USED: preserve existing admission receipt files")
+    proof, native, gate, job = admission_context(args, source)
+    invocation = receipt.ident(source)
+    command = [str(Path(__file__)), str(source), args.label, "--leg", args.leg, "--target", args.target, "--admit-native-recovery", args.admit_native_recovery]
+    verdict = proof["native_verdict"]
+    result_line = f"{verdict} {args.label}: admitted original execution {proof['execution_label']} at {proof['head']}; no new native execution"
+    record = {
+        "schema": "original-native-admission-receipt-v1", "label": args.label,
+        "state": "TERMINAL", "identity": "PROVEN_CLEAN_AND_UNCHANGED", "exit": 1 if verdict == "RED" else 0,
+        "before": proof["before"], "after": proof["after"], "command": command,
+        "command_kind": "LOCAL_ADMISSION_ONLY", "scope": proof["scope"], "result_lines": [result_line],
+        "qualification": "RECOVERED_ORIGINAL_FOCUSED_LEG", "original_execution_only": True,
+        "phase_accepted": False, "execution_label": proof["execution_label"],
+        "execution_command": proof["execution_command"], "original_courier_exit": proof["original_courier_exit"],
+        "ssh_exit": proof["ssh_exit"], "recovery_label": args.admit_native_recovery,
+        "new_native_execution": False, "admission_source": {"path": str(source), "identity": invocation},
+        "admission_result": str(output / "result.json"),
+        "publication_contract": "This canonical TERMINAL record is effective only as the exact exclusive atomic receipt commit declared by admission_result.commit_condition; that immutable result stays ADMISSION_READY.",
+    }
+    summary = {
+        **native, "label": args.label, "head": proof["head"], "tree": proof["tree"],
+        "verdict": verdict, "findings": proof["strict_findings"], "job": proof["job"],
+        "target": proof["target"], "pack": proof["pack"], "policy": proof["policy"],
+        "router": {**native["router"], "host": proof["target"]["host"], "run": f"{gate.ROUTER_RUNS}/{proof['original_run']}", "removed": True},
+        "qualification": "RECOVERED_ORIGINAL_FOCUSED_LEG", "original_execution_only": True,
+        "execution_label": proof["execution_label"], "recovery_label": args.admit_native_recovery,
+        "new_native_execution": False, "original_courier_exit": proof["original_courier_exit"], "ssh_exit": proof["ssh_exit"],
+        "phase_accepted": False,
+    }
+    data = {
+        "schema": "original-native-admission-result-v1", "label": args.label,
+        "status": "ADMISSION_READY", "qualification": "RECOVERED_ORIGINAL_FOCUSED_LEG",
+        "admitted_verdict": verdict, "on_commit_status": verdict, "on_commit_exit": record["exit"],
+        "head": proof["head"], "tree": proof["tree"], "base": proof["base"],
+        "leg": job.leg, "target": job.target, "before": proof["before"], "after": proof["after"],
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED", "scope_plan": proof["scope"]["scope_plan"],
+        "required": proof["scope"]["required"], "receipt": str(canonical_receipt),
+        "execution_label": proof["execution_label"], "recovery_label": args.admit_native_recovery,
+        "original_execution_only": True, "current_source_qualified": False, "phase_accepted": False,
+        "leg_launched": False, "new_native_execution": False,
+        "admission_source": {"path": str(source), "identity": invocation}, "command": command,
+        "remote_removed": True, "worktree_removed": True, "native_verdict": verdict,
+        "disclosure": "Local admission of the archived original execution after delayed collection. Original UNKNOWN and R1 DATA_ONLY remain unchanged; no current-source, whole-train, batch or phase acceptance.",
+    }
+    output.mkdir(parents=True, exist_ok=False)
+    staged = output / "receipt.json"
+    staged_sha256 = ""
+    try:
+        sealed: dict[Path, str] = {}
+
+        def save(name: str, value: object) -> str:
+            path = output / name
+            digest = admission_write(path, (json.dumps(value, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+            sealed[path] = digest
+            return digest
+
+        save("admission-proof.json", proof)
+        save("summary.json", summary)
+        staged_sha256 = save("receipt.json", record)
+        save("native-result.json", native)
+        observed = gate.observe({"router": {"steps": native.get("steps", {})}})
+        about = {"label": args.label, "run": proof["original_run"], "head": proof["head"]}
+        save("observed-results.json", gate.observed_results(observed, about))
+        save("failures.json", {**about, "failures": gate.failure_evidence(observed)})
+        admission_unchanged(proof)
+        archive, digest = archive_logs(output, output, args.label, include_receipts=False)
+        data.update(archive=str(archive), archive_sha256=digest)
+        data["commit_condition"] = {
+            "kind": "ATOMIC_EXCLUSIVE_CANONICAL_RECEIPT", "canonical_receipt": str(canonical_receipt),
+            "prepared_receipt": str(staged), "receipt_sha256": staged_sha256,
+            "effective_status": verdict,
+            "condition": "Qualification becomes effective only when the canonical TERMINAL receipt exists with these exact staged bytes after every required proof/archive/result write and verification. ADMISSION_READY alone is not acceptance; no post-commit metadata rewrite occurs.",
+        }
+        save("result.json", data)
+        admission_unchanged(proof)
+        if any(hashlib.sha256(path.read_bytes()).hexdigest() != expected for path, expected in sealed.items()) or hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
+            raise receipt.ReceiptRefusedError("NATIVE_ADMISSION: sealed proof/result/archive changed before commit")
+        print(json.dumps(data), flush=True)  # Prepared, explicitly conditional metadata; stdout failure cannot publish.
+        os.link(staged, canonical_receipt, follow_symlinks=False)  # Final atomic no-overwrite commit; no post-commit writes/readbacks.
+        return record["exit"]
+    except BaseException as error:  # noqa: BLE001 -- Preserve cancellation and every already-completed publication.
+        completed: bool | None = None
+        try:
+            completed = admission_commit_complete(staged, canonical_receipt, staged_sha256)
+        except BaseException as inspection_error:  # noqa: BLE001 -- Keep the original failure primary and never remove a possible commit.
+            error.add_note(f"admission commit inspection: {type(inspection_error).__name__}: {inspection_error}")
+        if completed:
+            error.add_note("Native admission canonical receipt commit already completed; immutable result and qualification authority are preserved.")
+        else:
+            outcome = {
+                "schema": "native-admission-publication-outcome-v1", "label": args.label,
+                "status": "ADMISSION_CANCELLED_BEFORE_COMMIT" if isinstance(error, (KeyboardInterrupt, SystemExit)) and completed is False else "ADMISSION_PUBLICATION_UNPROVEN",
+                "canonical_commit_completed": completed, "qualification_effective": False if completed is False else None,
+                "original_error": type(error).__name__, "detail": str(error),
+                "receipt": str(canonical_receipt), "sealed_artifacts_rewritten": False,
+            }
+            try:
+                admission_write(output / "publication-outcome.json", (json.dumps(outcome, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+            except BaseException as persistence_error:  # noqa: BLE001 -- A failed side record cannot replace the original cancellation/error.
+                error.add_note(f"admission publication outcome persistence: {type(persistence_error).__name__}: {persistence_error}")
+        raise
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 -- One qualification state transition with explicit failure preservation.
     args = options(argv)
     source = args.source.resolve(strict=True)
@@ -875,6 +1232,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     output = CANON / ".cache/integration" / area / args.label
     if not output.resolve().is_relative_to(CANON.resolve()):
         raise RuntimeError("output path outside canonical workspace")
+    if args.admit_native_recovery:
+        return admit_native_recovery(args, source, output)
     if args.recover_native:
         return recover_native(args, source, output)
     if args.join_final_delta:

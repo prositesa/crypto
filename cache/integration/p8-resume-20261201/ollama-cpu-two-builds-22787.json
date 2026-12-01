@@ -1,0 +1,720 @@
+{
+  "scope": "Offline CPU server build only; no ARM binary execution, installation or phase acceptance",
+  "head": "22787e650fd63c6de48530cb186adbede2a77258",
+  "builder_sha256": "73b52876ae581fe4a7ac99314c9857e1721f943a02f5592df6aacb0c23f801d6",
+  "image": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+  "platform": "linux/amd64",
+  "network": "none",
+  "memory": "2g",
+  "cpus": "2",
+  "vendor_executed": false,
+  "installed_tree_measured": false,
+  "builds": [
+    {
+      "container": "p8-ollama-cpu-22787-build-1",
+      "started_utc": "2026-12-01T07:57:57.750645+00:00",
+      "exit": 0,
+      "seconds": 72.331,
+      "finished_utc": "2026-12-01T07:59:10.092158+00:00",
+      "stdout": "{\n  \"artifact_bytes\": 51118080,\n  \"artifact_sha256\": \"3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a\",\n  \"bundle_bytes\": 18631274,\n  \"bundle_sha256\": \"2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce\",\n  \"candidate_installed_tree_sha256\": \"7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb\",\n  \"executed\": false,\n  \"format\": \"trader.cli-bundle.v1\",\n  \"installed\": false,\n  \"installed_tree_format\": \"brain.cli.tree.v2\",\n  \"installed_tree_measured\": false,\n  \"provider\": \"ollama\",\n  \"signature_verified\": false,\n  \"status\": \"BUNDLE_BUILT_RUNTIME_OPEN\",\n  \"tar_bytes\": 51138560,\n  \"tar_sha256\": \"bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef\",\n  \"tree_sha256\": \"a8865a6d067140409c837dd3084cced4509e6c3d562ca4e2963ebf666b47fd07\",\n  \"vendor_archive_bytes\": 1558419074,\n  \"vendor_archive_sha256\": \"5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8\",\n  \"version\": \"0.40.3\"\n}\n",
+      "stderr": "",
+      "builder_report": {
+        "artifact_bytes": 51118080,
+        "artifact_sha256": "3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a",
+        "bundle_bytes": 18631274,
+        "bundle_sha256": "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce",
+        "candidate_installed_tree_sha256": "7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb",
+        "executed": false,
+        "format": "trader.cli-bundle.v1",
+        "installed": false,
+        "installed_tree_format": "brain.cli.tree.v2",
+        "installed_tree_measured": false,
+        "provider": "ollama",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 51138560,
+        "tar_sha256": "bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef",
+        "tree_sha256": "a8865a6d067140409c837dd3084cced4509e6c3d562ca4e2963ebf666b47fd07",
+        "vendor_archive_bytes": 1558419074,
+        "vendor_archive_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+        "version": "0.40.3"
+      },
+      "bytes": 18631274,
+      "sha256": "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce",
+      "container_removed": true
+    },
+    {
+      "container": "p8-ollama-cpu-22787-build-2",
+      "started_utc": "2026-12-01T07:59:10.131079+00:00",
+      "exit": 0,
+      "seconds": 54.686,
+      "finished_utc": "2026-12-01T08:00:04.818154+00:00",
+      "stdout": "{\n  \"artifact_bytes\": 51118080,\n  \"artifact_sha256\": \"3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a\",\n  \"bundle_bytes\": 18631274,\n  \"bundle_sha256\": \"2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce\",\n  \"candidate_installed_tree_sha256\": \"7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb\",\n  \"executed\": false,\n  \"format\": \"trader.cli-bundle.v1\",\n  \"installed\": false,\n  \"installed_tree_format\": \"brain.cli.tree.v2\",\n  \"installed_tree_measured\": false,\n  \"provider\": \"ollama\",\n  \"signature_verified\": false,\n  \"status\": \"BUNDLE_BUILT_RUNTIME_OPEN\",\n  \"tar_bytes\": 51138560,\n  \"tar_sha256\": \"bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef\",\n  \"tree_sha256\": \"a8865a6d067140409c837dd3084cced4509e6c3d562ca4e2963ebf666b47fd07\",\n  \"vendor_archive_bytes\": 1558419074,\n  \"vendor_archive_sha256\": \"5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8\",\n  \"version\": \"0.40.3\"\n}\n",
+      "stderr": "",
+      "builder_report": {
+        "artifact_bytes": 51118080,
+        "artifact_sha256": "3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a",
+        "bundle_bytes": 18631274,
+        "bundle_sha256": "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce",
+        "candidate_installed_tree_sha256": "7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb",
+        "executed": false,
+        "format": "trader.cli-bundle.v1",
+        "installed": false,
+        "installed_tree_format": "brain.cli.tree.v2",
+        "installed_tree_measured": false,
+        "provider": "ollama",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 51138560,
+        "tar_sha256": "bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef",
+        "tree_sha256": "a8865a6d067140409c837dd3084cced4509e6c3d562ca4e2963ebf666b47fd07",
+        "vendor_archive_bytes": 1558419074,
+        "vendor_archive_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+        "version": "0.40.3"
+      },
+      "bytes": 18631274,
+      "sha256": "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce",
+      "container_removed": true
+    }
+  ],
+  "full_byte_comparison_equal": true,
+  "manifest": {
+    "artifact_bytes": 51118080,
+    "artifact_format": "ollama-cpu-tar",
+    "artifact_path": "artifact/ollama-linux-arm64-cpu.tar",
+    "artifact_sha256": "3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a",
+    "binary_bytes": 27537032,
+    "binary_sha256": "764bab3d8cc4cff8293e7a210f5bbee7504e8758677bb142fb5fa424eac8c76d",
+    "candidate_installed_tree_inventory": [
+      [
+        "bin",
+        "dir",
+        365,
+        0,
+        null,
+        null
+      ],
+      [
+        "bin/ollama",
+        "file",
+        365,
+        27537032,
+        "764bab3d8cc4cff8293e7a210f5bbee7504e8758677bb142fb5fa424eac8c76d",
+        null
+      ],
+      [
+        "lib",
+        "dir",
+        365,
+        0,
+        null,
+        null
+      ],
+      [
+        "lib/ollama",
+        "dir",
+        365,
+        0,
+        null,
+        null
+      ],
+      [
+        "lib/ollama/CPP_HTTPLIB_LICENSE",
+        "file",
+        292,
+        1075,
+        "4b45cbe16d7b71b89ae6127e26e0d90a029198ca5e958ad8e3d0b8bbed364d8b",
+        null
+      ],
+      [
+        "lib/ollama/GO_LICENSE",
+        "file",
+        292,
+        122002,
+        "330ea986961303555be243b2380215986a10b34503058b739a83eae4590c0db2",
+        null
+      ],
+      [
+        "lib/ollama/LLAMA_CPP_LICENSE",
+        "file",
+        292,
+        1078,
+        "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+        null
+      ],
+      [
+        "lib/ollama/LLAMA_CPP_VENDORS_LICENSE",
+        "file",
+        292,
+        7257,
+        "eb17b411e39c75c4ac40916d66e39287ee9723b8bbe54daf020fc27acf670c11",
+        null
+      ],
+      [
+        "lib/ollama/libggml-base.so",
+        "symlink",
+        511,
+        0,
+        null,
+        "libggml-base.so.0"
+      ],
+      [
+        "lib/ollama/libggml-base.so.0",
+        "symlink",
+        511,
+        0,
+        null,
+        "libggml-base.so.0.25.3"
+      ],
+      [
+        "lib/ollama/libggml-base.so.0.25.3",
+        "file",
+        365,
+        858848,
+        "b2fb050fee404d487647692ee89491e55161af77470c68e25dbbbb0018d0691d",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv8.0_1.so",
+        "file",
+        292,
+        923952,
+        "2cdec5744078255855180eb1b60541600c1e063c90837218eeec3e3c628848b8",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv8.2_1.so",
+        "file",
+        292,
+        923624,
+        "090c77bc3f5cfe540e2254101a51dc841730c8e81c5dc2b7dc1e756438e8259f",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv8.2_2.so",
+        "file",
+        292,
+        923624,
+        "75001272951d0a3658ec2ceae2ba058242dbc3b6650991f94e033f93c6ab4d3e",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv8.2_3.so",
+        "file",
+        292,
+        923616,
+        "f9a0d632d8db5321a76c6e09579ed19bbfa9c0ad1c567f77f6eea74d2d2ecb36",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv8.6_1.so",
+        "file",
+        292,
+        989104,
+        "998aa2b70b31ec0d37534e4f3df20120804f6e1811e27cc9a44a1ae075edc973",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv8.6_2.so",
+        "file",
+        292,
+        989104,
+        "ae0e5ccf49d259066ddaebf1c78baa603041592e10cdf5f2e7509d9e422e9480",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv9.2_1.so",
+        "file",
+        292,
+        989104,
+        "86ba578b01b9f515743c091ddd3edc4da730bc6cdafd6b9271b0a50a9a9877db",
+        null
+      ],
+      [
+        "lib/ollama/libggml-cpu-armv9.2_2.so",
+        "file",
+        292,
+        989104,
+        "9c1600f453b480b94ea014c15a30a9afe43abdc3b3c7e33b7a620b9b1b4a2460",
+        null
+      ],
+      [
+        "lib/ollama/libggml.so",
+        "symlink",
+        511,
+        0,
+        null,
+        "libggml.so.0"
+      ],
+      [
+        "lib/ollama/libggml.so.0",
+        "symlink",
+        511,
+        0,
+        null,
+        "libggml.so.0.25.3"
+      ],
+      [
+        "lib/ollama/libggml.so.0.25.3",
+        "file",
+        365,
+        266216,
+        "cb08a1f1e648bc0eb74af9a514c3b6f38ad0442aaadeadf2d02379d546b09564",
+        null
+      ],
+      [
+        "lib/ollama/libgomp.so.1",
+        "symlink",
+        511,
+        0,
+        null,
+        "libgomp.so.1.0.0"
+      ],
+      [
+        "lib/ollama/libgomp.so.1.0.0",
+        "file",
+        365,
+        271576,
+        "dcaa4144d27ab688136c07e76af932b35bd71ee57a2f51e377ca003650c1589e",
+        null
+      ],
+      [
+        "lib/ollama/libllama-common.so",
+        "symlink",
+        511,
+        0,
+        null,
+        "libllama-common.so.0"
+      ],
+      [
+        "lib/ollama/libllama-common.so.0",
+        "symlink",
+        511,
+        0,
+        null,
+        "libllama-common.so.0.5.0"
+      ],
+      [
+        "lib/ollama/libllama-common.so.0.5.0",
+        "file",
+        365,
+        4614416,
+        "81cb8a0fe1c332b1de423a4355d370ec3b27368268bbdabc6998e0723da46e70",
+        null
+      ],
+      [
+        "lib/ollama/libllama-quantize-impl.so",
+        "file",
+        365,
+        68560,
+        "61068e66f57177a20ad3de0f47be86abb23396695aa179e81da4adc80145591f",
+        null
+      ],
+      [
+        "lib/ollama/libllama-server-impl.so",
+        "file",
+        365,
+        3168584,
+        "f7afb1692f2889c13c453139646d8d580f65b1db0f8129432e30f3ee35311490",
+        null
+      ],
+      [
+        "lib/ollama/libllama.so",
+        "symlink",
+        511,
+        0,
+        null,
+        "libllama.so.0"
+      ],
+      [
+        "lib/ollama/libllama.so.0",
+        "symlink",
+        511,
+        0,
+        null,
+        "libllama.so.0.5.0"
+      ],
+      [
+        "lib/ollama/libllama.so.0.5.0",
+        "file",
+        365,
+        3763160,
+        "fd2098e972710b8c47f103c2116068bf4dbf2df1e3ac18398b1c9f54cf8e024b",
+        null
+      ],
+      [
+        "lib/ollama/libmtmd.so",
+        "symlink",
+        511,
+        0,
+        null,
+        "libmtmd.so.0"
+      ],
+      [
+        "lib/ollama/libmtmd.so.0",
+        "symlink",
+        511,
+        0,
+        null,
+        "libmtmd.so.0.5.0"
+      ],
+      [
+        "lib/ollama/libmtmd.so.0.5.0",
+        "file",
+        365,
+        1385096,
+        "1e67a8e857d2b5f6d4c18408576e72bace900ce1d97bf9af7295190ca7dfb3c3",
+        null
+      ],
+      [
+        "lib/ollama/libomp.so",
+        "file",
+        365,
+        1231728,
+        "e72f4eb0b96691939dffe113df0c7016dfb560de28500171bf1bbfdc7ab0c819",
+        null
+      ],
+      [
+        "lib/ollama/llama-quantize",
+        "file",
+        365,
+        68384,
+        "613be255b4ce9e05a3c27d42f100a867a2a26059994c2681ffa294347bb243d2",
+        null
+      ],
+      [
+        "lib/ollama/llama-server",
+        "file",
+        365,
+        68384,
+        "f6e05586c5e7dd2110b2d8efadf23ff3b081dcdd53be67cfd32884af7b476163",
+        null
+      ]
+    ],
+    "candidate_installed_tree_sha256": "7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb",
+    "executed": false,
+    "format": "trader.cli-bundle.v1",
+    "installed": false,
+    "installed_tree_format": "brain.cli.tree.v2",
+    "installed_tree_measured": false,
+    "member_name": "bin/ollama",
+    "platform": "linux-arm64",
+    "provider": "ollama",
+    "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+    "signature_verified": false,
+    "source_url": "https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst",
+    "tree_format": "trader.cli-tree.v2",
+    "tree_inventory": [
+      {
+        "bytes": 0,
+        "kind": "dir",
+        "mode": "0555",
+        "path": "bin",
+        "sha256": null,
+        "target": null
+      },
+      {
+        "bytes": 27537032,
+        "kind": "file",
+        "mode": "0555",
+        "path": "bin/ollama",
+        "sha256": "764bab3d8cc4cff8293e7a210f5bbee7504e8758677bb142fb5fa424eac8c76d",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "dir",
+        "mode": "0555",
+        "path": "lib",
+        "sha256": null,
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "dir",
+        "mode": "0555",
+        "path": "lib/ollama",
+        "sha256": null,
+        "target": null
+      },
+      {
+        "bytes": 1075,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/CPP_HTTPLIB_LICENSE",
+        "sha256": "4b45cbe16d7b71b89ae6127e26e0d90a029198ca5e958ad8e3d0b8bbed364d8b",
+        "target": null
+      },
+      {
+        "bytes": 122002,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/GO_LICENSE",
+        "sha256": "330ea986961303555be243b2380215986a10b34503058b739a83eae4590c0db2",
+        "target": null
+      },
+      {
+        "bytes": 1078,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/LLAMA_CPP_LICENSE",
+        "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+        "target": null
+      },
+      {
+        "bytes": 7257,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/LLAMA_CPP_VENDORS_LICENSE",
+        "sha256": "eb17b411e39c75c4ac40916d66e39287ee9723b8bbe54daf020fc27acf670c11",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libggml-base.so",
+        "sha256": null,
+        "target": "libggml-base.so.0"
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libggml-base.so.0",
+        "sha256": null,
+        "target": "libggml-base.so.0.25.3"
+      },
+      {
+        "bytes": 858848,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libggml-base.so.0.25.3",
+        "sha256": "b2fb050fee404d487647692ee89491e55161af77470c68e25dbbbb0018d0691d",
+        "target": null
+      },
+      {
+        "bytes": 923952,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv8.0_1.so",
+        "sha256": "2cdec5744078255855180eb1b60541600c1e063c90837218eeec3e3c628848b8",
+        "target": null
+      },
+      {
+        "bytes": 923624,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv8.2_1.so",
+        "sha256": "090c77bc3f5cfe540e2254101a51dc841730c8e81c5dc2b7dc1e756438e8259f",
+        "target": null
+      },
+      {
+        "bytes": 923624,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv8.2_2.so",
+        "sha256": "75001272951d0a3658ec2ceae2ba058242dbc3b6650991f94e033f93c6ab4d3e",
+        "target": null
+      },
+      {
+        "bytes": 923616,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv8.2_3.so",
+        "sha256": "f9a0d632d8db5321a76c6e09579ed19bbfa9c0ad1c567f77f6eea74d2d2ecb36",
+        "target": null
+      },
+      {
+        "bytes": 989104,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv8.6_1.so",
+        "sha256": "998aa2b70b31ec0d37534e4f3df20120804f6e1811e27cc9a44a1ae075edc973",
+        "target": null
+      },
+      {
+        "bytes": 989104,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv8.6_2.so",
+        "sha256": "ae0e5ccf49d259066ddaebf1c78baa603041592e10cdf5f2e7509d9e422e9480",
+        "target": null
+      },
+      {
+        "bytes": 989104,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv9.2_1.so",
+        "sha256": "86ba578b01b9f515743c091ddd3edc4da730bc6cdafd6b9271b0a50a9a9877db",
+        "target": null
+      },
+      {
+        "bytes": 989104,
+        "kind": "file",
+        "mode": "0444",
+        "path": "lib/ollama/libggml-cpu-armv9.2_2.so",
+        "sha256": "9c1600f453b480b94ea014c15a30a9afe43abdc3b3c7e33b7a620b9b1b4a2460",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libggml.so",
+        "sha256": null,
+        "target": "libggml.so.0"
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libggml.so.0",
+        "sha256": null,
+        "target": "libggml.so.0.25.3"
+      },
+      {
+        "bytes": 266216,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libggml.so.0.25.3",
+        "sha256": "cb08a1f1e648bc0eb74af9a514c3b6f38ad0442aaadeadf2d02379d546b09564",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libgomp.so.1",
+        "sha256": null,
+        "target": "libgomp.so.1.0.0"
+      },
+      {
+        "bytes": 271576,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libgomp.so.1.0.0",
+        "sha256": "dcaa4144d27ab688136c07e76af932b35bd71ee57a2f51e377ca003650c1589e",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libllama-common.so",
+        "sha256": null,
+        "target": "libllama-common.so.0"
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libllama-common.so.0",
+        "sha256": null,
+        "target": "libllama-common.so.0.5.0"
+      },
+      {
+        "bytes": 4614416,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libllama-common.so.0.5.0",
+        "sha256": "81cb8a0fe1c332b1de423a4355d370ec3b27368268bbdabc6998e0723da46e70",
+        "target": null
+      },
+      {
+        "bytes": 68560,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libllama-quantize-impl.so",
+        "sha256": "61068e66f57177a20ad3de0f47be86abb23396695aa179e81da4adc80145591f",
+        "target": null
+      },
+      {
+        "bytes": 3168584,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libllama-server-impl.so",
+        "sha256": "f7afb1692f2889c13c453139646d8d580f65b1db0f8129432e30f3ee35311490",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libllama.so",
+        "sha256": null,
+        "target": "libllama.so.0"
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libllama.so.0",
+        "sha256": null,
+        "target": "libllama.so.0.5.0"
+      },
+      {
+        "bytes": 3763160,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libllama.so.0.5.0",
+        "sha256": "fd2098e972710b8c47f103c2116068bf4dbf2df1e3ac18398b1c9f54cf8e024b",
+        "target": null
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libmtmd.so",
+        "sha256": null,
+        "target": "libmtmd.so.0"
+      },
+      {
+        "bytes": 0,
+        "kind": "symlink",
+        "mode": "0777",
+        "path": "lib/ollama/libmtmd.so.0",
+        "sha256": null,
+        "target": "libmtmd.so.0.5.0"
+      },
+      {
+        "bytes": 1385096,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libmtmd.so.0.5.0",
+        "sha256": "1e67a8e857d2b5f6d4c18408576e72bace900ce1d97bf9af7295190ca7dfb3c3",
+        "target": null
+      },
+      {
+        "bytes": 1231728,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/libomp.so",
+        "sha256": "e72f4eb0b96691939dffe113df0c7016dfb560de28500171bf1bbfdc7ab0c819",
+        "target": null
+      },
+      {
+        "bytes": 68384,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/llama-quantize",
+        "sha256": "613be255b4ce9e05a3c27d42f100a867a2a26059994c2681ffa294347bb243d2",
+        "target": null
+      },
+      {
+        "bytes": 68384,
+        "kind": "file",
+        "mode": "0555",
+        "path": "lib/ollama/llama-server",
+        "sha256": "f6e05586c5e7dd2110b2d8efadf23ff3b081dcdd53be67cfd32884af7b476163",
+        "target": null
+      }
+    ],
+    "tree_sha256": "a8865a6d067140409c837dd3084cced4509e6c3d562ca4e2963ebf666b47fd07",
+    "vendor_archive_bytes": 1558419074,
+    "vendor_archive_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+    "version": "0.40.3"
+  },
+  "status": "MATCH_RUNTIME_OPEN",
+  "builder_stable": true
+}

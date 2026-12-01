@@ -1,0 +1,105 @@
+{
+  "source": "b6454309c71facde44277735ee9c135a12bc5037",
+  "reviewer": "/root/p9_integrated_review",
+  "status": "CLOSED0",
+  "scope": "Integrated PR31 source against current main, continuation repairs, HB controls and four external-reference dispositions",
+  "resolved_findings": [
+    {
+      "subject": "DiscussionEngine.run holds a lock across native waits",
+      "repair": "Synchronous BUSY reservation; await outside locks; release in finally",
+      "control": "Pending actual runtime request, concurrent BUSY, no duplicate preparation/journal effects, cancellation/release, compiled guard-removal mutant"
+    },
+    {
+      "subject": "Score successor selected before original exchange receipt",
+      "repair": "Use prediction.receipt_exch_ms for eligibility; retain cycle time for lineage",
+      "control": "Unchanged original-source boundary control RED, fixed control and ProvPerf controls GREEN28; old scores.py is the exact one-line inverse repair mutant"
+    }
+  ],
+  "accepted_source_properties": [
+    "Read projection preserves historical/backdated selection, ambiguity domains, earliest duplicate log, hidden untimestamped decisions and ProviderBook snapshot ownership",
+    "FINAL calibration material uses exact pre-START snapshots and anonymous role labels; absent FINAL qualification stays UNKNOWN"
+  ],
+  "external_references": {
+    "OpenMausBot": "REFERENCE_ONLY_ACCEPTED",
+    "TradingAgents": "REFERENCE_ONLY_ACCEPTED",
+    "AI Hedge Fund": "REFERENCE_ONLY_ACCEPTED",
+    "HKUDS AI-Trader": "REFERENCE_ONLY_ACCEPTED_AT_PINNED_MIT_REVISION"
+  },
+  "qualification": "OPEN_SEPARATE_RECEIPTS_REQUIRED",
+  "phase_acceptance": "OPEN",
+  "remaining_work_authority": "docs/evidence/phase-9/report.md",
+  "independent_tests_launched": false,
+  "workflow_recovery_review": {
+    "tool": "_wf/claude-85437152/qualify.py",
+    "sha256": "3dc3d4dadea4555222a31f41c2557a863e550f5fac627e971cb10110263fc2ad",
+    "reviewer": "/root/p9_integrated_review",
+    "status": "CLOSED0",
+    "scope": "Bounded --recover-native collection of the original ordinary native SSH255 job; metadata only, no relaunch or qualification promotion",
+    "resolved_findings": [
+      "Persist DATA_ONLY cancellation and cleanup-uncertain metadata in finally while preserving the original KeyboardInterrupt/SystemExit; metadata persistence failures remain attached to the original exception",
+      "Refuse unsupported delta recovery using the actual final_delta_plan metadata field"
+    ],
+    "accepted_properties": [
+      "Validate original source, receipt, pre-gate, selected job, target, transport and archive identity before remote mutation",
+      "Use the original frozen runner's result capture and owner/job-qualified cleanup; active or changed ownership is refused",
+      "Verify the capture archive before native cleanup and keep a separate final association archive",
+      "Preserve original UNPROVEN qualification evidence and keep every recovered observation DATA_ONLY"
+    ],
+    "owner_reported_offline_cancellation_controls": 13,
+    "reviewer_tests_or_ssh_launched": false
+  },
+  "native_recovery_observation": {
+    "observation_source": "Canonical recovery result and local artifact hash verification; no reviewer SSH",
+    "result": ".cache/integration/qualifications/QUAL-P9-CONTINUE-NB-RECOVER-R1/result.json",
+    "result_sha256": "eb2bc8b82738a05d0ab72d3437fdcd6d10196e9c68332222bff4d1f223c9f194",
+    "original_label": "QUAL-P9-CONTINUE-NB",
+    "original_source": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+    "status": "RECOVERED_NATIVE_DATA_ONLY",
+    "qualification": "DATA_ONLY",
+    "native_verdict": "GREEN",
+    "strict_findings": [],
+    "remote_removed": true,
+    "worktree_removed": true,
+    "local_frozen_absence_verified": true,
+    "pytest_leg_accepted": false,
+    "phase_accepted": false,
+    "collection_exit": 0,
+    "capture_archive_sha256": "611571c76a34dcaa7424de5669bab8858648019f67cf099b93ca25d6201cfa81",
+    "final_archive_sha256": "0a33750d071fde1c531db34fa6dc34cff9170921e00974fb535cb6e8e9b224c7",
+    "original_qualification_status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+    "original_qualification_sha256": "3826737ab40798b26592d5c77a89cae7bd8b22b29094f9929d1dc874d0821b88",
+    "original_receipt_sha256": "ae392e0c13c972cde289cad216d4d2c275aed59124bbbbeaba97139943ba287c",
+    "original_archive_sha256": "5d74842d1053831b3c84265f790ad93be390f7e050d536d230e28266c84466f6",
+    "original_qualification_receipt_archive_unchanged": true,
+    "limitation": "Successful collection and owned cleanup do not replace the original interrupted qualification or qualify a repaired source or phase"
+  },
+  "workflow_native_admission_review": {
+    "tool": "_wf/claude-85437152/qualify.py",
+    "sha256": "d92599d56039a44d7abdea6d756b6e09bee3d47d1db3fc6002819ee97828ff53",
+    "reviewer": "/root/p9_integrated_review",
+    "status": "CLOSED0",
+    "scope": "Separate local --admit-native-recovery qualification of only the proven original ordinary focused native execution; no SSH or new test execution",
+    "necessity_audit": {
+      "raw_stream_loss_alone_is_not_disqualifying": true,
+      "existing_contract": "linux_gate._router_run already accepts SSH255 with exact complete original result, owner and job, then requires owned cleanup and router_main strict findings. Later equivalent proof may receive a NEW admission identity without changing any old artifact.",
+      "original_source": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+      "original_unknown_and_r1_data_only_remain_immutable": true
+    },
+    "resolved_findings": [
+      "Canonical receipt publication is the final atomic exclusive commit after all required proof, archive and result writes, fsync/readback, immutable-byte checks and conditional READY stdout flush",
+      "Before-commit failure or cancellation publishes no canonical receipt; after-commit cancellation preserves the already completed exact commit and original exception",
+      "Publication failure records a separate exclusive outcome artifact and never rewrites sealed proof, result or archive files"
+    ],
+    "accepted_properties": [
+      "Revalidate original source commit, tree, tracked identity, original/R1 archives, pre-gate, scope, job, target, native result, owner and proven cleanup using original Git bytes and archived observations",
+      "Current checkout supplies Git lookup and local invocation context only; no current source identity or timestamps are substituted for the original execution",
+      "Local admission command and original execution command/label remain distinct",
+      "Effective GREEN or RED requires the canonical TERMINAL receipt to match the immutable ADMISSION_READY result.commit_condition SHA; READY alone is not acceptance",
+      "The receipt remains RECOVERED_ORIGINAL_FOCUSED_LEG; ordinary P5 whole/batch/current-source consumers do not accept this local admission as those execution types"
+    ],
+    "owner_reported_offline_publication_controls": 42,
+    "owner_reported_windows_atomic_no_overwrite_primitive": "PASS_OWNED_TEMPORARIES_REMOVED",
+    "reviewer_tests_ssh_or_admission_launched": false,
+    "actual_admission_observation": "NOT_EXECUTED_BY_REVIEWER"
+  }
+}

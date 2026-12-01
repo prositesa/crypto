@@ -1,0 +1,73 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-OLLAMA-BUILDER-FFFC-XA",
+ "label": "QUAL-P8-OLLAMA-BUILDER-FFFC-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P8-OLLAMA-BUILDER-FFFC-XA",
+  "--",
+  "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T07:58:40Z",
+  "head": "fffc888a2470f66aca36dbaa0a8996f0e70ebade",
+  "tree": "b93821f847f83be575b077549e161059ca5bb745",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2801,
+  "tracked_index_sha256": "5c3147ee7c1508d1fdf39dc2da14ef912f0123a4b1b7219b5d1fe099f1bb8265"
+ },
+ "after": {
+  "utc": "2026-12-01T07:59:53Z",
+  "head": "fffc888a2470f66aca36dbaa0a8996f0e70ebade",
+  "tree": "b93821f847f83be575b077549e161059ca5bb745",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2801,
+  "tracked_index_sha256": "5c3147ee7c1508d1fdf39dc2da14ef912f0123a4b1b7219b5d1fe099f1bb8265"
+ },
+ "scope": {
+  "base": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py"
+   ],
+   "pregate_stdout_sha256": "f2efd1c8900bbb77555ecf3b4dcca51b1ff68f94944732b4bb95d13f773b8d8f",
+   "source_head": "fffc888a2470f66aca36dbaa0a8996f0e70ebade",
+   "source_tree": "b93821f847f83be575b077549e161059ca5bb745",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-OLLAMA-BUILDER-FFFC-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 335424
+}

@@ -1,0 +1,17 @@
+{
+ "label": "DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026",
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026.zip",
+ "archive_sha256": "6ff73784d36e59f0649bf9db571059f7c04dc3ab582598859cfdb2747c8d3a24",
+ "cause": "Original GUARD_ENTRY proves ENTRY identity; pending order query still exits protect before known-price STOP",
+ "unknown_type_controls": [
+  "gps PASS",
+  "ent without GUARD_ENTRY PASS"
+ ],
+ "prior_evidence": "DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026 retains the untyped initial witness separately"
+}

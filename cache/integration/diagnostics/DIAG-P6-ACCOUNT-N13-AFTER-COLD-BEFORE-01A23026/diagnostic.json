@@ -1,0 +1,37 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-ACCOUNT-N13-AFTER-COLD-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "0aa26c67e06359d2ba4ab023ebb3a47b4735b0aa",
+ "status_before": [
+  " M src/trader/execution/oms.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/recovered_primary.py",
+  " M tests/unit/recon/test_primary_recovery.py",
+  " M tests/unit/service/test_lost_primary_native.py",
+  "?? src/trader_safebox/guard/position_risk.py",
+  "?? tests/safebox/guard/test_lost_primary_cold_production.py",
+  "?? tests/safebox/guard/test_position_risk.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-ACCOUNT-N13-AFTER-COLD-BEFORE-01A23026: pytest-B: 2 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/execution/oms.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/recovered_primary.py",
+  " M tests/unit/recon/test_primary_recovery.py",
+  " M tests/unit/service/test_lost_primary_native.py",
+  "?? src/trader_safebox/guard/position_risk.py",
+  "?? tests/safebox/guard/test_lost_primary_cold_production.py",
+  "?? tests/safebox/guard/test_position_risk.py"
+ ],
+ "head_after": "0aa26c67e06359d2ba4ab023ebb3a47b4735b0aa"
+}

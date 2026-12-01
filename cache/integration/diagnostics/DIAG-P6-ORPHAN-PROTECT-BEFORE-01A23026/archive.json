@@ -1,0 +1,17 @@
+{
+ "label": "DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026",
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "head": "05c510249affb09f6dfdd962c9850072e8766a84",
+ "outcomes": {
+  "failed": 3,
+  "passed": 1
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026.zip",
+ "archive_sha256": "b8ed592248aef8517f90d308c4746cec395e6dcad76f61bf03e6e5c47e801f35",
+ "causes": [
+  "Existing pending ENTRY query failure exits protect before issuing known-price STOP",
+  "External-client signed account position excluded by OWN/ENT/SENT-only recovery"
+ ],
+ "unknown_stop_duplicate_control": "PASS"
+}

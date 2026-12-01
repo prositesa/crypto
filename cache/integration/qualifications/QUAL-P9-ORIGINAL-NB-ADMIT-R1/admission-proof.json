@@ -1,0 +1,185 @@
+{
+ "schema": "original-native-execution-admission-v1",
+ "execution_label": "QUAL-P9-CONTINUE-NB",
+ "recovery_label": "QUAL-P9-CONTINUE-NB-RECOVER-R1",
+ "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+ "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+ "base": "7b7afba3e0e55dacc74d4a5f2b86911d1320da7b",
+ "before": {
+  "utc": "2026-12-01T06:49:20Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "after": {
+  "utc": "2026-12-01T07:45:34Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "original_courier_after": {
+  "utc": "2026-12-01T07:11:17Z",
+  "head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "tree": "2a178287b412e105904b47c2b31671e38a287fae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "853f3bf1ed08c55cb68ce7e0ac0d10fb5c05f4a4cb4d89be990fd67b87294d3a"
+ },
+ "source_identity_basis": "Archived original before/after and R1 captured source identity; R1 unchanged checks passed after collection and cleanup. Observation UTC fields are copied verbatim.",
+ "original_frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-CONTINUE-NB",
+ "execution_command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P9-CONTINUE-NB",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/safebox/attestd/test_protocol.py",
+  "tests/safebox/attestd/test_render.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/service/test_paper_brain_authority.py",
+  "tests/unit/trigger/test_plan_vocab.py"
+ ],
+ "scope": {
+  "base": "7b7afba3e0e55dacc74d4a5f2b86911d1320da7b",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/safebox/attestd/test_protocol.py",
+   "tests/safebox/attestd/test_render.py",
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/unit/brain",
+   "tests/unit/service/test_paper_brain_authority.py",
+   "tests/unit/trigger/test_plan_vocab.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ],
+   "pregate_stdout_sha256": "04dabc71feaed518227db534c93c7f26374b7ace8639515f76757935f5bebc7f",
+   "source_head": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+   "source_tree": "2a178287b412e105904b47c2b31671e38a287fae",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "target": {
+  "name": "test2",
+  "hostname": "trader-test2",
+  "host": "root@172.31.0.4",
+  "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+ },
+ "original_run": "QUAL-P9-CONTINUE-NB-20261201T064927Z",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/architecture",
+   "tests/safebox/attestd/test_protocol.py",
+   "tests/safebox/attestd/test_render.py",
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/unit/brain",
+   "tests/unit/service/test_paper_brain_authority.py",
+   "tests/unit/trigger/test_plan_vocab.py"
+  ],
+  "selections": {
+   "B": [
+    "tests/architecture",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/trigger/test_plan_vocab.py"
+   ]
+  },
+  "floors": {
+   "B": 1
+  }
+ },
+ "pack": {
+  "files": 2790,
+  "directories": 207,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "original_owner": {
+  "pgid": 15973,
+  "leader_start": 4811983
+ },
+ "original_job_sha256": "f0cee290c2eaf7b770eee678d4d8c3eed8b7b09281e86220ed3e0e7dc412926b",
+ "remote_removed": true,
+ "worktree_removed": true,
+ "native_verdict": "GREEN",
+ "strict_findings": [],
+ "original_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.json",
+ "original_qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\result.json",
+ "recovery_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\result.json",
+ "original_status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+ "original_courier_exit": 3,
+ "ssh_exit": 255,
+ "input_pins": {
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\association.json": "ffa8810658d75dc3567f16a71cdbda262fd221f6579e6187d6a960b612bf7277",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\collection.json": "e759f1a091c910156bf5023ea1ef8ba4c7d361ba7752fc4400c20a8c5ca71ce3",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\failures.json": "0f5f0fcbf6d231d963a091ede30e27bc38df1e6ad88d703f36a2a8b8c83405e2",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\observed-results.json": "438d1f42099200b0fdfcd55e66007c29d424acfcb75d1db8eef9489d07404a35",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\result.json": "eb2bc8b82738a05d0ab72d3437fdcd6d10196e9c68332222bff4d1f223c9f194",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\router-result.json": "f1b36f65541175d396818dbe8d684fb4b39671db6305c57716ccb5bdeb23b689",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\transport-job.json": "f0cee290c2eaf7b770eee678d4d8c3eed8b7b09281e86220ed3e0e7dc412926b",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB-RECOVER-R1\\transport-owner.json": "231d34698d705c7233a961ae926d91a3ceb52339a5331c66fae826154f7896fc",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\pregate.process.json": "bb92b729dab1303381cdd78aae3bc1b0cdf6b8a871cb072556ca94a9a9ddd72f",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\pregate.stdout.txt": "f452388ad6a1d2724be41ce7c723eb9c8820ece113a987fe1d6a2d938fd181cd",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\result.json": "3826737ab40798b26592d5c77a89cae7bd8b22b29094f9929d1dc874d0821b88",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CONTINUE-NB\\source.json": "b1563aeabbc0f8f75439c4d9f0b20a116535a6540bf4c5644632292b4fb09daf",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.json": "ae392e0c13c972cde289cad216d4d2c275aed59124bbbbeaba97139943ba287c",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-CONTINUE-NB.zip": "5d74842d1053831b3c84265f790ad93be390f7e050d536d230e28266c84466f6",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-CONTINUE-NB-RECOVER-R1-CAPTURE.zip": "611571c76a34dcaa7424de5669bab8858648019f67cf099b93ca25d6201cfa81",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-CONTINUE-NB-RECOVER-R1.zip": "0a33750d071fde1c531db34fa6dc34cff9170921e00974fb535cb6e8e9b224c7",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.pregate.stdout.txt": "f452388ad6a1d2724be41ce7c723eb9c8820ece113a987fe1d6a2d938fd181cd",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.stdout.txt": "451ceb10de5f49263a7435fdb205d27a9d1b4b1e61e8d5e19d53f4d2c51a943f",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CONTINUE-NB.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "original_gate_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9"
+}

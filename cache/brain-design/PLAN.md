@@ -2075,3 +2075,8 @@ The user resumed P7 on PR204 and assigned trader-test3 (official selector `--tar
 ### AMENDMENT P7-CLOSURE-TEST2-20261201
 
 Use trader-test2 for new Phase 7 native tests. Historical receipts retain their recorded targets. Start Phase 9 when Phase 6 closure is the remaining blocker for Phase 7. See docs/spec/readme-answers.md, P7-CLOSURE-TEST2-20261201, for the decision and PR204 for current evidence.
+
+
+### AMENDMENT P8-LOCAL-MODELS-LLAMA-JACKRONG-GEMMA4E4B-20261201
+
+The user corrects the selected Phase8 local LLMs to Llama 3.2 3B, the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B Q4_K_M and Gemma 4 E4B (confirmed tag gemma4:e4b). Qwen3.5-2B is outside this selected set. This supersedes the model list in the 2026-11-27 addendum and the older Qwen/Llama/Gemma wording in PR246. All three selected models stay installed and loaded together (keep_alive without expiry, OLLAMA_MAX_LOADED_MODELS=3); one serves a local role per cycle. Qualify Gemma own original distribution, pins, licence, schemas/correctness, latency and actual resident total with the bot/CLIs; neither Qwen evidence nor the old 7-9GB estimate qualifies it. Historical Qwen receipts keep their original source/list identities. Tests/install rehearsal use test3; final qualified deployment uses trader-vps. User decision is published on main by PR247/3c4a900c68 in readme-answers. The additional FinBERT Phase10 and Chronos-Bolt Small Phase10/12 obligations in LOCAL-BRAINS-ADD-20261201 belong to those existing phase owners and are not removed or claimed complete here.

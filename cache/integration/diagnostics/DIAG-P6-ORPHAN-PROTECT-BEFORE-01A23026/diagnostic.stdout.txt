@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_lost_primary_recovery.py::test_unresolved_order_query_never_prevents_existing_stop_protection tests/safebox/guard/test_lost_primary_recovery.py::test_unknown_guard_stop_is_not_duplicated_when_query_fails tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt
+F.FF                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_unresolved_order_query_never_prevents_existing_stop_protection ______
+tests/safebox/guard/test_lost_primary_recovery.py:44: in test_unresolved_order_query_never_prevents_existing_stop_protection
+    (stop,) = w.exchange.account.open_stops
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.005] _
+tests/unit/service/test_lost_primary_native.py:188: in test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:176: in run
+    (exposure,) = restored.recovered
+    ^^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.01] _
+tests/unit/service/test_lost_primary_native.py:188: in test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:176: in run
+    (exposure,) = restored.recovered
+    ^^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_lost_primary_recovery.py::test_unresolved_order_query_never_prevents_existing_stop_protection
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.005]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.01]
+3 failed, 1 passed in 13.40s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T08:07:06.502775+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228440, "steps": {"snapshot": {"exit": 0, "seconds": 89.4, "tail": "{\"files\": 2800, \"directories\": 207, \"skipped\": 0}", "files": 2800, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_lost_primary_recovery.py::test_unresolved_order_query_never_prevents_existing_stop_protection", "kind": "failed", "fingerprint": "21bda27612b9e7aed2f99aa919e94e77acfb5b4f91b2891cfdcdc3a2ac4ee921", "lines": ["E   ValueError: not enough values to unpack (expected 1, got 0)"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.005]", "kind": "failed", "fingerprint": "21bda27612b9e7aed2f99aa919e94e77acfb5b4f91b2891cfdcdc3a2ac4ee921", "lines": ["E   ValueError: not enough values to unpack (expected 1, got 0)"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.01]", "kind": "failed", "fingerprint": "21bda27612b9e7aed2f99aa919e94e77acfb5b4f91b2891cfdcdc3a2ac4ee921", "lines": ["E   ValueError: not enough values to unpack (expected 1, got 0)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_lost_primary_recovery.py::test_unresolved_order_query_never_prevents_existing_stop_protection
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.005]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_bot_account_position_without_client_prefix_or_gate_receipt[0.01]
+RED DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026: pytest-B: 4 finding(s)

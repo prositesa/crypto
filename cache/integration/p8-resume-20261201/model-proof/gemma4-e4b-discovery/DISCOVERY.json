@@ -1,0 +1,327 @@
+{
+  "format": "p8.gemma4-e4b.public-discovery.v1",
+  "recorded_utc": "2026-12-01T08:23:42.666957+00:00",
+  "scope": "Small public metadata and static source inspection only. No product imports, tests, model weight download, execution, installation, model-store cap change or source edit.",
+  "selected_model": "gemma4:e4b",
+  "fully_qualified_model": "registry.ollama.ai/library/gemma4:e4b",
+  "candidate_vendor_member": "artifact/manifests/registry.ollama.ai/library/gemma4/e4b",
+  "candidate_installed_manifest": "/data/ollama/models/manifests/registry.ollama.ai/library/gemma4/e4b",
+  "request_local_source_form": "gemma4:e4b:local",
+  "registry_url": "https://registry.ollama.ai/v2/library/gemma4/manifests/e4b",
+  "manifest_list": {
+    "path": "tag-index.raw.json",
+    "bytes": 470,
+    "sha256": "009acb0d7fe10ad5a7bfc90d5a0262bf7e4f7ed5768c8eb9eb51c915b4db077f",
+    "accept": "application/vnd.ollama.manifest.list.v2+json",
+    "manifest": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.ollama.manifest.list.v2+json",
+      "manifests": [
+        {
+          "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+          "digest": "sha256:dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+          "runner": "llamacpp",
+          "format": "gguf"
+        },
+        {
+          "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+          "digest": "sha256:eb2177adf7646d15faead94fdad6d3e170dc8015653418a3b7d5d52a6380be5b",
+          "runner": "mlx",
+          "format": "safetensors"
+        }
+      ]
+    }
+  },
+  "gguf_child": {
+    "path": "tag-manifest.raw.json",
+    "bytes": 1552,
+    "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+    "accept": "application/vnd.docker.distribution.manifest.v2+json",
+    "digest_confirmed_from_registry_blob": {
+      "path": "llamacpp-manifest.raw.json",
+      "bytes": 1552,
+      "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    },
+    "runner": "llamacpp",
+    "format": "gguf",
+    "blob_count": 7,
+    "total_blob_bytes": 6583656505,
+    "descriptors": [
+      {
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "digest": "sha256:7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5",
+        "size": 241,
+        "downloaded": true,
+        "actual_bytes_and_sha256_verified": true
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.model",
+        "digest": "sha256:370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c",
+        "size": 5493439296,
+        "from": "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2",
+        "downloaded": false,
+        "actual_bytes_and_sha256_verified": false
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.projector",
+        "digest": "sha256:4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba",
+        "size": 991552256,
+        "from": "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2",
+        "downloaded": false,
+        "actual_bytes_and_sha256_verified": false
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.draft",
+        "digest": "sha256:05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2",
+        "size": 98653280,
+        "from": "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2",
+        "downloaded": false,
+        "actual_bytes_and_sha256_verified": false
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.template",
+        "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+        "size": 13,
+        "from": "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2",
+        "downloaded": true,
+        "actual_bytes_and_sha256_verified": true
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.license",
+        "digest": "sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+        "size": 11355,
+        "from": "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2",
+        "downloaded": true,
+        "actual_bytes_and_sha256_verified": true
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.params",
+        "digest": "sha256:2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+        "size": 64,
+        "downloaded": true,
+        "actual_bytes_and_sha256_verified": true
+      }
+    ],
+    "config": {
+      "model_format": "gguf",
+      "model_family": "gemma4",
+      "model_families": [
+        "gemma4"
+      ],
+      "model_type": "7.5B",
+      "file_type": "Q4_K_M",
+      "renderer": "gemma4",
+      "parser": "gemma4",
+      "requires": "0.30.9",
+      "draft": {
+        "model_format": "gguf",
+        "architecture": "gemma4-assistant"
+      }
+    },
+    "template": "{{ .Prompt }}",
+    "params": {
+      "draft_num_predict": 3,
+      "temperature": 1,
+      "top_k": 64,
+      "top_p": 0.95
+    }
+  },
+  "mlx_excluded": {
+    "path": "mlx-manifest.raw.json",
+    "bytes": 471488,
+    "sha256": "eb2177adf7646d15faead94fdad6d3e170dc8015653418a3b7d5d52a6380be5b",
+    "runner": "mlx",
+    "format": "safetensors",
+    "layer_count": 2192,
+    "total_blob_bytes": 9461576343,
+    "layer_media_types": [
+      "application/vnd.ollama.image.json",
+      "application/vnd.ollama.image.license",
+      "application/vnd.ollama.image.params",
+      "application/vnd.ollama.image.tensor"
+    ],
+    "config": {
+      "model_format": "safetensors",
+      "model_family": "",
+      "model_families": null,
+      "model_type": "",
+      "file_type": "",
+      "renderer": "gemma4",
+      "parser": "gemma4",
+      "requires": "0.31.0",
+      "capabilities": [
+        "completion",
+        "vision",
+        "audio",
+        "tools",
+        "thinking"
+      ],
+      "draft": {
+        "model_format": "safetensors",
+        "architecture": "Gemma4AssistantForCausalLM",
+        "tensor_prefix": "draft.",
+        "config": "draft/config.json"
+      },
+      "architecture": "",
+      "os": "",
+      "rootfs": {
+        "type": "",
+        "diff_ids": null
+      }
+    },
+    "not_requested": "No MLX tensors downloaded."
+  },
+  "original_publisher": {
+    "model": "google/gemma-4-E4B-it",
+    "author": "google",
+    "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "license": "apache-2.0",
+    "license_url": "https://ai.google.dev/gemma/docs/gemma_4_license",
+    "base_model": [
+      "google/gemma-4-E4B"
+    ],
+    "upstream_bf16_parameters": {
+      "parameters": {
+        "BF16": 7996156490
+      },
+      "total": 7996156490
+    },
+    "model_card": {
+      "path": "google-model-README.md",
+      "bytes": 27956,
+      "sha256": "b21e4f69614ccd77baa2f3797d05311040dee07b989cb9f0d25111aa4b605b2c"
+    },
+    "registry_license": {
+      "path": "sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+      "bytes": 11355,
+      "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+    },
+    "distinction": "Google model card proves original family/publisher/license; selected quantized GGUF bytes are the Ollama library child, not an independently inferred Hugging Face GGUF file."
+  },
+  "pinned_server_static_compatibility": {
+    "version": "0.40.3",
+    "revision": "eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21",
+    "config_minimum": "0.30.9",
+    "minimum_version_satisfied": true,
+    "llama_cpp_pin": "b11351",
+    "llama_cpp_revision": "631109b34da437a3c4a5ebd75091d677671392e3",
+    "architecture_sources": [
+      {
+        "path": "llama-b11351.gemma4.cpp",
+        "bytes": 24533,
+        "sha256": "7d84d4946c65337859a42990f9f455e7893828f5067cef6cec8f889fba59d8ec"
+      },
+      {
+        "path": "llama-b11351.gemma4-assistant.cpp",
+        "bytes": 8550,
+        "sha256": "a0d022f5702b99b991eff4a4d074bb1801bed7cc6aa31017741bab9f961327f8"
+      }
+    ],
+    "source_proof": [
+      {
+        "upstream_path": "manifest/manifest.go",
+        "git_blob_sha1": "f476743b4f1c9367707d8438fd048df8510a8cf7",
+        "path": "manifest.manifest.go",
+        "bytes": 42368,
+        "sha256": "2b534fa50c385a71d7b6e4d4bb6664feb8e65df209f91af84562424d8858936e"
+      },
+      {
+        "upstream_path": "server/images.go",
+        "git_blob_sha1": "7df4dd179322ce3540c8717663adf89e2c92a961",
+        "path": "server.images.go",
+        "bytes": 53880,
+        "sha256": "550d1c3f870cacec72f0484f543c53a8f442dd136499c89c30ba37d923d4eda7"
+      },
+      {
+        "upstream_path": "llm/server.go",
+        "git_blob_sha1": "dc254c3408c28b40e35e114f5ea4d5a0b311eda3",
+        "path": "llm.server.go",
+        "bytes": 8545,
+        "sha256": "ff1c4185bd16acf34fb338016fcfcfb790681ddff75c8418a3a9ad0faeca6760"
+      },
+      {
+        "upstream_path": "llm/llama_server.go",
+        "git_blob_sha1": "c7cd91518a0d708ca8c3b00a0df8fd324765adb4",
+        "path": "llm.llama_server.go",
+        "bytes": 90061,
+        "sha256": "8ce37fcd02f921ebd90ab51244e5f0a7f3ec52e3db1f9902a7c5be4853c034c1"
+      },
+      {
+        "upstream_path": "compatmigrate/gemma4.go",
+        "git_blob_sha1": "3ffb46ab0a3fb3c1a8b03090ec5f7dbfe6ee787a",
+        "path": "compatmigrate.gemma4.go",
+        "bytes": 8350,
+        "sha256": "d8900fee590bb70fa0f412b827ab94dad9aba1f40a7bb3f0258381370c6a2824"
+      },
+      {
+        "upstream_path": "model/parsers/gemma4.go",
+        "git_blob_sha1": "c2dffdaf7e5fc1091661f01adf1b1ea4adc209f1",
+        "path": "model.parsers.gemma4.go",
+        "bytes": 23093,
+        "sha256": "7f31d6df737e8b24d7293021d332b5d68f062578151c4cc427a440cd10bf93a5"
+      },
+      {
+        "upstream_path": "model/renderers/gemma4.go",
+        "git_blob_sha1": "3fe5756b20d35273598bd1a2154d10da8e12fe85",
+        "path": "model.renderers.gemma4.go",
+        "bytes": 20508,
+        "sha256": "17d9bd5e43a641c0383504474520f92beef0fde25030467215c60425647bb7ed"
+      },
+      {
+        "upstream_path": "llama/server/CMakeLists.txt",
+        "git_blob_sha1": "aabc1a28d986b3732aede7d2a90797323afd8adc",
+        "path": "llama.server.CMakeLists.txt",
+        "bytes": 29398,
+        "sha256": "af9397603247c2e09011939bd7e9209f61c3905f0f080009b2e518933efa3d4b"
+      },
+      {
+        "upstream_path": "LLAMA_CPP_VERSION",
+        "git_blob_sha1": "a00ca832abb6bd5addc6d70d424d2c3a8fa1afc4",
+        "path": "LLAMA_CPP_VERSION",
+        "bytes": 7,
+        "sha256": "be2946d00aea665ae90747eb7fa26e6cd699f4b0a3f8346f9650b6fe692170ec"
+      }
+    ],
+    "observations": [
+      "manifest/manifest.go:842-849 selects llamacpp before ggml/mlx on Linux; macOS arm64 has a different preference.",
+      "server/images.go:1299-1316 declares explicit runner authoritative for MLX requirement.",
+      "llm/server.go:104-117 routes all GGUF to upstream llama-server.",
+      "llm/llama_server.go:407-413 maps explicit num_gpu=0 to -ngl 0.",
+      "llm/llama_server.go:654-686 disables projector GPU offload for CPU options; Gemma3n special case does not apply to gemma4.",
+      "llm/llama_server.go:806-833 carries original external draft model with MTP arguments when draft_num_predict is positive.",
+      "model/renderers/gemma4.go and model/parsers/gemma4.go implement selected config renderer/parser."
+    ],
+    "qualification": "STATIC_COMPATIBILITY_ONLY_NATIVE_LOAD_UNKNOWN"
+  },
+  "producer_consumer_gaps": {
+    "source_head_at_inspection": "6f2e65176b43082595ed41772af168fde9a7f5d9",
+    "source_files": [
+      {
+        "path": "scripts/deploy/build_ollama_model_bundle.py",
+        "bytes": 37679,
+        "sha256": "fdd5fefac3ca3cf87724637c3f57f6a846c6808d5e86dca64bf05371786e5d91"
+      },
+      {
+        "path": "scripts/deploy/verify_ollama_model_bundle.py",
+        "bytes": 27601,
+        "sha256": "eab63621d5785c58eb48108356daba648f49b7d48ba7451a726429830ea92fd8"
+      },
+      {
+        "path": "scripts/deploy/ollama_model_store.py",
+        "bytes": 25758,
+        "sha256": "923cad2552bb86d8eb3d0710252719238a226a336882c39abacd79138f1bcaaa"
+      }
+    ],
+    "current_first_refusal": "MODEL_UNKNOWN: gemma4:e4b absent from MODELS/PINS.",
+    "manifest_gap": "Current generic parser permits four top-level keys and three descriptor keys. The original Gemma child has runner/format, from keys on five layers, and a new application/vnd.ollama.image.draft layer. Its exact config has no rootfs. Add a closed Gemma-specific schema/facts branch; do not rewrite original vendor bytes or omit projector/draft.",
+    "gguf_gap": "Validate draft GGUF header in addition to main/projector; actual large blob sizes/SHA and GGUF metadata remain unmeasured.",
+    "store_gap": "ollama_model_store.py:42-43 caps compressed bundle and uncompressed tar at 3221225472 bytes. Gemma blobs alone total 6583656505 bytes, so exact original bundle cannot fit tar cap. Keep old limits; any Gemma allowance must bind reviewed exact row and later measured bundle/tar sizes rather than globally widening. Compressed bundle size is not yet measured.",
+    "format_reuse": "Existing streaming model builder/verifier handles bounded 1MiB reads, USTAR per-member maximum8589934591 and modulo-2^32 gzip ISIZE; the5.493GB model fits existing USTAR field.6layers+config+two manifests=9members fits existing19member store limit. No new bundle format needed.",
+    "required_followup": "Add exact selected row/schema; Linux synthetic schema/streaming >4GiB boundary controls; actual pinned blob download and two-build verification; measured reviewed store row; protected native CPU load/render/RAM/concurrent-residency proof. Existing lifecycle admission question stays separately open."
+  },
+  "uncertainties": [
+    "No actual GGUF weight/projector/draft bytes were downloaded or hashed; their digests/sizes are original manifest declarations.",
+    "No native compatibility, memory residency, speed, system headroom or successful model load has been proved.",
+    "CPU selection must bind only the original GGUF child digest; MLX child is a different format and cannot be accepted by the closed GGUF model bundle."
+  ]
+}

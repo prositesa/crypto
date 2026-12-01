@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-OLLAMA-V2-805309-XB",
+ "head": "805309ed9a695507b76bcf2c629b3e0221d47ae3",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T07:48:40.409057+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 114.0,
+   "tail": "{\"files\": 2899, \"directories\": 213, \"skipped\": 0}",
+   "files": 2899,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 46
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "label": "DIAG-P8-GEMMA-2FE864-XB",
+ "head": "2fe864976b30847555d83af25f0146c770d2e1a2",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_build_ollama_model_bundle.py::test_every_named_mutant_belongs_to_a_control_and_applies_once",
+  "failed: tests/unit/deploy/test_build_ollama_model_bundle.py::test_named_mutant_turns_its_control_red[config-media-type]",
+  "failed: tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check"
+ ],
+ "started_utc": "2026-12-01T08:41:31.433283+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93748,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.1,
+   "tail": "{\"files\": 2802, \"directories\": 212, \"skipped\": 0}",
+   "files": 2802,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 13.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 515
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_build_ollama_model_bundle.py::test_every_named_mutant_belongs_to_a_control_and_applies_once",
+      "kind": "failed",
+      "fingerprint": "6e53f0ccf665d0a401a6c108685e07159617a4dcb07739d49855c3dd3d95e64f",
+      "lines": [
+       "E   AssertionError: if config.media_type != CONFIG_MEDIA_TYPE:",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('if config.media_type != CONFIG_MEDIA_TYPE:')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"Qualify the selected Llama, Jackrong and Gemma models into offline B10/B14 bundles.\\n\\nPhase 8 follows P8-LOCAL-MODELS-LLAMA-JACKRONG-GEMMA4E4B-20261201. Brain plan B10/B14\\ndelivers the model data through three closed pin rows. The original Llama/Jackrong provenance\\nis retained. Gemma\\'s manifest/config/license pins come from the"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_ollama_model_bundle.py::test_named_mutant_turns_its_control_red[config-media-type]",
+      "kind": "failed",
+      "fingerprint": "1c4aa318d5e25ad4b991aef3e25430eceebf79a6e5ac86683cbd9c9425d4e401",
+      "lines": [
+       "E   AssertionError: ('drop-config-media-type', 'if config.media_type != CONFIG_MEDIA_TYPE:')",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('if config.media_type != CONFIG_MEDIA_TYPE:')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"Qualify the selected Llama, Jackrong and Gemma models into offline B10/B14 bundles.\\n\\nPhase 8 follows P8-LOCAL-MODELS-LLAMA-JACKRONG-GEMMA4E4B-20261201. Brain plan B10/B14\\ndelivers the model data through three closed pin rows. The original Llama/Jackrong provenance\\nis retained. Gemma\\'s manifest/config/license pins come from the"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check",
+      "kind": "failed",
+      "fingerprint": "24bc2a432e3db33cb26082dab617ff90e882c4424b2be9c3ca66f7881fde18f5",
+      "lines": [
+       "E   AssertionError: assert 'PIN_TABLE' == 'BUILT'",
+       "E",
+       "E     - BUILT",
+       "E     + PIN_TABLE"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

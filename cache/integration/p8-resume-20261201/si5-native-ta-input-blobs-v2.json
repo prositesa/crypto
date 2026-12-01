@@ -1,0 +1,308 @@
+{
+  "baseline": "bfa3bd59959c0c7798ed4fa7d2474aca19e50b89",
+  "new": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+  "native_failure": "QUAL-P8-MSTORE-F0BE-TA",
+  "measure": {
+    "writes": 3000,
+    "p50_ms": "1.944",
+    "p99_ms": "4.174",
+    "p999_ms": "11.141",
+    "max_ms": "13.426",
+    "documents": 9,
+    "p999_limit_ms": "10.0"
+  },
+  "unchanged": {
+    "src": {
+      "old_object": "fbacef669f8bfb8602f11af9af4878119fa2777f",
+      "new_object": "fbacef669f8bfb8602f11af9af4878119fa2777f",
+      "equal": true
+    },
+    "deps": {
+      "old_object": "5d6af913f6eedd25f7a63416cbee75afb39d953d",
+      "new_object": "5d6af913f6eedd25f7a63416cbee75afb39d953d",
+      "equal": true
+    },
+    "pyproject.toml": {
+      "old_object": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "new_object": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "equal": true
+    },
+    "tests/safebox/gate/test_si5c_system.py": {
+      "old_object": "4ee4594b3954537e2c97c31832e71ab98b586368",
+      "new_object": "4ee4594b3954537e2c97c31832e71ab98b586368",
+      "equal": true
+    }
+  },
+  "changed_existing_gate_callables": [
+    "RouterJob",
+    "_RootRoleFence",
+    "_role_prepare_courier",
+    "_InstalledRoleControl",
+    "_router_role_run",
+    "router_role_inner_main",
+    "router_findings",
+    "router_role_main",
+    "router_main",
+    "_parser"
+  ],
+  "ordinary_pytest_hooks_unchanged": true,
+  "classification": "SI5 input source unchanged; measured performance RED retained, external/load cause not yet proven; P6 calibration owner decides remedy",
+  "input_blobs": [
+    {
+      "path": "src/trader_safebox/gate/bench.py",
+      "blobs": {
+        "old": "ff3b2ffc907f640e1fee50337b5b730ce331bc0e",
+        "new": "ff3b2ffc907f640e1fee50337b5b730ce331bc0e",
+        "prior_native": "ff3b2ffc907f640e1fee50337b5b730ce331bc0e"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "blobs": {
+        "old": "481c6bcb2c320c41400dd4c3ab5fc28362ea0522",
+        "new": "481c6bcb2c320c41400dd4c3ab5fc28362ea0522",
+        "prior_native": "481c6bcb2c320c41400dd4c3ab5fc28362ea0522"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/senders.py",
+      "blobs": {
+        "old": "febbd59012e008d36e52ff7a644a816ca9f7ba42",
+        "new": "febbd59012e008d36e52ff7a644a816ca9f7ba42",
+        "prior_native": "febbd59012e008d36e52ff7a644a816ca9f7ba42"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/clock.py",
+      "blobs": {
+        "old": "c851a81801b2f1380382274d7aa36ed7601ea3e5",
+        "new": "c851a81801b2f1380382274d7aa36ed7601ea3e5",
+        "prior_native": "c851a81801b2f1380382274d7aa36ed7601ea3e5"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/journal.py",
+      "blobs": {
+        "old": "7280c89417d3538be28ef32eb93df8f8e97ac323",
+        "new": "7280c89417d3538be28ef32eb93df8f8e97ac323",
+        "prior_native": "7280c89417d3538be28ef32eb93df8f8e97ac323"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/decoder.py",
+      "blobs": {
+        "old": "8306788f03ab04791bcc41838c73f8d25285d85c",
+        "new": "8306788f03ab04791bcc41838c73f8d25285d85c",
+        "prior_native": "8306788f03ab04791bcc41838c73f8d25285d85c"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/admission.py",
+      "blobs": {
+        "old": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+        "new": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+        "prior_native": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/relay.py",
+      "blobs": {
+        "old": "14264247df9490ccb9a6c28f187792bd3fc0b468",
+        "new": "14264247df9490ccb9a6c28f187792bd3fc0b468",
+        "prior_native": "14264247df9490ccb9a6c28f187792bd3fc0b468"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/gate/weight.py",
+      "blobs": {
+        "old": "3ede436280b7725bbfb11fb1bf4b05f0f9cd47f5",
+        "new": "3ede436280b7725bbfb11fb1bf4b05f0f9cd47f5",
+        "prior_native": "3ede436280b7725bbfb11fb1bf4b05f0f9cd47f5"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/vault/clock.py",
+      "blobs": {
+        "old": "c08b5e16b96581e12796be9e3be15e66aae161e1",
+        "new": "c08b5e16b96581e12796be9e3be15e66aae161e1",
+        "prior_native": "c08b5e16b96581e12796be9e3be15e66aae161e1"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "src/trader_safebox/ledger.py",
+      "blobs": {
+        "old": "846d81974a46a22d9f9ecb456ae976ea4e3bc180",
+        "new": "846d81974a46a22d9f9ecb456ae976ea4e3bc180",
+        "prior_native": "846d81974a46a22d9f9ecb456ae976ea4e3bc180"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "tests/safebox/gate/test_si5c_system.py",
+      "blobs": {
+        "old": "4ee4594b3954537e2c97c31832e71ab98b586368",
+        "new": "4ee4594b3954537e2c97c31832e71ab98b586368",
+        "prior_native": "4ee4594b3954537e2c97c31832e71ab98b586368"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "tests/conftest.py",
+      "blobs": {
+        "old": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+        "new": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+        "prior_native": "edceb2df9d663de82e79a3158e6de5334a4a8400"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "tests/safebox/gate/fakes.py",
+      "blobs": {
+        "old": "41bcaaac737a189ba2d105032010023d0e757cb3",
+        "new": "41bcaaac737a189ba2d105032010023d0e757cb3",
+        "prior_native": "41bcaaac737a189ba2d105032010023d0e757cb3"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "tests/safebox/gate/loopback.py",
+      "blobs": {
+        "old": "3e639b319cf01c4e67688411592596d45455d5e9",
+        "new": "3e639b319cf01c4e67688411592596d45455d5e9",
+        "prior_native": "3e639b319cf01c4e67688411592596d45455d5e9"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "tests/safebox/gate/test_server.py",
+      "blobs": {
+        "old": "59aeb2dc86304ead80f98dbca65d2e8c97594ef7",
+        "new": "59aeb2dc86304ead80f98dbca65d2e8c97594ef7",
+        "prior_native": "59aeb2dc86304ead80f98dbca65d2e8c97594ef7"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "tests/safebox/gate/wirepeer.py",
+      "blobs": {
+        "old": "6f3e4a290c8a878aab29bea5a4ebcbec8b395436",
+        "new": "6f3e4a290c8a878aab29bea5a4ebcbec8b395436",
+        "prior_native": "6f3e4a290c8a878aab29bea5a4ebcbec8b395436"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "pyproject.toml",
+      "blobs": {
+        "old": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+        "new": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+        "prior_native": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "requirements.lock",
+      "blobs": {
+        "old": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+        "new": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+        "prior_native": "432d5f3f5b32317b86354f35bff7c482151ae2d0"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "requirements-dev.lock",
+      "blobs": {
+        "old": "0e877c6cad91d6a8543f366216632a7e29faf4d9",
+        "new": "0e877c6cad91d6a8543f366216632a7e29faf4d9",
+        "prior_native": "0e877c6cad91d6a8543f366216632a7e29faf4d9"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "scripts/linux-runner.Dockerfile",
+      "blobs": {
+        "old": "0e803d01aa8fb43f235af6847402d335cf0cf5db",
+        "new": "0e803d01aa8fb43f235af6847402d335cf0cf5db",
+        "prior_native": "0e803d01aa8fb43f235af6847402d335cf0cf5db"
+      },
+      "same_old_new": true,
+      "same_all_three": true
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "blobs": {
+        "old": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+        "new": "bcc532eb8bf82ccfe1293ca6bcf9221bc05adc52",
+        "prior_native": "d5a2cb697821633d360ef4c510fcc5abbe9e8930"
+      },
+      "same_old_new": false,
+      "same_all_three": false
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "blobs": {
+        "old": "c5540bfc0b744a573009af1009ed4044770bd743",
+        "new": "339f63ac9ec7912f8f155b34ea3debcce3e90ab0",
+        "prior_native": "c5540bfc0b744a573009af1009ed4044770bd743"
+      },
+      "same_old_new": false,
+      "same_all_three": false
+    }
+  ],
+  "recorded_ta_metadata": {
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "venv": "996f67ac3d6cd4eb51d0ca53c5d9b9bc92113e1467204a82bf7576820f074468",
+    "pytest_seconds": 50.3,
+    "max_rss_kib": 131512,
+    "host_cpu_load_memory_pressure_disk_samples": "ABSENT"
+  },
+  "closest_prior_node_evidence": {
+    "label": "P5-FINAL-B04924DE-20261130-NATIVE-B2",
+    "head": "b04924de05787c96db7b94565ed55d3b196ded7f",
+    "target": "test3",
+    "archive": ".cache/integration/run-logs/P5-FINAL-B04924DE-20261130-NATIVE.zip",
+    "archive_sha256": "35e9517e3d92e7ef796a78e6a91c14906bfb0674df3e9142410813fcc67104c9",
+    "summary_sha256": "48a1c8a30f0b50ac87b2db82687120b5bdfed94134afee1b8f33f3737ab6182e",
+    "node_result": "PASS inferred from pinned collection and complete outcome table, not a standalone GREEN SI5 receipt",
+    "whole_outcome": "RED 20196PASS/2FAIL, zero skips/deselected; neither failure SI5",
+    "timing_stdout": "ABSENT",
+    "collection_stdout": ".cache/integration/receipts/P5-FINAL-B04924DE-20261130-COLLECT-C1-BD.stdout.txt",
+    "collection_line": 7961,
+    "collection_stdout_sha256": "b115e6f639a424455e78826ff55dc6037af9575bb065d6857c2ee474e0beb9c8",
+    "qualification": ".cache/integration/qualifications/P5-FINAL-B04924DE-20261130-NATIVE/terminal-evidence-after-monitor-error.json",
+    "status": "ERROR_PRESERVED",
+    "monitor_terminal": ".cache/integration/qualifications/P5-FINAL-B04924DE-20261130-NATIVE/native-load/terminal.json",
+    "monitor_status": "1835 samples then stopped at2026-11-30T09:50:50Z; missing intervals UNKNOWN"
+  }
+}

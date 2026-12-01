@@ -1,0 +1,103 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-CURRENT-NB",
+ "label": "QUAL-P9-CURRENT-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P9-CURRENT-NB",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/unit/brain/test_availability.py",
+  "tests/unit/brain/test_debate.py",
+  "tests/unit/brain/test_discussion_engine.py",
+  "tests/unit/brain/test_discussion_material.py",
+  "tests/unit/brain/test_ensemble_properties.py",
+  "tests/unit/brain/test_provperf.py",
+  "tests/unit/brain/test_readviews.py",
+  "tests/unit/brain/test_scores.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T08:01:07Z",
+  "head": "ab0f75692831c621046d696a6a750acbc6765543",
+  "tree": "5761f557a0ba3895241521e105cdf6d02cfa5d87",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "304d69867c2f8edb6df78059358c439d3e4bc8fafff5eb41a38c4821cac6f093"
+ },
+ "after": {
+  "utc": "2026-12-01T08:36:07Z",
+  "head": "ab0f75692831c621046d696a6a750acbc6765543",
+  "tree": "5761f557a0ba3895241521e105cdf6d02cfa5d87",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "304d69867c2f8edb6df78059358c439d3e4bc8fafff5eb41a38c4821cac6f093"
+ },
+ "scope": {
+  "base": "ede12951d2ed40f5892e7e3a191b8e7109245d61",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/brain/test_availability.py",
+   "tests/unit/brain/test_debate.py",
+   "tests/unit/brain/test_discussion_engine.py",
+   "tests/unit/brain/test_discussion_material.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_provperf.py",
+   "tests/unit/brain/test_readviews.py",
+   "tests/unit/brain/test_scores.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/brain/test_availability.py",
+    "tests/unit/brain/test_debate.py",
+    "tests/unit/brain/test_discussion_engine.py",
+    "tests/unit/brain/test_discussion_material.py",
+    "tests/unit/brain/test_ensemble_properties.py",
+    "tests/unit/brain/test_provperf.py",
+    "tests/unit/brain/test_readviews.py",
+    "tests/unit/brain/test_scores.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/brain/test_availability.py",
+    "tests/unit/brain/test_debate.py",
+    "tests/unit/brain/test_discussion_engine.py",
+    "tests/unit/brain/test_discussion_material.py",
+    "tests/unit/brain/test_ensemble_properties.py",
+    "tests/unit/brain/test_provperf.py",
+    "tests/unit/brain/test_readviews.py",
+    "tests/unit/brain/test_scores.py"
+   ],
+   "pregate_stdout_sha256": "41512bbfe546547369d740fe575d7323e1745d188f046e68aa66dad6cf0fd4b9",
+   "source_head": "ab0f75692831c621046d696a6a750acbc6765543",
+   "source_tree": "5761f557a0ba3895241521e105cdf6d02cfa5d87",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P9-CURRENT-NB: router pytest-B: strict checks passed; pytest-B {'passed': 1839}; .cache/linux-gate/QUAL-P9-CURRENT-NB/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 154032
+}

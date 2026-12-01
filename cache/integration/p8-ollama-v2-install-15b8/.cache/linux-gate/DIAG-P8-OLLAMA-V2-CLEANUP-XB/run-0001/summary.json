@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-OLLAMA-V2-CLEANUP-XB",
+ "head": "e9d7b2b2f059b1727b3e95793e5eafe30bd0987d",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T08:23:09.315808+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 103972,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 100.7,
+   "tail": "{\"files\": 2900, \"directories\": 213, \"skipped\": 0}",
+   "files": 2900,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 6.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 50
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

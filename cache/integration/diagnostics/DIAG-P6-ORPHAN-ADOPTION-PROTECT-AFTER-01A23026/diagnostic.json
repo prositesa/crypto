@@ -1,0 +1,37 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-ORPHAN-ADOPTION-PROTECT-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "05c510249affb09f6dfdd962c9850072e8766a84",
+ "status_before": [
+  " M src/trader/execution/oms.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/recovered_primary.py",
+  " M src/trader_safebox/gate/server.py",
+  " M src/trader_safebox/guard/shell.py",
+  " M tests/safebox/gate/test_server.py",
+  " M tests/safebox/guard/test_lost_primary_recovery.py",
+  " M tests/unit/recon/test_primary_recovery.py",
+  " M tests/unit/service/test_lost_primary_native.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-ORPHAN-ADOPTION-PROTECT-AFTER-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/execution/oms.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/recovered_primary.py",
+  " M src/trader_safebox/gate/server.py",
+  " M src/trader_safebox/guard/shell.py",
+  " M tests/safebox/gate/test_server.py",
+  " M tests/safebox/guard/test_lost_primary_recovery.py",
+  " M tests/unit/recon/test_primary_recovery.py",
+  " M tests/unit/service/test_lost_primary_native.py"
+ ],
+ "head_after": "05c510249affb09f6dfdd962c9850072e8766a84"
+}

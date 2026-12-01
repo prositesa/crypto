@@ -1,0 +1,136 @@
+{
+  "format": "pr246.model-choice.candidate.v1",
+  "status": "CANDIDATE_ONLY_NOT_ADOPTED",
+  "base_commit": "e2379eb1ae091d6b08b06cd6f741afd4c5b3aedd",
+  "source_method": "Exact Git blobs read into memory; no full before/after copies, worktree edits, source imports, tests, downloads, commits or merges.",
+  "scope": "Seven exact model-identity phrase replacements in five existing documents. Latest selection: Llama3.2:3b, original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B Q4_K_M, gemma4:e4b; Qwen3.5-2B excluded from current selection.",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\pr246-model-choice-candidate\\model-choice.lf.patch",
+    "bytes": 30344,
+    "sha256": "45d2d8a8781a60a329a1a4e570b6f1218c00d59e6ef54176735c39c19b9345df"
+  },
+  "files": [
+    {
+      "path": "docs/AI_PROVIDERS.md",
+      "before_git_blob": "58073ac7fd383196b8e002391a0d9783fe0ace13",
+      "before_bytes": 101641,
+      "before_sha256": "a3dd7df8aebb480abd7a95f65ce89f24c2856174056d08bdeabbcb5724c9bc22",
+      "candidate_after_git_blob": "72dcf844f92f320eacb2da624807c249e08583d1",
+      "candidate_after_bytes": 101749,
+      "candidate_after_sha256": "d222c83b05483de827b4751641bd861cc153a45687c82b279eb7d11228730f9e",
+      "replacements": [
+        {
+          "occurrences": 1,
+          "before_line": 197,
+          "before": "the installed Qwen and Llama 3.2 3B (`llama3.2:3b`), and Gemma 4 E4B (Apache-2.0) added in Phase 8",
+          "after": "Llama 3.2 3B (`llama3.2:3b`), the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`), and Gemma 4 E4B (`gemma4:e4b`, Apache-2.0), selected for Phase 8; Qwen3.5-2B is excluded from the current selection"
+        }
+      ]
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "before_git_blob": "a7915ccf16256b233e4330f71b6e66d13e56549b",
+      "before_bytes": 133937,
+      "before_sha256": "87d5d0ccf81040c5d0f821e1a11a3ed6dbf41a3dbaaf8d8485d62052fb4c74bd",
+      "candidate_after_git_blob": "89461da9b584a90df561ef8015c9077efd73aecc",
+      "candidate_after_bytes": 134160,
+      "candidate_after_sha256": "850f836b654c961d10731a0a7680e433b8cbfa3d3b2d7fd656b443a3902aba48",
+      "replacements": [
+        {
+          "occurrences": 1,
+          "before_line": 341,
+          "before": "Gemma 4 E4B through Ollama (Apache-2.0) as a third local LLM beside the installed Qwen and Llama 3.2 3B",
+          "after": "Gemma 4 E4B (`gemma4:e4b`) through Ollama (Apache-2.0) as a third local LLM beside Llama 3.2 3B (`llama3.2:3b`) and the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`)"
+        },
+        {
+          "occurrences": 1,
+          "before_line": 375,
+          "before": "the installed Qwen and Llama 3.2 3B, plus Gemma 4 E4B as a third local LLM, LOCAL-BRAINS-ADD-20261201",
+          "after": "Llama 3.2 3B (`llama3.2:3b`), the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`) and Gemma 4 E4B (`gemma4:e4b`) as the three selected local LLMs, LOCAL-BRAINS-ADD-20261201"
+        },
+        {
+          "occurrences": 1,
+          "before_line": 395,
+          "before": "Gemma 4 E4B, a local LLM through Ollama (Apache-2.0), as a third local LLM beside the installed Qwen and Llama 3.2 3B",
+          "after": "Gemma 4 E4B (`gemma4:e4b`), a local LLM through Ollama (Apache-2.0), as a third local LLM beside Llama 3.2 3B (`llama3.2:3b`) and the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`)"
+        }
+      ]
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "before_git_blob": "21c81857eed0bd97e48f8ad24fde1d17c283a49b",
+      "before_bytes": 23942,
+      "before_sha256": "1fe5049738be404cba8aa22d78969ab4fb26e5c6aff849deafaead3fe91612c5",
+      "candidate_after_git_blob": "b4fdb2c80180b253ad1c69e56cdae425f5b67a4e",
+      "candidate_after_bytes": 24013,
+      "candidate_after_sha256": "ed4aefc23b4f5567b9cd711f16dc4460ad13ee78876cad023d799723dc1c0237",
+      "replacements": [
+        {
+          "occurrences": 1,
+          "before_line": 123,
+          "before": "Gemma 4 E4B (Ollama, Apache-2.0) joins Phase 8 as a third local LLM beside the installed Qwen and Llama 3.2 3B",
+          "after": "Gemma 4 E4B (`gemma4:e4b`; Ollama, Apache-2.0) joins Phase 8 as a third local LLM beside Llama 3.2 3B (`llama3.2:3b`) and the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`)"
+        }
+      ]
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "before_git_blob": "8396641c448703ea77dbe61dfa9cf91898c8fb13",
+      "before_bytes": 509479,
+      "before_sha256": "f529a091ae89141288536d668a6d3291a9feb60993de4a88ab0a1cbe7ffce7fd",
+      "candidate_after_git_blob": "d37fdf00d14f4358446877ac523de7e44f481ce1",
+      "candidate_after_bytes": 509601,
+      "candidate_after_sha256": "39399c797ddd0eac71461fe16d96867c97d9a26fdf9cc7d6bdfb144b1b2d8211",
+      "replacements": [
+        {
+          "occurrences": 1,
+          "before_line": 2744,
+          "before": "Gemma 4 E4B (Ollama, Apache-2.0) joins Phase 8 as a third local LLM beside the installed Qwen and Llama 3.2 3B, under the same local-model rules.",
+          "after": "Gemma 4 E4B (`gemma4:e4b`; Ollama, Apache-2.0) joins Phase 8 as a third local LLM beside Llama 3.2 3B (`llama3.2:3b`) and the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`), under the same local-model rules. Qwen3.5-2B is excluded from the current selection."
+        }
+      ]
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "before_git_blob": "0a275534ad763a74ee0a967dab9b754c6c8d5582",
+      "before_bytes": 52325,
+      "before_sha256": "c0af81f1da858673d0224bfdb6c22b70bbc4b0e82ea91d31ea6dff6e7042967d",
+      "candidate_after_git_blob": "50899ad7ff21338750c590cf4138ce815c19136f",
+      "candidate_after_bytes": 52432,
+      "candidate_after_sha256": "7673bc171af49482dad015d598e1841fc856e7c77abbeeb7c07cb08cde9cba1e",
+      "replacements": [
+        {
+          "occurrences": 1,
+          "before_line": 132,
+          "before": "Gemma 4 E4B in Phase 8 (third local LLM beside Qwen and Llama 3.2 3B",
+          "after": "Gemma 4 E4B (`gemma4:e4b`) in Phase 8 (third local LLM beside Llama 3.2 3B (`llama3.2:3b`) and the original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B (`Q4_K_M`); Qwen3.5-2B excluded"
+        }
+      ]
+    }
+  ],
+  "apply_check": {
+    "command": "GIT_INDEX_FILE=<owned temporary index> git -c core.splitIndex=false read-tree e2379eb1ae091d6b08b06cd6f741afd4c5b3aedd; git -c core.splitIndex=false apply --check --cached <patch>",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "exact_base": "e2379eb1ae091d6b08b06cd6f741afd4c5b3aedd",
+    "temporary_index_removed": true
+  },
+  "preserved": {
+    "AI_AGENT": {
+      "path": "docs/AI_AGENT.md",
+      "git_blob": "dace4bcc4024ef3fc5ac951e18e27015c1266fc4",
+      "sha256": "75a33ee0ce52024c5be1f775ccf2a57d2fa046fb57a5eb401a15356ff74b67b6",
+      "candidate_change": false
+    },
+    "historical_Qwen_readme_lines_unchanged": [
+      235,
+      2019,
+      2440,
+      2531
+    ],
+    "other_bytes": "Only each listed literal before phrase is replaced; all other original file bytes remain unchanged.",
+    "policy": "PR247 precedence, co-residency and one-role-per-cycle decisions are not changed or reinterpreted. Existing ai_available/order/vote authority, OOS/no-change/seasonal-naive/drop-not-hard-exit, CPU/memory, weighting and authorization text are unchanged. FinBERT/Chronos scope unchanged.",
+    "separate_owner": "No PR242 acceptance-overlap resolution or stale test3 target correction."
+  }
+}

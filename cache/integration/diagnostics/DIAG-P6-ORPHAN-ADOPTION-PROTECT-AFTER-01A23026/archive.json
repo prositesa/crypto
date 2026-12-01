@@ -1,0 +1,17 @@
+{
+ "label": "DIAG-P6-ORPHAN-ADOPTION-PROTECT-AFTER-01A23026",
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "outcomes": {
+  "passed": 44,
+  "failed": 2
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-ORPHAN-ADOPTION-PROTECT-AFTER-01A23026.zip",
+ "archive_sha256": "6d1860de6c5c388075b0796f1579b30368fe3e7c196a2acb87c7a771014a9a54",
+ "passed_scope": "all selected guard tests plus unaffected direct recovery tests",
+ "remaining_failure": "recon.py:1507 adds recovered-account external client to OWN ClientBinding; RECON_CLIENT_ID for both partial/full witnesses",
+ "unproven": [
+  "normal manage/reduce/close/restart",
+  "real cold startup metadata/mark and temporary Risk stop",
+  "brain review routing"
+ ]
+}

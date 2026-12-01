@@ -47,8 +47,8 @@ from trader_domain.brain_records import (
     RecordKind,
 )
 from trader_domain.brain_wire import (
-    BrainInvocationV1,
     LinkVerb,
+    NativeBrainInvocation,
     SignInEvent,
     SignInStart,
     SignInState,
@@ -144,7 +144,7 @@ def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def produced(
     journal: BrainJournal, clock: ManualClock, *, discussion: bool = False, deadline_s: int = 150
-) -> BrainInvocationV1:
+) -> NativeBrainInvocation:
     records = old.sample_records()
     journal.append(records[RecordKind.CYCLE_STARTED])
     job = forecast_job()
@@ -270,7 +270,7 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
 
             def publish_invocation(
                 self,
-                frame: BrainInvocationV1,
+                frame: NativeBrainInvocation,
                 dispatch_entry: JournalEntry,
                 invocation: JournalEntry,
             ) -> None:
@@ -311,7 +311,7 @@ def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
 
                     def publish_invocation(
                         self,
-                        frame: BrainInvocationV1,
+                        frame: NativeBrainInvocation,
                         dispatch_entry: JournalEntry,
                         invocation: JournalEntry,
                     ) -> None:

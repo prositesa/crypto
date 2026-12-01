@@ -22,6 +22,7 @@ from trader_domain.brain_records import (
     AiCallRecordV2,
     AiDispatchRecordV2,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     CheckStatus,
     JournalEntry,
     ManagementReviewRecord,
@@ -96,9 +97,20 @@ class ManagementReviewResults:
         for position, entry in enumerate(entries):
             if isinstance(
                 entry.record,
-                (ManagementReviewRecord, AiDispatchRecordV2, AiInvocationRecord, AiCallRecordV2),
+                (
+                    ManagementReviewRecord,
+                    AiDispatchRecordV2,
+                    AiInvocationRecord,
+                    AiInvocationRecordV3,
+                    AiCallRecordV2,
+                ),
             ):
-                key = (type(entry.record), entry.record.request_id)
+                family = (
+                    AiInvocationRecord
+                    if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+                    else type(entry.record)
+                )
+                key = (family, entry.record.request_id)
                 if key in index:
                     raise JournalBrokenError
                 index[key] = (position, entry)
@@ -113,7 +125,11 @@ class ManagementReviewResults:
             if not (
                 isinstance(request, ManagementReviewRecord)
                 and isinstance(debit, AiDispatchRecordV2)
-                and isinstance(invocation, AiInvocationRecord)
+                and isinstance(invocation, (AiInvocationRecord, AiInvocationRecordV3))
+            ):
+                raise JournalBrokenError
+            if isinstance(invocation, AiInvocationRecordV3) and (
+                invocation.context.expected_charter_sha256 != debit.charter_sha256
             ):
                 raise JournalBrokenError
             if not (

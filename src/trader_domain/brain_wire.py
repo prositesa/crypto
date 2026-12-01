@@ -321,6 +321,7 @@ class LinkVerb(StrEnum):
     ACCOUNT_CHECK = "account.check"
     PROBE_CANARY = "probe.canary"
     CALL_INVOKE = "call.invoke.v1"
+    CALL_INVOKE_V2 = "call.invoke.v2"
 
 
 LINK_VERBS_TO_CORE: Final = frozenset(
@@ -344,6 +345,7 @@ LINK_VERBS_TO_RUNNER: Final = frozenset(
         LinkVerb.ACCOUNT_CHECK,
         LinkVerb.PROBE_CANARY,
         LinkVerb.CALL_INVOKE,
+        LinkVerb.CALL_INVOKE_V2,
     }
 )
 """The verbs core sends and a runner accepts."""
@@ -662,6 +664,7 @@ def native_request(value: object) -> NativeBrainRequest:
 
 
 InvocationCallId = Annotated[StrictStr, Field(pattern=r"^cal_[0-9A-HJKMNP-TV-Z]{26}$")]
+CHARTER_INVOCATION_VERSION: Final = 2
 
 
 def request_sha256(request: NativeBrainRequest) -> str:
@@ -702,30 +705,73 @@ class InvocationMetadataV1(WireModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        if type(self.v) is not int or self.runner_uid != UID_OF[self.provider_id] + 30:
-            raise ValueError("invocation runner binding differs")
-        if self.call_id != invocation_id_of(
-            self.dispatch_record_hash, self.request_sha256, self.kind
-        ):
-            raise ValueError("invocation call identity differs")
-        probe = self.kind in PROBE_INVOCATION_KINDS
-        if self.probe_only != probe or (probe and self.episode_id is not None):
-            raise ValueError("probe scope differs")
-        discussion = self.kind not in PROBE_INVOCATION_KINDS | {InvocationKind.FORECASTER}
-        if discussion != (self.episode_id is not None):
-            raise ValueError("discussion episode required exactly for a discussion")
-        if not probe and self.scope_record_hash is None:
-            raise ValueError("durable decision scope required")
-        if probe and self.scope_record_hash is not None:
-            raise ValueError("a probe has no decision scope")
-        if not invocation_schema_allowed(self.kind, self.output_schema_id):
-            raise ValueError("invocation schema id differs")
-        without_schema = self.kind in {InvocationKind.STATUS, InvocationKind.VERSION}
-        if without_schema != (self.schema_sha256 is None):
-            raise ValueError("invocation schema presence differs")
-        if self.deadline_utc_ns < self.issued_utc_ns:
-            raise ValueError("invocation deadline elapsed")
+        _metadata_consistent(self)
         return self
+
+
+class InvocationMetadataV2(WireModel):
+    """Decision context bound to the charter of the original durable debit."""
+
+    v: Literal[2]
+    provider_id: ProviderId
+    runner_uid: Annotated[StrictInt, Field(ge=0, le=2**32 - 1)]
+    start_nonce: StartNonce
+    call_id: InvocationCallId
+    episode_id: EpisodeId | None
+    kind: InvocationKind
+    probe_only: StrictBool
+    request_sha256: Sha256Hex
+    dispatch_record_hash: Sha256Hex
+    scope_record_hash: Sha256Hex | None
+    issued_utc_ns: UtcNs
+    deadline_utc_ns: UtcNs
+    output_schema_id: SchemaId
+    schema_sha256: Sha256Hex | None
+    expected_charter_sha256: Sha256Hex
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != CHARTER_INVOCATION_VERSION:
+            raise ValueError("native invocation version2 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _metadata_consistent(self)
+        if self.kind in PROBE_INVOCATION_KINDS:
+            raise ValueError("charter-bound invocation is a decision only")
+        return self
+
+
+type NativeInvocationMetadata = InvocationMetadataV1 | InvocationMetadataV2
+
+
+def _metadata_consistent(context: NativeInvocationMetadata) -> None:
+    version: object = context.v
+    if type(version) is not int or context.runner_uid != UID_OF[context.provider_id] + 30:
+        raise ValueError("invocation runner binding differs")
+    if context.call_id != invocation_id_of(
+        context.dispatch_record_hash, context.request_sha256, context.kind
+    ):
+        raise ValueError("invocation call identity differs")
+    probe = context.kind in PROBE_INVOCATION_KINDS
+    if context.probe_only != probe or (probe and context.episode_id is not None):
+        raise ValueError("probe scope differs")
+    discussion = context.kind not in PROBE_INVOCATION_KINDS | {InvocationKind.FORECASTER}
+    if discussion != (context.episode_id is not None):
+        raise ValueError("discussion episode required exactly for a discussion")
+    if not probe and context.scope_record_hash is None:
+        raise ValueError("durable decision scope required")
+    if probe and context.scope_record_hash is not None:
+        raise ValueError("a probe has no decision scope")
+    if not invocation_schema_allowed(context.kind, context.output_schema_id):
+        raise ValueError("invocation schema id differs")
+    without_schema = context.kind in {InvocationKind.STATUS, InvocationKind.VERSION}
+    if without_schema != (context.schema_sha256 is None):
+        raise ValueError("invocation schema presence differs")
+    if context.deadline_utc_ns < context.issued_utc_ns:
+        raise ValueError("invocation deadline elapsed")
 
 
 class BrainInvocationV1(WireModel):
@@ -743,31 +789,61 @@ class BrainInvocationV1(WireModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        context, request = self.context, self.request
-        if request_sha256(request) != context.request_sha256:
-            raise ValueError("invocation request digest differs")
-        if (
-            request.deadline_utc_ns != context.deadline_utc_ns
-            or request.output_schema_id != context.output_schema_id
-            or request.role not in INVOCATION_ROLES[context.kind]
-            or (request.purpose is CallPurpose.PROBE) != context.probe_only
-        ):
-            raise ValueError("invocation request context differs")
-        if type(request) is ManagementCallRequest and (
-            context.kind is not InvocationKind.FINAL
-            or context.episode_id != request.scope.episode_id
-        ):
-            raise ValueError("management invocation scope differs")
-        if (self.output_schema_json is None) != (context.schema_sha256 is None):
-            raise ValueError("invocation schema presence differs")
-        if self.output_schema_json is not None:
-            data = self.output_schema_json.encode("ascii")
-            parsed = loads_strict(data)
-            if type(parsed) is not dict or canonical_bytes(parsed) != data:
-                raise ValueError("invocation schema must be a canonical object")
-            if hashlib.sha256(data).hexdigest() != context.schema_sha256:
-                raise ValueError("invocation schema digest differs")
+        _invocation_consistent(self.context, self.request, self.output_schema_json)
         return self
+
+
+class BrainInvocationV2(WireModel):
+    """Closed charter-bound decision frame; legacy V1 and outer wire1 stay intact."""
+
+    context: InvocationMetadataV2
+    request: ManagementCallRequest | BrainCallRequest = Field(repr=False)
+    output_schema_json: (
+        Annotated[StrictStr, AfterValidator(_utf8_capped(32 * 1024, non_empty=True))] | None
+    ) = Field(repr=False)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _invocation_consistent(self.context, self.request, self.output_schema_json)
+        return self
+
+
+type NativeBrainInvocation = BrainInvocationV1 | BrainInvocationV2
+
+
+def native_invocation(value: object) -> NativeBrainInvocation:
+    """Revalidate the exact closed composite variant without changing its version."""
+    if type(value) not in (BrainInvocationV1, BrainInvocationV2):
+        raise ValueError("native composite invocation required")
+    held = cast("NativeBrainInvocation", value)
+    return type(held).model_validate_json(held.model_dump_json(warnings="error"))
+
+
+def _invocation_consistent(
+    context: NativeInvocationMetadata, request: NativeBrainRequest, schema_json: str | None
+) -> None:
+    if request_sha256(request) != context.request_sha256:
+        raise ValueError("invocation request digest differs")
+    if (
+        request.deadline_utc_ns != context.deadline_utc_ns
+        or request.output_schema_id != context.output_schema_id
+        or request.role not in INVOCATION_ROLES[context.kind]
+        or (request.purpose is CallPurpose.PROBE) != context.probe_only
+    ):
+        raise ValueError("invocation request context differs")
+    if type(request) is ManagementCallRequest and (
+        context.kind is not InvocationKind.FINAL or context.episode_id != request.scope.episode_id
+    ):
+        raise ValueError("management invocation scope differs")
+    if (schema_json is None) != (context.schema_sha256 is None):
+        raise ValueError("invocation schema presence differs")
+    if schema_json is not None:
+        data = schema_json.encode("ascii")
+        parsed = loads_strict(data)
+        if type(parsed) is not dict or canonical_bytes(parsed) != data:
+            raise ValueError("invocation schema must be a canonical object")
+        if hashlib.sha256(data).hexdigest() != context.schema_sha256:
+            raise ValueError("invocation schema digest differs")
 
 
 class InvocationReplayGuard:
@@ -790,10 +866,10 @@ class InvocationReplayGuard:
         self._seen_requests: set[str] = set()
         self._last: int | None = None
 
-    def take(self, invocation: BrainInvocationV1, now_utc_ns: int) -> BrainInvocationV1:
-        if type(invocation) is not BrainInvocationV1 or type(now_utc_ns) is not int:
+    def take(self, invocation: NativeBrainInvocation, now_utc_ns: int) -> NativeBrainInvocation:
+        if type(now_utc_ns) is not int:
             raise ValueError("native invocation and clock required")
-        native = BrainInvocationV1.model_validate_json(invocation.model_dump_json(warnings="error"))
+        native = native_invocation(invocation)
         context = native.context
         if (
             (context.provider_id, context.runner_uid, context.start_nonce)
@@ -1399,6 +1475,7 @@ LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
         LinkVerb.ACCOUNT_CHECK: AccountCheck,
         LinkVerb.PROBE_CANARY: BrainCallRequest,
         LinkVerb.CALL_INVOKE: BrainInvocationV1,
+        LinkVerb.CALL_INVOKE_V2: BrainInvocationV2,
     }
 )
 """The body model of every verb."""

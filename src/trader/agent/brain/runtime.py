@@ -53,6 +53,7 @@ from trader_domain.brain_records import (
     AiDispatchRecord,
     AiDispatchRecordV2,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     CanaryVerdict,
     CanaryVerdictRecordV1,
     CandidateRecord,
@@ -86,14 +87,17 @@ from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
     BrainInvocationV1,
+    BrainInvocationV2,
     BrainReason,
     CallCancel,
     CallOutcome,
     CallPurpose,
     InvocationMetadataV1,
+    InvocationMetadataV2,
     LinkFrame,
     LinkVerb,
     ManagementCallRequest,
+    NativeBrainInvocation,
     NativeBrainRequest,
     ProviderStatusReport,
     RunnerHello,
@@ -318,7 +322,7 @@ class InvocationContextPublisher(Protocol):
     def clock(self) -> Clock: ...
 
     def publish_invocation(
-        self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
+        self, frame: NativeBrainInvocation, dispatch: JournalEntry, invocation: JournalEntry
     ) -> None: ...
 
 
@@ -677,7 +681,7 @@ class CoreInvocationProducer:
 
     def produce(
         self, job: BrainJob, session: Session, debit: NativeAiDispatch
-    ) -> BrainInvocationV1:
+    ) -> NativeBrainInvocation:
         """Fsync context after its debit; an uncertain delivery never mints a second id."""
         self._debit_holds(job, session, debit)
         entries = self._entries()
@@ -689,7 +693,8 @@ class CoreInvocationProducer:
             and entry.record == debit
         ]
         if len(matches) != 1 or any(
-            type(entry.record) is AiInvocationRecord and entry.record.request_id == debit.request_id
+            isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+            and entry.record.request_id == debit.request_id
             for entry in entries
         ):
             raise RuntimeRefusedError("DURABLE_INVOCATION_DEBIT_REQUIRED")
@@ -701,31 +706,47 @@ class CoreInvocationProducer:
             if intent.kind is InvocationKind.PROBE
             else schema_bytes(request.output_schema_id)
         )
-        context = InvocationMetadataV1(
-            v=1,
-            provider_id=job.provider_id,
-            runner_uid=session.peer_uid,
-            start_nonce=session.hello.start_nonce,
-            call_id=invocation_id_of(debit_hash, digest, intent.kind),
-            episode_id=job.episode_id,
-            kind=intent.kind,
-            probe_only=intent.probe_only,
-            request_sha256=digest,
-            dispatch_record_hash=debit_hash,
-            scope_record_hash=scope,
-            issued_utc_ns=self.clock.now_utc_ns(),
-            deadline_utc_ns=request.deadline_utc_ns,
-            output_schema_id=request.output_schema_id,
-            schema_sha256=canonical_sha256(loads_strict(schema)),
-        )
-        frame = BrainInvocationV1(
-            context=context, request=request, output_schema_json=schema.decode("ascii")
-        )
-        invocation = self.journal.append(
-            AiInvocationRecord(
-                at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
+        common = {
+            "provider_id": job.provider_id,
+            "runner_uid": session.peer_uid,
+            "start_nonce": session.hello.start_nonce,
+            "call_id": invocation_id_of(debit_hash, digest, intent.kind),
+            "episode_id": job.episode_id,
+            "kind": intent.kind,
+            "probe_only": intent.probe_only,
+            "request_sha256": digest,
+            "dispatch_record_hash": debit_hash,
+            "scope_record_hash": scope,
+            "issued_utc_ns": self.clock.now_utc_ns(),
+            "deadline_utc_ns": request.deadline_utc_ns,
+            "output_schema_id": request.output_schema_id,
+            "schema_sha256": canonical_sha256(loads_strict(schema)),
+        }
+        frame: NativeBrainInvocation
+        if request.purpose is CallPurpose.DECISION:
+            context = InvocationMetadataV2.model_validate(
+                {**common, "v": 2, "expected_charter_sha256": debit.charter_sha256}, strict=True
             )
-        )
+            frame = BrainInvocationV2(
+                context=context, request=request, output_schema_json=schema.decode("ascii")
+            )
+            invocation = self.journal.append(
+                AiInvocationRecordV3(
+                    at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
+                )
+            )
+        else:
+            legacy_context = InvocationMetadataV1.model_validate({**common, "v": 1}, strict=True)
+            frame = BrainInvocationV1(
+                context=legacy_context, request=request, output_schema_json=schema.decode("ascii")
+            )
+            invocation = self.journal.append(
+                AiInvocationRecord(
+                    at_utc_ns=legacy_context.issued_utc_ns,
+                    request_id=request.request_id,
+                    context=legacy_context,
+                )
+            )
         if self._publisher is not None:
             self._publisher.publish_invocation(frame, matches[0], invocation)
         return frame
@@ -3090,14 +3111,16 @@ class BrainRuntime:
                 if request.purpose is CallPurpose.PROBE
                 else LinkVerb.CALL_REQUEST
             )
-            frame = (
-                LinkFrame(verb, request)
-                if self._invocations is None
-                else LinkFrame(
-                    LinkVerb.CALL_INVOKE,
-                    self._invocations.produce(queued.job, session, debit),
+            if self._invocations is None:
+                frame = LinkFrame(verb, request)
+            else:
+                invocation = self._invocations.produce(queued.job, session, debit)
+                frame = LinkFrame(
+                    LinkVerb.CALL_INVOKE_V2
+                    if type(invocation) is BrainInvocationV2
+                    else LinkVerb.CALL_INVOKE,
+                    invocation,
                 )
-            )
             self._installation_check(queued.job.provider_id)
             await self._send(session, frame)
         except (OSError, RuntimeError, TimeoutError):

@@ -7,7 +7,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 
-- SYNC PUBLICATION OPEN 2026-12-01 Root01a2302b: PR251 diagnostics source7ac6b4cca is SAME review CLOSED0 and official Linux x86 B2098/A562 GREEN, clean/unchanged with verified archives and owned cleanup. Original adb8ee baseline RED proved lost stderr detail, not the real server cause. Diagnostic source lease returned after adoption; publication still needs an actual remote receipt. Preserve PR207 privacy/pack, all push/ref/filter/scrub/lock/deletion policy and live owners; official retries continue without blocking independent work.
 
 ## Now
 
@@ -131,7 +130,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | Project simplification: seven approved scopes | Root Codex 01a20925 | Existing Claude/P6-P11 branches; after PR216/PR217 as approved | PARTIAL_ALREADY_DONE: reuse Claude PR225/main, PR205/31/217/28/44 fixes and ready data PRs232-238. Reconcile only current gaps before source work; risk/dead-code/four-doc remainder follows existing post-merge order. |
 | Phase 6 full closure | Root Codex 01a23026 / win-naji | PR217 Draft; post-P5 risk prerequisite | RESUMED 2026-11-30; current sequence and claims in Now. Full closure authorized; user-only acts preserved. |
 | Phase 7 full closure | Root Codex 01a22ec2-8142 / win-naji | claude/p07-lane / PR204 | Active under P7-CLOSURE-TEST2-20261201. New native tests use trader-test2/test2. Formal exit requires prior P6 acceptance. |
-| Phase 8 | Root Codex 01a2302b / e4de / win-naji | claude/p08-lane / PR205 | Continue on test3. User selects Llama, original Jackrong Qwen4B and Gemma4E4B; Qwen2B is out. Root owns P8 model/provider source, direct tests and evidence; verify Gemma pins/compatibility before acceptance. CPU installer/producer conditional leases above and P6/P7 foreign work remain preserved; final runtime/load/exits stay OPEN. |
+| Phase 8 | Root Codex 01a2302b / e4de / win-naji | claude/p08-lane / PR205 | test3; Llama3.2/JackrongQ4_K_M/Gemma4E4B selected, Qwen2B out. Gemma48d offline pair/verifiers PASS; private v2 f512 CLOSED0/DIAG A240B240, transition HELD. State4920eebe27 at12:38UTC verified34 current critical records MATCH, including durable sync preference; original watch continues. P6/P7 leases preserved; genuine cold/exclusive-DATA, actual installation/runtime/residency and phase exits OPEN; SI5 RED held by P6. |
 | Phase 9 | Root Codex 01a23055 / win-naji | codex/p9-ensemble / PR31 | Resumed under P9-CONTINUE-TEST2-20261201; current claim and reusable evidence above, one remaining-work list in docs/evidence/phase-9/report.md. |
 | Phase 10 | Root Codex e4de / win-naji | claude/p10-op2 / PR45 | RESUMED under P10-CONTINUE-TEST2-20261201; current claims and first measured failure above. Reuse existing L0/OP2 and r5 work; formal exits in dependency order. |
 | Phases 11-20 | Codex 01a187fc | - | Existing amended plans and implementations preserved; formal exits in dependency order; 1-5 stay closed. |

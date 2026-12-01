@@ -12,7 +12,10 @@ they never fold the journal again. The stateless functions build that same proje
 compatibility. A service keeps one projection and supplies the provider book's current snapshot
 on each status read (brain plan AMENDMENT SIMPLIFY-P9-20261126, P9-CORE/B8-READVIEWS).
 
-Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
+The discussion list audits the actual supplied verified prefix, including UTC-only legacy
+history. It reports recorded opening/decision facts and original timing when present; it does
+not infer current activity, readiness or an order effect. Other views use ``as_of_ms`` in
+EXCHANGE time, never the host clock:
 
 Ordinary v3 START visibility uses its captured exchange observation. An EARLY
 DECISION v3 becomes visible only after its actual opening, FINAL receipt (if
@@ -101,6 +104,7 @@ from trader_domain.brain_ensemble import DecisionSource
 from trader_domain.brain_ids import MAX_INT64, request_id_of
 from trader_domain.brain_outputs import DecisionV1, Parsed, parse_recorded_output, structured_view
 from trader_domain.brain_records import (
+    GENESIS_HASH,
     AiCallPlannedRecord,
     AiCallRecordV3,
     AiDispatchRecordV3,
@@ -115,6 +119,7 @@ from trader_domain.brain_records import (
     CycleStartedRecordV2,
     CycleStartedRecordV3,
     DecisionRecord,
+    DecisionRecordV2,
     DecisionRecordV3,
     EpisodeOpenedRecord,
     JournalEntry,
@@ -131,20 +136,31 @@ from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Sequence
+    from typing import Literal
 
     from trader_domain.brain_calibration import CalibrationSnapshot
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_records import (
+        DecisionMode,
         DisabledReason,
+        ExchangeTimingV1,
         JournalRecord,
+        OriginalDeadlineV1,
+        OutcomeView,
         ProviderBookState,
     )
     from trader_domain.brain_scoring import CellScore, ScoreCell
     from trader_domain.brain_status import ProviderDisplay
     from trader_domain.brain_weights import WeightSnapshot
 
-VIEW_VERBS: Final = ("brain.status", "brain.scoreboard", "brain.calibration", "brain.log")
-"""The ``brain_adminwire.READ_VERBS`` this kernel projects (stream and discussion are not here)."""
+VIEW_VERBS: Final = (
+    "brain.status",
+    "brain.scoreboard",
+    "brain.calibration",
+    "brain.log",
+    "brain.discussion",
+)
+"""The read verbs this kernel projects; private wire admission remains its owner's job."""
 MAX_LOG_ROWS: Final = 4_096
 """Engineering bound, no document id: the newest log rows one read returns."""
 DEFAULT_LOG_ROWS: Final = 512
@@ -265,6 +281,69 @@ class LogView:
 
 
 @dataclass(frozen=True, slots=True)
+class DiscussionOpeningFact:
+    """An actual opening source and its original timing DATA, without activity inference."""
+
+    source_record_hash: str
+    at_utc_ns: int
+    opened: ExchangeTimingV1
+    deadline: OriginalDeadlineV1
+    started_record_hash: str
+    candidate_record_hash: str
+
+
+@dataclass(frozen=True, slots=True)
+class DiscussionDecisionFact:
+    """Safe structured terminal history; a recorded decision grants no effect authority."""
+
+    source_record_hash: str
+    at_utc_ns: int
+    version: Literal[1, 2, 3]
+    decision_id: str
+    mode: DecisionMode | None
+    book: Literal["PAPER", "SIMULATION"] | None
+    outcome: OutcomeView
+    published: ExchangeTimingV1 | None
+    episode_opened_record_hash: str | None
+    final_call_record_hash: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class DiscussionRow:
+    """Only recorded facts of an episode; absent legacy opening/deadline stays UNKNOWN."""
+
+    episode_id: str
+    cycle_id: str
+    symbol: str
+    pack_ref: str
+    opening: DiscussionOpeningFact | None
+    decision: DiscussionDecisionFact | None
+
+
+@dataclass(frozen=True, slots=True)
+class DiscussionView:
+    """A bounded history from one supplied verified prefix, not an exchange-time view."""
+
+    source_entry_count: int
+    source_tip_hash: str
+    rows: tuple[DiscussionRow, ...]
+    total: int
+
+
+@dataclass(slots=True)
+class _DiscussionState:
+    episode_id: str
+    cycle_id: str
+    symbol: str
+    pack_ref: str
+    last_position: int
+    opening: DiscussionOpeningFact | None = None
+    decision: DiscussionDecisionFact | None = None
+    opening_content: str | None = None
+    decision_content: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ProviderTile:
     """The latest provider-book transition of one (provider, account) and its M§80 tile."""
 
@@ -380,6 +459,8 @@ class _Journal:
     daily: DailySnapshotIndex = field(default_factory=DailySnapshotIndex)
     daily_installed: set[str] = field(default_factory=set)
     weight_changes: dict[str, WeightChange] = field(default_factory=dict)
+    discussions: dict[str, _DiscussionState] = field(default_factory=dict)
+    source_tip_hash: str = GENESIS_HASH
 
     def check(self, area: str = "cycles") -> None:
         if code := self.errors.get(area):
@@ -388,6 +469,7 @@ class _Journal:
     def fold(self, entry: JournalEntry, position: int) -> None:
         row = entry.record
         self.daily.extend((entry,))
+        self.source_tip_hash = entry.record_hash
         if isinstance(
             row,
             (
@@ -400,6 +482,10 @@ class _Journal:
             ),
         ):
             self.timing_entries[entry.record_hash] = (position, entry)
+        if isinstance(
+            row, (EpisodeOpenedRecord, DecisionRecord, DecisionRecordV2, DecisionRecordV3)
+        ):
+            self._discussion(entry, position)
         if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             self._start(row)
         elif isinstance(row, ScoreRecord):
@@ -419,6 +505,60 @@ class _Journal:
             self._skip(row)
         elif isinstance(row, (CycleAbortedRecord, CycleFinishedRecord)):
             self.ends.setdefault(type(row), {})[_content_sha256(row)] = row
+
+    def _discussion(self, entry: JournalEntry, position: int) -> None:
+        row = entry.record
+        if not isinstance(
+            row, (EpisodeOpenedRecord, DecisionRecord, DecisionRecordV2, DecisionRecordV3)
+        ):
+            return
+        symbol = row.symbol if isinstance(row, EpisodeOpenedRecord) else row.outcome.symbol
+        pack_ref = row.pack_ref if isinstance(row, EpisodeOpenedRecord) else row.outcome.pack_ref
+        state = self.discussions.setdefault(
+            row.episode_id,
+            _DiscussionState(row.episode_id, row.cycle_id, symbol, pack_ref, position),
+        )
+        if (state.cycle_id, state.symbol, state.pack_ref) != (row.cycle_id, symbol, pack_ref):
+            self.errors["discussion"] = "READ_DISCUSSION_AMBIGUOUS"
+            return
+        content = _content_sha256(row)
+        if isinstance(row, EpisodeOpenedRecord):
+            try:
+                self._opening_scope(entry.record_hash, position + 1)
+            except (KeyError, ValueError):
+                self.errors["discussion"] = "READ_DISCUSSION_BINDING_REFUSED"
+            if state.opening_content is not None:
+                if state.opening_content != content:
+                    self.errors["discussion"] = "READ_DISCUSSION_AMBIGUOUS"
+                return
+            state.opening_content = content
+            state.opening = DiscussionOpeningFact(
+                entry.record_hash,
+                row.at_utc_ns,
+                row.opened,
+                row.deadline,
+                row.started_record_hash,
+                row.candidate_record_hash,
+            )
+        else:
+            if state.decision_content is not None:
+                if state.decision_content != content:
+                    self.errors["discussion"] = "READ_DISCUSSION_AMBIGUOUS"
+                return
+            state.decision_content = content
+            state.decision = DiscussionDecisionFact(
+                entry.record_hash,
+                row.at_utc_ns,
+                row.v,
+                row.decision_id,
+                None if isinstance(row, DecisionRecordV2) else row.mode,
+                row.book if isinstance(row, DecisionRecordV2) else None,
+                row.outcome,
+                row.published if isinstance(row, DecisionRecordV3) else None,
+                row.episode_opened_record_hash if isinstance(row, DecisionRecordV3) else None,
+                row.final_call_record_hash if isinstance(row, DecisionRecordV3) else None,
+            )
+        state.last_position = position
 
     def _start(self, row: CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3) -> None:
         content = _content_sha256(row)
@@ -531,10 +671,13 @@ class _Journal:
                 self.decision_errors.pop(content, None)
             del self.pending_decisions[content]
 
-    def _decision_time(self, decision: DecisionRecordV3, position: int) -> int | None:
-        opened_index, opened_entry = self.timing_entries[decision.episode_opened_record_hash]
+    def _opening_scope(
+        self, record_hash: str, before_position: int
+    ) -> tuple[int, EpisodeOpenedRecord, CycleStartedRecordV3]:
+        """One actual opening/start/candidate join, shared by history and timed decisions."""
+        opened_index, opened_entry = self.timing_entries[record_hash]
         opened = opened_entry.record
-        if not isinstance(opened, EpisodeOpenedRecord) or not opened_index < position:
+        if not isinstance(opened, EpisodeOpenedRecord) or not opened_index < before_position:
             raise ValueError("decision opening differs")
         start_index, start_entry = self.timing_entries[opened.started_record_hash]
         start = start_entry.record
@@ -546,15 +689,21 @@ class _Journal:
             or not start_index < candidate_index < opened_index
             or (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
             != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
-            or (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
-            != (
-                decision.cycle_id,
-                decision.episode_id,
-                decision.outcome.symbol,
-                decision.outcome.pack_ref,
-            )
             or (start.cycle_id, start.pack_ref, start.pack_sha256)
             != (opened.cycle_id, opened.pack_ref, opened.pack_sha256)
+        ):
+            raise ValueError("decision original scope differs")
+        return opened_index, opened, start
+
+    def _decision_time(self, decision: DecisionRecordV3, position: int) -> int | None:
+        opened_index, opened, start = self._opening_scope(
+            decision.episode_opened_record_hash, position
+        )
+        if (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref) != (
+            decision.cycle_id,
+            decision.episode_id,
+            decision.outcome.symbol,
+            decision.outcome.pack_ref,
         ):
             raise ValueError("decision original scope differs")
         times = [
@@ -662,6 +811,46 @@ def _as_of(value: object) -> int:
     if type(value) is not int or not 0 <= value <= MAX_INT64:
         raise ReadViewRefusedError("READ_AS_OF_REQUIRED")
     return value
+
+
+def _discussions(journal: _Journal, source_entry_count: int, limit: int) -> DiscussionView:
+    if type(limit) is not int or not 1 <= limit <= MAX_LOG_ROWS:
+        raise ReadViewRefusedError("READ_LIMIT_REFUSED")
+    journal.check()
+    journal.check("discussion")
+    for state in journal.discussions.values():
+        if (
+            state.decision is not None
+            and state.decision.published is not None
+            and (
+                state.decision_content in journal.decision_errors
+                or state.decision_content not in journal.decision_visible
+            )
+        ):
+            # This is the maintained result of the original plan/debit/receipt
+            # join. UNKNOWN exchange time is permitted, a broken binding is not.
+            raise ReadViewRefusedError("READ_DISCUSSION_BINDING_REFUSED")
+    ordered = sorted(
+        journal.discussions.values(), key=lambda row: (row.last_position, row.episode_id)
+    )
+    return DiscussionView(
+        source_entry_count,
+        journal.source_tip_hash,
+        tuple(
+            DiscussionRow(
+                row.episode_id, row.cycle_id, row.symbol, row.pack_ref, row.opening, row.decision
+            )
+            for row in ordered[-limit:]
+        ),
+        len(ordered),
+    )
+
+
+def discussion_view(
+    entries: Sequence[JournalEntry], *, limit: int = DEFAULT_LOG_ROWS
+) -> DiscussionView:
+    """Compatibility constructor; an owner reuses its existing maintained projection."""
+    return BrainReadProjection(entries).discussion_view(limit=limit)
 
 
 def _content_sha256(record: JournalRecord) -> str:
@@ -1046,3 +1235,7 @@ class BrainReadProjection:
         tiles = _providers(providers)
         self._journal.check()
         return _status(self._journal, as_of, tiles)
+
+    def discussion_view(self, *, limit: int = DEFAULT_LOG_ROWS) -> DiscussionView:
+        """Recorded episode facts from this exact prefix; no clock or query-side ingestion."""
+        return _discussions(self._journal, self._entry_count, limit)

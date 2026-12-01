@@ -1345,6 +1345,7 @@ class Activation:
 
     def close(self, deadline: int) -> None:  # noqa: C901, PLR0912 -- Ordered retirement preserves each independent failure and the original owner.
         primary = sys.exception()
+        previous_cause = None if primary is None else primary.__cause__
         failures: list[BaseException] = []
         if self.charter_error is not None:
             failures.append(self.charter_error)
@@ -1379,6 +1380,10 @@ class Activation:
         if primary is not None and failures:
             debt = [failure for failure in failures if failure is not primary]
             if debt:
+                if previous_cause is not None and all(
+                    previous_cause is not error for error in debt
+                ):
+                    debt.insert(0, previous_cause)
                 raise primary from BaseExceptionGroup("activation retirement", debt)
             raise primary
         if len(failures) == 1:

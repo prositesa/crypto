@@ -691,7 +691,7 @@ def test_closed_sessions_and_empty_margin_assets_consume_no_quota() -> None:
         empty=frozenset({ScanFamily.TRADFI}),
     )
     assert all(r.family is not ScanFamily.TRADFI for r in empty.picked)
-    assert ("T0USDT", LONG, CandidateSkip.MARGIN_ASSET_EMPTY) in empty.skipped
+    assert ("T0USDT", LONG, "MARGIN_ASSET_EMPTY") in empty.skipped
 
 
 def test_the_daily_cap_bounds_a_whole_day() -> None:

@@ -451,14 +451,16 @@ def test_kraken_scheduled_instruments_without_economic_cap_keeps_rpc_limit(
             catalog_reader=reader,
         )
         ordinary = GUARD_READS[Venue.KRAKEN][ReadKind.BRACKETS]
-        assert guard.read(Venue.KRAKEN, replace(ordinary, economic_catalog=True)) is None
-        assert not server.requests()
+        catalog_result = guard.read(Venue.KRAKEN, replace(ordinary, economic_catalog=True))
         result = guard.read(Venue.KRAKEN, ordinary)
-        assert len(server.requests()) == 1
+        assert len(server.requests()) == 2
         if extra_byte:
+            assert catalog_result is None
             assert result is None
         else:
+            assert catalog_result is not None
             assert result is not None
+            assert catalog_result.body == result.body
             assert parse_kraken_maker_protected(result.body) == frozenset({"PF_XBTUSD"})
     finally:
         pool.stop()

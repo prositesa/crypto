@@ -33,7 +33,7 @@ from collections.abc import Callable, Generator, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from pathlib import Path
 from types import MappingProxyType
@@ -98,7 +98,7 @@ from trader_safebox.guard.closed_results import (
 from trader_safebox.guard.closed_results import (
     Instrument as EconomicInstrument,
 )
-from trader_safebox.guard.cover import Conditional, HeldPosition, has_whole_cover
+from trader_safebox.guard.cover import Conditional, HeldPosition, has_whole_cover, valid_stop
 from trader_safebox.guard.day_rebuild import adjusted_day_start, midnight_equity
 from trader_safebox.guard.economic_metadata import normalize_instrument
 from trader_safebox.guard.economic_state import (
@@ -114,9 +114,15 @@ from trader_safebox.guard.facts import FactsPublisher, Published
 from trader_safebox.guard.latches import LatchMachine
 from trader_safebox.guard.leverage import LeverageBook
 from trader_safebox.guard.market import MarketBook, MarketThread
-from trader_safebox.guard.money import Side, down, exact_decimal
+from trader_safebox.guard.money import GuardInputError, Side, down, exact_decimal, up
+from trader_safebox.guard.position_risk import (
+    PositionRiskFacts,
+    TemporaryStop,
+    protection_terms,
+    temporary_stop,
+)
 from trader_safebox.guard.rules import Lane, Pending, Role
-from trader_safebox.guard.staleness import CorrectedClock
+from trader_safebox.guard.staleness import EQUITY_EXPOSED_MS, MARK_MS, CorrectedClock
 from trader_safebox.guard.steps import LadderState
 from trader_safebox.guard.view import (
     DAY_NS,
@@ -142,7 +148,7 @@ from trader_safebox.guard.view import (
 )
 from trader_safebox.ledger import Ledger
 from trader_safebox.vault.clock import Clock
-from trader_safebox.wire import CeilingKey, CeilingView, Family, Venue
+from trader_safebox.wire import CeilingKey, CeilingView, Family, Ladder, Venue
 
 NS_PER_MS: Final = 1_000_000
 NS_PER_SECOND: Final = 1_000_000_000
@@ -689,11 +695,7 @@ class SignedGuardReader:
             }
             or (canonical.path == "/derivatives/api/v3/instruments" and measured)
         )
-        if (
-            (catalog and not measured)
-            or canonical.kind is not venues.Kind.READ
-            or not self._reader.ready(venue)
-        ):
+        if canonical.kind is not venues.Kind.READ or not self._reader.ready(venue):
             return None
         if self._weights.guard_room(venue, now_ms=self._now_ms()) < canonical.weight:
             return None  # G18: the GUARD lane is spent for this minute (Binance 240)
@@ -709,7 +711,7 @@ class SignedGuardReader:
                 sign_basis_ms=basis,
                 body_cap_bytes=catalog_cap,
             )
-            if catalog and self._catalog_reader is not None
+            if catalog and measured and self._catalog_reader is not None
             else self._reader.read(venue, canonical, sign_basis_ms=basis)
         )
         if isinstance(result, Undelivered):
@@ -826,7 +828,7 @@ def _text(value: object) -> str | None:
 
 
 def parse_protect(venue: Venue, body: bytes | str) -> dict[str, tuple[Conditional, ...]]:
-    """OUR open conditional orders per symbol (a foreign one never counts as cover)."""
+    """Open conditional orders on the bot account, with their native exchange identity."""
     fields = PROTECT_FIELDS[venue]
     try:
         document: object = json.loads(body)
@@ -852,15 +854,37 @@ def parse_protect(venue: Venue, body: bytes | str) -> dict[str, tuple[Conditiona
         if venue is Venue.KRAKEN:
             params["orderType"] = _KRAKEN_ORDER_TYPES.get(params.get("orderType", ""), "")
         client = params.get(ROW_FORMS[fields.form].client, "")
-        if not isinstance(symbol, str) or venues.OWN_CLIENT_ID_RE.fullmatch(client) is None:
+        if not isinstance(symbol, str) or not symbol:
             continue
+        order_id_field = {
+            Venue.BINANCE: "algoId", Venue.BYBIT: "orderId", Venue.OKX: "algoId",
+            Venue.KRAKEN: "order_id",
+        }[venue]
+        raw_id = row.get(order_id_field)
+        exchange_id = str(raw_id) if type(raw_id) in {int, str} and str(raw_id) else None
+        own_client = venues.OWN_CLIENT_ID_RE.fullmatch(client) is not None
+        if not own_client:
+            # A client prefix does not establish account ownership. For an external-origin
+            # row require the real exchange identity and an explicit native one-way field.
+            one_way = (
+                (venue is Venue.BINANCE and row.get("positionSide") == "BOTH")
+                or (venue is Venue.BYBIT and type(row.get("positionIdx")) is int
+                    and row.get("positionIdx") == 0)
+                or (venue is Venue.OKX and row.get("posSide") == "net")
+            )
+            if exchange_id is None or not one_way:
+                continue
         side = params.get("side", "")
+        if side.lower() not in {"buy", "sell"}:
+            continue
         order_side = Side.LONG if side.lower() == "buy" else Side.SHORT
         try:
             conditional = conditional_of(fields.form, params, order_side)
         except MapGapError:
             continue  # not a conditional the cover rule counts
-        found.setdefault(symbol, []).append(replace(conditional, acknowledged=True))
+        found.setdefault(symbol, []).append(
+            replace(conditional, acknowledged=True, exchange_id=exchange_id)
+        )
     return {symbol: tuple(items) for symbol, items in found.items()}
 
 
@@ -1361,6 +1385,8 @@ class GuardShell:
         self._star_purpose: dict[tuple[Venue, str], str] = {}
         self._star_sequence = 0
         self._history_work: dict[Venue, HistoryCursor] = {}
+        self._protection_marks: dict[tuple[Venue, str], tuple[Decimal, int]] = {}
+        self._temporary_risk: dict[tuple[Venue, str], tuple[PositionRiskFacts, TemporaryStop]] = {}
         self._day_attempts: dict[
             Venue, tuple[int, int, int, int, tuple[tuple[str, Decimal], ...]]
         ] = {}
@@ -3219,8 +3245,18 @@ class GuardShell:
         for symbol in item.ours:
             market = self.runtime.market.market(venue, symbol, now)
             read = item.positions.get(symbol)
-            if market is not None:
+            key = venue, symbol
+            observed = self._protection_marks.get(key)
+            if key in self._temporary_risk and read is not None and read.mark is not None:
+                marks[symbol] = read.mark
+            elif key in self._temporary_risk and observed is not None:
+                marks[symbol] = observed[0]
+            elif market is not None:
                 marks[symbol] = market.mark
+            elif read is not None and read.mark is not None:
+                marks[symbol] = read.mark
+            elif observed is not None:
+                marks[symbol] = observed[0]
             elif read is not None:
                 marks[symbol] = read.entry
         f_v = self.runtime.ceilings.f_v.get(venue, Decimal(0))
@@ -3325,7 +3361,10 @@ class GuardShell:
                 return
             if self.b1.get(key) is None:
                 meta = item.meta.get(symbol)
-                tick = Decimal("0.01") if meta is None else meta.instrument.tick
+                terms = item.protection_terms.get(symbol)
+                if meta is None and terms is None:
+                    return
+                tick = terms.tick if terms is not None else meta.instrument.tick
                 self.b1.track(Protected(venue=venue, position=current, tick=tick), persist=False)
             else:
                 self.b1.refresh(key, current)
@@ -3408,6 +3447,8 @@ class GuardShell:
             and self.read_kind(venue, ReadKind.PROTECT, now)
         ):
             return False  # retried at the next tick (the read is still the one read)
+        if not self._recheck_temporary(read):
+            return False
         current, position = self._confirmation_position(read)
         if not current:
             return False
@@ -3428,6 +3469,100 @@ class GuardShell:
                 self._star_ack(key, (self._star_pending[key], self.b1.stars().proof(*key)))
         for action in actions:
             self._execute(action, now, MAX_FOLLOW_UPS)
+        return True
+
+    def _recheck_temporary(self, read: ConfirmRead) -> bool:
+        """Reprice an as-yet-unsent emergency stop against the confirming signed read."""
+        key = read.venue, read.symbol
+        saved = self._temporary_risk.get(key)
+        if saved is None:
+            return True
+        facts, previous = saved
+        now = self.now_ns()
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues[read.venue]
+            position = item.positions.get(read.symbol)
+            tracked = self.b1.get(key)
+            if position is None:
+                self._temporary_risk.pop(key, None)
+                return True
+            if tracked is None or item.equity_at_ns is None:
+                return False
+            if not 0 <= now - item.equity_at_ns <= EQUITY_EXPOSED_MS * NS_PER_MS:
+                return False
+            equity_at = item.equity_at_ns
+            if tracked.receipt is not None:
+                # Never revise a declaration while a dispatched stop may be live.
+                return True
+            if item.stops.get(read.symbol):
+                held = self.held_positions(read.venue).get(read.symbol)
+                # Do not duplicate an observed partial or ambiguous stop. A complete cover
+                # remains available to the ordinary confirmation path.
+                return held is not None and has_whole_cover(held, self.b1.star(key))
+            mark = position.mark
+            if mark is None:
+                observed = self._protection_marks.get(key)
+                if observed is None or not 0 <= now - observed[1] <= MARK_MS * NS_PER_MS:
+                    return False
+                mark = observed[0]
+            elif item.positions_at_ns is None or not (
+                0 <= now - item.positions_at_ns <= MARK_MS * NS_PER_MS
+            ):
+                return False
+            equity = exact_decimal(max(Fraction(0), Fraction(item.equity_basis()) - Fraction(item.flows.held_usd)))
+            buffer = self.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT]
+            if not isinstance(buffer, Decimal) or buffer < 1:
+                return False
+            latest = replace(
+                facts, side=position.side, entry=position.entry, mark=mark,
+                quantity=position.qty, equity=equity, liquidation_price=position.liquidation,
+                liquidation_buffer_mult=int(buffer) if position.liquidation is not None else None,
+            )
+            expected = self.b1.stars().proof(*key)
+        try:
+            selected = temporary_stop(latest)
+        except GuardInputError:
+            return False
+        if selected.price != previous.price:
+            receipt = self._star_commit(
+                key, expected, price=None, declared=selected.price, purpose="temporary"
+            )
+            if receipt is None:
+                return False
+            with self._lock, self.runtime.locked():
+                item = self.runtime.venues[read.venue]
+                if (item.positions.get(read.symbol) != position or item.stops.get(read.symbol)
+                    or item.equity_at_ns != equity_at):
+                    return False
+                item.declared[read.symbol] = selected.price
+                item.stars[read.symbol] = selected.price
+                held = self.held_positions(read.venue).get(read.symbol)
+                terms = item.protection_terms.get(read.symbol)
+                if held is None or terms is None:
+                    return False
+                replacement = Protected(venue=read.venue, position=held, tick=terms.tick)
+                replacement.pending = read.trigger
+                self.b1.track(replacement, persist=False)
+                if not self._star_ack(key, receipt):
+                    return False
+        self._temporary_risk[key] = latest, selected
+        if self.events is not None:
+            self.events.record(
+                "GUARD_TEMP_STOP_RISK_RECHECK",
+                {
+                    "venue": read.venue.value,
+                    "symbol": read.symbol,
+                    "price": str(selected.price),
+                    "w_usd": str(up(selected.w)),
+                    "known_budget_usd": str(down(selected.budget)),
+                    "within_known_budget": int(selected.within_budget),
+                    "history": "UNKNOWN",
+                },
+            )
+        if not selected.within_budget:
+            self._record("GUARD_TEMP_STOP_W_OVER_BUDGET", read.venue)
+        if selected.within_liquidation_buffer is False:
+            self._record("GUARD_TEMP_STOP_LIQ_BUFFER_BREACH", read.venue)
         return True
 
     def _confirmation_position(self, read: ConfirmRead) -> tuple[bool, HeldPosition | None]:
@@ -3481,6 +3616,13 @@ class GuardShell:
         with self._lock:
             self.runtime.canary.backstop(action.attribution, self.now_ns())
         follow_ups = self._complete_action(action, answer, cid, stamp)
+        with self._lock:
+            tracked = self.b1.get(key)
+            if (
+                answer is Answer.ACKED and cid is not None and tracked is not None
+                and tracked.receipt is not None and tracked.receipt.client_id == cid
+            ):
+                self._temporary_risk.pop(key, None)
         for follow in follow_ups:
             if isinstance(follow, ConfirmRead):
                 with self._lock:
@@ -3892,6 +4034,171 @@ class GuardProtectSteps:
     def __init__(self, shell: GuardShell) -> None:
         self._shell = shell
 
+    def _terms(self, venue: Venue, symbol: str) -> None:
+        shell = self._shell
+        if venue is Venue.BINANCE:
+            row = _row("USD_M", "/fapi/v1/exchangeInfo")
+        elif venue is Venue.BYBIT:
+            row = _row("BYBIT_LINEAR", "/v5/market/instruments-info", category="linear", symbol=symbol)
+        elif venue is Venue.OKX:
+            row = _row("OKX_SWAP", "/api/v5/public/instruments", instType="SWAP", instId=symbol)
+        else:
+            row = GUARD_READS[venue][ReadKind.BRACKETS]
+        body = shell._read(venue, row)
+        if body is None:
+            raise ProtectError("the signed position has no instrument terms")
+        try:
+            terms = protection_terms(venue, symbol, body)
+        except GuardInputError as error:
+            raise ProtectError("the signed position has no instrument terms") from error
+        with shell.runtime.locked():
+            shell.runtime.venues[venue].protection_terms[symbol] = terms
+
+    def _mark(self, venue: Venue, symbol: str) -> Decimal:
+        shell = self._shell
+        item = shell.runtime.venues[venue]
+        with shell.runtime.locked():
+            position = item.positions.get(symbol)
+            mark = None if position is None else position.mark
+        if mark is not None:
+            return mark
+        if venue is not Venue.KRAKEN:
+            raise ProtectError("the signed position has no current mark")
+        body = shell._read(venue, KRAKEN_EXTRA_READS["tickers"])
+        if body is None:
+            raise ProtectError("the signed position has no current mark")
+        try:
+            document = _economic_json(body)
+            if not isinstance(document, dict) or document.get("result") != "success":
+                raise ValueError("ticker read failed")
+            rows = _economic_list(document, "tickers")
+            matches = [row for row in rows if row.get("symbol") == symbol]
+            if len(matches) != 1:
+                raise ValueError("mark is missing or repeated")
+            value = matches[0].get("markPrice")
+            if isinstance(value, bool) or not isinstance(value, (str, int, Decimal)):
+                raise ValueError("mark is missing")
+            mark = Decimal(value)
+            if not mark.is_finite() or mark <= 0:
+                raise ValueError("mark is invalid")
+        except (ValueError, ViewError, InvalidOperation) as error:
+            raise ProtectError("the signed position has no current mark") from error
+        shell._protection_marks[venue, symbol] = (mark, shell.now_ns())
+        return mark
+
+    def _live_stop(self, venue: Venue, symbol: str) -> Decimal | None:
+        """A signed platform order, not a local declaration, proves whole cover."""
+        shell = self._shell
+        item = shell.runtime.venues[venue]
+        with shell.runtime.locked():
+            position = item.positions.get(symbol)
+            orders = item.stops.get(symbol, ())
+        if position is None or not orders:
+            return None
+        mark = self._mark(venue, symbol)
+        prices = sorted(
+            {order.trigger for order in orders if order.trigger is not None and order.trigger > 0},
+            reverse=position.side is Side.LONG,
+        )
+        for price in prices:
+            stops = tuple(
+                order for order in orders
+                if valid_stop(order, side=position.side, declared_stop=price, mark=mark)
+            )
+            if any(order.whole for order in stops) or sum(
+                (Fraction(order.quantity) for order in stops if order.quantity is not None),
+                Fraction(0),
+            ) >= Fraction(position.qty):
+                return price
+        return None
+
+    def _temporary(self, venue: Venue, symbol: str) -> Decimal:
+        shell = self._shell
+        item = shell.runtime.venues[venue]
+        with shell.runtime.locked():
+            have_terms = symbol in item.protection_terms
+        if not have_terms:
+            self._terms(venue, symbol)
+        with shell.runtime.locked():
+            positions_at = item.positions_at_ns
+        if (
+            venue is not Venue.KRAKEN
+            and (positions_at is None or shell.now_ns() - positions_at > MARK_MS * NS_PER_MS)
+            and not shell.read_kind(venue, ReadKind.POSITIONS, shell.now_ns())
+        ):
+            raise ProtectError("the signed position mark is no longer fresh")
+        mark = self._mark(venue, symbol)
+        now = shell.now_ns()
+        with shell.runtime.locked():
+            position = item.positions.get(symbol)
+            terms = item.protection_terms.get(symbol)
+            if (
+                position is None or terms is None or item.positions_at_ns is None
+                or item.equity_at_ns is None
+                or not 0 <= now - item.positions_at_ns <= EQUITY_EXPOSED_MS * NS_PER_MS
+                or not 0 <= now - item.equity_at_ns <= EQUITY_EXPOSED_MS * NS_PER_MS
+                or (venue is not Venue.KRAKEN and not 0 <= now - item.positions_at_ns <= MARK_MS * NS_PER_MS)
+            ):
+                raise ProtectError("position or equity is no longer fresh")
+            user_cap = shell.runtime.ceilings.values[CeilingKey.RISK_PER_TRADE]
+            if not isinstance(user_cap, Decimal):
+                raise ProtectError("the risk ceiling is unavailable")
+            step = shell.runtime.steps.step(venue, Ladder.RISK_PER_TRADE)
+            fee = shell.runtime.ceilings.f_v.get(venue)
+            if fee is None:
+                raise ProtectError("the venue fee bound is unavailable")
+            equity = exact_decimal(max(Fraction(0), Fraction(item.equity_basis()) - Fraction(item.flows.held_usd)))
+            canary = shell.runtime.canary.active
+            liquidation_buffer = shell.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT]
+            if not isinstance(liquidation_buffer, Decimal) or liquidation_buffer < 1:
+                raise ProtectError("the liquidation buffer is unavailable")
+            facts = PositionRiskFacts(
+                side=position.side,
+                entry=position.entry,
+                mark=mark,
+                quantity=position.qty,
+                quantity_multiplier=terms.quantity_multiplier,
+                tick=terms.tick,
+                fee=fee,
+                slippage=shell.runtime.ceilings.slippage_allowance,
+                equity=equity,
+                risk_fraction=min(user_cap, step),
+                canary_step=step if canary else None,
+                minimum_order_quantity=terms.minimum_order_quantity if canary else None,
+                liquidation_price=position.liquidation,
+                liquidation_buffer_mult=int(liquidation_buffer) if position.liquidation is not None else None,
+                minimum_price=terms.minimum_price,
+                maximum_price=terms.maximum_price,
+            )
+        try:
+            selected = temporary_stop(facts)
+        except GuardInputError as error:
+            raise ProtectError("temporary position risk cannot be calculated") from error
+        with shell.runtime.locked():
+            if item.positions.get(symbol) != position or item.protection_terms.get(symbol) != terms:
+                raise ProtectError("position facts changed during temporary risk calculation")
+            item.economic_pending = True
+            shell._temporary_risk[venue, symbol] = facts, selected
+        shell._record("GUARD_TEMP_STOP_BRAIN_REVIEW", venue)
+        if shell.events is not None:
+            shell.events.record(
+                "GUARD_TEMP_STOP_RISK",
+                {
+                    "venue": venue.value,
+                    "symbol": symbol,
+                    "price": str(selected.price),
+                    "w_usd": str(up(selected.w)),
+                    "known_budget_usd": str(down(selected.budget)),
+                    "within_known_budget": int(selected.within_budget),
+                    "history": "UNKNOWN",
+                },
+            )
+        if not selected.within_budget:
+            shell._record("GUARD_TEMP_STOP_W_OVER_BUDGET", venue)
+        if selected.within_liquidation_buffer is False:
+            shell._record("GUARD_TEMP_STOP_LIQ_BUFFER_BREACH", venue)
+        return selected.price
+
     def restore(self, venue: Venue) -> VenueRestore:  # noqa: C901, PLR0912 -- Keep signed-position restoration and its durable proof checks in one operation.
         shell = self._shell
         now = shell.now_ns()
@@ -3916,36 +4223,56 @@ class GuardProtectSteps:
             with shell.runtime.locked():
                 original = item.positions.get(symbol)
                 meta = item.meta.get(symbol)
-            if original is not None and meta is None:
-                raise ProtectError("the signed position has no instrument terms")
-            if (
-                declared is None
-                and original is not None
-                and meta is not None
-                and shell.economic_store is not None
+            if original is not None:
+                if meta is None:
+                    self._terms(venue, symbol)
+                with shell.runtime.locked():
+                    if item.positions_at_ns is None:
+                        raise ProtectError("the signed position is unavailable")
+                    positions_at = item.positions_at_ns
+                if (
+                    venue is not Venue.KRAKEN
+                    and shell.now_ns() - positions_at > MARK_MS * NS_PER_MS
+                    and not shell.read_kind(venue, ReadKind.POSITIONS, shell.now_ns())
+                ):
+                    raise ProtectError("the signed position mark is no longer fresh")
+                with shell.runtime.locked():
+                    original = item.positions.get(symbol)
+                if original is None:
+                    raise ProtectError("the signed position changed during restore")
+                live = self._live_stop(venue, symbol)
+            else:
+                live = None
+            if original is not None:
+                with shell.runtime.locked():
+                    item.economic_genesis_allowed = False
+                    item.require_economic_source()
+                    if venue not in shell._economic_snapshots:
+                        # An unrecorded position disproves the empty-ledger genesis assumption.
+                        item.nav = None
+                        item.day_start_usd = None
+                        item.reference_usd = None
+            if original is not None and live is None:
+                declared = self._temporary(venue, symbol)
+                with shell.runtime.locked():
+                    original = item.positions.get(symbol)
+            elif live is not None:
+                declared = live
+            if original is not None and declared is not None and (
+                proof.declared != declared or (live is not None and proof.price != live)
+                or (live is None and proof.price is not None)
             ):
-                try:
-                    declarations = shell.economic_store.entry_stops(
-                        venue, _segment(venue, symbol), symbol
-                    )
-                except (sqlite3.Error, EconomicStateError) as error:
-                    raise ProtectError(
-                        "the retained entry declarations could not be read"
-                    ) from error
-                # The account is the bot's. A surviving declaration supplies a
-                # price, not ownership; prefer the tightest retained loss-side
-                # stop and let B1's ordinary mark-through rule handle gaps.
-                loss_side = tuple(
-                    price
-                    for price in declarations
-                    if (
-                        price < original.entry
-                        if original.side is Side.LONG
-                        else price > original.entry
-                    )
+                receipt = shell._star_commit(
+                    key, proof, price=live, declared=declared, purpose="recovery"
                 )
-                if loss_side:
-                    declared = max(loss_side) if original.side is Side.LONG else min(loss_side)
+                if receipt is None:
+                    raise ProtectError("the recovered position proof could not be committed")
+                with shell.locked(), shell.runtime.locked():
+                    if item.positions.get(symbol) != original:
+                        raise ProtectError("the signed position changed during recovery")
+                    if not shell._star_ack(key, receipt):
+                        raise ProtectError("the recovered position proof changed")
+                    proof = receipt[1]
             with shell.locked(), shell.runtime.locked():
                 if stars.proof(*key) != proof:
                     raise ProtectError("the durable position proof changed during restore")

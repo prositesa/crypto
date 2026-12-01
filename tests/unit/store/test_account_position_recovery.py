@@ -4,15 +4,18 @@ import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from tests.contract.venue.fixtures import order_request, world
-from tests.unit.adapters.binance.test_recon_reads import LISTING
+from tests.contract.venue.binance_venue import FakeBinance
+from tests.contract.venue.fixtures import algo_request, order_request, request, world
+from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected
 from tests.unit.store.test_order_machine import native_machine_risk
+from trader.adapters.base.sbox_verbs import GateReadRequest
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.recon.recon import Recon, ReconKeys
 from trader.store import core_database_settings
@@ -28,6 +31,7 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import content_id
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
+from trader_domain.guard_wire import GateOutcome
 from trader_domain.recon_model import ReadSet
 from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredAccountPosition
 from trader_domain.risk_intent import RiskBook
@@ -220,6 +224,214 @@ def test_account_position_identity_version_flat_and_restart(  # noqa: PLR0915
         assert next_position.trade_ref != first.trade_ref
         assert next_position.state_ver == 0
         assert next_position.stop_price is None
+    finally:
+        reopened.close()
+
+
+class _StopUnavailableGate(OneWayGate):
+    def __init__(self, venue: FakeBinance) -> None:
+        super().__init__(venue)
+        self.unavailable = False
+        self.omit_child_id = False
+
+    async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+        if self.unavailable and request.read_id.endswith("OPEN-ALGO-ORDERS"):
+            return sent(request.request_id, {}, status=503)
+        result = await super().read(request, deadline_ns=deadline_ns)
+        if self.omit_child_id and request.read_id.endswith("OPEN-ALGO-ORDERS"):
+            assert result.sent is not None
+            rows = json.loads(result.sent.body)
+            for row in rows:
+                row.pop("actualOrderId")
+            return sent(request.request_id, rows)
+        return result
+
+
+def test_working_stop_identity_uncertainty_and_version_survive_restart(  # noqa: PLR0915
+    tmp_path: Path,
+) -> None:
+    """Version a genuine STOP separately from receipt time and retain UNKNOWN safely."""
+    venue, clock = world()
+    entry = venue.handle(order_request(client_id="external-entry-for-stop"))
+    assert entry.status == 200
+    venue.fill(
+        json.loads(entry.body)["orderId"],
+        "0.01",
+        "60000",
+        commission="0.01",
+        commission_asset="USDT",
+    )
+    scope = VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+    gate = _StopUnavailableGate(venue)
+    reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+    recon = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={ContractVenue.USD_M: reader},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=Belief(),
+        keys=ReconKeys(),
+        boot_id="stop-observation-boot",
+    )
+    directory = tmp_path / "core-stop"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+
+        def read_venue() -> ReadSet:
+            result = asyncio.run(recon.full("ACCOUNT_STOP", boot=True, execute=False))
+            assert result is not None
+            return result.read
+
+        def save(read: ReadSet) -> RecoveredAccountPosition:
+            def write(writer: WriterConnection) -> RecoveredAccountPosition | None:
+                with writer.transaction():
+                    return record_account_position(writer, risk.runtime.clock, read, BTC)
+
+            value = risk.runtime.core_writer.call(write)
+            assert value is not None
+            return value
+
+        first = save(read_venue())
+        assert first.state_ver == 0
+        assert first.protection is None
+        placed = venue.handle(
+            algo_request(client_id="external-working-stop", workingType="MARK_PRICE")
+        )
+        assert placed.status == 200
+        stop_id = json.loads(placed.body)["algoId"]
+        confirmed = save(read_venue())
+        assert confirmed.state_ver == 1
+        assert confirmed.stop_price == Decimal(59000)
+        assert confirmed.protection is not None
+        assert confirmed.protection.order.algo_id == str(stop_id)
+
+        venue.set_prices("fapi", "BTCUSDT", mark="60100", contract="60100")
+        clock.advance_ns(1_000_000)
+        marked = save(read_venue())
+        assert marked.state_ver == confirmed.state_ver
+        assert marked.protection is not None
+        assert marked.protection.received_mono_ns > confirmed.protection.received_mono_ns
+
+        gate.omit_child_id = True
+        missing_child = save(read_venue())
+        assert missing_child.state_ver == 2
+        assert missing_child.protection is None
+        assert venue.algos[stop_id].status == "NEW"
+        gate.omit_child_id = False
+        restored = save(read_venue())
+        assert restored.state_ver == 3
+        assert restored.protection is not None
+
+        gate.unavailable = True
+        unknown = save(read_venue())
+        assert unknown.state_ver == 4
+        assert unknown.stop_price is None
+        assert unknown.protection is None
+        assert venue.algos[stop_id].status == "NEW"
+        gate.unavailable = False
+        recovered = save(read_venue())
+        assert recovered.state_ver == 5
+        assert recovered.protection is not None
+        assert recovered.protection.order.algo_id == str(stop_id)
+        assert len(venue.algos) == 1
+
+        assert (
+            venue.handle(
+                request("DELETE", "algoOrder", {"symbol": "BTCUSDT", "algoId": str(stop_id)})
+            ).status
+            == 200
+        )
+        replacement = venue.handle(
+            algo_request(
+                client_id="external-replacement-stop",
+                workingType="MARK_PRICE",
+                triggerPrice="59000",
+            )
+        )
+        assert replacement.status == 200
+        replaced = save(read_venue())
+        assert replaced.state_ver == 6
+        assert replaced.stop_price == Decimal(59000)
+        assert replaced.protection is not None
+        replacement_id = json.loads(replacement.body)["algoId"]
+        assert replaced.protection.order.algo_id == str(replacement_id)
+        assert (
+            venue.handle(
+                request("DELETE", "algoOrder", {"symbol": "BTCUSDT", "algoId": str(replacement_id)})
+            ).status
+            == 200
+        )
+        partial_stop = venue.handle(
+            algo_request(
+                client_id="external-partial-stop", quantity="0.005", workingType="MARK_PRICE"
+            )
+        )
+        assert partial_stop.status == 200
+        partial_id = json.loads(partial_stop.body)["algoId"]
+        partial = save(read_venue())
+        assert partial.state_ver == 7
+        assert partial.stop_price is None
+        assert partial.protection is None
+        assert venue.algos[partial_id].status == "NEW"
+        assert (
+            venue.handle(
+                request("DELETE", "algoOrder", {"symbol": "BTCUSDT", "algoId": str(partial_id)})
+            ).status
+            == 200
+        )
+        changed_stop = venue.handle(
+            algo_request(
+                client_id="external-changed-stop", workingType="MARK_PRICE", triggerPrice="58000"
+            )
+        )
+        assert changed_stop.status == 200
+        changed = save(read_venue())
+        assert changed.state_ver == 8
+        assert changed.stop_price == Decimal(58000)
+        assert changed.protection is not None
+        changed_id = json.loads(changed_stop.body)["algoId"]
+        assert changed.protection.order.algo_id == str(changed_id)
+        assert (
+            venue.handle(
+                request("DELETE", "algoOrder", {"symbol": "BTCUSDT", "algoId": str(changed_id)})
+            ).status
+            == 200
+        )
+        whole_stop = venue.handle(
+            request(
+                "POST",
+                "algoOrder",
+                {
+                    "algoType": "CONDITIONAL",
+                    "symbol": "BTCUSDT",
+                    "side": "SELL",
+                    "type": "STOP_MARKET",
+                    "triggerPrice": "58000",
+                    "workingType": "MARK_PRICE",
+                    "closePosition": "true",
+                    "clientAlgoId": "external-whole-stop",
+                },
+            )
+        )
+        assert whole_stop.status == 200
+        whole = save(read_venue())
+        assert whole.state_ver == 9
+        assert whole.protection is not None
+        assert whole.protection.order.close_position is True
+        assert whole.protection.order.quantity is None
+        assert whole.protection.order.algo_id == str(json.loads(whole_stop.body)["algoId"])
+        stamp, wait_ms = risk.runtime.clock.now_utc_ns(), risk.runtime.journal_timeout_ms
+
+    reopened = ExecutionStoreRuntime(ManualClock(stamp), journal_timeout_ms=wait_ms)
+    try:
+        reopened.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
+        (actual,) = reopened.core_writer.call(
+            lambda writer: recovered_account_positions(AuditLog(writer, reopened.clock))
+        )
+        assert actual == whole
+        assert actual.protection is not None
+        assert actual.protection.order.algo_id == str(json.loads(whole_stop.body)["algoId"])
     finally:
         reopened.close()
 

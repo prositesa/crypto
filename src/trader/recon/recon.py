@@ -534,6 +534,7 @@ class NativeAccountPositionObservation(Protocol):
         reader: "VenueReads",
         positions: CapturedRead[tuple[VenuePosition, ...]],
         mode: CapturedRead[tuple[VenueConfig, ...]] | None,
+        algos: CapturedRead[tuple[VenueAlgo, ...]],
         local: ReconLocalState,
         *,
         deadline_ns: int,
@@ -2031,6 +2032,7 @@ class Recon:
                 reader,
                 positions,
                 collected.position_modes.get(scope),
+                algos,
                 local,
                 deadline_ns=position_deadline,
             )

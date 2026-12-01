@@ -1352,6 +1352,7 @@ class NativeLocalStateSource:
         reader: VenueReads,
         positions: CapturedRead[tuple[VenuePosition, ...]],
         mode: CapturedRead[tuple[VenueConfig, ...]] | None,
+        algos: CapturedRead[tuple[VenueAlgo, ...]],
         local: ReconLocalState,
         *,
         deadline_ns: int,
@@ -1367,6 +1368,7 @@ class NativeLocalStateSource:
             or (local.book, local.venue_id) != (self._book, self._venue)
             or dict(self._read_graph).get(reader.scope.segment) is not reader
             or positions.scope != reader.scope
+            or algos.scope != reader.scope
             or (reader.scope.book, reader.scope.venue_id) != (self._book, self._venue)
         ):
             raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
@@ -1444,7 +1446,7 @@ class NativeLocalStateSource:
                     for key in keys:
                         before_mutation()
                         record_account_position_captured(
-                            writer, self._clock, positions, mode, self._boot_id, key
+                            writer, self._clock, positions, mode, self._boot_id, key, algos
                         )
                     before_mutation()
                 return "ACCOUNT_POSITIONS_RETAINED"

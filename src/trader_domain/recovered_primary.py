@@ -12,7 +12,14 @@ from pydantic import Field
 
 from trader_domain.canonical_json import CROCKFORD_ALPHABET, loads_strict
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import AlgoStatus, OrderStatus, PositionSide, Side, WorkingType
+from trader_domain.exchange_models import (
+    AlgoStatus,
+    OrderStatus,
+    PositionSide,
+    Side,
+    TimeInForce,
+    WorkingType,
+)
 from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import (
@@ -23,6 +30,7 @@ from trader_domain.venue_models import (
     VenueOrder,
     VenuePosition,
 )
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader_domain.recon_model import CapturedRead, ReadSet, SegmentReads
@@ -34,13 +42,67 @@ class PrimaryRecoveryError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class RecoveredAccountProtection:
+    """A venue STOP observed at an actual Core receipt, not an initial-risk fact."""
+
+    order: VenueAlgo
+    receive_boot_id: str
+    received_mono_ns: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.order) is not VenueAlgo
+            or type(self.receive_boot_id) is not str
+            or not self.receive_boot_id
+            or type(self.received_mono_ns) is not int
+            or self.received_mono_ns < 0
+        ):
+            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_PROTECTION_INVALID")
+
+    def covers(self, position: VenuePosition) -> bool:
+        order = self.order
+        return (
+            position.signed_quantity != 0
+            and position.scope.venue_id is VenueId.BINANCE
+            and position.scope.segment is ContractVenue.USD_M
+            and (order.scope, order.key, order.family)
+            == (position.scope, position.key, position.family)
+            and order.side is (Side.SELL if position.signed_quantity > 0 else Side.BUY)
+            and order.position_side is PositionSide.BOTH
+            and order.algo_type is AlgoType.STOP_MARKET
+            and order.status is AlgoStatus.NEW
+            and order.working_type is WorkingType.MARK_PRICE
+            and order.tif is TimeInForce.GTC
+            and order.good_till_date_ms is None
+            and order.price_protect is False
+            and order.child_order_id is None
+            and order.empty_child_id_observed is True
+            and order.trigger_price is not None
+            and order.trigger_price > 0
+            and (
+                order.close_position is True
+                or (
+                    order.reduce_only is True
+                    and order.quantity is not None
+                    and order.quantity >= abs(position.signed_quantity)
+                )
+            )
+        )
+
+    def semantic_key(self) -> tuple[object, ...]:
+        """Only a change to the actual protection, not receipt or exchange update time."""
+        order = self.order
+        return order.algo_id, order.side, order.trigger_price, order.quantity, order.close_position
+
+
+@dataclass(frozen=True, slots=True)
 class RecoveredAccountPosition:
     """Durable account-position identity; it makes no claim about a lost entry intent.
 
-    The Store version currently tracks quantity and entry changes, not mark movement.
-    It is not yet a complete P11 review version: target, stop, deadline and trail
-    producers must be integrated before a review can use it. Historical entry
-    details remain unknown until separately established by their native producers.
+    The Store version tracks position and observed protection changes, not mark
+    movement or receipt time. It is not yet a complete P11 review version: target,
+    deadline and trail producers must be integrated before a review can use it.
+    Historical entry details remain unknown until established by native producers.
     """
 
     trade_ref: str
@@ -48,6 +110,9 @@ class RecoveredAccountPosition:
     state_ver: int
     retired: bool
     stop_price: Decimal | None = None
+    protection: Annotated[
+        RecoveredAccountProtection | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
     def __post_init__(self) -> None:
         if (
@@ -58,6 +123,14 @@ class RecoveredAccountPosition:
             or self.state_ver < 0
             or type(self.retired) is not bool
             or self.retired != (self.position.signed_quantity == 0)
+            or (
+                self.protection is not None
+                and (
+                    type(self.protection) is not RecoveredAccountProtection
+                    or not self.protection.covers(self.position)
+                    or self.stop_price != self.protection.order.trigger_price
+                )
+            )
             or (
                 self.stop_price is not None
                 and (

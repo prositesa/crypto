@@ -4438,7 +4438,7 @@ class NativePaperFinancialSource:
             cut = origin.funding.capture(max_age_ns=origin.max_age_ns)
             for settings in origin.settings_by_scope:
                 _task(self)
-                origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+                _validate_current_funding(origin, cut)
 
                 def construct(
                     writer: WriterConnection, settings: PaperSettings = settings
@@ -4475,7 +4475,7 @@ class NativePaperFinancialSource:
                 _task(self)
                 binding.cut = None
             await _core_generation(origin)
-            origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+            _validate_current_funding(origin, cut)
         finally:
             binding.admitted.clear()
             binding.prepared.clear()
@@ -4924,7 +4924,7 @@ class NativePaperFinancialSource:
             or id(transition) in binding.admitted
         ):
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_GENESIS_REQUIRED")
-        origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, cut)
         binding.admitted[id(transition)] = venue, transition, cut
 
     def retire_transition(self, transition: PaperTransition) -> None:
@@ -4967,7 +4967,7 @@ class NativePaperFinancialSource:
                 "PAPER_FINANCIAL_EXISTING_ROOT_CANNOT_REGENESIS"
             )
         _task(self)
-        origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, cut)
         inputs = PaperFinancialInputs(
             utc_ns=cut.utc_ns,
             source="NATIVE_CORE_AND_PUBLIC_FUNDING_GENESIS",

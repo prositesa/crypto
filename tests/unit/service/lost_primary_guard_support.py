@@ -13,7 +13,7 @@ from tests.safebox.gate.fakes import Events, FakeClock, known_clocks
 from tests.safebox.guard import support
 from tests.safebox.guard.test_shell import world
 from trader_safebox.gate.journal import Journal
-from trader_safebox.gate.server import Delivered, ProtectError
+from trader_safebox.gate.server import Delivered, ProtectedPermit, ProtectError, Undelivered
 from trader_safebox.gate.weight import WeightBook
 from trader_safebox.guard.backstops import SqliteStars
 from trader_safebox.guard.closed_results import AllocatorState, Instrument, encode_state
@@ -29,7 +29,7 @@ from trader_safebox.guard.shell import (
 from trader_safebox.guard.view import ReadKind, parse_equity, parse_positions
 from trader_safebox.ledger import Ledger
 from trader_safebox.venues.common import CanonicalRequest
-from trader_safebox.wire import Family, Venue
+from trader_safebox.wire import Family, FaultPhase, Venue
 
 
 class GuardExchange:
@@ -57,6 +57,21 @@ class GuardExchange:
 
     def ready(self, venue: Venue) -> bool:
         return venue is Venue("BINANCE")
+
+    def send_protected(
+        self,
+        venue: Venue,
+        request: CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        try:
+            if not permit.consume(venue, request):
+                return Undelivered(FaultPhase.CONNECT)
+            return self.send(venue, request, sign_basis_ms=sign_basis_ms, protect=True)
+        finally:
+            permit.retire()
 
     def send(
         self, venue: Venue, request: CanonicalRequest, *, sign_basis_ms: int, protect: bool
@@ -138,7 +153,7 @@ def signed_baseline(
         ledger.close()
 
 
-def prelisten(
+def prelisten(  # noqa: PLR0915 -- One native guard/venue proof and cleanup lifetime.
     path: Path, exchange: GuardExchange, journal: Journal, at_ns: int, trigger: Decimal
 ) -> str:
     venue = Venue("BINANCE")
@@ -188,12 +203,57 @@ def prelisten(
                 f"SafeBox economic history {model.events.rows!r}; native reads {exchange.reads!r}"
             )
             raise
+        (entry,) = (
+            row
+            for row in exchange.venue.orders.values()
+            if row.segment == "fapi" and row.symbol == symbol and not row.reduce_only
+        )
+        assert EconomicStore(ledger).entry_stop(venue, "USD_M", symbol, entry.client_id) == trigger
+        initial_writes = len(exchange.writes)
+        risk = shell._temporary_risk.get((venue, symbol))
         assert steps.cover(venue)
-        assert stars.refresh(venue, symbol).declared == trigger
         (stop,) = exchange.venue.algos.values()
         assert stop.status == "NEW"
-        assert stop.trigger == Fraction(trigger)
-        assert stop.close_position
+        answer = exchange.read(venue, GUARD_READS[venue][ReadKind.PROTECT])
+        assert answer.status == 200
+        (observed,) = json.loads(answer.body)
+        signed_quantity = exchange.venue.positions["fapi", symbol]
+        assert observed["algoId"] == stop.identity
+        assert observed["clientAlgoId"] == stop.client_id
+        assert observed["symbol"] == symbol
+        assert observed["side"] == ("SELL" if signed_quantity > 0 else "BUY")
+        assert observed["positionSide"] == "BOTH"
+        assert observed["algoStatus"] == "NEW"
+        assert observed["orderType"] == "STOP_MARKET"
+        assert observed["workingType"] == "MARK_PRICE"
+        assert observed["priceProtect"] is False
+        assert observed["closePosition"] is True or (
+            observed["reduceOnly"] is True
+            and Fraction(observed["quantity"]) >= abs(signed_quantity)
+        )
+        actual_stop = Fraction(observed["triggerPrice"])
+        mark = exchange.venue.mark["fapi", symbol]
+        assert actual_stop < mark if signed_quantity > 0 else actual_stop > mark
+        if len(exchange.writes) > initial_writes:
+            assert risk is not None
+            facts, _chosen = risk
+            (fill,) = exchange.venue.fills
+            assert facts.entry == Decimal(str(fill["price"]))
+            assert Fraction(facts.quantity) == abs(signed_quantity)
+            assert facts.canary_step is None
+            assert facts.known_budget_usd is None
+            entry_price = Fraction(facts.entry)
+            fee, slippage = Fraction(facts.fee), Fraction(facts.slippage)
+            actual_w = (
+                abs(signed_quantity)
+                * Fraction(facts.quantity_multiplier)
+                * (
+                    abs(entry_price - actual_stop)
+                    + fee * (entry_price + actual_stop)
+                    + slippage * actual_stop
+                )
+            )
+            assert actual_w <= Fraction(facts.equity) * Fraction(facts.risk_fraction)
         return stop.client_id
     finally:
         ledger.close()

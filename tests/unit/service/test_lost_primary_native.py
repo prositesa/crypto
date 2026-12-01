@@ -527,11 +527,17 @@ def test_full_recovers_real_executions_and_reopened_store_keeps_the_same_origina
             first_journal.close()
         journal = Journal(gate_path, boot_id=BOOT_B, clock=FakeClock())
         guard_cid = None
+        guard_stop_price = None
+        guard_stop_id = None
         if guard_enabled:
             clock.advance_ns(2_000_000_000)
             venue_clock.advance_ns(2_000_000_000)
             guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
             assert len(guarded.writes) == 1
+            (native_stop,) = venue.algos.values()
+            native_stop_body = native_stop.body()
+            guard_stop_price = Decimal(str(native_stop_body["triggerPrice"]))
+            guard_stop_id = str(native_stop_body["algoId"])
 
         async def open_model(opener: NativeReadOpener, *, deadline_ns: int) -> AccountFrame:
             return AccountFrame(exchange, journal, opener._purpose, deadline_ns)
@@ -630,9 +636,10 @@ def test_full_recovers_real_executions_and_reopened_store_keeps_the_same_origina
                             assert stop.row.client_id == guard_cid
                             joined = protection_join(restored, report.read, exposure.order.key)
                             assert joined.kind.value == "VERIFIED"
-                            assert joined.stop_price == trigger
+                            assert joined.stop_price == guard_stop_price
                             assert stop.row.side.value == stop_side
                             assert joined.keep_id == stop.row.algo_id
+                            assert joined.keep_id == guard_stop_id
                             assert any(
                                 row.rule.value == "D9"
                                 and row.kind.value == "MATCH"
@@ -690,6 +697,9 @@ def test_full_recovers_real_executions_and_reopened_store_keeps_the_same_origina
                 assert prelisten(tmp_path, guarded, second, stamp, trigger) == guard_cid
                 assert len(guarded.writes) == 1
                 assert len(venue.orders) == 1
+                (reopened_stop,) = venue.algos.values()
+                assert str(reopened_stop.identity) == guard_stop_id
+                assert Decimal(str(reopened_stop.body()["triggerPrice"])) == guard_stop_price
             finally:
                 second.close()
         assert not inventory.machines

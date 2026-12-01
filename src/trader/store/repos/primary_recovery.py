@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.migrate import require_full
-from trader_domain.canonical_json import content_id
+from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.recovered_primary import (
     PrimaryRecoveryError,
     RecoveredAccountPosition,
@@ -20,6 +21,8 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import ConfigKind, VenueConfig, VenuePosition
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import WriterConnection
     from trader_domain.clock import Clock
     from trader_domain.recon_model import CapturedRead, ReadSet
@@ -31,9 +34,14 @@ _CODEC = TypeAdapter(RecoveredPrimary)
 _ACTION = "execution.primary-recovery.observed"
 _RETIRED_ACTION = "execution.primary-recovery.retired"
 _ACCOUNT_ACTION = "execution.account-recovery.position"
+_REVIEW_ACTION = "execution.account-review.intake"
 _ACCOUNT_CODEC = TypeAdapter(RecoveredAccountPosition)
 _POSITION_CODEC = TypeAdapter(VenuePosition)
 _MODE_CODEC = TypeAdapter(VenueConfig)
+_ACCOUNT_LEGACY_FIELDS = frozenset({"position_json", "receive_boot_id", "received_ns"})
+_ACCOUNT_EVIDENCE_FIELDS = _ACCOUNT_LEGACY_FIELDS | {"mode_json", "mode_received_ns"}
+_SHA256_HEX_LENGTH = 64
+_VERSION_PAIR_LENGTH = 2
 
 
 def _account_trade_ref(
@@ -65,7 +73,7 @@ def _account_rows(audit: AuditLog) -> dict[tuple[object, object], list[Recovered
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
         if (
             action != _ACCOUNT_ACTION
-            or set(payload) != {"position_json", "receive_boot_id", "received_ns"}
+            or set(payload) not in (_ACCOUNT_LEGACY_FIELDS, _ACCOUNT_EVIDENCE_FIELDS)
             or type(payload["position_json"]) is not str
             or type(payload["receive_boot_id"]) is not str
             or not payload["receive_boot_id"]
@@ -77,6 +85,18 @@ def _account_rows(audit: AuditLog) -> dict[tuple[object, object], list[Recovered
         value = _ACCOUNT_CODEC.validate_json(encoded, strict=True)
         if _ACCOUNT_CODEC.dump_json(value).decode("ascii") != encoded:
             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
+        if set(payload) == _ACCOUNT_EVIDENCE_FIELDS:
+            raw_mode, mode_received = payload["mode_json"], payload["mode_received_ns"]
+            if type(raw_mode) is not str or type(mode_received) is not int or mode_received < 0:
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_MODE_AUDIT_CHANGED")
+            mode = _MODE_CODEC.validate_json(raw_mode, strict=True)
+            if (
+                _MODE_CODEC.dump_json(mode).decode("ascii") != raw_mode
+                or mode.scope != value.position.scope
+                or mode.kind is not ConfigKind.POSITION_MODE
+                or mode.dual_side_position is not False
+            ):
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_MODE_AUDIT_CHANGED")
         identity = value.position.scope, value.position.key
         history = rows.setdefault(identity, [])
         previous = history[-1] if history else None
@@ -112,6 +132,190 @@ def recovered_account_positions(audit: AuditLog) -> tuple[RecoveredAccountPositi
     return tuple(
         history[-1] for history in _account_rows(audit).values() if not history[-1].retired
     )
+
+
+def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) -> str:
+    """Reference the first genuine mode/position receipt of each current state version.
+
+    Mark-only observations do not replace that anchor. Actual freshness is rechecked
+    by the caller before intake and before any risk-reducing order.
+    """
+    if (
+        type(trade_refs) is not tuple
+        or not trade_refs
+        or any(type(item) is not str for item in trade_refs)
+        or tuple(sorted(set(trade_refs))) != trade_refs
+    ):
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_EVIDENCE_SCOPE_REQUIRED")
+    active = {row.trade_ref: row for row in recovered_account_positions(audit)}
+    if any(ref not in active for ref in trade_refs):
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_EVIDENCE_POSITION_UNAVAILABLE")
+    anchors: dict[str, str] = {}
+    for _action, payload in audit.rows_with_prefix("execution.account-recovery."):
+        if set(payload) != _ACCOUNT_EVIDENCE_FIELDS:
+            continue
+        value = _ACCOUNT_CODEC.validate_json(payload["position_json"], strict=True)
+        current = active.get(value.trade_ref)
+        if current is None or value.state_ver != current.state_ver or value.trade_ref in anchors:
+            continue
+        anchors[value.trade_ref] = sha256(
+            canonical_bytes(
+                {
+                    "position_json": payload["position_json"],
+                    "mode_json": payload["mode_json"],
+                    "receive_boot_id": payload["receive_boot_id"],
+                    "received_ns": payload["received_ns"],
+                    "mode_received_ns": payload["mode_received_ns"],
+                }
+            )
+        ).hexdigest()
+    if any(ref not in anchors for ref in trade_refs):
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_MODE_EVIDENCE_UNAVAILABLE")
+    return content_id(
+        "evd_",
+        {
+            "positions": [
+                {"trade_ref": ref, "state_ver": active[ref].state_ver, "anchor": anchors[ref]}
+                for ref in trade_refs
+            ]
+        },
+    )
+
+
+def _has_account_mode_evidence(audit: AuditLog, value: RecoveredAccountPosition) -> bool:
+    for _action, payload in audit.rows_with_prefix("execution.account-recovery."):
+        if set(payload) != _ACCOUNT_EVIDENCE_FIELDS:
+            continue
+        captured = _ACCOUNT_CODEC.validate_json(payload["position_json"], strict=True)
+        if (captured.trade_ref, captured.state_ver) == (value.trade_ref, value.state_ver):
+            return True
+    return False
+
+
+def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic check/effect/receipt transaction.
+    writer: WriterConnection,
+    clock: Clock,
+    *,
+    delivery_ref: str,
+    request_id: str,
+    request_record_hash: str,
+    dispatch_record_hash: str,
+    invocation_record_hash: str,
+    result_record_hash: str,
+    evidence_ref: str,
+    deadline_utc_ns: int,
+    versions: tuple[tuple[str, int], ...],
+    apply_pending: Callable[[WriterConnection], None] | None,
+) -> str:
+    """CAS one actual review delivery and its already-authorized Store effect.
+
+    The owning adapter must validate the original P9 delivery and pass only a
+    synchronous, database-only mutation; this function grants no Risk or venue
+    authority. Caller owns the FULL transaction containing both effect and ACK.
+    """
+    require_full(writer)
+    if not writer.transaction_active:
+        raise PrimaryRecoveryError("RECOVERY_REVIEW_TRANSACTION_REQUIRED")
+    hashes = (request_record_hash, dispatch_record_hash, invocation_record_hash, result_record_hash)
+    if (
+        type(delivery_ref) is not str
+        or type(request_id) is not str
+        or not request_id
+        or type(evidence_ref) is not str
+        or not evidence_ref
+        or type(deadline_utc_ns) is not int
+        or deadline_utc_ns <= 0
+        or type(versions) is not tuple
+        or not versions
+        or any(
+            type(item) is not tuple
+            or len(item) != _VERSION_PAIR_LENGTH
+            or type(item[0]) is not str
+            or type(item[1]) is not int
+            or item[1] < 0
+            for item in versions
+        )
+        or tuple(sorted(set(versions))) != versions
+        or len({item[0] for item in versions}) != len(versions)
+        or any(
+            type(value) is not str
+            or len(value) != _SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in value)
+            for value in hashes
+        )
+        or delivery_ref
+        != content_id(
+            "rvd_",
+            {"request_record_hash": request_record_hash, "result_record_hash": result_record_hash},
+        )
+        or (apply_pending is not None and not callable(apply_pending))
+    ):
+        raise PrimaryRecoveryError("RECOVERY_REVIEW_INTAKE_INVALID")
+    payload = {
+        "delivery_ref": delivery_ref,
+        "request_id": request_id,
+        "request_record_hash": request_record_hash,
+        "dispatch_record_hash": dispatch_record_hash,
+        "invocation_record_hash": invocation_record_hash,
+        "result_record_hash": result_record_hash,
+        "evidence_ref": evidence_ref,
+        "deadline_utc_ns": deadline_utc_ns,
+        "versions": [[ref, version] for ref, version in versions],
+    }
+    audit = AuditLog(writer, clock)
+    audit.verify()
+    for action, prior in audit.rows_with_prefix("execution.account-review."):
+        if (
+            action != _REVIEW_ACTION
+            or set(prior) != {*payload, "disposition"}
+            or prior["disposition"] not in {"APPLIED", "NO_EFFECT", "STALE", "EXPIRED"}
+        ):
+            raise PrimaryRecoveryError("RECOVERY_REVIEW_AUDIT_CHANGED")
+        if prior["delivery_ref"] != delivery_ref:
+            continue
+        if any(prior[name] != value for name, value in payload.items()):
+            raise PrimaryRecoveryError("RECOVERY_REVIEW_DELIVERY_CHANGED")
+        return "DUPLICATE"
+    now = clock.now_utc_ns()
+    if type(now) is not int or now < 0:
+        raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
+    current = {row.trade_ref: row.state_ver for row in recovered_account_positions(audit)}
+    if now >= deadline_utc_ns:
+        disposition = "EXPIRED"
+    elif any(current.get(ref) != version for ref, version in versions):
+        disposition = "STALE"
+    else:
+        actual_evidence = account_position_evidence_ref(audit, tuple(ref for ref, _ in versions))
+        if actual_evidence != evidence_ref:
+            disposition = "STALE"
+        else:
+            checked_now = clock.now_utc_ns()
+            if type(checked_now) is not int or checked_now < 0:
+                raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
+            if checked_now >= deadline_utc_ns:
+                disposition = "EXPIRED"
+            elif apply_pending is None:
+                disposition = "NO_EFFECT"
+            else:
+                apply_pending(writer)
+                checked_now = clock.now_utc_ns()
+                if (
+                    type(checked_now) is not int
+                    or checked_now < 0
+                    or checked_now >= deadline_utc_ns
+                ):
+                    raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
+                disposition = "APPLIED"
+    audit.append_pending(
+        _REVIEW_ACTION,
+        {**payload, "disposition": disposition},
+        AuditContext("SYSTEM", "execution.oms.account_review", RiskBook.LIVE),
+    )
+    if disposition in {"APPLIED", "NO_EFFECT"}:
+        final_now = clock.now_utc_ns()
+        if type(final_now) is not int or final_now < 0 or final_now >= deadline_utc_ns:
+            raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
+    return disposition
 
 
 def record_account_position(
@@ -188,7 +392,7 @@ def record_account_position_captured(
             position.signed_quantity == 0,
             previous.stop_price,
         )
-        if value == previous:
+        if value == previous and _has_account_mode_evidence(audit, value):
             return previous
     audit.append_pending(
         _ACCOUNT_ACTION,
@@ -196,6 +400,8 @@ def record_account_position_captured(
             "position_json": _ACCOUNT_CODEC.dump_json(value).decode("ascii"),
             "receive_boot_id": receive_boot_id,
             "received_ns": positions_read.received_mono_ns,
+            "mode_json": _MODE_CODEC.dump_json(modes[0]).decode("ascii"),
+            "mode_received_ns": mode_read.received_mono_ns,
         },
         AuditContext("SYSTEM", "execution.oms.recover_account_position", position.scope.book),
     )

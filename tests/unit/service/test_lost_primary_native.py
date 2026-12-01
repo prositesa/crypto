@@ -11,7 +11,7 @@ from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
 from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, own_id
 from tests.safebox.guard import support
-from tests.unit.adapters.binance.test_recon_reads import LISTING
+from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import Corrected
 from tests.unit.service.lost_primary_guard_support import GuardExchange, prelisten, signed_baseline
@@ -25,7 +25,10 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.repos.order_machine import OrderMachineRepository
-from trader.store.repos.primary_recovery import recovered_account_positions
+from trader.store.repos.primary_recovery import (
+    account_position_evidence_ref,
+    recovered_account_positions,
+)
 from trader.store.repos.recon_runtime import NativeReconRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.recon_runtime import NativeLocalStateSource
@@ -36,7 +39,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome, encode
 from trader_domain.recon_model import ReadSet, ReconLocalState, protection_join
-from trader_domain.recovered_primary import RecoveredPrimary
+from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredPrimary
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueFill, VenueScope
 from trader_domain.venues import VenueId
@@ -95,6 +98,19 @@ class HistoryUnavailableGate(OneWayGate):
         if request.read_id.endswith("USER-TRADES"):
             self.history_failed = True
             raise RuntimeError("DECLARED_HISTORY_UNAVAILABLE")
+        return await super().read(request, deadline_ns=deadline_ns)
+
+
+class ModeUnavailableGate(OneWayGate):
+    """An actual earlier healthy account mode can later become UNKNOWN."""
+
+    def __init__(self, venue: FakeBinance) -> None:
+        super().__init__(venue)
+        self.unavailable = False
+
+    async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+        if self.unavailable and request.read_id.endswith("POSITION-SIDE-DUAL"):
+            return sent(request.request_id, {}, status=503)
         return await super().read(request, deadline_ns=deadline_ns)
 
 
@@ -253,6 +269,12 @@ def test_position_observation_is_durable_when_history_is_unavailable(
     _account_recovery_lifecycle(tmp_path, monkeypatch, "0.01", retire=False, history_fault=True)
 
 
+def test_unknown_mode_revokes_prior_position_evidence_without_retiring_position(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _account_recovery_lifecycle(tmp_path, monkeypatch, "0.01", retire=False, mode_fault=True)
+
+
 def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, account and restart lifetime together.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -260,6 +282,7 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
     *,
     retire: bool,
     history_fault: bool = False,
+    mode_fault: bool = False,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -267,7 +290,13 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
     gate_path = tmp_path / "journal"
     gate_path.mkdir(mode=0o700)
     venue, venue_clock = world()
-    exchange = HistoryUnavailableGate(venue) if history_fault else OneWayGate(venue)
+    exchange = (
+        HistoryUnavailableGate(venue)
+        if history_fault
+        else ModeUnavailableGate(venue)
+        if mode_fault
+        else OneWayGate(venue)
+    )
     account, book = VenueId("BINANCE"), RiskBook("LIVE")
     client = "account-entry-without-own-prefix"
     journal = Journal(gate_path, boot_id=BOOT_B, clock=FakeClock())
@@ -387,6 +416,48 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                             assert exposure.order.order_id == str(order_id)
                             assert exposure.order.client_id == client
                             assert not restored.journal_clients
+                            if mode_fault:
+                                assert isinstance(exchange, ModeUnavailableGate)
+                                active = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: recovered_account_positions(
+                                            AuditLog(writer, risk.runtime.clock)
+                                        )
+                                    )
+                                )
+                                (position,) = active
+
+                                async def evidence() -> str:
+                                    return await asyncio.to_thread(
+                                        lambda: risk.runtime.core_writer.call(
+                                            lambda writer: account_position_evidence_ref(
+                                                AuditLog(writer, risk.runtime.clock),
+                                                (position.trade_ref,),
+                                            )
+                                        )
+                                    )
+
+                                first_evidence = await evidence()
+                                exchange.unavailable = True
+                                with pytest.raises(PrimaryRecoveryError):
+                                    await recon.full("MODE_UNKNOWN", execute=False)
+                                still_active = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: recovered_account_positions(
+                                            AuditLog(writer, risk.runtime.clock)
+                                        )
+                                    )
+                                )
+                                assert still_active == active
+                                with pytest.raises(
+                                    PrimaryRecoveryError,
+                                    match="RECOVERY_ACCOUNT_MODE_EVIDENCE_UNAVAILABLE",
+                                ):
+                                    await evidence()
+                                exchange.unavailable = False
+                                assert await recon.full("MODE_RESTORED", execute=False) is not None
+                                assert await evidence() != first_evidence
+                                return
                             if retire:
                                 stop = venue.handle(
                                     algo_request(client_id="account-stop", quantity=quantity)

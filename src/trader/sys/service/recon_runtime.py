@@ -35,7 +35,10 @@ from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
-from trader.store.repos.primary_recovery import record_account_position_captured
+from trader.store.repos.primary_recovery import (
+    invalidate_account_position_evidence,
+    record_account_position_captured,
+)
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
     NativeProtectionSnapshot,
@@ -1369,32 +1372,45 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
         if self._book is not RiskBook.LIVE or reader.scope.segment is not ContractVenue.USD_M:
             return
-        if (
-            not positions.complete
-            or not positions.result.outcome.data_trustworthy
-            or positions.result.snapshot is None
-            or mode is None
-            or mode.scope != reader.scope
-            or not mode.complete
-            or not mode.result.outcome.data_trustworthy
-            or mode.result.snapshot is None
-            or len(mode.result.snapshot) != 1
-            or mode.result.snapshot[0].kind is not ConfigKind.POSITION_MODE
-            or mode.result.snapshot[0].dual_side_position is not False
-        ):
-            return  # UNKNOWN never becomes flat or a recoverable position.
+        position_ready = (
+            positions.complete
+            and positions.result.outcome.data_trustworthy
+            and positions.result.snapshot is not None
+        )
+        mode_ready = (
+            mode is not None
+            and mode.scope == reader.scope
+            and mode.complete
+            and mode.result.outcome.data_trustworthy
+            and mode.result.snapshot is not None
+            and len(mode.result.snapshot) == 1
+            and mode.result.snapshot[0].kind is ConfigKind.POSITION_MODE
+            and mode.result.snapshot[0].dual_side_position is False
+        )
+        mode_unsupported = (
+            mode is not None
+            and mode.scope == reader.scope
+            and mode.complete
+            and mode.result.outcome.data_trustworthy
+            and mode.result.snapshot is not None
+            and len(mode.result.snapshot) == 1
+            and mode.result.snapshot[0].kind is ConfigKind.POSITION_MODE
+            and mode.result.snapshot[0].dual_side_position is True
+        )
         known = {
             (item.scope, item.key)
             for item in (*local.orders, *local.trades)
             if item.state not in TERMINAL and item.state is not TradeState.CLOSED
         }
-        keys = tuple(
-            position.key
-            for position in positions.result.snapshot
-            if (position.scope, position.key) not in known
+        keys = (
+            tuple(
+                position.key
+                for position in positions.result.snapshot or ()
+                if (position.scope, position.key) not in known
+            )
+            if position_ready and mode_ready
+            else ()
         )
-        if not keys:
-            return
         if jobs.uncollected:
             raise NativeReconHeldError("RECON_NATIVE_OBSERVATION_UNCOLLECTED")
 
@@ -1407,6 +1423,24 @@ class NativeLocalStateSource:
             def transaction(writer: WriterConnection) -> str:
                 before_mutation()
                 with writer.transaction():
+                    reason = (
+                        "POSITION_UNKNOWN"
+                        if not position_ready
+                        else "MODE_UNSUPPORTED"
+                        if mode_unsupported
+                        else "MODE_UNKNOWN"
+                        if not mode_ready
+                        else "POSITION_ABSENT"
+                    )
+                    invalidate_account_position_evidence(
+                        writer,
+                        self._clock,
+                        scope=reader.scope,
+                        receive_boot_id=self._boot_id,
+                        received_ns=positions.received_mono_ns,
+                        reason=reason,
+                        observed_keys=frozenset(keys) if position_ready and mode_ready else None,
+                    )
                     for key in keys:
                         before_mutation()
                         record_account_position_captured(

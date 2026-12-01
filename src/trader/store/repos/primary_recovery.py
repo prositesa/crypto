@@ -18,7 +18,7 @@ from trader_domain.recovered_primary import (
     _one_way_packet,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import ConfigKind, VenueConfig, VenuePosition
+from trader_domain.venue_models import ConfigKind, VenueConfig, VenuePosition, VenueScope
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -34,10 +34,12 @@ _CODEC = TypeAdapter(RecoveredPrimary)
 _ACTION = "execution.primary-recovery.observed"
 _RETIRED_ACTION = "execution.primary-recovery.retired"
 _ACCOUNT_ACTION = "execution.account-recovery.position"
+_ACCOUNT_UNCERTAIN_ACTION = "execution.account-recovery.uncertain"
 _REVIEW_ACTION = "execution.account-review.intake"
 _ACCOUNT_CODEC = TypeAdapter(RecoveredAccountPosition)
 _POSITION_CODEC = TypeAdapter(VenuePosition)
 _MODE_CODEC = TypeAdapter(VenueConfig)
+_SCOPE_CODEC = TypeAdapter(VenueScope)
 _ACCOUNT_LEGACY_FIELDS = frozenset({"position_json", "receive_boot_id", "received_ns"})
 _ACCOUNT_EVIDENCE_FIELDS = _ACCOUNT_LEGACY_FIELDS | {"mode_json", "mode_received_ns"}
 _SHA256_HEX_LENGTH = 64
@@ -67,10 +69,48 @@ def _account_generation(history: list[RecoveredAccountPosition]) -> int:
     return sum(1 for index in range(len(history)) if index == 0 or history[index - 1].retired)
 
 
-def _account_rows(audit: AuditLog) -> dict[tuple[object, object], list[RecoveredAccountPosition]]:
+def _uncertain_account_event(payload: dict[str, object]) -> tuple[VenueScope, tuple[str, ...]]:
+    if (
+        set(payload) != {"scope_json", "trade_refs", "receive_boot_id", "received_ns", "reason"}
+        or type(payload["scope_json"]) is not str
+        or type(payload["receive_boot_id"]) is not str
+        or not payload["receive_boot_id"]
+        or type(payload["received_ns"]) is not int
+        or payload["received_ns"] < 0
+        or payload["reason"]
+        not in {"MODE_UNKNOWN", "MODE_UNSUPPORTED", "POSITION_UNKNOWN", "POSITION_ABSENT"}
+        or type(payload["trade_refs"]) is not list
+        or not payload["trade_refs"]
+        or any(type(ref) is not str for ref in payload["trade_refs"])
+    ):
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
+    scope = _SCOPE_CODEC.validate_json(payload["scope_json"], strict=True)
+    refs = tuple(payload["trade_refs"])
+    if (
+        _SCOPE_CODEC.dump_json(scope).decode("ascii") != payload["scope_json"]
+        or scope.book is not RiskBook.LIVE
+        or tuple(sorted(set(refs))) != refs
+    ):
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
+    return scope, refs
+
+
+def _account_rows(  # noqa: C901, PLR0912 -- Replay one ordered position/uncertainty lifecycle.
+    audit: AuditLog,
+) -> dict[tuple[object, object], list[RecoveredAccountPosition]]:
     audit.verify()
     rows: dict[tuple[object, object], list[RecoveredAccountPosition]] = {}
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
+        if action == _ACCOUNT_UNCERTAIN_ACTION:
+            scope, refs = _uncertain_account_event(payload)
+            active = {
+                history[-1].trade_ref
+                for history in rows.values()
+                if not history[-1].retired and history[-1].position.scope == scope
+            }
+            if not set(refs) <= active:
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
+            continue
         if (
             action != _ACCOUNT_ACTION
             or set(payload) not in (_ACCOUNT_LEGACY_FIELDS, _ACCOUNT_EVIDENCE_FIELDS)
@@ -151,7 +191,14 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
     if any(ref not in active for ref in trade_refs):
         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_EVIDENCE_POSITION_UNAVAILABLE")
     anchors: dict[str, str] = {}
-    for _action, payload in audit.rows_with_prefix("execution.account-recovery."):
+    epochs: dict[str, int] = {}
+    for action, payload in audit.rows_with_prefix("execution.account-recovery."):
+        if action == _ACCOUNT_UNCERTAIN_ACTION:
+            _scope, refs = _uncertain_account_event(payload)
+            for ref in refs:
+                anchors.pop(ref, None)
+                epochs[ref] = epochs.get(ref, 0) + 1
+            continue
         if set(payload) != _ACCOUNT_EVIDENCE_FIELDS:
             continue
         value = _ACCOUNT_CODEC.validate_json(payload["position_json"], strict=True)
@@ -166,6 +213,7 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
                     "receive_boot_id": payload["receive_boot_id"],
                     "received_ns": payload["received_ns"],
                     "mode_received_ns": payload["mode_received_ns"],
+                    "uncertainty_epoch": epochs.get(value.trade_ref, 0),
                 }
             )
         ).hexdigest()
@@ -183,13 +231,69 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
 
 
 def _has_account_mode_evidence(audit: AuditLog, value: RecoveredAccountPosition) -> bool:
-    for _action, payload in audit.rows_with_prefix("execution.account-recovery."):
+    has_evidence = False
+    for action, payload in audit.rows_with_prefix("execution.account-recovery."):
+        if action == _ACCOUNT_UNCERTAIN_ACTION:
+            _scope, refs = _uncertain_account_event(payload)
+            if value.trade_ref in refs:
+                has_evidence = False
+            continue
         if set(payload) != _ACCOUNT_EVIDENCE_FIELDS:
             continue
         captured = _ACCOUNT_CODEC.validate_json(payload["position_json"], strict=True)
         if (captured.trade_ref, captured.state_ver) == (value.trade_ref, value.state_ver):
-            return True
-    return False
+            has_evidence = True
+    return has_evidence
+
+
+def invalidate_account_position_evidence(
+    writer: WriterConnection,
+    clock: Clock,
+    *,
+    scope: VenueScope,
+    receive_boot_id: str,
+    received_ns: int,
+    reason: str,
+    observed_keys: frozenset[InstrumentKey] | None = None,
+) -> None:
+    """Retain uncertainty without treating an unavailable position/mode as flat."""
+    require_full(writer)
+    if (
+        not writer.transaction_active
+        or type(scope) is not VenueScope
+        or scope.book is not RiskBook.LIVE
+        or type(receive_boot_id) is not str
+        or not receive_boot_id
+        or type(received_ns) is not int
+        or received_ns < 0
+        or reason not in {"MODE_UNKNOWN", "MODE_UNSUPPORTED", "POSITION_UNKNOWN", "POSITION_ABSENT"}
+        or (observed_keys is not None and type(observed_keys) is not frozenset)
+    ):
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_INVALID")
+    audit = AuditLog(writer, clock)
+    active = recovered_account_positions(audit)
+    refs = tuple(
+        sorted(
+            row.trade_ref
+            for row in active
+            if row.position.scope == scope
+            and (observed_keys is None or row.position.key not in observed_keys)
+            and _has_account_mode_evidence(audit, row)
+        )
+    )
+    if not refs:
+        return
+    audit.append_pending(
+        _ACCOUNT_UNCERTAIN_ACTION,
+        {
+            "scope_json": _SCOPE_CODEC.dump_json(scope).decode("ascii"),
+            "trade_refs": list(refs),
+            "receive_boot_id": receive_boot_id,
+            "received_ns": received_ns,
+            "reason": reason,
+        },
+        AuditContext("SYSTEM", "execution.oms.account_evidence_uncertain", scope.book),
+    )
 
 
 def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic check/effect/receipt transaction.

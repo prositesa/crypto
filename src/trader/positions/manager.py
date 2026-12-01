@@ -140,7 +140,6 @@ def _fresh_profile(value: ExitProfile) -> ExitProfile:
         trail=replace(value.trail),
         time_stop=replace(value.time_stop),
         funding=replace(value.funding),
-        cluster=replace(value.cluster),
         session=replace(value.session) if value.session is not None else None,
     )
 

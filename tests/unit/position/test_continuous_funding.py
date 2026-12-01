@@ -41,7 +41,7 @@ from trader_domain.manage_vocab import (
     TrailSpec,
     Truth,
 )
-from trader_domain.risk_money import FundingCaps, HourlyFunding
+from trader_domain.risk_money import FundingCaps, HourlyFunding, adverse_hourly_rate
 
 D = Decimal
 NOW = FILL_NS + HOUR_NS
@@ -463,7 +463,7 @@ def test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom(
         assert actual is Truth.FALSE, message
 
     control()
-    original_rate = management.adverse_hourly_rate
+    original_rate = adverse_hourly_rate
 
     def absolute_as_relative(
         side: PositionDirection, hourly: HourlyFunding, caps: FundingCaps

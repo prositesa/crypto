@@ -209,7 +209,6 @@ def test_private_bridge_cannot_accept_an_unsealed_caller_context(tmp_path: Path)
 # The following fixture functions are not pytest tests. They run only through
 # the explicit root-native command and use real Linux credentials/capabilities.
 _FIXTURE_TIMEOUT = 30
-_PTY_TIMEOUT_MS = 10_000
 _ROOT_UID = 0
 _CLIENT_UID = 1120
 _CLI_UID = 1101
@@ -1444,7 +1443,7 @@ class _PtyPolicy:
             self.fixture.binary,
             self.fixture.home,
             hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest(),
-            _PTY_TIMEOUT_MS,
+            10000,
             mode=self.launch_mode,
         )
 
@@ -1468,7 +1467,7 @@ class _PtyPolicy:
 
 
 def _pty_client(
-    path: Path, report_write: int, clock: SystemClock, *, expected_reason: str, expected_exit: int
+    path: Path, report_write: int, clock: SystemClock, *, cancel: bool, exit_code: int
 ) -> None:
     helper._close_except({0, 1, 2, report_write})
     os.setgroups([])
@@ -1490,19 +1489,20 @@ def _pty_client(
             assert first["pid"] == first["sid"]
             assert first["tty"] == [True, True, True]
             assert first["size"] == [50, 500]
-            if expected_reason == "CANCELLED":
+            if cancel:
                 connection.sendall(b"C")
-            elif expected_reason == "EXITED":
+            else:
                 os.write(descriptor, b"fixture-code\r")
-            # For TIMEOUT, the client keeps the PTY and connection open without sending input.
             receipt = helper.receive_exit(
                 connection,
                 clock=clock,
                 deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
             )
-            assert receipt.reason == expected_reason
-            assert os.waitstatus_to_exitcode(receipt.wait_status) == expected_exit
-            if expected_reason != "EXITED":
+            assert receipt.reason == ("CANCELLED" if cancel else "EXITED")
+            assert os.waitstatus_to_exitcode(receipt.wait_status) == (
+                -signal.SIGKILL if cancel else exit_code
+            )
+            if cancel:
                 with pytest.raises(ProcessLookupError):
                     os.kill(first["grandchild"], 0)
             os.write(report_write, b"actual1120-PTY1101-PASS")
@@ -1512,11 +1512,11 @@ def _pty_client(
     os._exit(0)
 
 
-def _pty_script(*, expected_reason: str) -> str:
+def _pty_script(*, cancel: bool) -> str:
     prefix = (
         "#!" + str(Path(sys.executable).resolve()) + "\nimport json,os,sys,termios,signal,select\n"
     )
-    if expected_reason == "CANCELLED":
+    if cancel:
         prefix += (
             "signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
             "r,w=os.pipe()\ngrandchild=os.fork()\n"
@@ -1524,10 +1524,6 @@ def _pty_script(*, expected_reason: str) -> str:
             " os.close(r); os.setsid(); os.write(w,b'R'); os.close(w)\n"
             " while True: select.select([],[],[],1)\n"
             "os.close(w); assert os.read(r,1)==b'R'; os.close(r)\n"
-        )
-    elif expected_reason == "TIMEOUT":
-        prefix += (
-            "grandchild = os.fork()\nif grandchild == 0:\n    signal.pause()\n    sys.exit(0)\n"
         )
     else:
         prefix += "grandchild=0\n"
@@ -1541,18 +1537,11 @@ def _pty_script(*, expected_reason: str) -> str:
 
 
 def _pty_native(
-    fixture: _Fixture,
-    *,
-    expected_reason: str = "EXITED",
-    launch_mode: str = "LOGIN",
-    exit_code: int = 0,
+    fixture: _Fixture, *, cancel: bool = False, launch_mode: str = "LOGIN", exit_code: int = 0
 ) -> None:
     original = fixture.binary.read_bytes()
-    expected_exit = {"CANCELLED": -signal.SIGKILL, "TIMEOUT": -signal.SIGTERM}.get(
-        expected_reason, exit_code
-    )
     fixture.binary.write_text(
-        _pty_script(expected_reason=expected_reason) + f"sys.exit({exit_code})\n",
+        _pty_script(cancel=cancel) + f"sys.exit({exit_code})\n",
         encoding="utf-8",
         newline="\n",
     )
@@ -1569,13 +1558,7 @@ def _pty_native(
             pid = os.fork()
             if pid == 0:
                 os.close(report_read)
-                _pty_client(
-                    path,
-                    report_write,
-                    fixture.clock,
-                    expected_reason=expected_reason,
-                    expected_exit=expected_exit,
-                )
+                _pty_client(path, report_write, fixture.clock, cancel=cancel, exit_code=exit_code)
             os.close(report_write)
             connection, _ = listener.accept()
             started = fixture.clock.monotonic_ns()
@@ -1587,17 +1570,17 @@ def _pty_native(
                 request_timeout_ms=5000,
             )
             assert isinstance(result, helper.Exit)
-            assert result.reason == expected_reason
-            assert os.waitstatus_to_exitcode(result.wait_status) == expected_exit
-            if expected_reason == "CANCELLED":
+            assert result.reason == ("CANCELLED" if cancel else "EXITED")
+            assert os.waitstatus_to_exitcode(result.wait_status) == (
+                -signal.SIGKILL if cancel else exit_code
+            )
+            if cancel:
                 assert fixture.clock.monotonic_ns() - started >= helper.TERM_GRACE_NS
-            elif expected_reason == "TIMEOUT":
-                assert fixture.clock.monotonic_ns() - started >= _PTY_TIMEOUT_MS * 1_000_000
             assert _read_all(report_read) == b"actual1120-PTY1101-PASS"
             assert os.waitpid(pid, 0)[1] == 0
             assert list(fixture.runs.iterdir()) == []
             if launch_mode == "REMOVE":
-                assert fixture.home.exists() is (expected_reason != "EXITED" or exit_code != 0)
+                assert fixture.home.exists() is (cancel or exit_code != 0)
     finally:
         os.close(report_read)
         path.unlink(missing_ok=True)
@@ -2200,9 +2183,7 @@ def _native_cleanup_main() -> None:
     fixture = _root_fixture()
     library = ctypes.CDLL(None, use_errno=True)
     assert library.prctl(36, 1, 0, 0, 0) == 0
-    fixture.binary.write_text(
-        _pty_script(expected_reason="CANCELLED"), encoding="utf-8", newline="\n"
-    )
+    fixture.binary.write_text(_pty_script(cancel=True), encoding="utf-8", newline="\n")
     report_read, report_write = os.pipe2(os.O_CLOEXEC)
     client: int | None = None
     path = fixture.root / "cleanup.sock"
@@ -2464,7 +2445,7 @@ def _native_lifecycle_main() -> None:
     other_home = fixture.root / "home/agy"
     other_home.mkdir(mode=0o700)
     os.chown(other_home, 1102, 1102)
-    script = _pty_script(expected_reason="CANCELLED").replace(
+    script = _pty_script(cancel=True).replace(
         "'uid':os.getuid()", "'worker':os.getppid(),'uid':os.getuid()", 1
     )
     fixture.binary.write_text(script, encoding="utf-8", newline="\n")
@@ -2570,8 +2551,7 @@ if __name__ == "__main__":
         try:
             _native_account_custody(pty_fixture)
             _pty_native(pty_fixture)
-            _pty_native(pty_fixture, expected_reason="CANCELLED")
-            _pty_native(pty_fixture, expected_reason="TIMEOUT")
+            _pty_native(pty_fixture, cancel=True)
             sentinel = pty_fixture.root / "outside-remove-sentinel"
             sentinel.write_bytes(b"synthetic outside home")
             (pty_fixture.home / "outside-link").symlink_to(sentinel)

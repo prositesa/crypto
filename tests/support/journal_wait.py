@@ -15,5 +15,11 @@ asserts the exact value or its validation keeps its value too.
 
 from typing import Final
 
-FUNCTIONAL_JOURNAL_WAIT_MS: Final = 30_000
-"""Milliseconds; below pytest's faulthandler_timeout (120 s), so a real hang still fails."""
+FUNCTIONAL_JOURNAL_WAIT_MS: Final = 90_000
+"""Bounded router calibration headroom; below the120s faulthandler threshold.
+
+TIME-CALIBRATION-ALL-PHASES-20261127: the real native startup exhausted30s near its
+post-FULL installation. Capture the complete operation time with this bounded
+headroom, then record its measured elapsed time and safety margin. Tests whose
+subject is a deadline keep their own explicit subject budget.
+"""

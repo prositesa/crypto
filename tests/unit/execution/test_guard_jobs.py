@@ -388,3 +388,254 @@ def test_cleanup_cancel_that_never_left_is_owed_and_sent_at_the_next_tick() -> N
     ]
     assert working == []
     assert [r.key.attempt for r in rig.rows(DispatchPurpose.CLEANUP)] == [0, 1, 2]
+
+
+def test_work_snapshot_retains_popped_batch_until_original_run_completes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    g = guard(rig)
+    first = GuardJob(kind=GuardJobKind.PROTECT, binding=rig.binding, fills=rig.fills)
+    second = GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID)
+    g.enqueue(first)
+    g.enqueue(second)
+    original = g._run
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def blocked(job: GuardJob) -> GuardResult:
+            entered.set()
+            await release.wait()
+            return await original(job)
+
+        monkeypatch.setattr(g, "_run", blocked)
+        task = asyncio.create_task(g.run_due())
+        await entered.wait()
+        snapshot = g.work_snapshot()
+        assert snapshot.owner is g
+        assert g.pending() == snapshot.queued == ()
+        assert len(snapshot.active) == 1
+        assert snapshot.active[0].task is task
+        assert snapshot.active[0].jobs == (first, second)
+        assert snapshot.active[0].jobs[0] is first
+        assert not snapshot.uncertain
+        assert rig.executed("submit_algo") == []
+        release.set()
+        results = await task
+        assert tuple(result.job for result in results) == (first, second)
+        assert len(rig.executed("submit_algo")) == 1
+        assert not g.work_snapshot().active
+        assert not g.work_snapshot().uncertain
+        assert not g.work_snapshot().faulted
+
+    asyncio.run(scenario())
+
+
+def test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    g = guard(rig)
+    jobs = (
+        GuardJob(kind=GuardJobKind.PROTECT, binding=rig.binding, fills=rig.fills),
+        GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID),
+    )
+    for job in jobs:
+        g.enqueue(job)
+
+    async def scenario() -> None:
+        entered = asyncio.Event()
+
+        async def blocked(_job: GuardJob) -> GuardResult:
+            entered.set()
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+        monkeypatch.setattr(g, "_run", blocked)
+        task = asyncio.create_task(g.run_due())
+        await entered.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        snapshot = g.work_snapshot()
+        assert snapshot.queued == g.pending() == ()
+        assert not snapshot.active
+        assert len(snapshot.uncertain) == 1
+        assert snapshot.uncertain[0].task is task
+        assert snapshot.uncertain[0].jobs == jobs
+        assert all(a is b for a, b in zip(snapshot.uncertain[0].jobs, jobs, strict=True))
+        assert not snapshot.faulted
+        assert await g.run_due() == ()
+        assert g.work_snapshot().uncertain == snapshot.uncertain
+        assert rig.executed("submit_algo") == []
+
+    asyncio.run(scenario())
+
+
+def test_work_snapshot_late_original_completion_stays_active_until_task_retires(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    g = guard(rig)
+    job = GuardJob(kind=GuardJobKind.PROTECT, binding=rig.binding, fills=rig.fills)
+    g.enqueue(job)
+    original = g._run
+
+    async def scenario() -> None:
+        entered, canceled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        async def retained(current: GuardJob) -> GuardResult:
+            entered.set()
+            try:
+                await release.wait()
+            except asyncio.CancelledError:
+                canceled.set()
+                await release.wait()
+            return await original(current)
+
+        monkeypatch.setattr(g, "_run", retained)
+        task = asyncio.create_task(g.run_due())
+        await entered.wait()
+        task.cancel()
+        await canceled.wait()
+        assert not task.done()
+        assert g.work_snapshot().active[0].task is task
+        assert g.work_snapshot().active[0].jobs == (job,)
+        release.set()
+        (result,) = await task
+        assert result.job is job
+        assert result.status is ProtectionStatus.VERIFIED
+        assert len(rig.executed("submit_algo")) == 1
+        assert not g.work_snapshot().active
+        assert not g.work_snapshot().uncertain
+
+    asyncio.run(scenario())
+
+
+def test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    g = guard(rig)
+    g.enqueue(GuardJob(kind=GuardJobKind.PROTECT, binding=rig.binding, fills=rig.fills))
+
+    async def fault(_job: GuardJob) -> GuardResult:
+        raise RuntimeError("public DATA fault")
+
+    monkeypatch.setattr(g, "_run", fault)
+    for attempt in range(3):
+        (value,) = run(g)
+        assert type(value) is GuardResult
+        result = value
+        assert result.error == "GUARD_JOB_FAULT:PROTECT:RuntimeError"
+        snapshot = g.work_snapshot()
+        assert not snapshot.active
+        assert not snapshot.uncertain
+        if attempt < 2:
+            assert len(snapshot.queued) == 1
+            assert snapshot.queued[0].faults == attempt + 1
+            assert not snapshot.faulted
+            rig.advance_ms(KEYS.handoff_ms)
+        else:
+            assert snapshot.queued == ()
+            assert len(snapshot.faulted) == 1
+            assert snapshot.faulted[0].jobs[0] is result.job
+    assert g.incidents[-1] == "GUARD_JOB_DROPPED:PROTECT"
+    assert rig.executed("submit_algo") == []
+
+
+@pytest.mark.parametrize("failure", ["cancel", "fault"])
+def test_poll_work_remains_visible_after_interrupted_original_verification(
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    rig = filled_rig()
+    g = protected(rig)
+    (cover,) = rig.desk.covers()
+    cover.binding = replace(
+        cover.binding,
+        capabilities=cover.binding.capabilities.model_copy(update={"algo_push": False}),
+    )
+
+    async def scenario() -> None:
+        entered = asyncio.Event()
+
+        async def blocked(trade_id: str) -> ProtectionStatus:
+            assert trade_id == TRADE_ID
+            entered.set()
+            if failure == "fault":
+                raise RuntimeError("public DATA fault")
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+        monkeypatch.setattr(rig.desk, "verify", blocked)
+        task = asyncio.create_task(g.poll())
+        await entered.wait()
+        if failure == "cancel":
+            assert g.work_snapshot().active[0].trades == (TRADE_ID,)
+            assert g.work_snapshot().active[0].task is task
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        else:
+            assert await task == ()
+        snapshot = g.work_snapshot()
+        assert snapshot.queued == ()
+        assert not snapshot.active
+        held = snapshot.uncertain if failure == "cancel" else snapshot.faulted
+        assert len(held) == 1
+        assert held[0].task is task
+        assert held[0].trades == (TRADE_ID,)
+        assert len(rig.executed("submit_algo")) == 1
+
+    asyncio.run(scenario())
+
+
+def test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    g = protected(rig)
+    (cover,) = rig.desk.covers()
+    cover.binding = replace(
+        cover.binding,
+        capabilities=cover.binding.capabilities.model_copy(update={"algo_push": False}),
+    )
+    calls: list[str] = []
+
+    async def fault(trade_id: str) -> ProtectionStatus:
+        calls.append(trade_id)
+        raise RuntimeError("public DATA poll fault")
+
+    monkeypatch.setattr(rig.desk, "verify", fault)
+
+    async def scenario() -> None:
+        task = asyncio.current_task()
+        assert task is not None
+        assert await g.poll() == ()
+        (first,) = g.work_snapshot().faulted
+        assert first.task is task
+        assert first.trades == (TRADE_ID,)
+        rig.advance_ms(KEYS.coinm_algo_poll_s * 1000)
+        assert await g.poll() == ()
+        (same,) = g.work_snapshot().faulted
+        assert same is first
+        assert calls == [TRADE_ID, TRADE_ID]
+        assert g.incidents == ["GUARD_POLL_FAULT:RuntimeError"] * 2
+        rig.advance_ms(KEYS.coinm_algo_poll_s * 1000)
+        distinct = asyncio.create_task(g.poll())
+        assert await distinct == ()
+        faults = g.work_snapshot().faulted
+        assert len(faults) == 2
+        assert faults[0] is first
+        assert faults[1].task is distinct
+        assert faults[1].trades == first.trades
+        assert calls == [TRADE_ID] * 3
+        assert g.incidents == ["GUARD_POLL_FAULT:RuntimeError"] * 3
+        assert not g.work_snapshot().active
+        assert not g.work_snapshot().uncertain
+        assert g.pending() == ()
+        assert len(rig.executed("submit_algo")) == 1
+
+    asyncio.run(scenario())

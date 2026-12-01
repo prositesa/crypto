@@ -1,18 +1,19 @@
 """Native market originals and producer ports, never an ENTRY permission token.
 
-Public frames are detached historical inspection. Actual registered producer
+Public frames are frozen historical inspection. Actual registered producer
 operations and the existing repository's private root own source association.
 Raw host REST times remain unmapped; no capture renews a receipt or judgment.
 """
 
-from _thread import LockType
-from collections.abc import Callable
-from dataclasses import dataclass, field, fields, is_dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field, fields
 from decimal import Decimal
-from enum import Enum, StrEnum
+from enum import StrEnum
+from itertools import repeat
 from math import isfinite
+from operator import attrgetter, is_
 from threading import Lock
-from types import FunctionType, UnionType
+from types import UnionType
 from typing import (
     Annotated,
     Any,
@@ -24,18 +25,13 @@ from typing import (
     cast,
     get_args,
     get_origin,
-    get_type_hints,
 )
 
-from pydantic import BaseModel
-
 from trader_domain.candles import Candle, CandleGap, Timeframe
-from trader_domain.contract_family import ContractRecord, ContractVenue
+from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import (
-    BookTop,
     DataSource,
     Listing,
-    MarkPriceTick,
     SessionState,
     SymbolSnapshot,
     TradingSchedule,
@@ -56,11 +52,8 @@ from trader_domain.quality_publication import (
     NativeQualityUnavailableError,
     QualityPassPublication,
     _NativeQualityHistory,
-    copy_global_verdict,
-    copy_quality_pass,
-    copy_symbol_verdict,
 )
-from trader_domain.risk_inputs import InstrumentRiskListing, InstrumentRiskSpec
+from trader_domain.risk_inputs import InstrumentRiskListing
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 _VARIADIC_TUPLE_ANNOTATION_ARITY: Final = 2  # tuple[T, ...]: type and Ellipsis.
@@ -104,8 +97,35 @@ class MarketControlKind(StrEnum):
     RISK_LISTING_REFRESH = "RISK_LISTING_REFRESH"
 
 
-def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
-    """Check original native types before reconstruction can supply defaults."""
+def _typed_tuple(value: object, args: tuple[object, ...]) -> None:
+    """Check an exact tuple's shape and every item against its declared item type."""
+    if type(value) is not tuple:
+        raise TypeError("an exact original tuple is required")
+    items = cast("tuple[object, ...]", value)
+    if len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY and args[1] is Ellipsis:
+        kind = args[0]
+        if isinstance(kind, type) and get_origin(kind) is None and kind is not float:
+            # A plain class: one C-level pass, no Python call per item.
+            if not all(map(is_, map(type, items), repeat(kind))):
+                raise TypeError("an exact original native field type is required")
+            return
+        for item in items:
+            _typed(item, kind)
+        return
+    if len(items) != len(args):
+        raise ValueError("an original tuple has the wrong arity")
+    for item, kind in zip(items, args, strict=True):
+        _typed(item, kind)
+
+
+def _typed(value: object, annotation: object) -> object:
+    """Check one field's own declared type once, at construction; return the SAME value.
+
+    Validate once (user decision SIMPLIFY-SELF-TAMPER-FENCES-20261119, coordinator decision
+    OQ1): a nested frozen value checked its own fields when it was built and cannot change
+    afterwards, so it is neither copied nor re-checked here. Exact types, tuple shapes,
+    union and literal members and finite floats of this field are checked.
+    """
     if isinstance(annotation, TypeAliasType):
         return _typed(value, annotation.__value__)
     origin, args = get_origin(annotation), get_args(annotation)
@@ -123,154 +143,32 @@ def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
             return value
         raise TypeError("an original literal field changed")
     if origin is tuple:
-        if type(value) is not tuple:
-            raise TypeError("an exact original tuple is required")
-        if len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY and args[1] is Ellipsis:
-            return tuple(_typed(item, args[0]) for item in value)
-        if len(value) != len(args):
-            raise ValueError("an original tuple has the wrong arity")
-        return tuple(_typed(item, kind) for item, kind in zip(value, args, strict=True))
+        _typed_tuple(value, args)
+        return value
     if not isinstance(annotation, type) or type(value) is not annotation:
         raise TypeError("an exact original native field type is required")
-    return _clone(value)
-
-
-def _model_fields(value: BaseModel) -> dict[str, object]:
-    kind = type(value)
-    raw = vars(value)
-    allowed_cache = {"_index"} if kind is Listing else set()
-    if (
-        any(type(key) is not str for key in raw)
-        or not set(kind.model_fields) <= set(raw)
-        or set(raw) - set(kind.model_fields) - allowed_cache
-        or value.__pydantic_extra__ is not None
-        or value.__pydantic_private__ is not None
-    ):
-        raise ValueError("all original model fields and no undeclared fields are required")
-    return {
-        name: _typed(raw[name], descriptor.annotation)
-        for name, descriptor in kind.model_fields.items()
-    }
-
-
-def _same_native(left: object, right: object) -> bool:
-    if type(left) is not type(right):
-        return False
-    if type(left) is Decimal and type(right) is Decimal:
-        return left.as_tuple() == right.as_tuple()
-    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
-        return all(
-            _same_native(getattr(left, name), getattr(right, name))
-            for name in type(left).model_fields
-        )
-    if is_dataclass(left) and not isinstance(left, type):
-        return all(
-            _same_native(getattr(left, item.name), getattr(right, item.name))
-            for item in fields(left)
-        )
-    if type(left) is tuple and type(right) is tuple:
-        return len(left) == len(right) and all(
-            _same_native(first, second) for first, second in zip(left, right, strict=True)
-        )
-    return bool(left == right)
-
-
-def _clone(value: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed native type dispatch
-    kind = type(value)
-    if value is None or kind in (str, int, bool):
-        return value
-    if kind is Decimal:
-        return value  # Decimal is immutable; preserve its exact coefficient/exponent.
-    if kind is float:
-        if not isfinite(cast("float", value)):
-            raise ValueError("a native scalar cannot be NaN or infinite")
-        return value
-    if isinstance(value, Enum):
-        return value
-    if kind is QualityPassPublication:
-        return copy_quality_pass(value)
-    if kind is SymbolVerdict:
-        return copy_symbol_verdict(value)
-    if kind is GlobalVerdict:
-        return copy_global_verdict(value)
-    if isinstance(value, BaseModel):
-        if kind not in (
-            Listing,
-            ContractRecord,
-            QualityPolicy,
-            BookPolicy,
-            InstrumentRiskListing,
-            InstrumentRiskSpec,
-        ):
-            raise TypeError("unsupported original market model")
-        copied = kind.model_validate(_model_fields(value), strict=True)
-        if not _same_native(value, copied):
-            raise ValueError("model reconstruction changed an original native field")
-        return copied
-    if is_dataclass(value) and not isinstance(value, type):
-        if kind not in (
-            BookTop,
-            MarkPriceTick,
-            SessionState,
-            SymbolSnapshot,
-            TradingSchedule,
-            ConnectionFacts,
-            BookView,
-            BookFacts,
-            RestProof,
-            Candle,
-            CandleGap,
-            SeriesFacts,
-            InstrumentKey,
-            OwnedListing,
-            OwnedRiskListing,
-            OwnedSchedule,
-            OwnedSession,
-            OwnedInstrument,
-            OwnedConnection,
-            OwnedBook,
-            OwnedSeries,
-            OwnedInvalidation,
-            MarketSourceFrame,
-            _ListingUpdate,
-            _RiskListingUpdate,
-            _ScheduleUpdate,
-            _InstrumentUpdate,
-            _ConnectionUpdate,
-            _BookUpdate,
-            _SeriesUpdate,
-            _WatchUpdate,
-            _SeriesBindingUpdate,
-            _QualityUpdate,
-            _InvalidationUpdate,
-        ):
-            raise TypeError("unsupported original market dataclass")
-        hints = get_type_hints(kind)
-        try:
-            raw = {
-                item.name: _typed(getattr(value, item.name), hints[item.name])
-                for item in fields(value)
-            }
-        except AttributeError as exc:
-            raise ValueError("an original declared dataclass field is missing") from exc
-        return cast("Callable[..., object]", kind)(**raw)
-    raise TypeError("unsupported original market value")
+    if annotation is float and not isfinite(cast("float", value)):
+        raise ValueError("a native scalar cannot be NaN or infinite")
+    return value
 
 
 def _copy_market_value[T](value: object, kind: type[T]) -> T:
+    """The frozen value itself after an exact type check; it checked its fields when built."""
     if type(value) is not kind:
         raise TypeError(f"an exact {kind.__name__} is required")
-    return cast("T", _clone(value))
+    return value
 
 
 def _checked_fields(value: object) -> None:
-    if not is_dataclass(value) or isinstance(value, type):
-        raise TypeError("a native market dataclass is required")
-    hints = get_type_hints(type(value))
-    # Check nested originals before a constructor can fill defaults. Do not
-    # clone self: reconstruction would recursively call its post-init again.
-    for item in fields(value):
-        object.__setattr__(value, item.name, _typed(getattr(value, item.name), hints[item.name]))
+    """Check this owned value's own declared field types once, at its construction.
+
+    Every checked class has only resolved own annotations and an unannotated base, so its
+    own mapping equals its full hints (pinned by the quality copy tests). No nested value
+    is copied or re-checked, and no field is replaced.
+    """
+    hints = type(value).__annotations__
+    for item in fields(cast("Any", value)):
+        _typed(getattr(value, item.name), hints[item.name])
 
 
 class _CheckedValue:
@@ -289,7 +187,7 @@ class OwnedListing(_CheckedValue):
 
 @dataclass(frozen=True, slots=True)
 class OwnedRiskListing(_CheckedValue):
-    """Detached native filters in their original, still unmapped host time."""
+    """Frozen native filters in their original, still unmapped host time."""
 
     listing: InstrumentRiskListing
     read_time_basis: OriginalTimeBasis
@@ -347,6 +245,45 @@ class OwnedBook(_CheckedValue):
 
 
 @dataclass(frozen=True, slots=True)
+class OwnedContractPrice(_CheckedValue):
+    """One accepted raw1m close PRICE scalar, never a closed decision bar."""
+
+    key: InstrumentKey
+    price: Decimal
+    event_ms: int
+    received_mono_ns: int
+    received_utc_ns: int
+    open_time_ms: int
+    closed: bool
+    connection: str | None = None
+    generation: int | None = None
+    frame_sequence: int | None = None
+
+    def __post_init__(self) -> None:
+        _checked_fields(self)
+        require_binance_segment(self.key.segment)
+        if (
+            not self.price.is_finite()
+            or self.price <= 0
+            or min(self.event_ms, self.received_mono_ns, self.received_utc_ns, self.open_time_ms)
+            < 0
+            or self.open_time_ms % Timeframe.M1.milliseconds
+            or self.event_ms < self.open_time_ms
+        ):
+            raise ValueError("an original positive raw1m price and its reception are required")
+        attached = (self.connection, self.generation, self.frame_sequence)
+        if any(value is not None for value in attached) and (
+            self.connection is None
+            or not self.connection
+            or self.generation is None
+            or self.generation <= 0
+            or self.frame_sequence is None
+            or self.frame_sequence <= 0
+        ):
+            raise ValueError("a complete actual serving stream identity is required")
+
+
+@dataclass(frozen=True, slots=True)
 class OwnedSeries(_CheckedValue):
     key: InstrumentKey
     timeframe: Timeframe
@@ -358,6 +295,7 @@ class OwnedSeries(_CheckedValue):
     incomplete: bool
     facts: SeriesFacts
     original_observed_mono_ns: int | None
+    contract_price: OwnedContractPrice | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -370,7 +308,7 @@ class OwnedInvalidation(_CheckedValue):
 
 @dataclass(frozen=True, slots=True)
 class MarketSourceFrame(_CheckedValue):
-    """Detached historical originals; private root lineage controls availability."""
+    """Frozen historical originals; private root lineage controls availability."""
 
     source: VenueId
     quality_policy: QualityPolicy
@@ -392,11 +330,11 @@ class MarketSourceFrame(_CheckedValue):
 
 class MarketSourceRead(Protocol):
     def capture(self) -> MarketSourceFrame | None:
-        """Copy one captured historical root outside its lock, without time reads."""
+        """Return one captured historical root, read outside its lock, without time reads."""
         ...
 
     def capture_risk_listing(self, venue: ContractVenue) -> OwnedRiskListing | None:
-        """Copy historical filters only; never grant current source authority."""
+        """Return historical filters only; never grant current source authority."""
         ...
 
 
@@ -493,6 +431,32 @@ class _SeriesUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _SeriesPassUpdate:
+    """Same synchronous Store reads; the terminal checks their declared types once.
+
+    The fields mirror OwnedSeries in its order. It is producer DATA only.
+    """
+
+    key: InstrumentKey
+    timeframe: Timeframe
+    closed: tuple[Candle, ...]
+    count: int
+    first_open_ms: int | None
+    last_open_ms: int | None
+    gaps: tuple[CandleGap, ...]
+    incomplete: bool
+    facts: SeriesFacts
+    original_observed_mono_ns: int | None
+    contract_price: OwnedContractPrice | None
+
+
+@dataclass(frozen=True, slots=True)
+class _SeriesContractPriceUpdate:
+    key: InstrumentKey
+    value: OwnedContractPrice | None
+
+
+@dataclass(frozen=True, slots=True)
 class _WatchUpdate:
     value: tuple[str, ...]
 
@@ -507,6 +471,35 @@ class _QualityUpdate:
     publication: QualityPassPublication | None
     verdicts: tuple[tuple[str, SymbolVerdict], ...]
     global_verdict: GlobalVerdict | None
+
+
+@dataclass(frozen=True, slots=True)
+class _InstrumentPassUpdate:
+    """Same synchronous producer inputs; the final Owned constructor checks them once."""
+
+    symbol: str
+    snapshot: SymbolSnapshot
+    top_connection: str | None
+    mark_connection: str | None
+    book_connection: str | None
+    tracked_since_mono_ns: int
+    activity_rate_per_s: float
+    activity_evaluated_mono_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _SchedulePassUpdate:
+    schedule: TradingSchedule | None
+    accepted_mono_ns: int | None
+    read_time_basis: OriginalTimeBasis
+    selected_sessions: tuple[OwnedSession, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _QualityPassUpdate:
+    """Store-prepared DATA; producer completion supplies all publication authority."""
+
+    publication: QualityPassPublication
 
 
 @dataclass(frozen=True, slots=True)
@@ -530,9 +523,14 @@ type _MarketUpdate = (
     | _ConnectionUpdate
     | _BookUpdate
     | _SeriesUpdate
+    | _SeriesPassUpdate
+    | _SeriesContractPriceUpdate
     | _WatchUpdate
     | _SeriesBindingUpdate
     | _QualityUpdate
+    | _QualityPassUpdate
+    | _InstrumentPassUpdate
+    | _SchedulePassUpdate
     | _NativeQualityUpdate
     | _InvalidationUpdate
 )
@@ -675,7 +673,7 @@ class _SourceOperations:
             slot.pending = None
 
     def _validate_risk_listing(self, invocation: _ProducerInvocation) -> None:
-        """Recheck the actual held native terminal after all final copies."""
+        """Recheck the actual held native terminal after its final rows are built."""
         if (
             type(invocation) is not _ProducerInvocation
             or invocation.family is not _SourceFamily.RISK_LISTING
@@ -724,38 +722,21 @@ class _SourceOperations:
         invocation.ended = True
 
 
-# Native metadata only: the existing eight-position operation lease is unchanged.
-type _NativeOperationLease = tuple[
-    Callable[[], bool],
-    Callable[[], bool],
-    Callable[[], None],
-    Callable[[], None],
-    Callable[[], None],
-    Callable[[], None],
-    dict[str, Any],
-    LockType,
-]
 type _NativeQualityRun = Callable[[object, object], NativeQualityPassPublication | None]
 type _NativeQualityValidate = Callable[[object, _ProducerInvocation, _NativeQualityUpdate], bool]
-type _NativeQualityLease = Callable[
-    [object, _ProducerInvocation, _ProducerCompletion | None, object], _NativeOperationLease | None
-]
-type _NativeQualityOperations = tuple[
-    type[object], _NativeQualityRun, _NativeQualityValidate, _NativeQualityLease
-]
-_NATIVE_QUALITY_LEASE_DISCARD: Final = 4
-"""The existing native lease's off-lock discard action, not a new policy limit."""
+type _NativeQualityOperations = tuple[type[object], _NativeQualityRun, _NativeQualityValidate]
 
 
 def _make_native_quality_operation_binding() -> tuple[
-    Callable[[type[object], _NativeQualityRun, _NativeQualityValidate, _NativeQualityLease], None],
+    Callable[[type[object], _NativeQualityRun, _NativeQualityValidate], None],
     Callable[[], _NativeQualityOperations],
 ]:
-    """Retain original runtime function metadata, never source data or authority.
+    """One dependency-injection cell for the admin native quality operations.
 
-    Import creates only this empty private cell. Original admin binding installs
-    the same identities before source callbacks. Conflicting preseed refuses
-    native construction without ever invoking supplied functions.
+    Lower layers reach the admin-defined run/validate functions without an upward import.
+    Import creates only this empty cell; reads are unavailable until the admin binding installs
+    the operations. Rebinding the same operations is idempotent; a different second binding
+    refuses. The native pass lifecycle itself runs on the producer's own _SourceOperations.
     """
     binding_lock = Lock()
     operations: _NativeQualityOperations | None = None
@@ -764,29 +745,14 @@ def _make_native_quality_operation_binding() -> tuple[
         kind: type[object],
         run: _NativeQualityRun,
         validate: _NativeQualityValidate,
-        lease: _NativeQualityLease,
     ) -> None:
         nonlocal operations
         with binding_lock:
             if operations is not None:
-                if (
-                    operations[0] is kind
-                    and operations[1] is run
-                    and operations[2] is validate
-                    and operations[3] is lease
-                ):
+                if operations[0] is kind and operations[1] is run and operations[2] is validate:
                     return
-                raise TypeError("original native quality operation metadata is already installed")
-            if (
-                type(kind) is not type
-                or type(run) is not FunctionType
-                or type(validate) is not FunctionType
-                or type(lease) is not FunctionType
-            ):
-                raise TypeError(
-                    "native quality operation metadata needs original class and functions"
-                )
-            operations = kind, run, validate, lease
+                raise RuntimeError("native quality operation metadata is already bound")
+            operations = kind, run, validate
 
     def read() -> _NativeQualityOperations:
         with binding_lock:
@@ -802,3 +768,247 @@ def _make_native_quality_operation_binding() -> tuple[
 _BIND_NATIVE_QUALITY_OPERATIONS, _READ_NATIVE_QUALITY_OPERATIONS = (
     _make_native_quality_operation_binding()
 )
+
+
+_SERIES_FIELDS: Final = tuple(item.name for item in fields(OwnedSeries))
+
+
+def _series_with_contract_price(
+    original: OwnedSeries, value: OwnedContractPrice | None
+) -> OwnedSeries:
+    """Reuse ONLY this owned row's immutable history; attach the new checked scalar.
+
+    The native controller calls this for an accepted producer completion. The held
+    history fields are reused as they are, and the scalar update supplies no history
+    field.
+    """
+    if type(original) is not OwnedSeries:
+        raise TypeError("the original owned series storage is required")
+    copied = None if value is None else _copy_market_value(value, OwnedContractPrice)
+    if original.timeframe is not Timeframe.M1 or (
+        copied is not None and copied.key != original.key
+    ):
+        raise ValueError("a raw1m scalar belongs to this exact original series key")
+    result = object.__new__(OwnedSeries)
+    for name in _SERIES_FIELDS:
+        object.__setattr__(
+            result, name, copied if name == "contract_price" else getattr(original, name)
+        )
+    return result
+
+
+_CANDLE_FIELDS: Final = tuple(item.name for item in fields(Candle))
+_CANDLE_TYPES: Final = tuple(Candle.__annotations__[name] for name in _CANDLE_FIELDS)
+_CANDLE_VALUES: Final = attrgetter(*_CANDLE_FIELDS)
+_CANDLE_DECIMALS: Final = attrgetter(
+    *(name for name, kind in zip(_CANDLE_FIELDS, _CANDLE_TYPES, strict=True) if kind is Decimal)
+)
+_CANDLE_OPEN: Final = attrgetter("open_time_ms")
+
+
+def _copy_series_history(held: OwnedSeries | None, item: object, hint: object) -> object:
+    """Reuse an owned bar only when it equals the producer bar at the same open time.
+
+    Every per-bar step is C level (no Python call per held bar), so the reuse cost does not
+    grow with the held history.
+    """
+    retained: dict[object, object] = {}
+    if held is not None:
+        owned = held.closed
+        if type(owned) is tuple and all(map(is_, map(type, owned), repeat(Candle))):
+            try:
+                held_opens: tuple[object, ...] | None = tuple(map(_CANDLE_OPEN, owned))
+            except AttributeError:
+                held_opens = None
+            if held_opens is not None and all(map(is_, map(type, held_opens), repeat(int))):
+                retained = dict(zip(held_opens, owned, strict=True))
+    opens: tuple[object, ...] | None = None
+    if retained and type(item) is tuple and all(map(is_, map(type, item), repeat(Candle))):
+        try:
+            opens = tuple(map(_CANDLE_OPEN, item))
+        except AttributeError:
+            opens = None
+    if not opens or not all(map(is_, map(type, opens), repeat(int))):
+        # The declared type check of every bar, with its original first error.
+        return _typed(item, hint)
+    bars: list[object] = []
+    for bar, kept in zip(cast("tuple[Candle, ...]", item), map(retained.get, opens), strict=True):
+        if kept is not None:
+            pair: tuple[tuple[object, ...], tuple[object, ...]] | None
+            try:
+                pair = _CANDLE_VALUES(bar), _CANDLE_VALUES(kept)
+            except AttributeError:
+                pair = None
+            # Exact types first, so every comparison below is a C-level native one.
+            if (
+                pair is not None
+                and tuple(map(type, pair[0])) == _CANDLE_TYPES
+                and tuple(map(type, pair[1])) == _CANDLE_TYPES
+                and pair[0] == pair[1]
+                and tuple(map(str, _CANDLE_DECIMALS(bar)))
+                == tuple(map(str, _CANDLE_DECIMALS(kept)))
+            ):
+                bars.append(kept)
+                continue
+        bars.append(_typed(bar, Candle))
+    return tuple(bars)
+
+
+def _copy_series_pass(
+    rows: Mapping[tuple[InstrumentKey, Timeframe], OwnedSeries], value: object
+) -> _SeriesUpdate:
+    """The terminal's one typed series pass, reusing exactly equal owned bars.
+
+    A bar of the current owned row is reused only when it is an exact original Candle
+    whose every field has the exact original type, the same value and, for a Decimal, the
+    same text (digits, sign and exponent) as the exact producer Candle at the same open
+    time. Every other bar and every other field is the producer's frozen value after its
+    declared type check, with its original errors and their order (validate once, OQ1).
+    Every field is checked here, so no OwnedSeries post-init runs.
+    """
+    if type(value) is not _SeriesPassUpdate:
+        raise TypeError("an exact original series pass is required")
+    # The same fresh resolved mapping the original post-init reads.
+    hints = dict(OwnedSeries.__annotations__)
+    copied: list[object] = []
+    for name in _SERIES_FIELDS:
+        item = getattr(value, name)
+        if name == "closed":
+            key = (cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1]))
+            copied.append(_copy_series_history(rows.get(key), item, hints[name]))
+        elif name == "contract_price":
+            owned = rows.get((cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1])))
+            held = None if owned is None else owned.contract_price
+            copied.append(_kept_contract_price(held, item, hints[name]))
+        else:
+            copied.append(_typed(item, hints[name]))
+    result = object.__new__(OwnedSeries)
+    for name, item in zip(_SERIES_FIELDS, copied, strict=True):
+        object.__setattr__(result, name, item)
+    return _SeriesUpdate(cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1]), result)
+
+
+_CONTRACT_SCALARS: Final = (
+    "key",
+    "price",
+    "event_ms",
+    "received_mono_ns",
+    "received_utc_ns",
+    "open_time_ms",
+    "closed",
+)
+_CONTRACT_PROVENANCE: Final = ("connection", "generation", "frame_sequence")
+
+
+def _kept_contract_price(held: object, item: object, hint: object) -> object:
+    """SERIES-KEEPS-EQUAL-CONTRACT-PRICE-20261122: the owned row's raw1m price object is kept
+    when the pass carries exactly the same price, as an unchanged bar is (exact types, equal
+    values, the same Decimal text).
+
+    The candle store hands the pass its held scalar without the serving-connection provenance
+    the controller attached when it installed that price (connection, generation, frame
+    sequence); a provenance field the pass leaves unset is not a difference, one it sets must
+    match. Measured DIAG-PATHNEXT-d35bfb51-B: the pass replaced the installed price with a
+    provenance-free copy, so the issued price the store records (``_contract_published``) was
+    no longer the row's object and the first PAPER observation refused it. Any other value,
+    including None (the held bar moved on), takes the declared type check as before.
+    """
+    if type(held) is OwnedContractPrice and type(item) is OwnedContractPrice:
+        mine = tuple(getattr(held, name) for name in _CONTRACT_SCALARS)
+        theirs = tuple(getattr(item, name) for name in _CONTRACT_SCALARS)
+        if (
+            tuple(map(type, mine)) == tuple(map(type, theirs))
+            and mine == theirs
+            and str(held.price) == str(item.price)
+            and all(
+                getattr(item, name) is None or getattr(item, name) == getattr(held, name)
+                for name in _CONTRACT_PROVENANCE
+            )
+        ):
+            return held
+    return _typed(item, hint)
+
+
+def _prepare_quality_pass(publication: QualityPassPublication) -> _QualityPassUpdate:
+    """Store-prepared DATA; the risk terminal checks its exact type."""
+    return _QualityPassUpdate(publication)
+
+
+def _copy_quality_update(value: object) -> _QualityUpdate:
+    """The terminal's typed quality update: the frozen pass and its legacy verdict rows."""
+    if type(value) is not _QualityPassUpdate:
+        raise TypeError("an exact _QualityPassUpdate is required")
+    publication = _copy_market_value(value.publication, QualityPassPublication)
+    verdicts = tuple(
+        (row.final.symbol, _copy_market_value(row.final, SymbolVerdict))
+        for row in publication.rows
+        if not row.final.excluded
+    )
+    global_verdict = _copy_market_value(publication.global_verdict, GlobalVerdict)
+    return _QualityUpdate(publication, verdicts, global_verdict)
+
+
+def _prepare_instrument_pass(
+    symbol: str,
+    snapshot: SymbolSnapshot,
+    connections: tuple[str | None, str | None, str | None],
+    activity: tuple[int, float, int],
+) -> _InstrumentPassUpdate:
+    """Same synchronous producer inputs; the final Owned constructor checks them once."""
+    if type(connections) is not tuple or type(activity) is not tuple:
+        raise TypeError("exact original connection and activity tuples are required")
+    top, mark, book = connections
+    tracked, rate, evaluated = activity
+    return _InstrumentPassUpdate(symbol, snapshot, top, mark, book, tracked, rate, evaluated)
+
+
+def _prepare_schedule_pass(
+    schedule: TradingSchedule | None,
+    accepted_mono_ns: int | None,
+    basis: OriginalTimeBasis,
+    sessions: tuple[OwnedSession, ...],
+) -> _SchedulePassUpdate:
+    """An empty schedule pass when the keeper has no schedule or no receipt."""
+    if basis is not OriginalTimeBasis.HOST_UTC_UNMAPPED:
+        raise TypeError("the original unmapped schedule time basis is required")
+    if schedule is None or accepted_mono_ns is None:
+        return _SchedulePassUpdate(None, None, basis, ())
+    return _SchedulePassUpdate(schedule, accepted_mono_ns, basis, sessions)
+
+
+def _copy_instrument_pass(value: _InstrumentPassUpdate) -> _InstrumentUpdate:
+    symbol = value.symbol
+    if type(symbol) is not str:
+        raise TypeError("an exact original source symbol is required")
+    point = OwnedInstrument(
+        value.snapshot,
+        value.top_connection,
+        value.mark_connection,
+        value.book_connection,
+        value.tracked_since_mono_ns,
+        value.activity_rate_per_s,
+        value.activity_evaluated_mono_ns,
+    )
+    return _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, symbol), point)
+
+
+def _copy_schedule_pass(value: _SchedulePassUpdate) -> _ScheduleUpdate:
+    schedule, mono, sessions = value.schedule, value.accepted_mono_ns, value.selected_sessions
+    if value.read_time_basis is not OriginalTimeBasis.HOST_UTC_UNMAPPED:
+        raise TypeError("the original unmapped schedule time basis is required")
+    if schedule is None:
+        if mono is not None or type(sessions) is not tuple or len(sessions) != 0:
+            raise TypeError("an exact original empty schedule is required")
+        return _ScheduleUpdate(None)
+    return _ScheduleUpdate(
+        OwnedSchedule(schedule, cast("int", mono), value.read_time_basis, sessions)
+    )
+
+
+def _copy_row_pass(value: object) -> _InstrumentUpdate | _ScheduleUpdate:
+    """The terminal's one Owned construction of an instrument or schedule pass."""
+    if type(value) is _InstrumentPassUpdate:
+        return _copy_instrument_pass(value)
+    if type(value) is _SchedulePassUpdate:
+        return _copy_schedule_pass(value)
+    raise TypeError("an exact original instrument or schedule pass is required")

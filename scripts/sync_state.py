@@ -154,6 +154,7 @@ MACHINE_FILE: Final = "machine"
 LOCK_FILE: Final = "lock"
 TRASH_DIR: Final = "trash"
 WATCH_LOG: Final = "watch.log"
+WATCH_GUARD: Final = "watch.guard"  # the one-watcher lock of the loop (WATCH-ONE-INSTANCE-20261127)
 TMP_SUFFIX: Final = ".sync-tmp"
 CONFLICT_MARK: Final = ".sync-conflict-"
 README_PATH: Final = "README.md"
@@ -249,8 +250,13 @@ EXCLUDED_DIRS: Final = frozenset(
         "venv", ".venv", "venv-private", "clean-venv", "private-runtime", "site-packages",
         "__pycache__", "node_modules", ".hypothesis", "hypothesis", ".mypy_cache", ".ruff_cache",
         ".pytest_cache", ".import_linter_cache", ".git", ".tox", ".nox",
+        "pt-tmp", "basetemp",
     }
 )  # fmt: skip
+# A directory beside an archive of the same name (``source/`` next to ``source.zip``) is an
+# extracted copy of that archive: the archive and its manifest already hold it, so the copy is
+# never mirrored.
+EXTRACTED_ARCHIVE_SUFFIX: Final = ".zip"
 # The secret directories of the project's .gitignore (``secrets/``, ``secret/``), at any depth.
 SECRET_DIRS: Final = frozenset({"secrets", "secret"})
 # Tool caches at the top of .cache/ (mypy, ruff, import-linter, hypothesis and their variants).
@@ -621,6 +627,8 @@ class Context:
     algo: str
     trailers: tuple[str, ...] = ()
     allow_deletions: bool = False
+    # fnmatch patterns of state paths whose local deletions this run propagates past the mass guard.
+    retire: tuple[str, ...] = ()
     # Set (by a timer) when the hook's time budget is used up; None outside the hook.
     budget: threading.Event | None = None
 
@@ -1130,10 +1138,22 @@ def _visit_directory(folder: Folder, name: str, relative: str, walk: Walk) -> st
     if folder.is_cache and top and name == ROUTER_DIR:
         return None
     reason = dir_reason(name, top_of_cache=folder.is_cache and top)
+    if reason is None and folder.is_cache and _beside_its_archive(folder, relative):
+        reason = "extracted archive copy"
     if reason is not None:
         walk.skipped.append(Skip(f"{folder.prefix}/{relative}/", 0, reason))
         return None
     return relative
+
+
+def _beside_its_archive(folder: Folder, relative: str) -> bool:
+    """Whether ``<relative>.zip`` exists as a regular file beside the directory ``relative``."""
+    parts = relative.split("/")
+    sibling = folder.root.joinpath(*parts[:-1], parts[-1] + EXTRACTED_ARCHIVE_SUFFIX)
+    try:
+        return sibling.is_file()
+    except OSError:
+        return False
 
 
 def _visit_file(folder: Folder, entry: os.DirEntry[str], state_path: str, walk: Walk) -> None:
@@ -1778,6 +1798,7 @@ class Plan:
     items: list[Item] = field(default_factory=list)
     refused_deletions: int = 0
     refused_trash: int = 0
+    retired: int = 0
 
 
 def make_plan(
@@ -1813,19 +1834,31 @@ def make_plan(
         act = decide(local.versions.get(path), remote.get(path), base_version, on_disk=on_disk)
         plan.items.append(Item(path, act, local.versions.get(path), remote.get(path), base_version))
     if not ctx.allow_deletions:
-        plan.refused_deletions = _refuse_mass(plan, Act.DROP)
+        plan.retired = sum(
+            1 for item in plan.items if item.act is Act.DROP and _retired(ctx, item.path)
+        )
+        plan.refused_deletions = _refuse_mass(plan, Act.DROP, lambda path: _retired(ctx, path))
         plan.refused_trash = _refuse_mass(plan, Act.TRASH)
     plan.items = separate_names(plan.items, [*fixed, *(f"{path}/" for path in local_dirs)])
     return plan
 
 
-def _refuse_mass(plan: Plan, act: Act) -> int:
-    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many."""
-    count = sum(1 for item in plan.items if item.act is act)
+def _retired(ctx: Context, path: str) -> bool:
+    """Whether a local deletion of ``path`` was named by a ``--retire`` pattern of this run."""
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in ctx.retire)
+
+
+def _refuse_mass(plan: Plan, act: Act, exempt: Callable[[str], bool] = lambda _path: False) -> int:
+    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many.
+
+    ``exempt`` paths (the local deletions a ``--retire`` pattern names) neither count nor turn."""
+    count = sum(1 for item in plan.items if item.act is act and not exempt(item.path))
     if count <= MAX_LOCAL_DELETIONS:
         return 0
     plan.items = [
-        Item(item.path, Act.KEEP, item.local, item.remote, item.base) if item.act is act else item
+        Item(item.path, Act.KEEP, item.local, item.remote, item.base)
+        if item.act is act and not exempt(item.path)
+        else item
         for item in plan.items
     ]
     return count
@@ -2402,6 +2435,8 @@ def plan_notes(scan: Scan) -> list[str]:
         for count, what, verb in refusals
         if count
     ]
+    if scan.plan.retired:
+        notes.append(f"retired {scan.plan.retired} local deletions named by --retire")
     return notes
 
 
@@ -3507,11 +3542,56 @@ class WatchLog:
             handle.write(line + "\n")
 
 
+def _lock_exclusive_nowait(fd: int) -> None:
+    """Take an OS-level exclusive lock on the first byte of ``fd`` without waiting; raises
+    OSError when another process holds it. The OS drops it when the process ends."""
+    if sys.platform == "win32":
+        import msvcrt  # noqa: PLC0415 - Windows-only module
+
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl  # noqa: PLC0415 - POSIX-only module
+
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+@contextlib.contextmanager
+def single_watcher(state_dir: Path) -> Iterator[bool]:
+    """Hold the one-watcher guard (``watch.guard`` in the state directory) for the loop's whole
+    life; yields False when another live loop holds it. Two launchers (the logon task and a
+    leftover Startup folder entry) once started two loops that fought over the sync lock for
+    hours; a second loop now ends at once instead. No pid is recorded, so nothing goes stale."""
+    state_dir.mkdir(parents=True, exist_ok=True)
+    fd = os.open(state_dir / WATCH_GUARD, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            _lock_exclusive_nowait(fd)
+        except OSError:
+            yield False
+            return
+        yield True
+    finally:
+        os.close(fd)
+
+
 def watch(
     ctx: Context, interval: float, stop: threading.Event, max_rounds: int | None = None
 ) -> int:
-    """Loop: sync, deploy --yes when auto_deploy, wait. Errors are logged; the loop goes on."""
+    """Loop: sync, deploy --yes when auto_deploy, wait. Errors are logged; the loop goes on.
+    Only one loop runs per state directory (single_watcher); a second one logs and ends."""
     log = WatchLog(ctx.state_dir / WATCH_LOG)
+    with single_watcher(ctx.state_dir) as alone:
+        if not alone:
+            log.write("[round 0] another watch loop holds the guard; this one ends")
+            return EXIT_OK
+        return _watch_rounds(ctx, interval, stop, max_rounds, log)
+
+
+def _watch_rounds(
+    ctx: Context, interval: float, stop: threading.Event, max_rounds: int | None, log: WatchLog
+) -> int:
+    """The rounds of the one watch loop."""
     rounds = 0
     while not stop.is_set():
         rounds += 1
@@ -3629,10 +3709,17 @@ def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
     if not done.ok:
         return _install_startup(ctx, command, done.detail())
     started = ctx.runner(["schtasks", "/Run", "/TN", TASK_NAME], env=ctx.env)
-    return (EXIT_OK if started.ok else EXIT_FAILED), [
+    lines = [
         f"install-task: {TASK_NAME!r} runs {command}",
         f"install-task: start: {started.detail()}",
     ]
+    entry = startup_file(ctx)
+    if entry.exists():
+        # One launcher only: a Startup entry left from an earlier refused install would start a
+        # second loop at every logon beside the task.
+        entry.unlink()
+        lines.append(f"install-task: removed the earlier Startup folder entry {entry}")
+    return (EXIT_OK if started.ok else EXIT_FAILED), lines
 
 
 # --- the command line -----------------------------------------------------------------------------
@@ -3647,6 +3734,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-deletions",
         action="store_true",
         help=f"propagate more than {MAX_LOCAL_DELETIONS} local deletions",
+    )
+    common.add_argument(
+        "--retire",
+        action="append",
+        default=[],
+        metavar="PATTERN",
+        help="propagate the local deletions of state paths matching this fnmatch pattern"
+        " (e.g. 'cache/a/*/source/*') past the mass-deletion guard; other deletions stay guarded",
     )
     parser = argparse.ArgumentParser(
         prog="sync_state.py",
@@ -3699,6 +3794,7 @@ def dispatch(args: argparse.Namespace, host: Host) -> tuple[int, list[str]]:
         create=not read_only,
         allow_deletions=args.allow_deletions,
     )
+    ctx = dataclasses.replace(ctx, retire=tuple(args.retire))
     if args.command in {"install-task", "uninstall-task"}:
         return install_task(ctx, remove=args.command == "uninstall-task")
     if args.command == "hook":

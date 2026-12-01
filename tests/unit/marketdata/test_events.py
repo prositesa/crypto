@@ -41,6 +41,7 @@ from trader_domain.market_quality import (
     aggregate_global,
     excluded_verdict,
 )
+from trader_domain.trade_display import TradeDisplayChange, TradeDisplayKind
 
 NOW = 5 * NS_PER_S
 KINDS = tuple(MarketEventKind)
@@ -106,6 +107,15 @@ def invalidated_event(detail: str = "resume") -> MarketEvent:
     return MarketEvent(kind=MarketEventKind.INVALIDATED, as_of_mono_ns=NOW, detail=detail)
 
 
+def display_event(symbol: str = "BTCUSDT") -> MarketEvent:
+    return MarketEvent(
+        kind=MarketEventKind.DISPLAY,
+        as_of_mono_ns=NOW,
+        symbol=symbol,
+        display=TradeDisplayChange(symbol=symbol, kind=TradeDisplayKind.SNAPSHOT),
+    )
+
+
 EVENT_MAKERS: dict[MarketEventKind, Callable[[], MarketEvent]] = {
     MarketEventKind.TOP: top_event,
     MarketEventKind.MARK: lambda: replace(top_event(), kind=MarketEventKind.MARK),
@@ -114,6 +124,7 @@ EVENT_MAKERS: dict[MarketEventKind, Callable[[], MarketEvent]] = {
     MarketEventKind.UNIVERSE: universe_event,
     MarketEventKind.INVALIDATED: invalidated_event,
     MarketEventKind.HEALTH: health_event,
+    MarketEventKind.DISPLAY: display_event,
 }
 
 
@@ -131,6 +142,7 @@ def test_every_kind_has_a_well_formed_event(kind: MarketEventKind) -> None:
             MarketEventKind.MARK,
             MarketEventKind.VERDICT,
             MarketEventKind.UNIVERSE,
+            MarketEventKind.DISPLAY,
         }
     )
 

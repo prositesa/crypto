@@ -55,7 +55,7 @@ No I/O, no clock, no configuration value.
 """
 
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -411,3 +411,11 @@ VENUE_DESCRIPTORS: Final[Mapping[VenueId, VenueDescriptor]] = MappingProxyType(
     }
 )
 """The descriptor of each venue (a total table, in ``VenueId`` order)."""
+
+
+# Plain compatibility getter for the public guard and margin model.
+def _native_segment_operations() -> tuple[
+    Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]
+]:
+    """The public Binance guard and margin model, for consumers not yet migrated."""
+    return require_binance_segment, margin_model_of

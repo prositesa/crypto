@@ -139,6 +139,8 @@ class StreamKind(StrEnum):
     MARK_PRICE = "MARK_PRICE"
     ALL_MARK_PRICES = "ALL_MARK_PRICES"
     KLINE = "KLINE"
+    ALL_TICKERS = "ALL_TICKERS"
+    AGGREGATE_TRADE = "AGGREGATE_TRADE"
     TRADING_SESSION = "TRADING_SESSION"
 
 
@@ -767,3 +769,99 @@ class SymbolSnapshot:
             raise ValueError("the top belongs to another symbol")
         if self.mark is not None and self.mark.symbol != self.record.symbol:
             raise ValueError("the mark price belongs to another symbol")
+
+
+_QUOTE_STATISTICS_SHA256_HEX_LENGTH = 64
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UsdMQuoteStatistics24h:
+    """Actual USD-M rolling-window statistics; close_ms is not a local receipt time."""
+
+    symbol: str
+    venue: ContractVenue
+    quote_volume: Decimal
+    last_price: Decimal
+    open_ms: int
+    close_ms: int
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _symbol_fault(self.symbol),
+                _decimal_fault("quote_volume", self.quote_volume),
+                _decimal_fault("last_price", self.last_price),
+                _int_fault("open_ms", self.open_ms),
+                _int_fault("close_ms", self.close_ms),
+            )
+        )
+        try:
+            require_binance_segment(self.venue)
+        except (TypeError, ValueError):
+            raise ValueError("24h statistics require the original USD-M segment") from None
+        if self.venue is not ContractVenue.USD_M:
+            raise ValueError("24h statistics require the original USD-M segment")
+        if self.last_price <= 0 or self.open_ms > self.close_ms:
+            raise ValueError("24h statistics have an invalid price or window")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class QuoteStatistics24hObservation:
+    """Original body and parsing samples; DATA without owned UTC or caller authority."""
+
+    statistics: UsdMQuoteStatistics24h
+    body_available_mono_ns: int
+    page_accepted_mono_ns: int
+    body_sha256: str
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _int_fault("body_available_mono_ns", self.body_available_mono_ns),
+                _int_fault("page_accepted_mono_ns", self.page_accepted_mono_ns),
+            )
+        )
+        if type(self.statistics) is not UsdMQuoteStatistics24h:
+            raise ValueError("24h observation requires exact statistics DATA")
+        if self.body_available_mono_ns > self.page_accepted_mono_ns:
+            raise ValueError("24h observation body and parsing samples are reversed")
+        if (
+            type(self.body_sha256) is not str
+            or len(self.body_sha256) != _QUOTE_STATISTICS_SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in self.body_sha256)
+        ):
+            raise ValueError("24h observation requires the original body SHA256")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False, weakref_slot=True)
+class HubQuoteStatistics24hRead:
+    """One actual selected Hub read; its measured close time is never freshly stamped."""
+
+    symbol: str
+    venue: ContractVenue
+    observation: QuoteStatistics24hObservation
+    completed_mono_ns: int
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _symbol_fault(self.symbol),
+                _int_fault("completed_mono_ns", self.completed_mono_ns),
+            )
+        )
+        if type(self.observation) is not QuoteStatistics24hObservation:
+            raise ValueError("Hub 24h read requires exact observed DATA")
+        statistics = self.observation.statistics
+        try:
+            require_binance_segment(self.venue)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "Hub 24h read changed its selected symbol, segment or samples"
+            ) from None
+        if (
+            self.venue is not ContractVenue.USD_M
+            or statistics.venue is not self.venue
+            or statistics.symbol != self.symbol
+            or self.observation.page_accepted_mono_ns > self.completed_mono_ns
+        ):
+            raise ValueError("Hub 24h read changed its selected symbol, segment or samples")

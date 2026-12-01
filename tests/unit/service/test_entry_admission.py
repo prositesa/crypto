@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.binance_read.scripted import ScriptedTransport
+from tests.unit.ctl.market_source_support import native_world
 from tests.unit.execution.test_native_tx1 import (
     UnavailableSource,
     counts,
@@ -14,13 +17,22 @@ from tests.unit.execution.test_native_tx1 import (
     publication,
 )
 from tests.unit.execution.test_reservations_handoff import handoff_rig
+from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
 from tests.unit.risk.test_engine_evaluate import RELEASE
+from tests.unit.service.test_app import settings_at
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.market_source import build_binance_market_source
+from trader.execution.intake import IntentIntake, OccupiedInstruments
+from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditLog
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.sys.service.entry_admission import NativeAdmittedEntry, NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
+from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
+from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
+from trader_domain.clock import ManualClock
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationPhase
@@ -235,3 +247,81 @@ def test_original_task_thread_cancellation_and_context_lifetimes_are_not_replace
         asyncio.run(invalid_lifetime(current, bridge, fault))
         assert counts(current) == before
         assert_current(current)
+
+
+def _unstarted_actual_inputs(current: HandoffRig, tmp_path: Path) -> RuntimeInputs:
+    """Real native owner graph, with no account/slot/startup success supplied."""
+    model = native_world(bind=False)
+    clock = current.runtime.clock
+    assert type(clock) is ManualClock
+    transport = ScriptedTransport(clock)
+    bundle = restore_durable_binance_clock_bundle(
+        settings=model.bundle._settings,
+        transport=transport,
+        clock=clock,
+        budgets=default_budgets(model.bundle._settings, clock),
+        store=current.runtime,
+    )
+    source = build_binance_market_source(bundle)
+    parts = replace(
+        model.parts,
+        clock=clock,
+        transport=LoggingTransport(clock, []),
+        rest=bundle.metered_rest,
+        clock_service=bundle.service,
+        source_writer=source.writer,
+        waiter=VirtualWaiter(clock),
+    )
+    hub = MarketHub(parts, model.config)
+    source.bind(hub)
+    return RuntimeInputs(settings_at(tmp_path / "settings"), current.runtime, bundle, source, hub)
+
+
+def test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation(
+    tmp_path: Path,
+) -> None:
+    """Actual native Store/owners; no positive startup or LIVE authority fixture."""
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with handoff_rig(directory) as current:
+        inputs = _unstarted_actual_inputs(current, tmp_path)
+        publication = NativeEntryPublication(inputs.risk, inputs.financial, current.runtime.intents)
+        admission = NativeEntryAdmission(current.runtime, inputs.risk, publication)
+        admission.bind_startup(inputs)
+        intake = IntentIntake(inputs.risk)
+        fence = admission.entry_fence
+        intake.bind_entry_refusal(fence)
+        assert intake._entry_fence is fence
+        before = counts(current)
+        original = inputs.financial.repository.financial_snapshot()
+        intent = current.world.intents[0]
+
+        async def run() -> None:
+            with pytest.raises(RuntimeInputsUnavailableError, match="STARTUP_UNAVAILABLE"):
+                async with admission.admit(intent):
+                    raise AssertionError("unstarted native owner reached preparation")
+            with pytest.raises(RuntimeInputsUnavailableError, match="STARTUP_UNAVAILABLE"):
+                await intake.evaluate(intent, OccupiedInstruments({}))
+            assert intake.latest(intent) is None
+            assert not inputs.financial.repository._entry_leases
+
+        try:
+            asyncio.run(run())
+            with pytest.raises(InvalidCommit, match="ALREADY_BOUND"):
+                admission.bind_startup(inputs)
+            original_clock = current.runtime.clock
+            current.runtime.clock = ManualClock(
+                original_clock.now_utc_ns(), original_clock.monotonic_ns()
+            )
+            try:
+                with pytest.raises(InvalidCommit, match="NATIVE_OWNER_CHANGED"):
+                    fence.check(intent)
+            finally:
+                current.runtime.clock = original_clock
+            inputs.revoke()
+            asyncio.run(run())
+            assert counts(current) == before
+            assert inputs.financial.repository.financial_snapshot() == original
+        finally:
+            admission.close()
+            inputs.revoke()

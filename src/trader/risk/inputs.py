@@ -39,9 +39,10 @@ from trader.risk.memory_store import (
     NativeRiskRepository,
     is_native_repository,
 )
-from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
+from trader_domain.ai_health import AiHealthFacts, AiHealthPort
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractFamily, SessionGroup
 from trader_domain.exchange_models import MarginType
@@ -58,6 +59,8 @@ from trader_domain.guard_wire import (
 from trader_domain.market_quality import GlobalState
 from trader_domain.market_source import OwnedRiskListing, _copy_market_value, _SourceFamily
 from trader_domain.paper_config import (
+    NativePaperConfigActivation,
+    NativePaperConfigView,
     PaperConfigActivation,
     PaperConfigAvailability,
     PaperConfigView,
@@ -102,7 +105,7 @@ from trader_domain.risk_inputs import (
     LiveAuthorization,
     MarketFacts,
     MarkSample,
-    NativePaperSource,
+    NativePaperDataSource,
     OperatingFacts,
     PaperAccountState,
     PriceImpact,
@@ -182,7 +185,11 @@ class NativeStageA:
         expected_release_sha256: str,
         expected_record_bytes: bytes,
     ) -> StageACapture:
-        """Associate this same collection with a later real stored decision."""
+        """Associate this same collection with a later real stored decision; the stored
+        bytes are decoded once (DECODE-ONCE-AT-BOUNDARY-20261121)."""
+        context = decode_decision_context(
+            context_bytes, expected_context_hash=expected_context_hash
+        )
         captured = capture_stage_a_from_context(
             context_bytes,
             expected_context_hash=expected_context_hash,
@@ -194,10 +201,9 @@ class NativeStageA:
             bar_clock=self.bar_clock,
             method=self.method,
             instrument_references=dict(self.instrument_references),
+            decoded=context,
         )
-        stored = decode_decision_context(
-            context_bytes, expected_context_hash=expected_context_hash
-        ).payload.decision.inputs
+        stored = context.payload.decision.inputs
         actual = {row.key: row for row in self.mappings}
         if stored.now_utc_ns != self.now_utc_ns or any(
             stored.coin_mapping(key) != value for key, value in actual.items()
@@ -1331,6 +1337,8 @@ class _Read:
     markets: tuple[MarketFacts, ...] = ()
     funding: tuple[FundingSample, ...] = ()
     operating: OperatingFacts | None = None
+    ai: AiHealthFacts | None = None
+    """The AI-health producer's facts, read only when ``operating`` is unknown."""
     quality: GlobalQuality | None = None
     outcomes: tuple[TradeOutcome, ...] = ()
     live_authorization: LiveAuthorization | None = None
@@ -1355,18 +1363,19 @@ def _inputs(
     reservations: tuple[ReservationView, ...],
     read: _Read,
     mappings: tuple[CoinMappingFacts, ...],
-    native_paper: NativePaperSource | None = None,
+    native_paper: NativePaperDataSource | None = None,
 ) -> RiskInputs:
     """The RiskInputs of one collection; a global fact that was not read is UNKNOWN at the
     moment (L0 reads None as failing), never a favorable default."""
     operating = read.operating
     if operating is None:
+        ai = read.ai
         operating = OperatingFacts(
             as_of_utc_ns=now_utc_ns,
-            ai_available=None,
+            ai_available=None if ai is None else ai.ai_available,
             db_ok=None,
             audit_ok=None,
-            malformed_ai_response=None,
+            malformed_ai_response=None if ai is None else ai.malformed_ai_response,
         )
     quality = read.quality
     if quality is None:
@@ -1494,10 +1503,15 @@ class RiskCollector:
         aggregate_facts: AggregateFactsReader | None = None,
         settlement: SettlementReader | None = None,
         native_paper: NativePaperReader | None = None,
+        operating_guard: Callable[[OperatingReader], None] | None = None,
+        ai_health: AiHealthPort | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
-        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring)."""
+        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring).
+        ``ai_health`` is the service's AI-health producer: when ``operating`` answers unknown its
+        two AI facts still come from it (AI-HEALTH-PRODUCER-20261121); without one they stay
+        unknown."""
         if not is_native_repository(repository):
             raise TypeError("the collector reads one exact memory repository")
         if not all(
@@ -1519,6 +1533,7 @@ class RiskCollector:
             and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
             and (settlement is None or _serves(settlement, SettlementReader))
             and (native_paper is None or _serves(native_paper, NativePaperReader))
+            and _callable_or_none(operating_guard)
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1527,6 +1542,8 @@ class RiskCollector:
             {venue: venues[venue] for venue in VenueId if venue in venues}
         )
         self._operating = operating
+        self._operating_guard = operating_guard
+        self._ai_health = ai_health
         self._clock = clock
         self._terms = terms
         self._offline = offline_limits
@@ -1574,13 +1591,11 @@ class RiskCollector:
         book = intent.book
         # The intent's own venue first: classify_effect and a reduction read nothing else.
         venue = venue_of(intent.venue)
-        projection = self._capture_native_paper(book)
+        projection = await self._capture_native_paper(book, expected)
         native = None if projection is None else projection.source
         native_accounts = None if projection is None else projection.accounts
         native_reservations = (
-            ()
-            if projection is None
-            else reservation_views(projection.cut.inputs.reservation_ledger).views
+            () if projection is None else reservation_views(projection.reservation_ledger).views
         )
         own = (
             {venue: self._account(book, venue)}
@@ -1747,10 +1762,10 @@ class RiskCollector:
             raise CollectorUnavailable("no statistics source of the whole book")
         snapshot = self._snapshot(book, expected)
         reservations = reservation_views(snapshot.ledger).views
-        native = self._capture_native_paper(book)
+        native = await self._capture_native_paper(book, expected)
         if native is not None:
             _require(
-                reservations == reservation_views(native.cut.inputs.reservation_ledger).views,
+                reservations == reservation_views(native.reservation_ledger).views,
                 "native PAPER financial and risk reservation cuts differ",
             )
         accounts = self._accounts(book, {}) if native is None else native.accounts
@@ -1781,14 +1796,32 @@ class RiskCollector:
         )
         return inputs, _collected_book_terms(self._terms, stage_a)
 
-    def _capture_native_paper(self, book: RiskBook) -> PaperNativeProjection | None:
-        if book is not RiskBook.PAPER or self._native_paper_reader is None:
+    async def _capture_native_paper(
+        self, book: RiskBook, expected: AdmissionStamp
+    ) -> PaperNativeProjection | None:
+        if book is not RiskBook.PAPER:
             return None
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact same original paper.db owner, no generic async reader.
         from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late source dependency
             native_paper_projection,
         )
 
-        projection = native_paper_projection(self._native_paper_reader.capture_source())
+        if type(self._repository) is NativePaperRiskRepository:
+            repository = self._repository
+            source = await repository.capture_source_async(expected)
+            _require(self._repository is repository, "native PAPER collector owner changed")
+            current = repository.read(book)
+            _require(
+                current is not None and current.stamp == expected,
+                "native PAPER book moved during source capture",
+            )
+            projection = native_paper_projection(source)
+        else:
+            # Original V1 reader branch is synchronous and unchanged. It does
+            # not acquire the new native service worker or a donated cut.
+            if self._native_paper_reader is None:
+                return None
+            projection = native_paper_projection(self._native_paper_reader.capture_source())
         _require(
             {row.venue_id for row in projection.accounts} <= set(self._venues),
             "native PAPER source lacks configured venue read ports",
@@ -1797,7 +1830,7 @@ class RiskCollector:
 
     @staticmethod
     def _native_paper_guard(
-        native: NativePaperSource,
+        native: NativePaperDataSource,
         guards: GuardSources,
         terms: PolicyTerms,
         bounds: Mapping[RiskBook, LeverageBoundSource],
@@ -1871,7 +1904,7 @@ class RiskCollector:
         now = self._clock.now_utc_ns()
         return now if type(now) is int and now >= 0 else _UNREAD_MOMENT
 
-    def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:
+    def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:  # noqa: PLR0911 -- Preserve the original legacy reader and add its explicit native branch.
         """The configured paper fee model of a virtual book (P4:1334): the selection its ACTIVE
         paper configuration activated and that activation's original time, which every
         configured FeeRates row carries (``PaperConfigurationOwner.fee_rates``). L0's
@@ -1883,6 +1916,17 @@ class RiskCollector:
         owner = self._repository.paper_configuration(book)
         if owner is None:
             return None
+        if type(owner) is NativePaperConfigurationOwner:
+            native = owner.capture()
+            native_activation = native.activation
+            if (
+                type(native) is not NativePaperConfigView
+                or native.book is not book
+                or native.availability is not PaperConfigAvailability.ACTIVE
+                or type(native_activation) is not NativePaperConfigActivation
+            ):
+                return None
+            return native_activation.selection, native_activation.final_time.activation_utc_ns
         try:
             view = owner.capture()
         except PaperConfigurationUnavailable:
@@ -1966,7 +2010,16 @@ class RiskCollector:
         live = book is RiskBook.LIVE
         operating, activations, authorizations = self._venue_facts(live)
         parts = [await self._instrument(key) for key in keys]
+        if self._operating_guard is not None:
+            self._operating_guard(self._operating)
         global_facts = self._operating.operating()
+        if self._operating_guard is not None:
+            self._operating_guard(self._operating)
+        ai = (
+            self._ai_health.facts()
+            if global_facts is None and self._ai_health is not None
+            else None
+        )
         quality = self._operating.global_quality()
         outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))
         source = self._authorization
@@ -2001,6 +2054,7 @@ class RiskCollector:
             settlement=settlement,
             settlement_limits=self._terms.settlement_limits,
             operating=global_facts,
+            ai=ai,
             quality=quality,
             outcomes=outcomes,
             live_authorization=consent,
@@ -2139,3 +2193,8 @@ class RepositoryClock:
             return _owned_reading(root, self._clock)[3]
         except VirtualGenesisUnavailable:
             return None
+
+
+# Plain compatibility aliases for current profile/clock consumers.
+_PAPER_PROFILE_INSTRUMENT = OwnedInstruments.instrument
+_NATIVE_REPOSITORY_CLOCK_CLASS = RepositoryClock

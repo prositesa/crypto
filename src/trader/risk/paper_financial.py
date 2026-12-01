@@ -72,4 +72,7 @@ class PaperNativeAccountReader:
 
     def capture_source(self) -> NativePaperSource:
         """Read the actual financial owner once for the collector's one evaluation."""
-        return self.capture().source
+        source = self.capture().source
+        if type(source) is not NativePaperSource:
+            raise FinancialError("PAPER_FINANCIAL_READER_REQUIRES_SOURCE_V1")
+        return source

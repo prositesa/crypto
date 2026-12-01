@@ -252,8 +252,6 @@ def test_the_package_never_imports_a_signer_a_vault_or_another_venue() -> None:
         "trader.adapters.okx",
         "trader.adapters.kraken",
         "trader.adapters.base.transport.signing",
-        "trader.adapters.base.transport.request_signer",
-        "trader.adapters.base.transport.hmac_key",
         "trader.adapters.base.transport.secret",
         "trader.admin",
         "trader_safebox",

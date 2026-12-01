@@ -79,12 +79,17 @@ MARKET_PATHS = frozenset(
         "/dapi/v1/ticker/bookTicker",
         "/fapi/v1/premiumIndex",  # fallback when the mark heartbeat is dead
         "/dapi/v1/premiumIndex",
-        "/dapi/v1/fundingRate",
+        "/fapi/v1/fundingRate",  # Retained P5 USD-M funding read; exact unsigned route.
         "/fapi/v1/tradingSchedule",  # TradFi sessions
         # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": the ONE additive
         # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
         "/fapi/v1/markPriceKlines",
         "/dapi/v1/markPriceKlines",
+        # Phase 6 Trade display: exact unsigned GET routes; writes remain refused.
+        "/fapi/v1/ticker/24hr",
+        "/dapi/v1/ticker/24hr",
+        "/fapi/v1/openInterest",
+        "/dapi/v1/openInterest",
     }
 )
 ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
@@ -349,10 +354,14 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/dapi/v1/ticker/bookTicker",
         "/fapi/v1/premiumIndex",
         "/dapi/v1/premiumIndex",
-        "/dapi/v1/fundingRate",
+        "/fapi/v1/fundingRate",  # Retained P5 USD-M funding read; exact unsigned route.
         "/fapi/v1/tradingSchedule",
         "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
         "/dapi/v1/markPriceKlines",
+        "/fapi/v1/ticker/24hr",  # Phase 6 Trade display, exact public GETs
+        "/dapi/v1/ticker/24hr",
+        "/fapi/v1/openInterest",
+        "/dapi/v1/openInterest",
     }
 
 
@@ -491,6 +500,7 @@ E8_WRITE_CLASSES = MappingProxyType(
         "trader.adapters.binance.trade_face.BinanceTradeFace": frozenset(
             {
                 "scope",
+                "bind_native_data",  # Retained P5 native DATA attachment, no additional RPC.
                 "submit_order",
                 "submit_algo",
                 "cancel_order",
@@ -666,10 +676,20 @@ def e8_face_allowed_roots(source: str) -> frozenset[str]:
     return ALLOWED_IMPORT_ROOTS
 
 
+FUNDING_BUDGET_PATH = PACKAGE_DIRECTORY / "funding_budget.py"
+FUNDING_BUDGET_IMPORT_USES = frozenset({("threading", "Lock"), ("weakref", "WeakKeyDictionary")})
+FUNDING_BUDGET_EXTRA_ROOTS = frozenset(root for root, _ in FUNDING_BUDGET_IMPORT_USES)
+"""Only the retained native shared-budget lock and weak owner index; global roots stay closed."""
+
+
 def allowed_import_roots_for_file(path: Path, source: str) -> frozenset[str]:
     """The E8 face grant for the exact face path; the client digest grant or the list otherwise."""
     if path == E8_FACE_PATH:
         return e8_face_allowed_roots(source)
+    if path == FUNDING_BUDGET_PATH:
+        if extra_root_uses(source, FUNDING_BUDGET_EXTRA_ROOTS) <= FUNDING_BUDGET_IMPORT_USES:
+            return ALLOWED_IMPORT_ROOTS | FUNDING_BUDGET_EXTRA_ROOTS
+        return ALLOWED_IMPORT_ROOTS
     return allowed_import_roots_for_source(path, source)
 
 
@@ -861,3 +881,36 @@ def test_the_face_grant_does_not_hide_an_unrelated_forbidden_import() -> None:
     allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
     assert allowed == ALLOWED_IMPORT_ROOTS | E8_FACE_EXTRA_ROOTS
     assert imported_roots(snippet) - allowed == {"os", "socket"}
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import threading\nimport weakref\nthreading.Lock()\nweakref.WeakKeyDictionary()",
+        "from threading import Lock\nfrom weakref import WeakKeyDictionary",
+    ],
+)
+def test_the_shared_funding_budget_grant_is_exactly_its_two_native_names(snippet: str) -> None:
+    allowed = allowed_import_roots_for_file(FUNDING_BUDGET_PATH, snippet)
+    assert allowed == ALLOWED_IMPORT_ROOTS | {"threading", "weakref"}
+    assert imported_roots(snippet) <= allowed
+    assert not imported_roots(snippet) <= allowed_import_roots_for_file(
+        PACKAGE_DIRECTORY / "other.py", snippet
+    )
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import threading\nthreading.Thread()",
+        "import weakref\nweakref.WeakValueDictionary()",
+        "import threading as alias\nalias.Lock()",
+        "import weakref\nopaque = weakref",
+        "from threading import *",
+        "from weakref import WeakKeyDictionary as alias",
+        "import threading.submodule",
+    ],
+)
+def test_the_shared_funding_budget_grant_refuses_every_other_import_form(snippet: str) -> None:
+    assert allowed_import_roots_for_file(FUNDING_BUDGET_PATH, snippet) == ALLOWED_IMPORT_ROOTS
+    assert not imported_roots(snippet) <= ALLOWED_IMPORT_ROOTS

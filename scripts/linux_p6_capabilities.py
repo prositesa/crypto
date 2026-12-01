@@ -569,7 +569,7 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
     else:
         return value
     finally:
-        primary = sys.exception()
+        retirement_primary = sys.exception()
         failures: list[BaseException] = []
         for fd in reversed(descriptors):
             try:
@@ -578,5 +578,6 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
                 failures.append(error)
         if failures:
             raise BaseExceptionGroup(
-                "engine cgroup descriptor cleanup", ([primary] if primary else []) + failures
+                "engine cgroup descriptor cleanup",
+                ([retirement_primary] if retirement_primary else []) + failures,
             ) from None

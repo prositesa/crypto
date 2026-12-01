@@ -1016,6 +1016,64 @@ class RecordingOpener:
         return RecordingLink(self.frames, self.answer)
 
 
+def test_gate_read_keeps_owned_exchange_observation_at_receive_before_close() -> None:
+    """A close that advances the clock must not restamp the earlier read receipt."""
+    from tests.unit.risk.test_owned_clock_source import (  # noqa: PLC0415 -- Real clock owner fixture.
+        MS,
+        ControlledClock,
+        ControlledSource,
+        _empty,
+        _install,
+    )
+    from trader.admin.ctl.clock_service import _OwnedExchangeTime  # noqa: PLC0415
+
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    repository = _empty(clock, source)
+    _install(repository)
+    owner = repository.clock_source()
+    observer = _OwnedExchangeTime(owner, clock)
+    source.forbid = True
+    received_mono, received_utc = clock.mono, clock.utc
+    expected = owner.capture().snapshot.project(
+        host_utc_ns=received_utc, monotonic_ns=received_mono
+    )
+
+    class AdvancingLink(RecordingLink):
+        async def close(self) -> None:
+            clock.mono += 5 * MS
+            clock.utc += 5 * MS
+
+    class AdvancingOpener(RecordingOpener):
+        async def open(self, *, deadline_ns: int) -> RecordingLink:
+            assert deadline_ns > clock.mono
+            return AdvancingLink(self.frames, self.answer)
+
+    opener = AdvancingOpener([])
+    gate = SboxGateReader(opener, clock)
+    request = GateReadRequest("receipt.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ALGO-ORDERS", {})
+
+    async def run_once() -> None:
+        observed_read = getattr(gate, "read_observed", None)
+        if observed_read is None:
+            outcome = await gate.read(request, deadline_ns=clock.mono + 1_000 * MS)
+            observation = observer.observe()
+        else:
+            receipt = await observed_read(
+                request, deadline_ns=clock.mono + 1_000 * MS, observer=observer
+            )
+            outcome, observation = receipt.outcome, receipt.observation
+        assert outcome.request_id == request.request_id
+        assert observation.source is VenueId.BINANCE
+        assert observation.point == expected
+        assert observation.point.monotonic_ns == received_mono
+        assert clock.mono == received_mono + 5 * MS
+        assert gate.connections == 0
+
+    asyncio.run(run_once())
+    assert len(opener.frames) == 1
+
+
 def test_lg6_every_reconciliation_read_is_a_gate_read_frame_and_never_a_write() -> None:
     clock = ManualClock(1_790_000_000_000_000_000)
     opener = RecordingOpener([])

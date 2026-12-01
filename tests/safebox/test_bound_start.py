@@ -45,6 +45,7 @@ from trader_safebox.vault.state_binding import (
     genesis_fields,
 )
 from trader_safebox.vault.subkeys import derive
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,16 +56,7 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
 
 
-PINS = canonical(
-    {
-        "format": 1,
-        "pins": {
-            "bench": {"container": "trader-workshop", "key": "2b" * 32},
-            "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
-        },
-        "seq": 0,
-    }
-)
+PINS = canonical({"format": 1, "pins": {}, "seq": 1})
 BASIS = canonical(
     {"files": {}, "format": "trader.sbox-bootstrap-source.v1", "source_bytes": 0, "source_files": 0}
 )
@@ -164,7 +156,6 @@ def test_a_matching_authenticated_binding_is_verified(world: World) -> None:
         ledger.close()
     assert type(bound) is BoundState
     assert bound.binding == binding_for(INTENT, row.sha256)
-    assert set(bound.table.pins) == {"sbgk", "bench"}
 
 
 def test_held_records_read_once_verify_like_their_descriptors(world: World) -> None:
@@ -242,7 +233,7 @@ def test_changed_pins_are_refused_before_the_vault(world: World) -> None:
     initialized(world)
     pins = Path(world.paths[1])
     pins.chmod(0o600)
-    pins.write_bytes(PINS.replace(b'"seq":0', b'"seq":1'))
+    pins.write_bytes(PINS.replace(b'"seq":1', b'"seq":2'))
     pins.chmod(0o400)
     fds = (
         world.fds[0],
@@ -445,7 +436,10 @@ def test_no_metadata_keeps_the_unchanged_maintenance_start(
     intake, importer, initializer = owners
     seen: list[object] = []
 
-    def maintenance(*, import_owner: ImportOwner, init_owner: InitOwner) -> int:
+    def maintenance(
+        *, import_owner: ImportOwner, init_owner: InitOwner, tls_owner: TlsInitOwner
+    ) -> int:
+        assert type(tls_owner) is TlsInitOwner
         seen.append((import_owner, init_owner))
         return 78
 

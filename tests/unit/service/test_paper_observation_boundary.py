@@ -1,25 +1,38 @@
 """The PAPER observation error boundary keeps the original physical owner and refusals."""
 
 import asyncio
+import json
+from contextlib import suppress
 from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.support import make_intent
 from tests.unit.risk.test_engine_evaluate import _rig, _world
+from tests.unit.service.test_native_paper_fresh_bootstrap import (
+    _note_original_funding_pair_failure,
+    _published_mark_reception,
+)
 from tests.unit.service.test_native_paper_initial_state import (
     InitialInputs,
     actual_initial_case,
     initial_inputs,
 )
+from tests.unit.service.test_paper_funding_current_full import (
+    _fresh_same_period,
+    _hold_actual_writer,
+)
 from trader.risk.engine import PreviewSource, RiskEngine
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+from trader.sys.service.paper_funding import PaperFundingUnavailableError
 from trader.sys.service.paper_recovery import (
     NativePaperRecoveryHeldError,
     NativePaperRecoveryUnavailableError,
 )
+from trader_domain.clock import NS_PER_S
 from trader_domain.paper_observation import (
     PaperFinancialUnavailableError,
     PaperObservationHeldError,
@@ -47,7 +60,7 @@ def test_actual_paper_repository_observation_preserves_hold_and_other_failures(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+        async with actual_initial_case(initial_inputs, monkeypatch, keep_peer_live=True) as case:
             engine = RiskEngine(case.owner, cast("PreviewSource", object()))
             failure: list[Exception] = []
             received: list[int] = []
@@ -98,7 +111,8 @@ def test_actual_paper_repository_observation_preserves_hold_and_other_failures(
                 )
                 assert len(received) == count
 
-    asyncio.run(scenario())
+    with _note_original_funding_pair_failure():
+        asyncio.run(scenario())
 
 
 def test_non_native_paper_repository_never_observes_a_paper_full(
@@ -110,3 +124,79 @@ def test_non_native_paper_repository_never_observes_a_paper_full(
     monkeypatch.setattr(NativePaperRiskRepository, "observe_state_async", unexpected)
     engine = _rig(_world(entry_case())).engine
     assert asyncio.run(engine._observe_native_state()) is None
+
+
+@pytest.mark.parametrize("live_peer", [False, True], ids=["quiet", "live"])
+def test_actual_observation_startup_requires_fresh_peer_across_full(  # noqa: PLR0915 - Keep the bounded original writer and peer lifetime together.
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, live_peer: bool
+) -> None:
+    """Hold the real writer past the same original age bound with a quiet or live peer."""
+
+    async def scenario() -> None:  # noqa: PLR0915 - Keep owned task cleanup with the real writer hold.
+        emitting = [True]
+        with _hold_actual_writer("after_full") as (entered, release, observed):
+
+            async def start() -> None:
+                with _note_original_funding_pair_failure():
+                    async with actual_initial_case(
+                        initial_inputs, monkeypatch, peer_emitting=emitting
+                    ):
+                        pass
+
+            task = asyncio.create_task(start())
+            reached = asyncio.create_task(entered.wait())
+            try:
+                done, _ = await asyncio.wait(
+                    (task, reached),
+                    timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                if reached not in done:
+                    if task in done:
+                        await task
+                    raise AssertionError("original Writer boundary not reached")
+                assert observed["full_returned"]
+                origin = observed["origin"]
+                received = _published_mark_reception(origin.market)
+                assert received is not None
+                if live_peer:
+                    emitting[0] = True
+                    facts = await _fresh_same_period(observed)
+                    assert facts["fresh_mono_ns"] - facts["cut_mono_ns"] > origin.max_age_ns
+                else:
+                    assert not emitting[0]
+                    until_expiry = received + origin.max_age_ns + 1 - origin.clock.monotonic_ns()
+                    if until_expiry > 0:
+                        await asyncio.wait_for(
+                            asyncio.sleep(until_expiry / NS_PER_S),
+                            FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                        )
+                    assert _published_mark_reception(origin.market) == received
+                    assert origin.clock.monotonic_ns() - received > origin.max_age_ns
+                release.set()
+                if live_peer:
+                    await task
+                else:
+                    with pytest.raises(PaperFundingUnavailableError) as raised:
+                        await task
+                    notes = getattr(raised.value, "__notes__", ())
+                    prefix = "GENESIS-FUNDING-PAIR-DIAGNOSTIC "
+                    matches = [
+                        json.loads(note[len(prefix) :]) for note in notes if note.startswith(prefix)
+                    ]
+                    assert len(matches) == 1
+                    assert matches[0]["matched_original_frame"]
+                    assert "monotonic_fresh" in matches[0]["false_conditions"]
+                    assert matches[0]["monotonic_age_ns"] > matches[0]["maximum_age_ns"]
+            finally:
+                release.set()
+                if not reached.done():
+                    reached.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await reached
+                if not task.done():
+                    task.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await task
+
+    asyncio.run(scenario())

@@ -338,6 +338,7 @@ class CpuBackend:
                 model_revision=self._model.revision,
                 artifact_sha256=self._model.artifact_sha256,
                 tokenizer_sha256=self._model.tokenizer_sha256,
+                runtime_sha256=self._runtime_sha256,
                 logits=(values[0], values[1], values[2]),
                 tokens_used=shape[1],
                 truncated=len(full) > self._model.max_positions,

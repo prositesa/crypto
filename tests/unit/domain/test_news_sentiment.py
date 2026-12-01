@@ -29,6 +29,7 @@ from trader_domain.news_sentiment import (
 
 LABELS: Final = (SentimentLabel.POSITIVE, SentimentLabel.NEGATIVE, SentimentLabel.NEUTRAL)
 ZERO: Final = Decimal(0)
+RUNTIME: Final = "4" * 64
 
 
 def model() -> SentimentModel:
@@ -65,6 +66,7 @@ def observation(value: ClassificationRequest) -> LogitObservation:
         model_revision=value.model.revision,
         artifact_sha256=value.model.artifact_sha256,
         tokenizer_sha256=value.model.tokenizer_sha256,
+        runtime_sha256=RUNTIME,
         logits=(ZERO, ZERO, ZERO),
         tokens_used=7,
         truncated=False,
@@ -183,6 +185,7 @@ def test_late_observation_audit_keeps_original_binding_without_admitting_evidenc
     output = observation(req)
     audit = observation_audit(req, output, returned_utc_ns=120, returned_mono_ns=201)
     assert audit.observation is output
+    assert audit.observation.runtime_sha256 == "4" * 64
     assert audit.request_ref == req.request_ref
     assert audit.content_sha256 == req.item.content_sha256
     assert audit.model == req.model
@@ -274,3 +277,53 @@ def test_quantized_evidence_validation_is_exact() -> None:
         replace(result, positive=Decimal("0.4"))
     with pytest.raises(ValueError, match="grid"):
         replace(result, positive=Decimal("0.3333333333"))
+
+
+@pytest.mark.parametrize(
+    "invalid", [None, b"a" * 64, "", "unknown", "a" * 63, "a" * 65, "A" * 64, "g" * 64]
+)
+def test_runtime_manifest_digest_is_required_on_output_and_evidence(invalid: object) -> None:
+    req = request()
+    output = observation(req)
+    with pytest.raises(ValueError, match="runtime_sha256 must be a SHA256 digest"):
+        replace(output, runtime_sha256=invalid)  # type: ignore[arg-type]
+    result = classified_evidence(req, output, completed_utc_ns=110, completed_mono_ns=150)
+    with pytest.raises(ValueError, match="runtime_sha256 must be a SHA256 digest"):
+        replace(result, runtime_sha256=invalid)  # type: ignore[arg-type]
+
+
+def test_runtime_provenance_survives_normalization_and_serialization_without_restamping() -> None:
+    req = request()
+    first = classified_evidence(req, observation(req), completed_utc_ns=110, completed_mono_ns=150)
+    second = classified_evidence(
+        req,
+        replace(observation(req), runtime_sha256="5" * 64),
+        completed_utc_ns=110,
+        completed_mono_ns=150,
+    )
+    records = (first.to_record(), second.to_record())
+    assert records[0]["runtime_sha256"] == "4" * 64
+    assert records[1]["runtime_sha256"] == "5" * 64
+    assert first.request_ref == second.request_ref == req.request_ref
+    assert first.deadline_ns == second.deadline_ns == 200
+    assert first.as_of_utc_ns == second.as_of_utc_ns == 100
+    assert first.completed_utc_ns == second.completed_utc_ns == 110
+    assert first.completed_mono_ns == second.completed_mono_ns == 150
+    assert (first.positive, first.negative, first.neutral) == (
+        Decimal("0.333333334"),
+        Decimal("0.333333333"),
+        Decimal("0.333333333"),
+    )
+    assert (second.positive, second.negative, second.neutral) == (
+        Decimal("0.333333334"),
+        Decimal("0.333333333"),
+        Decimal("0.333333333"),
+    )
+    assert canonical_bytes(records[0]) != canonical_bytes(records[1])
+    for evidence, runtime in ((first, "4" * 64), (second, "5" * 64)):
+        delivery = NewsAnalystDelivery(
+            as_of_utc_ns=100,
+            deadline_ns=200,
+            items=(ClassifiedNews(item=req.item, evidence=evidence),),
+        )
+        assert ('"runtime_sha256":"' + runtime + '"').encode() in delivery.to_bytes()

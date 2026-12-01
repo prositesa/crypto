@@ -37,6 +37,7 @@ from trader_domain.news_sentiment import (
     SeenNews,
     SentimentLabel,
     SentimentUnavailable,
+    classified_evidence,
 )
 from trader_lab import finbert
 from trader_lab.chronos import RuntimeWheel
@@ -286,6 +287,7 @@ def test_late_completion_cannot_renew_the_original_deadline() -> None:
         assert len(result.late_observations) == 1
         audit = result.late_observations[0]
         assert audit.request_ref == backend.requests[0].request_ref
+        assert audit.observation.runtime_sha256 == "4" * 64
         assert audit.content_sha256 == _item(1).content_sha256
         assert audit.model == backend.requests[0].model
         assert audit.observation == observation(backend.requests[0])
@@ -450,6 +452,7 @@ def test_returned_completion_cannot_swallow_caller_cancellation_and_start_next_i
         assert partial.state == "CANCELLED"
         assert len(partial.completed) == len(partial.delivery.items) == 1
         assert partial.completed[0].request_ref == backend.requests[0].request_ref
+        assert partial.completed[0].runtime_sha256 == "4" * 64
         assert partial.late_observations == ()
         assert partial.pending == (_item(2),)
         assert len(backend.requests) == 1
@@ -751,6 +754,12 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
     assert output.artifact_sha256 == manifest.model.artifact_sha256
     assert output.tokenizer_sha256 == manifest.model.tokenizer_sha256
     assert engine.runtime_sha256 == manifest.sha256
+    assert output.runtime_sha256 == manifest.sha256
+    evidence = classified_evidence(
+        req, output, completed_utc_ns=AS_OF, completed_mono_ns=DEADLINE - 1
+    )
+    assert evidence.runtime_sha256 == manifest.sha256
+    assert evidence.to_record()["runtime_sha256"] == manifest.sha256
     assert ("threads", 2) in calls
     assert ("device", {"device": "cpu", "dtype": "synthetic-float32"}) in calls
     assert ("eval", True) in calls

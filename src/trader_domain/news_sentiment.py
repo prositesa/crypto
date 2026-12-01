@@ -219,19 +219,30 @@ class ClassificationRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LogitObservation:
-    """Actual backend answer: native Decimal logits, manifest coordinates and token usage."""
+    """Actual backend answer: logits, model files and the producing runtime manifest.
+
+    ``runtime_sha256`` is the producer's declared verified-manifest identity, not proof of
+    installed-provider admission or native runtime qualification.
+    """
 
     request_ref: str
     content_sha256: str
     model_revision: str
     artifact_sha256: str
     tokenizer_sha256: str
+    runtime_sha256: str
     logits: tuple[Decimal, Decimal, Decimal]
     tokens_used: int
     truncated: bool
 
     def __post_init__(self) -> None:
-        for name in ("request_ref", "content_sha256", "artifact_sha256", "tokenizer_sha256"):
+        for name in (
+            "request_ref",
+            "content_sha256",
+            "artifact_sha256",
+            "tokenizer_sha256",
+            "runtime_sha256",
+        ):
             _digest(getattr(self, name), name)
         if type(self.model_revision) is not str or _REVISION.fullmatch(self.model_revision) is None:
             raise ValueError("model revision must be immutable")
@@ -370,6 +381,7 @@ class SentimentEvidence:
     source_id: str
     content_sha256: str
     model: SentimentModel
+    runtime_sha256: str
     as_of_utc_ns: int
     deadline_ns: int
     completed_utc_ns: int
@@ -384,6 +396,7 @@ class SentimentEvidence:
     def __post_init__(self) -> None:
         _digest(self.request_ref, "request_ref")
         _digest(self.content_sha256, "content_sha256")
+        _digest(self.runtime_sha256, "runtime_sha256")
         _text(self.item_id, "item_id", reference=True)
         _text(self.source_id, "source_id", reference=True)
         if type(self.model) is not SentimentModel or type(self.label) is not SentimentLabel:
@@ -429,6 +442,7 @@ class SentimentEvidence:
             "source_id": self.source_id,
             "content_sha256": self.content_sha256,
             "model": self.model.to_record(),
+            "runtime_sha256": self.runtime_sha256,
             "as_of_utc_ns": self.as_of_utc_ns,
             "completed_utc_ns": self.completed_utc_ns,
             "deadline_ns": self.deadline_ns,
@@ -463,6 +477,7 @@ def classified_evidence(
         source_id=item.source_id,
         content_sha256=item.content_sha256,
         model=model,
+        runtime_sha256=observation.runtime_sha256,
         as_of_utc_ns=request.as_of_utc_ns,
         deadline_ns=request.deadline_ns,
         completed_utc_ns=completed_utc_ns,

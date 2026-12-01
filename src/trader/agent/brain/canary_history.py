@@ -14,6 +14,7 @@ from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiInvocationRecord,
     BrainAdminRecord,
@@ -37,7 +38,18 @@ class CanaryFact:
     source: JournalEntry | None
 
 
-def _call_facts(debit: AiDispatchRecord, call: AiCallRecord) -> None:
+def _call_facts(
+    debit: AiDispatchRecord, call: AiCallRecord | AiCallRecordV4, dispatch_hash: str
+) -> None:
+    if isinstance(call, AiCallRecordV4):
+        if (
+            call.dispatch != debit
+            or call.dispatch_record_hash != dispatch_hash
+            or debit.purpose is not CallPurpose.PROBE
+            or debit.output_schema_id != CANARY_SCHEMA_ID
+        ):
+            raise JournalBrokenError
+        return
     fields = (
         "request_id",
         "cycle_id",
@@ -69,7 +81,7 @@ def _call_facts(debit: AiDispatchRecord, call: AiCallRecord) -> None:
 
 
 def _invocation(
-    entries: tuple[JournalEntry, ...], dispatch: JournalEntry, call: AiCallRecord
+    entries: tuple[JournalEntry, ...], dispatch: JournalEntry, call: AiCallRecord | AiCallRecordV4
 ) -> JournalEntry | None:
     debit = dispatch.record
     if type(debit) is not AiDispatchRecord:
@@ -103,7 +115,13 @@ def _invocation(
         or context.output_schema_id != debit.output_schema_id
         or context.deadline_utc_ns != debit.deadline_utc_ns
         or context.schema_sha256 != canonical_sha256(loads_strict(canary_schema_bytes()))
-        or not debit.at_utc_ns <= record.at_utc_ns <= call.result.started_utc_ns
+        or not debit.at_utc_ns
+        <= record.at_utc_ns
+        <= (
+            call.result_started_utc_ns
+            if isinstance(call, AiCallRecordV4)
+            else call.result.started_utc_ns
+        )
     ):
         raise JournalBrokenError
     return entry
@@ -143,7 +161,7 @@ def _project(entries: tuple[JournalEntry, ...]) -> tuple[CanaryFact, ...]:
             if record.request_id in dispatches or record.request_id in calls:
                 raise JournalBrokenError
             dispatches[record.request_id] = entry
-        elif type(record) is AiCallRecord:
+        elif isinstance(record, (AiCallRecord, AiCallRecordV4)):
             if record.request_id in calls:
                 raise JournalBrokenError
             calls[record.request_id] = entry
@@ -157,7 +175,7 @@ def _project(entries: tuple[JournalEntry, ...]) -> tuple[CanaryFact, ...]:
             debit, call = dispatch.record, call_entry.record
             if (
                 type(debit) is not AiDispatchRecord
-                or type(call) is not AiCallRecord
+                or not isinstance(call, (AiCallRecord, AiCallRecordV4))
                 or not debit_index < call_index < index
                 or record.request_id != debit.request_id
                 or dispatches.get(record.request_id) != dispatch
@@ -165,9 +183,10 @@ def _project(entries: tuple[JournalEntry, ...]) -> tuple[CanaryFact, ...]:
                 or record.at_utc_ns != call.at_utc_ns
             ):
                 raise JournalBrokenError
-            _call_facts(debit, call)
+            _call_facts(debit, call, dispatch.record_hash)
             if record.verdict is CanaryVerdict.ACCEPTED_CURRENT and (
-                call.result.outcome is not CallOutcome.OK
+                isinstance(call, AiCallRecordV4)
+                or call.result.outcome is not CallOutcome.OK
                 or call.result.received_utc_ns > debit.deadline_utc_ns
                 or call.at_utc_ns > debit.deadline_utc_ns
             ):

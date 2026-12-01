@@ -2,9 +2,11 @@
 
 The history is the real one of ``test_native_paper_primary_observed``: an actual MANUAL
 PRIMARY, sent and ACKED through the original Source, Engine, records and paper.db Writer,
-whose NEW receptions leave VERIFY_ORDER debts. The receiver is exercised only at the store
+whose NEW receptions create VERIFY_ORDER debts. A test-only interruption defers their automatic
+QUERY until submission returns; the original verifier is restored before each receiver assertion.
+The receiver is exercised only at the store
 boundary it is released for: a caller-held Writer FULL on the same paper.db owner. No
-startup wiring, Source method or recovery step is touched or claimed here.
+startup wiring or recovery step is qualified here.
 
 Two parts, kept apart on purpose:
 
@@ -100,6 +102,7 @@ from trader.store.repos.paper_risk import (
     PAPER_RISK_EVENT_KIND,
     PaperPrimaryEffectRefusedError,
     PaperRiskEvent,
+    PaperRiskRepository,
     derive_primary_effect_completion,
 )
 from trader.sys.service import paper_funding as funding_source
@@ -131,7 +134,7 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
-    from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+    from trader.store.repos.paper_risk import PaperRiskPublication
     from trader.store.writer_thread import WriterThread
     from trader_domain.risk_ports import GateAnswer
 
@@ -710,9 +713,10 @@ async def _receiver_scenario(
         # Reuse the real setting/intake observations, then a separate production submit.
         # These helpers retain the original approval/setting identity and FULL assertions.
         await primary_cases._prepare_original_primary_for_source_error(actual)
-        report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
-            actual
-        )
+        with primary_cases._defer_zero_fill_primary_query(monkeypatch):
+            report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
+                actual
+            )
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline())
@@ -2470,6 +2474,39 @@ async def _refresh_original_clock_after_full(
         case.peer_quiet[0], case.peer_emitting[0] = previous_flags
 
 
+@contextmanager
+def _observe_actual_risk_writes() -> Iterator[list[tuple[str, str, tuple[str, ...]]]]:
+    """Identify original concurrent publications without changing any writer behavior."""
+    code, monitor = PaperRiskRepository.publish_pending.__code__, sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    writes: list[tuple[str, str, tuple[str, ...]]] = []
+
+    def returned(actual: CodeType, _offset: int, event_id: object) -> None:
+        assert actual is code
+        frame = sys._getframe(1)
+        value = frame.f_locals["value"]
+        assert type(value) is PaperRiskEvent
+        assert type(event_id) is str
+        callers: list[str] = []
+        frame = frame.f_back
+        while frame is not None and len(callers) < 8:
+            callers.append(frame.f_code.co_name)
+            frame = frame.f_back
+        writes.append((event_id, value.operation, tuple(callers)))
+
+    monitor.use_tool_id(tool, "genuine-risk-publication-census")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield writes
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
 async def _first_decision_return(
     case: InitialCase,
     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
@@ -2479,6 +2516,7 @@ async def _first_decision_return(
     *,
     deadline: int,
     release_clock: Callable[[], None],
+    risk_writes: list[tuple[str, str, tuple[str, ...]]],
 ) -> None:
     """The first Work's actual return: Stale only for an unusable clock, else its FULL, then a
     clock publication after that FULL (design (j)); releases the first-return gate."""
@@ -2486,7 +2524,7 @@ async def _first_decision_return(
     first, full_returned = gates
     if metadata_change == "invalidate":
         result = _actual_no_effect_stale_return(case, work, returns[0])
-        assert await physical_census(case) == census
+        assert await physical_census(case) == census, risk_writes
         release_clock()
         source = cast("BinanceMarketSource", case.owner.market_source()._owner)
         hub = source._hub_required()
@@ -2568,6 +2606,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
+                            _observe_actual_risk_writes() as risk_writes,
                             risk_engine.retry_observation(
                                 partial(_observe_recollected_actual_market, actual, deadline)
                             ),
@@ -2613,6 +2652,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                                         (first, full_returned),
                                         deadline=deadline,
                                         release_clock=release_clock,
+                                        risk_writes=risk_writes,
                                     )
                                     full.set()
                                     intake = await subject

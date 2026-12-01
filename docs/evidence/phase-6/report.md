@@ -90,6 +90,41 @@ Account sign-ins and real provider canaries are assigned to Phase 7/8. The U13 p
 exercise belongs to Phase 20 DR1. For keyless release, retain AUTOSTART data services and verify
 them after V6. Visit A checks isolation, the keyless read, pairing, mail, U26, health and the real two-container PA-1/H3-G06 operation before key entry.
 
+## P6S-25 installed checks and their executors
+
+This map follows the SI9 closing amendment and P6S-18, 21, 22, 25, 27, 28 and 30. P5's
+C1/C2 map to C-SB1..3. The P5 names CSB1..10 and CSB8b denote the corresponding
+C-SB rows below. An installed check needs evidence tied to the final image digest and source.
+The role and metadata cases run through `scripts/linux_gate.py router-pytest` with
+`--target test --leg B --root-control` and the named case. Their implementation is in
+`scripts/linux_si9_root_control.py`. The core and SafeBox production containers are used
+for the keyless acceptance visit only.
+
+| Required fact | Executor and environment | Evidence still needed |
+|---|---|---|
+| C3 image, build, layers, history, config and supplied artifacts | Inspect the final ARM archive and its bound build inputs on x86. `scripts/container_checks.py` defines `C3_IMAGE` and `C3_ARTIFACTS`. `scripts/router_test_image.py` reads indexed manifests and layers. | A final archive and a report covering every layer, configuration/history and artifact. The test-image reader alone does not check this matrix. |
+| C3 runtime, data and public outputs | `C3_RUNTIME` and `C3_DATA` define the synthetic controls. Use public test sentinels on the installed `test` image. C-SB2 checks the actual keyless VPS at visit A. | Final runtime/data/log evidence. P5's retained canary proved a narrower path. The current `container_checks.py run` requires local ARM64 Docker. The x86 laptop and RouterOS do not supply that executor. |
+| C4 immutable image and runtime roles | Inspect file modes, setuid and file capabilities on the final archive. Map `container_checks.py` cases `C4`, `C4_ROLES` and `L9_CORE_PROBE` to installed `sbox-installed-role` and `sbox-installed-metadata` on `test`. | Actual Core/trader/tool identities and permissions, private state/log access, process isolation and release-directory writes. The retained 18 role assertions cover only their named observations. P6S-30 also requires the installed C3/C4 result at visit A. |
+| C-SB1, 3 | The installed role and metadata cases plus `tests/unit/deploy/test_safebox_role.py` cover role declarations and selected process observations. | Actual denial of access to the SafeBox data mount for all other applicable identities, and the real sbox/sbweb privilege and dumpability facts. The workshop/sbgk role belongs to Part B. Seccomp belongs to P17 FN18. |
+| C-SB2, 21 | User's keyless visit A on the recreated VPS, including the V6 `trader-vps-check-nokey` observation and CA custody after restart. V0 is already recorded. | The final-image OK/FAIL witness and the restart witness. V0 records pre-deploy metadata only. The tracked source at this revision has no command registered under the planned nokey name. |
+| C-SB4, 7, 8, 8b, 9 | Reconcile P5 receipts `FORMAL206-armA-ba89f2ecc`, `FORMAL206-armB-41a7dcedf` and `DIAG-P5-H3-KEYED-69A5FD-NATIVE` with the final gate source. These cover egress, envelope refusal, outcome after interruption and UNKNOWN across boot. | Record source association. P6S-29 and visit A still require the gate-egress observations. C-SB9's installed routing obligation follows FN22-b/C-S7. |
+| C-SB5, 24 | `deploy/router/sbox_release.py` owns IMAGE confirmation, pending/tries and fallback. `tests/unit/deploy/test_sbox_release.py` covers selected state and ownership cases. Use the first-slot activation on `test`. | Every service identity denied writes to the installed slot, and old/new slot recovery across the applicable supervisor/container interruptions. The P5 CSB5 source offer was blocked. P6S-22 retains IMAGE-slot checks while Part B bundle intake remains deferred. |
+| C-SB6, 11, 12, 13, 14 and H3-G06 | `sbox-installed-gate-read` checks the installed, unkeyed Core-to-SafeBox read. `tests/safebox/gate/test_peers.py`, `test_server.py` and `test_websock.py` exercise component behavior. P6S-28 assigns the actual peer and shared-mount observations to the real VPS/SafeBox pair at visit A. | Requalify changed CSB6. Record PA-1 identities, refusal and backstop availability, separation of human acts and the web endpoint, and actual mount behavior. PA-2 is conditional on the real PA-1 result. |
+| C-SB10 | The public offer under `.cache/p5-os-layout-proof-20261127` contains the reviewed Root-control candidate and `test_p5_os_layout.py`. `deploy/router/safebox_web.py` implements the port policy. | Adapt the candidate to the existing role case on `test` and observe denial of port 844 to the applicable non-root identities on the installed image. The offer's runtime is UNRUN. |
+| C-SB20, 23, 27 and U26 | User-run RouterOS kit and visit A supply routing, restart, persistent mount and namespace observations. `deploy/router/sbox_health.py` supplies the health word. U26 also enters the pre-freeze native packet. | C-SB20(a,b) route ownership/order, the 60-second restart bound, durable state across recreation and exclusion of a second instance. U26 separately needs the actual healthcheck/shell identities, PID namespace/peer observation and RouterOS status. |
+| C-SB25, 28 | `tests/safebox/gate/test_server.py` exercises protect-before-listen, and `test_ledger_sbx.py` tests the second-unclean-exit latch. `tests/safebox/test_root_initialization_transport.py` and `tests/unit/deploy/test_safebox_initialization.py` cover init mechanisms. Root owns the installed init chain in P6S-27. | A real installed reconnect observes protection before admission and SBOX_UNSTABLE on the second unclean exit. The installed IMAGE must bind once and then return STUCK on absent, empty or foreign state without reinitialisation. Historical Route A did not establish this. |
+| C-SB26 | Inspect the bound final artifact on x86 and its installed configuration on `test`. | Both the rehearsal-origin file and the rehearsal environment switch must be absent. U26 is a separate RouterOS observation. |
+| C-SB29 | `core-trade-portal`, `scripts/linux_default_ca_control.py` and `tests/unit/deploy/test_portal_tls.py` cover portal certificate mechanisms. | Native calendar renewal, URGENT at notAfter minus 21 days, the no-CA-regeneration control and actual in-flight cancellation. The two explicit native acceptance flags are false in the retained packet. |
+| B10 C8..14 | `scripts/container_checks.py brain_cases` defines C8 environment, C9 UID/home access, C10 peer identities, C11 network separation, C12 process lifetime, C13 CLI environment and C14 peer refusal. Use synthetic observations on x86 and the applicable installed `test` subset. | Pin the producing observation for each result and identify the real shared-mount/network cases at their controlling acceptance visit. The field judge cannot collect an installed observation by itself. |
+
+C-SB15..19 and C-SB22 concern Part B bundle intake, approvals and assessor load. The
+keyed key-ID listing, exchange reconciliation and P5S-14/16 keyed witnesses belong to
+visit B before an order or LIVE. The recorded keyless V0 removes the legacy import/retirement
+steps from this installation. Visit A still requires phone pairing, phrase and mail, PAPER
+health and the HUMAN5000 read. The install/release observation
+`release-native-observe-hold` serves P6-07. P6S-21 still needs native calibration before
+the final installed checks can produce a release verdict.
+
 ## Open work
 
 - First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
@@ -114,11 +149,10 @@ them after V6. Visit A checks isolation, the keyless read, pairing, mail, U26, h
 - native942c still has native_renewal_calendar_accepted=false and
   native_inflight_cancel_accepted=false. Complete renewal/notAfter-minus-21-days URGENT mail,
   no-CA-regeneration mutation and actual in-flight cancellation through the existing portal packet.
-- P6S-25 still needs its row-to-executor table and actual runtime/slot checks; CSB1/2/3/10 are
-  aliases of C-SB1/2/3/10. CSB6 changed and requires affected qualification. The CSB10 public
-  source offer is now byte-preserved at canonical `.cache/p5-os-layout-proof-20261127`
-  (manifest `c31cbe56ac2160d63d4b880b6c51e25d2706f8dd5fec77e5103f54cd1dd87498`).
-  Its original review is CLOSED0, but its old trader-test3 target/oracle need adaptation; UNRUN.
+- P6S-25's installed-check map above identifies the remaining static, native and visit-A
+  observations. The reviewed CSB10 source offer is preserved at
+  `.cache/p5-os-layout-proof-20261127` (manifest
+  `c31cbe56ac2160d63d4b880b6c51e25d2706f8dd5fec77e5103f54cd1dd87498`).
 - The canary/schedule projection measurement at projected 90/365-day journals (P6-BRAIN/B6/CANARY).
 - Final-source confirmation of the two allocated reference rows (P6-09).
 - The final train, integrated review, verified merge, release, deployment and shared memory (P6-10, P6-11).

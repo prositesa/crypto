@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from scripts import linux_p6_capabilities as capabilities
+from scripts import linux_gate as gate
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
@@ -61,6 +62,65 @@ else:
 """
 compile(_PROGRAM, "<p6-engine-owner-control>", "exec")
 
+_GROUP_PROGRAM = r"""
+import os, sys
+from pathlib import Path
+from types import SimpleNamespace
+sys.path.insert(0, sys.argv[1])
+from scripts import linux_p6_capabilities as probe
+from scripts import linux_si9_root_control as control
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+mode, root = sys.argv[2], Path(sys.argv[3])
+parent_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+group = root / 'owned-group'
+group.mkdir()
+info = group.stat()
+identity = (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+mount = root / 'owned-mount'
+mount.mkdir()
+mount_stat = mount.stat()
+timer = control._timer((FUNCTIONAL_JOURNAL_WAIT_MS + 999) // 1000)
+def fixture(_path, _identity):
+    if mode == 'debt':
+        (group / 'still-owned').write_bytes(b'x')
+    if mode == 'after_ready':
+        child = os.fork()
+        if child == 0:
+            import signal
+            signal.pause()
+            os._exit(1)
+        (root / 'owned-grandchild.pid').write_text(str(child), encoding='ascii')
+        return {'cleanup': 'COMPLETE', 'failure': {'message': 'after readiness'},
+                'namespace_cleanup': 'PENDING_OWNED_DESCENDANT_RETIREMENT'}
+    return {'cleanup': 'COMPLETE'}
+probe._child = fixture
+try:
+    result = probe._run_owned(control, timer, SimpleNamespace(retiring=False), mount,
+        (mount_stat.st_dev, mount_stat.st_ino), engine_group=(parent_fd, group.name, identity))
+    if mode in ('removed', 'after_ready'):
+        assert result['cgroup_cleanup'] == {'status': 'REMOVED'}
+        assert not group.exists()
+        if mode == 'after_ready':
+            assert result['failure']['message'] == 'after readiness'
+            assert result['namespace_cleanup'] == 'RETIRED_AFTER_OWNED_DESCENDANTS'
+            child = int((root / 'owned-grandchild.pid').read_text(encoding='ascii'))
+            try:
+                fd = os.pidfd_open(child)
+            except ProcessLookupError:
+                pass
+            else:
+                os.close(fd)
+                raise AssertionError('owned grandchild still exists')
+    else:
+        assert result['cleanup'] == 'DEBT'
+        assert result['cgroup_cleanup']['status'] == 'REFUSED'
+        assert (group / 'still-owned').read_bytes() == b'x'
+finally:
+    os.close(timer)
+    os.close(parent_fd)
+"""
+compile(_GROUP_PROGRAM, "<p6-engine-cgroup-control>", "exec")
+
 
 @pytest.mark.parametrize("mode", ["complete", "failure", "timeout"])
 def test_real_owned_daemon_and_client_retire(mode: str) -> None:
@@ -92,3 +152,44 @@ def test_unwritable_parent_refuses_cgroup_before_any_child(tmp_path: Path) -> No
     finally:
         os.close(fd)
         parent.chmod(0o700)
+
+
+def test_failure_after_mkdir_keeps_group_and_fence_refuses(tmp_path: Path) -> None:
+    assert os.geteuid() != 0
+    parent = tmp_path / "delegated"
+    parent.mkdir()
+    parent_fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    name = "p6-engine-" + "b" * 32
+    try:
+        info = os.fstat(parent_fd)
+        identity = (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+        assert capabilities._mkdir_engine_cgroup(parent_fd, name) is None
+        group = parent / name
+        group.chmod(0o000)
+        with pytest.raises(PermissionError):
+            os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC, dir_fd=parent_fd)
+        with pytest.raises(gate.InfraError, match="retirement unproved"):
+            gate._p6_owned_cgroup_absent(parent_fd, name, identity)
+        assert group.is_dir()
+    finally:
+        os.close(parent_fd)
+        if (parent / name).exists():
+            (parent / name).chmod(0o700)
+
+
+@pytest.mark.parametrize("mode", ["removed", "debt", "after_ready"])
+def test_real_owned_child_retires_before_group_or_preserves_debt(tmp_path: Path, mode: str) -> None:
+    process = subprocess.Popen(
+        [sys.executable, "-I", "-c", _GROUP_PROGRAM, str(_ROOT), mode, str(tmp_path)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = process.communicate(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    except subprocess.TimeoutExpired:
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        raise
+    assert process.returncode == 0, (stdout, stderr)

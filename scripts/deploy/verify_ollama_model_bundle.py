@@ -60,7 +60,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Final
+from typing import Final, Protocol
 
 # Direct isolated CLI execution still loads this repository's fixed sibling builder.
 if __package__ in {None, ""}:
@@ -227,6 +227,26 @@ def _kind(name: str) -> str:
     raise QualificationError("TAR_MEMBER_NAME")
 
 
+class StreamAdmissionError(ValueError):
+    """A new private streaming limit refused; legacy verifier codes remain unchanged."""
+
+
+class _RecordSink(Protocol):
+    """Optional private DATA tee; callbacks grant no installation authority."""
+
+    def begin(self, name: str, size: int) -> None: ...
+
+    def write(self, data: memoryview) -> None: ...
+
+    def end(self, record: _Record) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class _StreamBounds:
+    compressed_bytes: int
+    tar_bytes: int
+
+
 class _TarStream:
     """The canonical USTAR stream of _TarSink, parsed in the order it arrives.
 
@@ -235,7 +255,11 @@ class _TarStream:
     MAX_JSON_BLOB_BYTES long, a manifest is refused above MAX_MANIFEST_BYTES.
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self, *, sink: _RecordSink | None = None, bounds: _StreamBounds | None = None
+    ) -> None:
+        self._sink = sink
+        self._bounds = bounds
         # The builder's bounds, read at call time; they are the only bounds.
         self._retain = builder.MAX_JSON_BLOB_BYTES
         self._manifest_limit = builder.MAX_MANIFEST_BYTES
@@ -311,9 +335,13 @@ class _TarStream:
         self._name, self._size, self._remaining = name, size, size
         self._padding = -size % BLOCK
         self._next += BLOCK + size + self._padding
+        if self._bounds is not None and self._next > self._bounds.tar_bytes:
+            raise StreamAdmissionError("TAR_SIZE")
         self._digest = hashlib.sha256()
         self._head = bytearray()
         self._content = bytearray() if keep else None
+        if self._sink is not None:
+            self._sink.begin(name, size)
         if not size:
             self._close_member()
 
@@ -321,6 +349,8 @@ class _TarStream:
         used = min(len(view), self._remaining)
         piece = view[:used]
         self._digest.update(piece)
+        if self._sink is not None:
+            self._sink.write(piece)
         if len(self._head) < self._head_size:
             self._head += piece[: self._head_size - len(self._head)]
         if self._content is not None:
@@ -336,6 +366,8 @@ class _TarStream:
             self._name, self._size, self._digest.hexdigest(), bytes(self._head), content
         )
         self._records.append(record)
+        if self._sink is not None:
+            self._sink.end(record)
         self._content = None
 
     def _pad(self, view: memoryview) -> int:
@@ -362,8 +394,11 @@ class _Gunzip:
     handed to ``sink`` and none is kept.
     """
 
-    def __init__(self, sink: Callable[[bytes], None]) -> None:
+    def __init__(
+        self, sink: Callable[[bytes], None], *, bounds: _StreamBounds | None = None
+    ) -> None:
         self._sink = sink
+        self._bounds = bounds
         self._header = bytearray()
         self._engine = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
         self._trailer = bytearray()
@@ -409,6 +444,8 @@ class _Gunzip:
             if piece:
                 self._crc = zlib.crc32(piece, self._crc)
                 self.tar_bytes += len(piece)
+                if self._bounds is not None and self.tar_bytes > self._bounds.tar_bytes:
+                    raise StreamAdmissionError("TAR_SIZE")
                 self.tar_digest.update(piece)
                 self._sink(piece)
             if engine.eof:
@@ -449,6 +486,44 @@ def _stream(path: Path) -> _Streamed:
     return _Streamed(
         total, digest.hexdigest(), gunzip.tar_bytes, gunzip.tar_digest.hexdigest(), records
     )
+
+
+def _verify_held_bundle(
+    descriptor: int,
+    bounds: _StreamBounds,
+    sink: _RecordSink,
+    checkpoint: Callable[[], None],
+) -> tuple[_Streamed, _Verified]:
+    """Private bounded read of a caller-held descriptor; never selects a destination.
+
+    The storage consumer owns approval, descriptor custody, staging and publication.
+    This function only tees already-framed member DATA before the final semantic check.
+    """
+    tar = _TarStream(sink=sink, bounds=bounds)
+    gunzip = _Gunzip(tar.feed, bounds=bounds)
+    digest = hashlib.sha256()
+    total = 0
+    while total < bounds.compressed_bytes:
+        checkpoint()
+        chunk = os.pread(descriptor, min(CHUNK_BYTES, bounds.compressed_bytes - total), total)
+        if not chunk:
+            raise QualificationError("BUNDLE_CHANGED")
+        total += len(chunk)
+        digest.update(chunk)
+        gunzip.feed(chunk)
+    checkpoint()
+    if os.pread(descriptor, 1, total):
+        raise QualificationError("BUNDLE_CHANGED")
+    gunzip.close()
+    records = tar.close()
+    if gunzip.tar_bytes != bounds.tar_bytes:
+        raise StreamAdmissionError("TAR_SIZE")
+    streamed = _Streamed(
+        total, digest.hexdigest(), gunzip.tar_bytes, gunzip.tar_digest.hexdigest(), records
+    )
+    verified = _check({record.name: record for record in records})
+    checkpoint()
+    return streamed, verified
 
 
 def _member_bytes(records: Mapping[str, _Record], name: str) -> bytes:

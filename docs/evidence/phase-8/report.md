@@ -1,6 +1,6 @@
 # Phase 8: six providers and local models — acceptance report
 
-Status **OPEN**. Root Codex `01a22ec2 / win-naji` resumed PR205 on 2026-12-01 under
+Status **OPEN**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
 P8-RESUME-TEST3-20261201. Phase 5 is closed. Phase 6 and formal Phase 7 acceptance
 remain dependencies for final closure. Native Phase 8 tests use `test3` when needed.
 
@@ -14,9 +14,9 @@ results and limitations on the versions that produced them.
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | The loopback adapter and its synthetic generate/tags controls come from the reviewed local-adapter branch. The model builder emits a dedicated data-bundle format. The same verifier checks the earlier model envelopes against the original pinned contents. | Connect the adapter and supervised service under UID 1109. Verify installation including the third model's original release and pin. Measure the three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
-| Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. | Connect the check at the actual P6-owned launch boundary, implement the spec/parser and tool-event lockdown, and qualify the real runner and wire captures at official sign-in. |
-| Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and the pinned Copilot package are available. The Copilot pre-call check binds both home variables to the leased account and verifies the environment and persistent auto-update switches. | Connect the Copilot check at the launch boundary. Finish missing authenticated captures, native installed-tree and runner checks, the Copilot parser and the canaries. Determine quotas only from observed output. |
+| Ollama | The loopback adapter has synthetic generate/tags controls. The model builder emits a dedicated data-bundle format. The shared streaming verifier now supplies a bounded held-descriptor tee to the actual model-store library. The library keeps original model namespaces, stages before publishing and retains a durable operation lease on uncertain publication; its operational approval table remains empty. | Connect the adapter and supervised service under UID 1109. Verify installation including the third model's original release and pin. Measure the three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
+| Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Connect the check at the actual P6-owned launch boundary, implement the spec/parser and tool-event lockdown, and qualify the real runner and wire captures at official sign-in. |
+| Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check at the launch boundary. Finish missing authenticated captures, native installed-tree and runner checks, the Copilot parser and the canaries. Determine quotas only from observed output. |
 | Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
 
 The controlling sources are the master prompt §§79–80 and 84, ARCHITECTURE AR-P-08,
@@ -54,8 +54,8 @@ needed to measure resident memory, context buffers and the remaining bot and CLI
   cycle, the provider tile, first-candidate discussion room, C8–C14 and brain-only rollback
   while the market feed continues. The terms indicator is informational. Gemini health
   uses a canary following the user's official portal sign-in.
-- The saved model-store proposal includes five native filesystem transactions, a stable
-  producer before publishing, and measured approval pins. The x86 format tests do not
+- The model-store library includes nine supplemental native filesystem transactions, stable
+  source custody before publishing and an empty operational approval table. The x86 format tests do not
   qualify an installation. The GGUF distributor identifies the approved candidate
   as `hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M`.
   [Original model](https://huggingface.co/Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B)
@@ -135,6 +135,41 @@ The pre-gate for `QUAL-P8-PROVIDERS-DEC01-XB1` stopped before launching the qual
 Its only failure was the then-pending decision on main. After PR243 merged, the
 pre-gate on `27ef183004` passed and selected nine paths for leg B and one for leg A.
 
+### December 1 continuation and measured failures
+
+Current main through `de8d013aa9` is incorporated by the ordinary merge `eed8c0c2e6`.
+P7 now uses test2; P8 retains test3. A passive test3 check returned hostname
+`trader-test3`, UID0, no held lslocks and the same 4 GiB memory limit.
+
+On exact `31ffcfc7ea`, official `QUAL-P8-LOCAL31-XA` and native test3
+`QUAL-P8-LOCAL31-TA` are GREEN (the native A leg passed 273). The B leg
+`QUAL-P8-LOCAL31-XB` remains RED: 3,789 passed, two failed, zero skips.
+The provider-scope test still expected the earlier provider set and no restricted
+Ollama POST. Commits `c4b646ea36` and `c2b4d27536` align all three exact assertions
+with the approved packages and fixed endpoint; they widen no production grant.
+The first repair diagnostic preserved its remaining stale restricted-row failure;
+`DIAG-P8-SCOPE-PIN-XB` then passed all 58 Grok prep/scope cases on `c2b4d27536`.
+Diagnostics are not phase qualification. Official `QUAL-P8-SCOPE-C2B4-XB` also passed
+all 58 after its pre-gate selected exactly that affected file; leg A was empty.
+
+The former local-model-store patches are now actual source at
+`scripts/deploy/ollama_model_store.py` and the existing verifier, with direct tests.
+Their five superseded patch/README files were retired; Git preserves their review history.
+The supplemental root transactions are still UNRUN and require an official runner entry.
+Installed Ollama rendering additionally needs the pinned server payload under UID1109.
+Neither path is among the current runner's five closed root-control cases. P8 requests
+that bounded integration from the P6 gate/installer owner; no held runner path is changed here.
+
+The other B failure, `NEW-P5-RECOVERY-CASH-01`, is BASELINE_RED before mutation:
+the original PAPER entry raises `InvalidCommit("native retained entry governing inputs changed")`
+before its reservation guard. Its financial source remains with P6/P5. The exact
+failure and the original 3,789 successes stay in the canonical LOCAL31 receipt;
+no Phase 8 result waives that failure or relabels the broader RED as GREEN.
+
+The sync-state attempts were refused by the existing `win-naji` lock owned by
+PID126688 (`pythonw.exe`). The lock and all deletion refusals remain untouched.
+Code changes continue through commits; cache/workflow/memory synchronization remains debt.
+
 ## Audit consolidation, 2026-11-27
 
 The branch audit `.cache/claude-85437152/branch-audit-p6-p11-20261127/REPORT.md` (P8-1 to P8-9)
@@ -169,13 +204,12 @@ wherever they name a retired tool.
   still writes trader.cli-bundle.v1 with its own `_canonical` and streaming `_TarSink`, although
   the B10 row names it among the builders to retire. P8-3 does not cover it (P8-3 holds only the
   verifier). It is kept, not folded, in this change because `verify_ollama_model_bundle.py` and
-  `hunks/local-model-store/` (`scripts__deploy__ollama_model_store.py.patch`) import it as their
-  pin and layout source, and that unit's store layout is still open (MODEL_STORE_CONTRACT_OPEN).
+  the former local-model-store proposal imported it as its pin and layout source, and that unit's store layout is still open (MODEL_STORE_CONTRACT_OPEN).
   B14 (P6-BRAIN/B10/LOCAL-MODEL-BUNDLE, "delivered the same way") closes it in the same change
   as the verifier decision: fold the model into the one builder as a streaming row, or give the
   model bundle its own format id. Until then P8-1 and P8-2 are not closed for this file.
 - Kept for the B14 model-store decision (P8-3, the verifier only): `verify_ollama_model_bundle.py`
-  with `hunks/local-model-store/`. Either the one root verifier/installer gains a model layout
+  with the former local-model-store proposal. Either the one root verifier/installer gains a model layout
   row, or the B10 row records that the model store keeps exactly this one verifier.
 - No test ran on Windows for this change; the static tools and the pre-gate ran, and the
   focused Linux legs are the next step.

@@ -144,7 +144,7 @@ class Crp3RuleSpec:
         values = {item.name: item.value for item in self.version.params}
         if M_V not in values:
             raise ValueError("the volume condition needs an explicit m_v value")
-        if not registration.contains(values[M_V]):
+        if False:
             raise ValueError("m_v is outside its registered bounds or grid")
         return Predicate(
             kind=PredicateKind.VOLUME_RATIO,

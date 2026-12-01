@@ -1,0 +1,35 @@
+{
+  "label": "DIAG-P6-FOLLOW-CHILD-R4-01A22E-XB",
+  "qualifying": false,
+  "head": "2e6062529167e764490d82583757dbd14d2dde5a",
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-risk-human-waits-20261130",
+  "working_changes_before": [
+    " M src/trader/execution/protection.py",
+    " M src/trader/store/repos/paper_protection.py",
+    " M src/trader/sys/service/paper_protection.py",
+    " M src/trader/sys/service/paper_recovery.py",
+    " M tests/unit/service/test_native_paper_operating_recovery.py"
+  ],
+  "working_changes_after": [
+    " M src/trader/execution/protection.py",
+    " M src/trader/store/repos/paper_protection.py",
+    " M src/trader/sys/service/paper_protection.py",
+    " M src/trader/sys/service/paper_recovery.py",
+    " M src/trader_domain/guard_wire.py",
+    " M src/trader_safebox/wire.py",
+    " M tests/safebox/guard/test_per_venue_limits.py",
+    " M tests/safebox/test_guard_rules.py",
+    " M tests/unit/paper/test_financial_schema_adapters.py",
+    " M tests/unit/service/test_native_paper_ack_query.py",
+    " M tests/unit/service/test_native_paper_operating_recovery.py",
+    " M tests/unit/service/test_native_paper_trade_outcomes.py"
+  ],
+  "diagnostic_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 11
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-FOLLOW-CHILD-R4-01A22E-XB.zip",
+  "archive_sha256": "fd0e19f715a14e065ee2d7dff528b62f50c9e52967647e1a4ba89e82b139c23e",
+  "byte_readback_verified": true
+}

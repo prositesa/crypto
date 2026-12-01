@@ -1,0 +1,208 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart tests/unit/service/test_native_paper_ack_query.py tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+F.FPEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283169, "first_depth": {"E": 1796084656908, "T": 1796084656908, "U": 11781065283168, "pu": 11781065283167, "u": 11781065283169}, "limit": "82760", "previous_update_id": 11781065283167}
+                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_actual_protective_close_updates_performance_once_across_state_full_and_restart _
+tests/unit/service/test_native_paper_trade_outcomes.py:486: in test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_trade_outcomes.py:425: in scenario
+    closed = await _wait_cut(
+tests/unit/service/test_native_paper_trade_outcomes.py:151: in _wait_cut
+    raise execution._last_error
+src/trader/sys/service/paper_execution.py:480: in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+src/trader/sys/service/paper_execution.py:508: in _observe_market
+    result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2195: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2287: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2531: in _run_market
+    await self._complete_primary_observed(operation, outcome.value)
+src/trader/sys/service/paper_financial_source.py:3910: in _complete_primary_observed
+    await self._observe_reception(completed, received)
+src/trader/sys/service/paper_financial_source.py:3830: in _observe_reception
+    await runtime.require_native_protection().protect_primary(
+src/trader/sys/service/paper_protection.py:230: in protect_primary
+    raise InvalidCommit("PAPER_PROTECTION_FRESH_RETAINED_CALL_REQUIRED")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_FRESH_RETAINED_CALL_REQUIRED
+_ test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection _
+tests/unit/service/test_native_paper_market_refresh.py:411: in test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:362: in scenario
+    assert debts
+E   assert ()
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007ee6caffd6c0 [Thread-259] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6cb7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6cbfff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6e1dfb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6e25fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6f17146c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 1073 in write
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 969 in send_data
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 914 in send_context
+  File "/usr/local/lib/python3.14/contextlib.py", line 221 in __aexit__
+  File "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py", line 473 in send
+  File "/work/tests/contract/stream/scripted_server.py", line 139 in send_text
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 134 in serve_peer
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6e3fff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6e2ffd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6f0f136c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ee6fbf5a380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 628 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 616 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 633 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 616 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 633 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 650 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 713 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 704 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 72 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 704 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2145 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1103 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1290 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1272 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 109 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1269 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1307 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 146 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "/work/src/trader/risk/cash.py", line 303 in opening_cash_requirement_from_context
+  File "/work/src/trader/risk/memory_store.py", line 1352 in _owned_requirement
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 5645 in _issue_operating_cut
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 5820 in _read_operating_recovery
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 5847 in _restore_operating_owned
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_refresh.py", line 411 in test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+2 failed, 1 passed in 92.91s (0:01:32)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T00:22:13.901384+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 363904, "steps": {"snapshot": {"exit": 0, "seconds": 27.6, "tail": "{\"files\": 2779, \"directories\": 206, \"skipped\": 0}", "files": 2779, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 95.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart", "kind": "failed", "fingerprint": "391982ad4426a2b6f6daf1f6212b57f9d3a6a218d0fa221c63ffca2c65b3fbb4", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_FRESH_RETAINED_CALL_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection", "kind": "failed", "fingerprint": "85eef9f1ea90c1613cdad1af3225e2034850389bc853dec9df87fd1e23ebfa3c", "lines": ["E   assert ()"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+RED DIAG-P6-CLOSE-ACK-R1-01A22E-XB: pytest-B: 3 finding(s)

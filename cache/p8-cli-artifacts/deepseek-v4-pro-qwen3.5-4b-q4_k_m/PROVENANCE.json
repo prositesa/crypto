@@ -1,0 +1,40 @@
+{
+  "status": "OFFLINE_INPUT_BYTES_VERIFIED",
+  "distribution_repository": "mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF",
+  "distribution_commit": "3b746d1e068211efd0c7e0481ecb3bafe1616101",
+  "repository_tree_url": "https://huggingface.co/api/models/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/tree/3b746d1e068211efd0c7e0481ecb3bafe1616101",
+  "source_model": "Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B",
+  "source_repository_revision_observed": "5b0d0fb0445ccda45587b93a522c49b093d0c146",
+  "conversion_source_revision": "publisher links source model; conversion revision not independently attested",
+  "license_declared": "Apache-2.0",
+  "ollama_reference": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+  "manifest_url": "https://huggingface.co/v2/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/manifests/Q4_K_M",
+  "manifest_bytes": 863,
+  "manifest_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+  "model_inputs": [
+    {
+      "role": "model",
+      "source": "https://huggingface.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/resolve/3b746d1e068211efd0c7e0481ecb3bafe1616101/DeepSeek-V4-Pro-Qwen3.5-4B.Q4_K_M.gguf",
+      "bytes": 2783448672,
+      "sha256": "533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2",
+      "tree_lfs_oid": "533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2",
+      "cache_object": "blobs/sha256-533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2"
+    },
+    {
+      "role": "projector",
+      "source": "https://huggingface.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/resolve/3b746d1e068211efd0c7e0481ecb3bafe1616101/DeepSeek-V4-Pro-Qwen3.5-4B.mmproj-Q8_0.gguf",
+      "bytes": 366894816,
+      "sha256": "2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7",
+      "tree_lfs_oid": "2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7",
+      "cache_object": "blobs/sha256-2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7"
+    }
+  ],
+  "verification": "Versioned repository LFS IDs and sizes, matching Ollama manifest descriptors, complete on-disk SHA256.",
+  "runtime_status": "UNMEASURED",
+  "installation_status": "NOT_INSTALLED",
+  "template_review": {
+    "sha256": "f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8",
+    "finding": "The conditional prompt branch has a literal .Prompt }} and lacks the Go template interpolation for the prompt value."
+  },
+  "verifier_compatibility": "The current two-model verifier lacks the Hugging Face namespace and this layer layout. The published config file_type is unknown and its rootfs list order differs from its manifest layers."
+}

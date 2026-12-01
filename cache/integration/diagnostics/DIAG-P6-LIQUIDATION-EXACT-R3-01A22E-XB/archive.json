@@ -1,0 +1,48 @@
+{
+  "label": "DIAG-P6-LIQUIDATION-EXACT-R3-01A22E-XB",
+  "qualifying": false,
+  "head": "2e6062529167e764490d82583757dbd14d2dde5a",
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-risk-human-waits-20261130",
+  "working_changes_before": [
+    " M src/trader/execution/protection.py",
+    " M src/trader/store/repos/paper_protection.py",
+    " M src/trader/sys/service/paper_protection.py",
+    " M src/trader/sys/service/paper_recovery.py",
+    " M src/trader_domain/guard_wire.py",
+    " M src/trader_safebox/wire.py",
+    " M tests/safebox/guard/test_per_venue_limits.py",
+    " M tests/safebox/test_guard_rules.py",
+    " M tests/unit/paper/test_financial_schema_adapters.py",
+    " M tests/unit/service/test_native_paper_ack_query.py",
+    " M tests/unit/service/test_native_paper_operating_recovery.py",
+    " M tests/unit/service/test_native_paper_trade_outcomes.py"
+  ],
+  "working_changes_after": [
+    " M src/trader/execution/protection.py",
+    " M src/trader/store/repos/paper_protection.py",
+    " M src/trader/sys/service/paper_financial_source.py",
+    " M src/trader/sys/service/paper_protection.py",
+    " M src/trader/sys/service/paper_recovery.py",
+    " M src/trader_domain/guard_wire.py",
+    " M src/trader_safebox/wire.py",
+    " M tests/safebox/guard/test_per_venue_limits.py",
+    " M tests/safebox/test_guard_rules.py",
+    " M tests/unit/domain/test_resume_model.py",
+    " M tests/unit/paper/test_financial_schema_adapters.py",
+    " M tests/unit/risk/test_engine_aggregate.py",
+    " M tests/unit/risk/test_engine_recheck.py",
+    " M tests/unit/risk/test_kill_switch.py",
+    " M tests/unit/risk/test_resume_app.py",
+    " M tests/unit/risk/test_risk_aggregate.py",
+    " M tests/unit/service/test_native_paper_ack_query.py",
+    " M tests/unit/service/test_native_paper_operating_recovery.py",
+    " M tests/unit/service/test_native_paper_trade_outcomes.py"
+  ],
+  "diagnostic_exit": 0,
+  "outcomes": {
+    "passed": 2
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-LIQUIDATION-EXACT-R3-01A22E-XB.zip",
+  "archive_sha256": "9bcf9710259b178555a8cabe33a0fb9b81ddeee0a476fa13090c3cbe0370c762",
+  "byte_readback_verified": true
+}

@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph tests/unit/service/test_native_paper_operating_recovery.py::test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced tests/unit/risk/test_kill_switch.py::test_recoverable_faults_need_their_own_completed_checks_and_resume_automatically
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced _
+tests/unit/service/test_native_paper_operating_recovery.py:1055: in test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:1050: in scenario
+    _, recovered = _calculation_observe(f, (aggregate, held), RiskPolicy())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:943: in _calculation_observe
+    return tuple(row.state for row in _observe_current_states(observed))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:1071: in _observe_current_states
+    results = _realized_results(observed, state.scope)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:956: in _realized_results
+    return tuple(
+           ^^^^^
+src/trader/sys/service/paper_recovery.py:962: in <genexpr>
+    pnl_net=cash_scalar(row.net_usd_terms),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_cash.py:367: in cash_scalar
+    return PaperCashAmount.model_validate(value, strict=True).scalar400_exact()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_cash.py:276: in scalar400_exact
+    return scalar400_exact(self.fraction())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/paper_cash.py:230: in scalar400_exact
+    raise PaperCashScalarUnavailableError("PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED")
+E   trader_domain.paper_cash.PaperCashScalarUnavailableError: PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced
+1 failed, 4 passed in 125.69s (0:02:05)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T00:43:33.173069+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 297620, "steps": {"snapshot": {"exit": 0, "seconds": 62.8, "tail": "{\"files\": 2781, \"directories\": 206, \"skipped\": 0}", "files": 2781, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 128.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced", "kind": "failed", "fingerprint": "50c5a812fbcc73be243e25e88def377d9e9b3ab146a25c830c00af1428c594c9", "lines": ["E   trader_domain.paper_cash.PaperCashScalarUnavailableError: PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced
+RED DIAG-P6-LIQUIDATION-RESTORE-01A22E-XB: pytest-B: 2 finding(s)

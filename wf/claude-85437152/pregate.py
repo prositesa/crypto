@@ -86,6 +86,55 @@ def verified_archived_originals(read_original):
         return False
 
 
+# Line numbers identify exact JSON fields within this byte-identical, published P5 record.
+# A missing leaf name means the recorded production path is the leaf key.
+P5_PUBLICATION_HEAD = "62d262d470a7387896c45f2132e5ab33a9e0123b"
+P5_LEDGER_SHA = "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1"
+P5_LEDGER_FIELDS = (
+    (984, ("current_open_position_cash_recovery", "source_sha256"), "src/trader/sys/service/paper_recovery.py", None),
+    (1007, ("current_open_position_cash_recovery",), "src/trader/sys/service/paper_recovery.py", "current_product_sha256"),
+    (1170, ("current_closure_result", "h5_anchor_correction"), "src/trader/execution/protection.py", "target_source_unchanged"),
+    (1604, ("current_time_calibration", "static", "source_sha256"), "src/trader/risk/engine.py", None),
+    (1606, ("current_time_calibration", "static", "source_sha256"), "src/trader/sys/service/paper_execution.py", None),
+    (1642, ("current_time_calibration", "source_review", "product_and_test_hashes"), "src/trader/risk/engine.py", None),
+    (1644, ("current_time_calibration", "source_review", "product_and_test_hashes"), "src/trader/sys/service/paper_execution.py", None),
+    (1680, ("current_protection_default_upgrade", "source_sha256"), "src/trader/config/keys.py", None),
+    (1681, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection_records.py", None),
+    (1682, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection.py", None),
+    (1684, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_financial_source.py", None),
+    (2002, ("current_test_contract_repair", "source_sha256"), "tests/unit/service/test_default_paper_execution.py", None),
+    (2101, ("current_native_posttrain_diagnostics", "debt_read_scope_repair"), "src/trader/store/repos/paper.py", "sha256"),
+)
+
+
+def verified_p5_ledger_pins(consumer, raw, read_object):
+    """Verify the published closure record and its recorded fields against the qualified product."""
+    if hashlib.sha256(raw).hexdigest() != P5_LEDGER_SHA:
+        return {}
+    try:
+        if read_object(P5_PUBLICATION_HEAD, consumer) != raw:
+            return {}
+        record = json.loads(raw)
+        product = record["product_head"]
+        lines = raw.decode("utf-8").splitlines()
+        original_hashes = {}
+        pins = {}
+        for line_number, fields, target, leaf in P5_LEDGER_FIELDS:
+            node = record
+            for field in fields:
+                node = node[field]
+            key = target if leaf is None else leaf
+            value = node[key]
+            if target not in original_hashes:
+                original_hashes[target] = hashlib.sha256(read_object(product, target)).hexdigest()
+            if value != original_hashes[target] or f'"{key}": "{value}"' not in lines[line_number - 1]:
+                return {}
+            pins[line_number, target] = value
+        return pins
+    except (OSError, subprocess.CalledProcessError, KeyError, IndexError, TypeError, ValueError):
+        return {}
+
+
 def imports_any(path, body, modules):
     """True when the file imports a changed module in any form: ``import a.b``, ``from a.b import x``,
     ``from a import b`` (module b of package a; missed before 2026-11-08, test_prep_grok) and the
@@ -618,6 +667,7 @@ def _main_with_oracle(oracle_guard, projection_guard):
         if f == MANIFEST:
             continue
         raw = blob(f)
+        p5_ledger_pins = None
         for n, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), 1):
             for m in hex64.finditer(line):
                 value = m.group(0)
@@ -629,6 +679,14 @@ def _main_with_oracle(oracle_guard, projection_guard):
                             )
                         if archived_valid:
                             notes.append(f"ARCHIVED_ORIGINAL_INPUT {f}:{n}: {stale_of[value]} at {ARCHIVED_PIN_HEAD} sha256={value}; exact reviewed consumer, not a current-file pin")
+                            continue
+                    if f == "docs/evidence/phase-5/exit-evidence.json":
+                        if p5_ledger_pins is None:
+                            p5_ledger_pins = verified_p5_ledger_pins(
+                                f, raw, lambda head, path: git(wt, "show", f"{head}:{path}", binary=True)
+                            )
+                        if p5_ledger_pins.get((n, stale_of[value])) == value:
+                            notes.append(f"CLOSED_P5_EVIDENCE {f}:{n}: {stale_of[value]} sha256={value} verified against the published P5 product")
                             continue
                     failures.append(f"stale pin {f}:{n}: holds an earlier sha256 of {stale_of[value]} ({value[:12]}...), committed is {changed_sha[stale_of[value]][:12]}...")
     # 6 affected tests

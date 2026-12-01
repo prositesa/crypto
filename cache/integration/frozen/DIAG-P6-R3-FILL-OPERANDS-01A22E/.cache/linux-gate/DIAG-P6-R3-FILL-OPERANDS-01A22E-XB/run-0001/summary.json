@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-P6-R3-FILL-OPERANDS-01A22E-XB",
+ "head": "4cb98b3b32dedef00b117bc36912868f1c26ec0e",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart"
+ ],
+ "started_utc": "2026-12-01T00:42:16.774231+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 381228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 86.4,
+   "tail": "{\"files\": 2779, \"directories\": 206, \"skipped\": 0}",
+   "files": 2779,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 54.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+      "kind": "failed",
+      "fingerprint": "9c0a42ad1be91cb27cc7dde8c1abbc3abd5f63b8599cc839e9f09bd9cd2584a0",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED",
+       "E   P6_DELIVERY ('OrderEvent', 'NEW', 0)",
+       "E   P6_FILL_JOIN {'actual_entry': '1/1000', 'trade_entry': '0.001', 'actual_reduction': '1/1000', 'trade_reduction': '0', 'actual_ids': 2, 'trade_ids': 1, 'ids_equal': False, 'actual_net': '0', 'engine_position': '0.000', 'cover_state': 'FLAT', 'trade_state': 'CLOSING', 'algo_state': 'TRIGGERED'}"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

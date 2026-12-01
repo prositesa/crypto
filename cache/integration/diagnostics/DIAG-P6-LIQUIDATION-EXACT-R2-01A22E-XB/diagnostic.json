@@ -1,0 +1,39 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-LIQUIDATION-EXACT-R2-01A22E-XB",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "2e6062529167e764490d82583757dbd14d2dde5a",
+ "status_before": [
+  " M src/trader/execution/protection.py",
+  " M src/trader/store/repos/paper_protection.py",
+  " M src/trader/sys/service/paper_protection.py",
+  " M src/trader/sys/service/paper_recovery.py",
+  " M tests/safebox/guard/test_per_venue_limits.py",
+  " M tests/safebox/test_guard_rules.py",
+  " M tests/unit/paper/test_financial_schema_adapters.py",
+  " M tests/unit/service/test_native_paper_ack_query.py",
+  " M tests/unit/service/test_native_paper_operating_recovery.py",
+  " M tests/unit/service/test_native_paper_trade_outcomes.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-LIQUIDATION-EXACT-R2-01A22E-XB: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/execution/protection.py",
+  " M src/trader/store/repos/paper_protection.py",
+  " M src/trader/sys/service/paper_protection.py",
+  " M src/trader/sys/service/paper_recovery.py",
+  " M src/trader_domain/guard_wire.py",
+  " M src/trader_safebox/wire.py",
+  " M tests/safebox/guard/test_per_venue_limits.py",
+  " M tests/safebox/test_guard_rules.py",
+  " M tests/unit/paper/test_financial_schema_adapters.py",
+  " M tests/unit/service/test_native_paper_ack_query.py",
+  " M tests/unit/service/test_native_paper_operating_recovery.py",
+  " M tests/unit/service/test_native_paper_trade_outcomes.py"
+ ],
+ "head_after": "2e6062529167e764490d82583757dbd14d2dde5a"
+}

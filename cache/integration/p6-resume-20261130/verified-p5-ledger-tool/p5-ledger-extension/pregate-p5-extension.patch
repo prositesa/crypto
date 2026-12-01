@@ -1,0 +1,26 @@
+--- a/_wf/claude-85437152/pregate.py
++++ b/_wf/claude-85437152/pregate.py
+@@ -93,9 +93,14 @@
+ P5_LEDGER_FIELDS = (
+     (984, ("current_open_position_cash_recovery", "source_sha256"), "src/trader/sys/service/paper_recovery.py", None),
+     (1007, ("current_open_position_cash_recovery",), "src/trader/sys/service/paper_recovery.py", "current_product_sha256"),
++    (1170, ("current_closure_result", "h5_anchor_correction"), "src/trader/execution/protection.py", "target_source_unchanged"),
+     (1604, ("current_time_calibration", "static", "source_sha256"), "src/trader/risk/engine.py", None),
++    (1606, ("current_time_calibration", "static", "source_sha256"), "src/trader/sys/service/paper_execution.py", None),
+     (1642, ("current_time_calibration", "source_review", "product_and_test_hashes"), "src/trader/risk/engine.py", None),
++    (1644, ("current_time_calibration", "source_review", "product_and_test_hashes"), "src/trader/sys/service/paper_execution.py", None),
+     (1680, ("current_protection_default_upgrade", "source_sha256"), "src/trader/config/keys.py", None),
++    (1681, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection_records.py", None),
++    (1682, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection.py", None),
+     (1684, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_financial_source.py", None),
+     (2002, ("current_test_contract_repair", "source_sha256"), "tests/unit/service/test_default_paper_execution.py", None),
+     (2101, ("current_native_posttrain_diagnostics", "debt_read_scope_repair"), "src/trader/store/repos/paper.py", "sha256"),
+@@ -103,7 +108,7 @@
+ 
+ 
+ def verified_p5_ledger_pins(consumer, raw, read_object):
+-    """Verify the published closure record and its eight fields against the qualified product."""
++    """Verify the published closure record and its recorded fields against the qualified product."""
+     if hashlib.sha256(raw).hexdigest() != P5_LEDGER_SHA:
+         return {}
+     try:

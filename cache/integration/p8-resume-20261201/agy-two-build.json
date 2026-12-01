@@ -1,0 +1,71 @@
+{
+  "time_utc": "2026-12-01T00:24:24.994517+00:00",
+  "scope": "Offline agy_cli 1.4.10 two-build repeatability",
+  "host": "Windows",
+  "python": "3.14.6",
+  "source": {
+    "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5",
+    "file": "scripts/deploy/build_pinned_cli_bundle.py",
+    "git_blob": "7f916490cdacdcf73554e6011afc870f7e6e8a86",
+    "sha256": "e8bf7c20dd4b1ca7df4ffe5f88085fde4d72ab46425b123ae67db3e7b112cafb",
+    "workspace_file_byte_equal": true
+  },
+  "input": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\agy-1.4.10-linux-arm64.vendor.tar.gz",
+    "bytes": 63116831,
+    "sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba"
+  },
+  "outputs": [
+    {
+      "file": "agy-1.4.10-first.tar.gz",
+      "bytes": 62403283,
+      "sha256": "f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0",
+      "builder_receipt": {
+        "artifact_sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+        "binary_sha256": "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+        "bundle_bytes": 62403283,
+        "bundle_sha256": "f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0",
+        "candidate_installed_tree_sha256": "710c2fff2df647cd993aec74182fc783aa1ef9c83459f3e01e57b37e8ba12042",
+        "executed": false,
+        "format": "trader.cli-bundle.v1",
+        "installed": false,
+        "installed_tree_format": "brain.cli.tree.v1",
+        "installed_tree_measured": false,
+        "provider": "agy_cli",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 63129600,
+        "tar_sha256": "56b60a53dd683a5bd092cfb9b3756f9abf12ef6ce7632f3c2cfefa65fbe8430f",
+        "tree_sha256": "3f2705333e70d0d4874bf430f423cc5fa76be5683c41cd3d0c1d922b901973b8",
+        "version": "1.4.10"
+      }
+    },
+    {
+      "file": "agy-1.4.10-second.tar.gz",
+      "bytes": 62403283,
+      "sha256": "f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0",
+      "builder_receipt": {
+        "artifact_sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+        "binary_sha256": "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+        "bundle_bytes": 62403283,
+        "bundle_sha256": "f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0",
+        "candidate_installed_tree_sha256": "710c2fff2df647cd993aec74182fc783aa1ef9c83459f3e01e57b37e8ba12042",
+        "executed": false,
+        "format": "trader.cli-bundle.v1",
+        "installed": false,
+        "installed_tree_format": "brain.cli.tree.v1",
+        "installed_tree_measured": false,
+        "provider": "agy_cli",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 63129600,
+        "tar_sha256": "56b60a53dd683a5bd092cfb9b3756f9abf12ef6ce7632f3c2cfefa65fbe8430f",
+        "tree_sha256": "3f2705333e70d0d4874bf430f423cc5fa76be5683c41cd3d0c1d922b901973b8",
+        "version": "1.4.10"
+      }
+    }
+  ],
+  "full_byte_comparison_equal": true,
+  "vendor_executed": false,
+  "native_install_tested": false
+}

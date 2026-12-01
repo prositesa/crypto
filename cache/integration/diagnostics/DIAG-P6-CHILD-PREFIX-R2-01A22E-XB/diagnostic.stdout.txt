@@ -1,0 +1,80 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery tests/unit/execution/test_native_protection_events.py::test_failed_parent_query_preserves_working_child_for_same_delivery_retry
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery _____
+tests/unit/service/test_native_paper_trade_outcomes.py:313: in test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery
+    _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=True)
+tests/unit/service/test_native_paper_trade_outcomes.py:551: in _actual_protective_close
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_trade_outcomes.py:484: in scenario
+    closed = await _wait_cut(
+tests/unit/service/test_native_paper_trade_outcomes.py:151: in _wait_cut
+    raise execution._last_error
+src/trader/sys/service/paper_execution.py:542: in _market_events
+    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+src/trader/sys/service/paper_execution.py:570: in _observe_market
+    result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2195: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2287: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2531: in _run_market
+    await self._complete_primary_observed(operation, outcome.value)
+src/trader/sys/service/paper_financial_source.py:3910: in _complete_primary_observed
+    await self._observe_reception(completed, received)
+src/trader/sys/service/paper_financial_source.py:3867: in _observe_reception
+    await runtime.require_native_protection().receive_market(delivery)
+src/trader/sys/service/paper_protection.py:352: in receive_market
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_protection.py:375: in _run_market
+    stage, event, fills = await source_module.begin_market_stage(
+src/trader/sys/service/paper_protection_source.py:998: in begin_market_stage
+    stage = await begin_stage(
+src/trader/sys/service/paper_protection_source.py:809: in begin_stage
+    cover = records_module.decode_cover(
+src/trader/sys/service/paper_protection_records.py:194: in decode_cover
+    raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED
+___ test_failed_parent_query_preserves_working_child_for_same_delivery_retry ___
+tests/unit/execution/test_native_protection_events.py:157: in test_failed_parent_query_preserves_working_child_for_same_delivery_retry
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_protection_events.py:147: in run
+    with pytest.raises(ProtectionError, match="PROTECTION_NATIVE_WORKING_CHILD_REQUIRED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ProtectionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery
+FAILED tests/unit/execution/test_native_protection_events.py::test_failed_parent_query_preserves_working_child_for_same_delivery_retry
+2 failed in 37.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T01:09:33.866004+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 327760, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 2781, \"directories\": 206, \"skipped\": 0}", "files": 2781, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 39.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery", "kind": "failed", "fingerprint": "ddbeaf699a4708cacc421c89a88123507823c69e7ea877ca480132be4945ee00", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED"]}, {"id": "tests/unit/execution/test_native_protection_events.py::test_failed_parent_query_preserves_working_child_for_same_delivery_retry", "kind": "failed", "fingerprint": "33fb4aaf89cf0c12928c60190a719e2fc51547d33f365288effbc0535a1a7fce", "lines": ["E   Failed: DID NOT RAISE ProtectionError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery
+  - failed: tests/unit/execution/test_native_protection_events.py::test_failed_parent_query_preserves_working_child_for_same_delivery_retry
+RED DIAG-P6-CHILD-PREFIX-R2-01A22E-XB: pytest-B: 4 finding(s)

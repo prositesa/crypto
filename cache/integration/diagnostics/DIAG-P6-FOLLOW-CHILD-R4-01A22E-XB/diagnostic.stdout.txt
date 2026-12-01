@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart tests/unit/execution/test_native_protection_events.py tests/unit/service/test_native_paper_ack_query.py tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+F...........PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283173, "first_depth": {"E": 1796086374499, "T": 1796086374499, "U": 11781065283172, "pu": 11781065283171, "u": 11781065283173}, "limit": "82760", "previous_update_id": 11781065283171}
+                                                             [100%]
+=================================== FAILURES ===================================
+_ test_actual_protective_close_updates_performance_once_across_state_full_and_restart _
+tests/unit/service/test_native_paper_trade_outcomes.py:492: in test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_trade_outcomes.py:446: in scenario
+    _completed_trade_outcomes(missing, closed.financial, machine)
+src/trader/sys/service/paper_financial_source.py:7126: in _completed_trade_outcomes
+    raise paper_recovery.NativePaperRecoveryHeldError(
+E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_OUTCOME_ORIGINAL_OPENING_IDENTITY_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+1 failed, 11 passed in 105.32s (0:01:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T00:49:28.630205+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 384100, "steps": {"snapshot": {"exit": 0, "seconds": 104.8, "tail": "{\"files\": 2781, \"directories\": 206, \"skipped\": 0}", "files": 2781, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 107.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 11}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart", "kind": "failed", "fingerprint": "19a7e3bf4334e1a54b16f2d67d01cb4abb39ed5a464300d8843ab000fb3d92b5", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_OUTCOME_ORIGINAL_OPENING_IDENTITY_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart
+RED DIAG-P6-FOLLOW-CHILD-R4-01A22E-XB: pytest-B: 2 finding(s)

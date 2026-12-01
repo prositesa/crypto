@@ -1,0 +1,412 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_economic_state.py tests/safebox/guard/test_native_economic_feed.py tests/safebox/guard/test_backstops.py tests/safebox/guard/test_per_venue_limits.py tests/safebox/guard/test_shell.py
+..........FFFFFFFFFFFFFFFFFFFF.......................................... [ 56%]
+........................................................                 [100%]
+=================================== FAILURES ===================================
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-7, 1),
+E     ?              ^^
+E     +     Fraction(0, 1),
+E     ?              ^
+E     -     Fraction(-17, 2),
+E     ?              ^ ----
+E     +     Fraction(0, 1),
+E     ?              ^^^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:641: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert store.day_result(venue, day) == expected
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:713: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    assert store.day_result(venue, day) == (F(-27, 2), F(-27, 2))
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:713: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    assert store.day_result(venue, day) == (F(-27, 2), F(-27, 2))
+E   assert (Fraction(0, 1), Fraction(-1, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?               ^^  ^
+E     +     Fraction(-1, 1),
+E     ?               ^  ^
+E       )
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX] _
+tests/safebox/guard/test_native_economic_feed.py:713: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    assert store.day_result(venue, day) == (F(-27, 2), F(-27, 2))
+E   assert (Fraction(0, 1), Fraction(-1, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?               ^^  ^
+E     +     Fraction(-1, 1),
+E     ?               ^  ^
+E       )
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:713: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    assert store.day_result(venue, day) == (F(-27, 2), F(-27, 2))
+E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))
+E     
+E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)
+E     
+E     Full diff:
+E       (
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E     -     Fraction(-27, 2),
+E     ?              ^^^  ^
+E     +     Fraction(0, 1),
+E     ?              ^  ^
+E       )
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN]
+20 failed, 108 passed in 14.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T00:24:23.185010+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77952, "steps": {"snapshot": {"exit": 0, "seconds": 27.1, "tail": "{\"files\": 2779, \"directories\": 206, \"skipped\": 0}", "files": 2779, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 20, "passed": 108}, "deselected": 0, "failures": [{"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN]", "kind": "failed", "fingerprint": "ec6fd203d03be77679fc6a3d285805072061e7e67c6e3a2c0eeb8948723c488a", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-7, 1), Fraction(-17, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-7, 1)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-7, 1),", "E     ?              ^^", "E     +     Fraction(0, 1),", "E     ?              ^", "E     -     Fraction(-17, 2),", "E     ?              ^ ----", "E     +     Fraction(0, 1),", "E     ?              ^^^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT]", "kind": "failed", "fingerprint": "8014a095ec11e5428c59c06c31db3ffe6f1391da8cd5fe506c7d48959c0f58c3", "lines": ["E   assert (Fraction(0, 1), Fraction(-1, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?               ^^  ^", "E     +     Fraction(-1, 1),", "E     ?               ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX]", "kind": "failed", "fingerprint": "8014a095ec11e5428c59c06c31db3ffe6f1391da8cd5fe506c7d48959c0f58c3", "lines": ["E   assert (Fraction(0, 1), Fraction(-1, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?               ^^  ^", "E     +     Fraction(-1, 1),", "E     ?               ^  ^", "E       )"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN]", "kind": "failed", "fingerprint": "b59938dcaca76ad8adc242ef2da26145b5593b051f8f52cd1a5d78985b1b1a11", "lines": ["E   assert (Fraction(0, 1), Fraction(0, 1)) == (Fraction(-27, 2), Fraction(-27, 2))", "E", "E     At index 0 diff: Fraction(0, 1) != Fraction(-27, 2)", "E", "E     Full diff:", "E       (", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E     -     Fraction(-27, 2),", "E     ?              ^^^  ^", "E     +     Fraction(0, 1),", "E     ?              ^  ^", "E       )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN]
+RED DIAG-P6-GUARD-RESUME-R2-01A22E-XB: pytest-B: 21 finding(s)

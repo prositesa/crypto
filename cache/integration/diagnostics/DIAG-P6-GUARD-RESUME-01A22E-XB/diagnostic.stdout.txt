@@ -1,0 +1,438 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_economic_state.py tests/safebox/guard/test_native_economic_feed.py tests/safebox/guard/test_per_venue_limits.py tests/safebox/guard/test_shell.py
+FFFFF.FFFFFFFFFFFFFFFFFFFFFFF...................................         [100%]  + Exception Group Traceback (most recent call last):
+  |   File "<frozen runpy>", line 203, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+  |     raise SystemExit(_console_main())
+  |                      ~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+  |     code = _main(prog=_get_prog_name(sys.argv))
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+  |     ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+  |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+  |     return wrap_session(config, _main)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in wrap_session
+  |     config._ensure_unconfigure()
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1212, in _ensure_unconfigure
+  |     self.hook.pytest_unconfigure(config=self)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 173, in pytest_unconfigure
+  |     collect_unraisable(config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (3 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7bf7c013ed40>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7bf7c013ed40>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7bf7c013d7b0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7bf7c013d7b0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7bf7c039fd30>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7bf7c039fd30>: None
+    | 
+    +------------------------------------
+
+=================================== FAILURES ===================================
+___ test_full_commit_retains_exact_result_and_allocator_after_actual_reopen ____
+tests/safebox/guard/test_economic_state.py:45: in test_full_commit_retains_exact_result_and_allocator_after_actual_reopen
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+___ test_old_event_replay_keeps_later_completed_results_without_double_cash ____
+tests/safebox/guard/test_economic_state.py:74: in test_old_event_replay_keeps_later_completed_results_without_double_cash
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_____ test_stale_revision_cannot_overwrite_a_completed_other_owner_result ______
+tests/safebox/guard/test_economic_state.py:124: in test_stale_revision_cannot_overwrite_a_completed_other_owner_result
+    first, second = EconomicStore(ledger), EconomicStore(second_ledger)
+                    ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+______ test_failure_rolls_back_source_cash_checkpoint_and_chain_together _______
+tests/safebox/guard/test_economic_state.py:143: in test_failure_rolls_back_source_cash_checkpoint_and_chain_together
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+____ test_control_restore_keeps_independent_highs_holds_and_open_fast_costs ____
+tests/safebox/guard/test_economic_state.py:190: in test_control_restore_keeps_independent_highs_holds_and_open_fast_costs
+    stored = EconomicStore(ledger).commit(
+             ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_actual_shell_constructor_restores_high_before_first_changed_wallet_read _
+tests/safebox/guard/test_economic_state.py:236: in test_actual_shell_constructor_restores_high_before_first_changed_wallet_read
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+___ test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high ____
+tests/safebox/guard/test_economic_state.py:290: in test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high
+    economic_store=EconomicStore(ledger),
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+__ test_atomic_native_cash_components_do_not_repeat_a_partly_completed_group ___
+tests/safebox/guard/test_economic_state.py:310: in test_atomic_native_cash_components_do_not_repeat_a_partly_completed_group
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:632: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE] _
+tests/safebox/guard/test_native_economic_feed.py:683: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT] _
+tests/safebox/guard/test_native_economic_feed.py:683: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX] _
+tests/safebox/guard/test_native_economic_feed.py:683: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+_ test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN] _
+tests/safebox/guard/test_native_economic_feed.py:683: in test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows
+    store = EconomicStore(ledger)
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/economic_state.py:451: in __init__
+    columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/ledger.py:207: in rows
+    raise LedgerError("transaction read statement refused")
+E   trader_safebox.ledger.LedgerError: transaction read statement refused
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_economic_state.py::test_full_commit_retains_exact_result_and_allocator_after_actual_reopen
+FAILED tests/safebox/guard/test_economic_state.py::test_old_event_replay_keeps_later_completed_results_without_double_cash
+FAILED tests/safebox/guard/test_economic_state.py::test_stale_revision_cannot_overwrite_a_completed_other_owner_result
+FAILED tests/safebox/guard/test_economic_state.py::test_failure_rolls_back_source_cash_checkpoint_and_chain_together
+FAILED tests/safebox/guard/test_economic_state.py::test_control_restore_keeps_independent_highs_holds_and_open_fast_costs
+FAILED tests/safebox/guard/test_economic_state.py::test_actual_shell_constructor_restores_high_before_first_changed_wallet_read
+FAILED tests/safebox/guard/test_economic_state.py::test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high
+FAILED tests/safebox/guard/test_economic_state.py::test_atomic_native_cash_components_do_not_repeat_a_partly_completed_group
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN]
+28 failed, 36 passed in 10.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T00:18:59.616573+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77888, "steps": {"snapshot": {"exit": 0, "seconds": 31.5, "tail": "{\"files\": 2779, \"directories\": 206, \"skipped\": 0}", "files": 2779, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 28, "passed": 36}, "deselected": 0, "failures": [{"id": "guard/test_economic_state.py::test_full_commit_retains_exact_result_and_allocator_after_actual_reopen", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_old_event_replay_keeps_later_completed_results_without_double_cash", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_stale_revision_cannot_overwrite_a_completed_other_owner_result", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_failure_rolls_back_source_cash_checkpoint_and_chain_together", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_control_restore_keeps_independent_highs_holds_and_open_fast_costs", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_actual_shell_constructor_restores_high_before_first_changed_wallet_read", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_economic_state.py::test_atomic_native_cash_components_do_not_repeat_a_partly_completed_group", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}, {"id": "guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN]", "kind": "failed", "fingerprint": "b4c75852e229e1a612a91de3bf9fe72bccd04bcb69ec9392b7c3bdbfc329da71", "lines": ["E   trader_safebox.ledger.LedgerError: transaction read statement refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: guard/test_economic_state.py::test_full_commit_retains_exact_result_and_allocator_after_actual_reopen
+  - failed: guard/test_economic_state.py::test_old_event_replay_keeps_later_completed_results_without_double_cash
+  - failed: guard/test_economic_state.py::test_stale_revision_cannot_overwrite_a_completed_other_owner_result
+  - failed: guard/test_economic_state.py::test_failure_rolls_back_source_cash_checkpoint_and_chain_together
+  - failed: guard/test_economic_state.py::test_control_restore_keeps_independent_highs_holds_and_open_fast_costs
+  - failed: guard/test_economic_state.py::test_actual_shell_constructor_restores_high_before_first_changed_wallet_read
+  - failed: guard/test_economic_state.py::test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high
+  - failed: guard/test_economic_state.py::test_atomic_native_cash_components_do_not_repeat_a_partly_completed_group
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-OKX]
+  - failed: guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-KRAKEN]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BINANCE]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[BYBIT]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[OKX]
+  - failed: guard/test_native_economic_feed.py::test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_rows[KRAKEN]
+RED DIAG-P6-GUARD-RESUME-01A22E-XB: pytest-B: 29 finding(s)

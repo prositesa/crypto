@@ -1,0 +1,12 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 5e60558ca960247217a24f73939e68c4458e3369 merge-base 5e60558ca, HEAD f82c8510f, 18 changed files (7 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-f82c8510f6-ex9hao30
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=f82c8510f6
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1680: holds an earlier sha256 of src/trader/config/keys.py (ab03a6b2400b...), committed is 86a5bda955fe...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1999: holds an earlier sha256 of tests/unit/config/test_posture_and_phase_gate.py (9a9f898e8f90...), committed is b4d3d74f1c60...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:2036: holds an earlier sha256 of tests/unit/config/test_posture_and_phase_gate.py (9a9f898e8f90...), committed is b4d3d74f1c60...
+ - decision only on this branch (DECISIONS-ON-MAIN-20261127): readme-answers section '## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201' is not on origin/main; commit the same decision text to main first

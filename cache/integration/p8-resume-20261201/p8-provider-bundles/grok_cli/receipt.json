@@ -1,0 +1,106 @@
+{
+  "builder_stable": true,
+  "builds": [
+    {
+      "builder_report": {
+        "artifact_preparation_complete": true,
+        "bundle_bytes": 117481143,
+        "bundle_sha256": "e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912",
+        "candidate_installed_tree_sha256": "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+        "decoded_binary_bytes": 160670952,
+        "decoded_binary_measured": true,
+        "decoded_binary_sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+        "decoded_elf_header": "7f454c460201010000000000000000000200b70001000000006b3a02000000004000000000000000a89f93090000000000000000400038000a00400015001400",
+        "decoded_provenance": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+        "executed": false,
+        "format": "trader.cli-bundle.v1",
+        "installable": false,
+        "installed": false,
+        "installed_tree_format": "brain.cli.tree.v1",
+        "installed_tree_measured": false,
+        "open_reason": "INSTALLATION_AND_RUNTIME_OPEN",
+        "payload_encoding": "brotli",
+        "provider": "grok_cli",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 209500160,
+        "tar_sha256": "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0",
+        "tree_sha256": "a6a4dc104ad0f948d334281bdee54e1a42cc9e12b5f24c94c6bc5c1335c7deb7",
+        "version": "1.0.52"
+      },
+      "bytes": 117481143,
+      "exit": 0,
+      "file": "build-1.tar.gz",
+      "finished_utc": "2026-12-01T00:50:52.264381+00:00",
+      "sha256": "e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912",
+      "started_utc": "2026-12-01T00:50:37.781441+00:00"
+    },
+    {
+      "builder_report": {
+        "artifact_preparation_complete": true,
+        "bundle_bytes": 117481143,
+        "bundle_sha256": "e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912",
+        "candidate_installed_tree_sha256": "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+        "decoded_binary_bytes": 160670952,
+        "decoded_binary_measured": true,
+        "decoded_binary_sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+        "decoded_elf_header": "7f454c460201010000000000000000000200b70001000000006b3a02000000004000000000000000a89f93090000000000000000400038000a00400015001400",
+        "decoded_provenance": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+        "executed": false,
+        "format": "trader.cli-bundle.v1",
+        "installable": false,
+        "installed": false,
+        "installed_tree_format": "brain.cli.tree.v1",
+        "installed_tree_measured": false,
+        "open_reason": "INSTALLATION_AND_RUNTIME_OPEN",
+        "payload_encoding": "brotli",
+        "provider": "grok_cli",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 209500160,
+        "tar_sha256": "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0",
+        "tree_sha256": "a6a4dc104ad0f948d334281bdee54e1a42cc9e12b5f24c94c6bc5c1335c7deb7",
+        "version": "1.0.52"
+      },
+      "bytes": 117481143,
+      "exit": 0,
+      "file": "build-2.tar.gz",
+      "finished_utc": "2026-12-01T00:51:05.156003+00:00",
+      "sha256": "e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912",
+      "started_utc": "2026-12-01T00:50:52.359697+00:00"
+    }
+  ],
+  "equal_bytes": true,
+  "finished_utc": "2026-12-01T00:51:05.547383+00:00",
+  "inputs": {
+    "artifact": {
+      "bytes": 160670952,
+      "path": "grok-1.0.52/grok-linux-arm64.decoded.data",
+      "sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+    },
+    "npm-platform": {
+      "bytes": 48810712,
+      "path": "grok-1.0.52/grok-linux-arm64-1.0.52.tgz",
+      "sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06"
+    },
+    "npm-wrapper": {
+      "bytes": 5507,
+      "path": "grok-1.0.52/grok-1.0.52.tgz",
+      "sha256": "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98"
+    }
+  },
+  "inputs_stable": true,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "provider": "grok_cli",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "scope": "offline laptop artifact reproduction; no installation, activation, vendor execution or native qualification",
+  "source": {
+    "builder_blob": "8c3183e5142792d41f9390a8fa9f9728adc52d84",
+    "builder_path": "scripts/deploy/build_pinned_cli_bundle.py",
+    "builder_sha256": "363d022dae6beb02631a33a23708116bbc6ae4e24e9581c3c793472a5cddc1b8",
+    "head": "7254d3fb0f98277821878d8c26e3f4a7766a2160",
+    "tree": "2bc33fb733c2acb33513778ceae22525609835e2"
+  },
+  "started_utc": "2026-12-01T00:50:37.781211+00:00",
+  "status": "MATCH"
+}

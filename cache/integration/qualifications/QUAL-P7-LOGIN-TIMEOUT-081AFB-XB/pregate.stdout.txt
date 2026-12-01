@@ -1,0 +1,26 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 3e4540e1dbc658a4eb3bd9a6d7bfcebc4fcd3eb0 merge-base 3e4540e1d, HEAD 081afb101, 1 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-081afb101e-b1i3atv2
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=081afb101e
+PREGATE RED:
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+      --> tests\unit\deploy\test_brain_spawn_helper.py:1530:38
+       |
+  1529 |         prefix += (
+       -             "grandchild = os.fork()\n"
+       -             "if grandchild == 0:\n"
+       -             "    signal.pause()\n"
+       -             "    sys.exit(0)\n"
+  1530 +             "grandchild = os.fork()\nif grandchild == 0:\n    signal.pause()\n    sys.exit(0)\n"
+  1531 |         )
+       |
+  
+  1 file would be reformatted
+ - mypy --strict:
+  tests\unit\deploy\test_brain_spawn_helper.py:2206: error: Unexpected keyword argument "cancel" for "_pty_script"  [call-arg]
+  tests\unit\deploy\test_brain_spawn_helper.py:2468: error: Unexpected keyword argument "cancel" for "_pty_script"  [call-arg]
+  Found 2 errors in 1 file (checked 1 source file)
+ - decision only on this branch (DECISIONS-ON-MAIN-20261127): readme-answers section '## 2026-12-01 - P7-CLOSURE-TEST2-20261201' is not on origin/main; commit the same decision text to main first

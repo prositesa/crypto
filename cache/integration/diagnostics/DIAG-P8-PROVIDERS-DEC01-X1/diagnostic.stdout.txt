@@ -1,0 +1,62 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_ollama_adapter.py tests/unit/brain/test_prep_kimi.py tests/unit/deploy/test_build_ollama_model_bundle.py tests/unit/deploy/test_verify_ollama_model_bundle.py tests/architecture/test_tripwires.py
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+....................................................F................... [ 37%]
+........................................................................ [ 50%]
+........................................................................ [ 62%]
+.................................F..................................F... [ 75%]
+F....................................................................... [ 87%]
+........................................................................ [100%]
+==================================== ERRORS ====================================
+___________ ERROR collecting tests/unit/brain/test_ollama_adapter.py ___________
+'asyncio' not found in `markers` configuration option
+=================================== FAILURES ===================================
+____________ test_qwen_projector_control_detects_the_removed_check _____________
+tests/unit/deploy/test_build_ollama_model_bundle.py:1492: in test_qwen_projector_control_detects_the_removed_check
+    assert _outcome(mutant, inputs, QWEN) == "BUILT"
+E   AssertionError: assert 'PIN_TABLE' == 'BUILT'
+E     
+E     - BUILT
+E     + PIN_TABLE
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+tests/architecture/test_tripwires.py:448: in test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    assert _render(apply_grants(stream, allowed)) == []
+E   assert ["src/trader_harness/providers/local/ollama.py:34 [SCOPE-STREAM] literal 'POST'"] == []
+E     
+E     Left contains one more item: "src/trader_harness/providers/local/ollama.py:34 [SCOPE-STREAM] literal 'POST'"
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_harness/providers/local/ollama.py:34 [SCOPE-STREAM] literal '
+E     +     "'POST'",
+E     + ]
+________ test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant _________
+tests/architecture/test_tripwires.py:1231: in test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+    assert len(rows) == len(exempt)
+E   assert 3 == 2
+E    +  where 3 = len([Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'original_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'signed_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader_harness/providers/local/ollama.py', rule='SCOPE-STREAM', detail="literal 'POST'", document='.cache/brain-design/PLAN.md B14; HTTP row 423', reason='Only POST to the fixed 127.0.0.1:11434/api/generate endpoint.')])
+E    +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'original_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'signed_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it')))
+________ test_the_early_brain_packages_are_new_exist_and_name_the_plan _________
+tests/architecture/test_tripwires.py:1282: in test_the_early_brain_packages_are_new_exist_and_name_the_plan
+    assert BRAIN_PLAN in text, name
+E   AssertionError: trader_harness.providers.kimi
+E   assert '.cache/brain-design/PLAN.md' in '"""Kimi Code CLI provider. The brain plan B14 defines its pre-call tool policy."""\n'
+=========================== short test summary info ============================
+ERROR tests/unit/brain/test_ollama_adapter.py - Failed: 'asyncio' not found i...
+FAILED tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+FAILED tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan
+4 failed, 572 passed, 1 error in 222.45s (0:03:42)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T00:35:47.079436+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124884, "steps": {"snapshot": {"exit": 0, "seconds": 72.3, "tail": "{\"files\": 2797, \"directories\": 212, \"skipped\": 0}", "files": 2797, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 224.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "failed": 4, "passed": 572}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ollama_adapter.py", "kind": "collect", "fingerprint": "cba60d797c4b17762e2be7829f5f9e3d882ce82ec7c0de06d0c99037870eee9b", "lines": ["'asyncio' not found in `markers` configuration option"]}, {"id": "tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check", "kind": "failed", "fingerprint": "24bc2a432e3db33cb26082dab617ff90e882c4424b2be9c3ca66f7881fde18f5", "lines": ["E   AssertionError: assert 'PIN_TABLE' == 'BUILT'", "E", "E     - BUILT", "E     + PIN_TABLE"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "60994442296ca117279dfe6538b21875acf56b13196aabf87628448d30613a95", "lines": ["E   assert [\"src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal 'POST'\"] == []", "E", "E     Left contains one more item: \"src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal 'POST'\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_harness/providers/local/ollama.py:N [SCOPE-STREAM] literal '", "E     +     \"'POST'\",", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant", "kind": "failed", "fingerprint": "1d88bcf4b3d683fa885f5c11306712c8753450f0a9d8df687888cb97618b83ba", "lines": ["E   assert 3 == 2", "E    +  where 3 = len([Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; n", "E    +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; n"]}, {"id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan", "kind": "failed", "fingerprint": "cdbac464f06ea53919450cc469e9553fab0f32dbfd8b2aad428008d025408b37", "lines": ["E   AssertionError: trader_harness.providers.kimi", "E   assert '.cache/brain-design/PLAN.md' in '\"\"\"Kimi Code CLI provider. The brain plan B14 defines its pre-call tool policy.\"\"\"\\n'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - collect: tests/unit/brain/test_ollama_adapter.py
+  - failed: tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - failed: tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+  - failed: tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan
+RED DIAG-P8-PROVIDERS-DEC01-X1: pytest-B: 6 finding(s)

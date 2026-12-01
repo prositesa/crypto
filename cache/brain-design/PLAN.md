@@ -2071,3 +2071,7 @@ AMENDMENT SIMPLIFY-P6-CLOSURE-20261127 (user 2026-11-27, «اعتمد الكل �
 ### AMENDMENT P7-RESUME-TEST3-20261201
 
 The user resumed P7 on PR204 and assigned trader-test3 (official selector `--target test3`) to its native tests. This replaces the previous P7 pause and test2 allocation, and ends P6 borrowing of test3. See docs/spec/readme-answers.md for the decision, docs/HANDOFF.md for ownership, and PR204's docs/evidence/phase-7/closure-plan.md for remaining work. The historical test2 receipts stay scoped to their original runs. Phase 6 acceptance remains a condition of formal Phase 7 exit. Production release targets follow the existing deployment plan.
+
+### AMENDMENT P7-CLOSURE-TEST2-20261201
+
+Use trader-test2 for new Phase 7 native tests. Historical receipts retain their recorded targets. Start Phase 9 when Phase 6 closure is the remaining blocker for Phase 7. See docs/spec/readme-answers.md, P7-CLOSURE-TEST2-20261201, for the decision and PR204 for current evidence.

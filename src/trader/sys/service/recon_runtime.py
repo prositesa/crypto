@@ -553,8 +553,7 @@ class NativeLocalStateSource:
         self._management_capture = _ManagementCapture(
             request_ref, producer_ref, deadline_ns, bridge
         )
-        await jobs.collect(deadline_ns=deadline_ns)
-        receipt = self.completed_management_capture(request_ref=request_ref)
+        receipt = await self.collect_management_capture(request_ref=request_ref)
         if receipt.expired:
             raise TimeoutError("RECON_MANAGEMENT_ORIGINAL_DEADLINE_EXPIRED")
         return receipt

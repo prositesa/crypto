@@ -248,6 +248,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         )
                     )
                     assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert owner._owned_jobs is not None
+                    assert not owner._owned_jobs._collect_lock.locked()
                     with pytest.raises(NativeReconHeldError, match="ORIGINAL_REQUEST_BUSY"):
                         await capture(
                             producer=producer,

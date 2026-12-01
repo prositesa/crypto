@@ -664,6 +664,13 @@ class _ServicePrimary:
             raise self.body.primary from error
 
 
+def _raise_runtime_failures(errors: Sequence[BaseException]) -> None:
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup("service native runtime failures", errors)
+
+
 async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
     settings: Settings,
     ports: ServicePorts,
@@ -683,8 +690,33 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
     owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
     primary = _ServicePrimary()
+    runtime_failures: list[BaseException] = []
+    loop = asyncio.get_running_loop()
+
+    def receive_failure(error: BaseException) -> None:
+        if isinstance(error, asyncio.CancelledError):
+            return
+        if all(previous is not error for previous in runtime_failures):
+            runtime_failures.append(error)
+        resources.stopping = True
+        try:
+            if ports.bootstrap is not None:
+                ports.bootstrap.revoke()
+        except BaseException as retirement:  # noqa: BLE001 -- Retain the actual revocation failure for the service caller.
+            if all(previous is not retirement for previous in runtime_failures):
+                runtime_failures.append(retirement)
+        finally:
+            halted.set()
+
+    def runtime_failed(error: BaseException) -> None:
+        # Seed callbacks may originate on the retained worker. Only this loop
+        # mutates admission/lifetime state; the original failure object is kept.
+        loop.call_soon_threadsafe(receive_failure, error)
+
     try:
         with primary:
+            if ports.bootstrap is not None:
+                ports.bootstrap.bind_runtime_failure(runtime_failed)
             installed = _signals(halted, enabled=install_signals)
             path = settings.bootstrap.ipc_socket_path()
             if path is None:
@@ -866,6 +898,7 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
             shutdown.callback(heartbeat.close)
             await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+            _raise_runtime_failures(runtime_failures)
             return EXIT_OK
     finally:
         with _ServicePrimary(primary):
@@ -882,6 +915,8 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                 finally:
                     for signum in installed:
                         asyncio.get_running_loop().remove_signal_handler(signum)
+            if primary.primary is None:
+                _raise_runtime_failures(runtime_failures)
 
 
 @dataclass(frozen=True, slots=True)

@@ -69,3 +69,64 @@ def test_native_failure_halts_service_and_preserves_original_after_owned_cleanup
         # Keep the real preflight/Store owners retired on a failed assertion too.
         asyncio.run(bootstrap.reap())
         store.close()
+
+
+@pytest.mark.parametrize("native_primary", [False, True])
+@pytest.mark.parametrize("late_origin", ["vault", "writer"])
+def test_native_error_during_cleanup_remains_visible_with_the_original_primary(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    native_primary: bool,
+    late_origin: str,
+) -> None:
+    settings = settings_at(tmp_path)
+    clock = SystemClock()
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    events: list[str] = []
+    ports = replace(make_ports(events, clock=clock), store=store, bootstrap=bootstrap)
+    wiring = cast("FakeWiring", ports.wiring)
+    original = OSError("declared original native or startup failure")
+    late = OSError("declared native failure during owned cleanup")
+
+    async def start() -> None:
+        if not native_primary:
+            raise original
+        handler = bootstrap._runtime_failure_port
+        assert handler is not None
+        handler(original)
+        notified = asyncio.Event()
+        asyncio.get_running_loop().call_soon(notified.set)
+        await notified.wait()
+
+    async def scenario() -> None:
+        with monkeypatch.context() as patch:
+            patch.setattr(wiring.hub, "start", start)
+            close = ports.vault.close if late_origin == "vault" else store.close
+
+            def late_close() -> None:
+                close()
+                handler = bootstrap._runtime_failure_port
+                assert handler is not None
+                handler(late)
+
+            patch.setattr(ports.vault if late_origin == "vault" else store, "close", late_close)
+            with pytest.raises(
+                OSError, match="declared original native or startup failure"
+            ) as caught:
+                await asyncio.wait_for(
+                    app.run_service(settings, ports), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+            assert caught.value is original
+            cause = original.__cause__
+            assert cause is late or (
+                isinstance(cause, BaseExceptionGroup) and late in cause.exceptions
+            )
+            assert bootstrap.workers_retired
+            assert store._closed
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        asyncio.run(bootstrap.reap())
+        store.close()

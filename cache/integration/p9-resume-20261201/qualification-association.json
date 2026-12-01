@@ -506,5 +506,75 @@
     "tests_or_qualification_claimed": false,
     "phase_accepted": false,
     "remaining_owner_work": "P6 actual durable recovered-position producer/state_ver and normal Risk/OMS management adapter; P9 bounded existing BrainRuntime/health review contract."
+  },
+  "integrated_primitives_diagnostics": {
+    "prior_association_sha256": "4af4ecdfd570a044fb915ce7d5dac5888c4efb46c9aca0dcc5746e94366580d9",
+    "runs": [
+      {
+        "label": "DIAG-P9-INTEGRATED-B08D-XB",
+        "status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "source": "b08d8c0d2343a6bb0b4b4c7953ef02e81df715a8",
+        "verdict": "RED",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 287
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_decision_routes.py::test_route_withdraws_after_actual_session_detach_or_negative_status[session]",
+              "kind": "failed",
+              "fingerprint": "6ba3095c2f068d879f10935733b6ac1dfe0253bf7ee2848c2bcfe2410cb42793",
+              "lines": [
+                "E   trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_UNAVAILABLE"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "step_seconds": 124.5,
+        "metadata_sha256": "4bb1d9262324a05be9a33b2818c849d6efbce0fefbc20e8b43af8a30f7e3c29a",
+        "archive_sha256": "4d484cc37550188863b098b382493a43233373246c4b43cf6ea809ced046c211",
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-INTEGRATED-B08D-XB.zip",
+        "source_clean_and_unchanged": true,
+        "qualified": false,
+        "phase_accepted": false,
+        "duplicate_case_files": "NOT_REMOVED",
+        "cleanup_attempted": false
+      },
+      {
+        "label": "DIAG-P9-ROUTE-9D731-REPAIR-XB",
+        "status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "source": "9d7310612d46bf2444e0d52b9073d2fba7e3316f",
+        "verdict": "GREEN",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 13
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "step_seconds": 21.8,
+        "metadata_sha256": "3cb8d7a8026c3633b204eb9aa40ed39f59ee6a9da935452cfd72ad31bc6f9bcb",
+        "archive_sha256": "079af91002a28f2e6943d241d7835a609ed65b681a77f39c7982c680ef51ff5f",
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-ROUTE-9D731-REPAIR-XB.zip",
+        "source_clean_and_unchanged": true,
+        "qualified": false,
+        "phase_accepted": false,
+        "duplicate_case_files": "NOT_REMOVED",
+        "cleanup_attempted": false
+      }
+    ],
+    "measured_cause": "One stale test oracle expected None after real detach; actual runner_session raises RUNNER_UNAVAILABLE. The second reported finding is the pytest step exit, not another defect.",
+    "test_repair": "6271d83bb118216d60e3e504b0a67e9eba4e5564",
+    "prose_carrier": "9d7310612d46bf2444e0d52b9073d2fba7e3316f",
+    "product_src_equal": true,
+    "preservation": "Original287 passes and1 failure remain on b08; successor13-pass affected file is not summed with overlapping old cases and is not formal qualification."
   }
 }

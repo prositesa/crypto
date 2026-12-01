@@ -1,0 +1,187 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review, FinBERT explicit HF state-loader compatibility continuation",
+  "reviewer": "/root/p10_integrated_review",
+  "utc": "2026-12-01T13:39:40.119637+00:00",
+  "source_verdict": "CLOSED0_FOR_BOUNDED_HF_STATE_LOADER",
+  "findings_in_new_delta": [],
+  "binding": "EXACT_COMMITTED_BLOBS_MATCH_REVIEWED_BYTES",
+  "reviewed_base_head": "4fe4a1355668bc80e78516670bc6df6c8df5085c",
+  "sha256": {
+    "src/trader_lab/finbert.py": "0bdf6bd2612254c48fc4f1181be39e500f928d7f682b3469865b94e33ba57fa5",
+    "tests/unit/intel/test_news_sentiment.py": "f1801d6461e4f4e347d5dbf4fc04ed3a78a96ad25c364eefe41a37048cc0898b",
+    "src/trader_lab/chronos.py": "0277161de579731c1730b1a16269d1578f6fc51f951b6971e98ea31d60d1f55e",
+    "src/trader/intel/news_sentiment.py": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+    "docs/evidence/phase-10/report.md": "151f0409576723e7e7d1cda864bf2b9794e67ece31f4b4b57e19610903c29ee1"
+  },
+  "resolved": [
+    "Pinned HF4.57.1 BERT registers position_ids/token_type_ids as nonpersistent buffers. Its pretrained-model loader accounts for known registered buffer state, whereas direct strict Torch state admission has a different accepted-state contract.",
+    "Known BertForSequenceClassification.from_pretrained receives None, the verified BertConfig and unchanged exact named CPU safetensors state. No directory-driven PEFT/base-model selection, state-key drop/custom ignore or remote-code path is introduced.",
+    "FP32, local_files_only, tokenFalse, trust_remote_codeFalse, use_safetensorsTrue, ignore_mismatched_sizesFalse and all four required present/empty-list loading report fields precede explicit CPU/FP32/eval admission. No device_map/accelerate requirement added.",
+    "ABI spy retains known upstream buffer plus learned-weight marker unchanged;12 field-missing/nonempty/mistyped controls and2 original-exception controls preserve fail-closed/error visibility. They are not real HF/native compatibility evidence."
+  ],
+  "unchanged_behavior": {
+    "Core_prefilter_entire_bytes": true,
+    "prior_async_pipeline_test_prefix_entire_bytes": true,
+    "Chronos_executable_AST_header_only_change": true,
+    "deadline_cancel_completed_result_audit_and_numeric_inference": "UNCHANGED"
+  },
+  "primary_api_evidence": [
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/bert/modeling_bert.py#L132",
+      "fact": "Known BERT nonpersistent buffer declarations, without an assumption about the published Prosus tensor key."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_utils.py#L1318",
+      "fact": "Generic loader handles registered buffers in loaded-state diagnostics; no project ignore override."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_utils.py#L4282",
+      "fact": "None+explicit config/state route; loading-info fields and no-device-map CPU route supported by pinned primary code."
+    }
+  ],
+  "known_open_integration": [
+    "Actual tiny upstream HF fixture with the maintained qualified runtime is UNRUN; source/ABI review does not prove native compatibility.",
+    "Published Prosus metadata512I64 does not identify its exact tensor key. Exact acquired model load and numerical/native qualification remain OPEN; no weight blob downloaded or inferred.",
+    "Maintained isolated Lab dependency/lock/admission, supervised worker IPC/retirement, FinBERT compatible licence/assets, model CPU/RSS/latency and P9 consumers remain OPEN."
+  ],
+  "prior_placement_DIAG": {
+    "head": "4fe4a1355668bc80e78516670bc6df6c8df5085c",
+    "tree": "3ded3f209041cc7c3279e97f22f99ab6c4f39234",
+    "outcomes": {
+      "passed": 113
+    },
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "2818754cae2dc6a241e31f07c1f24dbca304740706126089d296b396d8afc942",
+    "raw_log_sha256": "447ef5880dd0b1ebf3a5bfbc36ec49e5720ac0e080480764d0c7a8aecb9b4673",
+    "scope": [
+      "tests/unit/domain/test_chronos_forecast.py",
+      "tests/unit/intel/test_chronos.py",
+      "tests/unit/intel/test_news_sentiment.py",
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+    ],
+    "association": "Applies only to original4fe placement inputs. New loader tests require their affected successor DIAG; no old receipt is relabelled."
+  },
+  "qualification": "Affected successor Linux x86 DIAG passed39/39, zero failures/skips/deselections, exact boundeef source clean/unchanged and official owned cleanup verified. DIAGNOSTIC_NOT_QUALIFYING. Whole model/source/P10 qualification OPEN; original R2RED remains RED. Maintained worker profile/admission/IPC, actual tiny HF/Prosus native loads and licence/assets remain OPEN.",
+  "windows_product_or_library_execution": false,
+  "source_edits_by_reviewer": false,
+  "report_sha256_before_final_explanatory_paragraph": "70a644cbee0d220e579dbaeb2beaa62bf72ea8f7125c5865b7cd3cd85f6202c4",
+  "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+  "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+  "binding_verified_utc": "2026-12-01T13:55:20.197768+00:00",
+  "saved_review_sha256_before_binding": "dea89601baa4b3dcbe904756c77a6b7cb1662a47d012aa32194b969acfc1b683",
+  "product_commit": "071a65a3c7ad185d16df1064991e2883d7d7eba4",
+  "main_merge_parent": "45189260522954270c77c550b969d04709abc940",
+  "coordination_merge": "Ordinary current-main merge changes HANDOFF/readme-answers only; no P10 executable delta from reviewed source commit.",
+  "final_report_consistency": "New explanatory HF paragraph correctly states no directory state selection, no custom ignored keys, four fail-closed loading report fields, unknown published tensor key, actual model loading OPEN and ABI fixtures distinct from actual HF execution. Original4fe113-case diagnostic and successor affected diagnostic remain separate.",
+  "successor_hfstate_DIAG": {
+    "label": "DIAG-P10-FINBERT-HFSTATE-XB",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+    "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+    "scope": [
+      "tests/unit/intel/test_news_sentiment.py"
+    ],
+    "outcomes": {
+      "passed": 39
+    },
+    "failures": [],
+    "skips": {},
+    "deselected": 0,
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "tracked_index_sha256": "fd4f8df8d4fd77aee9b63334f10f874f507dc07d5cfe7c2f606d6b27cc0a6d62",
+    "results_metadata_sha256": "038c2dfb48419eb1dfcde3b18e855fa1b7a506f859a4340d5bf1a605d41ee497",
+    "archive_sha256": "39f21bd74190738cd78bae24e080e6a3d8d911160f5b34438059d7c07133624c",
+    "archive_members": 8,
+    "archive_crc": "VERIFIED",
+    "all_member_hashes_match_metadata": true,
+    "raw_log_member": "linux-gate/run-0001/pytest-B.log",
+    "raw_log_sha256": "db08c1a727a7c3f5142f3dc33be1991886524c8a1bf6806e3db574d31c4e42f9",
+    "selected_scope_association_sha256": "990e2323adaca359cf361be3eecab4e1dcb738f4e0f420c4112943c8dfd27e42",
+    "owned_cleanup": "Official cleanup recorded; source absent and no worktree registration independently confirmed.",
+    "association": "Only affected news_sentiment direct tests on exacteef. Prior4fe113-case DIAG remains a distinct earlier record; no actual HF/native model/runtime qualification follows."
+  },
+  "evidence_updated_utc": "2026-12-01T14:04:13.885309+00:00",
+  "review_sha256_before_evidence_update": "f8bc132da89f8c0577293de097a6f5d7d2138b63f296e87fdf6464e9253aee75",
+  "current_docs_only_carrier": {
+    "head": "c24af8c681a66d2b31f51298b46ec6b0da28c160",
+    "tree": "f3a5e50be76fe46de2d37480488d0e0b7c961d08",
+    "source_and_test_binding_preserved": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+    "changed_paths_only": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-10/report.md"
+    ],
+    "record_sha256": {
+      "docs/HANDOFF.md": "944ff05a31075541d4d40ce3661ac5e541df7b40f8a729aea0e1d2a7f418ea3f",
+      "docs/evidence/phase-10/report.md": "7217b0646ce3f0a8c9e98d26e1adee3f8a8e3bff92c5640499c9c6c7cb09b19a"
+    },
+    "association": "Code/tests are byte-identical to actual tested eef source. New report truthfully adds39PASS DIAG evidence while keeping4fe113 separate and qualification/real HF/native/profile/IPC OPEN. Tests were not run at carrier and no receipt is relabelled."
+  },
+  "current_carrier_verified_utc": "2026-12-01T14:05:28.058325+00:00",
+  "review_sha256_before_carrier_association": "af93ded2b817ead3be8d6487a364571a1de33573ad0416fa96b8391dd278b2fc",
+  "current_review_verdict": "CLOSED0_FOR_BOUNDED_RUNTIME_MANIFEST_IDENTITY_PROPAGATION",
+  "current_review_binding": "EXACT_COMMITTED_RUNTIME_IDENTITY_BLOBS_MATCH_REVIEWED_BYTES",
+  "runtime_identity_continuation": {
+    "review": "Same integrated review; actual previously dropped manifest identity now survives producer to usable evidence, wire record, late audit and completed cancellation partial.",
+    "reviewer": "/root/p10_integrated_review",
+    "utc": "2026-12-01T14:39:42.658290+00:00",
+    "source_verdict": "CLOSED0_FOR_BOUNDED_RUNTIME_MANIFEST_IDENTITY_PROPAGATION",
+    "binding": "EXACT_COMMITTED_BLOBS_MATCH_REVIEWED_BYTES",
+    "base_head": "352252c3f17c45ad22bd2d9485d821aae72c9c41",
+    "sha256": {
+      "src/trader_domain/news_sentiment.py": "fd58dd6d6a5523bf0854f2d4e1683e7559b1f7222403f8e139f15a322e570534",
+      "src/trader_lab/finbert.py": "3a1824629b4e79072fad5e828304d56d872e3acc4e67f30cfe0d275bd950165a",
+      "tests/unit/domain/test_news_sentiment.py": "91fb479140f6a14aecc3339c8472b270df59183bd933ec06107ce13b4e155a99",
+      "tests/unit/intel/test_news_sentiment.py": "a4afff681241a4d57150e7f06ba601001efb0d767c99d451a5db459e77de7c9b"
+    },
+    "unchanged_core_prefilter_sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+    "findings": [],
+    "checked": [
+      "Runtime SHA is a required native validated field on LogitObservation and SentimentEvidence, with no compatibility default or fake production hash.",
+      "CpuBackend forwards its actual stored manifest.sha256 identity; classified_evidence copies the observation field and to_record includes it. NewsAnalystDelivery serializer therefore preserves it automatically.",
+      "Audit retains the same immutable LogitObservation and its runtime field, without duplicate independently editable state.",
+      "All request/ref/input identity, original cutoff/deadline/completion/label/numeric and Core cancellation/retirement semantics remain unchanged; no expected-runtime/origin guard or new worker/service is introduced.",
+      "Distinct explicit synthetic runtime identities preserve the same hand-golden scores and request/time coordinates while yielding distinct serialized evidence. Producer-to-record, malformed digest, late audit and returned-completion cancellation controls cover the actual propagation.",
+      "Two arg-type ignores apply only to intentionally malformed object-valued test inputs; no source/type validation is bypassed."
+    ],
+    "unchanged_domain_declaration_AST": [
+      "ClassificationRequest",
+      "SentimentObservationAudit",
+      "observation_audit",
+      "normalized_sentiment",
+      "_validate_observation_binding",
+      "ClassifiedNews",
+      "NewsAnalystDelivery",
+      "_digest"
+    ],
+    "reported_static_checks_by_root": [
+      "Ruff check/format4 GREEN",
+      "AST compile4 GREEN",
+      "strict mypy4 GREEN"
+    ],
+    "reviewer_executed_product_tests": false,
+    "qualification": "New runtime identity exact799 source is source-reviewed CLOSED0; affected Linux DIAG of the two test modules is PENDING. Old eef39PASS and4fe113PASS stay on original heads; no whole-source/profile/IPC/native/phase qualification inferred.",
+    "known_open": [
+      "Declared loaded manifest identity is not installed-provider/wheel/native qualification.",
+      "Maintained isolated Lab profile/lock/admission and supervised IPC/retirement remain with P6/P8.",
+      "Real HF tiny fixture/Prosus model loading, compatible FinBERT licence/assets, native model resource/latency proof and P9 consumer composition remain OPEN."
+    ],
+    "preserved_prior_canonical_review_sha256": "d747075f2dfab6855799f88892b1d33ef44f96bafa4b0bda4722cfd561a2e181",
+    "allowed_output_only": true,
+    "external_canonical_written_by_reviewer": false,
+    "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+    "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+    "product_commit": "b229cad592eaf1334a35bed75eb4bfc674868b81",
+    "binding_verified_utc": "2026-12-01T14:43:44.881940+00:00",
+    "review_sha256_before_binding": "08eb787a133168c091a6d5e9ac943cbcdfee824dd6c4adc4a90e0ae1188ed2e2",
+    "coordination_merge": "Ordinary current-main bdb inclusion; P10 owner HANDOFF conflict resolved while preserving other owners. Only four owned runtime propagation files are assessed here."
+  },
+  "current_runtime_identity_source": {
+    "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+    "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+    "product_commit": "b229cad592eaf1334a35bed75eb4bfc674868b81",
+    "source_verdict": "CLOSED0_FOR_BOUNDED_RUNTIME_MANIFEST_IDENTITY_PROPAGATION",
+    "qualification": "AFFECTED_DIAG_PENDING_WHOLE_PHASE_OPEN"
+  }
+}

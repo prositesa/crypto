@@ -1,0 +1,9 @@
+tests\unit\position\test_liquidation_binding.py:195: error: Module "trader_domain.manage_liquidation" does not explicitly export attribute "liquidation_price"  [attr-defined]
+src\trader\plans\review_bridge.py:224: error: Unexpected keyword argument "eager_start" for "create_task"  [call-arg]
+src\trader\plans\review_bridge.py:224: note: "create_task" defined in "asyncio.tasks"
+tests\integration\campaigns\test_power_cut_day.py:638: error: "_ReductionFirstOnRecover" has no attribute "_lock"  [attr-defined]
+tests\integration\campaigns\test_power_cut_day.py:667: error: "_RefireOnRecover" has no attribute "_lock"  [attr-defined]
+tests\integration\campaigns\test_crash_day_faults.py:1017: error: "_RefireOnRecover" has no attribute "_lock"  [attr-defined]
+tests\integration\campaigns\test_crash_day_faults.py:1028: error: "_ReductionFirstOnRecover" has no attribute "_lock"  [attr-defined]
+tests\integration\campaigns\test_crash_day_faults.py:1048: error: "_StaleExitDroppedOnRecover" has no attribute "_lock"  [attr-defined]
+Found 7 errors in 4 files (checked 103 source files)

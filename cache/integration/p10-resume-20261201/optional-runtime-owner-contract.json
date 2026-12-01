@@ -1,0 +1,287 @@
+{
+  "schema": "p10.optional-runtime-owner-contract.v1",
+  "status": "OPEN_WORKER_PROFILE_ADMISSION_AND_IPC_SOURCE_PLACEMENT_COMPLETE_DIAG_ONLY",
+  "utc": "2026-12-01T12:27:09.821556+00:00",
+  "author": "/root/p10_first_failure",
+  "parent_owner": "Root Codex e4de / win-naji / P10 PR45",
+  "assessed_model_head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "staging_head_observed": "ec48fc4a9cb334fa599d895519da417e99f62668",
+  "measured_failure": {
+    "run": "QUAL-P10-MODELS-R2-XB",
+    "overall_status": "RED",
+    "outcomes": {
+      "passed": 1637,
+      "failed": 3
+    },
+    "node": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "rule": "IMP-3",
+    "failure_fingerprint": "14184c5dc3be816d179bfc70ecd6e2b21beb54659ba5adeaadfd4acbacf3d00b",
+    "cause": "Both concrete CPU engines live below src/trader so owner_package assigns Core, whose core.lock lacks these providers. AST collection sees literal import_module calls inside lazy constructors. Baseline installed_distributions has no torch/transformers/chronos/safetensors provider; installing packages alone would still fail Core lock-closure admission.",
+    "rule_paths": [
+      "tests/architecture/rules/imports.py:51",
+      "tests/architecture/rules/imports.py:118",
+      "tests/architecture/rules/imports.py:134",
+      "tests/architecture/rules/imports.py:169",
+      "tests/architecture/rules/imports.py:177"
+    ],
+    "current_optional_override": "NONE; current rule has no declared optional worker/runtime distribution resolver",
+    "current_scope_note": "Original c4caf R2 B remains RED. Source placement has since moved CPU engines into Lab; maintained optional-worker dependency/provider admission and actual worker IPC are still OPEN. DIAG113 did not run IMP-3 and does not close it."
+  },
+  "authority": {
+    "original_pr": 246,
+    "original_ref": "origin/cursor/local-brains-add-20261201-9eaa",
+    "original_head": "e2379eb1ae091d6b08b06cd6f741afd4c5b3aedd",
+    "exact_restriction": "This decision does not authorize a download, an enablement, a config-default change, a provider sign-in, a paid request, LIVE, or a RouterOS act.",
+    "scope_interpretation": "The word download is not limited to model weights; this sentence is a non-grant, not a permanent ban on separately authorized work. Mandatory P10 build covers routine source/declaration choices, not automatic asset/wheel acquisition or default enablement. Existing lawful qualified cache or separate acquisition authority can be reused. No new routine implementation confirmation is requested.",
+    "current_decision": "docs/spec/readme-answers.md P10-FINBERT-CHRONOS-CONFIRMED-20261201 expressly preserves original download/enablement/default restrictions",
+    "supply_chain": [
+      "pyproject.toml:1-8 exact dependency/maintenance policy",
+      "docs/SECURITY.md:348 hash-pinned wheels and maintenance",
+      "deps/README.md native resolution and exact manifest"
+    ]
+  },
+  "current_files": [
+    {
+      "path": "src/trader_lab/chronos.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "sha256": "0277161de579731c1730b1a16269d1578f6fc51f951b6971e98ea31d60d1f55e",
+      "role": "Whole synchronous worker-local Chronos module; includes shared RuntimeWheel/CPU_TORCH_VERSION"
+    },
+    {
+      "path": "src/trader_lab/finbert.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "sha256": "0bdf6bd2612254c48fc4f1181be39e500f928d7f682b3469865b94e33ba57fa5",
+      "role": "Synchronous FinBERT manifest/file verification/known exact-state loader/inference; imports only DOMAIN and Lab"
+    },
+    {
+      "path": "src/trader/intel/news_sentiment.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+      "role": "Core async ClassificationPort/prefilter; no Lab implementation import"
+    },
+    {
+      "path": "src/trader_domain/news_sentiment.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "sha256": "daa2e0ea272ad14856e6608ca6802975100314c0babba6eb1e2f4fbdfc6bc0ed",
+      "role": "Existing pure request/result/sentiment DATA"
+    },
+    {
+      "path": "src/trader_domain/chronos_forecast.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "sha256": "2cef07269854536ec1ec85bca435a72d88bac8acdcecd3cb87d1b958ea6caab3",
+      "role": "Existing pure causal forecast DATA and canonical linear-quantity admission"
+    }
+  ],
+  "recommended_minimal_namespace": {
+    "reuse": "trader_lab is the existing numerical-worker source namespace; this placement is implemented, not proof that a concrete numerical worker transport/runtime is admitted.",
+    "move": "COMPLETE at8bd66f534d/4fe4a13556: entire synchronous Chronos module is src/trader_lab/chronos.py; FinBERT CPU manifest/verifier/loader/inference is src/trader_lab/finbert.py; Core retains only async ClassificationPort/prefilter over existing DOMAIN DATA.",
+    "shared_data": "RuntimeWheel and CPU_TORCH_VERSION stay shared inside Lab (trader_lab.chronos ->trader_lab.finbert). Core has no manifest consumer requiring them; no new DOMAIN record or Core-to-Lab implementation import is needed.",
+    "new_service_or_manager": false,
+    "no_existing_ipc_claim": "Existing supervised worker infrastructure is reusable, but current generation-only BrainRunner/InvocationSession cannot already invoke classifier calls."
+  },
+  "dependency_contract": {
+    "required": "Real isolated lab/model-worker exact lock closure, complete x86/aarch64 wheel hashes, releases/ages/licences and import-to-distribution metadata. Optional source is checked against its declared worker environment; actual installed-provider/native proof stays OPEN until installed there. Core guard stays strict.",
+    "baseline_caveat": "scripts/lock.py _resolve_all lines672-679 unions every ordinary extra into root requirements.lock/dev; merely naming a new optional extra would pull dependencies into baseline.",
+    "existing_reuse": "scripts/lock.py Layout(root) and --root maintain separate pyproject/lock output paths only (Layout85-121; options1205; Layout construction1232). This is not package-index selection. No resolve/install performed.",
+    "not_a_fix": [
+      "Nonliteral/obfuscated imports",
+      "Injected variables to hide dependencies from AST",
+      "Missing-provider allowlist",
+      "Fake installed distributions",
+      "A manifest with no maintained dependency closure",
+      "Adding all model dependencies to Core to silence the failure"
+    ],
+    "current_source_pins": "CPU Torch2.9.1+cpu and Chronos forecasting2.3.2 are source expectations; a caller RuntimeWheel record is not actual installed/qualified runtime evidence.",
+    "cpu_source_support_gap": {
+      "status": "MEASURED_STATIC_TOOL_CAPABILITY_GAP_NOT_A_RESOLVER_RUN",
+      "required_pin": "torch==2.9.1+cpu",
+      "root_layout": "Separate --root profile is supported and avoids _resolve_all ordinary-extra union into Core/baseline.",
+      "missing_source_plumbing": "resolve_command394-425 invokes pip --isolated without index-url/extra-index-url/find-links options or a CPU-index parameter. Current Docker/router runtime-dev installers likewise have no CPU-source override. A maintained explicit source/index extension and its real installer path require the existing dependency/tool maintainer.",
+      "direct_url_not_supported_profile": "read_groups470-478 forwards raw requirement text so pip itself might accept a PEP508 URL, but exact-pin regex182-186 and check_pyproject963-982 reject URLs/markers/extras; tests/unit/scaffold/test_lock.py:118 has a URL-refusal control. Do not use URL or environment-variable shortcuts.",
+      "native_resolution": "resolve_arch696-715 requires actual matching Linux x86_64/aarch64, CPython3.14 and glibc2.41. --hold-from does not add new closure members; --change-pin is for one existing pure wheel. No Windows/emulated resolution is supported.",
+      "owner_return": "Explicit maintained public CPU source/index (including install sourcing), isolated worker profile, actual native dual-arch resolution and complete exact wheel hashes/transitive licences/import-provider admission. No actual resolve/install/qualification is claimed.",
+      "conditional_report_question": "If a real pip report retains %2Bcpu in URL filenames, _wheel_pin343-347/parse_wheel_name264-280 may require URL decoding; this is unmeasured and must be decided from the first actual report, not treated as an observed resolver failure."
+    }
+  },
+  "owner_return_requests": [
+    {
+      "owner": "P10 root and its model source owners",
+      "scope": "Current Lab/Core homes and existing DOMAIN DTOs are implemented; RuntimeWheel remains Lab-shared. No new DOMAIN manifest record or competing copy required.",
+      "status": "PLACEMENT4FE_DIAG113_AND_LOADER_EEF_DIAG39_ONLY_RUNTIME_OPEN"
+    },
+    {
+      "owner": "Architecture/dependency owner; root coordinates exact central-file release",
+      "scope": [
+        "tests/architecture/rules/imports.py",
+        "tests/architecture/test_process_boundaries.py",
+        "pyproject.toml import-linter/package ownership",
+        "phase source frontier",
+        "optional runtime project/locks/deps manifest"
+      ],
+      "obligation": "Return maintained isolated worker profile/closure and genuine import-provider/source admission. Add explicit CPU source/index support through the existing tool maintainer and actual installer; no Core dependency injection or guard waiver."
+    },
+    {
+      "owner": "P6 Root Codex01a23026 / PR217 and P8 Root Codex01a2302b / PR205, per current HANDOFF",
+      "scope": [
+        "src/trader_harness/supervisor/startup.py",
+        "src/trader_harness/supervisor/invocation.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader/sys/service/brain_installation.py",
+        "deploy/router entrypoint/root-policy/IMAGE and install-ai-tools when actually needed"
+      ],
+      "obligation": "Bounded existing keyless worker identity/launch/CPU allocation and typed classify/request/result/cancel/retire transport under immutable deadlines, actual child/pipe retirement; root-only init. Held source not released by this proposal."
+    },
+    {
+      "owner": "P9 Root Codex01a23055 / PR31, per current HANDOFF",
+      "scope": [
+        "src/trader_domain/brain_pack.py",
+        "src/trader/agent/brain/pack.py",
+        "owned NEWS_ANALYST/sch.news consumer integration"
+      ],
+      "obligation": "Versioned DATA-only news/sentiment/forecast insertion, raw NEWS_ANALYST quarantine and the actual CandidateSink/arming-publication consumer attachment. No vote/ai_available/intent authority; exact non-model contracts are linked from op2-owner-contract.json.",
+      "frozen_data_handback": {
+        "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+        "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+        "consumer_reply": "origin/codex/p9-ensemble@9d7310612d46bf2444e0d52b9073d2fba7e3316f docs/HANDOFF.md:19",
+        "stale_owner_proposal": "p9-management-20261201/p10-news-consumer-proposal.json:9 still describes uncommitted30f39 declarations; this packet supplies committed constructor custody only, without editing that foreign-owned proposal.",
+        "actual_api": {
+          "news.sentiment.v1": "SentimentEvidence.to_record: text-free item/source/content/model/artifact/tokenizer identities, original cutoff/deadline/actual completion, three Decimal probabilities and score/confidence",
+          "news_quarantine": "NewsAnalystDelivery.to_bytes: raw text for NEWS_ANALYST only; NewsSentimentPrefilter.process ->NewsFilterBatch retains completed/late/pending separately",
+          "chronos.forecast.v1": "ChronosForecast.to_record: key/cycle/cutoff plus runtime hash and nine quantiles/step; ForecastOutcome READY only, LATE audit only"
+        },
+        "unchanged_between_4fe_and_eef": [
+          "src/trader_domain/news_sentiment.py",
+          "src/trader_domain/chronos_forecast.py",
+          "src/trader/intel/news_sentiment.py"
+        ],
+        "actual_evidence": "Original4fe placement DIAG113 and affectedeef news DIAG39 are distinct diagnostic-only runs; no whole-source/native/P9 qualification.",
+        "still_open": "Actual source verified/reliability/symbol lookup and worker/runtime binding. Current SentimentEvidence has no runtime_sha256 field; do not infer it or source reliability/symbols from class confidence. No vote/ai_available/order authority."
+      }
+    }
+  ],
+  "p8_existing_pattern": {
+    "source_ref": "origin/claude/p08-lane",
+    "adapter": "src/trader_harness/providers/local/ollama.py",
+    "actual_dependency": "Already declared httpx2 -> external loopback Ollama server",
+    "bundle": "scripts/deploy/build_ollama_model_bundle.py is stdlib and packages model DATA, not a Python runtime",
+    "conclusion": "Reusable supervision/assets discipline exists; no existing optional Python import/worker-dependency admission mechanism is supplied by Ollama."
+  },
+  "separate_open_obligations": [
+    "Compatible FinBERT weights licence/lawful assets",
+    "Actual runtime dependency/acquisition/native qualification",
+    "Concrete classifier worker IPC and retirement",
+    "P9 consumer composition",
+    "Combined measured RSS/latency/CPU allocation",
+    "Exact-source qualified release/deploy and phase acceptance"
+  ],
+  "effects": {
+    "source_changes": false,
+    "dependency_changes": false,
+    "downloads": false,
+    "new_service_or_manager": false,
+    "production_or_router_changes": false,
+    "scope": "This owner-packet update only; previously committed source placement and its diagnostic are recorded separately."
+  },
+  "updated_utc": "2026-12-01T14:16:05.962721+00:00",
+  "updated_by": "/root",
+  "original_assessment_scope": "The original utc/assessed_model_head/staging_head_observed/measured_failure remain the exact C4/ec48 assessment; they are historical facts, not a claim about current Lab placement.",
+  "historical_files_at_ec48": [
+    {
+      "path": "src/trader/intel/news_sentiment.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+      "sha256": "658d913bab3219ca64d589c52c9258420d52ea2e10079e2975b7c1e74a5fccb0"
+    },
+    {
+      "path": "src/trader/intel/chronos.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+      "sha256": "0cab4369f9299c584271479ab93a2c80ac4a940002cbb81b21bf60c7dbc32474"
+    },
+    {
+      "path": "src/trader_domain/news_sentiment.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+      "sha256": "daa2e0ea272ad14856e6608ca6802975100314c0babba6eb1e2f4fbdfc6bc0ed"
+    },
+    {
+      "path": "src/trader_domain/chronos_forecast.py",
+      "current_owner": "P10 Root Codex e4de",
+      "source_head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+      "sha256": "d877820423c6c363f43222c02597099a01f201e2cee6a4455293b44f32491886"
+    }
+  ],
+  "current_placement_evidence": {
+    "head": "4fe4a1355668bc80e78516670bc6df6c8df5085c",
+    "tree": "3ded3f209041cc7c3279e97f22f99ab6c4f39234",
+    "placement_commit": "8bd66f534d",
+    "status": "SOURCE_PLACEMENT_COMPLETE_NOT_RUNTIME_ADMISSION",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-placement\\results.json",
+    "run": "DIAG-P10-MODEL-PLACEMENT-XB",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "outcomes": {
+      "passed": 113
+    },
+    "failures": [],
+    "skips": {},
+    "deselected": 0,
+    "selected_scope": [
+      "tests/unit/domain/test_chronos_forecast.py",
+      "tests/unit/intel/test_chronos.py",
+      "tests/unit/intel/test_news_sentiment.py",
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+    ],
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-MODEL-PLACEMENT-XB.zip",
+    "archive_sha256": "2818754cae2dc6a241e31f07c1f24dbca304740706126089d296b396d8afc942",
+    "archive_crc_and_source_bytes_verified": true,
+    "owned_source_removed": true,
+    "body_scope_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P10-MODEL-PLACEMENT-XB\\body-scope-association.json",
+      "sha256": "4953aff007a43a385f905d2aa7a1ea2270c2be08ac7531d4f2b8a51f64b21e55"
+    },
+    "limits": "Exact4fe placement and selected VEN-1/model behavior only. No full-source qualification, worker profile/IPC, installation, native model inference or phase GREEN. The separate FinHF constructor compatibility repair under review is outside this source/evidence assessment."
+  },
+  "non_model_owner_contract": "op2-owner-contract.json#non_model_producer_consumer_contracts (bounded producer/consumer return contract, not another remaining-work list)",
+  "current_hfstate_repair": {
+    "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+    "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+    "product_commit": "071a65a3c7ad185d16df1064991e2883d7d7eba4",
+    "source_review": "CLOSED0_FOR_BOUNDED_HF_STATE_LOADER",
+    "review_path": "review-finbert-hfstate-continuation-current.json",
+    "review_sha256": "d747075f2dfab6855799f88892b1d33ef44f96bafa4b0bda4722cfd561a2e181",
+    "changed_behavior": "Known HF BERT loader receives None, verified config and unchanged named CPU safetensors state; required four present empty-list reports refuse missing/unexpected/mismatched/error details. No device_map or custom ignore.",
+    "compatibility_packet": "finbert-position-buffer-compatibility.json",
+    "actual_Prosus_I64_tensor_key": "UNKNOWN_NOT_ACQUIRED",
+    "affected_diagnostic": "DIAG-P10-FINBERT-HFSTATE-XB",
+    "limits": "Original4fe placement DIAG113 retains its original identity. Actual HF/model installation/load, isolated worker profile/admission/IPC, native measurements/licence and P9 remain OPEN.",
+    "diagnostic_result": {
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+      "outcomes": {
+        "passed": 39
+      },
+      "failures": 0,
+      "skips": 0,
+      "deselected": 0,
+      "result_path": "finbert-hfstate/results.json",
+      "result_sha256": "038c2dfb48419eb1dfcde3b18e855fa1b7a506f859a4340d5bf1a605d41ee497",
+      "archive_sha256": "39f21bd74190738cd78bae24e080e6a3d8d911160f5b34438059d7c07133624c",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "official_owned_source_cleanup": true
+    },
+    "current_docs_only_carrier": {
+      "head": "c24af8c681a66d2b31f51298b46ec6b0da28c160",
+      "tree": "f3a5e50be76fe46de2d37480488d0e0b7c961d08",
+      "changed_paths": [
+        "docs/HANDOFF.md",
+        "docs/evidence/phase-10/report.md"
+      ],
+      "qualification_source_unchanged": "eef0a251690f6d62407e8f27e145611a1428fbe3"
+    }
+  }
+}

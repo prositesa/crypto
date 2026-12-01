@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-ROLE-AD4D-XB",
+ "label": "QUAL-P8-ROLE-AD4D-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-ROLE-AD4D-XB",
+  "--",
+  "tests/unit/brain/test_local_role_workload.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T14:28:40Z",
+  "head": "ad4def315ccb09bacd15fdbd7bf50045dd051977",
+  "tree": "2993f6fb6447d596677c045b106330217222981b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2806,
+  "tracked_index_sha256": "5d366c2306b5cdbbb586b2146a261ad2e8272f667b2dbcb5fd07f9a2e2828ed5"
+ },
+ "after": {
+  "utc": "2026-12-01T14:29:36Z",
+  "head": "ad4def315ccb09bacd15fdbd7bf50045dd051977",
+  "tree": "2993f6fb6447d596677c045b106330217222981b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2806,
+  "tracked_index_sha256": "5d366c2306b5cdbbb586b2146a261ad2e8272f667b2dbcb5fd07f9a2e2828ed5"
+ },
+ "scope": {
+  "base": "1d8f2169e47952959e96c669e099456001a25898",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/brain/test_local_role_workload.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/brain/test_local_role_workload.py"
+   ],
+   "required": [
+    "tests/unit/brain/test_local_role_workload.py"
+   ],
+   "pregate_stdout_sha256": "e5d112c03efab9e11352c4124d8b56f64816c7eb1dec1679419f0398cdd1f945",
+   "source_head": "ad4def315ccb09bacd15fdbd7bf50045dd051977",
+   "source_tree": "2993f6fb6447d596677c045b106330217222981b",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-ROLE-AD4D-XB: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 277476
+}

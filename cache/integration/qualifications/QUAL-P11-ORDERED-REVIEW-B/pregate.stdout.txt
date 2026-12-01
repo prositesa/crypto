@@ -1,0 +1,13 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base 45189260522954270c77c550b969d04709abc940 merge-base 451892605, HEAD 0045ae2bf, 110 changed files (103 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-0045ae2bfd-ey8gic4z
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=0045ae2bfd
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\position\test_cluster_binding.py:921: error: Non-overlapping equality check (left operand type: "Literal[RiskCode.LIMIT_CORRELATION]", right operand type: "Literal['RISK.LIMIT_CORRELATION']")  [comparison-overlap]
+  tests\unit\position\test_cluster_binding.py:922: error: Non-overlapping equality check (left operand type: "Literal[RiskCode.STATS_UNAVAILABLE]", right operand type: "Literal['RISK.STATS_UNAVAILABLE']")  [comparison-overlap]
+  tests\unit\position\test_manager_scenarios.py:1099: error: Non-overlapping equality check (left operand type: "Literal[RiskCode.KILL_SWITCH_ACTIVE]", right operand type: "Literal['RISK.KILL_SWITCH_ACTIVE']")  [comparison-overlap]
+  Found 3 errors in 2 files (checked 103 source files)

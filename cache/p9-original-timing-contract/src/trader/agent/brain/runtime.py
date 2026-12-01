@@ -2793,7 +2793,10 @@ class BrainRuntime:
         ) != (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref):
             raise RuntimeRefusedError("PLANNED_START_BINDING_REFUSED")
         if plan.episode_id is None:
-            if plan.original_deadline != starts[0].forecast_deadline:
+            if (
+                plan.provider_id not in starts[0].providers
+                or plan.original_deadline != starts[0].forecast_deadline
+            ):
                 raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
             return
         opened = [
@@ -2821,6 +2824,9 @@ class BrainRuntime:
             or plan.original_deadline.deadline_exch_ms > opened[0].deadline.deadline_exch_ms
         ):
             raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+        original_chain = opened[0].original_routing.to_routing().chains.get(plan.request.role, ())
+        if plan.provider_id not in original_chain:
+            raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
 
     def _plan_job(self, job: BrainJob) -> str | None:
         if job.plan is None:
@@ -2839,6 +2845,8 @@ class BrainRuntime:
             raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
         # The raw request/material must not reach a journal before this boundary.
         self._check_prompt(job)
+        if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
         self._plan_scope(plan)
         previous = [
             entry
@@ -2875,8 +2883,9 @@ class BrainRuntime:
             job.management,
             job.plan,
         )
+        loop = asyncio.get_running_loop()
         planned_record_hash = self._plan_job(held)
-        future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
+        future: asyncio.Future[CallReceipt] = loop.create_future()
         queued = _Queued(held, future, planned_record_hash=planned_record_hash)
         if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
             # Convert once for this queue lifetime. Budget retries never renew it.

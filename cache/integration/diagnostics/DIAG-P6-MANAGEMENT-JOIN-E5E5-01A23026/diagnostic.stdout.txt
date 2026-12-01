@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_contracts.py tests/unit/brain/test_management_native.py tests/unit/brain/test_management_results.py tests/unit/brain/test_management_runtime.py tests/unit/position/test_management_review.py tests/safebox/attestd/test_spawn_profile.py tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants tests/safebox/frozen/test_boundary.py tests/unit/service/test_paper_observation_boundary.py
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_observation_boundary.py::test_actual_paper_repository_observation_preserves_hold_and_other_failures", "kind": "failed", "fingerprint": "2c3db7cf338fa812b00f93d47f33b9442d8b5b6d635370b9e1fd123592715459", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4262903536,\"events\":[[\"DRAIN\",\"START\",124819728122752,759847],[\"BOOTSTRAP\",\"START\",124819728122752,300397513],[\"FUNDING_REFRESH\",\"START\",124819728122752,303760494],[\"OWNED_POINT\",\"START\",124819728122752,303783192],[\"OWNED_POINT\",\"RETURN\",124819728122752,304151590],[\"HISTORY_IO\",\"START\",124"]}
+.                                                            [100%]
+=================================== FAILURES ===================================
+__ test_actual_paper_repository_observation_preserves_hold_and_other_failures __
+tests/unit/service/test_paper_observation_boundary.py:101: in test_actual_paper_repository_observation_preserves_hold_and_other_failures
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_observation_boundary.py:50: in scenario
+    async with actual_initial_case(initial_inputs, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:312: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4474: in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+src/trader/adapters/paper/venue.py:368: in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4185: in commit
+    await source.after_full(proposed)
+src/trader/sys/service/paper_financial_source.py:5025: in after_full
+    _validate_current_funding(origin, prepared.cut)
+src/trader/sys/service/paper_financial_source.py:6053: in _validate_current_funding
+    origin.funding.validate_current_period(original, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:418: in validate_current_period
+    _validate_current_period(self._require_open(), cut, _age(max_age_ns))
+src/trader/sys/service/paper_funding.py:264: in _validate_current_period
+    _forecast(origin, key, current, age)
+src/trader/sys/service/paper_funding.py:231: in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":4262903536,"events":[["DRAIN","START",124819728122752,759847],["BOOTSTRAP","START",124819728122752,300397513],["FUNDING_REFRESH","START",124819728122752,303760494],["OWNED_POINT","START",124819728122752,303783192],["OWNED_POINT","RETURN",124819728122752,304151590],["HISTORY_IO","START",124819728122752,304449758],["FAKE_HISTORY_GATE","START",124818988984000,306544935],["MARK_READ","START",124819728122752,707017861],["MARK_READ","RETURN",124819728122752,707076974],["MARK_READ","START",124819728122752,908924598],["MARK_READ","RETURN",124819728122752,909002258],["DRAIN","RETURN",124819728122752,909095943],["FAKE_HISTORY_GATE","RETURN",124818988984000,909313469],["HISTORY_IO","RETURN",124819728122752,912108509],["OWNED_POINT","START",124819728122752,912122208],["OWNED_POINT","RETURN",124819728122752,912778817],["FUNDING_REFRESH","RETURN",124819728122752,913008985],["FUNDING_CAPTURE","START",124819728122752,913050658],["OWNED_POINT","START",124819728122752,913055244],["OWNED_POINT","RETURN",124819728122752,913586238],["FUNDING_CAPTURE","RETURN",124819728122752,914000292],["OWNED_POINT","START",124819728122752,914038339],["OWNED_POINT","RETURN",124819728122752,914346688],["OWNED_POINT","START",124819728122752,982950977],["OWNED_POINT","RETURN",124819728122752,983205977],["OWNED_POINT","START",124819728122752,986254384],["OWNED_POINT","RETURN",124819728122752,986521802],["OWNED_POINT","START",124819728122752,986846793],["OWNED_POINT","RETURN",124819728122752,987064797],["OWNED_POINT","START",124819484432064,989309051],["OWNED_POINT","RETURN",124819484432064,989649963],["OWNED_POINT","START",124819728122752,4261339881],["OWNED_POINT","RETURN",124819728122752,4261672156]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_observation_boundary.py::test_actual_paper_repository_observation_preserves_hold_and_other_failures
+1 failed, 516 passed in 160.82s (0:02:40)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T14:04:23.752226+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 307812, "steps": {"snapshot": {"exit": 0, "seconds": 111.7, "tail": "{\"files\": 3010, \"directories\": 212, \"skipped\": 0}", "files": 3010, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 164.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 516}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_observation_boundary.py::test_actual_paper_repository_observation_preserves_hold_and_other_failures", "kind": "failed", "fingerprint": "2c3db7cf338fa812b00f93d47f33b9442d8b5b6d635370b9e1fd123592715459", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4262903536,\"events\":[[\"DRAIN\",\"START\",124819728122752,759847],[\"BOOTSTRAP\",\"START\",124819728122752,300397513],[\"FUNDING_REFRESH\",\"START\",124819728122752,303760494],[\"OWNED_POINT\",\"START\",124819728122752,303783192],[\"OWNED_POINT\",\"RETURN\",124819728122752,304151590],[\"HISTORY_IO\",\"START\",124"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_observation_boundary.py::test_actual_paper_repository_observation_preserves_hold_and_other_failures
+RED DIAG-P6-MANAGEMENT-JOIN-E5E5-01A23026: pytest-B: 2 finding(s)

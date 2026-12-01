@@ -1,0 +1,67 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base 45189260522954270c77c550b969d04709abc940 merge-base 451892605, HEAD 63a6165d7, 109 changed files (103 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-63a6165d7a-lq39mp9j
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=63a6165d7a
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff check --no-cache:
+  485 |     trade = replace(record.trade, filters=replace(record.trade.filters, contract_size=D(100)))
+      |
+  
+  line-too-long: Line too long (101 > 100)
+     --> tests\unit\position\test_review_bridge.py:173:101
+      |
+  171 |             return ReviewIntake.LATE
+  172 |         record = self.manager.snapshot(answer.trade_ref)
+  173 |         if book is not RiskBook.PAPER or record.closed or record.state.state_ver != answer.state_ver:
+      |                                                                                                     ^
+  174 |             return ReviewIntake.STALE_VERSION
+  175 |         self.calls.append((delivery_ref, book, answer))
+      |
+  
+  Found 2 errors.
+ - ruff format --check --no-cache:
+  
+  unformatted: File would be reformatted
+     --> tests\unit\position\test_review_bridge.py:173:12
+      |
+  172 |         record = self.manager.snapshot(answer.trade_ref)
+      -         if book is not RiskBook.PAPER or record.closed or record.state.state_ver != answer.state_ver:
+  173 +         if (
+  174 +             book is not RiskBook.PAPER
+  175 +             or record.closed
+  176 +             or record.state.state_ver != answer.state_ver
+  177 +         ):
+  178 |             return ReviewIntake.STALE_VERSION
+      |
+  
+  2 files would be reformatted, 101 files already formatted
+ - mypy --strict:
+  tests\unit\position\test_liquidation_binding.py:195: error: Module "trader_domain.manage_liquidation" does not explicitly export attribute "liquidation_price"  [attr-defined]
+  src\trader\plans\review_bridge.py:224: error: Unexpected keyword argument "eager_start" for "create_task"  [call-arg]
+  src\trader\plans\review_bridge.py:224: note: "create_task" defined in "asyncio.tasks"
+  tests\integration\campaigns\test_power_cut_day.py:638: error: "_ReductionFirstOnRecover" has no attribute "_lock"  [attr-defined]
+  tests\integration\campaigns\test_power_cut_day.py:667: error: "_RefireOnRecover" has no attribute "_lock"  [attr-defined]
+  tests\integration\campaigns\test_crash_day_faults.py:1017: error: "_RefireOnRecover" has no attribute "_lock"  [attr-defined]
+  tests\integration\campaigns\test_crash_day_faults.py:1028: error: "_ReductionFirstOnRecover" has no attribute "_lock"  [attr-defined]
+  tests\integration\campaigns\test_crash_day_faults.py:1048: error: "_StaleExitDroppedOnRecover" has no attribute "_lock"  [attr-defined]
+  Found 7 errors in 4 files (checked 103 source files)
+ - tests/integration/campaigns/test_btc_shock_day.py:1372: unpinned subject constant trader_domain.manage_eval.MIN_CLUSTER_LONGS in fixture/row/oracle
+ - tests/unit/learn/test_record_base.py:64: unpinned subject constant trader_domain.lab_vocab.MAX_REF_CHARS in fixture/row/oracle
+ - tests/unit/learn/test_record_base.py:66: unpinned subject constant trader_domain.lab_vocab.INT64_MAX in fixture/row/oracle
+ - tests/unit/learn/test_record_base.py:87: unpinned subject constant trader_domain.lab_vocab.INT64_MAX in fixture/row/oracle
+ - guard (lesson 6): tests/unit/learn/test_worlds.py:131 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - tests/unit/position/test_cluster_binding.py:335: unpinned subject constant trader_domain.risk_codes.RiskCode.LIMIT_CORRELATION in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:656: unpinned subject constant trader_domain.risk_codes.RiskCode.STATS_UNAVAILABLE in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:824: unpinned subject constant trader_domain.risk_intent.ENTRY_ACTIONS in fixture/row/oracle
+ - tests/unit/position/test_entry_profile.py:255: unpinned subject constant trader_domain.manage_entry.NS_PER_MIN in fixture/row/oracle
+ - tests/unit/position/test_entry_profile.py:305: unpinned subject constant trader_domain.manage_params.KEY_FUNDING_TAU_S in fixture/row/oracle
+ - tests/unit/position/test_manage_pack.py:494: unpinned subject constant trader_domain.manage_review.MAX_REVIEW_POSITIONS in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1233: unpinned subject constant trader_domain.risk_intent.NO_TARGET in fixture/row/oracle
+ - tests/unit/position/test_manager_scenarios.py:700: unpinned subject constant trader_domain.risk_codes.RiskCode.KILL_SWITCH_ACTIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due.py:276: unpinned subject constant trader.plans.review.TIME_STOP_NOTICE_NS in fixture/row/oracle
+ - tests/unit/position/test_review_due.py:531: unpinned subject constant trader.plans.review.TIME_STOP_NOTICE_NS in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:408: unpinned subject constant trader.plans.review.TIME_STOP_NOTICE_NS in fixture/row/oracle
+ - tests/unit/position/test_review_v1.py:136: unpinned subject constant trader_domain.manage_review.MAX_REVIEW_POSITIONS in fixture/row/oracle

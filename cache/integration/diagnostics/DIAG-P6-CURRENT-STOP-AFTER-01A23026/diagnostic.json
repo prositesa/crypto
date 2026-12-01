@@ -1,0 +1,33 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-CURRENT-STOP-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "3780cefa0d0fc29eba675419fbf8976e0fa18f92",
+ "status_before": [
+  " M src/trader/adapters/binance/recon_reads.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/recovered_primary.py",
+  " M src/trader_domain/venue_models.py",
+  " M tests/unit/service/test_lost_primary_native.py",
+  " M tests/unit/store/test_account_position_recovery.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CURRENT-STOP-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader/adapters/binance/recon_reads.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader_domain/recovered_primary.py",
+  " M src/trader_domain/venue_models.py",
+  " M tests/unit/service/test_lost_primary_native.py",
+  " M tests/unit/store/test_account_position_recovery.py"
+ ],
+ "head_after": "3780cefa0d0fc29eba675419fbf8976e0fa18f92"
+}

@@ -1,0 +1,151 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_async_charter_admission.py
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel]", "kind": "failed", "fingerprint": "b484a71c95bb55c6c3dad411866b30e6ed7ff3cc4fd4f0a9365599606979bc52", "lines": ["E   AssertionError: the actual pending read was not cancelled", "E   assert False", "E    +  where False = is_set()", "E    +    where is_set = <asyncio.locks.Event object at 0x? [unset]>.is_set", "E    +      where <asyncio.locks.Event object at 0x? [unset]> = <tests.unit.brain.test_async_charter_admission.InterruptedReader object at 0x?>.cancelled"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[close]", "kind": "failed", "fingerprint": "146af8cd5c52ab1fe4b0fb9b32133ee0969ffc6838173c1300c68cef843959b5", "lines": ["E   AssertionError: the original submitted future lost its admission owner", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[runtime_error]", "kind": "failed", "fingerprint": "146af8cd5c52ab1fe4b0fb9b32133ee0969ffc6838173c1300c68cef843959b5", "lines": ["E   AssertionError: the original submitted future lost its admission owner", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[reader_cancelled]", "kind": "failed", "fingerprint": "146af8cd5c52ab1fe4b0fb9b32133ee0969ffc6838173c1300c68cef843959b5", "lines": ["E   AssertionError: the original submitted future lost its admission owner", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel_cleanup_error]", "kind": "failed", "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74", "lines": ["E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[close_cleanup_error]", "kind": "failed", "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74", "lines": ["E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_async_charter_admission.py::test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadline", "kind": "failed", "fingerprint": "dc0d2ddc6d8106d4b42fcd1441bdeb07a2479d36520a74684577a80e0646b6ab", "lines": ["E   Failed: DID NOT RAISE RuntimeRefusedError"]}
+                                                  [100%]
+=================================== FAILURES ===================================
+_ test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel] _
+tests/unit/brain/test_async_charter_admission.py:572: in test_submitted_future_and_read_cleanup_remain_owned_during_admission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:548: in run
+    assert reader.cancelled.is_set(), "the actual pending read was not cancelled"
+E   AssertionError: the actual pending read was not cancelled
+E   assert False
+E    +  where False = is_set()
+E    +    where is_set = <asyncio.locks.Event object at 0x728c8c736210 [unset]>.is_set
+E    +      where <asyncio.locks.Event object at 0x728c8c736210 [unset]> = <tests.unit.brain.test_async_charter_admission.InterruptedReader object at 0x728c8d0ecc20>.cancelled
+_ test_submitted_future_and_read_cleanup_remain_owned_during_admission[close] __
+tests/unit/brain/test_async_charter_admission.py:572: in test_submitted_future_and_read_cleanup_remain_owned_during_admission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:552: in run
+    assert future.done(), "the original submitted future lost its admission owner"
+E   AssertionError: the original submitted future lost its admission owner
+E   assert False
+E    +  where False = <built-in method done of _asyncio.Future object at 0x728c8d086150>()
+E    +    where <built-in method done of _asyncio.Future object at 0x728c8d086150> = <Future pending>.done
+_ test_submitted_future_and_read_cleanup_remain_owned_during_admission[runtime_error] _
+tests/unit/brain/test_async_charter_admission.py:572: in test_submitted_future_and_read_cleanup_remain_owned_during_admission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:552: in run
+    assert future.done(), "the original submitted future lost its admission owner"
+E   AssertionError: the original submitted future lost its admission owner
+E   assert False
+E    +  where False = <built-in method done of _asyncio.Future object at 0x728c8d086410>()
+E    +    where <built-in method done of _asyncio.Future object at 0x728c8d086410> = <Future pending>.done
+_ test_submitted_future_and_read_cleanup_remain_owned_during_admission[reader_cancelled] _
+tests/unit/brain/test_async_charter_admission.py:572: in test_submitted_future_and_read_cleanup_remain_owned_during_admission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:552: in run
+    assert future.done(), "the original submitted future lost its admission owner"
+E   AssertionError: the original submitted future lost its admission owner
+E   assert False
+E    +  where False = <built-in method done of _asyncio.Future object at 0x728c8d084260>()
+E    +    where <built-in method done of _asyncio.Future object at 0x728c8d084260> = <Future pending>.done
+_ test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel_cleanup_error] _
+tests/unit/brain/test_async_charter_admission.py:572: in test_submitted_future_and_read_cleanup_remain_owned_during_admission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:543: in run
+    with pytest.raises((RuntimeError, BaseExceptionGroup)) as visible:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)
+_ test_submitted_future_and_read_cleanup_remain_owned_during_admission[close_cleanup_error] _
+tests/unit/brain/test_async_charter_admission.py:572: in test_submitted_future_and_read_cleanup_remain_owned_during_admission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:543: in run
+    with pytest.raises((RuntimeError, BaseExceptionGroup)) as visible:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)
+_ test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadline _
+tests/unit/brain/test_async_charter_admission.py:603: in test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadline
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_async_charter_admission.py:597: in run
+    with pytest.raises(RuntimeRefusedError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RuntimeRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[close]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[runtime_error]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[reader_cancelled]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel_cleanup_error]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[close_cleanup_error]
+FAILED tests/unit/brain/test_async_charter_admission.py::test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadline
+7 failed, 16 passed in 29.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T14:29:26.539385+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 111776, "steps": {"snapshot": {"exit": 0, "seconds": 90.8, "tail": "{\"files\": 3002, \"directories\": 214, \"skipped\": 0}", "files": 3002, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 32.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel]", "kind": "failed", "fingerprint": "b484a71c95bb55c6c3dad411866b30e6ed7ff3cc4fd4f0a9365599606979bc52", "lines": ["E   AssertionError: the actual pending read was not cancelled", "E   assert False", "E    +  where False = is_set()", "E    +    where is_set = <asyncio.locks.Event object at 0x? [unset]>.is_set", "E    +      where <asyncio.locks.Event object at 0x? [unset]> = <tests.unit.brain.test_async_charter_admission.InterruptedReader object at 0x?>.cancelled"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[close]", "kind": "failed", "fingerprint": "146af8cd5c52ab1fe4b0fb9b32133ee0969ffc6838173c1300c68cef843959b5", "lines": ["E   AssertionError: the original submitted future lost its admission owner", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[runtime_error]", "kind": "failed", "fingerprint": "146af8cd5c52ab1fe4b0fb9b32133ee0969ffc6838173c1300c68cef843959b5", "lines": ["E   AssertionError: the original submitted future lost its admission owner", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[reader_cancelled]", "kind": "failed", "fingerprint": "146af8cd5c52ab1fe4b0fb9b32133ee0969ffc6838173c1300c68cef843959b5", "lines": ["E   AssertionError: the original submitted future lost its admission owner", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[cancel_cleanup_error]", "kind": "failed", "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74", "lines": ["E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_submitted_future_and_read_cleanup_remain_owned_during_admission[close_cleanup_error]", "kind": "failed", "fingerprint": "a46ebc9e459a9bdd180cea6df16170b9d2b250e497472a49bc186ee0cf44ee74", "lines": ["E   Failed: DID NOT RAISE any of (RuntimeError, BaseExceptionGroup)"]}, {"id": "tests/unit/brain/test_async_charter_admission.py::test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadline", "kind": "failed", "fingerprint": "dc0d2ddc6d8106d4b42fcd1441bdeb07a2479d36520a74684577a80e0646b6ab", "lines": ["E   Failed: DID NOT RAISE RuntimeRefusedError"]}], "skips": {}, "skip_ids": {}}}}}

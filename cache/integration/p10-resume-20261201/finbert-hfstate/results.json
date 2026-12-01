@@ -1,0 +1,92 @@
+{
+ "schema": "p10-finbert-hfstate-diagnostic/1",
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-FINBERT-HFSTATE-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\finbert-hfstate\\source",
+ "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+ "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+ "before": {
+  "utc": "2026-12-01T13:55:06Z",
+  "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+  "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "fd4f8df8d4fd77aee9b63334f10f874f507dc07d5cfe7c2f606d6b27cc0a6d62"
+ },
+ "git_common_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+ "selected_scope": [
+  "tests/unit/intel/test_news_sentiment.py"
+ ],
+ "known_open": "Maintained optional worker runtime closure/admission IMP-3 and IPC remain OPEN. No native or actual Hugging Face runtime/model inference is claimed.",
+ "no_dependency_install_download_or_source_edits": true,
+ "no_product_execution_on_windows": true,
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-FINBERT-HFSTATE-XB: pytest-B"
+ ],
+ "after": {
+  "utc": "2026-12-01T14:00:27Z",
+  "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+  "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "fd4f8df8d4fd77aee9b63334f10f874f507dc07d5cfe7c2f606d6b27cc0a6d62"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 39
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75204,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 81.5
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.7
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-FINBERT-HFSTATE-XB.zip",
+ "archive_sha256": "39f21bd74190738cd78bae24e080e6a3d8d911160f5b34438059d7c07133624c",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_members": 8,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "1f90998786f08f16da6a6b6a97cecccb73a18e22b0754a5aee03bde2e383fb43",
+  "workflow/diagnostic.process.json": "01e9bb77f73e7251059518a6dcc61ac51094d81e6ed713697717d26c988f0c4c",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "9ff8ea6b56b861be85e2afdf298a91001499d4b47d38a36f5dee919e3b7aea66",
+  "workflow/selected-scope-association.json": "990e2323adaca359cf361be3eecab4e1dcb738f4e0f420c4112943c8dfd27e42",
+  "workflow/terminal-source-observation.json": "21f919f052e65590905bdc96ecf86994357a8f38b6ee9c6f7f394d5ef3dc8a97",
+  "linux-gate/run-0001/pytest-B.log": "db08c1a727a7c3f5142f3dc33be1991886524c8a1bf6806e3db574d31c4e42f9",
+  "linux-gate/run-0001/summary.json": "db92e015414b3a1dc04cf670ee5593eeb0ca475146d09e99f580e7fc3d56fdf0"
+ },
+ "selected_scope_association": {
+  "archive_member": "workflow/selected-scope-association.json",
+  "sha256": "990e2323adaca359cf361be3eecab4e1dcb738f4e0f420c4112943c8dfd27e42"
+ },
+ "summary_sha256": "db92e015414b3a1dc04cf670ee5593eeb0ca475146d09e99f580e7fc3d56fdf0",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing official gate editable project install --no-index --no-deps; no dependency/profile changes or downloads",
+ "worktree_removed": true,
+ "remaining": "Maintained optional worker runtime closure/admission IMP-3 and IPC remain OPEN. No native or actual Hugging Face runtime/model inference is claimed.",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

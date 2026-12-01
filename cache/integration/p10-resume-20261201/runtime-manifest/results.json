@@ -1,0 +1,106 @@
+{
+ "schema": "p10-finbert-runtime-diagnostic/1",
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-FINBERT-RUNTIME-XB",
+ "leg": "B",
+ "target": "x86",
+ "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+ "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\runtime-manifest\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T14:47:04Z",
+  "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+  "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "7f9478f5d800bec858a76dbc66d2051a78c298c2f4ac876cc77c2ba0a8b1827b"
+ },
+ "selected_scope": [
+  "tests/unit/domain/test_news_sentiment.py",
+  "tests/unit/intel/test_news_sentiment.py"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-finbert-hfstate-continuation-current.json",
+  "sha256": "ace38c922c1fe3d258e8e64b816522e2227f95928f7946ff841057277955ff58",
+  "carrier_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+  "carrier_tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Worker dependency/profile admission and IPC, actual HF/model loading, lawful assets, native inference/measurements, P9 composition and whole-phase acceptance remain OPEN.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T14:47:17Z",
+  "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+  "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "7f9478f5d800bec858a76dbc66d2051a78c298c2f4ac876cc77c2ba0a8b1827b"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-FINBERT-RUNTIME-XB: pytest-B"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T14:49:04Z",
+  "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+  "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "7f9478f5d800bec858a76dbc66d2051a78c298c2f4ac876cc77c2ba0a8b1827b"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 64
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79600,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 81.3
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.0
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-FINBERT-RUNTIME-XB.zip",
+ "archive_sha256": "3f8b191f9a8c106e0c3c727a8820484ed2be5eb53361df87d2054b7eab5e8432",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "af9450311f8d9f5c56ab7ec0737201ca78f2a8e2d245638b2fe6f4aa89503f62",
+  "workflow/diagnostic.process.json": "47920ea097b079fce7e557462aea1234f7ea87837ac111e687496d0658ed5e9b",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "7908c61bf174328775ae0b699dbc67df7d49c9ba994134c603858b44b819c3a6",
+  "workflow/selected-scope-association.json": "82b1e20f1301a2496a89f9636c2e5dfac1a6e37c066dc0f91911e22cda0d673f",
+  "workflow/terminal-source-observation.json": "028f11abcd89e7bf254ca4bbfd1305827c206f94ad7fc1a559223a11be91b9b5",
+  "linux-gate/run-0001/pytest-B.log": "7fc412079ec4129bef8acd2b4d8873e2d706f12e44572ecb9e1febad2af46acf",
+  "linux-gate/run-0001/summary.json": "db2f5ca3e84b83a9ad0d06ca556e07cf4896cb16afae447c958de3d7826b002b"
+ },
+ "archive_members": 8,
+ "summary_sha256": "db2f5ca3e84b83a9ad0d06ca556e07cf4896cb16afae447c958de3d7826b002b",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

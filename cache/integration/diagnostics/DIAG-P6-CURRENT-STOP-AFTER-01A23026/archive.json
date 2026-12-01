@@ -1,0 +1,37 @@
+{
+  "label": "DIAG-P6-CURRENT-STOP-AFTER-01A23026",
+  "qualifying": false,
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-recovered-stop-version-01a23026",
+  "recorded_head": "3780cefa0d0fc29eba675419fbf8976e0fa18f92",
+  "status_before": [
+    " M src/trader/adapters/binance/recon_reads.py",
+    " M src/trader/recon/recon.py",
+    " M src/trader/store/repos/primary_recovery.py",
+    " M src/trader/sys/service/recon_runtime.py",
+    " M src/trader_domain/recovered_primary.py",
+    " M src/trader_domain/venue_models.py",
+    " M tests/unit/service/test_lost_primary_native.py",
+    " M tests/unit/store/test_account_position_recovery.py"
+  ],
+  "status_after": [
+    " M src/trader/adapters/binance/recon_reads.py",
+    " M src/trader/recon/recon.py",
+    " M src/trader/store/repos/primary_recovery.py",
+    " M src/trader/sys/service/recon_runtime.py",
+    " M src/trader_domain/recovered_primary.py",
+    " M src/trader_domain/venue_models.py",
+    " M tests/unit/service/test_lost_primary_native.py",
+    " M tests/unit/store/test_account_position_recovery.py"
+  ],
+  "source_dirty_at_run": true,
+  "outcomes": {
+    "passed": 79
+  },
+  "process_terminal": true,
+  "exit": 0,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CURRENT-STOP-AFTER-01A23026.zip",
+  "sha256": "52295162f9a22333e20202d1e6cbf2b14aab3675d14a71d8f35ec8d9bc232147",
+  "verification": "qualify.archive_logs CRC and byte-for-byte source/readback",
+  "scope": "diagnostic, not exact committed or phase qualification",
+  "tested_git_binary_diff_sha256": "83a583e9ced05bdc06625ac0dd443cc21c1c88ff96f46a22120a56ffec089f00"
+}

@@ -1,0 +1,83 @@
+{
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_old": "180f343dbf50cae8c6415616fb59f71cc9b9ab42",
+  "source_new": "47d28035a6f298776b73920e19c9505c9c6ff8cb plus dirty test_determinism",
+  "arithmetic": "stress min(100*0.30,100/5)*15 = 10000*0.03 = 300; 15.001 breaches",
+  "guard_arithmetic": "total 4000 - 2*63 = 3874; gap 10+5+2*0.0006*(10+5) = 15.018; headroom 4000-15.018 = 3984.982",
+  "limits_changes": {
+    "risk.limits.daily_loss_fraction": [
+      "0.02",
+      "0.2"
+    ],
+    "risk.limits.drawdown_breach_action": [
+      "FLATTEN",
+      "BLOCK_ONLY"
+    ],
+    "risk.limits.max_drawdown_fraction": [
+      "0.1",
+      "0.25"
+    ]
+  },
+  "account_added": {
+    "realized_day_pnl_usd": "0",
+    "total_hwm_nav": "1"
+  },
+  "account_old_sha256": "b56c5943ade9c5e678c58305461ee1f409291b99da96215a9b2ac25d25d51298",
+  "account_new_sha256": "b14e4d180cfdd0ee7e2cb0dbf3fb2395ff0e2be4f224b48e446de87b40dff3da",
+  "cases": {
+    "golden": {
+      "old_pins": {
+        "answer": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b",
+        "record": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f",
+        "verdict_hash": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7",
+        "approval_hash": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13",
+        "record_hash": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4",
+        "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+        "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+        "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870"
+      },
+      "new_pins": {
+        "answer": "4075c8cfc610633845ee6f6982d70c5dd517bd4e94a6bb4737c433fc1146332b",
+        "record": "c365d6d538ba5b911ecec346d4646e4b410378199fb89439e2deb5c3f5850ac3",
+        "verdict_hash": "37b43c372afd77b0dedbddc6f5393cd938f0771fa0619bc3519206a971ce9a32",
+        "approval_hash": "74d96f7c01e16aba463828321878ea2e345bc54ac2c3ce109d710bfb4a1c497f",
+        "record_hash": "aba1028346f5e33e0dad642d6a81eca2cbf172587872a508597ce588fab2f452",
+        "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+        "policy_hash": "8143073b93e4685890138f74c74ac5f42adb1912b7fab329649aec09b1114edb",
+        "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870"
+      },
+      "answer_changed_leaves": 7,
+      "record_changed_leaves": 4,
+      "guard_changed_leaves": 8,
+      "limits_changed_leaves": 3,
+      "policy_changed_leaves": 2
+    },
+    "two_venues": {
+      "old_pins": {
+        "answer": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40",
+        "record": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156",
+        "verdict_hash": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d",
+        "approval_hash": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58",
+        "record_hash": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9",
+        "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+        "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+        "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06"
+      },
+      "new_pins": {
+        "answer": "a5206b2e616273947e27577818ab01e3b0d04a0693200f7519ae72eec54ca2fb",
+        "record": "242a3ab0763d15276e2bfb1d99730cf04f33656a0c850e7e4af162247c77c466",
+        "verdict_hash": "6e68d09ed1fc355109d5885d5ec5a416b0ecaa89fd2560c176171588db03fde4",
+        "approval_hash": "08cb394131065f0fe05033af937614878e4f7f76aa4e4ad11572907ba68181cb",
+        "record_hash": "6908bf8d7f77fb7a74729daf9b8e15d6823514fdfa69728e171aa104b6fe1a9d",
+        "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+        "policy_hash": "7d5779c9e7946500bd7fcc2f3210cc7c15bfc7593edc6d7912680c3adbde46ff",
+        "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06"
+      },
+      "answer_changed_leaves": 7,
+      "record_changed_leaves": 4,
+      "guard_changed_leaves": 8,
+      "limits_changed_leaves": 3,
+      "policy_changed_leaves": 2
+    }
+  }
+}

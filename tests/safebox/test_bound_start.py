@@ -437,9 +437,9 @@ def test_no_metadata_keeps_the_unchanged_maintenance_start(
     seen: list[object] = []
 
     def maintenance(
-        *, import_owner: ImportOwner, init_owner: InitOwner, tls_owner: TlsInitOwner
+        *, import_owner: ImportOwner, init_owner: InitOwner, tls_owner: TlsInitOwner | None
     ) -> int:
-        assert type(tls_owner) is TlsInitOwner
+        assert tls_owner is None
         seen.append((import_owner, init_owner))
         return 78
 
@@ -485,7 +485,8 @@ def test_only_a_verified_binding_selects_normal_serve(
     seen: list[object] = []
     monkeypatch.setattr(bootstrap, "_bound", lambda _intake, _metadata: bound)
 
-    def normal(value: object) -> int:
+    def normal(value: object, *, tls_owner: TlsInitOwner | None) -> int:
+        assert tls_owner is None
         seen.append(value)
         return 0
 

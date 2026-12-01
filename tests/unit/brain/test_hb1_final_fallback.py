@@ -34,6 +34,7 @@ from tests.unit.brain.test_runtime import probe
 from tests.unit.config.support import HUMAN, row
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Reuse actual opt-in STATUS file custody.
 from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
+from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.candidates import CandidateBook
 from trader.agent.brain.discussion_engine import DiscussionEngine, EpisodeRun
 from trader.agent.brain.pool import original_call_plan
@@ -110,6 +111,52 @@ def applied(reply: aw.AdminReply) -> aw.AdminActionStateV2:
     assert type(reply) is aw.AdminActionStateV2
     assert reply.state == "APPLIED"
     return reply
+
+
+async def accepted_probe(
+    given: ProducerWorld, provider: ProviderId, account: str, *, index: int
+) -> None:
+    original = probe(given.clock, index, account=account)
+    model = original.request.model_id if provider is P else CODEX_MODEL if provider is Q else MODEL
+    request = BrainCallRequest.model_validate(
+        {
+            **original.request.model_dump(mode="python"),
+            "request_id": request_id_of(original.request.cycle_id, Role.FORECASTER, provider, 0),
+            "model_id": model,
+        },
+        strict=True,
+    )
+    future = given.runtime.submit(BrainJob(provider, request, None, None, 0, 0, None, "unit-echo"))
+    sent = await asyncio.wait_for(given.channels[provider].sent.get(), WAIT_S)
+    assert sent.verb is LinkVerb.PROBE_CANARY
+    assert sent.body == request
+    receipt = given.runtime.receive(
+        given.sessions[provider],
+        native_answer(given, provider, request, json.dumps({"ok": True, "echo": "unit-echo"})),
+    )
+    assert receipt is await asyncio.wait_for(future, WAIT_S)
+    # PROBE uses the separate echo/readiness owner, no OutputCheck.
+    assert (receipt.result.outcome, receipt.result.reason, receipt.parsed) == (
+        CallOutcome.OK,
+        None,
+        None,
+    ), receipt.result.reason
+    entries = given.journal.replay()
+    call = next(entry.record for entry in entries if entry.record_hash == receipt.journal_hash)
+    assert type(call) is AiCallRecord
+    assert (call.purpose, call.check, call.result) == (
+        CallPurpose.PROBE,
+        CheckStatus.NOT_CHECKED,
+        receipt.result,
+    )
+    (verdict,) = (
+        entry.record
+        for entry in entries
+        if type(entry.record) is CanaryVerdictRecordV1
+        and entry.record.request_id == request.request_id
+    )
+    assert verdict.verdict is CanaryVerdict.ACCEPTED_CURRENT
+    assert verdict.call_record_hash == receipt.journal_hash
 
 
 async def connect_grok(given: ProducerWorld, root: Path) -> None:
@@ -212,45 +259,13 @@ async def connect_grok(given: ProducerWorld, root: Path) -> None:
     assert not path.exists()
     assert not (root / "login" / f"{R.value}.json").exists()
 
-    original = probe(given.clock, account=account)
-    request = BrainCallRequest.model_validate(
-        {
-            **original.request.model_dump(mode="python"),
-            "request_id": request_id_of(original.request.cycle_id, Role.FORECASTER, R, 0),
-            "model_id": MODEL,
-        },
-        strict=True,
-    )
-    future = given.runtime.submit(BrainJob(R, request, None, None, 0, 0, None, "unit-echo"))
-    sent = await asyncio.wait_for(channel.sent.get(), WAIT_S)
-    assert sent.verb is LinkVerb.PROBE_CANARY
-    assert sent.body == request
-    receipt = given.runtime.receive(
-        session, native_answer(given, R, request, json.dumps({"ok": True, "echo": "unit-echo"}))
-    )
-    assert receipt is await asyncio.wait_for(future, WAIT_S)
-    # PROBE uses the separate echo/readiness owner, no OutputCheck.
-    assert (receipt.result.outcome, receipt.result.reason, receipt.parsed) == (
-        CallOutcome.OK,
-        None,
-        None,
-    ), receipt.result.reason
-    entries = given.journal.replay()
-    call = next(entry.record for entry in entries if entry.record_hash == receipt.journal_hash)
-    assert type(call) is AiCallRecord
-    assert (call.purpose, call.check, call.result) == (
-        CallPurpose.PROBE,
-        CheckStatus.NOT_CHECKED,
-        receipt.result,
-    )
-    (verdict,) = (
-        entry.record
-        for entry in entries
-        if type(entry.record) is CanaryVerdictRecordV1
-        and entry.record.request_id == request.request_id
-    )
-    assert verdict.verdict is CanaryVerdict.ACCEPTED_CURRENT
-    assert verdict.call_record_hash == receipt.journal_hash
+    # PROVIDER_ENABLE calls configure(), which clears every provider's canaries.
+    # Refresh only through fresh actual PROBEs after this last settings write.
+    await accepted_probe(given, R, account, index=0)
+    for provider in (P, Q):
+        active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
+        assert active is not None
+        await accepted_probe(given, provider, active.account_id, index=1)
     assert {route.provider_id for route in given.runtime.forecast_routes()} == {P, Q, R}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.FINAL)} >= {P, Q}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.RISK)} >= {R}
@@ -416,7 +431,11 @@ def test_actual_final_fallback_uses_the_last_issued_completion(
             else:
                 assert isinstance(last.record, AiCallRecordV3)
                 assert last.record.result.provider_id is Q
-                assert last.record.check_reason is BrainReason.CLI_ERROR
+                assert (last.record.check, last.record.check_reason, last.record.result.reason) == (
+                    CheckStatus.NOT_CHECKED,
+                    None,
+                    BrainReason.CLI_ERROR,
+                )
             assert result.reason is None, "two real FINAL hops must publish their actual outcome"
             assert result.decision_hash is not None
             decision = by_hash[result.decision_hash].record

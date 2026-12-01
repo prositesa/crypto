@@ -11,9 +11,10 @@ from __future__ import annotations
 import hashlib
 import json
 
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox.gate.peerauth import PEER_AUTH, parse_held_pins
 from trader_safebox.vault.init_owner import BASIS_PATH, INTENT_PATH, PINS_PATH
-from trader_safebox.vault.state_binding import InitIntent, encode_intent
+from trader_safebox.vault.state_binding import InitIntent
 
 STATE_ID = "f1e2d3c4b5a697887766554433221100"
 TEST_PINS = {

@@ -17,6 +17,7 @@ import pytest
 
 from tests.safebox.gate.wirepeer import lease_for
 from tests.safebox.vault.writer_support import ManualClock
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox.gate import rootsock
 from trader_safebox.gate.server import ServerError
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
@@ -38,7 +39,6 @@ from trader_safebox.vault.state_binding import (
     StateBindingError,
     binding_for,
     encode_init_result,
-    encode_intent,
     genesis_fields,
     read_binding,
     write_binding,

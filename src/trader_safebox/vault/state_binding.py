@@ -277,23 +277,6 @@ def decode_binding(data: bytes) -> StateBinding:
     )
 
 
-def encode_intent(intent: InitIntent) -> bytes:
-    """The canonical Root record bytes of an init intent (one trailing newline)."""
-    if type(intent) is not InitIntent:
-        raise StateBindingError("init intent refused")
-    return (
-        _canonical(
-            {
-                "basis_sha256": intent.basis_sha256,
-                "format": INTENT_FORMAT,
-                "pins_sha256": intent.pins_sha256,
-                "state_id": intent.state_id,
-            }
-        )
-        + b"\n"
-    )
-
-
 def decode_intent(data: bytes) -> InitIntent:
     value = _load(data, INTENT_FIELDS, newline=True)
     if value["format"] != INTENT_FORMAT:

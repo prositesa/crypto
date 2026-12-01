@@ -58,7 +58,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     original_mkdir = Path.mkdir
     socket_home = tempfile.TemporaryDirectory(prefix="p6sock-")
     daemon_arguments: list[tuple[str, ...]] = []
-    original_fstat, original_os_stat = os.fstat, os.stat
+    original_fstat, original_os_stat, original_lstat = os.fstat, os.stat, os.lstat
     root_opens = 0
     filesystem_checks = 0
     bound_identities: list[tuple[int, int]] = []
@@ -127,6 +127,11 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         info = original_os_stat(path, *args, **kwargs)
         return root_owned(info) if kwargs.get("dir_fd") is not None else info
 
+    def fake_lstat(path: Any, *args: Any, **kwargs: Any) -> os.stat_result:
+        if os.fspath(path) == "/run/p6-engine":
+            return root_owned(original_lstat(Path(socket_home.name) / "p6-engine", *args, **kwargs))
+        return original_lstat(path, *args, **kwargs)
+
     def fake_path_open(path: Path, *args: Any, **kwargs: Any) -> Any:
         nonlocal membership_reads
         if str(path) == "/proc/self/cgroup":
@@ -194,6 +199,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(os, "open", fake_open)
     monkeypatch.setattr(os, "fstat", fake_fstat)
     monkeypatch.setattr(os, "stat", fake_os_stat)
+    monkeypatch.setattr(os, "lstat", fake_lstat)
     monkeypatch.setattr(os, "fstatvfs", fake_fstatvfs)
     monkeypatch.setattr(ctypes, "CDLL", lambda *_args, **_kwargs: libc)
     monkeypatch.setattr(probe, "_syscall", syscall)

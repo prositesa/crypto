@@ -258,14 +258,20 @@ class ProductionExecutionBootstrap:
         self._charter_opener = NativeReadOpener(
             store.clock, profile_source=self._profile, purpose="charter.get"
         )
+        self._ceilings_opener = NativeReadOpener(
+            store.clock, profile_source=self._profile, purpose="ceilings.get"
+        )
         self.reads = SboxGateReader(
             self._read_opener,
             store.clock,
             status_opener=self._status_opener,
             charter_opener=self._charter_opener,
+            ceilings_opener=self._ceilings_opener,
         )
         self.streams = StreamHub(self._stream_opener, store.clock)
-        self._guard_facts = NativeGuardFacts(self.streams)
+        self._guard_facts = NativeGuardFacts(
+            self.streams, reader=self.reads, timeouts=self._metadata_timeouts
+        )
         self._preflight_job: RetainedJob[NativePreflight] | None = None
         self._preflight_result: NativePreflight | None = None
         self._preflight_vault: _VaultState | None = None
@@ -913,7 +919,7 @@ class ProductionExecutionBootstrap:
             hub,
             configuration=config,
             registry_metadata=self._registry_inputs,
-            guards=GuardSources(live_facts=self._guard_facts),
+            guards=GuardSources(live_facts=self._guard_facts, live_ceilings=self._guard_facts),
             operating=NativeOperatingReader(
                 hub, self._clock, financial.repository, store=self._store, ai=self._ai_health
             ),
@@ -1002,6 +1008,7 @@ class ProductionExecutionBootstrap:
             self._read_opener,
             self._status_opener,
             self._charter_opener,
+            self._ceilings_opener,
         ):
             try:
                 await channel.close()
@@ -1051,6 +1058,7 @@ class ProductionExecutionBootstrap:
             and self._read_opener.release_ready
             and self._status_opener.release_ready
             and self._charter_opener.release_ready
+            and self._ceilings_opener.release_ready
             and self._stream_opener.release_ready
             and self.streams.release_ready
             and self._guard_facts.release_ready

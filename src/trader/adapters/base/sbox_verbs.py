@@ -33,6 +33,7 @@ import re
 import threading
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final, Protocol
@@ -41,7 +42,7 @@ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, lo
 from trader_domain.charter import CharterDigest
 from trader_domain.clock import Clock
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
-from trader_domain.guard_wire import GateOutcome, GuardFacts, WireError, decode
+from trader_domain.guard_wire import CeilingView, GateOutcome, GuardFacts, WireError, decode
 from trader_domain.venues import VenueId
 
 READ_VERB: Final = "gate.read"
@@ -49,6 +50,8 @@ STREAM_VERB: Final = "stream.attach"
 GUARD_FACTS_VERB: Final = "guard.facts"
 STATUS_VERB: Final = "write.status"
 CHARTER_VERB: Final = "charter.get"
+CEILINGS_VERB: Final = "ceilings.get"
+_CEILING_DECIMAL_TEXT_MAX: Final = 32  # SafeBox ceiling store DECIMAL_TEXT_MAX.
 _BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.ASCII)
 _HTTP_MIN: Final = 100
 _HTTP_MAX: Final = 599
@@ -302,6 +305,109 @@ def _decode_charter_digest(body: bytes) -> CharterDigest:
     return CharterDigest(payload["revision"], payload["core_sha256"])
 
 
+def _ceiling_number(value: object) -> Decimal:
+    if type(value) is not str or not value or len(value) > _CEILING_DECIMAL_TEXT_MAX:
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    try:
+        number = Decimal(value)
+    except InvalidOperation:
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED") from None
+    if not number.is_finite():
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    return number
+
+
+def _ceiling_map(value: object) -> dict[str, Decimal]:
+    if type(value) is not dict or any(type(key) is not str for key in value):
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    return {key: _ceiling_number(item) for key, item in value.items()}
+
+
+def _ceiling_expected_view(
+    numbers: object, constants: object, view: CeilingView
+) -> dict[str, object]:
+    if (
+        type(numbers) is not dict
+        or set(numbers)
+        != {"values", "liquidity", "max_slippage_bps", "allowed_families", "gap_budget"}
+        or type(constants) is not dict
+        or set(constants) != {"f_v", "slippage_allowance", "m_min", "band_tol"}
+    ):
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    values, liquidity, band = numbers["values"], numbers["liquidity"], constants["band_tol"]
+    if (
+        type(values) is not dict
+        or any(type(key) is not str for key in values)
+        or type(liquidity) is not dict
+        or set(liquidity)
+        != {
+            "min_quote_volume_24h",
+            "max_notional_share_of_volume_24h",
+            "new_listing_cooldown_hours",
+            "max_spread_bps",
+        }
+        or type(band) is not dict
+        or set(band) != {"min_bps", "min_ticks"}
+        or type(numbers["allowed_families"]) is not list
+        or type(numbers["gap_budget"]) is not bool
+        or type(liquidity["new_listing_cooldown_hours"]) is not int
+        or type(band["min_ticks"]) is not int
+    ):
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    mapped = {
+        key: item if key == "MARGIN_MODE" else _ceiling_number(item) for key, item in values.items()
+    }
+    return {
+        "values": mapped,
+        "liquidity": {
+            "min_quote_volume_24h": _ceiling_number(liquidity["min_quote_volume_24h"]),
+            "max_notional_share_of_volume_24h": _ceiling_number(
+                liquidity["max_notional_share_of_volume_24h"]
+            ),
+            "new_listing_cooldown_hours": liquidity["new_listing_cooldown_hours"],
+            "max_spread_bps": _ceiling_map(liquidity["max_spread_bps"]),
+        },
+        "max_slippage_bps": _ceiling_map(numbers["max_slippage_bps"]),
+        "allowed_families": numbers["allowed_families"],
+        "gap_budget_on": numbers["gap_budget"],
+        "f_v": _ceiling_map(constants["f_v"]),
+        "slippage_allowance": _ceiling_number(constants["slippage_allowance"]),
+        "m_min": _ceiling_number(constants["m_min"]),
+        "band_tol_bps": {
+            "min_bps": _ceiling_number(band["min_bps"]),
+            "min_ticks": band["min_ticks"],
+        },
+        "version": view.version,
+        "sha256": view.sha256,
+        "as_of_ns": view.as_of_ns,
+    }
+
+
+def _decode_ceiling_view(body: bytes) -> CeilingView:
+    payload = _payload_of(body, CEILINGS_VERB)
+    if payload is None or set(payload) != {"view", "numbers", "constants"}:
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    try:
+        raw = canonical_bytes(payload["view"])
+        view = decode(CeilingView, raw)
+        digest = hashlib.sha256(
+            canonical_bytes({"numbers": payload["numbers"], "constants": payload["constants"]})
+        ).hexdigest()
+        if (
+            view.version <= 0
+            or view.as_of_ns < 0
+            or view.sha256 != digest
+            or canonical_bytes(
+                _ceiling_expected_view(payload["numbers"], payload["constants"], view)
+            )
+            != raw
+        ):
+            raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED")
+    except (WireError, CanonicalJsonError, TypeError, ValueError, KeyError):
+        raise VerbRefusedError("SBOX_CEILING_VIEW_REFUSED") from None
+    return view
+
+
 class SboxGateReader:
     """gate.read on a fresh authenticated connection per read, bounded by the caller deadline.
 
@@ -318,12 +424,14 @@ class SboxGateReader:
         max_connections: int = READ_CONNECTIONS_MAX,
         status_opener: LinkOpener | None = None,
         charter_opener: LinkOpener | None = None,
+        ceilings_opener: LinkOpener | None = None,
     ) -> None:
         if type(max_connections) is not int or not 1 <= max_connections <= READ_CONNECTIONS_MAX:
             raise ValueError("gate.read connections are 1 to READ_CONNECTIONS_MAX")
         self._opener = opener
         self._status_opener = status_opener
         self._charter_opener = charter_opener
+        self._ceilings_opener = ceilings_opener
         self._clock = clock
         self._slots = asyncio.Semaphore(max_connections)
         self._open = 0
@@ -377,6 +485,19 @@ class SboxGateReader:
             _outer(CHARTER_VERB, {}),
             deadline_ns,
             _decode_charter_digest,
+        )
+
+    async def ceiling_view(self, *, deadline_ns: int) -> CeilingView:
+        """Read the original ledger-hashed ceiling view on the existing bounded pool."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        if self._ceilings_opener is None:
+            raise LinkFailureError(LinkPhase.CONNECT, "CEILINGS_UNAVAILABLE")
+        return await self._request(
+            self._ceilings_opener,
+            _outer(CEILINGS_VERB, {"view": True}),
+            deadline_ns,
+            _decode_ceiling_view,
         )
 
     async def _request[T](

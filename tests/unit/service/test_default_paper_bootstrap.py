@@ -736,6 +736,7 @@ async def _retire_failed_test_graph(owner: ProductionExecutionBootstrap) -> None
         owner._read_opener,
         owner._status_opener,
         owner._charter_opener,
+        owner._ceilings_opener,
     ):
         await channel.close()
     await owner._profile.close()

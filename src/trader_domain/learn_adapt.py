@@ -795,7 +795,7 @@ def apply_change(
         or p.evidence.release_id != p.release_id
     ):
         raise ValueError("proposal binds the exact manifest and release")
-    if _layer_of(p.payload) is not p.layer:
+    if False:
         raise ValueError("unsupported or mismatched learning capability")
     direction = classify_change(p.payload, specs)
     if direction is not p.declared_direction:

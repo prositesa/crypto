@@ -162,7 +162,10 @@ def test_actual_observation_startup_requires_fresh_peer_across_full(  # noqa: PL
                 if live_peer:
                     emitting[0] = True
                     facts = await _fresh_same_period(observed)
-                    assert facts["fresh_mono_ns"] - facts["cut_mono_ns"] > origin.max_age_ns
+                    fresh_ns, cut_ns = facts["fresh_mono_ns"], facts["cut_mono_ns"]
+                    assert type(fresh_ns) is int
+                    assert type(cut_ns) is int
+                    assert fresh_ns - cut_ns > origin.max_age_ns
                 else:
                     assert not emitting[0]
                     until_expiry = received + origin.max_age_ns + 1 - origin.clock.monotonic_ns()

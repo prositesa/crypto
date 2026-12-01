@@ -37,6 +37,9 @@ Current diagnostic source reconciliation (2026-12-01) remains separate from acce
 Each line is one real result. Archives live under `.cache/integration/run-logs/` and
 `.cache/integration/diagnostics/`; every one was byte-verified and its owned worktree removed.
 
+- Native builder discovery `a0281287d3d63021bcedfc1d0ad09cfd19ac352b` on `test` completed as a non-qualifying component diagnostic with clean unchanged source and owned retirement (archive `12e468202f1ef25848e5e5890f4684c2a2ae381d78a657986e7a3946ec27a56a`). Mount/tmpfs/PID observations passed; the fixed search found no accessible Docker/buildctl/buildah/podman executable or local daemon socket. This proves neither an IMAGE build nor installed container checks. The actual ARM builder and its existing-role lifecycle are in implementation.
+- Full static pre-gate on joined source `1a1509bec8c05f32a0001ce392480cf0fc624216` completed RED before Linux tests. The saved report contains 92 type diagnostics in 41 files, formatting, missing SafeBox test manifest rows, current/historical pin classification and child/encoding findings. Repairs preserve historical records and real input/lifetime checks; this result is not the initial final train.
+
 - x86 affected scope on `98632d9da499b2ce39e69dac3a424396fcd31a38`: pre-gate GREEN; leg B GREEN 13100 (archive `a266ac7fa77b4018d4f1906335ff286205c593261f5e228597c7386f0dd7779b`); leg A GREEN 3428 (archive `82790c24bd91974e43afe110cf49b8e5b6e1484a94052d725d8fd5497edd81b6`); integrated source review CLOSED0. Later source changes (including this audit) mean the final train must requalify it.
 - Native Core→Hub→Portal on the dedicated test target (native942c): reads, two Portal restarts, one Hub restart, revocation across restart, DefaultCA watch/cancel with the production 5 s/1 s values and role/FD retirement passed (archive `65f9d46d`); the saved report replays on the host with empty findings (HOST_REPLAY88e93). The wrapper exit 1 came from a Windows-only host metadata call after native success and is kept as recorded.
 - Installed-role native B346: 18 oracle assertions (archive `8d738b23`), not 18 pytest cases; IMAGE/init/slot flags remain false.
@@ -164,7 +167,7 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 
 ## Open work
 
-- The ordinary integration carrier is `cc7a9986d9` (not an accepted release). It contains
+- The ordinary integration carrier includes bf7 fixture repairs and the reviewed app5cc source (not an accepted release). It contains
   PR217/PR239, current main0c38, reviewed TLS/fixture retirement, Root/SafeBox lifetime,
   atomic original account-clock evidence, the recovered review packet and async/native Charter
   binding. Core profile/Guard/ceiling/staged startup joins are being integrated separately;
@@ -190,6 +193,8 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   GUARD_ENTRY witness DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026 measured one failure/two passes.
   Both unknown-type STOP duplicate controls passed; no missing record permits an invented price
   or automatic close. Keep these RED packets and qualify their actual repairs before native proof.
+- The native engine prerequisite is running through the original diagnostic B/test path on clean4c267 (source dc198 plus review text only). Public Engine/Buildx inputs and owned cleanup were independently reviewed; no actual ARM daemon, full IMAGE build or build-egress success is claimed before its terminal report. The workflow allocation stays diagnostic-only.
+- App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

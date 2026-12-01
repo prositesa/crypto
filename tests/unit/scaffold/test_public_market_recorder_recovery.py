@@ -446,13 +446,13 @@ def test_compactor_has_one_physical_job_and_joins_it_despite_observer_cancellati
     real = recorder.compact_stream_day
     calls: list[str] = []
 
-    def held(root: Path, day: str) -> int:
+    def held(root: Path, day: str, venue: str = "binance") -> int:
         calls.append(day)
         started.set()
         try:
             if not release.wait(WAIT_S):
                 raise TimeoutError("functional compaction release was not signalled")
-            return real(root, day)
+            return real(root, day, venue)
         finally:
             exited.set()
 

@@ -15,6 +15,7 @@ from trader_safebox.gate.server import Listener, ServerError, UnreachableVenues,
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from trader_safebox.gate.admission import AcceptedConnection
@@ -51,6 +52,7 @@ def test_stop_does_not_retire_an_accept_start_still_in_progress(  # noqa: C901, 
     listener: Listener | None = None
     starter: threading.Thread | None = None
     stopper: threading.Thread | None = None
+    start: Callable[[], None]
 
     def handler(_lease: AcceptedConnection) -> None:
         handled.set()
@@ -67,8 +69,9 @@ def test_stop_does_not_retire_an_accept_start_still_in_progress(  # noqa: C901, 
             from tests.safebox.test_unrestored_root_runtime import maintenance  # noqa: PLC0415 -- Original bound Root owner fixture.
 
             path = tmp_path / "root.sock"
-            listener = maintenance(path)
-            start = lambda: listener.start_root_maintenance(clock)  # noqa: E731 -- Same actual maintenance entry.
+            maintenance_listener = maintenance(path)
+            listener = maintenance_listener
+            start = lambda: maintenance_listener.start_root_maintenance(clock)  # noqa: E731 -- Same actual maintenance entry.
         else:
             path = tmp_path / "attest.sock"
             listener = Listener(
@@ -113,7 +116,7 @@ def test_stop_does_not_retire_an_accept_start_still_in_progress(  # noqa: C901, 
         assert not contains_error(stop_result[0], RuntimeError)
         assert path.stat().st_ino == inode
         if kind == "maintenance":
-            os.fstat(os_owner.lock)
+            os.fstat(listener._maintenance_owner.lock)
     finally:
         release.set()
         if starter is not None and starter.ident is not None:

@@ -1167,6 +1167,7 @@ def test_cancel_after_frame_retains_reply_and_native_close(  # noqa: PLR0915 -- 
             ChannelLimits(frame_ms, frame_ms, cap),
             deadline,
             guard_facts_allowed=False,
+            session_liveness_allowed=False,
         )
         link._frames = cast("StreamLink", RecordingLink([], []))
         owner._links.add(link)

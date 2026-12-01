@@ -8204,15 +8204,23 @@ def _role_courier_inputs(
 def _p6_role_lock_probe_source() -> str:
     """Same lock-owner readers as acquire, without creating or changing its record."""
     readers = (
-        InfraError, UsageError, validate_root_role_run, _lock_record, _stat_fields,
-        process_start, group_members, group_alive, _RootRoleScope, _root_role_uncertain,
+        InfraError,
+        UsageError,
+        validate_root_role_run,
+        _lock_record,
+        _stat_fields,
+        process_start,
+        group_members,
+        group_alive,
+        _RootRoleScope,
+        _root_role_uncertain,
     )
     source = (
         "from __future__ import annotations\n"
         "import fcntl, json, os, re, stat\nfrom pathlib import Path\n"
-         f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
-         f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
-         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
+        f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
+        f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
+        f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
         + "\n".join(inspect.getsource(reader) for reader in readers)
         + f"\npath=Path({str(Path(ROUTER_RUNS) / ROUTER_LOCK_NAME)!r})\n"
         + """

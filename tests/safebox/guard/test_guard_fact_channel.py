@@ -47,4 +47,6 @@ def test_registered_guard_facts_delivers_the_original_published_snapshot(
     assert answer is not None
     assert answer["facts"] == json.loads(published.raw)
     assert answer["sha256"] == published.sha256
-    assert answer["facts"]["facts_seq"] == published.facts.facts_seq
+    facts = answer["facts"]
+    assert isinstance(facts, dict)
+    assert facts["facts_seq"] == published.facts.facts_seq

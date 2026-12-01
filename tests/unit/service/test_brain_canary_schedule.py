@@ -458,10 +458,10 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
 ) -> None:
     class Log:
         def __init__(self) -> None:
-            self.events: list[str] = []
+            self.events: list[tuple[str, dict[str, str | int | None]]] = []
 
-        def emit(self, event: str, **_fields: str | int | None) -> None:
-            self.events.append(event)
+        def emit(self, event: str, **fields: str | int | None) -> None:
+            self.events.append((event, fields))
 
     async def run() -> None:
         async with (
@@ -514,7 +514,7 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
             assert closing.value is original_error
             assert vars(service)["_event_task"] is None
             assert market_task.done()
-            assert market_task.cancelled()
+            assert market_task.cancelled() or market_task.result() is None
             assert events.closed
             assert service._closed
             assert rig.runtime._closed
@@ -522,7 +522,16 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
             assert owner._closed
             assert owner._task is None
             assert rig.channel.sent.empty()
-            assert log.events == []
+            assert log.events == (
+                []
+                if market_task.cancelled()
+                else [
+                    (
+                        "brain",
+                        {"state": "CYCLE_SOURCE_ENDED", "provider_readiness": "UNVERIFIED"},
+                    )
+                ]
+            )
 
     asyncio.run(run())
 

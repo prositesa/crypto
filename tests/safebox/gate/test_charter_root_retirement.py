@@ -44,7 +44,10 @@ def test_receiver_retirement_precedes_publication(
 
     monkeypatch.setattr(rootsock, "read_import_request", receive)
     monkeypatch.setattr(rootsock, "send_answer", lambda _lease, _verb, answer: sent.append(answer))
-    native = {"release.health": lambda *_args: {}, "approval.initialize": lambda *_args: {}}
+    native: dict[str, rootsock.TableHandler] = {
+        "release.health": lambda *_args: {},
+        "approval.initialize": lambda *_args: {},
+    }
     owners = {"release.export": owner, "charter.confirm": owner}
     handle = rootsock.serve_root_owned(
         {},

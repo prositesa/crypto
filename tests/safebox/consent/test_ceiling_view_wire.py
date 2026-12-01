@@ -30,7 +30,9 @@ def test_getter_preserves_original_view_and_hash_inputs(tmp_path: Path) -> None:
                 ensure_ascii=True,
             ).encode("ascii")
             assert hashlib.sha256(canonical).hexdigest() == original.sha256
-            assert answer["view"]["as_of_ns"] == original.as_of_ns
+            view = answer["view"]
+            assert isinstance(view, dict)
+            assert view["as_of_ns"] == original.as_of_ns
             state.clock.advance(1_000_000_000)
             assert getter(lease, {"view": True}) == answer
             assert getter(lease, {"view": 1}) is None

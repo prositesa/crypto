@@ -1246,18 +1246,18 @@ class Activation:
                 not in {("READY", "CONFIRMED_SLOT"), ("HELD", "HISTORY_UNAVAILABLE_OR_DIFFERENT")}
             ):
                 raise SboxReleaseError("SBOX_ACTIVATION_CHARTER_CONFIRM_REFUSED")  # noqa: TRY301 -- Preserve the primary through descriptor retirement.
-        except BaseException as error:  # noqa: BLE001 -- Retire every owned descriptor before propagating cancellation.
+        except BaseException as error:
             primary = error
-        try:
-            _close_descriptors(descriptors, "SBOX_ACTIVATION_CHARTER_RETIREMENT_FAILED")
-        except BaseException as cleanup:
-            if primary is not None:
-                raise BaseExceptionGroup(
-                    "charter confirmation and descriptor retirement", [primary, cleanup]
-                ) from None
             raise
-        if primary is not None:
-            raise primary
+        finally:
+            try:
+                _close_descriptors(descriptors, "SBOX_ACTIVATION_CHARTER_RETIREMENT_FAILED")
+            except BaseException as cleanup:
+                if primary is not None:
+                    raise BaseExceptionGroup(
+                        "charter confirmation and descriptor retirement", [primary, cleanup]
+                    ) from None
+                raise
         return result
 
     def _export_current(self, pid: int, health: dict[str, object] | None) -> None:

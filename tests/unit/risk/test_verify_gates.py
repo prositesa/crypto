@@ -332,6 +332,7 @@ def test_virtual_global_guard_blockers_apply_to_the_same_virtual_book(flag: str)
     assert _verified(case)
     assert case[5].guard is not None
     guard = case[5].guard
+    assert isinstance(guard, GuardFacts)
     own_venue = venue_of(case[0].venue)
     own = replace(guard.venues[own_venue], total_latch=flag == "total_latch")
     policy = replace(

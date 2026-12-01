@@ -184,7 +184,9 @@ def test_actual_genesis_full_uses_current_funding_without_renewing_original_cut(
                 runtime = await task
                 assert runtime is not None
                 assert observed["cut"].mono_ns == facts["cut_mono_ns"]
-                assert observed["cut"].periods == tuple(tuple(p) for p in facts["old_periods"])
+                periods = facts["old_periods"]
+                assert isinstance(periods, (tuple, list))
+                assert observed["cut"].periods == tuple(tuple(p) for p in periods)
                 assert observed.get("full_returned", False) is (mode == "after_full")
                 origin = observed["origin"]
                 # The old cut still expires; only the consuming Source now rechecks fresh facts.

@@ -377,6 +377,7 @@ def test_maintenance_socket_close_failure_still_retires_its_worker(
     lease = listener._admission._reserve(accepted, policy, os.getpid())
     original_socket = listener._socket
     assert original_socket is not None
+    captured_socket = original_socket
     primary = OSError("public close uncertainty")
 
     def handler(real_lease: AcceptedConnection) -> None:
@@ -386,7 +387,7 @@ def test_maintenance_socket_close_failure_still_retires_its_worker(
 
     class CloseAfterEffect:
         def close(self) -> None:
-            original_socket.close()
+            captured_socket.close()
             raise primary
 
     listener._handler = handler
@@ -431,6 +432,7 @@ def test_concurrent_stops_keep_one_actual_maintenance_owner(tmp_path: Path) -> N
     listener.start_root_maintenance(SystemClock())
     original_socket = listener._socket
     assert original_socket is not None
+    captured_socket = original_socket
     entered, release, closed = threading.Event(), threading.Event(), threading.Event()
     client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
     policy = listener._admission.policy.peers[0]
@@ -446,7 +448,7 @@ def test_concurrent_stops_keep_one_actual_maintenance_owner(tmp_path: Path) -> N
     class ObservedClose:
         def close(self) -> None:
             calls.append(1)
-            original_socket.close()
+            captured_socket.close()
             closed.set()
 
     listener._handler = handler

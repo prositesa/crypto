@@ -11,6 +11,7 @@ import threading
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 from urllib.parse import parse_qsl
 
 import pytest
@@ -90,6 +91,9 @@ from trader_safebox.sign import SigningRefusedError
 from trader_safebox.vault.keys import KeyAlgorithm, KeyManager, SigningKey
 from trader_safebox.venues import CanonicalRequest, Kind
 from trader_safebox.wire import CeilingKey, FaultPhase, GateOutcomeKind, NotReadyReason, Venue
+
+if TYPE_CHECKING:
+    from trader_safebox.guard.backstops import SqliteStars
 
 __all__ = ("world",)
 
@@ -219,9 +223,12 @@ def test_sender_worker_consumes_one_shot_permit_after_queue(
 
     monkeypatch.setattr(senders, "sign_request", counted_sign)
     entered, release = threading.Event(), threading.Event()
-    first = threading.Thread(
-        target=lambda: pool.run(FAPI, protect=True, work=lambda: (entered.set(), release.wait(10)))
-    )
+
+    def held_work() -> bool:
+        entered.set()
+        return release.wait(10)
+
+    first = threading.Thread(target=lambda: pool.run(FAPI, protect=True, work=held_work))
     results: list[object] = []
     queued = threading.Thread(
         target=lambda: results.append(
@@ -369,9 +376,12 @@ def test_guard_policy_change_in_actual_worker_queue_retires_original_intent(  # 
 
     monkeypatch.setattr(senders, "sign_request", counted)
     entered, release = threading.Event(), threading.Event()
-    blocker = threading.Thread(
-        target=lambda: pool.run(FAPI, protect=True, work=lambda: (entered.set(), release.wait(10)))
-    )
+
+    def held_work() -> bool:
+        entered.set()
+        return release.wait(10)
+
+    blocker = threading.Thread(target=lambda: pool.run(FAPI, protect=True, work=held_work))
     run: threading.Thread | None = None
     try:
         assert GuardProtectSteps(shell).restore(Venue.BINANCE).value == "RESTORED"
@@ -411,7 +421,7 @@ def test_guard_policy_change_in_actual_worker_queue_retires_original_intent(  # 
             run.join(10)
         if blocker.ident is not None:
             blocker.join(10)
-        shell.b1.stars().close()
+        cast("SqliteStars", shell.b1.stars()).close()
         journal.close()
         ledger.close()
 

@@ -3,6 +3,7 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -13,6 +14,9 @@ from trader_safebox import sbx
 from trader_safebox.gate.relay import Relay, serve_sbox
 from trader_safebox.gate.stops import UnstableLatch
 from trader_safebox.gate.venueio import VenueIo
+
+if TYPE_CHECKING:
+    from trader_safebox.guard.backstops import SqliteStars
 
 
 def test_registered_guard_subscription_pushes_each_original_shell_publication(
@@ -85,7 +89,7 @@ def test_registered_guard_subscription_pushes_each_original_shell_publication(
                         },
                     }
         finally:
-            shell.b1.stars().close()
+            cast("SqliteStars", shell.b1.stars()).close()
 
 
 def test_guard_relay_reuses_the_existing_bounded_gap_and_retirement() -> None:

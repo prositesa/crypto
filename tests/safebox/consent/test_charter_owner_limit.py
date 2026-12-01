@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tests.safebox.consent.support import book
 from tests.safebox.gate.wirepeer import lease_for
-from tests.safebox.test_charter import BASELINE, COOKIE, State, decision_args, seed_baseline
+from tests.safebox.test_charter import BASELINE, COOKIE, decision_args, seed_baseline
 from trader_safebox.consent.ceilings import document_of, numbers_of
 from trader_safebox.consent.charter import CharterStore
 from trader_safebox.gate.web import Devices
@@ -20,7 +20,7 @@ def test_human_lowering_limit_blocks_pending_oversize_without_damaging_history(
         CharterStore.prepare_schema(b.ledger)
         store = CharterStore(b.ledger, devices, b.clock, ceilings=b.consent.ceilings)
         try:
-            seed_baseline(State(b.path, b.clock, b.ledger, devices, store))
+            seed_baseline(b)
             pending = store.stage(
                 b"x" * 2500,
                 approval_id="long",

@@ -6,6 +6,7 @@ import json
 import threading
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -32,6 +33,9 @@ from trader_safebox import sbx, wire
 from trader_safebox.gate.relay import Relay, serve_sbox
 from trader_safebox.gate.stops import UnstableLatch
 from trader_safebox.gate.venueio import VenueIo
+
+if TYPE_CHECKING:
+    from trader_safebox.guard.backstops import SqliteStars
 
 
 def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -- One actual socket and owner lifetime.
@@ -147,6 +151,7 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
                     item = await guard.get()
                     assert isinstance(item, StreamItem)
                     assert item.kind is StreamItemKind.FRAME
+                    assert item.text is not None
                     assert json.loads(item.text) == {
                         "facts": json.loads(published.raw),
                         "sha256": published.sha256,
@@ -237,7 +242,7 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
                 if not accepted.closed:
                     accepted.close()
                 assert not worker.is_alive()
-            shell.b1.stars().close()
+            cast("SqliteStars", shell.b1.stars()).close()
         assert not thread.is_alive()
         gc.collect()  # Surface a leaked socket/transport in the test that owns it.
 

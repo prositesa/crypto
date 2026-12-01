@@ -1069,6 +1069,7 @@ class _MaintenanceRootOwner:
         self._node_identity: tuple[int, ...] | None = None
         self._confirmed = False
         self._closed = False
+        self._close_failure: BaseException | None = None
 
     @staticmethod
     def _identity(info: os.stat_result) -> tuple[int, ...]:
@@ -1223,16 +1224,18 @@ class _MaintenanceRootOwner:
 
     def close(self) -> None:
         if self._closed:
+            if self._close_failure is not None:
+                raise self._close_failure
             return
         self._closed = True
-        failure: OSError | None = None
+        failures: list[BaseException] = []
         try:
             if self.listener is not None:
                 self.listener.close()
             if self._confirmed and self._leaf_matches():
                 os.unlink(self.path.name, dir_fd=self.directory)
-        except OSError as error:
-            failure = error
+        except BaseException as error:  # noqa: BLE001 -- Every owned descriptor still needs retirement.
+            failures.append(error)
         finally:
             for name in ("node", "lock", "directory"):
                 descriptor = getattr(self, name)
@@ -1240,11 +1243,14 @@ class _MaintenanceRootOwner:
                 if descriptor >= 0:
                     try:
                         os.close(descriptor)
-                    except OSError as error:
-                        if failure is None:
-                            failure = error
-        if failure is not None:
-            raise failure
+                    except BaseException as error:  # noqa: BLE001 -- Attempt every remaining descriptor once.
+                        failures.append(error)
+        if len(failures) == 1:
+            self._close_failure = failures[0]
+        elif failures:
+            self._close_failure = BaseExceptionGroup("maintenance owner retirement", failures)
+        if self._close_failure is not None:
+            raise self._close_failure
 
 
 class _StopTicket:

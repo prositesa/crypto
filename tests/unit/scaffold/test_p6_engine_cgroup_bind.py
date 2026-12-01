@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-@pytest.mark.parametrize("case", ["owned", "sibling", "wrongfs", "nonroot", "flags"])
+@pytest.mark.parametrize("case", ["owned", "sibling", "wrongfs", "nonroot", "flags", "reopen"])
 def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C901, PLR0915 -- Exercise the full child transaction.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
 ) -> None:
@@ -93,6 +93,12 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         calls.append((name, args))
         if name == "unshare":
             states[int(args[0])] += 1  # type: ignore[call-overload]
+        if (
+            case == "reopen"
+            and name == "mount"
+            and args[0] == os.fsencode(f"/proc/self/fd/{owned_fd}")
+        ):
+            raise OSError(errno.EINVAL, "inherited pre-namespace mount view")
         if name == "mount" and args[0] == b"cgroup2":
             raise OSError(errno.EBUSY, "synthetic fresh cgroup mount")
 
@@ -112,8 +118,8 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         result = probe.child(
             ModuleType("control"), 1, mountpoint, (info.st_dev, info.st_ino), -1, -1, owned_fd
         )
-        if case == "owned":
-            assert result["private_cgroup"] == "CREATED"
+        if case in {"owned", "reopen"}:
+            assert result.get("private_cgroup") == "CREATED", result.get("failure")
             assert (
                 result["failure"]["message"] == "fixture stopped after private cgroup verification"
             )

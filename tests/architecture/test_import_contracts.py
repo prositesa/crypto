@@ -16,9 +16,12 @@ import json
 import os
 import sys
 import tomllib
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
+import importlinter.configuration as importlinter_configuration
+import importlinter.contracts.forbidden as importlinter_forbidden
 import pytest
 from grimp import ImportGraph
 from importlinter.contracts.forbidden import ForbiddenContract
@@ -60,6 +63,9 @@ from tests.architecture.rules.vault_crypto import (
 from tests.conftest import PROJECT_ROOT
 from tests.support.owned_subprocess import run_owned
 from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
+
+if TYPE_CHECKING:
+    from importlinter.application.app_config import Settings
 
 # The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
 # independent pin of the set. A contract is added or removed here, in rules/contracts.py and in
@@ -1200,6 +1206,32 @@ def _positions_codec_contract() -> PureUrlCodecForbiddenContract:
     )
 
 
+@pytest.fixture
+def _positions_native_contract_application(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    original_configuration_settings = cast("Settings", vars(importlinter_configuration)["settings"])
+    original_forbidden_settings = cast("Settings", vars(importlinter_forbidden)["settings"])
+    configuration_before = dict(vars(original_configuration_settings)["_config"])
+    forbidden_before = dict(vars(original_forbidden_settings)["_config"])
+    # Settings.copy constructs a new Settings and configures its separate table.
+    isolated_settings = original_configuration_settings.copy()
+    assert (
+        vars(isolated_settings)["_config"] is not vars(original_configuration_settings)["_config"]
+    )
+    try:
+        with monkeypatch.context() as application_context:
+            application_context.setattr(importlinter_configuration, "settings", isolated_settings)
+            application_context.setattr(importlinter_forbidden, "settings", isolated_settings)
+            # Match the real CLI/API bootstrap, including the native check's timer.
+            cast("Callable[[], None]", importlinter_configuration.configure)()
+            yield
+    finally:
+        assert vars(importlinter_configuration)["settings"] is original_configuration_settings
+        assert vars(importlinter_forbidden)["settings"] is original_forbidden_settings
+        assert vars(original_configuration_settings)["_config"] == configuration_before
+        assert vars(original_forbidden_settings)["_config"] == forbidden_before
+
+
+@pytest.mark.usefixtures("_positions_native_contract_application")
 @pytest.mark.parametrize(
     "statement", [None, "", "from urllib.parse import (", "from urllib.parse import *"]
 )
@@ -1208,6 +1240,7 @@ def test_positions_keep_unknown_or_incomplete_url_edges_forbidden(statement: str
     assert not _positions_codec_contract().check(graph, verbose=False).kept
 
 
+@pytest.mark.usefixtures("_positions_native_contract_application")
 def test_positions_codec_filter_does_not_mutate_the_shared_graph() -> None:
     graph = _positions_codec_graph("from urllib.parse import urlsplit")
     details = graph.get_import_details(importer="trader_domain.url_codec", imported="urllib")

@@ -409,8 +409,8 @@ def volume_version(m_v: str) -> RuleVersion:
 def volume_value(selected: Crp3RuleSpec, quote_volume: str) -> Tri:
     volume = selected.volume_predicate(crp3_m_v_spec(frequency_proxy=False))
     price = pred(
-        PredicateKind.PRICE_LEVEL,
-        PredicateOp.GE,
+        PredicateKind.PRICE_CROSS,
+        PredicateOp.CROSS_UP,
         "100",
         PredicateUnit.PRICE,
         source=PriceSource.LAST,
@@ -438,7 +438,8 @@ def volume_value(selected: Crp3RuleSpec, quote_volume: str) -> Tri:
                 closed=True,
             )
         )
-    event = LastTrade(62, T0 + 1, T0 + 1, selected.plan.symbol, D(101))
+    tape.ingest(LastTrade(62, T0, T0 + 1, selected.plan.symbol, D(99)))
+    event = LastTrade(63, T0 + 1, T0 + 1, selected.plan.symbol, D(101))
     tape.ingest(event)
     # Observe the actual trigger value without manufacturing entry/arming readiness.
     context = PlanContext(

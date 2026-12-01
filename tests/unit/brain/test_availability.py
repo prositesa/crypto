@@ -19,6 +19,7 @@ same view.
 from __future__ import annotations
 
 import ast
+import asyncio
 import itertools
 import sys
 from dataclasses import dataclass
@@ -29,6 +30,9 @@ from typing import TYPE_CHECKING, Any, Final
 
 import pytest
 
+from tests.unit.brain import record_builders
+from tests.unit.brain import test_health as health_data
+from tests.unit.brain import test_runtime as runner
 from tests.unit.brain.discussion_builders import (
     CLIM,
     SUBJECT,
@@ -38,7 +42,13 @@ from tests.unit.brain.discussion_builders import (
     probs,
 )
 from tests.unit.brain.pack_builders import AS_OF_MS, CYCLE
+from tests.unit.service import brain_status_fixture as status_data
+from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.debate import Ended, Episode, Marks, Pending, step
+from trader.agent.brain.health import BrainJournalHealth
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.runtime import RuntimeRefusedError
 from trader_domain import brain_availability
 from trader_domain.brain_catalog import (
     API_KEY_PROVIDERS,
@@ -59,10 +69,16 @@ from trader_domain.brain_ensemble import (
     pool,
 )
 from trader_domain.brain_pack import PackSession
+from trader_domain.brain_records import AiCallRecord, AiDispatchRecord, ProviderBookState
+from trader_domain.brain_wire import BrainReason, CallOutcome
+from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.market_quality import VerdictStatus
+from trader_domain.risk_verdict import VerdictDecision
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from trader.agent.brain.runtime import BrainRuntime
 
 P = ProviderId
 F = ProviderFamily
@@ -392,3 +408,147 @@ def test_the_table_reads_no_journal_clock_or_setting_and_produces_no_ai_availabl
     # One ai_available source (AMENDMENT SIMPLIFY-P9-20261126): the AI-health producer.
     assert not hasattr(brain_availability, "ai_available")
     assert not hasattr(brain_availability, "aal_view")
+
+
+async def _storm_probe(
+    runtime: BrainRuntime,
+    connected: status_data.CompletedData,
+    channel: runner.Channel,
+    clock: ManualClock,
+    index: int,
+    reason: BrainReason | None,
+    *,
+    reset_ns: int | None = None,
+) -> None:
+    job = connected.probe(clock, index)
+    future = runtime.submit(job)
+    await asyncio.wait_for(channel.sent.get(), health_data.WAIT_S)
+    if reason is None:
+        result = connected.answer(clock, job)
+    else:
+        result = connected.answer(
+            clock,
+            job,
+            outcome=CallOutcome.ABSTAIN,
+            reason=reason,
+            output_json=None,
+            output_sha256=None,
+            quota_until_utc_ns=reset_ns,
+        )
+    runtime.receive(connected.session, result)
+    await asyncio.wait_for(future, health_data.WAIT_S)
+
+
+def _assert_storm_health(runtime: BrainRuntime, health: BrainJournalHealth, *, ready: bool) -> None:
+    routes = runtime.forecast_routes()
+    assert tuple(route.provider_id for route in routes) == ((P.CLAUDE_CLI,) if ready else ())
+    families = frozenset(FAMILY_OF[route.provider_id] for route in routes)
+    aal = brain_availability.AalView.of(families, as_of_utc_ns=runtime.clock.now_utc_ns())
+    assert aal.entries_allowed is ready
+    facts = health.facts()
+    assert facts.ai_available is ready
+    verdict, codes = health_data._with_facts(facts)
+    if ready:
+        assert verdict in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+        assert not codes & health_data.AI_CODES
+    else:
+        assert verdict is VerdictDecision.REJECTED
+        assert codes & health_data.AI_CODES
+        result = step(
+            EPISODE,
+            routing=DEFAULT_ROUTING,
+            states=seat_states(aal),
+            calls=(),
+            answers=(),
+            now_ms=NOW_MS,
+            marks=STILL,
+        )
+        assert isinstance(result, Ended)
+        assert result.outcome.kind is OutcomeKind.NO_DECISION
+        assert result.outcome.reason is NoDecisionReason.AI_UNAVAILABLE
+
+
+@pytest.mark.parametrize("storm", ["quota_no_reset", "sign_in_needed", "cli_error", "flapping"])
+def test_24h_provider_outage_admission_and_recovery(
+    storm: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Synthetic replies on one external route, with a healthy local account in the journal."""
+    root = status_data.provision_owned_status_files(tmp_path, monkeypatch)
+    clock = ManualClock(record_builders.AT_NS)
+    period = 6 * 3600 * NS_PER_S
+    directory = tmp_path / "journal"
+    directory.mkdir(mode=0o700)
+
+    async def run() -> None:
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            runtime = runner.owner(journal, clock, charter=True)
+            health = BrainJournalHealth(
+                journal,
+                clock,
+                evidence_max_age_ns=health_data.MAX_AGE_NS,
+                recover_hold_ns=health_data.HOLD_NS,
+            )
+            async with status_data.owned_runtime(runtime, root, tmp_path) as owner:
+                channel = runner.Channel(journal)
+                connected = await owner.connect(channel)
+                health_data.Brains(journal, clock).ready(P.OLLAMA, health_data.D)
+                await runtime.start()
+                await _storm_probe(runtime, connected, channel, clock, 0, None)
+                clock.advance_ns(health_data.HOLD_NS)
+                _assert_storm_health(runtime, health, ready=True)
+                start_ns = clock.now_utc_ns()
+                activation = AccountBook.of(journal).current(P.CLAUDE_CLI, start_ns)
+                assert activation is not None
+                assert activation.account_id == connected.account
+                count = 1
+                for window in range(4):
+                    ready = storm == "flapping" and window % 2 == 1
+                    if storm == "flapping" or window == 0:
+                        reason = {
+                            "quota_no_reset": BrainReason.QUOTA_EXHAUSTED,
+                            "sign_in_needed": BrainReason.NOT_SIGNED_IN,
+                            "cli_error": BrainReason.CLI_ERROR,
+                            "flapping": None if ready else BrainReason.QUOTA_EXHAUSTED,
+                        }[storm]
+                        reset_ns = (
+                            clock.now_utc_ns() + period
+                            if storm == "flapping" and not ready
+                            else None
+                        )
+                        for _ in range(3 if storm == "cli_error" else 1):
+                            await _storm_probe(
+                                runtime, connected, channel, clock, count, reason, reset_ns=reset_ns
+                            )
+                            count += 1
+                    if ready:
+                        clock.advance_ns(health_data.HOLD_NS)
+                    state = runtime.book.state_record(P.CLAUDE_CLI, connected.account)
+                    assert state is not None
+                    expected = {
+                        "quota_no_reset": ProviderBookState.QUOTA,
+                        "sign_in_needed": ProviderBookState.SIGN_IN_NEEDED,
+                        "cli_error": ProviderBookState.ERROR,
+                        "flapping": ProviderBookState.OK if ready else ProviderBookState.QUOTA,
+                    }[storm]
+                    assert state.state is expected
+                    tip = journal.tip
+                    _assert_storm_health(runtime, health, ready=ready)
+                    if expected is ProviderBookState.QUOTA:
+                        with pytest.raises(RuntimeRefusedError, match="QUOTA_EXHAUSTED"):
+                            await asyncio.wait_for(
+                                runtime.submit(connected.probe(clock, 100 + window)),
+                                health_data.WAIT_S,
+                            )
+                    assert journal.tip == tip
+                    assert channel.sent.empty()
+                    assert (
+                        AccountBook.of(journal).current(P.CLAUDE_CLI, clock.now_utc_ns())
+                        == activation
+                    )
+                    clock.advance_ns(period - (health_data.HOLD_NS if ready else 0))
+                assert clock.now_utc_ns() - start_ns == 24 * 3600 * NS_PER_S
+                records = [entry.record for entry in journal.replay()]
+                assert sum(isinstance(row, AiDispatchRecord) for row in records) == count
+                assert sum(isinstance(row, AiCallRecord) for row in records) == count
+
+    asyncio.run(run())

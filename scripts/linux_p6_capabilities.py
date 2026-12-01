@@ -25,6 +25,8 @@ _MS_REC = 16384
 _MS_PRIVATE = 1 << 18
 _CGROUP2_MAGIC = 0x63677270
 _PID_TEXT_LIMIT = 32
+_CGROUP_RECORD_LIMIT = 4096  # The existing independent fence record bound.
+_CGROUP_STAT_MAX = (1 << 64) - 1  # Linux stat identity fields are at most 64 bits.
 
 
 def _result_error(error: OSError) -> dict[str, Any]:
@@ -427,7 +429,34 @@ def _membership_observation(  # noqa: C901, PLR0912, PLR0915 -- Preserve each re
     return result
 
 
-def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retirement scope.
+def _cgroup_membership_components(membership: bytes) -> tuple[str, ...] | None:
+    """Parse one bounded kernel v2 membership without inventing a root fallback."""
+    if len(membership) > _LIMIT or not membership.startswith(b"0::/"):
+        return None
+    try:
+        text = membership.decode("ascii")
+    except UnicodeDecodeError:
+        return None
+    if not text.endswith("\n") or text.count("\n") != 1:
+        return None
+    path = text[4:-1]
+    if not path:
+        return ()
+    parts = tuple(path.split("/"))
+    if any(part in {"", ".", ".."} or not part.isprintable() for part in parts):
+        return None
+    return parts
+
+
+def _cgroup_is_v2(fd: int) -> bool:
+    libc = ctypes.CDLL(None, use_errno=True)
+    filesystem = ctypes.create_string_buffer(256)
+    if libc.fstatfs(fd, ctypes.byref(filesystem)) != 0:
+        raise OSError(ctypes.get_errno(), "cgroup fstatfs")
+    return ctypes.c_long.from_buffer(filesystem).value == _CGROUP2_MAGIC
+
+
+def run_engine(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One cgroup owner and retirement scope.
     control: Any,  # noqa: ANN401 -- Existing protected Root control.
     timer: int,
     signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
@@ -445,7 +474,8 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
         control._role_active(timer)  # noqa: SLF001 -- The original job deadline.
         with Path("/proc/self/cgroup").open("rb") as source:
             membership = source.read(_LIMIT + 1)
-        if membership != b"0::/\n":
+        components = _cgroup_membership_components(membership)
+        if components is None:
             observation = _membership_observation(membership)
             return {
                 "cleanup": "INCOMPLETE" if observation["cleanup"] else "COMPLETE",
@@ -457,14 +487,16 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
         descriptors.append(base_fd)
         parent_fd = os.open("/sys/fs/cgroup", flags)
         descriptors.append(parent_fd)
+        if not _cgroup_is_v2(parent_fd):
+            return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_FILESYSTEM"}}
+        for component in components:
+            control._role_active(timer)  # noqa: SLF001 -- The original job deadline.
+            parent_fd = os.open(component, flags, dir_fd=parent_fd)
+            descriptors.append(parent_fd)
         parent = os.fstat(parent_fd)
         if not stat.S_ISDIR(parent.st_mode) or (parent.st_uid, parent.st_gid) != (0, 0):
             raise RuntimeError("delegated cgroup parent refused")  # noqa: TRY301
-        libc = ctypes.CDLL(None, use_errno=True)
-        filesystem = ctypes.create_string_buffer(256)
-        if libc.fstatfs(parent_fd, ctypes.byref(filesystem)) != 0:
-            raise OSError(ctypes.get_errno(), "cgroup fstatfs")  # noqa: TRY301
-        if ctypes.c_long.from_buffer(filesystem).value != _CGROUP2_MAGIC:
+        if components and not _cgroup_is_v2(parent_fd):
             return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_FILESYSTEM"}}
         member_fd = os.open(
             "cgroup.procs", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent_fd
@@ -486,16 +518,26 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
         if not found:
             return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_PARENT_BINDING"}}
         parent_id = (parent.st_dev, parent.st_ino, parent.st_mode, parent.st_uid, parent.st_gid)
+        intent_record = {
+            "format": "p6.engine-cgroup-intent.v2",
+            "run": base.name,
+            "name": name,
+            "parent": list(parent_id),
+            "parent_components": list(components),
+        }
         intent = json.dumps(
-            {
-                "format": "p6.engine-cgroup-intent.v1",
-                "run": base.name,
-                "name": name,
-                "parent": list(parent_id),
-            },
+            intent_record,
             sort_keys=True,
             separators=(",", ":"),
         ).encode("ascii")
+        largest_owner = json.dumps(
+            intent_record
+            | {"format": "p6.engine-cgroup-owner.v2", "group": [_CGROUP_STAT_MAX] * 5},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        if len(intent) > _CGROUP_RECORD_LIMIT or len(largest_owner) > _CGROUP_RECORD_LIMIT:
+            return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_RECORD_BOUND"}}
         control._role_write(base_fd, "p6-engine-cgroup-intent.json", intent, 0o444, timer)  # noqa: SLF001
         creation_attempted = True
         refusal = _mkdir_engine_cgroup(parent_fd, name)
@@ -522,10 +564,11 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
             raise RuntimeError("owned cgroup changed")  # noqa: TRY301
         owner = json.dumps(
             {
-                "format": "p6.engine-cgroup-owner.v1",
+                "format": "p6.engine-cgroup-owner.v2",
                 "run": base.name,
                 "name": name,
                 "parent": list(parent_id),
+                "parent_components": list(components),
                 "group": list(group_id),
             },
             sort_keys=True,

@@ -3050,16 +3050,16 @@ def _p6_owned_cgroup_absent(parent: int, name: str, expected: tuple[int, ...]) -
     raise InfraError("P6 owned cgroup retirement unproved")
 
 
-def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
-    """Independently check the recorded exact owned cgroup, if one was created."""
+def _p6_cgroup_read_record(directory: int, name: str) -> Any:  # noqa: ANN401 -- External JSON.
+    """Read one original bounded record without treating an incomplete file as absence."""
     try:
         fd = os.open(
-            "p6-engine-cgroup-owner.json",
+            name,
             os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
             dir_fd=directory,
         )
     except FileNotFoundError:
-        return
+        return None
     try:
         info = os.fstat(fd)
         if (
@@ -3078,10 +3078,16 @@ def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
             chunks.extend(part)
         raw = bytes(chunks)
         if _p6_public_identity(os.fstat(fd)) != _p6_public_identity(info) or _p6_public_identity(
-            os.stat("p6-engine-cgroup-owner.json", dir_fd=directory, follow_symlinks=False)
+            os.stat(name, dir_fd=directory, follow_symlinks=False)
         ) != _p6_public_identity(info):
             raise InfraError("P6 cgroup owner record changed")
-        record = json.loads(raw)
+        try:
+            record = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise InfraError("P6 cgroup record malformed") from error
+        if type(record) is not dict or _role_canonical(record) != raw:
+            raise InfraError("P6 cgroup owner record binding refused")
+        return record
     finally:
         primary = sys.exception()
         try:
@@ -3090,32 +3096,99 @@ def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
             if primary is not None:
                 raise BaseExceptionGroup("P6 cgroup record cleanup", [primary, cleanup]) from None
             raise
+
+
+def _p6_cgroup_record_components(record: dict[str, Any], run: str, kind: str) -> tuple[str, ...]:
+    """Validate the original v1 root binding or the v2 parent binding."""
+    version = record.get("format")
+    v1 = f"p6.engine-cgroup-{kind}.v1"
+    v2 = f"p6.engine-cgroup-{kind}.v2"
+    keys = {"format", "run", "name", "parent"}
+    if kind == "owner":
+        keys.add("group")
+    if version == v2:
+        keys.add("parent_components")
     if (
-        type(record) is not dict
-        or set(record) != {"format", "run", "name", "parent", "group"}
-        or record["format"] != "p6.engine-cgroup-owner.v1"
+        type(version) is not str
+        or version not in {v1, v2}
+        or set(record) != keys
         or record["run"] != run
         or record["name"] != "p6-engine-" + run[-32:]
         or type(record["parent"]) is not list
         or len(record["parent"]) != _P6_CGROUP_ID_FIELDS
         or any(type(value) is not int for value in record["parent"])
-        or type(record["group"]) is not list
-        or len(record["group"]) != _P6_CGROUP_ID_FIELDS
-        or any(type(value) is not int for value in record["group"])
-        or _role_canonical(record) != raw
+        or (
+            kind == "owner"
+            and (
+                type(record["group"]) is not list
+                or len(record["group"]) != _P6_CGROUP_ID_FIELDS
+                or any(type(value) is not int for value in record["group"])
+            )
+        )
     ):
         raise InfraError("P6 cgroup owner record binding refused")
-    parent = os.open("/sys/fs/cgroup", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    if version == v1:
+        return ()
+    components = record["parent_components"]
+    if type(components) is not list or any(
+        type(part) is not str
+        or part in {"", ".", ".."}
+        or not part.isascii()
+        or not part.isprintable()
+        or "/" in part
+        for part in components
+    ):
+        raise InfraError("P6 cgroup parent path refused")
+    return tuple(components)
+
+
+def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
+    """Prove absence under the recorded actual parent, including intent-only failures."""
+    intent = _p6_cgroup_read_record(directory, "p6-engine-cgroup-intent.json")
+    owner = _p6_cgroup_read_record(directory, "p6-engine-cgroup-owner.json")
+    if intent is None and owner is None:
+        return
+    intent_components = (
+        _p6_cgroup_record_components(intent, run, "intent") if intent is not None else None
+    )
+    owner_components = (
+        _p6_cgroup_record_components(owner, run, "owner") if owner is not None else None
+    )
+    if (
+        intent is not None
+        and owner is not None
+        and (
+            intent_components != owner_components
+            or intent["parent"] != owner["parent"]
+            or intent["format"].rsplit(".", 1)[-1] != owner["format"].rsplit(".", 1)[-1]
+        )
+    ):
+        raise InfraError("P6 cgroup intent and owner disagree")
+    record = cast("dict[str, Any]", owner if owner is not None else intent)
+    components = cast(
+        "tuple[str, ...]", owner_components if owner is not None else intent_components
+    )
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    held: list[int] = []
     try:
+        parent = os.open("/sys/fs/cgroup", flags)
+        held.append(parent)
+        for component in components:
+            parent = os.open(component, flags, dir_fd=parent)
+            held.append(parent)
         _p6_owned_cgroup_absent(parent, record["name"], tuple(record["parent"]))
     finally:
         primary = sys.exception()
-        try:
-            os.close(parent)
-        except BaseException as cleanup:
-            if primary is not None:
-                raise BaseExceptionGroup("P6 cgroup parent cleanup", [primary, cleanup]) from None
-            raise
+        failures: list[BaseException] = []
+        for fd in reversed(held):
+            try:
+                os.close(fd)
+            except BaseException as error:  # noqa: BLE001 -- Attempt every owned close.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "P6 cgroup parent cleanup", ([primary] if primary is not None else []) + failures
+            ) from None
 
 
 class _RootRoleFence:

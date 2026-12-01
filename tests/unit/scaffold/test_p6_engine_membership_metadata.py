@@ -40,7 +40,7 @@ def test_refusal_includes_facts_without_attempting_a_cgroup_write(
 
     def open_fixture(path: Path, *args: Any, **kwargs: Any) -> Any:
         if str(path) == "/proc/self/cgroup":
-            return io.BytesIO(b"0::/synthetic-non-root\n")
+            return io.BytesIO(b"0::/../invalid\n")
         return original_open(path, *args, **kwargs)
 
     def unexpected_write(*_args: Any, **_kwargs: Any) -> Never:
@@ -54,7 +54,7 @@ def test_refusal_includes_facts_without_attempting_a_cgroup_write(
     assert result["cgroup_create"] == {"status": "REFUSED_MEMBERSHIP"}
     assert result["membership_observation"]["membership"] == {
         "status": "OK",
-        "ascii": "0::/synthetic-non-root\n",
+        "ascii": "0::/../invalid\n",
     }
     assert result["membership_observation"]["filesystem"]["status"] == "OK"
 
@@ -77,7 +77,7 @@ def test_membership_refusal_preserves_read_and_descriptor_close_failures(
 
     def membership(path: Path, *args: Any, **kwargs: Any) -> Any:
         if str(path) == "/proc/self/cgroup":
-            return io.BytesIO(b"0::/synthetic-non-root\n")
+            return io.BytesIO(b"0::/../invalid\n")
         return path_open(path, *args, **kwargs)
 
     def opening(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
@@ -127,7 +127,7 @@ def test_mountinfo_read_and_close_failures_are_reported_separately(
 
     def opening(path: Path, *args: Any, **kwargs: Any) -> Any:
         if str(path) == "/proc/self/cgroup":
-            return io.BytesIO(b"0::/synthetic-non-root\n")
+            return io.BytesIO(b"0::/../invalid\n")
         source = path_open(path, *args, **kwargs)
         return FailedMount(source) if str(path) == "/proc/self/mountinfo" else source
 

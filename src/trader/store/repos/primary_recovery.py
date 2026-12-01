@@ -37,6 +37,7 @@ _ACTION = "execution.primary-recovery.observed"
 _RETIRED_ACTION = "execution.primary-recovery.retired"
 _ACCOUNT_ACTION = "execution.account-recovery.position"
 _ACCOUNT_UNCERTAIN_ACTION = "execution.account-recovery.uncertain"
+_ACCOUNT_UNCERTAIN_V2_ACTION = "execution.account-recovery.uncertain.v2"
 _REVIEW_ACTION = "execution.account-review.intake"
 _ACCOUNT_CODEC = TypeAdapter(RecoveredAccountPosition)
 _POSITION_CODEC = TypeAdapter(VenuePosition)
@@ -114,7 +115,7 @@ def _account_rows(  # noqa: C901, PLR0912 -- Replay one ordered position/uncerta
     audit.verify()
     rows: dict[tuple[object, object], list[RecoveredAccountPosition]] = {}
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
-        if action == _ACCOUNT_UNCERTAIN_ACTION:
+        if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             scope, refs = _uncertain_account_event(payload)
             active = {
                 history[-1].trade_ref
@@ -123,19 +124,20 @@ def _account_rows(  # noqa: C901, PLR0912 -- Replay one ordered position/uncerta
             }
             if not set(refs) <= active:
                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
-            for history in rows.values():
-                previous = history[-1]
-                if previous.trade_ref in refs and (
-                    previous.stop_price is not None or previous.protection is not None
-                ):
-                    history.append(
-                        replace(
-                            previous,
-                            state_ver=previous.state_ver + 1,
-                            stop_price=None,
-                            protection=None,
+            if action == _ACCOUNT_UNCERTAIN_V2_ACTION:
+                for history in rows.values():
+                    previous = history[-1]
+                    if previous.trade_ref in refs and (
+                        previous.stop_price is not None or previous.protection is not None
+                    ):
+                        history.append(
+                            replace(
+                                previous,
+                                state_ver=previous.state_ver + 1,
+                                stop_price=None,
+                                protection=None,
+                            )
                         )
-                    )
             continue
         if (
             action != _ACCOUNT_ACTION
@@ -215,7 +217,7 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
     anchors: dict[str, str] = {}
     epochs: dict[str, int] = {}
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
-        if action == _ACCOUNT_UNCERTAIN_ACTION:
+        if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             _scope, refs = _uncertain_account_event(payload)
             for ref in refs:
                 anchors.pop(ref, None)
@@ -255,7 +257,7 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
 def _has_account_mode_evidence(audit: AuditLog, value: RecoveredAccountPosition) -> bool:
     has_evidence = False
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
-        if action == _ACCOUNT_UNCERTAIN_ACTION:
+        if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             _scope, refs = _uncertain_account_event(payload)
             if value.trade_ref in refs:
                 has_evidence = False
@@ -306,7 +308,7 @@ def invalidate_account_position_evidence(
     if not refs:
         return
     audit.append_pending(
-        _ACCOUNT_UNCERTAIN_ACTION,
+        _ACCOUNT_UNCERTAIN_V2_ACTION,
         {
             "scope_json": _SCOPE_CODEC.dump_json(scope).decode("ascii"),
             "trade_refs": list(refs),

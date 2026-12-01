@@ -71,13 +71,13 @@ and the empty hooks kept for PR216-owned pins and callers are listed under "Open
 
 ## Transfers from Phase 5
 
-PR216 merged at `69fb46ff018b`. Its final [Phase 5 report](../phase-5/report.md)
+PR216 merged at `69fb46ff018b`. Its final [Phase 5 report](https://github.com/prositesa/crypto/blob/fb3be7c7104b2a57ce9a93ab2e6fda46e48689e5/docs/evidence/phase-5/report.md)
 records 18 accepted exits and the work assigned to later phases. The following obligations belong
 to this phase and remain open until their own evidence is attached.
 
 | Handoff | Evidence required from Phase 6 |
 |---|---|
-| First Core installation and the installed C3/C4 checks | Install the qualified Core and SafeBox image, run the actual role, default Gate egress and private-stream composition checks, and verify the installed isolation before key entry. Record the SI9 check executors, including CSB1/2/3/10, in P6S-25. |
+| First Core installation and the installed C3/C4 checks | Install the qualified Core and SafeBox image, run the actual role, Gate egress and campaign counts, and the default CP-SBX relayed private-stream checks, and verify the installed isolation before key entry. Record the SI9 check executors, including C-SB1/3/5/10/24/25/26 and their CSB aliases, in P6S-25. |
 | Executed position whose original PRIMARY record is lost | On a bot-dedicated account, provide exchange-side protection immediately, reconstruct ownership from the venue's orders and fills, and reconcile before another entry. The backend and portal must both refuse GO LIVE until the SI9 repair is proven. The retained RED run is the starting evidence. |
 | Shared AI harness recovery (RC-FT27) | If the provider CLI dies while a write is in flight, record UNKNOWN_OUTCOME, retire its process tree and complete QUICK reconciliation before the next entry cycle. A retry must preserve the original order identity and prevent a second send. |
 | Default PAPER path on the release source | Requalify the P5S-39 default startup, order, durable FULL and restart/recovery nodes on the Phase 6 source in `test`. Preserve the original Phase 5 receipts and the separate PR239 risk/ACK evidence. |
@@ -88,7 +88,7 @@ The controlling texts are the closing amendments in `.cache/p5-design/PLAN.md`,
 `.cache/claude-85437152/p6-remaining-20261129/HANDOVER-TO-CODEX.md`.
 Account sign-ins and real provider canaries are assigned to Phase 7/8. The U13 power-restore
 exercise belongs to Phase 20 DR1. For keyless release, retain AUTOSTART data services and verify
-them after V6, then record the real two-container PA-1/H3-G06 operation at visit A before key entry.
+them after V6. Visit A checks isolation, the keyless read, pairing, mail, U26, health and the real two-container PA-1/H3-G06 operation before key entry.
 
 ## Open work
 

@@ -33,6 +33,7 @@ from trader_domain.brain_invocation import InvocationIntent
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
+    AiCallRecordV4,
     AiDispatchRecord,
     BrainAdminRecord,
     JournalEntry,
@@ -163,7 +164,8 @@ class HumanCanaryOwner:
         calls = [
             entry.record
             for entry in entries
-            if type(entry.record) is AiCallRecord and entry.record.request_id == request.request_id
+            if isinstance(entry.record, (AiCallRecord, AiCallRecordV4))
+            and entry.record.request_id == request.request_id
         ]
         if len(dispatches) > 1 or len(calls) > 1:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
@@ -176,13 +178,39 @@ class HumanCanaryOwner:
             dispatches[0].deadline_utc_ns,
         ) != (provider, request.account_id, request.model_id, request.deadline_utc_ns):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-        if calls and (
-            calls[0].result.provider_id,
-            calls[0].result.account_id,
-            calls[0].result.model,
-            calls[0].deadline_utc_ns,
-        ) != (provider, request.account_id, request.model_id, request.deadline_utc_ns):
-            raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+        if calls:
+            call = calls[0]
+            if isinstance(call, AiCallRecordV4):
+                if (
+                    not dispatches
+                    or call.dispatch != dispatches[0]
+                    or not any(
+                        entry.record == call.dispatch
+                        and entry.record_hash == call.dispatch_record_hash
+                        for entry in entries
+                    )
+                ):
+                    raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+                identity = (
+                    call.dispatch.provider_id,
+                    call.dispatch.account_id,
+                    call.dispatch.model_id,
+                    call.dispatch.deadline_utc_ns,
+                )
+            else:
+                identity = (
+                    call.result.provider_id,
+                    call.result.account_id,
+                    call.result.model,
+                    call.deadline_utc_ns,
+                )
+            if identity != (
+                provider,
+                request.account_id,
+                request.model_id,
+                request.deadline_utc_ns,
+            ):
+                raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         if (
             calls
             or (not dispatches and issued.future.done())

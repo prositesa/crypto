@@ -29,6 +29,7 @@ from trader_domain.manage_review import (
     ReviewV2Action,
     validate_management_review,
 )
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 
 def management_system_text(pack_ref: str) -> str:
@@ -74,9 +75,15 @@ def management_result_of(
 
 
 class PreparedManagementContext:
-    __slots__ = ("_pack", "_request")
+    __slots__ = ("_operation_horizon", "_pack", "_request")
 
-    def __init__(self, request: ManagementCallRequest, pack: ManagementPack) -> None:
+    def __init__(
+        self,
+        request: ManagementCallRequest,
+        pack: ManagementPack,
+        *,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
+    ) -> None:
         if type(request) is not ManagementCallRequest:
             raise ValueError("explicit management request required")
         held_request = native_request(request)
@@ -88,7 +95,22 @@ class PreparedManagementContext:
             raise ValueError("management prompt must deliver the exact original pack")
         if held_request.system_text != management_system_text(held_pack.pack_ref):
             raise ValueError("management instruction must bind the original pack reference")
+        if operation_horizon is not None:
+            operation_horizon = ManagementOperationHorizonV1.model_validate(
+                operation_horizon.model_dump(mode="python", warnings="error"), strict=True
+            )
+            if (
+                operation_horizon.original_request_ref != held_request.scope.original_request_ref
+                or operation_horizon.deadline_utc_ns != held_request.deadline_utc_ns
+            ):
+                raise ValueError("management horizon and original request differ")
+        self._operation_horizon = operation_horizon
         self._request, self._pack = held_request, held_pack
+
+    @property
+    def operation_horizon(self) -> ManagementOperationHorizonV1 | None:
+        """Original supplied clock DATA; no expiry or native domain is inferred here."""
+        return self._operation_horizon
 
     @property
     def request(self) -> ManagementCallRequest:

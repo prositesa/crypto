@@ -1,0 +1,111 @@
+"""The LONG crp3 channel/margin clause, bound to its selected plan and rule version.
+
+P10 PLAN1706/1740-1741 and LR-10/2(a): the close must exceed the prior n-bar high
+plus k_f * ATR14. S5's fixed20 plain break is a separate published DATA token.
+
+Engineering alignment: this clause reuses P10's public exact ATRr supplier on the same
+candles, timeframe, evaluated opening time and explicit price tick. Its Wilder14 reference
+uses up to150 clean bars through t-1; LR-10 does not itself specify that endpoint/window.
+The selected n uses its approved discrete choices, without inventing a regular n grid.
+Only k_f has a shared numeric ParamSpec/learning binding here.
+
+TRUE means this clause holds. Volume, CLV, regime, tier eligibility, authority, admission,
+RuleBook/catalogue composition and dispatch remain separate obligations.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from decimal import Decimal
+from fractions import Fraction
+from typing import Final
+
+from trader_domain.candles import Candle, Timeframe
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.learn_adapt import ParamSpec, RuleVersion
+from trader_domain.learn_vocab import Direction
+from trader_domain.plan_eval import Tri
+from trader_domain.plan_vocab import PlanSpec
+from trader_domain.scan_features import bar_primitives
+from trader_domain.scan_vocab import BarState
+
+CRP3_LINEAGE: Final = "crp3_breakout_volume"
+CRP3_LOOKBACKS: Final = (10, 20, 30, 55)
+CRP3_TIMEFRAMES: Final = (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+K_F: Final = "k_f"
+LOOKBACK: Final = "n"
+
+
+def crp3_k_f_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """The approved k_f registration, with its frequency flag explicitly supplied."""
+    return ParamSpec(
+        name=K_F,
+        lo=Decimal(0),
+        hi=Decimal("0.5"),
+        grid_step=Decimal("0.05"),
+        default=Decimal("0.25"),
+        direction_when_raised=Direction.TIGHTEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Crp3RuleSpec:
+    """The declared timeframe's LONG channel clause for one exact selected version.
+
+    The separate short mirror has no name or implementation in this class. PlanSpec has
+    no overall timeframe field: ``timeframe`` declares this clause's own coordinate;
+    predicates elsewhere in the same plan may legitimately use other timeframes.
+    """
+
+    plan: PlanSpec
+    version: RuleVersion
+    registration: ParamSpec
+    timeframe: Timeframe
+    tick: Decimal
+    lookback: int = field(init=False)
+    k_f: Fraction = field(init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            self.plan.rv != self.version.rule_version_id
+            or self.plan.lineage_id != self.version.lineage_id
+        ):
+            raise ValueError("plan must name the supplied rule version and lineage")
+        if self.plan.lineage_id != CRP3_LINEAGE or self.plan.side is not PositionDirection.LONG:
+            raise ValueError("crp3_breakout_volume is the LONG rule; its short mirror is separate")
+        if self.timeframe not in CRP3_TIMEFRAMES:
+            raise ValueError("crp3 names only 15m, 1h and 4h setup timeframes")
+        if self.registration != crp3_k_f_spec(frequency_proxy=self.registration.frequency_proxy):
+            raise ValueError("k_f uses the approved bounds, grid, default and direction")
+        values = {item.name: item.value for item in self.version.params}
+        if LOOKBACK not in values or K_F not in values:
+            raise ValueError("crp3 needs explicit n and k_f values")
+        if values[LOOKBACK] not in CRP3_LOOKBACKS:
+            raise ValueError("n must be one of 10, 20, 30 or 55; no regular grid is implied")
+        if not self.registration.contains(values[K_F]):
+            raise ValueError("k_f is outside its registered bounds or grid")
+        object.__setattr__(self, "lookback", int(values[LOOKBACK]))
+        object.__setattr__(self, "k_f", Fraction(values[K_F]))
+
+    def evaluate_closed_bar(self, bars: Sequence[Candle], evaluated_open_ms: int) -> Tri:
+        """Judge only the selected symbol's closed setup bar at this explicit coordinate.
+
+        The existing supplier owns input ordering, clean-prefix availability and its ATR
+        window. Future prices do not enter either the channel or ATR. Insufficient/missing,
+        forming, mixed or gapped required data is UNKNOWN, never a guessed reference.
+        """
+        primitives = bar_primitives(bars, self.timeframe, evaluated_open_ms, tick=self.tick)
+        if (
+            primitives.state is not BarState.OK
+            or primitives.classes is None
+            or primitives.clean_bars < self.lookback + 1
+        ):
+            return Tri.UNKNOWN
+        head = [bar for bar in bars if bar.open_time_ms <= evaluated_open_ms]
+        evaluated = head[-1]
+        if evaluated.symbol != self.plan.symbol:
+            return Tri.UNKNOWN
+        channel = head[-(self.lookback + 1) : -1]
+        prior_high = max(Fraction(bar.high) for bar in channel)
+        threshold = prior_high + self.k_f * primitives.classes.atr_ref
+        return Tri.TRUE if Fraction(evaluated.close) > threshold else Tri.FALSE

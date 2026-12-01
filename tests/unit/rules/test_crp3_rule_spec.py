@@ -1,0 +1,374 @@
+"""The selected crp3 channel/margin clause uses real candles and the exact public ATRr."""
+
+from collections import deque
+from dataclasses import replace
+from decimal import Context, Decimal, localcontext
+from fractions import Fraction
+
+import pytest
+
+from tests.unit.learn.test_adapt import (
+    cell as learn_cell,
+)
+from tests.unit.learn.test_adapt import (
+    changed,
+)
+from tests.unit.learn.test_adapt import (
+    manifest as learn_manifest,
+)
+from tests.unit.learn.test_adapt import (
+    proposal as learn_proposal,
+)
+from tests.unit.learn.test_adapt import (
+    version as learn_version,
+)
+from tests.unit.scanner.support import candle
+from tests.unit.trigger.support.plans import SYMBOL, pred
+from tests.unit.trigger.support.plans import spec as plan_spec
+from trader_domain.candles import Candle, CandleKind, Timeframe
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.learn_adapt import (
+    AdaptationSet,
+    CellBinding,
+    ChampionBinding,
+    ParamChange,
+    ParamValue,
+    RuleState,
+    RuleVersion,
+    apply_change,
+)
+from trader_domain.learn_vocab import Direction, LearnLayer
+from trader_domain.plan_eval import Tri
+from trader_domain.plan_vocab import (
+    BarFrame,
+    PlanOrigin,
+    PlanSpec,
+    PredicateKind,
+    PredicateOp,
+    PredicateUnit,
+)
+from trader_domain.rule_specs import CRP3_LINEAGE, Crp3RuleSpec, crp3_k_f_spec
+from trader_domain.scan_features import donchian_break
+from trader_domain.scan_vocab import DonchianToken
+
+D = Decimal
+PRIOR = 60
+TF = Timeframe.H1
+TICK = D("0.01")
+
+
+def version(*, n: str = "20", k_f: str = "0.25") -> RuleVersion:
+    return changed(
+        learn_version(),
+        lineage_id=CRP3_LINEAGE,
+        params=(ParamValue(name="k_f", value=D(k_f)), ParamValue(name="n", value=D(n))),
+    )
+
+
+def plan(selected: RuleVersion) -> PlanSpec:
+    return replace(
+        plan_spec(origin=PlanOrigin.RULE),
+        rv=selected.rule_version_id,
+        lineage_id=selected.lineage_id,
+    )
+
+
+def rule(selected: RuleVersion, *, timeframe: Timeframe = TF) -> Crp3RuleSpec:
+    return Crp3RuleSpec(
+        plan=plan(selected),
+        version=selected,
+        registration=crp3_k_f_spec(frequency_proxy=False),
+        timeframe=timeframe,
+        tick=TICK,
+    )
+
+
+def bars(close: str = "101.55", *, prior: int = PRIOR, timeframe: Timeframe = TF) -> list[Candle]:
+    # Explicit SYNTHETIC bar coordinates. Every prior true range is2, so ATRr is exactly2.
+    # This fixture adds no runtime timer or market-data default.
+    result = [
+        candle(SYMBOL, timeframe, index * timeframe.milliseconds, ("100", "101", "99", "100"))
+        for index in range(prior)
+    ]
+    result.append(
+        candle(SYMBOL, timeframe, prior * timeframe.milliseconds, ("100", "103", "99", close))
+    )
+    return result
+
+
+def manifest(current: RuleVersion) -> AdaptationSet:
+    return changed(
+        learn_manifest(),
+        champions=(
+            ChampionBinding(lineage_id=current.lineage_id, rule_version_id=current.rule_version_id),
+        ),
+        cells=(
+            CellBinding(
+                cell=changed(learn_cell(), lineage_id=current.lineage_id),
+                state=RuleState.ACTIVE,
+                m_state=D(1),
+                m_regime=D(1),
+            ),
+        ),
+    )
+
+
+@pytest.mark.parametrize("frequency_proxy", [False, True])
+def test_k_f_registration_is_the_approved_numeric_table(frequency_proxy: bool) -> None:
+    registered = crp3_k_f_spec(frequency_proxy=frequency_proxy)
+    assert (
+        registered.name,
+        registered.lo,
+        registered.hi,
+        registered.grid_step,
+        registered.default,
+        registered.direction_when_raised,
+    ) == ("k_f", D(0), D("0.5"), D("0.05"), D("0.25"), Direction.TIGHTEN)
+    assert registered.frequency_proxy is frequency_proxy
+
+
+def test_s5_up_does_not_replace_the_own_margin_condition() -> None:
+    data = bars("101.4")
+    moment = data[-1].open_time_ms
+    assert donchian_break(data, TF, moment) is DonchianToken.UP
+    # Literal: prior high101 + 0.25 * prior ATR2 =101.5 >101.4.
+    assert rule(version()).evaluate_closed_bar(data, moment) is Tri.FALSE
+
+
+@pytest.mark.parametrize("n", ["10", "20", "30", "55"])
+def test_each_approved_n_is_a_real_channel_choice(n: str) -> None:
+    data = bars("102")
+    assert rule(version(n=n)).evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+
+
+def test_n55_reads_the_older_channel_high_even_when_s5_is_up() -> None:
+    data = bars("102")
+    # Index20 belongs to the first35 of the55 prior bars, outside S5's last20.
+    data[20] = replace(data[20], high=D(110))
+    moment = data[-1].open_time_ms
+    assert donchian_break(data, TF, moment) is DonchianToken.UP
+    # k_f0 isolates the approved55-bar channel: 102 <=110, regardless of the ATR.
+    assert rule(version(n="55", k_f="0")).evaluate_closed_bar(data, moment) is Tri.FALSE
+
+
+def test_equality_at_the_exact_margin_is_false() -> None:
+    data = bars("101.5")
+    assert rule(version()).evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.FALSE
+
+
+def test_a_permitted_actual_learning_step_changes_this_rule_condition() -> None:
+    parent = version()
+    current = manifest(parent)
+    registered = crp3_k_f_spec(frequency_proxy=True)
+    payload = ParamChange(
+        rule_version_id=parent.rule_version_id,
+        new_rule_version_id="rv_" + "1" * 26,
+        new_version_label="v1.1",
+        name="k_f",
+        old=D("0.25"),
+        new=D("0.30"),
+        predicted_frequency_before=D(10),
+        predicted_frequency_after=D(10),
+    )
+    proposal = learn_proposal(
+        payload, LearnLayer.RULE_PARAM, Direction.TIGHTEN, before_hash=current.digest()
+    )
+    candidate = apply_change(current, proposal, specs=(registered,), versions=(parent,))
+    child = candidate.new_rule_version
+    assert child is not None
+    data = bars("101.55")
+    moment = data[-1].open_time_ms
+    # Parent threshold101.5 <101.55 <child threshold101.6; n remains20.
+    assert rule(parent).evaluate_closed_bar(data, moment) is Tri.TRUE
+    assert rule(child).evaluate_closed_bar(data, moment) is Tri.FALSE
+    assert child.parent_rule_version_id == parent.rule_version_id
+    assert child.lineage_id == CRP3_LINEAGE
+
+
+@pytest.mark.parametrize(
+    ("close", "expected"),
+    [
+        ("102.5178571428571428571428571428571428571", Tri.FALSE),
+        ("102.5178571428571428571428571428571428572", Tri.TRUE),
+    ],
+)
+def test_recurring_margin_is_compared_exactly_without_decimal_context_rounding(
+    close: str, expected: Tri
+) -> None:
+    data = bars(close)
+    data[-2] = replace(data[-2], high=D(102))
+    selected = rule(version())
+    # Literal: the last prior span changes2 to3, so ATRr=(13*2+3)/14=29/14.
+    # Prior high102 + (1/4)*(29/14) =5741/56, a recurring rational boundary.
+    assert (Fraction(close) > Fraction(5741, 56)) is (expected is Tri.TRUE)
+    with localcontext(Context(prec=2)):
+        assert selected.evaluate_closed_bar(data, data[-1].open_time_ms) is expected
+
+
+@pytest.mark.parametrize("n", ["10", "55"])
+def test_n_does_not_reseed_or_shorten_the_public_atr_supplier(n: str) -> None:
+    data = bars("101.51")
+    data[0] = replace(data[0], high=D(115), low=D(85))
+    # First14 spans:30 then thirteen2s, seed4. Forty-six following spans2 leave
+    # ATRr=2+2*(13/14)^46; index0 is outside even the55-bar channel (high101).
+    boundary = 101 + Fraction(1, 4) * (2 + 2 * Fraction(13, 14) ** 46)
+    assert Fraction("101.5") < Fraction("101.51") < boundary
+    assert rule(version(n=n)).evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.FALSE
+
+
+def test_zero_reference_atr_adds_no_unrequested_positive_atr_guard() -> None:
+    data = [
+        candle(SYMBOL, TF, index * TF.milliseconds, ("100", "100", "100", "100"))
+        for index in range(PRIOR)
+    ]
+    data.append(candle(SYMBOL, TF, PRIOR * TF.milliseconds, ("100", "101", "100", "101")))
+    assert rule(version()).evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+
+
+@pytest.mark.parametrize("n", ["11", "15", "25", "54", "20.5"])
+def test_unlisted_n_values_do_not_gain_an_invented_uniform_grid(n: str) -> None:
+    with pytest.raises(ValueError, match="one of 10, 20, 30 or 55"):
+        rule(version(n=n))
+
+
+@pytest.mark.parametrize("k_f", ["-0.05", "0.55", "0.26"])
+def test_k_f_bounds_and_grid_use_the_shared_spec(k_f: str) -> None:
+    with pytest.raises(ValueError, match="bounds or grid"):
+        rule(version(k_f=k_f))
+
+
+@pytest.mark.parametrize("missing", ["n", "k_f"])
+def test_both_selected_version_values_are_required(missing: str) -> None:
+    selected = version()
+    selected = changed(
+        selected, params=tuple(item for item in selected.params if item.name != missing)
+    )
+    with pytest.raises(ValueError, match="explicit n and k_f"):
+        rule(selected)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"lo": D("-0.05")},
+        {"hi": D("0.55")},
+        {"grid_step": D("0.025")},
+        {"default": D("0.30")},
+        {"direction_when_raised": Direction.LOOSEN},
+    ],
+)
+def test_a_different_k_f_registration_is_not_the_human_approved_table(
+    changes: dict[str, object],
+) -> None:
+    selected = version()
+    with pytest.raises(ValueError, match="approved bounds, grid, default and direction"):
+        Crp3RuleSpec(
+            plan=plan(selected),
+            version=selected,
+            registration=changed(crp3_k_f_spec(frequency_proxy=False), **changes),
+            timeframe=TF,
+            tick=TICK,
+        )
+
+
+def test_version_and_lineage_must_match_and_the_short_mirror_is_separate() -> None:
+    selected = version()
+    original = plan(selected)
+    for wrong in (
+        changed(selected, rule_version_id="rv_" + "1" * 26),
+        changed(selected, lineage_id="another_rule"),
+    ):
+        with pytest.raises(ValueError, match="rule version and lineage"):
+            Crp3RuleSpec(
+                plan=original,
+                version=wrong,
+                registration=crp3_k_f_spec(frequency_proxy=False),
+                timeframe=TF,
+                tick=TICK,
+            )
+    with pytest.raises(ValueError, match="LONG rule"):
+        Crp3RuleSpec(
+            plan=replace(original, side=PositionDirection.SHORT),
+            version=selected,
+            registration=crp3_k_f_spec(frequency_proxy=False),
+            timeframe=TF,
+            tick=TICK,
+        )
+
+
+@pytest.mark.parametrize("timeframe", [Timeframe.M15, Timeframe.H1, Timeframe.H4])
+def test_the_declared_named_setup_frames_use_their_own_candles(timeframe: Timeframe) -> None:
+    data = bars(timeframe=timeframe)
+    assert (
+        rule(version(), timeframe=timeframe).evaluate_closed_bar(data, data[-1].open_time_ms)
+        is Tri.TRUE
+    )
+
+
+def test_other_plan_predicates_may_use_another_timeframe() -> None:
+    selected = version()
+    original = plan(selected)
+    volume = pred(
+        PredicateKind.VOLUME_RATIO,
+        PredicateOp.GE,
+        "1.5",
+        PredicateUnit.RATIO,
+        tf=BarFrame.H4,
+        window_s=Timeframe.H4.milliseconds // 1000,
+    )
+    selected_rule = Crp3RuleSpec(
+        plan=replace(original, trigger_all=(*original.trigger_all, volume)),
+        version=selected,
+        registration=crp3_k_f_spec(frequency_proxy=False),
+        timeframe=TF,
+        tick=TICK,
+    )
+    data = bars()
+    assert selected_rule.evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+
+
+def test_missing_forming_wrong_frame_symbol_kind_and_gap_are_unknown() -> None:
+    data = bars()
+    moment = data[-1].open_time_ms
+    alternatives = (
+        data[:-1],
+        [*data[:-1], replace(data[-1], closed=False)],
+        bars(timeframe=Timeframe.H4),
+        [replace(item, symbol="BTCUSDT") for item in data],
+        [replace(item, kind=CandleKind.MARK) for item in data],
+        [*data[:-2], data[-1]],
+    )
+    selected = rule(version())
+    for unknown in alternatives:
+        assert selected.evaluate_closed_bar(unknown, moment) is Tri.UNKNOWN
+    assert selected.evaluate_closed_bar([], moment) is Tri.UNKNOWN
+
+
+def test_a_gap_in_the_long_channel_is_unknown_even_with_available_recent_atr() -> None:
+    data = bars()
+    del data[20]
+    assert rule(version(n="55")).evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.UNKNOWN
+
+
+@pytest.mark.parametrize("prior", [0, 5, 13, 20])
+def test_existing_atr_supplier_unavailability_stays_unknown(prior: int) -> None:
+    data = bars(prior=prior)
+    assert rule(version(n="10")).evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.UNKNOWN
+
+
+def test_future_values_do_not_enter_either_reference_and_deques_are_supported() -> None:
+    data = bars()
+    moment = data[-1].open_time_ms
+    selected = rule(version())
+    expected = selected.evaluate_closed_bar(data, moment)
+    future = candle(SYMBOL, TF, moment + TF.milliseconds, ("100", "1000", "1", "999"))
+    assert selected.evaluate_closed_bar([*data, future], moment) is expected
+    assert selected.evaluate_closed_bar(deque([*data, future]), moment) is expected
+
+
+def test_unsorted_and_duplicate_inputs_keep_the_existing_supplier_refusal() -> None:
+    data = bars()
+    moment = data[-1].open_time_ms
+    for malformed in ([*data, data[-1]], [*data[:-2], data[-1], data[-2]]):
+        with pytest.raises(ValueError, match="strictly ascending"):
+            rule(version()).evaluate_closed_bar(malformed, moment)

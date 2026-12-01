@@ -59,7 +59,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Final, Literal, Self
+from typing import Annotated, Final, Literal, Self, cast
 from urllib.parse import urlsplit
 
 from pydantic import (
@@ -83,6 +83,8 @@ from trader_domain.brain_ids import (
     AccountId,
     CycleId,
     EpisodeId,
+    ManagementPackRef,
+    ManagementReviewId,
     ModelId,
     PackRef,
     RequestId,
@@ -97,6 +99,7 @@ from trader_domain.brain_invocation import (
     invocation_id_of,
     invocation_schema_allowed,
 )
+from trader_domain.brain_management import ManagementScopeV1
 from trader_domain.canonical_json import (
     CanonicalJsonError,
     canonical_bytes,
@@ -598,6 +601,8 @@ class BrainCallRequest(WireModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.output_schema_id == "review.v2":
+            raise ValueError("review.v2 requires the explicit MANAGEMENT request variant")
         if self.purpose is CallPurpose.DECISION:
             if self.pack_sha256 is None or self.pack_ref is None:
                 raise ValueError("a DECISION call names its evidence pack")
@@ -610,15 +615,58 @@ class BrainCallRequest(WireModel):
         return self
 
 
+class ManagementCallRequest(WireModel):
+    """Explicit management variant; the legacy cycle slot carries a genuine mrv_.
+
+    This is neither an entry cycle nor a candidate. The scope owns the original
+    request/evidence/versions/deadline; actual producer authority is checked by Core.
+    """
+
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    system_text: SystemText
+    user_text: UserText
+    model_id: ModelId
+    account_id: AccountId
+    deadline_utc_ns: UtcNs
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (
+            self.cycle_id != self.scope.review_id
+            or self.pack_sha256 != self.scope.pack_sha256
+            or self.pack_ref != self.scope.pack_ref
+            or self.deadline_utc_ns != self.scope.deadline_utc_ns
+            or not self.system_text
+        ):
+            raise ValueError("management request and original scope differ")
+        return self
+
+
+type NativeBrainRequest = BrainCallRequest | ManagementCallRequest
+
+
+def native_request(value: object) -> NativeBrainRequest:
+    """Revalidate the exact native variant, including nested MANAGEMENT data."""
+    if type(value) not in (BrainCallRequest, ManagementCallRequest):
+        raise ValueError("native request required")
+    held = cast("NativeBrainRequest", value)
+    return type(held).model_validate_json(held.model_dump_json(warnings="error"))
+
+
 InvocationCallId = Annotated[StrictStr, Field(pattern=r"^cal_[0-9A-HJKMNP-TV-Z]{26}$")]
 
 
-def request_sha256(request: BrainCallRequest) -> str:
+def request_sha256(request: NativeBrainRequest) -> str:
     """Digest the exact native request, revalidating unsafe/mutated frozen models."""
-    if type(request) is not BrainCallRequest:
-        raise ValueError("native request required")
-    fields = {name: getattr(request, name) for name in BrainCallRequest.model_fields}
-    native = BrainCallRequest.model_validate(fields, strict=True)
+    native = native_request(request)
     return canonical_sha256(native.model_dump(mode="python", warnings="error"))
 
 
@@ -688,7 +736,7 @@ class BrainInvocationV1(WireModel):
     """
 
     context: InvocationMetadataV1
-    request: BrainCallRequest = Field(repr=False)
+    request: ManagementCallRequest | BrainCallRequest = Field(repr=False)
     output_schema_json: (
         Annotated[StrictStr, AfterValidator(_utf8_capped(32 * 1024, non_empty=True))] | None
     ) = Field(repr=False)
@@ -705,6 +753,11 @@ class BrainInvocationV1(WireModel):
             or (request.purpose is CallPurpose.PROBE) != context.probe_only
         ):
             raise ValueError("invocation request context differs")
+        if type(request) is ManagementCallRequest and (
+            context.kind is not InvocationKind.FINAL
+            or context.episode_id != request.scope.episode_id
+        ):
+            raise ValueError("management invocation scope differs")
         if (self.output_schema_json is None) != (context.schema_sha256 is None):
             raise ValueError("invocation schema presence differs")
         if self.output_schema_json is not None:

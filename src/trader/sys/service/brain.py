@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
@@ -484,6 +485,11 @@ class BrainService:
             raise RuntimeRefusedError("CORE_STATUS_LISTENER_OWNER_REQUIRED")
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
+        if runtime.journal is not journal:
+            raise RuntimeRefusedError("CORE_MANAGEMENT_JOURNAL_REQUIRED")
+        self.management_results = ManagementReviewResults(journal)
+        self.management_result_event = asyncio.Event()
+        runtime.bind_management_result_event(self.management_result_event)
         self._packs = packs
         self.order_authorities = (
             None

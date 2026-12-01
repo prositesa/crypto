@@ -2737,6 +2737,8 @@ The user directs Codex to continue Phase 8 through final closure and to use test
 
 Continue Phase 7 through final closure on PR204. Use `test2` (`trader-test2`, 172.31.0.4) when native testing is needed. This supersedes the earlier test3 assignment for future P7 runs. Data-tool tests share test2, one job at a time. Evidence remains bound to its recorded source and target. Start Phase 9 as soon as Phase 6 closure is the only remaining blocker for Phase 7. Phase 7 still requires its documented acceptance evidence, including the user's provider sign-in and phase approval.
 
+Reaffirmation P7-PARALLEL-COMPONENT-CONTINUE-20261201. Continue every actionable Phase 7 task now on PR204 and coordinate directly with the Phase 6 owner on specific component handoffs and file leases while Phase 6 is in progress. Formal phase exits retain their existing order and required evidence. Continue the official sync until completed work is published, preserving ownership, locks, deletion refusals, privacy and the existing user-only acts.
+
 ## 2026-12-01 - P9-CONTINUE-TEST2-20261201
 
 User: «كمل المرحله التاسعه واذا احتجت حاويه استعير test 2». Continue the existing Phase 9 work on PR31 now, preserving its implementation and evidence. Phase 9 may borrow `test2` (`trader-test2`, 172.31.0.4) for necessary native checks, sharing with P7 and data-tool tests under the official target lock, one job per target and at most three router jobs overall. Preserve active and held foreign runs. This supersedes the earlier condition on starting P9 source/check work; formal phase exits retain their dependency order and required evidence. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts.

@@ -331,9 +331,14 @@ reports that the corresponding default baseline passed on PR239 `ea44ab85fa`;
 that newer financial source and the actual mutant still need their own accepted
 integration and evidence association.
 
-The sync-state attempts were refused by the existing `win-naji` lock owned by
-PID126688 (`pythonw.exe`). The lock and all deletion refusals remain untouched.
-Code changes continue through commits; cache/workflow/memory synchronization remains debt.
+The initial sync-state attempt was refused by the earlier `win-naji` lock. The
+official final attempt acquired its own lock without `--break-lock`, integrated
+canonical main `034060d2` and recorded 12,094 local state updates, zero downloads
+and zero conflicts. Its remote `sync-state` push was rejected; the summary retains
+only `[remote rejected] (failed)`, so the precise remote cause is not inferred.
+The 134,681 deletion refusals remain intact without `--allow-deletions`. PR205 code
+was pushed separately; cache/workflow/memory publication remains debt. No retry,
+forced push or deployment is being substituted for that failed publication.
 
 ## Audit consolidation, 2026-11-27
 

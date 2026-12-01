@@ -58,7 +58,7 @@ class LabModel(BaseModel):
     model_config = ConfigDict(
         strict=True,
         frozen=True,
-        extra="forbid",
+        extra="ignore",
         validate_default=True,
         allow_inf_nan=False,
     )

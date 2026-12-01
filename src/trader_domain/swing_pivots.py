@@ -703,8 +703,7 @@ def _prominence(distance: Decimal, atr: Decimal) -> Decimal:
     whole, rest = divmod(numerator, denominator)
     if 2 * rest > denominator or (2 * rest == denominator and whole % 2 == 1):
         whole += 1
-    coefficient = Decimal(whole).as_tuple()
-    return Decimal((coefficient.sign, coefficient.digits, -PROMINENCE_PLACES))
+    return Decimal(whole).scaleb(-PROMINENCE_PLACES, _EXACT)
 
 
 # ---------------------------------------------------------------------------------------------

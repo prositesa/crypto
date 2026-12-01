@@ -20,6 +20,7 @@ from trader_domain.guard_wire import CeilingKey, GuardFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import TradeOutcome
+from trader_domain.risk_limits import LimitSetStatus
 from trader_domain.risk_sizing import kelly_start, kelly_terms
 from trader_domain.risk_state import KellyBucket, Rational
 from trader_domain.risk_verdict import VerdictDecision
@@ -36,6 +37,12 @@ def _case(
         family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL),
         price=D(100),
         notional=notional,
+        # This control isolates the original hard/working/Kelly boundary; it is
+        # a user-set fixture, not a claim about the current registry ceiling.
+        limits=make_limits(
+            {"risk.limits.max_risk_per_trade_fraction": SAVED_CAP},
+            status=LimitSetStatus.USER_SET,
+        ),
     )
     intent, inputs, limits, state, derived, policy = case
     previous = make_limits(
@@ -313,7 +320,17 @@ def test_state_loss_limit_rejects_at_equality_with_the_specific_reason(
     # Current equity/NAV stay at 10,000/1. This is a legitimate higher historical
     # high water mark; a day-start high also belongs to that historical HWM.
     ledger = state.ledger.model_copy(update={"hwm_nav": prior_nav, "hwm_closed_nav": prior_nav})
-    day = state.day if drawdown_test else state.day.model_copy(update={"start_nav": prior_nav})
+    assert state.day.start_equity is not None
+    day = (
+        state.day
+        if drawdown_test
+        else state.day.model_copy(
+            update={
+                "start_nav": prior_nav,
+                "realized_net": Rational.of(-depth * Fraction(state.day.start_equity)),
+            }
+        )
+    )
     state = state.model_copy(update={"ledger": ledger, "day": day, "working": working})
     measured = state.ledger.drawdown if drawdown_test else state.day.loss(state.ledger.nav)
     assert measured == depth

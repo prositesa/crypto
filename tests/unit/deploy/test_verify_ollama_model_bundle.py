@@ -1514,3 +1514,100 @@ def test_qwen_verifier_rejects_changed_projector_blob(
         (name, b"X" + body[1:] if name == projector else body) for name, body in built.members()
     ]
     assert _outcome(verifier, _write(built, _gzip(_pack(members)))) == "BLOB_DIGEST"
+
+
+class _Tee:
+    def __init__(self) -> None:
+        self.members: dict[str, bytearray] = {}
+        self.current = ""
+        self.sizes: dict[str, int] = {}
+
+    def begin(self, name: str, size: int) -> None:
+        assert name not in self.members
+        self.current = name
+        self.members[name] = bytearray()
+        self.sizes[name] = size
+
+    def write(self, data: memoryview) -> None:
+        self.members[self.current].extend(data)
+
+    def end(self, record: verifier._Record) -> None:
+        raw = bytes(self.members[self.current])
+        assert len(raw) == self.sizes[self.current] == record.size
+        assert hashlib.sha256(raw).hexdigest() == record.sha256
+
+
+@pytest.mark.parametrize("model", ["llama", "qwen", "distilled"])
+def test_private_tee_preserves_all_original_payloads_and_read_only_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model: str
+) -> None:
+    constructors = {"llama": _built, "qwen": _qwen_built, "distilled": _build_distilled}
+    built = constructors[model](tmp_path, monkeypatch)
+    before = verifier.verify_bundle(built.bundle)
+    tee = _Tee()
+    descriptor = os.open(built.bundle, os.O_RDONLY)
+    try:
+        os.lseek(descriptor, 3, os.SEEK_SET)
+        streamed, checked = verifier._verify_held_bundle(
+            descriptor,
+            verifier._StreamBounds(built.bundle.stat().st_size, len(built.tar)),
+            tee,
+            lambda: None,
+        )
+        assert os.lseek(descriptor, 0, os.SEEK_CUR) == 3
+        assert streamed.bundle_sha256 == hashlib.sha256(built.bundle.read_bytes()).hexdigest()
+        assert (
+            checked.row.model
+            == {
+                "llama": "llama3.2:3b",
+                "qwen": "qwen3.5:2b-q4_K_M",
+                "distilled": DISTILLED,
+            }[model]
+        )
+        assert {name: bytes(raw) for name, raw in tee.members.items()} == dict(built.members())
+        assert verifier.verify_bundle(built.bundle) == before
+        assert before["installed"] is False
+        assert before["loaded"] is False
+    finally:
+        os.close(descriptor)
+
+
+def test_private_tee_inflated_bound_refuses_before_payload_exceeds_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built = _built(tmp_path, monkeypatch)
+    tee = _Tee()
+    descriptor = os.open(built.bundle, os.O_RDONLY)
+    try:
+        with pytest.raises(verifier.StreamAdmissionError, match=r"^TAR_SIZE$"):
+            verifier._verify_held_bundle(
+                descriptor,
+                verifier._StreamBounds(built.bundle.stat().st_size, 511),
+                tee,
+                lambda: None,
+            )
+        assert sum(len(raw) for raw in tee.members.values()) == 0
+    finally:
+        os.close(descriptor)
+
+
+def test_private_tee_callback_error_prevents_verified_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built = _built(tmp_path, monkeypatch)
+
+    class RefusingTee(_Tee):
+        def write(self, _data: memoryview) -> None:
+            raise RuntimeError("controlled write failure")
+
+    descriptor = os.open(built.bundle, os.O_RDONLY)
+    try:
+        with pytest.raises(RuntimeError, match=r"^controlled write failure$"):
+            verifier._verify_held_bundle(
+                descriptor,
+                verifier._StreamBounds(built.bundle.stat().st_size, len(built.tar)),
+                RefusingTee(),
+                lambda: None,
+            )
+    finally:
+        os.close(descriptor)

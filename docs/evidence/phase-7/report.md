@@ -188,6 +188,29 @@ account mode/owner/symlink/missing-auth checks stay in place. The composed sign-
 case, the Claude installation and restart, and the account portal require the shared PR217
 runtime.
 
+The supplemental timeout retirement at `9393dd7e65` passed the two affected modules on all
+four required legs, 89 tests per leg with zero failures, skips or deselections. The source
+remained clean and unchanged, all four archives were byte-verified, and the official workflow
+removed its four frozen worktrees. Native jobs ran serially on trader-test2.
+
+| Qualification label | Archive SHA256 |
+|---|---|
+| `QUAL-P7-RETIRE-9393DD-XB` | `e61650ee6060821d91680b11c99f1cc759bf2818595585b9850d675d73c0aa14` |
+| `QUAL-P7-RETIRE-9393DD-XA` | `a6cd1fd4fb94301e061d697b54ec7f81fee2cfe18401d489c3c327518af73073` |
+| `QUAL-P7-RETIRE-9393DD-T2B` | `52a0284e2be1f25c2a3859deebf7ab9cb6c75044a87526a20b50c90a3328fc7c` |
+| `QUAL-P7-RETIRE-9393DD-T2A` | `8cf21982416b92702a46855dce9488dc9f547b0f67c2d7c274411585fe27d6f0` |
+
+The shared workflow now exposes the three existing closed B/test2 native cases, preserves
+ordinary focused qualification, and binds the actual canonical role logs, source, target,
+terminal result and owned cleanup. Its Linux orchestration harness passed 61 assertions with
+a mocked native child. The retained harness source and exact tool hashes are pinned in
+`.cache/integration/P7-NATIVE-CASE-WORKFLOW-HARNESS-20261201.json`
+(SHA256 `40ab8539b0d607af4750495bc814d801188b868ac3f2f35c068291bbd1e3c791`).
+The single integrated independent review of tracked source `9393dd7e65` and both workflow
+tools closed with zero findings in `.cache/integration/REVIEW-P7-9393DD-NATIVE-CASE.json`
+(SHA256 `345f9ea6d01d3339dbbca499a058e5e1849857efbdfe434f771df01e16629b7b`).
+Actual approved-vendor installation and composed native acceptance remain open.
+
 ## Required before complete Phase 7 acceptance
 
 - The Phase 6 runner/attestd/helper/sign-in/image chain with real UID and process-boundary

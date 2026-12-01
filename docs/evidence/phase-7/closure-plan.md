@@ -22,13 +22,17 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
 | Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
 | M68 password-prompt control after plural matching changed | x86 B baseline 132 passed at 18766041e4; one-line mutant 50799bf79d failed all 16 intended password-prompt assertions, including L25. Paired diagnostic and both archives verified. |
+| Supplemental helper timeout retired | A89/B89 on x86 and A89/B89 on test2 at 9393dd7e65, exact-source receipts and archives verified, four frozen worktrees removed. Original helper and account controls retained. |
+| Official closed native-case entry point | qualify.py and run_with_receipt.py support the existing B/test2 cases with source/target/terminal/archive/cleanup binding. Linux workflow harness passed 61 assertions and integrated review closed0. Actual composed/vendor cases await the shared source. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
 
 ## Remaining
 
 1. Integrate the shared production-chain source from PR217 with current main. PR217 already
-   carries the approved Claude install/restart case. Carry it through the
-   official qualification entry point, which currently accepts ordinary pytest selectors.
+   carries the approved Claude install/restart case. Use the official qualifier's
+   `--native-case` for `brain-cli-approved-installed`, `brain-b6-composed` and
+   `brain-b6-signin-ttl`, each on B/test2. The approved install takes same-head x86 B and
+   required A receipt labels through `--focused-proof`. The workflow repair is verified.
    Capture the attestd terminal result during the next composed run.
 2. Phase 6 owner, on PR217: one bundle format, one builder and one verifier/installer for every
    provider (P6-BRAIN/B10/CLI-BUNDLES), including the rest of P7-S1/S2 in the installer (no

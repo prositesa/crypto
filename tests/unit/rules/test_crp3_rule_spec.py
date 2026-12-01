@@ -64,10 +64,11 @@ from trader_domain.plan_vocab import (
 from trader_domain.rule_specs import (
     CRP3_LINEAGE,
     Crp3RuleSpec,
+    crp3_clv_min_spec,
     crp3_k_f_spec,
     crp3_m_v_spec,
 )
-from trader_domain.scan_features import donchian_break
+from trader_domain.scan_features import bar_primitives, donchian_break
 from trader_domain.scan_vocab import DonchianToken
 
 D = Decimal
@@ -535,3 +536,231 @@ def test_crp3_volume_a_different_registration_is_not_the_approved_table(
     registered = changed(crp3_m_v_spec(frequency_proxy=False), **changes)
     with pytest.raises(ValueError, match="approved bounds, grid, default and direction"):
         rule(volume_version("1.5")).volume_predicate(registered)
+
+
+def clv_version(clv_min: str) -> RuleVersion:
+    selected = version()
+    return changed(
+        selected,
+        params=tuple(
+            sorted(
+                (*selected.params, ParamValue(name="clv_min", value=D(clv_min))),
+                key=lambda item: item.name,
+            )
+        ),
+    )
+
+
+def clv_bars(
+    close: str = "104.95", *, prior: int = PRIOR, timeframe: Timeframe = TF
+) -> list[Candle]:
+    # Synthetic prior TR=10, prior close=102. The evaluated raw CLV uses only [103,106].
+    result = [
+        candle(SYMBOL, timeframe, index * timeframe.milliseconds, ("102", "107", "97", "102"))
+        for index in range(prior)
+    ]
+    result.append(
+        candle(SYMBOL, timeframe, prior * timeframe.milliseconds, ("103.01", "106", "103", close))
+    )
+    return result
+
+
+@pytest.mark.parametrize("frequency_proxy", [False, True])
+def test_crp3_clv_registration_is_the_approved_numeric_table(frequency_proxy: bool) -> None:
+    registered = crp3_clv_min_spec(frequency_proxy=frequency_proxy)
+    assert (
+        registered.name,
+        registered.lo,
+        registered.hi,
+        registered.grid_step,
+        registered.default,
+        registered.direction_when_raised,
+        registered.frequency_proxy,
+    ) == ("clv_min", D("0.4"), D("0.8"), D("0.1"), D("0.6"), Direction.TIGHTEN, frequency_proxy)
+
+
+@pytest.mark.parametrize("timeframe", [Timeframe.M15, Timeframe.H1, Timeframe.H4])
+@pytest.mark.parametrize(
+    ("clv_min", "close", "expected"),
+    [
+        ("0.4", "104.19", Tri.FALSE),
+        ("0.4", "104.20", Tri.TRUE),
+        ("0.4", "104.21", Tri.TRUE),
+        ("0.6", "104.79", Tri.FALSE),
+        ("0.6", "104.80", Tri.TRUE),
+        ("0.6", "104.81", Tri.TRUE),
+        ("0.8", "105.39", Tri.FALSE),
+        ("0.8", "105.40", Tri.TRUE),
+        ("0.8", "105.41", Tri.TRUE),
+    ],
+)
+def test_crp3_clv_selected_threshold_is_inclusive_on_each_setup_frame(
+    timeframe: Timeframe, clv_min: str, close: str, expected: Tri
+) -> None:
+    data = clv_bars(close, timeframe=timeframe)
+    selected = rule(clv_version(clv_min), timeframe=timeframe)
+    assert (
+        selected.evaluate_clv(
+            data,
+            data[-1].open_time_ms,
+            registration=crp3_clv_min_spec(frequency_proxy=False),
+        )
+        is expected
+    )
+
+
+def test_crp3_clv_uses_raw_two_thirds_not_gap_adjusted_three_quarters() -> None:
+    data = clv_bars("105")
+    moment = data[-1].open_time_ms
+    primitives = bar_primitives(data, TF, moment, tick=TICK)
+    assert primitives.ranges is not None
+    assert primitives.ranges.clv == Fraction(2, 3)
+    assert primitives.ranges.close_location == Fraction(3, 4)
+    assert Fraction(2, 3) < Fraction(7, 10) < Fraction(3, 4)
+    assert (
+        rule(clv_version("0.7")).evaluate_clv(
+            data, moment, registration=crp3_clv_min_spec(frequency_proxy=False)
+        )
+        is Tri.FALSE
+    )
+
+
+def test_crp3_clv_zero_range_is_unknown_even_when_clv_tr_exists() -> None:
+    data = clv_bars()
+    moment = data[-1].open_time_ms
+    data[-1] = candle(SYMBOL, TF, moment, ("103.01",) * 4)
+    primitives = bar_primitives(data, TF, moment, tick=TICK)
+    assert primitives.ranges is not None
+    assert primitives.ranges.clv is None
+    assert primitives.ranges.clv_tr == Fraction(1)
+    assert (
+        rule(clv_version("0.6")).evaluate_clv(
+            data, moment, registration=crp3_clv_min_spec(frequency_proxy=False)
+        )
+        is Tri.UNKNOWN
+    )
+
+
+def test_crp3_clv_a_permitted_learning_step_changes_the_same_raw_condition() -> None:
+    parent = clv_version("0.6")
+    current = manifest(parent)
+    registered = crp3_clv_min_spec(frequency_proxy=True)
+    payload = ParamChange(
+        rule_version_id=parent.rule_version_id,
+        new_rule_version_id="rv_" + "1" * 26,
+        new_version_label="v1.1",
+        name="clv_min",
+        old=D("0.6"),
+        new=D("0.7"),
+        predicted_frequency_before=D(10),
+        predicted_frequency_after=D(10),
+    )
+    proposal = learn_proposal(
+        payload, LearnLayer.RULE_PARAM, Direction.TIGHTEN, before_hash=current.digest()
+    )
+    candidate = apply_change(current, proposal, specs=(registered,), versions=(parent,))
+    child = candidate.new_rule_version
+    assert child is not None
+    data = clv_bars()
+    moment = data[-1].open_time_ms
+    primitives = bar_primitives(data, TF, moment, tick=TICK)
+    assert primitives.ranges is not None
+    assert primitives.ranges.clv == Fraction(13, 20)
+    assert rule(parent).evaluate_clv(data, moment, registration=registered) is Tri.TRUE
+    assert rule(child).evaluate_clv(data, moment, registration=registered) is Tri.FALSE
+    assert child.parent_rule_version_id == parent.rule_version_id
+    assert child.lineage_id == parent.lineage_id
+
+
+def test_crp3_clv_future_bars_do_not_change_the_selected_bar() -> None:
+    data = clv_bars()
+    moment = data[-1].open_time_ms
+    selected = rule(clv_version("0.6"))
+    registered = crp3_clv_min_spec(frequency_proxy=False)
+    assert selected.evaluate_clv(data, moment, registration=registered) is Tri.TRUE
+    future = candle(SYMBOL, TF, moment + TF.milliseconds, ("110", "120", "90", "119"))
+    assert selected.evaluate_clv([*data, future], moment, registration=registered) is Tri.TRUE
+    assert (
+        selected.evaluate_clv(deque([*data, future]), moment, registration=registered) is Tri.TRUE
+    )
+
+
+@pytest.mark.parametrize("fault", ["missing", "forming", "symbol", "frame", "kind", "gap", "empty"])
+def test_crp3_clv_unavailable_or_foreign_setup_data_is_unknown(fault: str) -> None:
+    data = clv_bars()
+    moment = data[-1].open_time_ms
+    alternatives = {
+        "missing": data[:-1],
+        "forming": [*data[:-1], replace(data[-1], closed=False)],
+        "symbol": [replace(item, symbol="BTCUSDT") for item in data],
+        "frame": clv_bars(timeframe=Timeframe.H4),
+        "kind": [replace(item, kind=CandleKind.MARK) for item in data],
+        "gap": [*data[:-2], data[-1]],
+        "empty": [],
+    }
+    assert (
+        rule(clv_version("0.6")).evaluate_clv(
+            alternatives[fault],
+            moment,
+            registration=crp3_clv_min_spec(frequency_proxy=False),
+        )
+        is Tri.UNKNOWN
+    )
+
+
+def test_crp3_clv_supplier_availability_is_not_a_new_fifty_bar_entry_gate() -> None:
+    data = clv_bars(prior=21)
+    moment = data[-1].open_time_ms
+    primitives = bar_primitives(data, TF, moment, tick=TICK)
+    assert not primitives.clean_for_entries
+    assert (
+        rule(clv_version("0.6")).evaluate_clv(
+            data, moment, registration=crp3_clv_min_spec(frequency_proxy=False)
+        )
+        is Tri.TRUE
+    )
+
+
+@pytest.mark.parametrize("clv_min", ["0.3", "0.9", "0.65"])
+def test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec(clv_min: str) -> None:
+    selected = rule(clv_version(clv_min))
+    data = bars()
+    assert selected.evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+    with pytest.raises(ValueError, match="bounds or grid"):
+        selected.evaluate_clv(
+            data,
+            data[-1].open_time_ms,
+            registration=crp3_clv_min_spec(frequency_proxy=False),
+        )
+
+
+def test_crp3_clv_requires_its_selected_value_only_when_requested() -> None:
+    selected = rule(version())
+    data = bars()
+    assert selected.evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+    with pytest.raises(ValueError, match="explicit clv_min"):
+        selected.evaluate_clv(
+            data,
+            data[-1].open_time_ms,
+            registration=crp3_clv_min_spec(frequency_proxy=False),
+        )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": "another_threshold"},
+        {"lo": D("0.3")},
+        {"hi": D("0.9")},
+        {"grid_step": D("0.05")},
+        {"default": D("0.7")},
+        {"direction_when_raised": Direction.LOOSEN},
+    ],
+)
+def test_crp3_clv_a_different_registration_is_not_the_approved_table(
+    changes: dict[str, object],
+) -> None:
+    data = clv_bars()
+    registered = changed(crp3_clv_min_spec(frequency_proxy=False), **changes)
+    with pytest.raises(ValueError, match="approved bounds, grid, default and direction"):
+        rule(clv_version("0.6")).evaluate_clv(data, data[-1].open_time_ms, registration=registered)

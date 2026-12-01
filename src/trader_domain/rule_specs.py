@@ -1,4 +1,4 @@
-"""The LONG crp3 channel/margin clause and V1 binding for its selected plan and rule version.
+"""The LONG crp3 channel/margin, V1 and raw CLV clauses for its selected rule version.
 
 P10 PLAN1706/1740-1741 and LR-10/2(a): the close must exceed the prior n-bar high
 plus k_f * ATR14. S5's fixed20 plain break is a separate published DATA token.
@@ -7,10 +7,11 @@ Engineering alignment: this clause reuses P10's public exact ATRr supplier on th
 candles, timeframe, evaluated opening time and explicit price tick. Its Wilder14 reference
 uses up to150 clean bars through t-1; LR-10 does not itself specify that endpoint/window.
 The selected n uses its approved discrete choices, without inventing a regular n grid.
-The shared numeric bindings here cover k_f and the separately requested V1 threshold m_v.
+The shared numeric bindings cover k_f and the separately requested m_v and clv_min thresholds.
 
 TRUE from evaluate_closed_bar means the channel clause holds. The volume_predicate method
-binds m_v to the existing V1 evaluator; CLV, regime, tier eligibility, authority, admission,
+binds m_v to the existing V1 evaluator. evaluate_clv reads the public raw CLV without
+substituting gap-adjusted close_location. Regime, tier eligibility, authority, admission,
 RuleBook/catalogue composition and dispatch remain separate obligations.
 """
 
@@ -42,6 +43,7 @@ CRP3_LOOKBACKS: Final = (10, 20, 30, 55)
 CRP3_TIMEFRAMES: Final = (Timeframe.M15, Timeframe.H1, Timeframe.H4)
 K_F: Final = "k_f"
 M_V: Final = "m_v"
+CLV_MIN: Final = "clv_min"
 LOOKBACK: Final = "n"
 
 
@@ -66,6 +68,19 @@ def crp3_m_v_spec(*, frequency_proxy: bool) -> ParamSpec:
         hi=Decimal(3),
         grid_step=Decimal("0.25"),
         default=Decimal("1.5"),
+        direction_when_raised=Direction.TIGHTEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+def crp3_clv_min_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """PLAN1743's raw CLV threshold, with its frequency flag explicitly supplied."""
+    return ParamSpec(
+        name=CLV_MIN,
+        lo=Decimal("0.4"),
+        hi=Decimal("0.8"),
+        grid_step=Decimal("0.1"),
+        default=Decimal("0.6"),
         direction_when_raised=Direction.TIGHTEN,
         frequency_proxy=frequency_proxy,
     )
@@ -157,3 +172,36 @@ class Crp3RuleSpec:
             unit=PredicateUnit.RATIO,
             ref="NONE",
         )
+
+    def evaluate_clv(
+        self,
+        bars: Sequence[Candle],
+        evaluated_open_ms: int,
+        *,
+        registration: ParamSpec,
+    ) -> Tri:
+        """Judge PLAN1706's raw CLV >= selected clv_min on the closed setup bar.
+
+        This separate DATA clause requires an explicit selected threshold only when
+        requested. The public supplier owns availability and zero-range semantics;
+        close_location/CLV_TR never substitutes for its raw clv. A TRUE result grants
+        neither entry hygiene nor authority and adds no 50-bar admission condition.
+        """
+        if registration != crp3_clv_min_spec(frequency_proxy=registration.frequency_proxy):
+            raise ValueError("clv_min uses the approved bounds, grid, default and direction")
+        values = {item.name: item.value for item in self.version.params}
+        if CLV_MIN not in values:
+            raise ValueError("the CLV condition needs an explicit clv_min value")
+        if not registration.contains(values[CLV_MIN]):
+            raise ValueError("clv_min is outside its registered bounds or grid")
+        primitives = bar_primitives(bars, self.timeframe, evaluated_open_ms, tick=self.tick)
+        if (
+            primitives.state is not BarState.OK
+            or primitives.ranges is None
+            or primitives.ranges.clv is None
+        ):
+            return Tri.UNKNOWN
+        head = [bar for bar in bars if bar.open_time_ms <= evaluated_open_ms]
+        if head[-1].symbol != self.plan.symbol:
+            return Tri.UNKNOWN
+        return Tri.TRUE if primitives.ranges.clv >= Fraction(values[CLV_MIN]) else Tri.FALSE

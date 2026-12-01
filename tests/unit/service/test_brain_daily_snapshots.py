@@ -354,3 +354,172 @@ def test_owned_market_task_io_failure_survives_service_close_and_all_cleanup(
                 service._packs.get("f" * 64)
 
     asyncio.run(run())
+
+
+@asynccontextmanager
+async def market_failure_world(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[tuple[ServiceWorld, OSError]]:
+    """Observe one real owned task fault before testing its service-close callers."""
+    manager = service_world(tmp_path)
+    given = await manager.__aenter__()
+    service = given.service
+    failure = OSError("declared retained market notification IO failure")
+    try:
+        service.bind_market(
+            given.hub.hub, PackPolicy(COUNTS), given.hub.parts.clock_service.exchange_time
+        )
+        cycle = service._cycle
+        assert cycle is not None
+
+        def failed_notification() -> None:
+            raise failure
+
+        monkeypatch.setattr(cycle, "wake", failed_notification)
+        await service.start()
+        task = service._event_task
+        assert task is not None
+        publish_notification(given)
+        with pytest.raises(
+            OSError, match="declared retained market notification IO failure"
+        ) as observed:
+            await asyncio.wait_for(asyncio.shield(task), WAIT_S)
+        assert observed.value is failure
+        yield given, failure
+    finally:
+        try:
+            await manager.__aexit__(None, None, None)
+        except OSError as retired:
+            # The controls observe this exact task error first. Fixture retirement
+            # acknowledges only its duplicate, never an unrelated cleanup error.
+            if retired is not failure:
+                raise
+
+
+def test_repeated_service_close_retains_the_same_observed_market_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with market_failure_world(tmp_path, monkeypatch) as (given, failure):
+            for _ in range(2):
+                with pytest.raises(
+                    OSError, match="declared retained market notification IO failure"
+                ) as retired:
+                    await given.service.close()
+                assert retired.value is failure
+            assert given.service.server.closing
+            assert given.service.runtime._closed
+
+    asyncio.run(run())
+
+
+@dataclass
+class CleanupGate:
+    entered: asyncio.Event
+    release: asyncio.Event
+    finished: asyncio.Event
+    interrupted: asyncio.Event
+    calls: int = 0
+
+
+def gate_runtime_cleanup(service: BrainService, monkeypatch: pytest.MonkeyPatch) -> CleanupGate:
+    gate = CleanupGate(asyncio.Event(), asyncio.Event(), asyncio.Event(), asyncio.Event())
+    original_close = service.runtime.close
+
+    async def gated_close() -> None:
+        gate.calls += 1
+        gate.entered.set()
+        try:
+            await gate.release.wait()
+        except asyncio.CancelledError:
+            gate.interrupted.set()
+            raise
+        await original_close()
+        gate.finished.set()
+
+    monkeypatch.setattr(service.runtime, "close", gated_close)
+    return gate
+
+
+async def retire_close_callers(
+    service: BrainService,
+    gate: CleanupGate,
+    callers: list[asyncio.Task[None]],
+    cancelled: asyncio.Task[None] | None,
+    failure: OSError,
+) -> None:
+    gate.release.set()
+    for caller in callers:
+        try:
+            await asyncio.wait_for(asyncio.shield(caller), WAIT_S)
+        except OSError as retired:
+            if retired is not failure:
+                raise
+        except asyncio.CancelledError:
+            if caller is not cancelled:
+                raise
+    if not service.runtime._closed:
+        # The original subject can lose admission ownership. Retire the actual
+        # Runtime port only after the causal assertion has already failed.
+        await asyncio.wait_for(service.runtime.close(), WAIT_S)
+
+
+@pytest.mark.parametrize("cancel_caller", ["none", "initiator", "joiner"])
+def test_service_close_joiners_retain_owned_cleanup_and_its_original_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel_caller: str
+) -> None:
+    async def run() -> None:
+        async with market_failure_world(tmp_path, monkeypatch) as (given, failure):
+            service = given.service
+            gate = gate_runtime_cleanup(service, monkeypatch)
+            cancelled: asyncio.Task[None] | None = None
+            first = asyncio.create_task(service.close())
+            callers = [first]
+            try:
+                await asyncio.wait_for(gate.entered.wait(), WAIT_S)
+                assert service._closed  # Admission is revoked before the blocked cleanup await.
+                assert service.pack_builder is None
+                server_before, runtime_before = service.server.closing, service.runtime._closed
+                assert not server_before
+                assert not runtime_before
+                if cancel_caller == "initiator":
+                    cancelled = first
+                    first.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await first
+                joining = asyncio.Event()
+
+                async def join_close() -> None:
+                    joining.set()
+                    await service.close()
+
+                second = asyncio.create_task(join_close())
+                callers.append(second)
+                await asyncio.wait_for(joining.wait(), WAIT_S)
+                assert not second.done()  # Acknowledgement cannot precede owned cleanup.
+                if cancel_caller == "joiner":
+                    cancelled = second
+                    second.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await second
+                assert not gate.interrupted.is_set()
+                assert not gate.finished.is_set()
+                assert gate.calls == 1
+                gate.release.set()
+                for caller in callers:
+                    if caller is cancelled:
+                        continue
+                    with pytest.raises(
+                        OSError, match="declared retained market notification IO failure"
+                    ) as retired:
+                        await asyncio.wait_for(asyncio.shield(caller), WAIT_S)
+                    assert retired.value is failure
+                assert gate.finished.is_set()
+                assert not gate.interrupted.is_set()
+                assert gate.calls == 1
+                assert service.server.closing
+                assert service.runtime._closed
+            finally:
+                await retire_close_callers(service, gate, callers, cancelled, failure)
+
+    asyncio.run(run())

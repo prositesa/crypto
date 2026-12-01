@@ -1,0 +1,89 @@
+{
+  "schema": "p10-talib-c-oracle/1",
+  "status": "SOURCE_PREPARED_EXECUTION_PENDING_LINUX",
+  "purpose": "Test-only actual TA-Lib C indicator comparison; no product runtime dependency or trading authority",
+  "wrapper": {
+    "version": "0.6.8",
+    "commit": "cbd8921c340c8ad330257ad807c2809cb557f6c5",
+    "license": "BSD-2-Clause",
+    "executed": false,
+    "dependencies_disposition": "Python extension/build/numpy not loaded or installed; only the packaged C shared library is consumed through stdlib ctypes"
+  },
+  "library": {
+    "version": "0.6.4",
+    "commit": "43f9d5042ecc4bd367941846494ad907bf20ea50",
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE.ta-lib",
+    "license_sha256": "35dfc61a8b41deb8b1da10e4a555c549dea87aa03224687334ba8d4fb6cc3f15",
+    "license_source": "https://raw.githubusercontent.com/TA-Lib/ta-lib/43f9d5042ecc4bd367941846494ad907bf20ea50/LICENSE",
+    "workflow_source": "https://raw.githubusercontent.com/TA-Lib/ta-lib-python/cbd8921c340c8ad330257ad807c2809cb557f6c5/.github/workflows/wheels.yml",
+    "abi_source": "https://raw.githubusercontent.com/TA-Lib/ta-lib/43f9d5042ecc4bd367941846494ad907bf20ea50/include/ta_func.h"
+  },
+  "artifacts": [
+    {
+      "architecture": "x86_64",
+      "path": "x86_64/libta-lib-5c7e2605.so.0.6.4",
+      "bytes": 1244305,
+      "sha256": "b13dcfd1ff99c3f89fb81593292f8d62e1cf8efc9301773cb90835502eec5c7e",
+      "elf_machine": 62,
+      "elf_class": "ELF64",
+      "elf_endianness": "little",
+      "needed": [
+        "libc.so.6"
+      ],
+      "rpath": [],
+      "glibc_versions": [
+        "GLIBC_2.14",
+        "GLIBC_2.2.5",
+        "GLIBC_2.3"
+      ],
+      "wheel": {
+        "filename": "ta_lib-0.6.8-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "bytes": 3991433,
+        "sha256": "ce2bc1ea01200b6d8130ab917296d05d77a1a571ec6c1ee25cfca6d55cd5db4a",
+        "metadata_url": "https://pypi.org/pypi/TA-Lib/0.6.8/json",
+        "member": "ta_lib.libs/libta-lib-5c7e2605.so.0.6.4",
+        "url": "https://files.pythonhosted.org/packages/75/c1/352bc32394549ac9886829a24070a507a30abf45265135b60ee77354f7da/ta_lib-0.6.8-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    },
+    {
+      "architecture": "aarch64",
+      "path": "aarch64/libta-lib-f4d605bf.so.0.6.4",
+      "bytes": 1215617,
+      "sha256": "669dd491c77123ce3cec01ba981f4ef1bb434f30b12eb4017fae444365371aaf",
+      "elf_machine": 183,
+      "elf_class": "ELF64",
+      "elf_endianness": "little",
+      "needed": [
+        "libc.so.6"
+      ],
+      "rpath": [],
+      "glibc_versions": [
+        "GLIBC_2.17"
+      ],
+      "wheel": {
+        "filename": "ta_lib-0.6.8-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+        "bytes": 3971825,
+        "sha256": "613cf06313331f49dd7b85a5a24fbddb1156c9723b6921a231906241726e5aee",
+        "metadata_url": "https://pypi.org/pypi/TA-Lib/0.6.8/json",
+        "member": "ta_lib.libs/libta-lib-f4d605bf.so.0.6.4",
+        "url": "https://files.pythonhosted.org/packages/9b/2f/8961a9e7434a2d10b8f625bb4d5c049484a898e76e9c5e40398da410aec0/ta_lib-0.6.8-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+      }
+    }
+  ],
+  "system_dependencies": "libc.so.6 supplied by the existing pinned Debian13 native/x86 test image; actual loading remains to be proved in official Linux qualification",
+  "reproduction": [
+    "Acquire the exact named parent wheels from the PyPI0.6.8 release metadata; verify the recorded size and SHA256 before opening ZIP.",
+    "Read only the exact recorded ZIP member. Verify ELF machine, bytes and SHA256; retain its upstream filename under the architecture directory.",
+    "Run ordinary test_talib_comparison.py through official qualify.py on Linux x86 then native test2; no network, host-installed TA-Lib, skips or phase-cache lookup occurs inside tests."
+  ],
+  "goldens": "goldens.json contains hand-derived expectations, not fabricated captured output. Actual C numeric execution and goldens agreement are required in Linux receipts.",
+  "indicator_contracts": {
+    "EMA20_EMA50": "SMA seed, 2/(n+1) recurrence; last150 context/last300 completed HTF",
+    "ATR14": "product includes high-low of first bar; raw C excludes first. Explicit dummy preceding C=H=L=close0 bridge also checked",
+    "RSI14": "matching first14 changes and Wilder recurrence; raw C TA_IS_ZERO(<1e-14) yields0 for flat/tiny total, product keeps flat None and exact tiny positive100",
+    "Donchian20": "raw C MAX/MIN of prior20 bars, strict close break, no current bar",
+    "ADX14": "regime_v1.labels.3 product full14 movement seed/29 bar minimum differs from C13 movement seed/update-before-DX14/first output27; nonuniform hand golden raw C100/27 versus product0"
+  },
+  "raw_nan_policy": "EMA propagates a NaN; MAX/MIN leading-window NaN expires when that observation leaves the window. Product Candle refuses NaN; gaps/forming/mixed windows remain UNKNOWN, never filled."
+}

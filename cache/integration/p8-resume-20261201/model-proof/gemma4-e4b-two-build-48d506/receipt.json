@@ -1,0 +1,337 @@
+{
+  "artifact": {
+    "artifact_sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+    "blob_bytes": 6583656505,
+    "blob_count": 7,
+    "bundle_bytes": 5880435410,
+    "bundle_sha256": "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+    "executed": false,
+    "format": "trader.ollama-model-bundle.v1",
+    "installed": false,
+    "installed_layout_measured": false,
+    "loaded": false,
+    "model": "gemma4:e4b",
+    "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+    "provider": "ollama",
+    "signature_verified": false,
+    "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+    "tar_bytes": 6583674880,
+    "tar_sha256": "b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412",
+    "version": "e4b"
+  },
+  "disk_free_after_bytes": 325415149568,
+  "disk_free_before_bytes": 340026793984,
+  "docker_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull",
+    "never",
+    "--name",
+    "p8-gemma-two-build-48d506-20261201",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--user",
+    "1000:1000",
+    "--pids-limit",
+    "64",
+    "--memory",
+    "512m",
+    "--cpus",
+    "2",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=64m",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-gemma-source-48d5,dst=/src,readonly",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\gemma4-e4b,dst=/input,readonly",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\gemma4-e4b-build,dst=/control,readonly",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\model-proof\\gemma4-e4b-two-build-48d506,dst=/out",
+    "--workdir",
+    "/src",
+    "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+    "python3",
+    "-I",
+    "-B",
+    "-u",
+    "/control/two_build_linux.py"
+  ],
+  "docker_exit": 0,
+  "executed": false,
+  "finished_utc": "2026-12-01T10:10:47.856977+00:00",
+  "format": "p8.gemma4-e4b.two-build-receipt.v1",
+  "full_byte_comparison": {
+    "bytes_compared": 5880435410,
+    "equal": true,
+    "finished_utc": "2026-12-01T10:03:52.390425+00:00",
+    "identities_before_after_unchanged": [
+      [
+        69,
+        11540474045777772,
+        33188,
+        5880435410,
+        1796117939126509800
+      ],
+      [
+        69,
+        8725724278648617,
+        33188,
+        5880435410,
+        1796119141809902200
+      ]
+    ],
+    "sha256_both_independently_measured": [
+      "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+      "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da"
+    ]
+  },
+  "image_after": {
+    "Architecture": "amd64",
+    "Created": "2026-11-24T02:47:56.239114184Z",
+    "Id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+    "Os": "linux"
+  },
+  "image_before": {
+    "Architecture": "amd64",
+    "Created": "2026-11-24T02:47:56.239114184Z",
+    "Id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+    "Os": "linux"
+  },
+  "input_provenance_sha256": "863b8b9680bd111d8444c4c03e9da19228ef728c372007420222569b33cd7ee8",
+  "inputs_after": {
+    "blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2": {
+      "bytes": 98653280,
+      "identity": [
+        6829146060074517327,
+        9851624185510225,
+        33206,
+        98653280,
+        1796115565759520400
+      ],
+      "sha256": "05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2"
+    },
+    "blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded": {
+      "bytes": 64,
+      "identity": [
+        6829146060074517327,
+        9288674232088888,
+        33206,
+        64,
+        1796115556280141100
+      ],
+      "sha256": "2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded"
+    },
+    "blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c": {
+      "bytes": 5493439296,
+      "identity": [
+        6829146060074517327,
+        7599824373069049,
+        33206,
+        5493439296,
+        1796116290048212600
+      ],
+      "sha256": "370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c"
+    },
+    "blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba": {
+      "bytes": 991552256,
+      "identity": [
+        6829146060074517327,
+        9288674232088916,
+        33206,
+        991552256,
+        1796116080704839900
+      ],
+      "sha256": "4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba"
+    },
+    "blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2": {
+      "bytes": 11355,
+      "identity": [
+        6829146060074517327,
+        10696049115642180,
+        33206,
+        11355,
+        1796115556329825300
+      ],
+      "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+    },
+    "blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5": {
+      "bytes": 241,
+      "identity": [
+        6829146060074517327,
+        10977524092352827,
+        33206,
+        241,
+        1796115556303505300
+      ],
+      "sha256": "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+    },
+    "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315": {
+      "bytes": 13,
+      "identity": [
+        6829146060074517327,
+        32088147345639284,
+        33206,
+        13,
+        1796115556269493000
+      ],
+      "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+    },
+    "manifest.json": {
+      "bytes": 1552,
+      "identity": [
+        6829146060074517327,
+        13510798882748725,
+        33206,
+        1552,
+        1796115556252770000
+      ],
+      "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    }
+  },
+  "inputs_before": {
+    "blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2": {
+      "bytes": 98653280,
+      "identity": [
+        6829146060074517327,
+        9851624185510225,
+        33206,
+        98653280,
+        1796115565759520400
+      ],
+      "sha256": "05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2"
+    },
+    "blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded": {
+      "bytes": 64,
+      "identity": [
+        6829146060074517327,
+        9288674232088888,
+        33206,
+        64,
+        1796115556280141100
+      ],
+      "sha256": "2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded"
+    },
+    "blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c": {
+      "bytes": 5493439296,
+      "identity": [
+        6829146060074517327,
+        7599824373069049,
+        33206,
+        5493439296,
+        1796116290048212600
+      ],
+      "sha256": "370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c"
+    },
+    "blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba": {
+      "bytes": 991552256,
+      "identity": [
+        6829146060074517327,
+        9288674232088916,
+        33206,
+        991552256,
+        1796116080704839900
+      ],
+      "sha256": "4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba"
+    },
+    "blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2": {
+      "bytes": 11355,
+      "identity": [
+        6829146060074517327,
+        10696049115642180,
+        33206,
+        11355,
+        1796115556329825300
+      ],
+      "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+    },
+    "blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5": {
+      "bytes": 241,
+      "identity": [
+        6829146060074517327,
+        10977524092352827,
+        33206,
+        241,
+        1796115556303505300
+      ],
+      "sha256": "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+    },
+    "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315": {
+      "bytes": 13,
+      "identity": [
+        6829146060074517327,
+        32088147345639284,
+        33206,
+        13,
+        1796115556269493000
+      ],
+      "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+    },
+    "manifest.json": {
+      "bytes": 1552,
+      "identity": [
+        6829146060074517327,
+        13510798882748725,
+        33206,
+        1552,
+        1796115556252770000
+      ],
+      "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    }
+  },
+  "inputs_custody_unchanged": true,
+  "installed": false,
+  "linux_receipt": {
+    "bytes": 22715,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\model-proof\\gemma4-e4b-two-build-48d506\\receipt.linux.json",
+    "sha256": "73853ea22cd519755d86989ca978aee6305413676c139cc51544a0624532a9e7"
+  },
+  "loaded": false,
+  "model": "gemma4:e4b",
+  "owned_container_name": "p8-gemma-two-build-48d506-20261201",
+  "owned_container_removed": true,
+  "runtime_admission": false,
+  "source_after": {
+    "files": {
+      "scripts/deploy/build_ollama_model_bundle.py": {
+        "bytes": 40822,
+        "git_blob": "c3bca32275238bf9b7574a45732df859a5ad6073",
+        "sha256": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd"
+      },
+      "scripts/deploy/verify_ollama_model_bundle.py": {
+        "bytes": 27905,
+        "git_blob": "13dcd0087ddb017a1de52b2a12ab5b3a972ae5ce",
+        "sha256": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827"
+      }
+    },
+    "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+    "status_porcelain": "",
+    "tree": "551b16522433466c090982d83a8473608b1bc163"
+  },
+  "source_before": {
+    "files": {
+      "scripts/deploy/build_ollama_model_bundle.py": {
+        "bytes": 40822,
+        "git_blob": "c3bca32275238bf9b7574a45732df859a5ad6073",
+        "sha256": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd"
+      },
+      "scripts/deploy/verify_ollama_model_bundle.py": {
+        "bytes": 27905,
+        "git_blob": "13dcd0087ddb017a1de52b2a12ab5b3a972ae5ce",
+        "sha256": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827"
+      }
+    },
+    "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+    "status_porcelain": "",
+    "tree": "551b16522433466c090982d83a8473608b1bc163"
+  },
+  "source_unchanged": true,
+  "started_utc": "2026-12-01T09:19:04.447630+00:00",
+  "state": "TWO_BUILD_IDENTICAL_BOTH_STREAM_VERIFIED_RUNTIME_OPEN"
+}

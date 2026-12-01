@@ -1,0 +1,613 @@
+{
+  "cli_runs": [
+    {
+      "command": [
+        "/opt/venv/bin/python3",
+        "-I",
+        "-B",
+        "/src/scripts/deploy/build_ollama_model_bundle.py",
+        "--model",
+        "gemma4:e4b",
+        "--manifest",
+        "/input/manifest.json",
+        "--blobs-dir",
+        "/input/blobs",
+        "--output",
+        "/out/build-1.tar.gz"
+      ],
+      "elapsed_seconds": 1078.119,
+      "exit": 0,
+      "finished_utc": "2026-12-01T09:38:59.194621+00:00",
+      "label": "build-1",
+      "report": {
+        "artifact_sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+        "blob_bytes": 6583656505,
+        "blob_count": 7,
+        "bundle_bytes": 5880435410,
+        "bundle_sha256": "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+        "executed": false,
+        "format": "trader.ollama-model-bundle.v1",
+        "installed": false,
+        "installed_layout_measured": false,
+        "loaded": false,
+        "model": "gemma4:e4b",
+        "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+        "provider": "ollama",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 6583674880,
+        "tar_sha256": "b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412",
+        "version": "e4b"
+      },
+      "started_utc": "2026-12-01T09:21:01.075709+00:00",
+      "stderr": {
+        "bytes": 0,
+        "path": "build-1.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 699,
+        "path": "build-1.stdout.json",
+        "sha256": "af456e1c002e758ef651313140cce40073dc16b764e796a238afdfb648fb99ab"
+      }
+    },
+    {
+      "command": [
+        "/opt/venv/bin/python3",
+        "-I",
+        "-B",
+        "/src/scripts/deploy/build_ollama_model_bundle.py",
+        "--model",
+        "gemma4:e4b",
+        "--manifest",
+        "/input/manifest.json",
+        "--blobs-dir",
+        "/input/blobs",
+        "--output",
+        "/out/build-2.tar.gz"
+      ],
+      "elapsed_seconds": 1202.631,
+      "exit": 0,
+      "finished_utc": "2026-12-01T09:59:01.857785+00:00",
+      "label": "build-2",
+      "report": {
+        "artifact_sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+        "blob_bytes": 6583656505,
+        "blob_count": 7,
+        "bundle_bytes": 5880435410,
+        "bundle_sha256": "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+        "executed": false,
+        "format": "trader.ollama-model-bundle.v1",
+        "installed": false,
+        "installed_layout_measured": false,
+        "loaded": false,
+        "model": "gemma4:e4b",
+        "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+        "provider": "ollama",
+        "signature_verified": false,
+        "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+        "tar_bytes": 6583674880,
+        "tar_sha256": "b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412",
+        "version": "e4b"
+      },
+      "started_utc": "2026-12-01T09:38:59.226858+00:00",
+      "stderr": {
+        "bytes": 0,
+        "path": "build-2.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 699,
+        "path": "build-2.stdout.json",
+        "sha256": "af456e1c002e758ef651313140cce40073dc16b764e796a238afdfb648fb99ab"
+      }
+    },
+    {
+      "command": [
+        "/opt/venv/bin/python3",
+        "-I",
+        "-B",
+        "/src/scripts/deploy/verify_ollama_model_bundle.py",
+        "--bundle",
+        "/out/build-1.tar.gz"
+      ],
+      "elapsed_seconds": 221.973,
+      "exit": 0,
+      "finished_utc": "2026-12-01T10:07:34.394103+00:00",
+      "label": "verify-1",
+      "report": {
+        "artifact_sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+        "blob_bytes": 6583656505,
+        "blob_count": 7,
+        "bundle_bytes": 5880435410,
+        "bundle_sha256": "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+        "executed": false,
+        "format": "trader.ollama-model-bundle.v1",
+        "installed": false,
+        "installed_layout_measured": false,
+        "loaded": false,
+        "model": "gemma4:e4b",
+        "model_store_plan": {
+          "effects_performed": false,
+          "mode": "0700",
+          "owner": "ai-local",
+          "root": "/data/ollama/models",
+          "rows": [
+            {
+              "bytes": 1552,
+              "member": "artifact/manifests/registry.ollama.ai/library/gemma4/e4b",
+              "path": "manifests/registry.ollama.ai/library/gemma4/e4b",
+              "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+            },
+            {
+              "bytes": 241,
+              "member": "artifact/blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5",
+              "path": "blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5",
+              "sha256": "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+            },
+            {
+              "bytes": 5493439296,
+              "member": "artifact/blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c",
+              "path": "blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c",
+              "sha256": "370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c"
+            },
+            {
+              "bytes": 991552256,
+              "member": "artifact/blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba",
+              "path": "blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba",
+              "sha256": "4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba"
+            },
+            {
+              "bytes": 98653280,
+              "member": "artifact/blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2",
+              "path": "blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2",
+              "sha256": "05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2"
+            },
+            {
+              "bytes": 13,
+              "member": "artifact/blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+              "path": "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+              "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+            },
+            {
+              "bytes": 11355,
+              "member": "artifact/blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+              "path": "blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+              "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+            },
+            {
+              "bytes": 64,
+              "member": "artifact/blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+              "path": "blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+              "sha256": "2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded"
+            }
+          ],
+          "variable": "OLLAMA_MODELS"
+        },
+        "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+        "provider": "ollama",
+        "signature_verified": false,
+        "status": "BUNDLE_VERIFIED_RUNTIME_OPEN",
+        "tar_bytes": 6583674880,
+        "tar_sha256": "b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412",
+        "version": "e4b"
+      },
+      "started_utc": "2026-12-01T10:03:52.420839+00:00",
+      "stderr": {
+        "bytes": 0,
+        "path": "verify-1.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3486,
+        "path": "verify-1.stdout.json",
+        "sha256": "d18237bf2fa85af956023929bf3c1add8e08f1454e530f11d9094558fa642250"
+      }
+    },
+    {
+      "command": [
+        "/opt/venv/bin/python3",
+        "-I",
+        "-B",
+        "/src/scripts/deploy/verify_ollama_model_bundle.py",
+        "--bundle",
+        "/out/build-2.tar.gz"
+      ],
+      "elapsed_seconds": 191.901,
+      "exit": 0,
+      "finished_utc": "2026-12-01T10:10:46.344743+00:00",
+      "label": "verify-2",
+      "report": {
+        "artifact_sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+        "blob_bytes": 6583656505,
+        "blob_count": 7,
+        "bundle_bytes": 5880435410,
+        "bundle_sha256": "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+        "executed": false,
+        "format": "trader.ollama-model-bundle.v1",
+        "installed": false,
+        "installed_layout_measured": false,
+        "loaded": false,
+        "model": "gemma4:e4b",
+        "model_store_plan": {
+          "effects_performed": false,
+          "mode": "0700",
+          "owner": "ai-local",
+          "root": "/data/ollama/models",
+          "rows": [
+            {
+              "bytes": 1552,
+              "member": "artifact/manifests/registry.ollama.ai/library/gemma4/e4b",
+              "path": "manifests/registry.ollama.ai/library/gemma4/e4b",
+              "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+            },
+            {
+              "bytes": 241,
+              "member": "artifact/blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5",
+              "path": "blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5",
+              "sha256": "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+            },
+            {
+              "bytes": 5493439296,
+              "member": "artifact/blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c",
+              "path": "blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c",
+              "sha256": "370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c"
+            },
+            {
+              "bytes": 991552256,
+              "member": "artifact/blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba",
+              "path": "blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba",
+              "sha256": "4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba"
+            },
+            {
+              "bytes": 98653280,
+              "member": "artifact/blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2",
+              "path": "blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2",
+              "sha256": "05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2"
+            },
+            {
+              "bytes": 13,
+              "member": "artifact/blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+              "path": "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+              "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+            },
+            {
+              "bytes": 11355,
+              "member": "artifact/blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+              "path": "blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+              "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+            },
+            {
+              "bytes": 64,
+              "member": "artifact/blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+              "path": "blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+              "sha256": "2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded"
+            }
+          ],
+          "variable": "OLLAMA_MODELS"
+        },
+        "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+        "provider": "ollama",
+        "signature_verified": false,
+        "status": "BUNDLE_VERIFIED_RUNTIME_OPEN",
+        "tar_bytes": 6583674880,
+        "tar_sha256": "b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412",
+        "version": "e4b"
+      },
+      "started_utc": "2026-12-01T10:07:34.443331+00:00",
+      "stderr": {
+        "bytes": 0,
+        "path": "verify-2.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3486,
+        "path": "verify-2.stdout.json",
+        "sha256": "d18237bf2fa85af956023929bf3c1add8e08f1454e530f11d9094558fa642250"
+      }
+    }
+  ],
+  "completed_utc": "2026-12-01T10:10:46.442691+00:00",
+  "context_sha256": "0d2adf36cc12ad3f0b952368d40bbd0b29db6963668eb75bbcea84415e578b42",
+  "executed": false,
+  "format": "p8.gemma4-e4b.two-build-linux.v1",
+  "full_byte_comparison": {
+    "bytes_compared": 5880435410,
+    "equal": true,
+    "finished_utc": "2026-12-01T10:03:52.390425+00:00",
+    "identities_before_after_unchanged": [
+      [
+        69,
+        11540474045777772,
+        33188,
+        5880435410,
+        1796117939126509800
+      ],
+      [
+        69,
+        8725724278648617,
+        33188,
+        5880435410,
+        1796119141809902200
+      ]
+    ],
+    "sha256_both_independently_measured": [
+      "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+      "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da"
+    ]
+  },
+  "gid": 1000,
+  "input_after": {
+    "blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2": {
+      "actual_full_sha256_measured": false,
+      "bytes": 98653280,
+      "identity": [
+        69,
+        9851624185510227,
+        33279,
+        98653280,
+        1796115565759520400
+      ],
+      "sha256": "05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2"
+    },
+    "blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded": {
+      "actual_full_sha256_measured": false,
+      "bytes": 64,
+      "identity": [
+        69,
+        9288674232088890,
+        33279,
+        64,
+        1796115556280141100
+      ],
+      "sha256": "2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded"
+    },
+    "blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c": {
+      "actual_full_sha256_measured": false,
+      "bytes": 5493439296,
+      "identity": [
+        69,
+        7599824373069051,
+        33279,
+        5493439296,
+        1796116290048212600
+      ],
+      "sha256": "370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c"
+    },
+    "blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba": {
+      "actual_full_sha256_measured": false,
+      "bytes": 991552256,
+      "identity": [
+        69,
+        9288674232088918,
+        33279,
+        991552256,
+        1796116080704839900
+      ],
+      "sha256": "4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba"
+    },
+    "blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2": {
+      "actual_full_sha256_measured": false,
+      "bytes": 11355,
+      "identity": [
+        69,
+        10696049115642182,
+        33279,
+        11355,
+        1796115556329825300
+      ],
+      "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+    },
+    "blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5": {
+      "actual_full_sha256_measured": false,
+      "bytes": 241,
+      "identity": [
+        69,
+        10977524092352829,
+        33279,
+        241,
+        1796115556303505300
+      ],
+      "sha256": "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+    },
+    "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315": {
+      "actual_full_sha256_measured": false,
+      "bytes": 13,
+      "identity": [
+        69,
+        32088147345639286,
+        33279,
+        13,
+        1796115556269493000
+      ],
+      "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+    },
+    "manifest.json": {
+      "actual_full_sha256_measured": false,
+      "bytes": 1552,
+      "identity": [
+        69,
+        13510798882748727,
+        33279,
+        1552,
+        1796115556252770000
+      ],
+      "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    }
+  },
+  "input_before": {
+    "blobs/sha256-05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2": {
+      "actual_full_sha256_measured": true,
+      "bytes": 98653280,
+      "identity": [
+        69,
+        9851624185510227,
+        33279,
+        98653280,
+        1796115565759520400
+      ],
+      "sha256": "05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2"
+    },
+    "blobs/sha256-2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded": {
+      "actual_full_sha256_measured": true,
+      "bytes": 64,
+      "identity": [
+        69,
+        9288674232088890,
+        33279,
+        64,
+        1796115556280141100
+      ],
+      "sha256": "2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded"
+    },
+    "blobs/sha256-370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c": {
+      "actual_full_sha256_measured": true,
+      "bytes": 5493439296,
+      "identity": [
+        69,
+        7599824373069051,
+        33279,
+        5493439296,
+        1796116290048212600
+      ],
+      "sha256": "370c2879f17648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c"
+    },
+    "blobs/sha256-4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba": {
+      "actual_full_sha256_measured": true,
+      "bytes": 991552256,
+      "identity": [
+        69,
+        9288674232088918,
+        33279,
+        991552256,
+        1796116080704839900
+      ],
+      "sha256": "4cb21b935cd7e79daed76f3154e82f2f160ad7a9d8d22cb5f14c7b93d5fb38ba"
+    },
+    "blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2": {
+      "actual_full_sha256_measured": true,
+      "bytes": 11355,
+      "identity": [
+        69,
+        10696049115642182,
+        33279,
+        11355,
+        1796115556329825300
+      ],
+      "sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2"
+    },
+    "blobs/sha256-7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5": {
+      "actual_full_sha256_measured": true,
+      "bytes": 241,
+      "identity": [
+        69,
+        10977524092352829,
+        33279,
+        241,
+        1796115556303505300
+      ],
+      "sha256": "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+    },
+    "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315": {
+      "actual_full_sha256_measured": true,
+      "bytes": 13,
+      "identity": [
+        69,
+        32088147345639286,
+        33279,
+        13,
+        1796115556269493000
+      ],
+      "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+    },
+    "manifest.json": {
+      "actual_full_sha256_measured": true,
+      "bytes": 1552,
+      "identity": [
+        69,
+        13510798882748727,
+        33279,
+        1552,
+        1796115556252770000
+      ],
+      "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    }
+  },
+  "installed": false,
+  "loaded": false,
+  "max_child_rss_kib": 31184,
+  "mounts": {
+    "/control": "594 585 0:69 /Users/NSDAA/CRYPTO/.cache/integration/p8-resume-20261201/gemma4-e4b-build /control ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "/input": "595 585 0:69 /Users/NSDAA/CRYPTO/.cache/p8-cli-artifacts/gemma4-e4b /input ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "/out": "596 585 0:69 /Users/NSDAA/CRYPTO/.cache/integration/p8-resume-20261201/model-proof/gemma4-e4b-two-build-48d506 /out rw,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5",
+    "/src": "597 585 0:69 /Users/NSDAA/CRYPTO/.cache/integration/p8-gemma-source-48d5 /src ro,noatime - 9p C:\\134 rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5"
+  },
+  "platform": "linux",
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "python_executable": "/opt/venv/bin/python3",
+  "resource_events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+  "resource_limits_before": {
+    "cpu.max": "200000 100000",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+    "memory.max": "536870912",
+    "pids.max": "64"
+  },
+  "runtime_admission": false,
+  "source_after": {
+    "scripts/deploy/build_ollama_model_bundle.py": {
+      "actual_full_sha256_measured": true,
+      "bytes": 40822,
+      "identity": [
+        69,
+        4785074605962717,
+        33279,
+        40822,
+        1796116051568269000
+      ],
+      "sha256": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd"
+    },
+    "scripts/deploy/verify_ollama_model_bundle.py": {
+      "actual_full_sha256_measured": true,
+      "bytes": 27905,
+      "identity": [
+        69,
+        4785074605962721,
+        33279,
+        27905,
+        1796116051575952000
+      ],
+      "sha256": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827"
+    }
+  },
+  "source_before": {
+    "scripts/deploy/build_ollama_model_bundle.py": {
+      "actual_full_sha256_measured": true,
+      "bytes": 40822,
+      "identity": [
+        69,
+        4785074605962717,
+        33279,
+        40822,
+        1796116051568269000
+      ],
+      "sha256": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd"
+    },
+    "scripts/deploy/verify_ollama_model_bundle.py": {
+      "actual_full_sha256_measured": true,
+      "bytes": 27905,
+      "identity": [
+        69,
+        4785074605962721,
+        33279,
+        27905,
+        1796116051575952000
+      ],
+      "sha256": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827"
+    }
+  },
+  "stage": "verify-2",
+  "started_utc": "2026-12-01T09:19:06.268661+00:00",
+  "state": "TWO_BUILD_IDENTICAL_BOTH_STREAM_VERIFIED_RUNTIME_OPEN",
+  "uid": 1000,
+  "updated_utc": "2026-12-01T10:10:46.442704+00:00"
+}

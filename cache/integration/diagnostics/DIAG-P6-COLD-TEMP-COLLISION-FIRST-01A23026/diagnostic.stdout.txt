@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_lost_primary_native.py::test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused tests/safebox/guard/test_position_risk.py tests/safebox/guard/test_lost_primary_cold_production.py tests/safebox/guard/test_lost_primary_live_stop.py tests/safebox/guard/test_observed_stop_safety.py tests/safebox/guard/test_lost_primary_recovery.py::test_temporary_stop_rechecks_a_moved_signed_mark_before_placement tests/safebox/guard/test_lost_primary_recovery.py::test_signed_position_does_not_reuse_unrelated_entry_stops
+..................FFFF....                                               [100%]
+=================================== FAILURES ===================================
+_______ test_external_stop_with_unproven_form_does_not_count[activation] _______
+tests/safebox/guard/test_observed_stop_safety.py:30: in test_external_stop_with_unproven_form_does_not_count
+    assert not any(
+E   assert not True
+E    +  where True = any(<generator object test_external_stop_with_unproven_form_does_not_count.<locals>.<genexpr> at 0x749568ad3d40>)
+________ test_external_stop_with_unproven_form_does_not_count[expires] _________
+tests/safebox/guard/test_observed_stop_safety.py:30: in test_external_stop_with_unproven_form_does_not_count
+    assert not any(
+E   assert not True
+E    +  where True = any(<generator object test_external_stop_with_unproven_form_does_not_count.<locals>.<genexpr> at 0x749568886040>)
+_ test_external_stop_with_unproven_form_does_not_count[missing_price_protect] __
+tests/safebox/guard/test_observed_stop_safety.py:30: in test_external_stop_with_unproven_form_does_not_count
+    assert not any(
+E   assert not True
+E    +  where True = any(<generator object test_external_stop_with_unproven_form_does_not_count.<locals>.<genexpr> at 0x749568885440>)
+______________ test_bybit_stop_counts_only_its_unfilled_quantity _______________
+tests/safebox/guard/test_observed_stop_safety.py:51: in test_bybit_stop_counts_only_its_unfilled_quantity
+    assert cover <= Decimal("0.2")
+E   AssertionError: assert Decimal('1') <= Decimal('0.2')
+E    +  where Decimal('0.2') = Decimal('0.2')
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[activation]
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[expires]
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[missing_price_protect]
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_bybit_stop_counts_only_its_unfilled_quantity
+4 failed, 22 passed in 13.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T09:18:55.235576+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 229548, "steps": {"snapshot": {"exit": 0, "seconds": 64.9, "tail": "{\"files\": 2805, \"directories\": 207, \"skipped\": 0}", "files": 2805, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 22}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[activation]", "kind": "failed", "fingerprint": "3b7d2e4d074783ffa83239fe7ec7e24b59f8f31a05cc49e3ba5accbe86e6908a", "lines": ["E   assert not True", "E    +  where True = any(<generator object test_external_stop_with_unproven_form_does_not_count.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[expires]", "kind": "failed", "fingerprint": "3b7d2e4d074783ffa83239fe7ec7e24b59f8f31a05cc49e3ba5accbe86e6908a", "lines": ["E   assert not True", "E    +  where True = any(<generator object test_external_stop_with_unproven_form_does_not_count.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[missing_price_protect]", "kind": "failed", "fingerprint": "3b7d2e4d074783ffa83239fe7ec7e24b59f8f31a05cc49e3ba5accbe86e6908a", "lines": ["E   assert not True", "E    +  where True = any(<generator object test_external_stop_with_unproven_form_does_not_count.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/safebox/guard/test_observed_stop_safety.py::test_bybit_stop_counts_only_its_unfilled_quantity", "kind": "failed", "fingerprint": "a45d6f9b9e1bb91a848ed7b0838a895524f66f86eac837ececa3f66d7985d497", "lines": ["E   AssertionError: assert Decimal('1') <= Decimal('0.2')", "E    +  where Decimal('0.2') = Decimal('0.2')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[activation]
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[expires]
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_external_stop_with_unproven_form_does_not_count[missing_price_protect]
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_bybit_stop_counts_only_its_unfilled_quantity
+RED DIAG-P6-COLD-TEMP-COLLISION-FIRST-01A23026: pytest-B: 5 finding(s)

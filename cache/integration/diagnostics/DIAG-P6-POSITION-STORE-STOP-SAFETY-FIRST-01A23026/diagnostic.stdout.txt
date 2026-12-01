@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_account_position_recovery.py tests/safebox/guard/test_position_risk.py tests/safebox/guard/test_observed_stop_safety.py tests/safebox/guard/test_lost_primary_live_stop.py tests/safebox/guard/test_temporary_risk_recheck.py
+...........F........F.FFF                                                [100%]
+=================================== FAILURES ===================================
+__________ test_average_entry_does_not_prove_w_for_unknown_fill_legs ___________
+tests/safebox/guard/test_position_risk.py:105: in test_average_entry_does_not_prove_w_for_unknown_fill_legs
+    assert result.within_budget is None
+E   AssertionError: assert True is None
+E    +  where True = TemporaryStop(price=Decimal('100'), w=Fraction(0, 1), budget=Fraction(0, 1), within_budget=True, within_liquidation_buffer=None).within_budget
+__________ test_duplicate_exchange_order_id_cannot_be_double_counted ___________
+tests/safebox/guard/test_observed_stop_safety.py:62: in test_duplicate_exchange_order_id_cannot_be_double_counted
+    with pytest.raises(ViewError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ViewError
+______ test_partial_platform_stop_does_not_block_protection_of_remainder _______
+tests/safebox/guard/test_lost_primary_live_stop.py:78: in test_partial_platform_stop_does_not_block_protection_of_remainder
+    protect(gate.journal, GuardProtectSteps(shell))
+src/trader_safebox/gate/server.py:907: in protect
+    raise ProtectError("a position is uncovered")
+E   trader_safebox.gate.server.ProtectError: a position is uncovered
+________ test_recheck_uses_current_ceiling_and_blocks_stale_cas[False] _________
+tests/safebox/guard/test_temporary_risk_recheck.py:95: in test_recheck_uses_current_ceiling_and_blocks_stale_cas
+    assert Decimal(str(rechecks[-1]["known_budget_usd"])) <= Decimal("0.002")
+E   AssertionError: assert Decimal('1') <= Decimal('0.002')
+E    +  where Decimal('1') = Decimal('1')
+E    +    where '1' = str('1')
+E    +  and   Decimal('0.002') = Decimal('0.002')
+_________ test_recheck_uses_current_ceiling_and_blocks_stale_cas[True] _________
+tests/safebox/guard/test_temporary_risk_recheck.py:88: in test_recheck_uses_current_ceiling_and_blocks_stale_cas
+    with pytest.raises(ProtectError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ProtectError
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_position_risk.py::test_average_entry_does_not_prove_w_for_unknown_fill_legs
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_duplicate_exchange_order_id_cannot_be_double_counted
+FAILED tests/safebox/guard/test_lost_primary_live_stop.py::test_partial_platform_stop_does_not_block_protection_of_remainder
+FAILED tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[False]
+FAILED tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[True]
+5 failed, 20 passed in 9.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T09:30:48.147470+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166040, "steps": {"snapshot": {"exit": 0, "seconds": 28.9, "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}", "files": 2807, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 11.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 20}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_position_risk.py::test_average_entry_does_not_prove_w_for_unknown_fill_legs", "kind": "failed", "fingerprint": "6010d722da850e7e50c1bd291c66917bea1583c8e6cc906908f75468af077168", "lines": ["E   AssertionError: assert True is None", "E    +  where True = TemporaryStop(price=Decimal('100'), w=Fraction(0, 1), budget=Fraction(0, 1), within_budget=True, within_liquidation_buffer=None).within_budget"]}, {"id": "tests/safebox/guard/test_observed_stop_safety.py::test_duplicate_exchange_order_id_cannot_be_double_counted", "kind": "failed", "fingerprint": "c62a3243555cebf49b4dc37b9b69cd8f8aafe5f8610226e3c084411289b94ae4", "lines": ["E   Failed: DID NOT RAISE ViewError"]}, {"id": "tests/safebox/guard/test_lost_primary_live_stop.py::test_partial_platform_stop_does_not_block_protection_of_remainder", "kind": "failed", "fingerprint": "f6f40d60ff70720a238e7b296da2a0470ddbb4c068b1b42bfef2eda2851fd4cf", "lines": ["E   trader_safebox.gate.server.ProtectError: a position is uncovered"]}, {"id": "tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[False]", "kind": "failed", "fingerprint": "0e765a2fc53d37ff5baf754e122855c89814542656e64dc0a7f1a65a828664e9", "lines": ["E   AssertionError: assert Decimal('1') <= Decimal('0.002')", "E    +  where Decimal('1') = Decimal('1')", "E    +    where '1' = str('1')", "E    +  and   Decimal('0.002') = Decimal('0.002')"]}, {"id": "tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[True]", "kind": "failed", "fingerprint": "25c05f8c973c0e192ca8ddfe41e08a7ea800d262d3d6f9d275ed8c6b58678e21", "lines": ["E   Failed: DID NOT RAISE ProtectError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_position_risk.py::test_average_entry_does_not_prove_w_for_unknown_fill_legs
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_duplicate_exchange_order_id_cannot_be_double_counted
+  - failed: tests/safebox/guard/test_lost_primary_live_stop.py::test_partial_platform_stop_does_not_block_protection_of_remainder
+  - failed: tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[False]
+  - failed: tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[True]
+RED DIAG-P6-POSITION-STORE-STOP-SAFETY-FIRST-01A23026: pytest-B: 6 finding(s)

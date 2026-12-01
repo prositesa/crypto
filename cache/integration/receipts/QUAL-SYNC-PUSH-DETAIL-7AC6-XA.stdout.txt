@@ -1,0 +1,15 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_sync_state.py
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 76%]
+........................................................................ [ 89%]
+..........................................................               [100%]
+562 passed in 60.35s (0:01:00)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T12:10:37.603340+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92932, "steps": {"snapshot": {"exit": 0, "seconds": 37.9, "tail": "{\"files\": 2768, \"directories\": 206, \"skipped\": 0}", "files": 2768, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 63.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 562}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-SYNC-PUSH-DETAIL-7AC6-XA: pytest-A

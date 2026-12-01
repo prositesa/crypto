@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-SYNC-PUSH-DETAIL-7AC6-XA",
+ "label": "QUAL-SYNC-PUSH-DETAIL-7AC6-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-SYNC-PUSH-DETAIL-7AC6-XA",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T12:10:25Z",
+  "head": "7ac6b4cca4194a1656de99eb395984600bb7bdf8",
+  "tree": "7e5b10d769e6e189c6bccda50ce4dccf38a58354",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "08c25167ede9cbbe245c287afa3767896f255ca10c3fce19104a1d6834e60190"
+ },
+ "after": {
+  "utc": "2026-12-01T12:12:23Z",
+  "head": "7ac6b4cca4194a1656de99eb395984600bb7bdf8",
+  "tree": "7e5b10d769e6e189c6bccda50ce4dccf38a58354",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "08c25167ede9cbbe245c287afa3767896f255ca10c3fce19104a1d6834e60190"
+ },
+ "scope": {
+  "base": "b5653de05902b1e9a4b013655d2eb86a476fff00",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "pregate_stdout_sha256": "2cad7f7d2a8205f6920e67b8773b2f28f7292051921b0a24dc816b933ef5f8a8",
+   "source_head": "7ac6b4cca4194a1656de99eb395984600bb7bdf8",
+   "source_tree": "7e5b10d769e6e189c6bccda50ce4dccf38a58354",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-SYNC-PUSH-DETAIL-7AC6-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 481532
+}

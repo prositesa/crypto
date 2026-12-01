@@ -1,0 +1,84 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review, model and architecture continuation",
+  "reviewer": "/root/p10_integrated_review",
+  "utc": "2026-12-01T11:32:04.973221+00:00",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "binding": "EXACT_COMMITTED_BLOBS_MATCH_REVIEWED_BYTES",
+  "reviewed_base_head": "30f39c8d159241831856aff90473906471ace86c",
+  "qualified_head": null,
+  "sha256": {
+    "src/trader_domain/news_sentiment.py": "daa2e0ea272ad14856e6608ca6802975100314c0babba6eb1e2f4fbdfc6bc0ed",
+    "src/trader_domain/chronos_forecast.py": "d877820423c6c363f43222c02597099a01f201e2cee6a4455293b44f32491886",
+    "src/trader/intel/news_sentiment.py": "bd21824995b4847aea3aa77ae78a381584ab31de88c2287c4dc581f9a2241af8",
+    "src/trader/intel/chronos.py": "716b920b2abca0634b8eb7c0f2433d767efbde0a0632c7d773ca93d8b9440daa",
+    "tests/unit/domain/test_news_sentiment.py": "015b7d0cf02158711e982caca9c060867dd7812c780a76787e55cc69126dd54c",
+    "tests/unit/domain/test_chronos_forecast.py": "731573df7db72bde8f813e4d5fa9e7a74a4a9c640406aefc45a6538181c190f9",
+    "tests/unit/intel/test_news_sentiment.py": "1bf2109c80c264519256a7e11cc7a16be9756040c83e4c862f73d237962b3bd5",
+    "tests/unit/intel/test_chronos.py": "41d6eb6afa0cf938f05f2ba5c47382e821cb259b7cefaea005168a8841de20df",
+    "tests/architecture/rules/plans_static.py": "a8b87bc57c73a0662fc29253bc4e54942eec21d993285c91de6432cf32071a7e",
+    "tests/architecture/test_plans_static.py": "5a3dca418d31e326cbcb06d7c9748a9837f544aab10d4243517a3ae8678015fc",
+    "tests/unit/intel/__init__.py": "9bf83d2f70c0c866e5069f34285f8aa9b5eb15c3e6aa889f26919b636887e576"
+  },
+  "resolved": [
+    "Chronos chooses maximum cutoff-visible receipt first; only differing latest ties refuse, independently of input permutation.",
+    "ForecastOutcome requires actual closed status/request/result types before immutable deadline logic; raw READY strings cannot serialize a late result as ready.",
+    "FinBERT retains valid completed evidence when classify suppresses caller cancellation, then retires once, propagates cancellation and starts no later item.",
+    "Expired timeout contexts and fresh original-clock deadlines withhold returned observations into immutable audit-only records; no late usable evidence, selected delivery or accepted history is added.",
+    "The real suppressed-timeout control exercises asyncio.timeout(0) with the original request/cleanup metadata unchanged and no guessed production wait.",
+    "Enum fixture modules retain same-path sibling pins while mutating only the subject; deletion, changed-value and non-StrEnum negative controls remain, and singleton reordering is correctly omitted."
+  ],
+  "checked_contracts": [
+    "Causal source receipts, immutable cutoff/deadlines, Decimal/Fraction indexing and marginal quantile semantics.",
+    "FinBERT exact conserved softmax statistics, explicit label maps, neutral retention, same-source content dedupe and NEWS_ANALYST-only raw-text quarantine.",
+    "Local named model files, exact artifact/config pins and offline CPU loader arguments; no origin/donor/census/self-tamper fences introduced.",
+    "Backend errors remain visible, completed results survive cancellation, retirement is bounded and cleanup failure prevents reuse; no ownership lock spans inference or I/O."
+  ],
+  "qualification": "PENDING for these new source bytes. Source CLOSED0 is not a test, native inference or phase acceptance claim.",
+  "old_evidence_reuse": {
+    "19c0e35c0c": "Original x86 B2788/A251 GREEN and separate prominence mutation retain their original head/tree/test/archive identities.",
+    "fcc495140f": "Prior causal pattern/OI and cancelled-family source review CLOSED0 remains distinct from its pregate-only RED.",
+    "30f39c8d15": "Recorded x86 B2441 passed/7 enum-fixture RED remains preserved. The source guard is unchanged; rerun failed/affected architecture plus new model scope, reuse only unchanged applicable passes.",
+    "association": "No old receipt is relabelled as execution on the forthcoming model head; actual successor receipts remain to be associated."
+  },
+  "open_obligations": [
+    "FinBERT actual lawful weights/licence, qualified supervised CPU backend and runtime assets.",
+    "Chronos exact acquired config/full architecture-specific runtime wheel qualification and actual model loading.",
+    "Native CPU inference, latency/RSS/load measurements and operational wiring.",
+    "P9 news role/nonce quarantine consumer and numeric per-cycle forecast pack integration under its owner.",
+    "Original complete Phase 10 runtime, mutation, native/final train, merge/release/deploy and dependency exits."
+  ],
+  "downloads_installs_native_inference_claimed": false,
+  "windows_product_tests_run_by_reviewer": false,
+  "head": "f1ba34bd6cd3c765d2368b8a877d16586d2726b3",
+  "tree": "5078dfaed57d3f8dbfd4c680160210ce81563bba",
+  "product_commit": "fd38ea12205d38788a4147a96f770b36998bcc4e",
+  "coordination_merge": "Only docs/HANDOFF.md and docs/spec/readme-answers.md differ from product commit.",
+  "binding_verified_utc": "2026-12-01T11:35:49.902493+00:00",
+  "saved_review_sha256_before_binding": "45de878514bfc76726d105ca246bb054aa4aca52f324ba73f1bc64038bfb76f1",
+  "reviewed_record_sha256": {
+    "docs/evidence/phase-10/report.md": "801adf0cf3bb6dc4b9ad70449dcb554897c0ca6c61b06b5a13ce65a26e2d0034",
+    "docs/evidence/phase-10/external-references.md": "9776435678c84ae583fbbe268df18d43188ff92b8f5f3c7bf04f0cd2fb5fa1a7"
+  },
+  "package_initializer": "New tests/unit/intel/__init__.py contains its one-line documentation only; no setup/fixture/runtime behavior.",
+  "provenance_accuracy": "Final FinBERT and Chronos coordinates agree with canonical primary metadata. Publisher-declared hashes and public licences are distinct from acquired-byte verification, compatible-use disposition, full runtime locks and native inference; all unresolved rows remain OPEN.",
+  "baseline_scope_association": {
+    "baseline": "30f39c8d159241831856aff90473906471ace86c",
+    "actual_source_and_test_delta": [
+      "A\tsrc/trader/intel/chronos.py",
+      "A\tsrc/trader/intel/news_sentiment.py",
+      "A\tsrc/trader_domain/chronos_forecast.py",
+      "A\tsrc/trader_domain/news_sentiment.py",
+      "M\ttests/architecture/rules/plans_static.py",
+      "M\ttests/architecture/test_plans_static.py",
+      "A\ttests/unit/domain/test_chronos_forecast.py",
+      "A\ttests/unit/domain/test_news_sentiment.py",
+      "A\ttests/unit/intel/__init__.py",
+      "A\ttests/unit/intel/test_chronos.py",
+      "A\ttests/unit/intel/test_news_sentiment.py"
+    ],
+    "reuse": "Existing source inputs and prior product tests are unchanged; only the two measured architecture test/registration files plus new model/domain/intel test modules need successor coverage. Whole-tree/pregate checks remain required on exact successor.",
+    "pending": "Actual affected x86 receipt results are not yet claimed by this source review."
+  }
+}

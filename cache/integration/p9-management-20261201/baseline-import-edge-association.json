@@ -1,0 +1,56 @@
+{
+  "schema": "p9-baseline-import-edge-association.v1",
+  "method": "Read-only git ls-tree exact blob comparison and git show source inspection; no additional tests or diagnostics",
+  "heads": {
+    "p6_fixed_source": "e7221ce7f41d9d119d90fd947a52e6e6e85ced35",
+    "management_merge_base": "1799281d678002b328c1f4766e8cf25c8d8c968b",
+    "management_candidate": "d86697a4565ce2766067dadc0909d6672d60304f"
+  },
+  "actual_linux_observation": {
+    "source_id": "QUAL-P9-MANAGEMENT-D86697-XB",
+    "source_head": "d86697a4565ce2766067dadc0909d6672d60304f",
+    "test_id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "failure_fingerprint": "30caf6d9253fe69cd33b785112ad7eb57db6e4e3cee7e9a2ca191ea9c42668d1",
+    "receipt": ".cache/integration/receipts/QUAL-P9-MANAGEMENT-D86697-XB.json",
+    "receipt_stdout": ".cache/integration/receipts/QUAL-P9-MANAGEMENT-D86697-XB.stdout.txt",
+    "qualification_source": ".cache/integration/qualifications/QUAL-P9-MANAGEMENT-D86697-XB/source.json",
+    "observed_summary": "The existing official B run reports 27 import contracts kept and 5 broken. The specific direct edges below occur in the reported paths; this association does not separately classify all five contracts."
+  },
+  "specific_preexisting_direct_edges": [
+    {
+      "from": "trader.risk.engine",
+      "source_path": "src/trader/risk/engine.py",
+      "line": 1123,
+      "to": "trader.sys.service.paper_financial_source",
+      "symbol": "NativePaperFinancialUnavailableError"
+    },
+    {
+      "from": "trader.risk.engine",
+      "source_path": "src/trader/risk/engine.py",
+      "line": 1124,
+      "to": "trader.sys.service.paper_recovery",
+      "symbol": "NativePaperRecoveryHeldError"
+    }
+  ],
+  "identical_git_blobs_at_all_three_heads": [
+    {"path": "src/trader/risk/engine.py", "blob": "50d261384a9d4500164791e391f2ee9adc92d89b"},
+    {"path": "src/trader/sys/service/paper_financial_source.py", "blob": "1f761deb6513f736120b40cc7d4c8d1ebf82f717"},
+    {"path": "src/trader/sys/service/paper_recovery.py", "blob": "f7408bc527cda3e2fdc613462dc9c5814abf180b"},
+    {"path": "pyproject.toml", "blob": "a1ab903783d0c62d490c48972d4bd0884f487b9c"},
+    {"path": "tests/architecture/test_import_contracts.py", "blob": "f0a1d937f561cba524a9a9a296eaad95833217b4"},
+    {"path": "tests/architecture/rules/contracts.py", "blob": "b4704d3fb3fc7223141967a6585956eb82db5123"},
+    {"path": "tests/architecture/rules/vault_crypto.py", "blob": "ad3fa7e1f693f9637edae318a357b95cccbd2a8a"},
+    {"path": "tests/architecture/rules/exec_static.py", "blob": "b24b379fa3a63ee87d60cacb6d8b78d1153f71fb"},
+    {"path": "tests/architecture/rules/linter.py", "blob": "af81def1c1f84a3a3fae1a2c432a12200fe0e197"},
+    {"path": "tests/architecture/rules/sources.py", "blob": "acda2e9c9c9a3f8be880c1c98475668ba3cbfe02"},
+    {"path": "tests/unit/scaffold/test_layout.py", "blob": "bdbe0d3128f0e2b15e7521f33abb2f7dbe7534e5"},
+    {"path": "tests/conftest.py", "blob": "edceb2df9d663de82e79a3158e6de5334a4a8400"}
+  ],
+  "limited_inference": {
+    "proven": "These two direct risk-to-service imports and the listed source/config/test inputs predate the management candidate because their exact Git blobs are identical at e7221ce7, 1799281d, and d86697a4. The candidate did not introduce these specific forbidden direct edges.",
+    "not_proven": "This is not a blanket classification of all five broken contracts, a successful baseline test run, a waiver of architecture protections, or GREEN qualification of any base/candidate/phase.",
+    "ownership": "P6 owns the risk/service source; no source changes were made for this association."
+  },
+  "additional_tests_or_diagnostics_run": [],
+  "frozen_source_modified": false
+}

@@ -1,0 +1,125 @@
+{
+  "format": "sync-state-push-detail.independent-review.v1",
+  "status": "CLOSED0",
+  "reviewer": "/root/p8_model_store",
+  "review_scope": "One independent review of the sync publication diagnostic goal, continued through candidate v1, v2 and v3; no additional review or test campaign.",
+  "candidate_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\sync-state-push-detail-20261201-candidate\\sync-state-push-detail.lf.patch",
+    "bytes": 18156,
+    "sha256": "1d35372b177023dc3d5224c51adf644cca1f167824330e6f4bba2986b9ff7d0d",
+    "manifest_sha256": "bc7f3d14b6d80eb55bff77331b325c657f6a582c1648d1e26b4ea54e7794d7cb"
+  },
+  "actual_source_association": {
+    "head": "7ac6b4cca4194a1656de99eb395984600bb7bdf8",
+    "base": "b5653de05902b1e9a4b013655d2eb86a476fff00",
+    "association": "Root reports original failing baseline adb8 followed by exact reviewed v3 source application; source remains frozen until both formal legs are terminal.",
+    "files": {
+      "scripts/sync_state.py": "97e0ab17b07192d3fcbf151e952ffc22258fa6ae7a672294e424641466f90791",
+      "tests/unit/scaffold/test_sync_state.py": "21be4e738d60868d00eafb4120d48e990eba83e29af8746120be733f739dde1d"
+    }
+  },
+  "findings": [
+    {
+      "id": "SYNC-DIAG-01",
+      "severity": "P2",
+      "status": "CLOSED",
+      "observed_in": "candidate v1",
+      "finding": "Broad punctuation stripping could attribute a diagnostic for the valid ref refs/heads/a; to the different ref refs/heads/a.",
+      "closure": "Preserve the whole ref inside matched enclosing quotes; exclude external diagnostic suffix only. Ambiguous unquoted punctuation or unrelated refs remain unassigned, including the sole-ref fallback.",
+      "scope_checked": "Exact named ref, two failures, successful ref, unrequested ref, semicolon/comma/parentheses, matched quotes and conservative quote ambiguity."
+    },
+    {
+      "id": "SYNC-DIAG-02",
+      "severity": "P2",
+      "status": "CLOSED",
+      "observed_in": "candidate v2",
+      "finding": "Unicode word/line/edge splitting could alias a longer legal ref containing NBSP, U+2028 or NEL to an ASCII prefix.",
+      "closure": "Use LF stderr records and explicit ASCII whitespace framing/edges. Preserve non-ASCII ref text and decode with surrogateescape before attribution; existing scrub renders valid text afterward without malformed-byte/U+FFFD aliasing.",
+      "scope_checked": "Quoted and unquoted Unicode refs, unrelated sole-ref fallback, trailing Unicode characters, malformed stderr bytes versus a literal replacement character."
+    }
+  ],
+  "preserved_boundaries": [
+    "Porcelain status/summary and successful-ref results retain their original behavior.",
+    "Push argv, per-ref policy, existing batch recursion, retry classification, timeouts and non-force publication remain unchanged.",
+    "Actionable error lines precede Trace/support context; existing generic/context fallback remains.",
+    "Existing credential scrubbing occurs on the complete selected diagnostic before the 200-character cap.",
+    "No change to ref ancestry, filters, 25MiB file bound, locks, deletion refusals or allow-deletions policy.",
+    "No adoption or modification of the separate unmerged PR207 privacy/pack hunks; this change is diagnostic-only and does not waive those owner boundaries.",
+    "The old precise remote rejection cause remains unknown; diagnostic repair does not prove successful state publication."
+  ],
+  "qualification_association": {
+    "evidence_source": "Actual Root terminal reports supplied to this reviewer; no reviewer-run product tests.",
+    "pre_gate": "GREEN on the exact head/base, as reported by Root.",
+    "linux_x86_B": {
+      "status": "GREEN",
+      "passed": 2098,
+      "skipped": 0,
+      "archive_sha256": "744b95878ef5be31dd90672da56208663cb9fb4bb0e9679385decaf3fc756203",
+      "source_clean_exact": true,
+      "owned_frozen_removed": true
+    },
+    "linux_x86_A": {
+      "status": "RUNNING",
+      "head": "7ac6b4cca4194a1656de99eb395984600bb7bdf8"
+    },
+    "limit": "A is not recorded as passed; Root will associate its actual terminal separately. No merge, deployment, sync-success or whole-phase acceptance is asserted here."
+  },
+  "reviewer_actions": "Read-only source/patch review and small review-input hash checks, followed only by this authorized cache review record; no source/patch/manifest edits, product tests, push, sync, lock operation, credential access or new archive.",
+  "root_observed_terminal_qualification": {
+    "tested_head": "7ac6b4cca4194a1656de99eb395984600bb7bdf8",
+    "adoption_head": "79ea0f1976dde90febf2ec074c90860c5a102861",
+    "changed_paths_since_tested": [
+      "docs/HANDOFF.md"
+    ],
+    "behavioral_files_unchanged": {
+      "scripts/sync_state.py": "97e0ab17b07192d3fcbf151e952ffc22258fa6ae7a672294e424641466f90791",
+      "tests/unit/scaffold/test_sync_state.py": "21be4e738d60868d00eafb4120d48e990eba83e29af8746120be733f739dde1d"
+    },
+    "legs": {
+      "A": {
+        "label": "QUAL-SYNC-PUSH-DETAIL-7AC6-XA",
+        "passed": 562,
+        "failed": 0,
+        "skipped": 0,
+        "result_sha256": "b05a123e685674bfcd8acb0891dd86e7f2699a828dbc3e63c5c705191dd24569",
+        "archive_sha256": "906ae10bbd0abf24f964afb3309648f038e8755b7b058017dc1fedbe10115d9f",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "worktree_removed": true
+      },
+      "B": {
+        "label": "QUAL-SYNC-PUSH-DETAIL-7AC6-XB",
+        "passed": 2098,
+        "failed": 0,
+        "skipped": 0,
+        "result_sha256": "52a7c525e059142a3da16e2f642afedfbf479f89958fb1abcd72c9d4e93f9e19",
+        "archive_sha256": "744b95878ef5be31dd90672da56208663cb9fb4bb0e9679385decaf3fc756203",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "worktree_removed": true
+      }
+    },
+    "original_baseline_archive_sha256": "78cd5e05eca38b879b8c034a7b9dfe4c61b67ab75dc5136f9772360ee26e75ee",
+    "remote_publication_proven": false
+  },
+  "root_verified_merge": {
+    "pr": 251,
+    "merge_head": "56a4a0091c5c1504b364833f6ef6b23d7ad272b4",
+    "tree": "cafc932afb2ba257a541ba2ac82bd533a1a2f8af",
+    "parents": [
+      "b5653de05902b1e9a4b013655d2eb86a476fff00",
+      "79ea0f1976dde90febf2ec074c90860c5a102861"
+    ],
+    "accepted_head": "79ea0f1976dde90febf2ec074c90860c5a102861",
+    "whole_tree_equal": true
+  },
+  "official_sync_attempts": [
+    {
+      "number": 1,
+      "exit": 1,
+      "verdict": "LOCK_HELD_BEFORE_UPLOAD",
+      "script_head": "79ea0f1976dde90febf2ec074c90860c5a102861",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\sync-state-push-detail-20261201-candidate\\official-sync-56a4-attempt-1.log",
+      "log_sha256": "d154ac15b0675fcc0cfec045f67cbccbd44971f3f16f115bc053222457c53790",
+      "publication_proven": false
+    }
+  ]
+}

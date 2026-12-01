@@ -29,6 +29,11 @@ is reported as cleanup residue. A provider directory it created and completed st
 empty root 0755 parent; one whose creation fails part-way (after mkdir, before it is a
 complete 0755 parent) is removed again with rmdir, or reported as cleanup residue.
 
+The fixed Ollama CPU v2 row has private stage/measure/no-replace publication mechanics,
+existing-target rechecks and explicit uncertain-publication/completed-result facts. They
+grant no admission: public install_tree still raises INSTALL_TRANSITION_HELD for that row
+before opening /data/bin. Actual cold IMAGE/exclusive-DATA authority remains with P6.
+
 list_installed() is the read-only cli-list DATA for the B10 cli-list/activate step.
 
 install_from_intake(provider, version) is the root reader of the deploy-side intake that
@@ -919,6 +924,8 @@ class _Run:
     stage: str | None = None
     provider_residue: str | None = None
     ollama_stage: bool = False
+    ollama_publication: str = "NOT_PUBLISHED"
+    ollama_result: dict[str, object] | None = None
 
 
 def _stage(
@@ -1011,6 +1018,74 @@ def _report(status: str, verified: VerifiedBundle, measured: str) -> dict[str, o
         "activated": False,
         "executed": False,
     }
+
+
+def _measure_ollama(path: Path, row: ApprovedBundle, *, code: str) -> str:
+    """The actual protected v2 measurement, selected only by the fixed IMAGE key."""
+    try:
+        measured = policy.installed_tree_sha256(path, *_OLLAMA_KEY)
+    except helper.HelperError as exc:
+        raise _mapped_error(code, exc) from None
+    if measured != row.installed_tree_sha256:
+        raise CliInstallError(code)
+    return measured
+
+
+def _report_ollama(status: str, verified: VerifiedBundle, measured: str) -> dict[str, object]:
+    result = _report(status, verified, measured)
+    result["installed_tree_format"] = policy.OLLAMA_TREE_FORMAT
+    return result
+
+
+def _publish_ollama(
+    bin_root: int, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
+) -> tuple[str, str]:
+    """Private CPU publication mechanics; this function grants no transition admission.
+
+    The public installer remains held. The future protected caller must already own its
+    installation namespace. A failed/ambiguous rename or parent sync never removes a
+    target; its publication state stays visible on the owning failure.
+    """
+    if (verified.provider, verified.version) != _OLLAMA_KEY:
+        raise CliInstallError("BUNDLE_INPUT")
+    provider = _provider(bin_root, verified.provider, state)
+    state.provider = provider
+    state.held.append(provider)
+    directory = _BIN_ROOT / verified.provider
+    if _exists(provider, verified.version):
+        measured = _measure_ollama(directory / verified.version, row, code="INSTALL_TARGET_DIFFERS")
+        state.ollama_result = _report_ollama("CLI_TREE_ALREADY_INSTALLED", verified, measured)
+        state.ollama_publication = "EXISTING_VERIFIED_UNCONFIRMED"
+        os.fsync(provider)
+        state.ollama_publication = "DURABLE"
+        return "CLI_TREE_ALREADY_INSTALLED", measured
+    stage = _STAGING_PREFIX + verified.version + "-" + secrets.token_hex(_STAGING_RANDOM_BYTES)
+    _stage_ollama(provider, stage, verified, state)
+    measured = _measure_ollama(directory / stage, row, code="INSTALL_TREE_DIGEST")
+    state.ollama_result = _report_ollama("CLI_TREE_INSTALLED", verified, measured)
+    state.ollama_publication = "RENAME_UNCONFIRMED"
+    try:
+        _rename_new(provider, stage, verified.version)
+    except CliInstallError:
+        # The original primitive reports a syscall refusal before publication. An
+        # asynchronous exception instead leaves RENAME_UNCONFIRMED, even if it moved.
+        state.ollama_publication = "NOT_PUBLISHED"
+        raise
+    state.stage = None
+    state.ollama_publication = "PUBLISHED_UNCONFIRMED"
+    os.fsync(provider)
+    state.ollama_publication = "DURABLE"
+    return "CLI_TREE_INSTALLED", measured
+
+
+def _ollama_failure_facts(error: BaseException, state: _Run) -> None:
+    """Retain publication debt and any completed result without replacing the primary."""
+    error.add_note("CLI_INSTALL_OLLAMA_PUBLICATION:" + state.ollama_publication)
+    if state.ollama_publication == "DURABLE" and state.ollama_result is not None:
+        error.add_note(
+            "CLI_INSTALL_COMPLETED_RESULT:"
+            + json.dumps(state.ollama_result, sort_keys=True, separators=(",", ":"))
+        )
 
 
 def _publish(
@@ -1170,36 +1245,67 @@ def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ..
     return () if removed else (state.stage,)
 
 
+def _tree_transaction(verified: VerifiedBundle, row: ApprovedBundle) -> dict[str, object]:
+    """Shared private mechanics, not an admission API or an alternative installer.
+
+    v1 retains its original lock and transaction. The private v2 branch is exercised
+    only under synthetic owned custody until the actual P6 admission fact exists.
+    """
+    bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
+    state = _Run()
+    ollama = (verified.provider, verified.version) == _OLLAMA_KEY
+    primary: BaseException | None = None
+    try:
+        if ollama:
+            status, measured = _publish_ollama(bin_root, verified, row, state)
+        else:
+            _lock(bin_root)
+            status, measured = _publish(bin_root, verified, row, state)
+    except CliInstallError as exc:
+        primary = exc
+        _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
+        if ollama:
+            _ollama_failure_facts(exc, state)
+        raise
+    except OSError as exc:
+        primary = _mapped_error("INSTALL_IO", exc)
+        _cleanup_note(primary, _cleanup(state, row.binary_name, primary))
+        if ollama:
+            _ollama_failure_facts(primary, state)
+        raise primary from None
+    except BaseException as exc:
+        primary = exc
+        _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
+        if ollama:
+            _ollama_failure_facts(exc, state)
+        raise
+    finally:
+        # A failed close after a successful publish is still a refusal, never success.
+        try:
+            _close_all((*reversed(state.held), bin_root), original=primary)
+        except BaseException as exc:
+            if ollama and primary is not None:
+                primary.add_note("CLI_INSTALL_RETIREMENT_UNCONFIRMED")
+                raise primary from None
+            if ollama:
+                _ollama_failure_facts(exc, state)
+            raise
+    return (
+        cast("dict[str, object]", state.ollama_result)
+        if ollama
+        else _report(status, verified, measured)
+    )
+
+
 def install_tree(verified: VerifiedBundle) -> dict[str, object]:
     """Install one immutable root tree; preserve the first failure and any cleanup debt."""
     _root()
     row = _APPROVED[(verified.provider, verified.version)]
     if (verified.provider, verified.version) == policy.OLLAMA_CPU_KEY:
         # No trusted cold-IMAGE/old-generation retirement proof exists on this base yet.
-        # Do not route a v2 tar through the legacy single-file install or held-flock I/O.
+        # Private v2 mechanics cannot authorize the public transition.
         raise CliInstallError("INSTALL_TRANSITION_HELD")
-    bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
-    state = _Run()
-    primary: BaseException | None = None
-    try:
-        _lock(bin_root)
-        status, measured = _publish(bin_root, verified, row, state)
-    except CliInstallError as exc:
-        primary = exc
-        _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
-        raise
-    except OSError as exc:
-        primary = _mapped_error("INSTALL_IO", exc)
-        _cleanup_note(primary, _cleanup(state, row.binary_name, primary))
-        raise primary from None
-    except BaseException as exc:
-        primary = exc
-        _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
-        raise
-    finally:
-        # A failed close after a successful publish is still a refusal, never success.
-        _close_all((*reversed(state.held), bin_root), original=primary)
-    return _report(status, verified, measured)
+    return _tree_transaction(verified, row)
 
 
 def _listed(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
@@ -1216,13 +1322,28 @@ def _listed(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
     return ("INSTALLED" if measured == row.installed_tree_sha256 else "DIFFERS"), measured
 
 
+def _listed_ollama(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
+    try:
+        target.lstat()
+    except FileNotFoundError:
+        return "ABSENT", None
+    except OSError:
+        return "REFUSED", None
+    try:
+        measured = policy.installed_tree_sha256(target, *_OLLAMA_KEY)
+    except (helper.HelperError, OSError):
+        return "REFUSED", None
+    return ("INSTALLED" if measured == row.installed_tree_sha256 else "DIFFERS"), measured
+
+
 def list_installed() -> dict[str, object]:
     """Read-only cli-list DATA for every IMAGE-approved row; never repairs or removes."""
     _close_all((_directory(_BIN_ROOT, code="LIST_PARENT"),), code="LIST_PARENT")
     rows: list[dict[str, object]] = []
     for provider, version in sorted(_APPROVED):
         target = _BIN_ROOT / provider / version
-        state, measured = _listed(target, _APPROVED[(provider, version)])
+        listed = _listed_ollama if (provider, version) == _OLLAMA_KEY else _listed
+        state, measured = listed(target, _APPROVED[(provider, version)])
         rows.append(
             {
                 "provider": provider,

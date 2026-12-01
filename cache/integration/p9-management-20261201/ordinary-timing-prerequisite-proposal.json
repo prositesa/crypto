@@ -1,0 +1,66 @@
+{
+  "schema": "p9-ordinary-timing-prerequisite-proposal-v1",
+  "state": "PROPOSED_NOT_IMPLEMENTED",
+  "source_heads": [
+    "04b09f3541",
+    "d86697a456"
+  ],
+  "clock_port_blobs": {
+    "src/trader_domain/clock_service.py": {
+      "04b09f3541": "be57bad45d1e316635a93fd50c98f51d1bafc93e",
+      "d86697a456": "be57bad45d1e316635a93fd50c98f51d1bafc93e"
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "04b09f3541": "39528f38ab60ab2dc571412ac0af0d785a9ca7bc",
+      "d86697a456": "39528f38ab60ab2dc571412ac0af0d785a9ca7bc"
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "04b09f3541": "1de5322030205e8ae447a6614e774c6006e10c63",
+      "d86697a456": "1de5322030205e8ae447a6614e774c6006e10c63"
+    }
+  },
+  "actual_restart_blockers": [
+    "DiscussionEngine._board requires RAM _issued",
+    "_attempt writes _issued before queue debit, so debits cannot recover uncharged original call deadline",
+    "_completion_late records exchange lateness only in RAM"
+  ],
+  "minimum_producer": "one existing OwnedClockController.capture view projected with actual original monotonic/UTC readings into an existing OffsetObservation; no invented sample id/generation or clock policy",
+  "future_record_slots_proposed_only": [
+    "CYCLE_STARTED/v3",
+    "AI_DISPATCH/v3",
+    "AI_CALL/v3",
+    "DECISION/v3",
+    "new episode-open/v1",
+    "new planned-call/v1"
+  ],
+  "minimum_durable_facts": [
+    "actual Candidate/START hashes and START.prev_hash preSTART prefix",
+    "original EnsemblePolicy/pack and episode opening/deadline observations",
+    "original planned RoleCall/route/request/prompt identity and independently supplied original UTC/exchange deadlines before submit",
+    "actual fsynced debit and dispatch observation",
+    "actual Core result receipt observation or explicit timing-unavailable",
+    "actual decision publication observation and FINAL call hash"
+  ],
+  "preserve": [
+    "all reader9 pairs and managementv2",
+    "legacy bytes and UNKNOWN timing",
+    "actual debit as only charge/send authority",
+    "actual FINAL plan, never borrowed Candidate/NO_TRADE fields"
+  ],
+  "historical_roster_limit": "new call/START observations cannot timestamp old admin/account events; old unknowable cutoffs remain UNKNOWN",
+  "qualified": false,
+  "phase_accepted": false,
+  "production_composition_dependencies": {
+    "inspected_sources": [
+      "6323ba4e7d58cc3d4902f2912ce7dc66f3022b5c",
+      "bdb6ce6159c09244c0f41706c2d59ca041fab148"
+    ],
+    "charter": "production_brain passes charter_hash=None; Runtime._prepare requires actual charter for every DECISION including MANAGEMENT before debit",
+    "actual_owner": "SafeBox CharterStore/CharterSource.read_core; attestd authenticated SboxClient.charter_core/render proves its own digest",
+    "missing_port": "no genuine pre-dispatch Core hash export or production CharterStore/Receiver construction found; existing endpoint is for attestd1120; SI7 confirmed-release hook still absent",
+    "preserve": "no constant or previous-result digest substituted for current owner; keep ENTRY and management calls held until genuine owner exists",
+    "preparers": "production_cycle prepare=None and no production DiscussionEngine; existing tests use fixed charter/pack text rather than model-visible material compilation",
+    "independent_work": "pure existing pack/material compiler can be built/tested account-free; it grants no native charter authority or durable timing",
+    "digest_boundary": "blind full RoundMaterial canonical embedding exposes public64 digests that both existing secret guards refuse; provider projection must preserve original audit data, not weaken guards"
+  }
+}

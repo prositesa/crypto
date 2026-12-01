@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/test_bound_start.py
+..................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start", "kind": "failed", "fingerprint": "40fe21ba16872433f564f745b560378030c113127344f2dc57e086e3c62f7b3c", "lines": ["E   AssertionError: assert <class 'NoneType'> is TlsInitOwner", "E    +  where <class 'NoneType'> = type(None)"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "test_bound_start.py::test_only_a_verified_binding_selects_normal_serve", "kind": "failed", "fingerprint": "58692f37cd6786c064c1a45b24bf9adca185c61cb3d151d7f66cfeef7d17ab21", "lines": ["E   TypeError: test_only_a_verified_binding_selects_normal_serve.<locals>.normal() got an unexpected keyword argument 'tls_owner'"]}
+.........                                           [100%]
+=================================== FAILURES ===================================
+____________ test_no_metadata_keeps_the_unchanged_maintenance_start ____________
+tests/safebox/test_bound_start.py:452: in test_no_metadata_keeps_the_unchanged_maintenance_start
+    assert bootstrap._start(intake, None, importer, initializer) == 78
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/bootstrap.py:148: in _start
+    return sbx.bootstrap_maintenance(
+tests/safebox/test_bound_start.py:442: in maintenance
+    assert type(tls_owner) is TlsInitOwner
+E   AssertionError: assert <class 'NoneType'> is TlsInitOwner
+E    +  where <class 'NoneType'> = type(None)
+______________ test_only_a_verified_binding_selects_normal_serve _______________
+tests/safebox/test_bound_start.py:498: in test_only_a_verified_binding_selects_normal_serve
+    assert bootstrap._start(intake, (4, 5, 6), importer, initializer) == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/bootstrap.py:147: in _start
+    return sbx.bootstrap_bound(bound, tls_owner=tls_owner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: test_only_a_verified_binding_selects_normal_serve.<locals>.normal() got an unexpected keyword argument 'tls_owner'
+=========================== short test summary info ============================
+FAILED tests/safebox/test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start
+FAILED tests/safebox/test_bound_start.py::test_only_a_verified_binding_selects_normal_serve
+2 failed, 28 passed in 8.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T12:01:20.749778+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88688, "steps": {"snapshot": {"exit": 0, "seconds": 96.8, "tail": "{\"files\": 2977, \"directories\": 212, \"skipped\": 0}", "files": 2977, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 28}, "deselected": 0, "failures": [{"id": "test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start", "kind": "failed", "fingerprint": "40fe21ba16872433f564f745b560378030c113127344f2dc57e086e3c62f7b3c", "lines": ["E   AssertionError: assert <class 'NoneType'> is TlsInitOwner", "E    +  where <class 'NoneType'> = type(None)"]}, {"id": "test_bound_start.py::test_only_a_verified_binding_selects_normal_serve", "kind": "failed", "fingerprint": "58692f37cd6786c064c1a45b24bf9adca185c61cb3d151d7f66cfeef7d17ab21", "lines": ["E   TypeError: test_only_a_verified_binding_selects_normal_serve.<locals>.normal() got an unexpected keyword argument 'tls_owner'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start
+  - failed: test_bound_start.py::test_only_a_verified_binding_selects_normal_serve
+RED DIAG-P6-BOUND-START-AEF-REPAIR-01A23026: pytest-B: 3 finding(s)

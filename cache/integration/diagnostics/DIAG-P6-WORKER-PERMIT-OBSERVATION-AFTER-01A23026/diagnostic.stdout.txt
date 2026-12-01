@@ -1,0 +1,147 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_senders.py tests/safebox/guard/test_temporary_risk_recheck.py tests/safebox/guard/test_observed_stop_safety.py tests/safebox/guard/test_shell.py::test_backstop_writer_never_resends_a_colliding_client_id tests/unit/service/test_lost_primary_native.py tests/unit/store/test_account_position_recovery.py tests/unit/service/test_native_recon_adoption.py
+................................................................F...FF.. [ 67%]
+.FF..FF...........................                                       [100%]
+=================================== FAILURES ===================================
+___________ test_backstop_writer_never_resends_a_colliding_client_id ___________
+tests/safebox/guard/test_shell.py:116: in test_backstop_writer_never_resends_a_colliding_client_id
+    assert second is Answer.FAILED
+E   AssertionError: assert <Answer.UNIQUENESS: 'UNIQUENESS'> is <Answer.FAILED: 'FAILED'>
+E    +  where <Answer.FAILED: 'FAILED'> = Answer.FAILED
+_ test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.005] _
+tests/unit/service/test_lost_primary_native.py:246: in test_signed_flat_after_account_recovery_does_not_reappear_after_restart
+    _account_recovery_lifecycle(tmp_path, monkeypatch, quantity, retire=True)
+tests/unit/service/test_lost_primary_native.py:441: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:432: in run
+    assert not after.recovered
+E   AssertionError: assert not (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, quantity=Decimal('0.01000000'), executed_quantity=Decimal('0.00500000'), price=Decimal('60000.00000000'), average_price=Decimal('60000.00000000'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='1', order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.00500000'), price=Decimal('60000.00000000'), commission=Decimal('0.01'), commission_asset='USDT', realized_pnl=Decimal('0E-8'), event_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>),), position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.00500000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), original_response=None, working_stop=None, origin='RECOVERED_ACCOUNT'),)
+E    +  where (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, quantity=Decimal('0.01000000'), executed_quantity=Decimal('0.00500000'), price=Decimal('60000.00000000'), average_price=Decimal('60000.00000000'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='1', order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.00500000'), price=Decimal('60000.00000000'), commission=Decimal('0.01'), commission_asset='USDT', realized_pnl=Decimal('0E-8'), event_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>),), position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.00500000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), original_response=None, working_stop=None, origin='RECOVERED_ACCOUNT'),) = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), positions=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.00500000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000),), fill_ids=frozenset({(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), '1')}), journal_clients=frozenset(), tracked_keys=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')}), held_keys=frozenset(), ntc=(<RiskCode.RECONCILIATION_PENDING: 'NTC.RECONCILIATION_PENDING'>,), expected_pools=(), expected_configs=(), previous_reads=(), stop_facts=(), liquidation=(), funding=(), contracts=(), permissions=None, equity=None, unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=(), recovered=(RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, quantity=Decimal('0.01000000'), executed_quantity=Decimal('0.00500000'), price=Decimal('60000.00000000'), average_price=Decimal('60000.00000000'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='1', order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.00500000'), price=Decimal('60000.00000000'), commission=Decimal('0.01'), commission_asset='USDT', realized_pnl=Decimal('0E-8'), event_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>),), position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.00500000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), original_response=None, working_stop=None, origin='RECOVERED_ACCOUNT'),)).recovered
+_ test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.01] _
+tests/unit/service/test_lost_primary_native.py:246: in test_signed_flat_after_account_recovery_does_not_reappear_after_restart
+    _account_recovery_lifecycle(tmp_path, monkeypatch, quantity, retire=True)
+tests/unit/service/test_lost_primary_native.py:441: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:432: in run
+    assert not after.recovered
+E   AssertionError: assert not (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.FILLED: 'FILLED'>, quantity=Decimal('0.01000000'), executed_quantity=Decimal('0.01000000'), price=Decimal('60000.00000000'), average_price=Decimal('60000.00000000'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='1', order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.01000000'), price=Decimal('60000.00000000'), commission=Decimal('0.01'), commission_asset='USDT', realized_pnl=Decimal('0E-8'), event_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>),), position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), original_response=None, working_stop=None, origin='RECOVERED_ACCOUNT'),)
+E    +  where (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.FILLED: 'FILLED'>, quantity=Decimal('0.01000000'), executed_quantity=Decimal('0.01000000'), price=Decimal('60000.00000000'), average_price=Decimal('60000.00000000'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='1', order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.01000000'), price=Decimal('60000.00000000'), commission=Decimal('0.01'), commission_asset='USDT', realized_pnl=Decimal('0E-8'), event_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>),), position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), original_response=None, working_stop=None, origin='RECOVERED_ACCOUNT'),) = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), positions=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000),), fill_ids=frozenset({(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), '1')}), journal_clients=frozenset(), tracked_keys=frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')}), held_keys=frozenset(), ntc=(<RiskCode.RECONCILIATION_PENDING: 'NTC.RECONCILIATION_PENDING'>,), expected_pools=(), expected_configs=(), previous_reads=(), stop_facts=(), liquidation=(), funding=(), contracts=(), permissions=None, equity=None, unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=(), recovered=(RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.FILLED: 'FILLED'>, quantity=Decimal('0.01000000'), executed_quantity=Decimal('0.01000000'), price=Decimal('60000.00000000'), average_price=Decimal('60000.00000000'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='1', order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.01000000'), price=Decimal('60000.00000000'), commission=Decimal('0.01'), commission_asset='USDT', realized_pnl=Decimal('0E-8'), event_time_ms=1791619201000, ownership=<Ownership.FOREIGN: 'FOREIGN'>),), position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), original_response=None, working_stop=None, origin='RECOVERED_ACCOUNT'),)).recovered
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005] _
+tests/unit/service/test_lost_primary_native.py:527: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:191: in prelisten
+    assert steps.cover(venue)
+           ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:4640: in cover
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4111: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3610: in _confirm
+    self._execute(action, now, MAX_FOLLOW_UPS)
+src/trader_safebox/guard/shell.py:3857: in _execute
+    self.writer.place(priced, authorize=authorize)
+src/trader_safebox/guard/shell.py:1336: in place
+    result = self._dispatcher.send_protected(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01] _
+tests/unit/service/test_lost_primary_native.py:527: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:191: in prelisten
+    assert steps.cover(venue)
+           ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:4640: in cover
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4111: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3610: in _confirm
+    self._execute(action, now, MAX_FOLLOW_UPS)
+src/trader_safebox/guard/shell.py:3857: in _execute
+    self.writer.place(priced, authorize=authorize)
+src/trader_safebox/guard/shell.py:1336: in place
+    result = self._dispatcher.send_protected(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005] _
+tests/unit/service/test_lost_primary_native.py:527: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:191: in prelisten
+    assert steps.cover(venue)
+           ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:4640: in cover
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4111: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3610: in _confirm
+    self._execute(action, now, MAX_FOLLOW_UPS)
+src/trader_safebox/guard/shell.py:3857: in _execute
+    self.writer.place(priced, authorize=authorize)
+src/trader_safebox/guard/shell.py:1336: in place
+    result = self._dispatcher.send_protected(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01] _
+tests/unit/service/test_lost_primary_native.py:527: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:191: in prelisten
+    assert steps.cover(venue)
+           ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:4640: in cover
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4111: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3610: in _confirm
+    self._execute(action, now, MAX_FOLLOW_UPS)
+src/trader_safebox/guard/shell.py:3857: in _execute
+    self.writer.place(priced, authorize=authorize)
+src/trader_safebox/guard/shell.py:1336: in place
+    result = self._dispatcher.send_protected(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_shell.py::test_backstop_writer_never_resends_a_colliding_client_id
+FAILED tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.005]
+FAILED tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.01]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]
+7 failed, 99 passed in 116.11s (0:01:56)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T10:16:08.506016+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 268924, "steps": {"snapshot": {"exit": 0, "seconds": 85.7, "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}", "files": 2807, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 119.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 99}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_shell.py::test_backstop_writer_never_resends_a_colliding_client_id", "kind": "failed", "fingerprint": "d88ab7260f7f7698b49a0c67345faca55b48d97bd2c866b2fe70d07a76363a51", "lines": ["E   AssertionError: assert <Answer.UNIQUENESS: 'UNIQUENESS'> is <Answer.FAILED: 'FAILED'>", "E    +  where <Answer.FAILED: 'FAILED'> = Answer.FAILED"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.005]", "kind": "failed", "fingerprint": "7fb36a712ed1c7614233a2e602e6d36f18e144baa2c76d9b28b3d4ef4bb856e9", "lines": ["E   AssertionError: assert not (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Si", "E    +  where (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, o"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.01]", "kind": "failed", "fingerprint": "845ca75fdd53dd3e9525f4b227111431911ebaab69eef759e5fbf1675e6df0d4", "lines": ["E   AssertionError: assert not (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Si", "E    +  where (RecoveredPrimary(order=VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='1', client_id='account-entry-without-own-prefix', side=<Side.BUY: 'BUY'>, o"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005]", "kind": "failed", "fingerprint": "8a5ccd396f7cd83766a64c5600bf1dca12b27ea02b349be5711f07f4534b32ee", "lines": ["E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01]", "kind": "failed", "fingerprint": "8a5ccd396f7cd83766a64c5600bf1dca12b27ea02b349be5711f07f4534b32ee", "lines": ["E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005]", "kind": "failed", "fingerprint": "8a5ccd396f7cd83766a64c5600bf1dca12b27ea02b349be5711f07f4534b32ee", "lines": ["E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]", "kind": "failed", "fingerprint": "8a5ccd396f7cd83766a64c5600bf1dca12b27ea02b349be5711f07f4534b32ee", "lines": ["E   AttributeError: 'GuardExchange' object has no attribute 'send_protected'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_shell.py::test_backstop_writer_never_resends_a_colliding_client_id
+  - failed: tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.005]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart[0.01]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]
+RED DIAG-P6-WORKER-PERMIT-OBSERVATION-AFTER-01A23026: pytest-B: 8 finding(s)

@@ -1,0 +1,81 @@
+{
+ "label": "QUAL-P10-L0-REPAIR-XB",
+ "head": "19c0e35c0caba88f64dbf098ac41c8e845b7a224",
+ "base": "034060d2041113fd5ca404c7fcac5e1b07f22fd2",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-L0-REPAIR-XB",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 92188,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P10-L0-REPAIR-XB.json",
+ "before": {
+  "utc": "2026-12-01T10:21:19Z",
+  "head": "19c0e35c0caba88f64dbf098ac41c8e845b7a224",
+  "tree": "edc86d7ff9492089c108130a65439c518b40905c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2785,
+  "tracked_index_sha256": "f5f5be84f8cf750989f1665d7a6947a3053abdf78b028daa83a9a932e13ef23a"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/architecture",
+   "tests/unit/domain/test_portal_codes.py",
+   "tests/unit/scanner",
+   "tests/unit/trigger/support",
+   "tests/unit/trigger/test_arming.py",
+   "tests/unit/trigger/test_plan_eval_goldens.py",
+   "tests/unit/trigger/test_plan_eval_inputs.py",
+   "tests/unit/trigger/test_plan_vocab.py",
+   "tests/unit/trigger/test_state_frames.py",
+   "tests/unit/trigger/test_trigger_properties.py"
+  ],
+  "required": [
+   "tests/architecture",
+   "tests/unit/domain/test_portal_codes.py",
+   "tests/unit/scanner",
+   "tests/unit/trigger/support",
+   "tests/unit/trigger/test_arming.py",
+   "tests/unit/trigger/test_plan_eval_goldens.py",
+   "tests/unit/trigger/test_plan_eval_inputs.py",
+   "tests/unit/trigger/test_plan_vocab.py",
+   "tests/unit/trigger/test_state_frames.py",
+   "tests/unit/trigger/test_trigger_properties.py"
+  ],
+  "pregate_stdout_sha256": "27a19bb7e03af9503c5f1b9ad4726874eebf7ae80ec0af5c19eef5751242734d",
+  "source_head": "19c0e35c0caba88f64dbf098ac41c8e845b7a224",
+  "source_tree": "edc86d7ff9492089c108130a65439c518b40905c",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/architecture",
+  "tests/unit/domain/test_portal_codes.py",
+  "tests/unit/scanner",
+  "tests/unit/trigger/support",
+  "tests/unit/trigger/test_arming.py",
+  "tests/unit/trigger/test_plan_eval_goldens.py",
+  "tests/unit/trigger/test_plan_eval_inputs.py",
+  "tests/unit/trigger/test_plan_vocab.py",
+  "tests/unit/trigger/test_state_frames.py",
+  "tests/unit/trigger/test_trigger_properties.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T10:37:54Z",
+  "head": "19c0e35c0caba88f64dbf098ac41c8e845b7a224",
+  "tree": "edc86d7ff9492089c108130a65439c518b40905c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2785,
+  "tracked_index_sha256": "f5f5be84f8cf750989f1665d7a6947a3053abdf78b028daa83a9a932e13ef23a"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

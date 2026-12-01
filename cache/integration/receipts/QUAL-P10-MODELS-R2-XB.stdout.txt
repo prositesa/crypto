@@ -1,0 +1,85 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/unit/domain/test_chronos_forecast.py tests/unit/domain/test_news_sentiment.py tests/unit/intel/test_chronos.py tests/unit/intel/test_news_sentiment.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+..........................................F............................. [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+.................................F...................................... [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.F......................................................                 [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+tests/architecture/test_process_boundaries.py:121: in test_every_import_respects_the_process_boundaries
+    assert [finding.render() for finding in findings] == []
+E   AssertionError: assert ['src/trader/intel/chronos.py:236 [IMP-3] torch: no installed distribution provides it', 'src/trader/intel/chronos.py:237 [IMP-3] transformers: no installed distribution provides it', 'src/trader/intel/chronos.py:238 [IMP-3] chronos: no installed distribution provides it', 'src/trader/intel/chronos.py:239 [IMP-3] safetensors: no installed distribution provides it', 'src/trader/intel/news_sentiment.py:273 [IMP-3] torch: no installed distribution provides it', 'src/trader/intel/news_sentiment.py:274 [IMP-3] transformers: no installed distribution provides it', 'src/trader/intel/news_sentiment.py:275 [IMP-3] safetensors: no installed distribution provides it'] == []
+E     
+E     Left contains 7 more items, first extra item: 'src/trader/intel/chronos.py:236 [IMP-3] torch: no installed distribution provides it'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/intel/chronos.py:236 [IMP-3] torch: no installed distribution '
+E     +     'provides it',
+E     +     'src/trader/intel/chronos.py:237 [IMP-3] transformers: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader/intel/chronos.py:238 [IMP-3] chronos: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader/intel/chronos.py:239 [IMP-3] safetensors: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader/intel/news_sentiment.py:273 [IMP-3] torch: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader/intel/news_sentiment.py:274 [IMP-3] transformers: no installed '
+E     +     'distribution provides it',
+E     +     'src/trader/intel/news_sentiment.py:275 [IMP-3] safetensors: no installed '
+E     +     'distribution provides it',
+E     + ]
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader_domain/chronos_forecast.py:152 [VEN-1] unlisted branch in ChronosRequest.__post_init__'] == []
+E     
+E     Left contains one more item: 'src/trader_domain/chronos_forecast.py:152 [VEN-1] unlisted branch in ChronosRequest.__post_init__'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_domain/chronos_forecast.py:152 [VEN-1] unlisted branch in '
+E     +     'ChronosRequest.__post_init__',
+E     + ]
+______________ test_invalid_backend_numbers_remain_visible[bad2] _______________
+tests/unit/domain/test_news_sentiment.py:230: in test_invalid_backend_numbers_remain_visible
+    with pytest.raises(ValueError, match=r"logits|decimal"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'logits|decimal'
+E     Actual message: 'number out of range'
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]
+3 failed, 1637 passed in 757.26s (0:12:37)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T11:58:40.609299+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 350780, "steps": {"snapshot": {"exit": 0, "seconds": 45.6, "tail": "{\"files\": 2800, \"directories\": 208, \"skipped\": 0}", "files": 2800, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 4.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 760.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1637}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "14184c5dc3be816d179bfc70ecd6e2b21beb54659ba5adeaadfd4acbacf3d00b", "lines": ["E   AssertionError: assert ['src/trader/intel/chronos.py:N [IMP-3] torch: no installed distribution provides it', 'src/trader/intel/chronos.py:N [IMP-3] transformers: no installed distribution provides it', 'src/trader/intel/chronos.py:N [IMP-3] chronos: no installed distribution provides it', 'src/trader/intel/chronos.py:N [IMP-3] safetensors: no installed distribution provides it', 'src/trader/i", "E", "E     Left contains 7 more items, first extra item: 'src/trader/intel/chronos.py:N [IMP-3] torch: no installed distribution provides it'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/intel/chronos.py:N [IMP-3] torch: no installed distribution '", "E     +     'provides it',", "E     +     'src/trader/intel/chronos.py:N [IMP-3] transformers: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader/intel/chronos.py:N [IMP-3] chronos: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader/intel/chronos.py:N [IMP-3] safetensors: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader/intel/news_sentiment.py:N [IMP-3] torch: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader/intel/news_sentiment.py:N [IMP-3] transformers: no installed '", "E     +     'distribution provides it',", "E     +     'src/trader/intel/news_sentiment.py:N [IMP-3] safetensors: no installed '", "E     +     'distribution provides it',", "E     + ]"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "e4590b313d6b52a456cfaa86796ba3b659240422ba17159ed2ef1f791f4bdc60", "lines": ["E   AssertionError: assert ['src/trader_domain/chronos_forecast.py:N [VEN-1] unlisted branch in ChronosRequest.__post_init__'] == []", "E", "E     Left contains one more item: 'src/trader_domain/chronos_forecast.py:N [VEN-1] unlisted branch in ChronosRequest.__post_init__'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_domain/chronos_forecast.py:N [VEN-1] unlisted branch in '", "E     +     'ChronosRequest.__post_init__',", "E     + ]"]}, {"id": "tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]", "kind": "failed", "fingerprint": "4dc9261f51efe5aaf48f9bb778215e8b46a13b212d8d432cbb01b5131b2f1584", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'logits|decimal'", "E     Actual message: 'number out of range'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+  - failed: tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]
+RED QUAL-P10-MODELS-R2-XB: pytest-B: 4 finding(s)

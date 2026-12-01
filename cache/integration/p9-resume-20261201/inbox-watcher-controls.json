@@ -1,0 +1,68 @@
+{
+  "schema": "p9-inbox-watcher-controls-v1",
+  "tool": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\watch_inbox.py",
+  "sha256": "571ba09a76f7ad475ca13c854f6a1970494fcd10c49c58e656766d70c87a3441",
+  "original_refusal": "--recipient requires claude or codex-p6",
+  "prefix_controls": [
+    {
+      "recipient": "claude",
+      "isolated_state": true,
+      "address_matching": true,
+      "foreign_addresses_excluded": true
+    },
+    {
+      "recipient": "codex-p6",
+      "isolated_state": true,
+      "address_matching": true,
+      "foreign_addresses_excluded": true
+    },
+    {
+      "recipient": "codex-p9",
+      "isolated_state": true,
+      "address_matching": true,
+      "foreign_addresses_excluded": true
+    }
+  ],
+  "state_paths": {
+    "claude": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\inbox",
+    "codex-p6": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\inbox-codex-p6",
+    "codex-p9": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\inbox-codex-p9"
+  },
+  "p9_current_and_predecessor_addresses": true,
+  "invalid_recipient_refusal": true,
+  "controls_execute_only_configuration_ast_with_no_state_io_git_or_network": true,
+  "function_and_class_definitions_not_modified": [
+    "SourceUnavailable",
+    "lines",
+    "h",
+    "atomic_write",
+    "StateLock",
+    "read_seen",
+    "poll"
+  ],
+  "product_tests_run": false,
+  "phase_accepted": false,
+  "definitions_comparison": {
+    "baseline_git_blob": "c780f6e49e5808859a79c6753c849841947b566b",
+    "baseline_sha256": "3901908a86a384e79cfa896bbdfc50db18370873a1a0efd5c21d99ccbfec9802",
+    "all_function_and_class_asts_equal": true,
+    "names": [
+      "SourceUnavailable",
+      "lines",
+      "h",
+      "atomic_write",
+      "StateLock",
+      "read_seen",
+      "poll"
+    ]
+  },
+  "actual_own_recipient_run": {
+    "once_exit": 0,
+    "own_addressed_lines_read": 1,
+    "exact_printed_batch_acknowledged": 1,
+    "loop_session": 89251,
+    "loop_interval_s": 60,
+    "foreign_ack_or_seed_run": false,
+    "product_tests_run": false
+  }
+}

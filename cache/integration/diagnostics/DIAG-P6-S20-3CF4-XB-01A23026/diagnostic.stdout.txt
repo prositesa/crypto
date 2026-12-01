@@ -1,0 +1,302 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/dash/test_security.py tests/unit/dash/test_http_reads.py tests/unit/dash/test_http_trade.py tests/unit/dash/test_http_static.py tests/unit/dash/test_http_disable.py tests/unit/dash/test_http_market_stream.py tests/unit/safebox/test_default_portal_ca.py tests/safebox/vault/test_init_owner.py tests/safebox/test_bound_start.py tests/safebox/frozen/test_boundary.py tests/unit/service/test_brain_installation_history.py tests/unit/service/test_brain_canary_schedule.py tests/architecture/test_tripwires.py::test_portal_app_framework_grants_are_exact_live_and_context_bounded tests/architecture/test_tripwires.py::test_portal_app_framework_rows_require_original_identity_and_one_wiring tests/architecture/test_tripwires.py::test_portal_app_framework_imports_cannot_admit_a_changed_context tests/architecture/test_tripwires.py::test_portal_app_import_rows_do_not_grant_unrelated_capabilities
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_a_matching_authenticated_binding_is_verified", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_held_records_read_once_verify_like_their_descriptors", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_an_existing_state_without_a_binding_is_stuck", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_a_missing_sbox_db_is_refused_and_never_created", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_a_binding_of_another_genesis_is_refused", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_changed_pins_are_refused_before_the_vault", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_a_vault_under_another_key_is_refused", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[symlink]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[second-link]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_takes_only_actual_file_keys", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_an_empty_sbox_db_is_refused_before_any_sqlite_open", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[delete]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[wal]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[replaced]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[second-link]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[unlinked]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start", "kind": "failed", "fingerprint": "61cbc63306b00fb315363f5d4abc4b2a9ac8b0edd0cdf4d609ff11bb2c6fc32a", "lines": ["E   TypeError: test_no_metadata_keeps_the_unchanged_maintenance_start.<locals>.maintenance() got an unexpected keyword argument 'tls_owner'"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_only_a_verified_binding_selects_normal_serve", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/test_bound_start.py::test_bound_returns_the_actual_verified_state_and_closes_its_slots", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock", "kind": "failed", "fingerprint": "2cdd2e51ef6b1379c85a71362636aba749aa9c05465cb00ef6e69b36f12c8c69", "lines": ["E   AssertionError: assert ['src/trader_safebox/guard/shell.py:N imports calendar'] == []", "E", "E     Left contains one more item: 'src/trader_safebox/guard/shell.py:N imports calendar'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/guard/shell.py:N imports calendar',", "E     + ]"]}
+............................... [ 92%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______________ test_a_matching_authenticated_binding_is_verified _______________
+tests/safebox/test_bound_start.py:157: in test_a_matching_authenticated_binding_is_verified
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+__________ test_held_records_read_once_verify_like_their_descriptors ___________
+tests/safebox/test_bound_start.py:172: in test_held_records_read_once_verify_like_their_descriptors
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+______________ test_an_existing_state_without_a_binding_is_stuck _______________
+tests/safebox/test_bound_start.py:200: in test_an_existing_state_without_a_binding_is_stuck
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_____________ test_a_missing_sbox_db_is_refused_and_never_created ______________
+tests/safebox/test_bound_start.py:207: in test_a_missing_sbox_db_is_refused_and_never_created
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_________________ test_a_binding_of_another_genesis_is_refused _________________
+tests/safebox/test_bound_start.py:217: in test_a_binding_of_another_genesis_is_refused
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_______________ test_held_records_of_another_intent_are_refused ________________
+tests/safebox/test_bound_start.py:229: in test_held_records_of_another_intent_are_refused
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+________________ test_changed_pins_are_refused_before_the_vault ________________
+tests/safebox/test_bound_start.py:242: in test_changed_pins_are_refused_before_the_vault
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+__________________ test_a_vault_under_another_key_is_refused ___________________
+tests/safebox/test_bound_start.py:260: in test_a_vault_under_another_key_is_refused
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_________ test_a_symlinked_or_hard_linked_sbox_db_is_refused[symlink] __________
+tests/safebox/test_bound_start.py:285: in test_a_symlinked_or_hard_linked_sbox_db_is_refused
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_______ test_a_symlinked_or_hard_linked_sbox_db_is_refused[second-link] ________
+tests/safebox/test_bound_start.py:285: in test_a_symlinked_or_hard_linked_sbox_db_is_refused
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+________________ test_the_verifier_takes_only_actual_file_keys _________________
+tests/safebox/test_bound_start.py:298: in test_the_verifier_takes_only_actual_file_keys
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+___________ test_an_empty_sbox_db_is_refused_before_any_sqlite_open ____________
+tests/safebox/test_bound_start.py:335: in test_an_empty_sbox_db_is_refused_before_any_sqlite_open
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_ test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[delete] _
+tests/safebox/test_bound_start.py:369: in test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_ test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[wal] _
+tests/safebox/test_bound_start.py:369: in test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+____ test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat _____
+tests/safebox/test_bound_start.py:385: in test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+__ test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[replaced] __
+tests/safebox/test_bound_start.py:403: in test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+_ test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[second-link] _
+tests/safebox/test_bound_start.py:403: in test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+__ test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[unlinked] __
+tests/safebox/test_bound_start.py:403: in test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+____________ test_no_metadata_keeps_the_unchanged_maintenance_start ____________
+tests/safebox/test_bound_start.py:458: in test_no_metadata_keeps_the_unchanged_maintenance_start
+    assert bootstrap._start(intake, None, importer, initializer) == 78
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/bootstrap.py:148: in _start
+    return sbx.bootstrap_maintenance(
+E   TypeError: test_no_metadata_keeps_the_unchanged_maintenance_start.<locals>.maintenance() got an unexpected keyword argument 'tls_owner'
+______________ test_only_a_verified_binding_selects_normal_serve _______________
+tests/safebox/test_bound_start.py:489: in test_only_a_verified_binding_selects_normal_serve
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+______ test_bound_returns_the_actual_verified_state_and_closes_its_slots _______
+tests/safebox/test_bound_start.py:645: in test_bound_returns_the_actual_verified_state_and_closes_its_slots
+    initialized(world)
+tests/safebox/test_bound_start.py:137: in initialized
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/init_owner.py:193: in held_metadata
+    raise InitRefusedError("init metadata refused") from None
+E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused
+___ test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock ___
+tests/safebox/frozen/test_boundary.py:118: in test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+    assert findings == []
+E   AssertionError: assert ['src/trader_safebox/guard/shell.py:31 imports calendar'] == []
+E     
+E     Left contains one more item: 'src/trader_safebox/guard/shell.py:31 imports calendar'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_safebox/guard/shell.py:31 imports calendar',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/safebox/test_bound_start.py::test_a_matching_authenticated_binding_is_verified
+FAILED tests/safebox/test_bound_start.py::test_held_records_read_once_verify_like_their_descriptors
+FAILED tests/safebox/test_bound_start.py::test_an_existing_state_without_a_binding_is_stuck
+FAILED tests/safebox/test_bound_start.py::test_a_missing_sbox_db_is_refused_and_never_created
+FAILED tests/safebox/test_bound_start.py::test_a_binding_of_another_genesis_is_refused
+FAILED tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused
+FAILED tests/safebox/test_bound_start.py::test_changed_pins_are_refused_before_the_vault
+FAILED tests/safebox/test_bound_start.py::test_a_vault_under_another_key_is_refused
+FAILED tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[symlink]
+FAILED tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[second-link]
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_takes_only_actual_file_keys
+FAILED tests/safebox/test_bound_start.py::test_an_empty_sbox_db_is_refused_before_any_sqlite_open
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[delete]
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[wal]
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[replaced]
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[second-link]
+FAILED tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[unlinked]
+FAILED tests/safebox/test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start
+FAILED tests/safebox/test_bound_start.py::test_only_a_verified_binding_selects_normal_serve
+FAILED tests/safebox/test_bound_start.py::test_bound_returns_the_actual_verified_state_and_closes_its_slots
+FAILED tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+22 failed, 288 passed in 308.69s (0:05:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T11:44:31.437851+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 281232, "steps": {"snapshot": {"exit": 0, "seconds": 99.3, "tail": "{\"files\": 2977, \"directories\": 212, \"skipped\": 0}", "files": 2977, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 7.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 312.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 22, "passed": 288}, "deselected": 0, "failures": [{"id": "tests/safebox/test_bound_start.py::test_a_matching_authenticated_binding_is_verified", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_held_records_read_once_verify_like_their_descriptors", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_an_existing_state_without_a_binding_is_stuck", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_a_missing_sbox_db_is_refused_and_never_created", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_a_binding_of_another_genesis_is_refused", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_changed_pins_are_refused_before_the_vault", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_a_vault_under_another_key_is_refused", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[symlink]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[second-link]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_takes_only_actual_file_keys", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_an_empty_sbox_db_is_refused_before_any_sqlite_open", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[delete]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[wal]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[replaced]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[second-link]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[unlinked]", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start", "kind": "failed", "fingerprint": "61cbc63306b00fb315363f5d4abc4b2a9ac8b0edd0cdf4d609ff11bb2c6fc32a", "lines": ["E   TypeError: test_no_metadata_keeps_the_unchanged_maintenance_start.<locals>.maintenance() got an unexpected keyword argument 'tls_owner'"]}, {"id": "tests/safebox/test_bound_start.py::test_only_a_verified_binding_selects_normal_serve", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/test_bound_start.py::test_bound_returns_the_actual_verified_state_and_closes_its_slots", "kind": "failed", "fingerprint": "5237a3256e836232ae9cd4a5b7de5d5441e343968adea4a0cbcc27859b8847fd", "lines": ["E   trader_safebox.vault.init_owner.InitRefusedError: init metadata refused"]}, {"id": "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock", "kind": "failed", "fingerprint": "2cdd2e51ef6b1379c85a71362636aba749aa9c05465cb00ef6e69b36f12c8c69", "lines": ["E   AssertionError: assert ['src/trader_safebox/guard/shell.py:N imports calendar'] == []", "E", "E     Left contains one more item: 'src/trader_safebox/guard/shell.py:N imports calendar'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/guard/shell.py:N imports calendar',", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/test_bound_start.py::test_a_matching_authenticated_binding_is_verified
+  - failed: tests/safebox/test_bound_start.py::test_held_records_read_once_verify_like_their_descriptors
+  - failed: tests/safebox/test_bound_start.py::test_an_existing_state_without_a_binding_is_stuck
+  - failed: tests/safebox/test_bound_start.py::test_a_missing_sbox_db_is_refused_and_never_created
+  - failed: tests/safebox/test_bound_start.py::test_a_binding_of_another_genesis_is_refused
+  - failed: tests/safebox/test_bound_start.py::test_held_records_of_another_intent_are_refused
+  - failed: tests/safebox/test_bound_start.py::test_changed_pins_are_refused_before_the_vault
+  - failed: tests/safebox/test_bound_start.py::test_a_vault_under_another_key_is_refused
+  - failed: tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[symlink]
+  - failed: tests/safebox/test_bound_start.py::test_a_symlinked_or_hard_linked_sbox_db_is_refused[second-link]
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_takes_only_actual_file_keys
+  - failed: tests/safebox/test_bound_start.py::test_an_empty_sbox_db_is_refused_before_any_sqlite_open
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[delete]
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_never_writes_the_ledger_schema_into_a_foreign_sqlite_file[wal]
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_never_recreates_an_sbox_db_unlinked_after_its_lstat
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[replaced]
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[second-link]
+  - failed: tests/safebox/test_bound_start.py::test_the_verifier_refuses_an_sbox_db_name_changed_after_the_open[unlinked]
+  - failed: tests/safebox/test_bound_start.py::test_no_metadata_keeps_the_unchanged_maintenance_start
+  - failed: tests/safebox/test_bound_start.py::test_only_a_verified_binding_selects_normal_serve
+  - failed: tests/safebox/test_bound_start.py::test_bound_returns_the_actual_verified_state_and_closes_its_slots
+  - failed: tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+RED DIAG-P6-S20-3CF4-XB-01A23026: pytest-B: 23 finding(s)

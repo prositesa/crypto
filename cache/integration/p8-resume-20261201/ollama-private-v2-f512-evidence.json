@@ -1,0 +1,45 @@
+{
+  "format": "p8.ollama-private-v2-mechanics.v1",
+  "head": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+  "tree": "42761110c3f73e969a63ff9390e38f5cc4688bc5",
+  "parent": "e9d7b2b2f059b1727b3e95793e5eafe30bd0987d",
+  "base": "15b8ee34d8db6b9c9d300418427f22fcad6451a0",
+  "same_integrated_review": "CLOSED0",
+  "scope": "private exact-key v2 publication/existing recheck/actual digest/report/listing/postrename debt and completed-result retention",
+  "results": [
+    {
+      "label": "DIAG-P8-V2-PRIVATE-F512-XB",
+      "leg": "B",
+      "target": "x86",
+      "source": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+      "archive": ".cache\\integration\\run-logs\\DIAG-P8-V2-PRIVATE-F512-XB.zip",
+      "archive_sha256": "4a5ad0827ed04c60ec3dc82c81bccb99f6adb3d56a1adb94af596a5a9b75d359",
+      "outcomes": {
+        "passed": 240
+      },
+      "diagnostic_only": true,
+      "phase_accepted": false
+    },
+    {
+      "label": "DIAG-P8-V2-PRIVATE-F512-XA",
+      "leg": "A",
+      "target": "x86",
+      "source": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+      "archive": ".cache\\integration\\run-logs\\DIAG-P8-V2-PRIVATE-F512-XA.zip",
+      "archive_sha256": "1deec318226af5418cf71ddd3d1bafe9d38bbf98baaabb93cdf342372d3894d0",
+      "outcomes": {
+        "passed": 240
+      },
+      "diagnostic_only": true,
+      "phase_accepted": false
+    }
+  ],
+  "public_transition": "INSTALL_TRANSITION_HELD_BEFORE_FILESYSTEM",
+  "operational_ollama_approval": false,
+  "test_custody": "synthetic unit uid/gid/ancestor projection with actual Linux filesystem content/digest/noreplace/fsync/cleanup",
+  "actual_root_positive_installed_tree": false,
+  "production_installed": false,
+  "loaded": false,
+  "executed": false,
+  "phase_accepted": false
+}

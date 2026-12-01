@@ -1,0 +1,13 @@
+diff --git a/src/trader/intel/news_sentiment.py b/src/trader/intel/news_sentiment.py
+index cab0c6e378bca54c63d7055eb8c2bd988024beba..da9a7351dae994d4af01c94533974a2360b07d55 100644
+--- a/src/trader/intel/news_sentiment.py
++++ b/src/trader/intel/news_sentiment.py
+@@ -671,7 +671,7 @@ class NewsSentimentPrefilter:
+                     continue
+                 attempt = await self._classify(request, cleanup_deadline_ns)
+                 if attempt.late_observation is not None:
+-                    late_observations.append(attempt.late_observation)
++                    pass
+                 if attempt.evidence is not None:
+                     result = attempt.evidence
+                     completed.append(result)

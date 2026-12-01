@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-TALIB-XB",
+ "label": "QUAL-P10-TALIB-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P10-TALIB-XB",
+  "--",
+  "tests/unit/scanner/test_talib_comparison.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T12:04:41Z",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "9fedcc4fb5929ed407b050a29c220ce073568866b0e0b4926af45c72918d59e8"
+ },
+ "after": {
+  "utc": "2026-12-01T12:05:59Z",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "9fedcc4fb5929ed407b050a29c220ce073568866b0e0b4926af45c72918d59e8"
+ },
+ "scope": {
+  "base": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/scanner/test_talib_comparison.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scanner/test_talib_comparison.py"
+   ],
+   "required": [
+    "tests/unit/scanner/test_talib_comparison.py"
+   ],
+   "pregate_stdout_sha256": "979314b3c976dcf143aa422624b26f8b7d943d52c07ca4dabbcd984255cb32e7",
+   "source_head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+   "source_tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P10-TALIB-XB: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 733212
+}

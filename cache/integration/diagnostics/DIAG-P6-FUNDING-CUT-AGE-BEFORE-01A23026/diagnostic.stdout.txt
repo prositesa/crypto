@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_funding_cut_elapsed_witness.py
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_old_cut_with_fresh_original_forecast_and_same_period_remains_valid ____
+PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+same-period fresh pair refused: PAPER_FUNDING_CUT_NO_LONGER_CURRENT; facts={'cut_mono_ns': 39209340301272, 'current_mono_ns': 39213959286029, 'mark_received_mono_ns': 39213943691165, 'max_age_ns': 4000000000, 'cut_periods': ((1796123007767, 1796126607767),), 'current_periods': ((1796123007767, 1796126607767),)}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_funding_cut_elapsed_witness.py::test_old_cut_with_fresh_original_forecast_and_same_period_remains_valid
+1 failed, 2 passed in 11.14s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T11:02:40.788442+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 157128, "steps": {"snapshot": {"exit": 0, "seconds": 97.9, "tail": "{\"files\": 2797, \"directories\": 207, \"skipped\": 0}", "files": 2797, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_funding_cut_elapsed_witness.py::test_old_cut_with_fresh_original_forecast_and_same_period_remains_valid", "kind": "failed", "fingerprint": "ec070cae1ce2357221c255ce85becff8a6289e81d15821c885a04b75fdacd2b9", "lines": ["PAPER_FUNDING_CUT_NO_LONGER_CURRENT", "During handling of the above exception, another exception occurred:", "same-period fresh pair refused: PAPER_FUNDING_CUT_NO_LONGER_CURRENT; facts={'cut_mono_ns': 39209340301272, 'current_mono_ns': 39213959286029, 'mark_received_mono_ns': 39213943691165, 'max_age_ns': 4000000000, 'cut_periods': ((1796123007767, 1796126607767),), 'current_periods': ((1796123007767, 1796126607767),)}"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_funding_cut_elapsed_witness.py::test_old_cut_with_fresh_original_forecast_and_same_period_remains_valid
+RED DIAG-P6-FUNDING-CUT-AGE-BEFORE-01A23026: pytest-B: 2 finding(s)

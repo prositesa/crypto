@@ -1,0 +1,60 @@
+{
+ "label": "QUAL-P10-MODELS-R2-XA",
+ "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+ "base": "30f39c8d159241831856aff90473906471ace86c",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-models-gate-source-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-MODELS-R2-XA",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 604152,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P10-MODELS-R2-XA.json",
+ "before": {
+  "utc": "2026-12-01T11:55:07Z",
+  "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "6ffecd5c4f0dfe5e16169663c80c588246bd827f71fa90b7aac669ebb4191ac1"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/domain/test_news_sentiment.py",
+   "tests/unit/intel/test_chronos.py",
+   "tests/unit/intel/test_news_sentiment.py"
+  ],
+  "required": [
+   "tests/unit/domain/test_news_sentiment.py",
+   "tests/unit/intel/test_chronos.py",
+   "tests/unit/intel/test_news_sentiment.py"
+  ],
+  "pregate_stdout_sha256": "838fde172786b13c84e4c38a581a223d869563b374100c8b1118519935204dae",
+  "source_head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "source_tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/domain/test_news_sentiment.py",
+  "tests/unit/intel/test_chronos.py",
+  "tests/unit/intel/test_news_sentiment.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T11:59:30Z",
+  "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "6ffecd5c4f0dfe5e16169663c80c588246bd827f71fa90b7aac669ebb4191ac1"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

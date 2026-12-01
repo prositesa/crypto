@@ -1,0 +1,102 @@
+{
+  "schema": "p10.finbert.proposal.v1",
+  "status": "OFFLINE_PREFILTER_AND_OPTIONAL_CPU_ENGINE_SOURCE_SAVED_LINUX_AND_OWNER_INTEGRATION_OPEN",
+  "component": "Mandatory local news/post prefilter; DATA only, never provider quorum, ai_available, vote, arming, trade intent, risk relaxation or venue action",
+  "input_contract": {
+    "fields": [
+      "item_id",
+      "source_id",
+      "content_sha256",
+      "text",
+      "language",
+      "published_utc_ns nullable",
+      "received_utc_ns",
+      "as_of_utc_ns",
+      "immutable deadline_ns",
+      "model artifact/tokenizer coordinates"
+    ],
+    "rules": [
+      "Raw text stays inside the existing untrusted-news quarantine; never insert it into EvidencePack v1 or other-role prompts.",
+      "Only text received at/before the knowledge cutoff is eligible. A later correction is a new content identity, not a retroactive rewrite.",
+      "English base-language tag support is explicit from the actual model manifest. UNSUPPORTED_LANGUAGE is a decision with no evidence, never fabricated neutral sentiment.",
+      "Caller supplies max_items, max_history_items, max_item_chars, max_wire_bytes and max_selected_items. Model max_positions comes from the actual manifest. tokens_used and truncated must be returned by the qualified backend; no tokenization or chunking is invented by the prefilter."
+    ]
+  },
+  "result_contract": {
+    "schema_id": "news.sentiment.v1",
+    "fields": [
+      "request_ref",
+      "item_id",
+      "source_id",
+      "content_sha256",
+      "model",
+      "as_of_utc_ns",
+      "immutable deadline_ns",
+      "completed_utc_ns",
+      "completed_mono_ns",
+      "label",
+      "positive",
+      "negative",
+      "neutral",
+      "sentiment_score",
+      "label_confidence",
+      "tokens_used",
+      "truncated"
+    ],
+    "probabilities": "Actual backend returns exactly three finite native Decimal logits in manifest label order. Stable fixed-context Decimal softmax is quantized to existing 1e-9 statistics using largest remainder with manifest-index tie order, conserving exactly one. sentiment_score=positive-negative is signed class balance. label_confidence=max(positive,negative,neutral) is dominant-label model confidence. Neither is calibrated market/return probability.",
+    "status": [
+      "CLASSIFIED",
+      "DUPLICATE",
+      "AFTER_CUTOFF",
+      "UNSUPPORTED_LANGUAGE",
+      "INPUT_BUDGET",
+      "SELECTION_BUDGET",
+      "UNAVAILABLE",
+      "DEADLINE",
+      "CANCELLED",
+      "ERROR"
+    ],
+    "no_result": "Missing model/licence/runtime or expired work remains explicit and cannot become a neutral label or healthy inference."
+  },
+  "prefilter_behavior": [
+    "Run this local prefilter before any selected raw news/post reaches the large LLM news-analysis path.",
+    "Deduplicate previously accepted identical source/content identities at the same point-in-time boundary and retain an audit reason for withheld items.",
+    "Attach the three probabilities and sentiment label to retained items. Neutral polarity alone is not proof that an announcement is irrelevant; do not silently discard safety/market news based only on neutral sentiment.",
+    "Use the original bounded news/role input budget when that consumer is implemented. No unmeasured confidence cutoff, new scan weight or hidden quota-saving claim.",
+    "If inference is unavailable, keep missing evidence explicit and do not bypass the mandatory prefilter by delivering unclassified raw text automatically. Existing order protection/recovery does not depend on this worker."
+  ],
+  "integration": {
+    "root": "Compose the port only from trader.sys.service under existing AR-P-10-ROOT-ONLY rules.",
+    "news_consumer": "First add actual news ingress and the quarantine consumer within its owner's scope; I-2 limits raw text to NEWS_ANALYST. FinBERT labels enter the structured sch.news projection for other roles after the P9 owner supplies that versioned seam.",
+    "held_pack": "No unilateral EvidencePack/provider/brain-catalog/installer edits. A future typed sentiment section requires its owner's lease and schema version, byte caps, section ids and grounding tests.",
+    "backend": "CpuBackend now implements optional synchronous actual CPU inference from explicit verified local files and qualified caller runtime manifest. Existing async ClassificationPort/retire transport must be composed by supervised keyless worker owner. No actual classifier invocation through current generation-only BrainRunner is claimed.",
+    "lifetime": "Original request deadline is in request identity, evidence and delivery. asyncio request timeout and shielded retirement use remaining original deadlines only, with fresh injected-clock checks. Completed results survive failure/repeated cancellation. Retirement failure is visible and prevents backend reuse. A concrete backend must prove cooperative cancellation and actual native child/pipe retirement; source fake-port tests cannot prove native lifecycle.",
+    "implemented_boundary": "NewsSentimentPrefilter implements ordered causal dedupe, classification, selection and typed NewsAnalystDelivery containing only successfully classified items. Raw text remains tainted NEWS_ANALYST-only DATA. Actual P9 ingress, role admission, L6 nonce envelope and sch.news consumer projection are still OPEN and unchanged.",
+    "completed_work_retention": "Caller cancellation detected after classify returns still aborts the batch after retirement, retains valid completion in its raised partial and starts no next item. Late or expired returned observations retain original request/model/time binding in audit-only late_observations, never usable evidence/delivery/accepted. Caller cancellation count and timeout.expired are distinct signals.",
+    "actual_engine_spec": "SOURCE-BUILD-SPEC.json contains exact config/state loader, tokenizer, numeric and immutable identity contract; no ONNX exporter is required for this built source path. Licence/assets/worker/native evidence stay OPEN."
+  },
+  "build_and_verification_sequence": [
+    "Finish compatible WEIGHTS licence disposition and explicit lawful asset-acquisition authority, or qualify an already owned matching cache; original PR246 grants neither downloads nor enablement.",
+    "Bind exact model revision, selected safe tensor file, tokenizer files and label map in the ordinary artifact manifest. Verify actual acquired hashes before loading; publisher pointer hashes above are prospective only.",
+    "Qualify the actual optional local-only CPU Torch/Transformers engine source and direct fixture tests first, without downloads. Then only after lawful assets/acquisition authority, qualify exact declared wheelhouse and actual five-file payload through official Linux build/runtime path; no dependency/default/source installer change is implied.",
+    "Qualify saved offline source and bounded fake-port tests on official Linux x86 B/A then affected authorized native scope. Static Ruff/format and strict mypy passed the five files on Windows; no product tests were run there. Actual LLM-input integration remains a P9 owner obligation and is not claimed by this component pass.",
+    "After lawful assets exist, compare actual CPU Torch/Transformers output against publisher reference on fixed sentiment/negation/Unicode/long-input/injection-like synthetic fixtures; verify strict state keys, actual tokenization and measured numerical behavior before admission. ONNX export remains unselected.",
+    "Run the same frozen artifact natively on authorized idle test2, one target job, preserving P7/P9/data work. Prove CPU provider/operator/ISA compatibility and complete cancellation/restart cleanup on Cortex-A72.",
+    "Measure resident total and request latency with the bot, the three selected P8 LLMs and Chronos candidate under recorded representative load before enablement. Derive resource/deadline values with margin from that actual bounded measurement; no guessed timing default.",
+    "Record receipt/source associations and integrated review with actual runtime/ingress wiring, then exact-source release/deploy through existing authorized tools. Metadata, fake ports or a built bundle alone are not native functionality or phase acceptance."
+  ],
+  "bounded_test_plan": [
+    "Independent three-logit goldens: equal residual allocation, manifest label reorder, ln(2), dominant-label confidence vs signed balance, extreme negative exponents and ambient Decimal context independence.",
+    "Receive time equal cutoff is included, plus one excluded; future acceptance history cannot alter replay; same-source identical content dedupes and independent source identity is retained.",
+    "Neutral important announcements are retained as classified news; injection-like text appears only in typed NEWS_ANALYST RAW_TEXT_EXPOSED delivery; unsupported language, licence hold and no backend produce no fake evidence.",
+    "Actual selection and wire budgets stop backend calls or withhold a selected delivery with explicit reason. No confidence threshold, automatic neutral discard or extra vote/availability path exists.",
+    "Immutable deadline boundary drops late output; actual backend error preserves earlier results; cancellation and repeated cancellation retain completed DATA and await bounded cleanup; retirement failure is visible and permanently prevents reuse.",
+    "Wrong model/content/request/tokenizer/artifact coordinates, token capacity, invalid logits, invalid label maps, probability grid/total and delivery cutoff/deadline mismatch are refused."
+  ],
+  "source_scope": [
+    "src/trader_domain/news_sentiment.py: strict versioned input/result DATA and canonical quantized probabilities",
+    "src/trader/intel/news_sentiment.py: bounded prefilter over an injected classification port, point-in-time dedupe and explicit decisions",
+    "tests/unit/intel/test_news_sentiment.py: fake-port contract and actual filtering controls",
+    "tests/unit/domain/test_news_sentiment.py: schema/normalization/identity/leakage controls"
+  ]
+}

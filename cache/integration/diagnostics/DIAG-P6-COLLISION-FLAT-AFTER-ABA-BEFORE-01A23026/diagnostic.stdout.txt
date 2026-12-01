@@ -1,0 +1,171 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_shell.py tests/safebox/gate/test_senders.py::test_guard_policy_change_in_actual_worker_queue_retires_original_intent tests/safebox/guard/test_temporary_risk_recheck.py::test_identical_reopened_position_cannot_consume_old_intent tests/unit/store/test_account_position_recovery.py::test_account_position_identity_version_flat_and_restart tests/unit/service/test_lost_primary_native.py::test_signed_flat_after_account_recovery_does_not_reappear_after_restart tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005] tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01] tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005] tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]
+...................F..FF.....................F.........F...FFFF          [100%]
+=================================== FAILURES ===================================
+______ test_restore_refuses_retired_proof_while_the_position_remains_open ______
+tests/safebox/guard/test_shell.py:582: in test_restore_refuses_retired_proof_while_the_position_remains_open
+    protect(gate.journal, GuardProtectSteps(w.shell))
+src/trader_safebox/gate/server.py:922: in protect
+    steps.cover_early(venue, journal.unresolved())
+src/trader_safebox/guard/shell.py:4632: in cover_early
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4136: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3608: in _confirm
+    and self.read_kind(venue, ReadKind.PROTECT, now)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/guard/test_shell.py:576: in landed
+    writer.drop(venue, SYM)
+src/trader_safebox/guard/backstops.py:340: in drop
+    self.change(venue, symbol, self.proof(venue, symbol), price=None, declared=None)
+src/trader_safebox/guard/backstops.py:394: in change
+    _same_star_proof(expected, current)
+src/trader_safebox/guard/backstops.py:200: in _same_star_proof
+    raise StarProofConflictError("a later position proof already committed")
+E   trader_safebox.guard.backstops.StarProofConflictError: a later position proof already committed
+____ test_cover_rechecks_physical_stop_and_ownership_after_dispatch[False] _____
+tests/safebox/guard/test_shell.py:656: in test_cover_rechecks_physical_stop_and_ownership_after_dispatch
+    assert not steps.cover(BN)
+               ^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:4665: in cover
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4136: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3635: in _confirm
+    self._execute(action, now, MAX_FOLLOW_UPS)
+src/trader_safebox/guard/shell.py:3882: in _execute
+    self.writer.place(priced, authorize=authorize)
+src/trader_safebox/guard/shell.py:1318: in place
+    return self._place_claimed(action, cid, authorize=authorize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:1361: in _place_claimed
+    result = self._dispatcher.send_protected(
+tests/safebox/guard/fakes.py:334: in send_protected
+    return self.send(venue, request, sign_basis_ms=sign_basis_ms, protect=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/guard/fakes.py:344: in send
+    self.before_send(request, params)
+tests/safebox/guard/test_shell.py:653: in changed
+    writer.put(BN, SYM, D("99.5"))
+src/trader_safebox/guard/backstops.py:337: in put
+    self.change(venue, symbol, previous, price=price, declared=previous.declared)
+src/trader_safebox/guard/backstops.py:403: in change
+    _same_star_proof(expected, current)
+src/trader_safebox/guard/backstops.py:200: in _same_star_proof
+    raise StarProofConflictError("a later position proof already committed")
+E   trader_safebox.guard.backstops.StarProofConflictError: a later position proof already committed
+_____ test_cover_rechecks_physical_stop_and_ownership_after_dispatch[True] _____
+tests/safebox/guard/test_shell.py:656: in test_cover_rechecks_physical_stop_and_ownership_after_dispatch
+    assert not steps.cover(BN)
+               ^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:4665: in cover
+    shell.protect_now(read, shell.now_ns())
+src/trader_safebox/guard/shell.py:4136: in protect_now
+    if self._confirm(read, now):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:3635: in _confirm
+    self._execute(action, now, MAX_FOLLOW_UPS)
+src/trader_safebox/guard/shell.py:3882: in _execute
+    self.writer.place(priced, authorize=authorize)
+src/trader_safebox/guard/shell.py:1318: in place
+    return self._place_claimed(action, cid, authorize=authorize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/guard/shell.py:1361: in _place_claimed
+    result = self._dispatcher.send_protected(
+tests/safebox/guard/fakes.py:334: in send_protected
+    return self.send(venue, request, sign_basis_ms=sign_basis_ms, protect=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/guard/fakes.py:344: in send
+    self.before_send(request, params)
+tests/safebox/guard/test_shell.py:651: in changed
+    writer.drop(BN, SYM)
+src/trader_safebox/guard/backstops.py:340: in drop
+    self.change(venue, symbol, self.proof(venue, symbol), price=None, declared=None)
+src/trader_safebox/guard/backstops.py:403: in change
+    _same_star_proof(expected, current)
+src/trader_safebox/guard/backstops.py:200: in _same_star_proof
+    raise StarProofConflictError("a later position proof already committed")
+E   trader_safebox.guard.backstops.StarProofConflictError: a later position proof already committed
+__________ test_after_a_restart_listen_after_protect_places_at_s_star __________
+tests/safebox/guard/test_shell.py:807: in test_after_a_restart_listen_after_protect_places_at_s_star
+    assert [p["triggerPrice"] for p in posts] == ["99.5"]  # S*_pos, not the declared 99
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert ['98.4'] == ['99.5']
+E     
+E     At index 0 diff: '98.4' != '99.5'
+E     
+E     Full diff:
+E       [
+E     -     '99.5',
+E     ?       ^ ^
+E     +     '98.4',
+E     ?       ^ ^
+E       ]
+__________ test_identical_reopened_position_cannot_consume_old_intent __________
+tests/safebox/guard/test_temporary_risk_recheck.py:264: in test_identical_reopened_position_cannot_consume_old_intent
+    assert gate.journal.status(old_client_id, BOOT_A).kind is StatusKind.NEVER_SENT
+E   assert <StatusKind.SENT: 'SENT'> is <StatusKind.NEVER_SENT: 'NEVER_SENT'>
+E    +  where <StatusKind.SENT: 'SENT'> = StatusAnswer(kind=<StatusKind.SENT: 'SENT'>, status=200, body='{"clientAlgoId": "gpsL01H6NPAETKE62SNE952CFP75V2QM", "algoStatus": "NEW"}').kind
+E    +    where StatusAnswer(kind=<StatusKind.SENT: 'SENT'>, status=200, body='{"clientAlgoId": "gpsL01H6NPAETKE62SNE952CFP75V2QM", "algoStatus": "NEW"}') = status('gpsL01H6NPAETKE62SNE952CFP75V2QM', '11111111-2222-4333-8444-555555555555')
+E    +      where status = <trader_safebox.gate.journal.Journal object at 0x7aaae49a4910>.status
+E    +        where <trader_safebox.gate.journal.Journal object at 0x7aaae49a4910> = Gate(pipeline=<trader_safebox.gate.server.GateWrite object at 0x7aaae4ba5d90>, journal=<trader_safebox.gate.journal.Journal object at 0x7aaae49a4910>, dispatcher=RecordingDispatcher(answer=Delivered(status=200, headers={'X-MBX-USED-WEIGHT-1M': '7'}, body=b'{"ok":true}', sample=None), is_ready=True, sent=[]), events=<tests.safebox.gate.fakes.Events object at 0x7aaae49e2ff0>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7aaae496af90>, clocks=<trader_safebox.gate.clock.ExchangeClocks object at 0x7aaae496bb60>, weights=<trader_safebox.gate.weight.WeightBook object at 0x7aaae49e2090>, rates=<trader_safebox.gate.weight.RateBook object at 0x7aaae4951de0>).journal
+E    +  and   <StatusKind.NEVER_SENT: 'NEVER_SENT'> = StatusKind.NEVER_SENT
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005] _
+tests/unit/service/test_lost_primary_native.py:533: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:207: in prelisten
+    assert stars.refresh(venue, symbol).declared == trigger
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01] _
+tests/unit/service/test_lost_primary_native.py:533: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:207: in prelisten
+    assert stars.refresh(venue, symbol).declared == trigger
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005] _
+tests/unit/service/test_lost_primary_native.py:533: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:207: in prelisten
+    assert stars.refresh(venue, symbol).declared == trigger
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+_ test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01] _
+tests/unit/service/test_lost_primary_native.py:533: in test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original
+    guard_cid = prelisten(tmp_path, guarded, journal, clock.now_utc_ns(), trigger)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/lost_primary_guard_support.py:207: in prelisten
+    assert stars.refresh(venue, symbol).declared == trigger
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_shell.py::test_restore_refuses_retired_proof_while_the_position_remains_open
+FAILED tests/safebox/guard/test_shell.py::test_cover_rechecks_physical_stop_and_ownership_after_dispatch[False]
+FAILED tests/safebox/guard/test_shell.py::test_cover_rechecks_physical_stop_and_ownership_after_dispatch[True]
+FAILED tests/safebox/guard/test_shell.py::test_after_a_restart_listen_after_protect_places_at_s_star
+FAILED tests/safebox/guard/test_temporary_risk_recheck.py::test_identical_reopened_position_cannot_consume_old_intent
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005]
+FAILED tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]
+9 failed, 54 passed in 32.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T10:36:36.068844+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 248768, "steps": {"snapshot": {"exit": 0, "seconds": 97.9, "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}", "files": 2807, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 35.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 54}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_shell.py::test_restore_refuses_retired_proof_while_the_position_remains_open", "kind": "failed", "fingerprint": "8ed66699b14492baf6ee7fba8bbc0b9bc265fb90b86f2ae4e3f29241c16696cc", "lines": ["E   trader_safebox.guard.backstops.StarProofConflictError: a later position proof already committed"]}, {"id": "tests/safebox/guard/test_shell.py::test_cover_rechecks_physical_stop_and_ownership_after_dispatch[False]", "kind": "failed", "fingerprint": "8ed66699b14492baf6ee7fba8bbc0b9bc265fb90b86f2ae4e3f29241c16696cc", "lines": ["E   trader_safebox.guard.backstops.StarProofConflictError: a later position proof already committed"]}, {"id": "tests/safebox/guard/test_shell.py::test_cover_rechecks_physical_stop_and_ownership_after_dispatch[True]", "kind": "failed", "fingerprint": "8ed66699b14492baf6ee7fba8bbc0b9bc265fb90b86f2ae4e3f29241c16696cc", "lines": ["E   trader_safebox.guard.backstops.StarProofConflictError: a later position proof already committed"]}, {"id": "tests/safebox/guard/test_shell.py::test_after_a_restart_listen_after_protect_places_at_s_star", "kind": "failed", "fingerprint": "a08974b5a455d5ad4de10be280aa277d8b28cf482279c0f6af76e5d2bd8fe363", "lines": ["E   AssertionError: assert ['98.4'] == ['99.5']", "E", "E     At index 0 diff: '98.4' != '99.5'", "E", "E     Full diff:", "E       [", "E     -     '99.5',", "E     ?       ^ ^", "E     +     '98.4',", "E     ?       ^ ^", "E       ]"]}, {"id": "tests/safebox/guard/test_temporary_risk_recheck.py::test_identical_reopened_position_cannot_consume_old_intent", "kind": "failed", "fingerprint": "707bce8b7681864706360009bdffdabc0b8f1f704c97c8a334820c999970fd29", "lines": ["E   assert <StatusKind.SENT: 'SENT'> is <StatusKind.NEVER_SENT: 'NEVER_SENT'>", "E    +  where <StatusKind.SENT: 'SENT'> = StatusAnswer(kind=<StatusKind.SENT: 'SENT'>, status=200, body='{\"clientAlgoId\": \"gpsL01H6NPAETKE62SNE952CFP75V2QM\", \"algoStatus\": \"NEW\"}').kind", "E    +    where StatusAnswer(kind=<StatusKind.SENT: 'SENT'>, status=200, body='{\"clientAlgoId\": \"gpsL01H6NPAETKE62SNE952CFP75V2QM\", \"algoStatus\": \"NEW\"}') = status('gpsL01H6NPAETKE62SNE952CFP75V2QM', '11111111-2222-4333-8444-555555555555')", "E    +      where status = <trader_safebox.gate.journal.Journal object at 0x?>.status", "E    +        where <trader_safebox.gate.journal.Journal object at 0x?> = Gate(pipeline=<trader_safebox.gate.server.GateWrite object at 0x?>, journal=<trader_safebox.gate.journal.Journal object at 0x?>, dispatcher=RecordingDispatcher(answer=Delivered(status=200, headers={'X-MBX-USED-WEIGHT-1M': '7'}, body=b'{\"ok\":true}', sample=None), is_ready=True, sent=[]), events=<tests.safebox.gate.fakes.Event", "E    +  and   <StatusKind.NEVER_SENT: 'NEVER_SENT'> = StatusKind.NEVER_SENT"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_shell.py::test_restore_refuses_retired_proof_while_the_position_remains_open
+  - failed: tests/safebox/guard/test_shell.py::test_cover_rechecks_physical_stop_and_ownership_after_dispatch[False]
+  - failed: tests/safebox/guard/test_shell.py::test_cover_rechecks_physical_stop_and_ownership_after_dispatch[True]
+  - failed: tests/safebox/guard/test_shell.py::test_after_a_restart_listen_after_protect_places_at_s_star
+  - failed: tests/safebox/guard/test_temporary_risk_recheck.py::test_identical_reopened_position_cannot_consume_old_intent
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.005]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[BUY-SELL-59000-True-0.01]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.005]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_full_recovers_real_executions_and_reopened_store_keeps_the_same_original[SELL-BUY-61000-True-0.01]
+RED DIAG-P6-COLLISION-FLAT-AFTER-ABA-BEFORE-01A23026: pytest-B: 10 finding(s)

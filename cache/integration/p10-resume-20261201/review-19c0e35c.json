@@ -1,0 +1,36 @@
+{
+  "review": "P10 integrated source review",
+  "reviewer": "/root/p10_integrated_review",
+  "head": "19c0e35c0caba88f64dbf098ac41c8e845b7a224",
+  "tree": "edc86d7ff9492089c108130a65439c518b40905c",
+  "source_verdict": "CLOSED0",
+  "source_findings": [],
+  "clean_tree_verified": true,
+  "qualification": "PENDING; source review grants no Linux/native/phase acceptance",
+  "resolved": [
+    "EMA replay fixture preserves equality and prefix-sensitivity assertions",
+    "Dirty pre-s bars consistently invalidate context; genuine future leakage controls retained",
+    "Oracle timeframe/window coordinates, age boundaries and expiry fixtures preserve product semantics",
+    "ATR bounds preserve genuine zigzag and fractal inputs",
+    "Prominence coefficient/exponent publication preserves exact half-even rounding without fixed-context precision loss",
+    "Final ratio and literal-set assertions preserve independent expected values"
+  ],
+  "external_reference": {
+    "upstream": "9af100d6822da7d2d0291a906c730ef172284ee2",
+    "five_primary_module_hashes_verified": true,
+    "disposition_sha256": "9a6e29fe69a0ea53a16e55f7f148ce94e03f5c7d36b17d40ef854bb08ae226d3",
+    "comparison_supported": true,
+    "doc_corrections": [
+      "cap_applies is src/trader/execution/tools.py:170",
+      "Apache licence is current-p5/primary/LICENSE"
+    ]
+  },
+  "preservation": "Historical A/B RED unchanged; P6/P9 held source excluded; no Windows product tests",
+  "reviewed_hashes": {
+    "src/trader_domain/scan_features.py": "9730a665c92e726a81ff682f033db42feb71762acffd9f2f50a9dd312a8be06d",
+    "src/trader_domain/swing_pivots.py": "7d72123374184ccd3e99a7de3ab97538e1969452d9fcfb977bdd17702871a1be",
+    "tests/unit/scanner/test_swing_pivots.py": "e0a55b6f0f91e7c48502c9b2ad10628c34b528195482b4118a680bb0d0d1169d",
+    "tests/unit/scanner/test_trading_range.py": "8763ab80e9d61098ea3e608ec3f66ef58f0cb1227073401a20e7f99c4b5181e7",
+    "tests/unit/trigger/test_plan_vocab.py": "934ef5365bdc4b2669ed855f111cde8245a9007afd3c7a0bec9121e88c76c5e8"
+  }
+}

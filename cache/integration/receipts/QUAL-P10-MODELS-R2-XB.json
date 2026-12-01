@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-MODELS-R2-XB",
+ "label": "QUAL-P10-MODELS-R2-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P10-MODELS-R2-XB",
+  "--",
+  "tests/architecture",
+  "tests/unit/domain/test_chronos_forecast.py",
+  "tests/unit/domain/test_news_sentiment.py",
+  "tests/unit/intel/test_chronos.py",
+  "tests/unit/intel/test_news_sentiment.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T11:57:45Z",
+  "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "6ffecd5c4f0dfe5e16169663c80c588246bd827f71fa90b7aac669ebb4191ac1"
+ },
+ "after": {
+  "utc": "2026-12-01T12:12:13Z",
+  "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "6ffecd5c4f0dfe5e16169663c80c588246bd827f71fa90b7aac669ebb4191ac1"
+ },
+ "scope": {
+  "base": "30f39c8d159241831856aff90473906471ace86c",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/domain/test_chronos_forecast.py",
+   "tests/unit/domain/test_news_sentiment.py",
+   "tests/unit/intel/test_chronos.py",
+   "tests/unit/intel/test_news_sentiment.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/domain/test_chronos_forecast.py",
+    "tests/unit/domain/test_news_sentiment.py",
+    "tests/unit/intel/test_chronos.py",
+    "tests/unit/intel/test_news_sentiment.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/domain/test_chronos_forecast.py",
+    "tests/unit/domain/test_news_sentiment.py",
+    "tests/unit/intel/test_chronos.py",
+    "tests/unit/intel/test_news_sentiment.py"
+   ],
+   "pregate_stdout_sha256": "0d69bfa10e6a368553d9cb7347235ddd8a52f951db0e75615024c6143a881885",
+   "source_head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+   "source_tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P10-MODELS-R2-XB: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 467332
+}

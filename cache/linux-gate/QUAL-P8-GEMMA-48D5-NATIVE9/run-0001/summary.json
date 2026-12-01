@@ -1,0 +1,122 @@
+{
+ "machine": "aarch64",
+ "root_control": {
+  "format": "linux-gate.root-control.ollama-model-store.v1",
+  "case": "ollama-model-store",
+  "source": {
+   "scripts/linux_ollama_model_store_control.py": "3b0498f636a1101fd6d8aa8b82a58b361d065ab6ed6951ed56fd4efa849ebb5b",
+   "scripts/deploy/build_ollama_model_bundle.py": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd",
+   "scripts/deploy/verify_ollama_model_bundle.py": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827",
+   "scripts/deploy/ollama_model_store.py": "c72b6df087e922ab6599f437321ea7bab6fb5a47b128f8bc5342285672dfa74e"
+  },
+  "root_uid": [
+   0,
+   0,
+   0
+  ],
+  "root_gid": [
+   0,
+   0,
+   0
+  ],
+  "machine": "aarch64",
+  "python_version": "3.14.8",
+  "transactions": [
+   {
+    "name": "llama-install-idempotent",
+    "result": "PASS"
+   },
+   {
+    "name": "gemma-install-idempotent",
+    "result": "PASS"
+   },
+   {
+    "name": "distilled-install-idempotent",
+    "result": "PASS"
+   },
+   {
+    "name": "foreign-lease-refusal-retry",
+    "result": "PASS"
+   },
+   {
+    "name": "lease-sync-failure-cleanup",
+    "result": "PASS"
+   },
+   {
+    "name": "cross-device-refusal",
+    "result": "PASS"
+   },
+   {
+    "name": "manifest-sync-failure-retains-debt",
+    "result": "PASS"
+   },
+   {
+    "name": "stream-cancellation-cleanup",
+    "result": "PASS"
+   },
+   {
+    "name": "post-commit-cancellation-result",
+    "result": "PASS"
+   }
+  ],
+  "cleanup": "COMPLETE",
+  "operational_approvals": 0,
+  "production_installed": false,
+  "loaded": false,
+  "executed": false
+ },
+ "root_control_source": {
+  "linux_gate.py": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+  "linux_si9_root_control.py": "a65fc816179a915056ec8f0ab7b4832d5beb4bd5c969d8535232a63a2a681d64"
+ },
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "files": 2801
+  },
+  "root-control": {
+   "exit": 0
+  },
+  "snapshot-after": {
+   "exit": 0,
+   "tail": "unpacked 2801 files and 0 other entries; the pack has 2801 files",
+   "files": 2801,
+   "skipped": 0
+  }
+ },
+ "router": {
+  "run": "QUAL-P8-GEMMA-48D5-NATIVE9--role-0dcaec2b7c4fd052c80040bf48610381",
+  "stale_lock": ""
+ },
+ "verdict": "GREEN",
+ "qualification": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
+ "findings": [],
+ "pack": {
+  "files": 2801,
+  "directories": 212,
+  "skipped": 0,
+  "refused": {},
+  "role_inputs": {
+   "binding_sha256": "d02b6e35114c9ca2a15f3607efa6332b472f0ad2e1214d912b866ca8b6c05b0a",
+   "source_pack_sha256": "ab2c234971043f8bbface5ebb8baf672e64873c6ee4c67e06f862255e91fa7ea",
+   "payload_pack_sha256": "a3415df4318c55a13fabeeb5ec3c6bfde491df1fa363b12bee2cca33cb480573",
+   "source_files": 2801,
+   "sidecar_files": 1,
+   "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+   "source_sha256": "8008a3dcf0061cf116b81ac161acb7d12d75bd0fb188b6fe91381b1e65afd4b6"
+  }
+ },
+ "run": "\\scratch\\linux-gate-installed-role\\QUAL-P8-GEMMA-48D5-NATIVE9--role-0dcaec2b7c4fd052c80040bf48610381",
+ "target": {
+  "name": "test3",
+  "hostname": "trader-test3",
+  "host": "root@172.31.0.5",
+  "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+ },
+ "namespace_removed": true,
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+ "native_case": "ollama-model-store"
+}

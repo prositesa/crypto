@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-NEWS-MESSAGE-R3-XB",
+ "label": "QUAL-P10-NEWS-MESSAGE-R3-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P10-NEWS-MESSAGE-R3-XB",
+  "--",
+  "tests/unit/domain/test_news_sentiment.py",
+  "tests/unit/intel/test_news_sentiment.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T12:10:09Z",
+  "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+  "tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "064ea959cf0a28bb216454db371b5cbda602f6a77bdd06fa1f1facac9bd6be59"
+ },
+ "after": {
+  "utc": "2026-12-01T12:11:11Z",
+  "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+  "tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "064ea959cf0a28bb216454db371b5cbda602f6a77bdd06fa1f1facac9bd6be59"
+ },
+ "scope": {
+  "base": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/domain/test_news_sentiment.py",
+   "tests/unit/intel/test_news_sentiment.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/domain/test_news_sentiment.py",
+    "tests/unit/intel/test_news_sentiment.py"
+   ],
+   "required": [
+    "tests/unit/domain/test_news_sentiment.py",
+    "tests/unit/intel/test_news_sentiment.py"
+   ],
+   "pregate_stdout_sha256": "c9e463aabd7393913a58ffa491f9198f995ec95559ae2ddf090aa656619aa247",
+   "source_head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+   "source_tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P10-NEWS-MESSAGE-R3-XB: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 90212
+}

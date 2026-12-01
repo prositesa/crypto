@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P8-GEMMA-48D5-TB",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "ARM64 Gemma codec and model-store file I/O, integer limits, cancellation and local adapter lifetime after exact-source x86 A/B and native A/root-nine; SI5 held unchanged, no benchmark rerun; bounded five-file delta",
+ "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+ "status_before": [],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P8-GEMMA-48D5-TB: router pytest-B: strict checks passed; pytest-B {'passed': 518}; .cache/linux-gate/DIAG-P8-GEMMA-48D5-TB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "48d506940b53e9553724ef846361e08985bc9b8a"
+}

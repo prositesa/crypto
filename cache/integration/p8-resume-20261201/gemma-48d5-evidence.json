@@ -1,0 +1,351 @@
+{
+  "format": "p8.selected-gemma-component-evidence.v1",
+  "source_head": "48d506940b53e9553724ef846361e08985bc9b8a",
+  "source_tree": "551b16522433466c090982d83a8473608b1bc163",
+  "base": "50c3ec17296610563132be77d2283afca915f510",
+  "current_main_included": "96b7ed5517e24b5db504f59660fc8e60fd611723",
+  "selected_models": [
+    "llama3.2:3b",
+    "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+    "gemma4:e4b"
+  ],
+  "qwen2b_selected": false,
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-8/report.md",
+    "docs/spec/readme-answers.md",
+    "scripts/deploy/build_ollama_model_bundle.py",
+    "scripts/deploy/ollama_model_store.py",
+    "scripts/deploy/verify_ollama_model_bundle.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_ollama_model_store_control.py",
+    "src/trader_harness/providers/local/ollama.py",
+    "tests/unit/brain/test_ollama_adapter.py",
+    "tests/unit/deploy/test_build_ollama_model_bundle.py",
+    "tests/unit/deploy/test_ollama_model_store.py",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py",
+    "tests/unit/scaffold/test_ollama_model_store_control.py"
+  ],
+  "formal_results": [
+    {
+      "label": "QUAL-P8-GEMMA-48D5-XA",
+      "status": "GREEN",
+      "target": "x86",
+      "leg": "A",
+      "qualification": "OFFICIAL_FOCUSED_LEG",
+      "phase_accepted": false,
+      "pytest_leg_accepted": true,
+      "result_path": ".cache\\integration\\qualifications\\QUAL-P8-GEMMA-48D5-XA\\result.json",
+      "result_sha256": "77a24a7ad4f4da83a4ca0ea71027978514cc23328a7c3494c89eaf34a03a7d4f",
+      "archive_path": ".cache\\integration\\run-logs\\QUAL-P8-GEMMA-48D5-XA.zip",
+      "archive_sha256": "4269073eccf7f287dd44f3de46bd53aaec803bc3cabaf36bc676646d7b9673de",
+      "archived_summary_sha256": "fb2982d8dbe82ec3574ea40c0531d2fb70b8107b767ba62765b299b55e4ee42d",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "outcomes": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 232
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    },
+    {
+      "label": "QUAL-P8-GEMMA-48D5-XB",
+      "status": "GREEN",
+      "target": "x86",
+      "leg": "B",
+      "qualification": "OFFICIAL_FOCUSED_LEG",
+      "phase_accepted": false,
+      "pytest_leg_accepted": true,
+      "result_path": ".cache\\integration\\qualifications\\QUAL-P8-GEMMA-48D5-XB\\result.json",
+      "result_sha256": "1690f846f16a46e7805df1a390f53ef37f371b4e165289730f5fbcb39324cb7f",
+      "archive_path": ".cache\\integration\\run-logs\\QUAL-P8-GEMMA-48D5-XB.zip",
+      "archive_sha256": "37218ba29c798add4269a10456b431bea243d9530e652468c81954647d7618b2",
+      "archived_summary_sha256": "774badc5074284edd2aafec6bda41f6395d6b33a4952a05d51f29488f3dfb8c3",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "outcomes": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 2672,
+          "skipped": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {
+          "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+        },
+        "skip_ids": {
+          "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+            "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+          ]
+        }
+      }
+    },
+    {
+      "label": "QUAL-P8-GEMMA-48D5-NATIVE9",
+      "status": "NATIVE_CASE_GREEN",
+      "target": "test3",
+      "leg": "B",
+      "qualification": "NATIVE_CASE_ONLY",
+      "phase_accepted": false,
+      "pytest_leg_accepted": false,
+      "result_path": ".cache\\integration\\qualifications\\QUAL-P8-GEMMA-48D5-NATIVE9\\result.json",
+      "result_sha256": "9373e59941ce786888a611b62d2b8ed4227449610bfc73db1abaee91a9d44c55",
+      "archive_path": ".cache\\integration\\run-logs\\QUAL-P8-GEMMA-48D5-NATIVE9.zip",
+      "archive_sha256": "361400b42fd94b1975a7b464785f65973199b63c4742aecc80333a72d6d952e2",
+      "archived_summary_sha256": "78a1f80b89814ab039c7065f5a6b1fdcfe8c9d1547a9975d4d1e5eeff56c0b62",
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "outcomes": {
+        "transactions": [
+          {
+            "name": "llama-install-idempotent",
+            "result": "PASS"
+          },
+          {
+            "name": "gemma-install-idempotent",
+            "result": "PASS"
+          },
+          {
+            "name": "distilled-install-idempotent",
+            "result": "PASS"
+          },
+          {
+            "name": "foreign-lease-refusal-retry",
+            "result": "PASS"
+          },
+          {
+            "name": "lease-sync-failure-cleanup",
+            "result": "PASS"
+          },
+          {
+            "name": "cross-device-refusal",
+            "result": "PASS"
+          },
+          {
+            "name": "manifest-sync-failure-retains-debt",
+            "result": "PASS"
+          },
+          {
+            "name": "stream-cancellation-cleanup",
+            "result": "PASS"
+          },
+          {
+            "name": "post-commit-cancellation-result",
+            "result": "PASS"
+          }
+        ],
+        "operational_approvals": 0,
+        "namespace_removed": true,
+        "production_installed": false,
+        "loaded": false,
+        "executed": false,
+        "source_sha256": {
+          "scripts/linux_ollama_model_store_control.py": "3b0498f636a1101fd6d8aa8b82a58b361d065ab6ed6951ed56fd4efa849ebb5b",
+          "scripts/deploy/build_ollama_model_bundle.py": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd",
+          "scripts/deploy/verify_ollama_model_bundle.py": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827",
+          "scripts/deploy/ollama_model_store.py": "c72b6df087e922ab6599f437321ea7bab6fb5a47b128f8bc5342285672dfa74e"
+        },
+        "root_control_source_sha256": {
+          "linux_gate.py": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+          "linux_si9_root_control.py": "a65fc816179a915056ec8f0ab7b4832d5beb4bd5c969d8535232a63a2a681d64"
+        }
+      }
+    },
+    {
+      "label": "QUAL-P8-GEMMA-48D5-TA",
+      "status": "GREEN",
+      "target": "test3",
+      "leg": "A",
+      "qualification": "OFFICIAL_FOCUSED_LEG",
+      "phase_accepted": false,
+      "pytest_leg_accepted": true,
+      "result_path": ".cache\\integration\\qualifications\\QUAL-P8-GEMMA-48D5-TA\\result.json",
+      "result_sha256": "fb169ee74a2373087dfd90ba9932364149dea62425deca0fc64e75d7f084719d",
+      "archive_path": ".cache\\integration\\run-logs\\QUAL-P8-GEMMA-48D5-TA.zip",
+      "archive_sha256": "c5acacf3e00bb1110eb0632d786d04456889c8010cdfb3ab15d2eae683f8e2e7",
+      "archived_summary_sha256": "322f55b6e930e8038a10efba4404e7513a2903d8bb6b5a3c756c556021c62528",
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "outcomes": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 232
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  ],
+  "native_delta_diagnostic": {
+    "label": "DIAG-P8-GEMMA-48D5-TB",
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "passed": 518,
+    "scope": [
+      "tests/unit/deploy/test_build_ollama_model_bundle.py",
+      "tests/unit/deploy/test_verify_ollama_model_bundle.py",
+      "tests/unit/deploy/test_ollama_model_store.py",
+      "tests/unit/scaffold/test_ollama_model_store_control.py",
+      "tests/unit/brain/test_ollama_adapter.py"
+    ],
+    "archive_path": ".cache\\integration\\run-logs\\DIAG-P8-GEMMA-48D5-TB.zip",
+    "archive_sha256": "3752e2e8d724486544bbb87d1e28c4569530463238d9307f697044daf59592e1",
+    "diagnostic_sha256": "3d66d407a81a9e72bbb21916e909869f3d9891ec014a2d60594179f1a4189bc7",
+    "phase_accepted": false,
+    "formal_b_accepted": false
+  },
+  "same_integrated_review": {
+    "record": ".cache\\integration\\p8-resume-20261201\\integrated-review-97df4d0d08.json",
+    "sha256": "9509ec75f6d607596469002711f80b67480820f9f1e4fb84ebc0beca226cffd0",
+    "reviewed_source": "2fe864976b30847555d83af25f0146c770d2e1a2",
+    "verdict": "CLOSED0",
+    "current_source_production_bytes_identical": true,
+    "evidence_association_verdict": "CLOSED0"
+  },
+  "public_inputs": {
+    "receipt": ".cache\\p8-cli-artifacts\\gemma4-e4b\\PROVENANCE.json",
+    "sha256": "863b8b9680bd111d8444c4c03e9da19228ef728c372007420222569b33cd7ee8",
+    "verified_descriptor_bytes": 6583656505,
+    "verified_manifest_bytes": 1552,
+    "built": true,
+    "two_build_result": "TWO_BUILD_IDENTICAL_BOTH_STREAM_VERIFIED_RUNTIME_OPEN"
+  },
+  "reused_evidence_limits": [
+    "f0 native B2204 is original-source nonqualifying evidence; unchanged lifecycle/shared setup reuse is bounded by current x86 affected scope and current native A/native9 plus five-file native DIAG",
+    "old Llama/Jackrong and five CLI two-build artifacts retain original sources, bytes and identities",
+    "new schema/config/draft/approval-first limits replace only affected Gemma direct checks; no historical Qwen acceptance is reused for Gemma"
+  ],
+  "impact_review": {
+    "reviewer": "same p8_integrated_review",
+    "native_scope": "five direct files; no extra native test justified",
+    "unchanged_inputs": [
+      "linux_si9 root-control dispatcher",
+      "relevant conftest",
+      "Ollama wire fixtures",
+      "dependency locks and pyproject",
+      "runner Dockerfile",
+      "store publication/recovery/cancellation/lease/deadline bodies",
+      "adapter HTTP/deadline/roles/cleanup bodies"
+    ],
+    "native_architecture": "no new native campaign; new source static architecture checked in current x86 B; old results remain under old identities"
+  },
+  "held_rows": {
+    "SI5": {
+      "status": "RED_HELD_BY_P6",
+      "source": "f0be7f3e17fecf90ecc091a8d2f4ec66edf68e0b",
+      "p999_ms": 11.141,
+      "bound_ms": 10.0,
+      "rerun": false,
+      "cap_raised": false
+    },
+    "installer": "e9d7b2b2 partial on15b8; no genuine cold IMAGE/exclusive DATA fact; public v2 refuses before filesystem effects",
+    "runtime": "no actual installed server, rendering, inference, three-model residency or full bot measurement"
+  },
+  "phase_accepted": false,
+  "production_installed": false,
+  "loaded": false,
+  "executed": false,
+  "base_tree": "893e4ebe6c6c03583bf721cd8171ba506333513a",
+  "documentation_result_commit": "54c7296b23fb22e060a783e6f3f09fefe321ca92",
+  "external_project_disposition": {
+    "project": "OpenMausBot",
+    "state": "REFERENCE_ONLY",
+    "comparison": "completed original source-reference matrix, no adopted dependency/runtime",
+    "canonical_receipt": ".cache/phase8-kimi-assignment-20261106/continuation-20261117/integration/openmausbot-benefit/P8_BENEFIT.json",
+    "bytes": 79544,
+    "sha256": "607c7a04ff840bf1c60184e97af83052242d9c0accc01d95f90a775ddf0a3398"
+  },
+  "actual_two_builds": {
+    "receipt": ".cache\\integration\\p8-resume-20261201\\model-proof\\gemma4-e4b-two-build-48d506\\receipt.json",
+    "receipt_sha256": "b00b9f3a622b2328f1a45c1a12cc37c42411ec4a9f40446f83a61ec7f7c78572",
+    "artifact": {
+      "artifact_sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+      "blob_bytes": 6583656505,
+      "blob_count": 7,
+      "bundle_bytes": 5880435410,
+      "bundle_sha256": "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+      "executed": false,
+      "format": "trader.ollama-model-bundle.v1",
+      "installed": false,
+      "installed_layout_measured": false,
+      "loaded": false,
+      "model": "gemma4:e4b",
+      "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+      "provider": "ollama",
+      "signature_verified": false,
+      "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+      "tar_bytes": 6583674880,
+      "tar_sha256": "b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412",
+      "version": "e4b"
+    },
+    "full_byte_comparison": {
+      "bytes_compared": 5880435410,
+      "equal": true,
+      "finished_utc": "2026-12-01T10:03:52.390425+00:00",
+      "identities_before_after_unchanged": [
+        [
+          69,
+          11540474045777772,
+          33188,
+          5880435410,
+          1796117939126509800
+        ],
+        [
+          69,
+          8725724278648617,
+          33188,
+          5880435410,
+          1796119141809902200
+        ]
+      ],
+      "sha256_both_independently_measured": [
+        "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da",
+        "2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da"
+      ]
+    },
+    "source_unchanged": true,
+    "inputs_custody_unchanged": true,
+    "owned_container_removed": true,
+    "runtime_admission": false,
+    "evidence_association_review": "CLOSED0"
+  },
+  "owned_temporary_source_removed": true,
+  "end_sync": {
+    "exit": 1,
+    "code_main": "034060d2041113fd5ca404c7fcac5e1b07f22fd2",
+    "code_integrated": "origin/main",
+    "code_pushed": "nothing",
+    "wip": 15,
+    "backup": 182,
+    "state_up": 12094,
+    "state_down": 0,
+    "conflicts": 0,
+    "skipped": 59431,
+    "router_reachable": true,
+    "router_drift_files": 11,
+    "failure": "push of sync-state failed: [remote rejected] (failed)",
+    "precise_remote_rejection_cause": "NOT_RETAINED_IN_SUMMARY_NOT_INFERRED",
+    "local_deletions_refused": 134681,
+    "allow_deletions_used": false,
+    "break_lock_used": false,
+    "force_push_used": false,
+    "original_worker_pid": 336480,
+    "original_worker_terminal": true,
+    "phase_code_already_pushed_independently": true,
+    "worker_confirmed_exited": true
+  },
+  "later_independent_installer_milestone": {
+    "head": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+    "review": "CLOSED0",
+    "evidence": "ollama-private-v2-f512-evidence.json",
+    "public_transition": "HELD",
+    "root_positive": false
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review, actual test-only TA-Lib C comparison continuation",
+  "reviewer": "/root/p10_integrated_review",
+  "utc": "2026-12-01T12:04:58.008675+00:00",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "binding": "EXACT_COMMITTED_BLOBS_SAME_REVIEWED_CONTENT_WITH_MANIFEST_EOL_NORMALIZATION",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "base": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "sha256": {
+    "tests/unit/scanner/oracles/talib_reference.py": "6c5674af59bd87dc1c897f7c92e1f9c513ac165dc3f2120a91129cc6f7e44b4e",
+    "tests/unit/scanner/test_talib_comparison.py": "eda28055cd62217deda7beb4f9d2ed363a4a1b9df27e625c92a38dc4d20dbf31",
+    "tests/unit/scanner/data/talib/aarch64/libta-lib-f4d605bf.so.0.6.4": "669dd491c77123ce3cec01ba981f4ef1bb434f30b12eb4017fae444365371aaf",
+    "tests/unit/scanner/data/talib/goldens.json": "9fcf622ecbd92fbf01920c82d98cbe26874de9d54fabad98de7c140d1960ab20",
+    "tests/unit/scanner/data/talib/LICENSE.ta-lib": "35dfc61a8b41deb8b1da10e4a555c549dea87aa03224687334ba8d4fb6cc3f15",
+    "tests/unit/scanner/data/talib/manifest.json": "be699e5cb6ffd482955aaf2ef4fed419860d36ff93d8eb12fccfcbe29da21526",
+    "tests/unit/scanner/data/talib/README.md": "19f206c887ad704c7cd744292ee26b2c02693486446535189937bd315cac0978",
+    "tests/unit/scanner/data/talib/x86_64/libta-lib-5c7e2605.so.0.6.4": "b13dcfd1ff99c3f89fb81593292f8d62e1cf8efc9301773cb90835502eec5c7e"
+  },
+  "working_sha256": {
+    "tests/unit/scanner/oracles/talib_reference.py": "6c5674af59bd87dc1c897f7c92e1f9c513ac165dc3f2120a91129cc6f7e44b4e",
+    "tests/unit/scanner/test_talib_comparison.py": "eda28055cd62217deda7beb4f9d2ed363a4a1b9df27e625c92a38dc4d20dbf31",
+    "tests/unit/scanner/data/talib/aarch64/libta-lib-f4d605bf.so.0.6.4": "669dd491c77123ce3cec01ba981f4ef1bb434f30b12eb4017fae444365371aaf",
+    "tests/unit/scanner/data/talib/goldens.json": "9fcf622ecbd92fbf01920c82d98cbe26874de9d54fabad98de7c140d1960ab20",
+    "tests/unit/scanner/data/talib/LICENSE.ta-lib": "35dfc61a8b41deb8b1da10e4a555c549dea87aa03224687334ba8d4fb6cc3f15",
+    "tests/unit/scanner/data/talib/manifest.json": "40cddb5b99ae01c18684fcdb4781b3d406b10144cf078e55e558500bbe4b8a48",
+    "tests/unit/scanner/data/talib/README.md": "19f206c887ad704c7cd744292ee26b2c02693486446535189937bd315cac0978",
+    "tests/unit/scanner/data/talib/x86_64/libta-lib-5c7e2605.so.0.6.4": "b13dcfd1ff99c3f89fb81593292f8d62e1cf8efc9301773cb90835502eec5c7e"
+  },
+  "eol_binding": "Only manifest.json differs in CRLF versus committed LF; exact normalized bytes equal. All other reviewed committed bytes match working bytes.",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-loader-continuation-current.json",
+    "sha256": "984106fe1d128db191336eb5961300a45634fa6901fa9b6daf63ce287a2badd0",
+    "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+    "all_11_model_arch_blobs_unchanged": true
+  },
+  "reviewed_record_sha256": {
+    "docs/evidence/phase-10/report.md": "36f725fcc6744ae2b4589ebf32082141b96c980671254b49e13e601705c88abe",
+    "docs/evidence/phase-10/external-references.md": "ac3232ca22a1c5bef80ba4bcbd6fc070d95e730864004268cb04d18dc046eee3"
+  },
+  "checked": [
+    "Both shared-library hashes/sizes match the exact cached parent-wheel ZIP members; public PyPI0.6.8 metadata independently agrees with parent filenames, sizes, SHA256 and URLs.",
+    "Independent static ELF64 parsing verifies x86_64 machine62/aarch64 machine183, DT_NEEDED only libc.so.6, no RPATH/RUNPATH and manifest GLIBC strings. No ELF loaded on Windows.",
+    "Pinned wrapper workflow names C0.6.4; C BSD-3-Clause licence and separate unexecuted BSD-2-Clause wrapper disposition are clear. ctypes arguments/results match pinned C headers.",
+    "EMA20/50, ATR14, RSI14, Donchian MAX/MIN20 and ADX14 compare actual C calls. Exact-rational outward operation intervals bound binary64 rounding without manufacturing native answers.",
+    "Hand ramp and ATR identities are correct. Explicit preceding-bar ATR bridge is paired with raw output; flat/tiny RSI and nonuniform ADX native100/27 versus product0 differences remain visible.",
+    "Prior150 context, completed HTF h/h-3 and last300 window, strict prior20 Donchian, warm-up, short arrays, future/prefix invariance, gaps/forming/mixed bars and raw NaNs are covered by17 test functions plus parameters.",
+    "No product source/runtime dependency/default or financial authority changes. Exact absolute native fixture paths, no host/cache/network fallback/skips, no own-code/DATA origin/census fences."
+  ],
+  "primary_sources": [
+    "https://pypi.org/pypi/TA-Lib/0.6.8/json",
+    "https://github.com/TA-Lib/ta-lib-python/blob/cbd8921c340c8ad330257ad807c2809cb557f6c5/.github/workflows/wheels.yml",
+    "https://github.com/TA-Lib/ta-lib/blob/43f9d5042ecc4bd367941846494ad907bf20ea50/LICENSE",
+    "https://github.com/TA-Lib/ta-lib/blob/43f9d5042ecc4bd367941846494ad907bf20ea50/include/ta_func.h",
+    "https://github.com/TA-Lib/ta-lib/blob/43f9d5042ecc4bd367941846494ad907bf20ea50/include/ta_common.h",
+    "https://github.com/TA-Lib/ta-lib/tree/43f9d5042ecc4bd367941846494ad907bf20ea50/src/ta_func"
+  ],
+  "qualification_association": {
+    "talib": "PENDING actual official x86 then native test2 library loading/numeric receipts on this committed delta.",
+    "models": "c4caf model A/B Linux execution is separately owned by root; no pending/old run is claimed as a TA-Lib result.",
+    "reuse": "Existing19c/30f scanner evidence and c4caf source review keep original source/receipt identities. No unchanged source re-audit or baseline whole replay.",
+    "acceptance": "Source CLOSED0 is not native numeric proof, external-row closure or Phase10 acceptance."
+  },
+  "windows_product_or_library_execution": false,
+  "source_edits_by_reviewer": false
+}

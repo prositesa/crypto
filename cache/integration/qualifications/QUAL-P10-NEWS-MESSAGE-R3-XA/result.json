@@ -1,0 +1,67 @@
+{
+ "label": "QUAL-P10-NEWS-MESSAGE-R3-XA",
+ "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+ "base": "30f39c8d159241831856aff90473906471ace86c",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-NEWS-MESSAGE-R3-XA",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 138796,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P10-NEWS-MESSAGE-R3-XA.json",
+ "before": {
+  "utc": "2026-12-01T12:09:01Z",
+  "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+  "tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "064ea959cf0a28bb216454db371b5cbda602f6a77bdd06fa1f1facac9bd6be59"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/domain/test_news_sentiment.py",
+   "tests/unit/intel/test_chronos.py",
+   "tests/unit/intel/test_news_sentiment.py",
+   "tests/unit/scanner/test_talib_comparison.py"
+  ],
+  "required": [
+   "tests/unit/domain/test_news_sentiment.py",
+   "tests/unit/intel/test_chronos.py",
+   "tests/unit/intel/test_news_sentiment.py",
+   "tests/unit/scanner/test_talib_comparison.py"
+  ],
+  "pregate_stdout_sha256": "3b6959412517d008d5021da537022f8ce110036cbb2a4c2229500e6cfc14908b",
+  "source_head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+  "source_tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/domain/test_news_sentiment.py",
+  "tests/unit/intel/test_chronos.py",
+  "tests/unit/intel/test_news_sentiment.py",
+  "tests/unit/scanner/test_talib_comparison.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T12:12:25Z",
+  "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+  "tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "064ea959cf0a28bb216454db371b5cbda602f6a77bdd06fa1f1facac9bd6be59"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P10-NEWS-MESSAGE-R3-XA.zip",
+ "archive_sha256": "bf52d9e6ffe7d796cba519e6ca76f708c0ec9ffbd190f2fc8c459d0df8290910",
+ "worktree_removed": true,
+ "exit": 0
+}

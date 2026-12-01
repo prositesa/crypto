@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-17T11:23:12.263695Z
+  modified: 2026-12-01T11:26:52.290050+00:00
 ---
 
 This note holds NO status. Current claims, owners, PR heads, gate results, blockers and exact next steps are only on the `docs/HANDOFF.md` work board. The dated checkpoints that grew this note to 138 KB (2026-10-21 to 2026-11-06, by Claude, Codex and Kimi Code) were removed by the 2026-11-07 memory cleanup; their full text stays in git: `git show 11ce0b8fba:claude-memory/project_pr-workflow.md` (sync-state commit of 2026-11-06 23:50). A full copy of every memory file as it was before the cleanup is in `.cache/memory-archive/2026-11-07/` (mirrored through sync-state). They are historical. Do not append dated status here again: write it in HANDOFF in the same commit as the work.
@@ -22,6 +22,7 @@ Where the rules are:
 Cautions not written elsewhere:
 - Merge with `gh pr merge <n> --merge --match-head-commit <sha>` (ordinary merge commit), then read `gh pr view <n> --json state,mergedAt,mergeCommit` and check the merged tree before HANDOFF says MERGED. `mergeable=true`, an empty CI list or a focused pass is never gate acceptance.
 - `scripts/sync_state.py sync` on the canonical checkout refuses a large set of local deletions (about 18k on 2026-11-06) and can report LOCK_BUSY while the background `CRYPTO sync` task holds the lock. Never pass `--allow-deletions` and never break the lock to get a clean run; a run that refused deletions or skipped state does not prove that all cache/memory is mirrored.
+- Persistent sync preference (user 2026-12-01, SYNC-UNTIL-PUBLISHED-20261201): do not end on a temporary LOCK_HELD result. Keep official retries and monitoring going until the requested eligible updates are verifiably published. Preserve current locks, ownership, conflicts, deletion refusals and protected-output rules; report official exclusions honestly. The full decision is in docs/spec/readme-answers.md.
 - Planning maps for later phases already exist under `.cache/claude-85437152/p5-p20/`, `p11-p19/` and `p7-p10/`; reuse them instead of re-mapping.
 
 - User reaffirmation DOCUMENT-EVERY-ACTION-20261113 / DOCUMENT-EVERY-STEP-20261113 («وثق كل شي تسويه»): record every meaningful source/edit/command/check/review/merge/deploy step with its actual outcome (including failures), exact source/evidence, owner, remaining work and next step. Existing HANDOFF Now/board/summary update in the same commit; detailed action logs stay at the existing logical project .cache evidence path and sync through sync-state. Never copy transcripts or credentials into these records.

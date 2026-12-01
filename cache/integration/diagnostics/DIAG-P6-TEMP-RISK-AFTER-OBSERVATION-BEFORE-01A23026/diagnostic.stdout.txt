@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_position_risk.py tests/safebox/guard/test_observed_stop_safety.py tests/safebox/guard/test_lost_primary_live_stop.py tests/safebox/guard/test_temporary_risk_recheck.py tests/unit/service/test_lost_primary_native.py::test_position_observation_is_durable_when_history_is_unavailable
+..........................FF....FFF                                      [100%]
+=================================== FAILURES ===================================
+______ test_owned_client_id_does_not_prove_missing_position_mode[BINANCE] ______
+tests/safebox/guard/test_observed_stop_safety.py:130: in test_owned_client_id_does_not_prove_missing_position_mode
+    assert not any(
+E   assert not True
+E    +  where True = any(<generator object test_owned_client_id_does_not_prove_missing_position_mode.<locals>.<genexpr> at 0x7db9069b4240>)
+_______ test_owned_client_id_does_not_prove_missing_position_mode[BYBIT] _______
+tests/safebox/guard/test_observed_stop_safety.py:130: in test_owned_client_id_does_not_prove_missing_position_mode
+    assert not any(
+E   assert not True
+E    +  where True = any(<generator object test_owned_client_id_does_not_prove_missing_position_mode.<locals>.<genexpr> at 0x7db9069b4940>)
+_________ test_recheck_uses_current_ceiling_and_blocks_stale_cas[True] _________
+tests/safebox/guard/test_temporary_risk_recheck.py:88: in test_recheck_uses_current_ceiling_and_blocks_stale_cas
+    with pytest.raises(ProtectError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ProtectError
+____ test_ceiling_change_immediately_before_dispatch_never_sends_stale_stop ____
+tests/safebox/guard/test_temporary_risk_recheck.py:131: in test_ceiling_change_immediately_before_dispatch_never_sends_stale_stop
+    with pytest.raises(ProtectError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ProtectError
+_______ test_position_observation_is_durable_when_history_is_unavailable _______
+tests/unit/service/test_lost_primary_native.py:253: in test_position_observation_is_durable_when_history_is_unavailable
+    _account_recovery_lifecycle(tmp_path, monkeypatch, "0.01", retire=False, history_fault=True)
+tests/unit/service/test_lost_primary_native.py:441: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:357: in run
+    (position,) = active
+    ^^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_owned_client_id_does_not_prove_missing_position_mode[BINANCE]
+FAILED tests/safebox/guard/test_observed_stop_safety.py::test_owned_client_id_does_not_prove_missing_position_mode[BYBIT]
+FAILED tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[True]
+FAILED tests/safebox/guard/test_temporary_risk_recheck.py::test_ceiling_change_immediately_before_dispatch_never_sends_stale_stop
+FAILED tests/unit/service/test_lost_primary_native.py::test_position_observation_is_durable_when_history_is_unavailable
+5 failed, 30 passed in 16.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T09:52:05.455083+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228532, "steps": {"snapshot": {"exit": 0, "seconds": 80.2, "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}", "files": 2807, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 30}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_observed_stop_safety.py::test_owned_client_id_does_not_prove_missing_position_mode[BINANCE]", "kind": "failed", "fingerprint": "b055d65be9d6e8792c20a0d1741cef4436b1486fadf770ca82c700d6c6e3a0d7", "lines": ["E   assert not True", "E    +  where True = any(<generator object test_owned_client_id_does_not_prove_missing_position_mode.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/safebox/guard/test_observed_stop_safety.py::test_owned_client_id_does_not_prove_missing_position_mode[BYBIT]", "kind": "failed", "fingerprint": "b055d65be9d6e8792c20a0d1741cef4436b1486fadf770ca82c700d6c6e3a0d7", "lines": ["E   assert not True", "E    +  where True = any(<generator object test_owned_client_id_does_not_prove_missing_position_mode.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[True]", "kind": "failed", "fingerprint": "25c05f8c973c0e192ca8ddfe41e08a7ea800d262d3d6f9d275ed8c6b58678e21", "lines": ["E   Failed: DID NOT RAISE ProtectError"]}, {"id": "tests/safebox/guard/test_temporary_risk_recheck.py::test_ceiling_change_immediately_before_dispatch_never_sends_stale_stop", "kind": "failed", "fingerprint": "25c05f8c973c0e192ca8ddfe41e08a7ea800d262d3d6f9d275ed8c6b58678e21", "lines": ["E   Failed: DID NOT RAISE ProtectError"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_position_observation_is_durable_when_history_is_unavailable", "kind": "failed", "fingerprint": "21bda27612b9e7aed2f99aa919e94e77acfb5b4f91b2891cfdcdc3a2ac4ee921", "lines": ["E   ValueError: not enough values to unpack (expected 1, got 0)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_owned_client_id_does_not_prove_missing_position_mode[BINANCE]
+  - failed: tests/safebox/guard/test_observed_stop_safety.py::test_owned_client_id_does_not_prove_missing_position_mode[BYBIT]
+  - failed: tests/safebox/guard/test_temporary_risk_recheck.py::test_recheck_uses_current_ceiling_and_blocks_stale_cas[True]
+  - failed: tests/safebox/guard/test_temporary_risk_recheck.py::test_ceiling_change_immediately_before_dispatch_never_sends_stale_stop
+  - failed: tests/unit/service/test_lost_primary_native.py::test_position_observation_is_durable_when_history_is_unavailable
+RED DIAG-P6-TEMP-RISK-AFTER-OBSERVATION-BEFORE-01A23026: pytest-B: 6 finding(s)

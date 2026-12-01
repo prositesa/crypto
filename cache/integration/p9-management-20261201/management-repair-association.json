@@ -1,0 +1,51 @@
+{
+  "schema": "p9-management-repair-association-v1",
+  "state": "SOURCE_REVIEWED_QUALIFICATION_PENDING",
+  "base": "d86697a4565ce2766067dadc0909d6672d60304f",
+  "successor": "bdb6ce6159c09244c0f41706c2d59ca041fab148",
+  "successor_tree": "dae422e57e264bb13022a2866558891a85c221c6",
+  "prior_repair_source": "fb1b52fca4a0d69273dcfeaec5f6a0efcab4422b",
+  "measured_review_finding": "stale FINAL expected tuple; original finding retained, resolved under explicit P7 release",
+  "p7_additional_release": "a926a98bad6a266946d32f15e61d6617c059cf40",
+  "tuple_fix": "4e78da57df9248296ee70b9e1eb1eea65fbc67ac",
+  "main_merge": "docs-only; no product/test byte changes after tuple_fix",
+  "changed_code_sha256": {
+    "src/trader_safebox/attestd/spawn_profile.py": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5",
+    "src/trader_safebox/data/MANIFEST.toml": "735576ecc46a900c89695df3feff7f97e9970d7010b1bfdacdc321d3a7411190",
+    "tests/safebox/attestd/test_spawn_profile.py": "53061761d40f42aed1801d8f8c4ce853009ef2f29274e9b8dfcbf63aa2715753",
+    "tests/unit/brain/test_canary_verdict_journal.py": "1001a53f5a0fe44ddb5266079d8bec1c6fca3ba0dc08a50e3e388e0c9124a00c",
+    "tests/unit/brain/test_invocation_wire.py": "c5cde18e391caac86172c2cca3fd566eafde6ff40f2769266ebed4d6dbe81123",
+    "tests/unit/brain/test_management_native.py": "7bd11a90b09d38f15461f55da7346c7c79352e00c8b1b8d0c094eefe1dee9fdf",
+    "tests/unit/brain/test_management_runtime.py": "a2c0db15568b0225daf170ef2bcc208deebec6c463de99aa02db5ae973b099fb",
+    "tests/unit/brain/test_output_check.py": "d35cfd26c9c55c10ed3a2a5a35dc3f574522a7342c4b064803e4e7e6e3839f35",
+    "tests/unit/brain/test_record_v2.py": "91e92c22c667edd6b57f5221d864d9ea7e9a705e583aecbadd557ced6ec94295",
+    "tests/unit/domain/test_brain_records_installation.py": "83950d1a07b4bbe014a652e1ce544ec004d6e1df33ef5ff6abd1a08a3bfd005b"
+  },
+  "runtime_and_check": "byte-identical to d866; correct original uncertain-delivery and native-request refusals retained",
+  "static": "prior complete38-path strict mypy and9-file compile/Ruff; successor affected-test compile/Ruff/format/strict mypy1 passed",
+  "review_packet_sha256": "2d0733ff61c1f1d85723ec8b148989b63953ba8867278e729d36fbf99d3c054b",
+  "review_section": "management_repair_review",
+  "review": "CLOSED0 exact successor",
+  "old_A": {
+    "label": "QUAL-P9-MANAGEMENT-D86697-XA",
+    "status": "RED",
+    "passed": 8076,
+    "failed": 82,
+    "errors": 1,
+    "skipped": 0,
+    "deselected": 0,
+    "findings": 84,
+    "findings_note": "Includes step failure and teardown/error; not84 independent scenarios",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "25d969fd3b7b745f6cd4e9a9bc5b0fe7f40016d38b315a51be282475fd24d566",
+    "owned_frozen_removed": true
+  },
+  "old_B": {
+    "label": "QUAL-P9-MANAGEMENT-D86697-XB",
+    "status": "ORIGINAL_TERMINAL_PENDING",
+    "source_unchanged": "d86697a4565ce2766067dadc0909d6672d60304f"
+  },
+  "remaining_authority": "actual P6 durable position/version/evidence producer, atomic Risk/OMS/ReviewDue adapter, genuine current charter hash before DECISION debit, native actual delivery proof",
+  "qualified": false,
+  "phase_accepted": false
+}

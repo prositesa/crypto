@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_funding_full_witness.py
+PFS-FUNDING-WRITER-FACTS {"boundary": "before_full", "cut_mono_ns": 42023033071264, "fresh_mono_ns": 42027184337902, "fresh_periods": [[1796125819880, 1796129419880]], "full_returned": false, "mark_received_mono_ns": 42027172421278, "max_age_ns": 4000000000, "old_periods": [[1796125819880, 1796129419880]], "original_read_wait_ns": 90000000000}
+.PFS-FUNDING-WRITER-FACTS {"boundary": "after_full", "cut_mono_ns": 42030397334201, "fresh_mono_ns": 42034486308116, "fresh_periods": [[1796125827257, 1796129427257]], "full_returned": true, "mark_received_mono_ns": 42034483887190, "max_age_ns": 4000000000, "old_periods": [[1796125827257, 1796129427257]], "original_read_wait_ns": 90000000000}
+.                                                                       [100%]
+2 passed in 35.41s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T11:48:59.360970+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 242700, "steps": {"snapshot": {"exit": 0, "seconds": 105.7, "tail": "{\"files\": 2797, \"directories\": 207, \"skipped\": 0}", "files": 2797, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 11.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 39.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-PFS-FULL-CUT-BEFORE-01A23026: pytest-B

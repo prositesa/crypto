@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-CONTEXT-R2-XB",
+ "label": "QUAL-P10-CONTEXT-R2-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P10-CONTEXT-R2-XB",
+  "--",
+  "tests/architecture",
+  "tests/unit/domain/test_portal_codes.py",
+  "tests/unit/scanner",
+  "tests/unit/trigger/test_plan_eval_inputs.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T10:57:39Z",
+  "head": "30f39c8d159241831856aff90473906471ace86c",
+  "tree": "25e134c3e4cafb032622a246289184163b01984b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "9f105f9691a4d8fb34f7e8d15b47224e3ab84aeeca84f287d2ce05ced417ba93"
+ },
+ "after": {
+  "utc": "2026-12-01T11:10:59Z",
+  "head": "30f39c8d159241831856aff90473906471ace86c",
+  "tree": "25e134c3e4cafb032622a246289184163b01984b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "9f105f9691a4d8fb34f7e8d15b47224e3ab84aeeca84f287d2ce05ced417ba93"
+ },
+ "scope": {
+  "base": "19c0e35c0caba88f64dbf098ac41c8e845b7a224",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/domain/test_portal_codes.py",
+   "tests/unit/scanner",
+   "tests/unit/trigger/test_plan_eval_inputs.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/domain/test_portal_codes.py",
+    "tests/unit/scanner",
+    "tests/unit/trigger/test_plan_eval_inputs.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/domain/test_portal_codes.py",
+    "tests/unit/scanner",
+    "tests/unit/trigger/test_plan_eval_inputs.py"
+   ],
+   "pregate_stdout_sha256": "bfd6c0320c2d8cd81e1341533609c3accad394d8c413d713cf16cebc0e7d909e",
+   "source_head": "30f39c8d159241831856aff90473906471ace86c",
+   "source_tree": "25e134c3e4cafb032622a246289184163b01984b",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P10-CONTEXT-R2-XB: pytest-B: 8 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 106828
+}

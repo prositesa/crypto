@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "catalogue_refresh_s": 300,
+  "max_drop_fraction": 0.1,
+  "binance": {
+    "state": "pinned",
+    "classes": ["crypto"],
+    "streams_per_connection": 250,
+    "subscribe_batch": 200,
+    "rotate_after_s": 82800,
+    "overlap_s": 30
+  },
+  "bybit": {
+    "raw": "off",
+    "classes": ["crypto"],
+    "args_chars_per_connection": 15000
+  },
+  "okx": {
+    "state": "off",
+    "classes": ["crypto"],
+    "requests_per_hour": 400
+  },
+  "storage": {
+    "warn_days": 60
+  },
+  "prune": {
+    "binance": {"enabled": false, "min_age_days": 7}
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review, explicit local CPU-loader continuation",
+  "reviewer": "/root/p10_integrated_review",
+  "utc": "2026-12-01T11:53:26.737313+00:00",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "binding": "EXACT_COMMITTED_BLOBS_MATCH_REVIEWED_BYTES",
+  "base_committed_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-models-arch-current.json",
+    "sha256": "1bceb7d5fc3918ead3a0f19b1147ef559056578c1a4cd4f35d6e956a3ab497ee",
+    "head": "f1ba34bd6cd3c765d2368b8a877d16586d2726b3",
+    "tree": "5078dfaed57d3f8dbfd4c680160210ce81563bba"
+  },
+  "sha256": {
+    "src/trader/intel/news_sentiment.py": "658d913bab3219ca64d589c52c9258420d52ea2e10079e2975b7c1e74a5fccb0",
+    "tests/unit/intel/test_news_sentiment.py": "ad3adc7ca7b1ac0f53e45d9125d99592e710bbc704fe69883193d45906e67856",
+    "src/trader/intel/chronos.py": "0cab4369f9299c584271479ab93a2c80ac4a940002cbb81b21bf60c7dbc32474",
+    "tests/unit/intel/test_chronos.py": "dfdb0e02b7e040a37433ef94e25a175f921f291106fc900fffc363bebec38ca7"
+  },
+  "unchanged_prior_review_blobs_verified": {
+    "src/trader_domain/news_sentiment.py": "daa2e0ea272ad14856e6608ca6802975100314c0babba6eb1e2f4fbdfc6bc0ed",
+    "src/trader_domain/chronos_forecast.py": "d877820423c6c363f43222c02597099a01f201e2cee6a4455293b44f32491886",
+    "tests/unit/domain/test_news_sentiment.py": "015b7d0cf02158711e982caca9c060867dd7812c780a76787e55cc69126dd54c",
+    "tests/unit/domain/test_chronos_forecast.py": "731573df7db72bde8f813e4d5fa9e7a74a4a9c640406aefc45a6538181c190f9",
+    "tests/architecture/rules/plans_static.py": "a8b87bc57c73a0662fc29253bc4e54942eec21d993285c91de6432cf32071a7e",
+    "tests/architecture/test_plans_static.py": "5a3dca418d31e326cbcb06d7c9748a9837f544aab10d4243517a3ae8678015fc",
+    "tests/unit/intel/__init__.py": "9bf83d2f70c0c866e5069f34285f8aa9b5eb15c3e6aa889f26919b636887e576"
+  },
+  "resolved": [
+    "Both model loaders select the explicitly verified configuration and exact named CPU safetensors state, without directory-driven adjacent adapter/base-model selection.",
+    "FinBERT builds BertConfig and the known BERT classifier directly, moves to CPU/FP32 before strict state admission, selects the verified vocabulary/options directly, then evaluates under inference_mode.",
+    "Chronos builds T5Config from the same verified config bytes, passes None with the exact state to the known forecast model, checks all four upstream loading-report lists, and constructs the known pipeline directly.",
+    "Chronos adds safetensors to required runtime manifest DATA; caller-qualified wheel hashes and actual installed-runtime admission remain distinct from simple installed-version checks.",
+    "Direct regressions cover named state/config selection, CPU arguments, reported loading failures, classifier truncation boundary, finite output, recovery after invalid output and refusal before numeric imports."
+  ],
+  "primary_api_evidence": [
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_utils.py",
+      "scope": "Explicit None plus config/state_dict is an allowed load route; device_map CPU, dtype and output_loading_info are supported. No actual compatibility/run claim."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/utils/peft_utils.py",
+      "scope": "A None model selection does not select adjacent PEFT metadata."
+    },
+    {
+      "url": "https://github.com/amazon-science/chronos-forecasting/blob/0aba28e9360b6355d5a919596c90b16c25939f02/src/chronos/chronos_bolt.py",
+      "scope": "Known forecast model and model-bound pipeline classes; preserve upstream tied-weight handling."
+    }
+  ],
+  "qualification": "PENDING. No Windows product tests, model download, package installation or native inference by this reviewer.",
+  "qualification_association": {
+    "base": "30f39c8d159241831856aff90473906471ace86c",
+    "old": "2441 applicable passes and 7 measured architecture-fixture failures keep their original archived source/receipt identities.",
+    "successor": "Official whole pregate and affected architecture/new model scope on exact c4cafbcca07d21098bb9b4a69aa42b9d041a506b using pinned 30f baseline; actual successor result still pending."
+  },
+  "open_obligations": [
+    "Compatible FinBERT weight licence and acquired exact model/tokenizer assets.",
+    "Full architecture-specific runtime wheel/license locks, operator/numerical compatibility and actual model load.",
+    "FinBERT ClassificationPort supervised worker IPC/retirement composition; the synchronous engine does not implement this transport.",
+    "Native inference/resource/latency proof, P9 news quarantine/role/nonce and numeric cycle consumers.",
+    "Original remaining Phase 10 operational, mutation, native final-train, merge/release/deploy exits."
+  ],
+  "low_notes": [],
+  "authority": "Pure DATA/evidence; no vote/order/size authority added. Async deadline/cancellation/audit source is unchanged by this continuation.",
+  "windows_product_tests_run_by_reviewer": false,
+  "downloads_installs_native_inference_claimed": false,
+  "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "product_commit": "197fbc8b9e",
+  "coordination_merge": "Ordinary current-main b5653de059 merge; only docs/HANDOFF.md differs from product commit.",
+  "binding_verified_utc": "2026-12-01T11:54:53.063179+00:00",
+  "saved_review_sha256_before_binding": "623ecba351646fddf3eb3ca6b36ed38be88eec2ac47ae62649e40ac60920a4ec",
+  "reviewed_record_sha256": {
+    "docs/evidence/phase-10/report.md": "aae17186946ca78dcb705e95aa2d41a6b609df8765c6a146397581dbde3f6c2f",
+    "docs/evidence/phase-10/external-references.md": "c5a998857914ea8f47225a39422aaaa91f08f666daaf4502d9cd51a4441b1fbe"
+  },
+  "record_consistency": "Final committed report distinguishes built optional synchronous engines from still-OPEN acquired weights/runtime installation, lawful FinBERT use, supervised worker transport, native execution and P9 consumer. Previous f1ba pregate-only RED/capacity-golden repair and unchanged 30f evidence are stated separately without phase GREEN."
+}

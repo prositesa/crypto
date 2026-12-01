@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/domain/test_news_sentiment.py tests/unit/intel/test_chronos.py tests/unit/intel/test_news_sentiment.py
+.............F......................................................     [100%]
+=================================== FAILURES ===================================
+______________ test_invalid_backend_numbers_remain_visible[bad2] _______________
+tests/unit/domain/test_news_sentiment.py:230: in test_invalid_backend_numbers_remain_visible
+    with pytest.raises(ValueError, match=r"logits|decimal"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'logits|decimal'
+E     Actual message: 'number out of range'
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]
+1 failed, 67 passed in 1.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T11:58:04.373315+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78764, "steps": {"snapshot": {"exit": 0, "seconds": 56.8, "tail": "{\"files\": 2800, \"directories\": 208, \"skipped\": 0}", "files": 2800, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 4.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 67}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]", "kind": "failed", "fingerprint": "4dc9261f51efe5aaf48f9bb778215e8b46a13b212d8d432cbb01b5131b2f1584", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'logits|decimal'", "E     Actual message: 'number out of range'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]
+RED QUAL-P10-MODELS-R2-XA: pytest-A: 2 finding(s)

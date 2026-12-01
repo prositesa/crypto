@@ -1,0 +1,49 @@
+{
+  "schema": "p9-management-pregate-repair-v1",
+  "originals": {
+    "QUAL-P9-MANAGEMENT-3BE652-XB": {
+      "head": "3be6521a63e2be36d0350bd5f2f2df45df57d41d",
+      "status": "PREGATE_RED",
+      "leg_launched": false,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-MANAGEMENT-3BE652-XB.zip",
+      "archive_sha256": "e9e0564f2b849d3770273645dc79e86cbf7056aa99528df6c3ce63400af67ec8",
+      "worktree_removed": true,
+      "measured_causes": [
+        "stale decider-table pin in brain_specs.py and test_specs.py",
+        "new test enum fixture expectation unpinned",
+        "new __dict__ guard is an own-code counterfeit fence, cancelled by working authority"
+      ]
+    },
+    "QUAL-P9-MANAGEMENT-3BE652-XA": {
+      "head": "3be6521a63e2be36d0350bd5f2f2df45df57d41d",
+      "status": "PREGATE_RED",
+      "leg_launched": false,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P9-MANAGEMENT-3BE652-XA.zip",
+      "archive_sha256": "945b687c46d18c54f9a354d491d0ab0f1a7a4ad8009525e3b883e5b69354f58d",
+      "worktree_removed": true,
+      "measured_causes": [
+        "stale decider-table pin in brain_specs.py and test_specs.py",
+        "new test enum fixture expectation unpinned",
+        "new __dict__ guard is an own-code counterfeit fence, cancelled by working authority"
+      ]
+    }
+  },
+  "no_test_evidence_from_these_runs": true,
+  "phase_accepted": false,
+  "repaired_head": "d86697a4565ce2766067dadc0909d6672d60304f",
+  "repair_changed_paths": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/brain_specs.py",
+    "src/trader_domain/brain_wire.py",
+    "tests/unit/brain/test_specs.py",
+    "tests/unit/position/test_management_review.py"
+  ],
+  "repair_scope": "same original affected B/A from179928; original pre-gate refused before any Linux tests",
+  "new_qualification_labels": [
+    "QUAL-P9-MANAGEMENT-D86697-XB",
+    "QUAL-P9-MANAGEMENT-D86697-XA"
+  ],
+  "p6_atomic_adapter_accepted": false
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-V2-PRIVATE-F512-XB",
+ "head": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T11:18:48.590038+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 97976,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 107.8,
+   "tail": "{\"files\": 2900, \"directories\": 213, \"skipped\": 0}",
+   "files": 2900,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 19.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 240
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

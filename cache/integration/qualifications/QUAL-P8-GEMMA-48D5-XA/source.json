@@ -1,0 +1,57 @@
+{
+ "label": "QUAL-P8-GEMMA-48D5-XA",
+ "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+ "base": "50c3ec17296610563132be77d2283afca915f510",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test3\\crypto",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-GEMMA-48D5-XA",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 614300,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-GEMMA-48D5-XA.json",
+ "before": {
+  "utc": "2026-12-01T08:47:59Z",
+  "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+  "tree": "551b16522433466c090982d83a8473608b1bc163",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2801,
+  "tracked_index_sha256": "4be18dad77cf2a55bd3f48229dec1fde6c024a8b67e6205f3487bb1ab141ffbf"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/deploy/test_ollama_model_store.py",
+   "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+  ],
+  "required": [
+   "tests/unit/deploy/test_ollama_model_store.py",
+   "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+  ],
+  "pregate_stdout_sha256": "da1d9b8debab45c4bc6e0fc70385ad345f971ee16dbe50e563352cdf819e9048",
+  "source_head": "48d506940b53e9553724ef846361e08985bc9b8a",
+  "source_tree": "551b16522433466c090982d83a8473608b1bc163",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/deploy/test_ollama_model_store.py",
+  "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T08:51:56Z",
+  "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+  "tree": "551b16522433466c090982d83a8473608b1bc163",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2801,
+  "tracked_index_sha256": "4be18dad77cf2a55bd3f48229dec1fde6c024a8b67e6205f3487bb1ab141ffbf"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

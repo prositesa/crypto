@@ -1,0 +1,98 @@
+{
+  "schema": "p10.finbert.source-build.v1",
+  "status": "OPTIONAL_LOCAL_CPU_ENGINE_SOURCE_SAVED_RUNTIME_AND_WORKER_COMPOSITION_OPEN",
+  "source": {
+    "domain": "src/trader_domain/news_sentiment.py",
+    "adapter": "src/trader/intel/news_sentiment.py",
+    "direct_tests": [
+      "tests/unit/domain/test_news_sentiment.py",
+      "tests/unit/intel/test_news_sentiment.py"
+    ],
+    "test_package_created": "tests/unit/intel/__init__.py",
+    "entrypoint": "NewsSentimentPrefilter(backend, model, clock, budget=required).process(items, as_of_utc_ns=required, deadline_ns=required, cleanup_deadline_ns=required, seen=optional)",
+    "backend_port": [
+      "async ClassificationPort.classify(ClassificationRequest) -> LogitObservation",
+      "async ClassificationPort.retire(request_ref, deadline_ns=unchanged cleanup deadline) -> None"
+    ],
+    "production_backend": "CpuBackend now implements optional synchronous CPU Torch/Transformers inference from five explicitly verified local public files. ClassificationPort worker transport is still NOT IMPLEMENTED here; generation-only BrainRunner cannot already invoke it. Existing supervised worker infrastructure exists, classifier transport/composition remains its owner integration obligation.",
+    "outputs": [
+      "NewsFilterBatch with typed NewsAnalystDelivery",
+      "explicit per-item decisions",
+      "completed evidence, accepted history and pending quarantined items"
+    ],
+    "statistics": "Three native finite Decimal logits -> stable exact-context softmax -> largest-remainder 1e-9 class probabilities; sentiment_score=positive-negative, label_confidence=max three classes",
+    "deadlines": "Original monotonic request deadline is immutable and identity-bound. Separate cleanup deadline is explicitly supplied, not invented. All awaited class/retire work must be cancellation-cooperative. Completed evidence retained on error/cancellation; failed retirement prevents reuse.",
+    "authority": "DATA only; no provider registration, vote, ai_available, intent, risk/order path or default activation",
+    "completed_work_retention": "Valid predeadline completion survives caller cancellation inside NewsFilterCancelledError.partial; new caller cancellation count after timeout exits still stops the batch, retires once and starts no later item. Returned deadline/expired work is retained only in bounded NewsFilterBatch.late_observations as immutable SentimentObservationAudit with original request/content/model/cutoff/deadline and actual backend output/return times; never usable evidence, delivery or accepted history. Timeout.expired is checked independently after suppressed cancellation.",
+    "runtime_manifest": "SentimentLocalManifest binds explicit SentimentModel, five SentimentFile(name,size,sha256) entries in config.json/model.safetensors/special_tokens_map.json/tokenizer_config.json/vocab.txt order, and existing RuntimeWheel DATA. Tokenizer digest is canonical SHA256 over ordered (name,size,sha256) entries of special_tokens_map.json/tokenizer_config.json/vocab.txt. CPU Torch2.9.1+cpu plus caller-qualified Transformers/Safetensors/Tokenizers and complete transitive installer manifest required; no package installation/default is added."
+  },
+  "candidate_only": {
+    "repository": "ProsusAI/finbert",
+    "revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+    "model_card": "https://huggingface.co/ProsusAI/finbert#model-weights-license",
+    "weights_licence": "CC-BY-NC-SA-4.0; compatible-use disposition OPEN; Apache training-code licence is not weights clearance",
+    "file": "model.safetensors",
+    "publisher_declared_bytes": 437965908,
+    "publisher_declared_sha256": "e5897858ff819aad7629b96ce521ae5477952d03634ef5dd30ed2d76357a9f00",
+    "immutable_url": "https://huggingface.co/ProsusAI/finbert/resolve/0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031/model.safetensors",
+    "labels_by_index": [
+      "positive",
+      "negative",
+      "neutral"
+    ],
+    "language": "en",
+    "max_positions_including_special_tokens": 512,
+    "actual_download_or_local_hash_verification": false,
+    "alternative": "No compatible licensed replacement verified by bounded author-source inspection; yiyanghkust/finbert-tone has no explicit weights licence in inspected official card/tree and no safetensors observed"
+  },
+  "required_manifest_before_backend": [
+    "Lawful weights disposition and explicit acquisition authority, or a matching lawful existing cache. No acquisition or licence approval is inferred from this source build.",
+    "Actual verified public file sizes and SHA256 for config.json, model.safetensors, special_tokens_map.json, tokenizer_config.json and vocab.txt. Weight hash must match SentimentModel.artifact_sha256; tokenizer ordered-file manifest must match tokenizer_sha256.",
+    "Actual config must declare BERT sequence classification, native position capacity and exact id2label/label2id mapping matching the causal request model. Tokenizer metadata must explicitly bind case, Chinese-character tokenization, accent rule, special tokens and actual model capacity; unhandled tokenizer options remain unsupported.",
+    "Exact architecture-specific runtime wheel and transitive dependency/license manifest qualified by installer. Engine reuses existing CPU Torch2.9.1+cpu requirement and checks installed declared versions without pretending to rehash/attest installed code.",
+    "Caller supplies measured positive CPU thread allocation for its supervised worker; there is no production resource/time default."
+  ],
+  "integration_open": [
+    "Compatible weights licence/lawful asset acquisition disposition; Prosus noncommercial weights terms are not cleared by Apache training-code licence.",
+    "Actual classifier transport through existing supervised keyless worker; reusable supervisor infrastructure exists, generation-only BrainRunner session has no classifier payload. Existing ClassificationPort/retire deadline/cancellation/audit contract is unchanged.",
+    "P9 raw-news ingress, NEWS_ANALYST role admission/L6 envelope and structured sch.news projection; held source not changed.",
+    "Official affected Linux x86/native tests, actual acquired artifact/reference comparison and native CPU state-key/operator/ISA/lifecycle evidence.",
+    "Measured combined bot/LLM/Chronos resource evidence and caller thread/deadline allocation before activation; no guessed performance claims.",
+    "Integrated review, evidence source associations and exact-source authorized release/deploy; no phase acceptance inferred."
+  ],
+  "verification_saved": {
+    "windows": "Ruff format/check and mypy --strict --no-incremental passed all five owned Python files; no product tests run.",
+    "linux_product_tests": "NOT_RUN_BY_THIS_AGENT; parent owns qualification",
+    "model_weights_downloaded": false,
+    "packages_installed": false,
+    "production_or_router_contact": false,
+    "index_or_commits_by_this_agent": false,
+    "direct_regressions": [
+      "test_returned_completion_cannot_swallow_caller_cancellation_and_start_next_item",
+      "test_return_after_suppressed_timeout_remains_audit_only_before_manual_clock_deadline",
+      "test_late_completion_cannot_renew_the_original_deadline",
+      "test_late_observation_audit_keeps_original_binding_without_admitting_evidence"
+    ],
+    "engine_scope": [
+      "src/trader/intel/news_sentiment.py",
+      "tests/unit/intel/test_news_sentiment.py"
+    ],
+    "engine_static": "Ruff format/check and strict mypy five FinBERT files GREEN; AST/whitespace and git diff check GREEN; no product tests on Windows"
+  },
+  "actual_backend_build": {
+    "method": "Optional CPU Torch/Transformers source build, not ONNX export. No model weights or packages acquired, no default activation.",
+    "exact_load": "Verify all five named files; parse and rehash actual config/tokenizer JSON. Construct BertTokenizer directly with exact vocab path and verified metadata. Construct BertConfig.from_dict(verified config) and explicit BertForSequenceClassification(config). Force CPU+float32, then safetensors.torch.load_file(exact model.safetensors path,device=cpu), strict load_state_dict and eval. Inference executes inside torch.inference_mode.",
+    "no_discovery": "No from_pretrained call, adjacent PEFT/tokenizer discovery, repo-id fallback, download, token lookup or remote-code loader. No extra directory census or unrelated-file reads.",
+    "numeric": "Count actual full token ids with special tokens; bounded encoding uses actual manifest max_positions and returns1xT with T=min(full_count,capacity). Record tokens_used and whether full_count exceeds actual capacity. Require actual1x3 native finite logits, deterministic Decimal(str(value)) boundary and original request/model/content/artifact/tokenizer identities.",
+    "ownership": "Synchronous CPU engine owns one nonoverlapping inference; a short Lock protects only ownership, not model work/I/O. It creates no thread/process/service. Actual keyless worker must supervise call/termination and compose async classify/retire transport, never infer inline on Core loop.",
+    "provenance": [
+      "https://huggingface.co/ProsusAI/finbert/blob/main/tokenizer_config.json",
+      "https://huggingface.co/ProsusAI/finbert/blob/main/special_tokens_map.json",
+      "https://huggingface.co/docs/transformers/main/model_doc/bert",
+      "https://huggingface.co/docs/safetensors/api/torch",
+      "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_utils.py#L4353"
+    ],
+    "loader_review_finding": "Generic from_pretrained(root) can discover adjacent PEFT metadata and redirect loading even with local_files_only. Replaced before READY by explicit config and exact strict named state load; no file-census guard added.",
+    "native_limits": "Strict state-key compatibility, real tokenizer/reference logits, runtime operators/ISA, numerical tolerance, memory/RSS, latency and actual worker cancellation/pipe cleanup remain UNRUN. No source or fixture pass implies runtime admission."
+  }
+}

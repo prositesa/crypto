@@ -1,0 +1,65 @@
+{
+  "schema": "p9-p10-news-consumer-proposal-v1",
+  "state": "PROPOSED_NOT_IMPLEMENTED",
+  "inspected_sources": {
+    "p9_product": "16b79aa647d876b18f4a7a2e762e86e6c3f78c15",
+    "p9_docs_carrier": "52c32986d98bad473e759b0fdca7a645ebc944f7",
+    "main": "a74a603c710abe0a0355a9b63c0a5c78fd8a35eb",
+    "decision": "098f28384f",
+    "p10_contracts": "uncommitted declarations on 30f39 staging; not frozen or qualified"
+  },
+  "actual_path": [
+    "trader.agent.brain.pack.PackBuilder.build",
+    "trader.sys.service.brain.BrainService.build_pack",
+    "PackStore.put/get/_pack"
+  ],
+  "absent": [
+    "PackMaker",
+    "Role.NEWS_ANALYST and invocation mapping",
+    "versioned sch.news parser and prompt context",
+    "sentiment and Chronos sections in closed brain.pack.v1"
+  ],
+  "data_only_pack": {
+    "contract": "explicit new schema/variant; preserve all v1 constructors, bytes, hashes and decoding",
+    "sections": [
+      "text-free three-class FinBERT scores with model/input/runtime identity",
+      "READY per-symbol/cycle Chronos quantiles with original cutoff and actual completion",
+      "validated sch.news projections with authoritative stored metadata"
+    ],
+    "binding": "citeable digest-bound facts, not self_review or unbound caller prose",
+    "missing": "UNKNOWN remains UNKNOWN; no neutral/zero or restamped receipt",
+    "consumers": [
+      "brain_pack strict variant and content hash",
+      "PackBuilder/PackBuild and service build_pack",
+      "PackStore schema-dispatched decode/put/get",
+      "brain_context/brain_outputs grounding and prompt rendering",
+      "original-pack replay in cycle/pool/labels/scores/readviews/discussion"
+    ]
+  },
+  "news_role": {
+    "input": "actual item IDs/source/content hashes, original cutoff/deadline and nonce",
+    "raw_text": "NEWS_ANALYST quarantine only",
+    "output": "versioned strict sch.news item/claim grammar; bounded headline_summary remains tainted text",
+    "metadata": "Core resolves source/reliability/verified/symbols from genuine stored metadata, never classifier confidence or AI text",
+    "missing_producer": "P10 NewsItem has no authoritative verification/reliability/symbol metadata lookup yet",
+    "admission": "closed role/schema/request/record/invocation variants on the existing queue/budget with actual account/model/profile; coordinate P6/P8 native/attestation release",
+    "excluded_from": [
+      "pool/scoring/veto/quorum",
+      "parsed-DECISION good-health fold and ai_available"
+    ]
+  },
+  "owners": {
+    "P10": "lawful feeds, source/model facts, classifier/forecast producer, original cutoff/completion and licence/runtime evidence",
+    "P9": "versioned semantic news/quarantine/pack consumption and original-pack replay",
+    "Core_P6_P8": "durable metadata lookup, real lifetime/admission and native delivery",
+    "P12": "leakage-free out-of-sample baseline comparison"
+  },
+  "preserve": [
+    "one parser/queue/health owner",
+    "Chronos quantiles are not voting ForecastV1 probabilities",
+    "P9 closing amendment's P10 news pointer",
+    "model acquisition/licence/native memory and enablement remain OPEN"
+  ],
+  "qualified": false,
+  "phase_accepted": false
+}

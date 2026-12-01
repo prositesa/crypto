@@ -1,0 +1,91 @@
+{
+  "schema": "p10.finbert.discovery.v1",
+  "checked_on": "2026-12-01",
+  "status": "PUBLIC_METADATA_ONLY_WEIGHTS_LICENCE_AND_RUNTIME_ACCEPTANCE_OPEN",
+  "authority": "LOCAL-BRAINS-ADD-20261201; original allocation does not authorize artifact download, enablement or default changes",
+  "product_source_inspected": "P10 staging after 19c0e35c0c; original PR246 e2379eb1ae091d6b08b06cd6f741afd4c5b3aedd",
+  "model_candidate": {
+    "repository": "ProsusAI/finbert",
+    "revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+    "revision_url": "https://huggingface.co/ProsusAI/finbert/commit/0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+    "model_card_url": "https://huggingface.co/ProsusAI/finbert#model-weights-license",
+    "weights_licence": "CC-BY-NC-SA-4.0; explicit model-card noncommercial restriction; compatible-use disposition OPEN",
+    "code_licence": "Apache-2.0 at https://github.com/ProsusAI/finBERT/blob/master/LICENSE; does not replace the distinct weights terms",
+    "architecture": "BertForSequenceClassification",
+    "language": "English",
+    "labels_by_index": ["positive", "negative", "neutral"],
+    "max_position_embeddings": 512,
+    "distribution": {
+      "filename": "model.safetensors",
+      "bytes_declared_by_publisher": 437965908,
+      "sha256_declared_by_publisher": "e5897858ff819aad7629b96ce521ae5477952d03634ef5dd30ed2d76357a9f00",
+      "pointer_url": "https://huggingface.co/ProsusAI/finbert/raw/main/model.safetensors",
+      "immutable_resolve_url": "https://huggingface.co/ProsusAI/finbert/resolve/0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031/model.safetensors",
+      "actual_bytes_acquired": false,
+      "local_hash_verified": false,
+      "tokenizer_metadata_and_vocabulary_hashes": "OPEN; bind actual config.json/tokenizer_config.json/special_tokens_map.json/vocab.txt at the same immutable revision before building; do not guess normalization or casing"
+    }
+  },
+  "bounded_alternatives_checked": [
+    {
+      "repository": "yiyanghkust/finbert-tone",
+      "official_card": "https://huggingface.co/yiyanghkust/finbert-tone",
+      "official_tree": "https://huggingface.co/yiyanghkust/finbert-tone/tree/main",
+      "labels_by_index": ["Neutral", "Positive", "Negative"],
+      "distribution_observed": ["pytorch_model.bin", "tf_model.h5", "config.json", "vocab.txt"],
+      "safetensors_in_observed_tree": false,
+      "weights_licence": "NOT_EXPLICIT_IN_OBSERVED_MODEL_CARD_OR_TREE; author GitHub Apache-2.0 code licence alone is not weights clearance",
+      "selection": "NOT_SELECTED_AS_A_QUALIFIED_REPLACEMENT; no user disposition inferred"
+    },
+    {
+      "repository": "ahmedrachid/FinancialBERT-Sentiment-Analysis",
+      "official_card": "https://huggingface.co/ahmedrachid/FinancialBERT-Sentiment-Analysis",
+      "official_tree": "https://huggingface.co/ahmedrachid/FinancialBERT-Sentiment-Analysis/tree/main",
+      "weights_licence": "NOT_EXPLICIT_IN_OBSERVED_MODEL_CARD_OR_TREE",
+      "safetensors_in_observed_tree": false,
+      "selection": "NO_COMPATIBLE_WEIGHTS_REPLACEMENT_VERIFIED; stop bounded model search"
+    }
+  ],
+  "candidate_runtime": {
+    "method": "Offline x86 export of the chosen immutable model to one FP32 ONNX sequence-classifier artifact; keyless CPUExecutionProvider worker on both architectures. No cloud inference, arbitrary remote code, CUDA, or Ollama generate substitution.",
+    "export_documentation": "https://huggingface.co/docs/transformers/serialization#onnx",
+    "onnxruntime_version_observed": "1.32.0",
+    "onnxruntime_licence": "MIT",
+    "pypi_source": "https://pypi.org/project/onnxruntime/1.32.0/",
+    "cp314_linux_x86_64": {
+      "filename": "onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_x86_64.whl",
+      "publisher_sha256": "48b878f9551d465aa79ee94ecaf49a1f6b5d27f2975efa775ded374db14d0af1"
+    },
+    "cp314_linux_aarch64": {
+      "filename": "onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_aarch64.whl",
+      "publisher_sha256": "4135431395c1f37de0811f452c20a8b774f51812fda6c49611ed9899bbdbeeb4"
+    },
+    "glibc_floor_from_wheel_tag": "2.28",
+    "tokenizers_version_observed": "0.23.3",
+    "tokenizers_licence": "Apache-2.0",
+    "tokenizers_wheels_observed": [
+      "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
+    ],
+    "tokenizers_source": "https://pypi.org/project/tokenizers/0.23.3/",
+    "dependency_lock_status": "OPEN; advertised wheel availability is not installed dependency qualification",
+    "actual_cortex_a72_operator_isa_latency_rss": "UNRUN; no compatibility or performance pass inferred from wheel tags",
+    "quantization": "Not selected now. It changes the model artifact and needs accuracy comparison; use only for a measured resource gap, not a speculative campaign."
+  },
+  "local_findings": {
+    "finbert_or_chronos_source_on_current_main": "No matching source/artifact path found in tracked current main; PR246 is documentation only",
+    "dependencies": "Current core/harness lock groups contain neither ONNX Runtime nor tokenizer/model runtime dependencies",
+    "existing_local_backend": "PR205 src/trader_harness/providers/local/ollama.py is a fixed-loopback /api/generate adapter; its Llama/Jackrong/Gemma inventory is not a FinBERT classifier runtime",
+    "existing_model_artifacts": "P8 model discovery/bundles under .cache/integration/p8-resume-20261201 and p8-ollama-v2-install-15b8; no FinBERT cache was found in the bounded model/brain cache inventory",
+    "held_interfaces": ["src/trader_domain/brain_pack.py", "src/trader/agent/brain/pack.py", "P6/P8 installer/runner/model-store paths"],
+    "quarantine_contract": "docs/AI_AGENT.md I-2: raw news reaches NEWS_ANALYST only; others get sch.news items. Current early EvidencePack is typed market DATA only and admits no raw news text. NEWS_ANALYST/sch.news are specified in docs but no current implemented source match was found."
+  },
+  "effects": {
+    "model_weights_downloaded": false,
+    "packages_installed": false,
+    "product_source_edited": false,
+    "windows_product_tests_run": false,
+    "router_or_production_contacted": false,
+    "signins_or_paid_calls": false
+  }
+}

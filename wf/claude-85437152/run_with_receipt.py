@@ -30,12 +30,14 @@ NATIVE_CASE_TARGETS = {
     "brain-b6-composed": "test2",
     "brain-b6-signin-ttl": "test2",
     "ollama-model-store": "test3",
+    "p6-native-capabilities": "test",
 }
 NATIVE_CASE_QUALIFICATIONS = {
     "brain-cli-approved-installed": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
     "brain-b6-composed": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
     "brain-b6-signin-ttl": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
     "ollama-model-store": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
+    "p6-native-capabilities": "DIAGNOSTIC_NOT_QUALIFYING",
 }
 
 
@@ -475,14 +477,16 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     if present(receipt_path) or any(p.name.startswith(label + ".") for p in receipts.iterdir()):
         raise ReceiptRefusedError("LABEL_USED: preserve previous receipts; use a fresh run label")
     if native_case is not None:
+        p6_diagnostic = native_case == "p6-native-capabilities"
         if (
-            native_case not in NATIVE_CASE_QUALIFICATIONS
+            p6_diagnostic != diagnostic
+            or native_case not in NATIVE_CASE_QUALIFICATIONS
             or args != native_case_args(label, native_case)
-            or diagnostic
+            or (diagnostic and not p6_diagnostic)
             or native_batch is not None
             or batch_part is not None
             or final_delta is not None
-            or pre is None
+            or (pre is None and not p6_diagnostic)
             or expected is None
         ):
             raise ReceiptRefusedError(

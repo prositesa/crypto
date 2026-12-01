@@ -1,0 +1,100 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/unit/domain/test_portal_codes.py tests/unit/scanner tests/unit/trigger/test_plan_eval_inputs.py
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+............................FFFFFFF..................................... [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+______ test_enum_pin_deletion_change_and_reordering_all_bite[MissReason] _______
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass MissReason(StrEnum):\n    NOT_ARMED = 'NOT_ARMED'\n    ARMING_EXPIRED = 'ARMING_EXPIRED'\n    NO_AUTHORITY = 'NO_AUTHORITY'\n    AI_UNAVAILABLE = 'AI_UNAVAILABLE'\n    QUOTA = 'QUOTA'\n    NOT_SHORTLISTED = 'NOT_SHORTLISTED'\n    NOT_HOT = 'NOT_HOT'\n    NO_BOOK = 'NO_BOOK'\n    DATA_QUALITY = 'DATA_QUALITY'\n    DATA_GAP = 'DATA_GAP'\n    SCOUT_DOWN = 'SCOUT_DOWN'\n    ROUTER_DOWN = 'ROUTER_DOWN'\n    UNDETECTED = 'UNDETECTED'\n    BELOW_VOLUME_FLOOR = 'BELOW_VOLUME_FLOOR'\n    SPREAD = 'SPREAD'\n    LISTING_COOLDOWN = 'LISTING_COOLDOWN'\n    SESSION_CLOSED = 'SESSION_CLOSED'\n    BTC_SHOCK_VETO = 'BTC_SHOCK_VETO'\n    REGIME_BLOCK = 'REGIME_BLOCK'\n    LINEAGE_OFF = 'LINEAGE_OFF'\n    STAGE_SIMULATION = 'STAGE_SIMULATION'\n    COST_GATE = 'COST_GATE'\n    RISK_REJECTED = 'RISK_REJECTED'\n    FAST_BUDGET = 'FAST_BUDGET'\n    SLIPPAGE_CAP = 'SLIPPAGE_CAP'\n    IOC_NOT_FILLED = 'IOC_NOT_FILLED'\n    LATE = 'LATE'\n    CAPACITY = 'CAPACITY'\n    ALGO_SLOTS = 'ALGO_SLOTS'\n    MANUAL_LOCK = 'MANUAL_LOCK'\n    POSITION_CONFLICT = 'POSITION_CONFLICT'\n    MAX_POSITIONS = 'MAX_POSITIONS'\n    NO_ROUTE = 'NO_ROUTE'\n    GATE_REFUSED = 'GATE_REFUSED'\n    GUARD_BLOCKED = 'GUARD_BLOCKED'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass MissReason(StrEnum):\n    NOT_ARMED = 'NOT_ARMED'\n    ARMING_EXPIRED = 'ARMING_EXPIRED'\n    NO_AUTHORITY = 'NO_AUTHORITY'\n    AI_UNAVAILABLE = 'AI_UNAVAILABLE'\n    QUOTA = 'QUOTA'\n    NOT_SHORTLISTED = 'NOT_SHORTLISTED'\n    NOT_HOT = 'NOT_HOT'\n    NO_BOOK = 'NO_BOOK'\n    DATA_QUALITY = 'DATA_QUALITY'\n    DATA_GAP = 'DATA_GAP'\n    SCOUT_DOWN = 'SCOUT_DOWN'\n    ROUTER_DOWN = 'ROUTER_DOWN'\n    UNDETECTED = 'UNDETECTED'\n    BELOW_VOLUME_FLOOR = 'BELOW_VOLUME_FLOOR'\n    SPREAD = 'SPREAD'\n    LISTING_COOLDOWN = 'LISTING_COOLDOWN'\n    SESSION_CLOSED = 'SESSION_CLOSED'\n    BTC_SHOCK_VETO = 'BTC_SHOCK_VETO'\n    REGIME_BLOCK = 'REGIME_BLOCK'\n    LINEAGE_OFF = 'LINEAGE_OFF'\n    STAGE_SIMULATION = 'STAGE_SIMULATION'\n    COST_GATE = 'COST_GATE'\n    RISK_REJECTED = 'RISK_REJECTED'\n    FAST_BUDGET = 'FAST_BUDGET'\n    SLIPPAGE_CAP = 'SLIPPAGE_CAP'\n    IOC_NOT_FILLED = 'IOC_NOT_FILLED'\n    LATE = 'LATE'\n    CAPACITY = 'CAPACITY'\n    ALGO_SLOTS = 'ALGO_SLOTS'\n    MANUAL_LOCK = 'MANUAL_LOCK'\n    POSITION_CONFLICT = 'POSITION_CONFLICT'\n    MAX_POSITIONS = 'MAX_POSITIONS'\n    NO_ROUTE = 'NO_ROUTE'\n    GATE_REFUSED = 'GATE_REFUSED'\n    GUARD_BLOCKED = 'GUARD_BLOCKED'\n" = _enum_source('MissReason', (('NOT_ARMED', 'NOT_ARMED'), ('ARMING_EXPIRED', 'ARMING_EXPIRED'), ('NO_AUTHORITY', 'NO_AUTHORITY'), ('AI_UNAVAILABLE', 'AI_UNAVAILABLE'), ('QUOTA', 'QUOTA'), ('NOT_SHORTLISTED', 'NOT_SHORTLISTED'), ('NOT_HOT', 'NOT_HOT'), ('NO_BOOK', 'NO_BOOK'), ('DATA_QUALITY', 'DATA_QUALITY'), ('DATA_GAP', 'DATA_GAP'), ('SCOUT_DOWN', 'SCOUT_DOWN'), ('ROUTER_DOWN', 'ROUTER_DOWN'), ('UNDETECTED', 'UNDETECTED'), ('BELOW_VOLUME_FLOOR', 'BELOW_VOLUME_FLOOR'), ('SPREAD', 'SPREAD'), ('LISTING_COOLDOWN', 'LISTING_COOLDOWN'), ('SESSION_CLOSED', 'SESSION_CLOSED'), ('BTC_SHOCK_VETO', 'BTC_SHOCK_VETO'), ('REGIME_BLOCK', 'REGIME_BLOCK'), ('LINEAGE_OFF', 'LINEAGE_OFF'), ('STAGE_SIMULATION', 'STAGE_SIMULATION'), ('COST_GATE', 'COST_GATE'), ('RISK_REJECTED', 'RISK_REJECTED'), ('FAST_BUDGET', 'FAST_BUDGET'), ('SLIPPAGE_CAP', 'SLIPPAGE_CAP'), ('IOC_NOT_FILLED', 'IOC_NOT_FILLED'), ('LATE', 'LATE'), ('CAPACITY', 'CAPACITY'), ('ALGO_SLOTS', 'ALGO_SLOTS'), ('MANUAL_LOCK', 'MANUAL_LOCK'), ('POSITION_CONFLICT', 'POSITION_CONFLICT'), ('MAX_POSITIONS', 'MAX_POSITIONS'), ('NO_ROUTE', 'NO_ROUTE'), ('GATE_REFUSED', 'GATE_REFUSED'), ('GUARD_BLOCKED', 'GUARD_BLOCKED')))
+______ test_enum_pin_deletion_change_and_reordering_all_bite[ScanFamily] _______
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass ScanFamily(StrEnum):\n    CRYPTO = 'CRYPTO'\n    TRADFI = 'TRADFI'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass ScanFamily(StrEnum):\n    CRYPTO = 'CRYPTO'\n    TRADFI = 'TRADFI'\n" = _enum_source('ScanFamily', (('CRYPTO', 'CRYPTO'), ('TRADFI', 'TRADFI')))
+________ test_enum_pin_deletion_change_and_reordering_all_bite[OiScope] ________
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass OiScope(StrEnum):\n    PERP_ONLY = 'PERP_ONLY'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass OiScope(StrEnum):\n    PERP_ONLY = 'PERP_ONLY'\n" = _enum_source('OiScope', (('PERP_ONLY', 'PERP_ONLY'),))
+_____ test_enum_pin_deletion_change_and_reordering_all_bite[OiBucketStamp] _____
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass OiBucketStamp(StrEnum):\n    START = 'START'\n    END = 'END'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass OiBucketStamp(StrEnum):\n    START = 'START'\n    END = 'END'\n" = _enum_source('OiBucketStamp', (('START', 'START'), ('END', 'END')))
+____ test_enum_pin_deletion_change_and_reordering_all_bite[OiReadingState] _____
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass OiReadingState(StrEnum):\n    OK = 'OK'\n    NO_TRADE = 'NO_TRADE'\n    INSUFFICIENT = 'INSUFFICIENT'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass OiReadingState(StrEnum):\n    OK = 'OK'\n    NO_TRADE = 'NO_TRADE'\n    INSUFFICIENT = 'INSUFFICIENT'\n" = _enum_source('OiReadingState', (('OK', 'OK'), ('NO_TRADE', 'NO_TRADE'), ('INSUFFICIENT', 'INSUFFICIENT')))
+_____ test_enum_pin_deletion_change_and_reordering_all_bite[OiChangeClass] _____
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass OiChangeClass(StrEnum):\n    RISING = 'RISING'\n    FALLING = 'FALLING'\n    FLAT = 'FLAT'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass OiChangeClass(StrEnum):\n    RISING = 'RISING'\n    FALLING = 'FALLING'\n    FLAT = 'FLAT'\n" = _enum_source('OiChangeClass', (('RISING', 'RISING'), ('FALLING', 'FALLING'), ('FLAT', 'FLAT')))
+______ test_enum_pin_deletion_change_and_reordering_all_bite[OiExclusion] ______
+tests/architecture/test_plans_static.py:227: in test_enum_pin_deletion_change_and_reordering_all_bite
+    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+E   assert 'PLN-8' not in {'PLN-8'}
+E    +  where {'PLN-8'} = _rules("from enum import StrEnum\nclass OiExclusion(StrEnum):\n    NEW_LISTING = 'NEW_LISTING'\n    LIQ = 'LIQ'\n", 'src/trader_domain/scan_vocab.py')
+E    +    where "from enum import StrEnum\nclass OiExclusion(StrEnum):\n    NEW_LISTING = 'NEW_LISTING'\n    LIQ = 'LIQ'\n" = _enum_source('OiExclusion', (('NEW_LISTING', 'NEW_LISTING'), ('LIQ', 'LIQ')))
+=========================== short test summary info ============================
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[MissReason]
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[ScanFamily]
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiScope]
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiBucketStamp]
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiReadingState]
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiChangeClass]
+FAILED tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiExclusion]
+7 failed, 2441 passed in 722.77s (0:12:02)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T10:58:05.821404+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 367552, "steps": {"snapshot": {"exit": 0, "seconds": 42.4, "tail": "{\"files\": 2791, \"directories\": 207, \"skipped\": 0}", "files": 2791, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 726.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 2441}, "deselected": 0, "failures": [{"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[MissReason]", "kind": "failed", "fingerprint": "bc38d074f30b1a58b386794f1c055041e6c62135ea5a99fdf252bedd80c65eaa", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass MissReason(StrEnum):\\n    NOT_ARMED = 'NOT_ARMED'\\n    ARMING_EXPIRED = 'ARMING_EXPIRED'\\n    NO_AUTHORITY = 'NO_AUTHORITY'\\n    AI_UNAVAILABLE = 'AI_UNAVAILABLE'\\n    QUOTA = 'QUOTA'\\n    NOT_SHORTLISTED = 'NOT_SHORTLISTED'\\n    NOT_HOT = 'NOT_HOT'\\n    NO_BOOK = 'NO_BOOK'\\n    DATA_QUALITY = 'DATA_QUALITY'\\n    DATA_GAP = 'DATA_GA", "E    +    where \"from enum import StrEnum\\nclass MissReason(StrEnum):\\n    NOT_ARMED = 'NOT_ARMED'\\n    ARMING_EXPIRED = 'ARMING_EXPIRED'\\n    NO_AUTHORITY = 'NO_AUTHORITY'\\n    AI_UNAVAILABLE = 'AI_UNAVAILABLE'\\n    QUOTA = 'QUOTA'\\n    NOT_SHORTLISTED = 'NOT_SHORTLISTED'\\n    NOT_HOT = 'NOT_HOT'\\n    NO_BOOK = 'NO_BOOK'\\n    DATA_QUALITY = 'DATA_QUALITY'\\n    DATA_GAP = 'DATA_GAP'\\n    SCOUT_DOW"]}, {"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[ScanFamily]", "kind": "failed", "fingerprint": "8db0b7d0ec9181768fcef9747c213a68db0e71b65d0da64cdae36bf1677eb249", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass ScanFamily(StrEnum):\\n    CRYPTO = 'CRYPTO'\\n    TRADFI = 'TRADFI'\\n\", 'src/trader_domain/scan_vocab.py')", "E    +    where \"from enum import StrEnum\\nclass ScanFamily(StrEnum):\\n    CRYPTO = 'CRYPTO'\\n    TRADFI = 'TRADFI'\\n\" = _enum_source('ScanFamily', (('CRYPTO', 'CRYPTO'), ('TRADFI', 'TRADFI')))"]}, {"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiScope]", "kind": "failed", "fingerprint": "069b7d27d20a411a4e74801dda71863e63d932b1b0c6a98a0588d948c62d36b3", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass OiScope(StrEnum):\\n    PERP_ONLY = 'PERP_ONLY'\\n\", 'src/trader_domain/scan_vocab.py')", "E    +    where \"from enum import StrEnum\\nclass OiScope(StrEnum):\\n    PERP_ONLY = 'PERP_ONLY'\\n\" = _enum_source('OiScope', (('PERP_ONLY', 'PERP_ONLY'),))"]}, {"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiBucketStamp]", "kind": "failed", "fingerprint": "48d182bcd8d9b13cc1e3b2ad109f81f4d9b47431dfe29769fecd34dac3d10757", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass OiBucketStamp(StrEnum):\\n    START = 'START'\\n    END = 'END'\\n\", 'src/trader_domain/scan_vocab.py')", "E    +    where \"from enum import StrEnum\\nclass OiBucketStamp(StrEnum):\\n    START = 'START'\\n    END = 'END'\\n\" = _enum_source('OiBucketStamp', (('START', 'START'), ('END', 'END')))"]}, {"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiReadingState]", "kind": "failed", "fingerprint": "3833bab20083f2165203ec3a6a9921145ba3cf3868b58e16253392e8a5126b19", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass OiReadingState(StrEnum):\\n    OK = 'OK'\\n    NO_TRADE = 'NO_TRADE'\\n    INSUFFICIENT = 'INSUFFICIENT'\\n\", 'src/trader_domain/scan_vocab.py')", "E    +    where \"from enum import StrEnum\\nclass OiReadingState(StrEnum):\\n    OK = 'OK'\\n    NO_TRADE = 'NO_TRADE'\\n    INSUFFICIENT = 'INSUFFICIENT'\\n\" = _enum_source('OiReadingState', (('OK', 'OK'), ('NO_TRADE', 'NO_TRADE'), ('INSUFFICIENT', 'INSUFFICIENT')))"]}, {"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiChangeClass]", "kind": "failed", "fingerprint": "72adf4bd8d6a98203ebc0d1457900fab0403567b38cef02e5cc3b0607e898fe4", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass OiChangeClass(StrEnum):\\n    RISING = 'RISING'\\n    FALLING = 'FALLING'\\n    FLAT = 'FLAT'\\n\", 'src/trader_domain/scan_vocab.py')", "E    +    where \"from enum import StrEnum\\nclass OiChangeClass(StrEnum):\\n    RISING = 'RISING'\\n    FALLING = 'FALLING'\\n    FLAT = 'FLAT'\\n\" = _enum_source('OiChangeClass', (('RISING', 'RISING'), ('FALLING', 'FALLING'), ('FLAT', 'FLAT')))"]}, {"id": "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiExclusion]", "kind": "failed", "fingerprint": "1a99dd9332240a7316b836b447cd1310416248f8d0632fea96fd5905006e3714", "lines": ["E   assert 'PLN-8' not in {'PLN-8'}", "E    +  where {'PLN-8'} = _rules(\"from enum import StrEnum\\nclass OiExclusion(StrEnum):\\n    NEW_LISTING = 'NEW_LISTING'\\n    LIQ = 'LIQ'\\n\", 'src/trader_domain/scan_vocab.py')", "E    +    where \"from enum import StrEnum\\nclass OiExclusion(StrEnum):\\n    NEW_LISTING = 'NEW_LISTING'\\n    LIQ = 'LIQ'\\n\" = _enum_source('OiExclusion', (('NEW_LISTING', 'NEW_LISTING'), ('LIQ', 'LIQ')))"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[MissReason]
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[ScanFamily]
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiScope]
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiBucketStamp]
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiReadingState]
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiChangeClass]
+  - failed: tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite[OiExclusion]
+RED QUAL-P10-CONTEXT-R2-XB: pytest-B: 8 finding(s)

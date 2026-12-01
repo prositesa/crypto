@@ -1,0 +1,13 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 1799281d678002b328c1f4766e8cf25c8d8c968b merge-base 1799281d6, HEAD 3be6521a6, 35 changed files (31 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-3be6521a63-zuli1z5o
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD RED net_new=1 files_red=1 shim=0 (base 0) real=0 head=3be6521a63
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - stale pin src/trader_domain/brain_specs.py:66: holds an earlier sha256 of src/trader_safebox/attestd/data/deciders.toml (2a1aa0e138e8...), committed is 4df8dd93ef12...
+ - stale pin tests/unit/brain/test_specs.py:515: holds an earlier sha256 of src/trader_safebox/attestd/data/deciders.toml (2a1aa0e138e8...), committed is 4df8dd93ef12...
+ - tests/unit/position/test_management_review.py:118: unpinned subject constant trader_domain.manage_review.ReviewFaultCode.STOP_PRICE in fixture/row/oracle
+ - fence_guard (no new self-tamper fence): FENCE-GUARD RED net_new=1 files_red=1 shim=0 (base 0) real=0 head=3be6521a63
+  - NET-NEW src/trader_domain/brain_wire.py: __dict__ unjustified at HEAD 4 > all at merge-base 3 (+1); lines 1498, 661, 1535, 1532

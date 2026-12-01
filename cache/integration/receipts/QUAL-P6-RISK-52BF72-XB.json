@@ -100,7 +100,15 @@
   "tracked_files": 2793,
   "tracked_index_sha256": "7e832fcb86ff2c5b4cb9aa5543fface78d795e0e6c3edaf9775d8bbbc0154a5a"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-01T11:45:18Z",
+  "head": "52bf72685b20c5be6a90872b6d5e046986bd32c3",
+  "tree": "ebc6fb861b86080aafab9c4bdbd1eb3ab5d1f979",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2793,
+  "tracked_index_sha256": "7e832fcb86ff2c5b4cb9aa5543fface78d795e0e6c3edaf9775d8bbbc0154a5a"
+ },
  "scope": {
   "base": "de8d013aa9655bcf3d668f3bf126c43a35b3dc35",
   "delta": true,
@@ -366,10 +374,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P6-RISK-52BF72-XB: pytest-B: 373 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 175792
 }

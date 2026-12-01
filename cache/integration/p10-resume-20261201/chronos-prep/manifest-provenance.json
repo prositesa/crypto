@@ -1,0 +1,103 @@
+{
+  "schema": "p10.chronos.preparation.v1",
+  "status": "SOURCE_PREPARED_NOT_INSTALLED_OR_RUNTIME_QUALIFIED",
+  "model": {
+    "id": "amazon/chronos-bolt-small",
+    "revision": "772f3d25d38aec6d914c8949dab4462e2d46f5d8",
+    "license": "Apache-2.0",
+    "license_source": "https://huggingface.co/amazon/chronos-bolt-small/blob/772f3d25d38aec6d914c8949dab4462e2d46f5d8/README.md",
+    "files": [
+      {
+        "name": "model.safetensors",
+        "bytes": 190888824,
+        "sha256": "06a6a19bbe74bc10a9cd193bd4bf2bf638ae07f7e0d51653ae7ab8ea968a21dd",
+        "metadata_source": "https://huggingface.co/amazon/chronos-bolt-small/blob/772f3d25d38aec6d914c8949dab4462e2d46f5d8/model.safetensors",
+        "download_url": "https://huggingface.co/amazon/chronos-bolt-small/resolve/772f3d25d38aec6d914c8949dab4462e2d46f5d8/model.safetensors",
+        "downloaded": false
+      },
+      {
+        "name": "config.json",
+        "bytes": null,
+        "sha256": null,
+        "git_blob_sha1": "d8f9b65552d4d211e28d332ad5666484092bbf77",
+        "metadata_source": "https://huggingface.co/amazon/chronos-bolt-small/blob/772f3d25d38aec6d914c8949dab4462e2d46f5d8/config.json",
+        "download_url": "https://huggingface.co/amazon/chronos-bolt-small/resolve/772f3d25d38aec6d914c8949dab4462e2d46f5d8/config.json",
+        "downloaded": false,
+        "blocker": "Windows HTTPS public config fetch ended with connection reset10054. Exact bytes/size/SHA-256 must be captured in the caller-qualified LocalManifest before real model load; null is never accepted by the source constructor."
+      }
+    ],
+    "context_limit": 2048,
+    "horizon_limit": 64,
+    "quantiles": ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9"],
+    "dtype": "float32"
+  },
+  "inference_library": {
+    "package": "chronos-forecasting",
+    "version": "2.3.2",
+    "source_commit": "0aba28e9360b6355d5a919596c90b16c25939f02",
+    "source_url": "https://github.com/amazon-science/chronos-forecasting/tree/0aba28e9360b6355d5a919596c90b16c25939f02",
+    "license": "Apache-2.0",
+    "license_url": "https://raw.githubusercontent.com/amazon-science/chronos-forecasting/0aba28e9360b6355d5a919596c90b16c25939f02/LICENSE",
+    "wheel": "chronos_forecasting-2.3.2-py3-none-any.whl",
+    "bytes": 80769,
+    "sha256": "0f0d9a1972f252d6cf584b9fa749bd1b389b3c1cf05a889c4130cb10652c2117",
+    "metadata_source": "https://pypi.org/project/chronos-forecasting/2.3.2/",
+    "requires_python": ">=3.10",
+    "required_dependencies": ["torch>=2.2,<3", "transformers>=4.41,<6", "accelerate>=1.1.0,<2", "numpy>=1.21,<3", "einops>=0.7.0,<1", "pandas>=2.0,<4"],
+    "downloaded": false,
+    "installed": false
+  },
+  "cpu_wheel_candidates": {
+    "torch": {
+      "required_version": "2.9.1+cpu",
+      "metadata_source": "https://download.pytorch.org/whl/cpu/torch/",
+      "wheels": [
+        {"name": "torch-2.9.1+cpu-cp314-cp314-manylinux_2_28_x86_64.whl", "sha256": null},
+        {"name": "torch-2.9.1+cpu-cp314-cp314-manylinux_2_28_aarch64.whl", "sha256": null}
+      ],
+      "status": "Official index lists both CPython3.14 CPU architectures; exact wheel hashes/full transitive runtime license-lock and native Cortex-A72 execution remain OPEN. No CPU wheel was downloaded."
+    },
+    "pandas": {
+      "version": "2.3.3",
+      "metadata_source": "https://pypi.org/pypi/pandas/2.3.3/json",
+      "wheels": [
+        {"name": "pandas-2.3.3-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", "bytes": 12332638, "sha256": "ee67acbbf05014ea6c763beb097e03cd629961c8a632075eeb34247120abcb4b"},
+        {"name": "pandas-2.3.3-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", "bytes": 11814049, "sha256": "6d2cefc361461662ac48810cb14365a365ce864afe85ef1f447ff5a1e99ea81c"}
+      ],
+      "selected_or_installed": false
+    },
+    "safetensors": {
+      "version": "0.7.0",
+      "metadata_source": "https://pypi.org/pypi/safetensors/0.7.0/json",
+      "wheels": [
+        {"name": "safetensors-0.7.0-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", "bytes": 507152, "sha256": "dac7252938f0696ddea46f5e855dd3138444e82236e3be475f54929f0c510d48"},
+        {"name": "safetensors-0.7.0-cp38-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", "bytes": 491748, "sha256": "e07d91d0c92a31200f25351f4acb2bc6aff7f48094e13ebb1d0fb995b54b6542"}
+      ],
+      "selected_or_installed": false
+    },
+    "numpy": {
+      "reuse_source": "deps/lock-manifest.json and deps/locks/lab.lock",
+      "existing_version": "2.5.3",
+      "constraint_compatible": true,
+      "note": "Reuse existing qualified architecture entries if chosen for the separate analysis worker; no global lock edits were made."
+    }
+  },
+  "runtime_contract": {
+    "device_map": "cpu",
+    "dtype": "float32",
+    "local_files_only": true,
+    "token": false,
+    "trust_remote_code": false,
+    "use_safetensors": true,
+    "thread_budget": "explicit caller-measured worker allocation",
+    "execution": "synchronous inside an existing bounded keyless worker; no thread/service manager is created",
+    "actual_native_inference": "UNRUN",
+    "recorded_load_rss_cpu": "UNRUN"
+  },
+  "p12_contract": {
+    "baselines": ["no-change/persistence", "seasonal naive"],
+    "evaluation": "out-of-sample, same causal origins/horizons, no leakage; metrics and seasonal period pre-registered by P12",
+    "losing_or_tied": "remove model without blocking phase",
+    "no_new_metric_exit_key": true
+  }
+}

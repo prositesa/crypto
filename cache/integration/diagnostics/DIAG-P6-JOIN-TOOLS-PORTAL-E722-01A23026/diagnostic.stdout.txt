@@ -1,0 +1,183 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/dash tests/architecture/test_tripwires.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+.................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_si9_root_control.py::test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect", "kind": "failed", "fingerprint": "b9d7001857ee6b757fc6e0fd83a09d9bfa6d612c9536f33a6468e3dfa104354a", "lines": ["E   Failed: the combined purpose must be refused before any native observation"]}
+...................... [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "a64ee20ab330ab830090a2abb20e978f05ddda69727545aaf9e8f9bb2000a656", "lines": ["E   AssertionError: assert ['tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] .read_text(): text mode without an explicit encoding'] == []", "E", "E     Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] .read_text(): text mode without an explicit encoding'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] '", "E     +     '.read_text(): text mode without an explicit encoding',", "E     +     'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] '", "E     +     '.read_text(): text mode without an explicit encoding',", "E     + ]"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "f1d0490cff406426a09c717c267defc0a9c90d5e1c86d5962cfe7e6895bb29b3", "lines": ["E   assert [\"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/v5/execution/list'\", \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/api/v5/trade/fills-history'\", \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/api/v5/account/bills-archive'\", \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/v5/order/history'\", \"src/trader_safebox/guard/shell.py:N ", "E", "E     Left contains 5 more items, first extra item: \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/v5/execution/list'\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/v5/execution/list'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/api/v5/trade/fills-history'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/api/v5/account/bills-archive'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/v5/order/history'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/api/v5/trade/order'\",", "E     + ]"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "9ffff9531dcfabd9781858b83aeb17127bb8e1b4e186ea5883a000ea36edc9dd", "lines": ["E   assert [('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills-archive'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/trade/fills-history'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/trade/order'\"), ('src/trader_saf", "E", "E     At index 1 diff: ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills-archive'\") != ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/derivatives/api/v3/leveragepreferences'\")", "E     Left contains 7 more items, first extra item: ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/fapi/v1/order'\")", "E", "E     Full diff:", "E       [", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/api/v5/account/bills'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/api/v5/account/bills-archive'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/api/v5/trade/fills-history'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/api/v5/trade/order'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/derivatives/api/v3/leveragepreferences'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/derivatives/api/v3/pnlpreferences'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/fapi/v1/algoOrder'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/fapi/v1/order'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/fapi/v1/order'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E     +         \"literal '/fapi/v1/order'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E               \"literal '/v5/account/transaction-log'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/v5/account/transaction-log'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/v5/execution/list'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/v5/order/history'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',"]}
+..................................... [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_ test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect _
+tests/unit/scaffold/test_linux_si9_root_control.py:935: in test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect
+    control.run_installed_role(metadata=True, adv12=True)
+scripts/linux_si9_root_control.py:2090: in run_installed_role
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+                                        ^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_si9_root_control.py:930: in forbidden
+    pytest.fail("the combined purpose must be refused before any native observation")
+E   Failed: the combined purpose must be refused before any native observation
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+tests/architecture/test_tripwires.py:390: in test_every_text_open_and_decode_names_utf8
+    assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E   AssertionError: assert ['tests/unit/scaffold/test_default_ca_library_copy.py:18 [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/scaffold/test_default_ca_library_copy.py:28 [ENC-1] .read_text(): text mode without an explicit encoding'] == []
+E     
+E     Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_default_ca_library_copy.py:18 [ENC-1] .read_text(): text mode without an explicit encoding'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'tests/unit/scaffold/test_default_ca_library_copy.py:18 [ENC-1] '
+E     +     '.read_text(): text mode without an explicit encoding',
+E     +     'tests/unit/scaffold/test_default_ca_library_copy.py:28 [ENC-1] '
+E     +     '.read_text(): text mode without an explicit encoding',
+E     + ]
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+tests/architecture/test_tripwires.py:420: in test_step_1b_scope_law_holds_in_src
+    assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E   assert ["src/trader_safebox/guard/shell.py:1696 [SCOPE-STREAM] literal '/v5/execution/list'", "src/trader_safebox/guard/shell.py:1711 [SCOPE-STREAM] literal '/api/v5/trade/fills-history'", "src/trader_safebox/guard/shell.py:1774 [SCOPE-STREAM] literal '/api/v5/account/bills-archive'", "src/trader_safebox/guard/shell.py:2010 [SCOPE-STREAM] literal '/v5/order/history'", "src/trader_safebox/guard/shell.py:2020 [SCOPE-STREAM] literal '/api/v5/trade/order'"] == []
+E     
+E     Left contains 5 more items, first extra item: "src/trader_safebox/guard/shell.py:1696 [SCOPE-STREAM] literal '/v5/execution/list'"
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_safebox/guard/shell.py:1696 [SCOPE-STREAM] literal '
+E     +     "'/v5/execution/list'",
+E     +     'src/trader_safebox/guard/shell.py:1711 [SCOPE-STREAM] literal '
+E     +     "'/api/v5/trade/fills-history'",
+E     +     'src/trader_safebox/guard/shell.py:1774 [SCOPE-STREAM] literal '
+E     +     "'/api/v5/account/bills-archive'",
+E     +     'src/trader_safebox/guard/shell.py:2010 [SCOPE-STREAM] literal '
+E     +     "'/v5/order/history'",
+E     +     'src/trader_safebox/guard/shell.py:2020 [SCOPE-STREAM] literal '
+E     +     "'/api/v5/trade/order'",
+E     + ]
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+tests/architecture/test_tripwires.py:463: in test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+    _assert_si6_guard_stream_occurrences(stream)
+tests/architecture/test_tripwires.py:3473: in _assert_si6_guard_stream_occurrences
+    assert actual == wanted
+E   assert [('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/api/v5/account/bills'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/api/v5/account/bills-archive'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/api/v5/trade/fills-history'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/api/v5/trade/order'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/leveragepreferences'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/pnlpreferences'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/algoOrder'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/account/transaction-log'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/account/transaction-log'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/execution/list'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/order/history'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/order/realtime'")] == [('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/api/v5/account/bills'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/leveragepreferences'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/pnlpreferences'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/algoOrder'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/account/transaction-log'"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/v5/order/realtime'")]
+E     
+E     At index 1 diff: ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/api/v5/account/bills-archive'") != ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/leveragepreferences'")
+E     Left contains 7 more items, first extra item: ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'")
+E     
+E     Full diff:
+E       [
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/api/v5/account/bills'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E     +         "literal '/api/v5/account/bills-archive'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E     +         "literal '/api/v5/trade/fills-history'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E     +         "literal '/api/v5/trade/order'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/derivatives/api/v3/leveragepreferences'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/derivatives/api/v3/pnlpreferences'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/fapi/v1/algoOrder'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/fapi/v1/order'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/fapi/v1/order'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E     +         "literal '/fapi/v1/order'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E               "literal '/v5/account/transaction-log'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E     +         "literal '/v5/account/transaction-log'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E     +         "literal '/v5/execution/list'",
+E     +     ),
+E     +     (
+E     +         'src/trader_safebox/guard/shell.py',
+E     +         'SCOPE-STREAM',
+E     +         "literal '/v5/order/history'",
+E           ),
+E           (
+E               'src/trader_safebox/guard/shell.py',
+E               'SCOPE-STREAM',
+E               "literal '/v5/order/realtime'",
+E           ),
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_si9_root_control.py::test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+4 failed, 1674 passed in 588.01s (0:09:48)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T08:46:39.317670+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 312724, "steps": {"snapshot": {"exit": 0, "seconds": 82.0, "tail": "{\"files\": 2989, \"directories\": 214, \"skipped\": 0}", "files": 2989, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 591.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1674}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_si9_root_control.py::test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect", "kind": "failed", "fingerprint": "b9d7001857ee6b757fc6e0fd83a09d9bfa6d612c9536f33a6468e3dfa104354a", "lines": ["E   Failed: the combined purpose must be refused before any native observation"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "a64ee20ab330ab830090a2abb20e978f05ddda69727545aaf9e8f9bb2000a656", "lines": ["E   AssertionError: assert ['tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] .read_text(): text mode without an explicit encoding'] == []", "E", "E     Left contains 2 more items, first extra item: 'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] .read_text(): text mode without an explicit encoding'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] '", "E     +     '.read_text(): text mode without an explicit encoding',", "E     +     'tests/unit/scaffold/test_default_ca_library_copy.py:N [ENC-1] '", "E     +     '.read_text(): text mode without an explicit encoding',", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "f1d0490cff406426a09c717c267defc0a9c90d5e1c86d5962cfe7e6895bb29b3", "lines": ["E   assert [\"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/v5/execution/list'\", \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/api/v5/trade/fills-history'\", \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/api/v5/account/bills-archive'\", \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/v5/order/history'\", \"src/trader_safebox/guard/shell.py:N ", "E", "E     Left contains 5 more items, first extra item: \"src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '/v5/execution/list'\"", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/v5/execution/list'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/api/v5/trade/fills-history'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/api/v5/account/bills-archive'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/v5/order/history'\",", "E     +     'src/trader_safebox/guard/shell.py:N [SCOPE-STREAM] literal '", "E     +     \"'/api/v5/trade/order'\",", "E     + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "9ffff9531dcfabd9781858b83aeb17127bb8e1b4e186ea5883a000ea36edc9dd", "lines": ["E   assert [('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills-archive'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/trade/fills-history'\"), ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/trade/order'\"), ('src/trader_saf", "E", "E     At index 1 diff: ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/api/v5/account/bills-archive'\") != ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/derivatives/api/v3/leveragepreferences'\")", "E     Left contains 7 more items, first extra item: ('src/trader_safebox/guard/shell.py', 'SCOPE-STREAM', \"literal '/fapi/v1/order'\")", "E", "E     Full diff:", "E       [", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/api/v5/account/bills'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/api/v5/account/bills-archive'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/api/v5/trade/fills-history'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/api/v5/trade/order'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/derivatives/api/v3/leveragepreferences'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/derivatives/api/v3/pnlpreferences'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/fapi/v1/algoOrder'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/fapi/v1/order'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E               \"literal '/fapi/v1/order'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',", "E     +         \"literal '/fapi/v1/order'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E               \"literal '/v5/account/transaction-log'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/v5/account/transaction-log'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/v5/execution/list'\",", "E     +     ),", "E     +     (", "E     +         'src/trader_safebox/guard/shell.py',", "E     +         'SCOPE-STREAM',", "E     +         \"literal '/v5/order/history'\",", "E           ),", "E           (", "E               'src/trader_safebox/guard/shell.py',", "E               'SCOPE-STREAM',"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_si9_root_control.py::test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+RED DIAG-P6-JOIN-TOOLS-PORTAL-E722-01A23026: pytest-B: 5 finding(s)

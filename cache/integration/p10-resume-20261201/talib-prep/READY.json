@@ -1,0 +1,43 @@
+{
+  "schema": "p10-talib-preparation-ready/1",
+  "status": "STATIC_READY_LINUX_EXECUTION_REQUIRED",
+  "stage": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+  "stage_head_at_preparation": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "owned_paths": [
+    "tests/unit/scanner/oracles/talib_reference.py",
+    "tests/unit/scanner/test_talib_comparison.py",
+    "tests/unit/scanner/data/talib/"
+  ],
+  "checks": {
+    "ruff": "GREEN",
+    "ruff_format": "GREEN",
+    "mypy_strict": "GREEN (2 files)",
+    "ast_compile": "GREEN (no module execution)",
+    "json_parse": "GREEN",
+    "scoped_open_branch_overlap": "NONE (all open PR refs checked)",
+    "git_diff_check": "GREEN"
+  },
+  "actual_c_or_product_execution_on_windows": false,
+  "linux_execution": "UNRUN; Root must run ordinary official qualify.py x86 then native test2 on committed exact source. Hand-derived goldens are not captured execution results.",
+  "indicators": [
+    "EMA20",
+    "EMA50",
+    "ATR14",
+    "RSI14",
+    "Donchian20/MAX/MIN",
+    "ADX14"
+  ],
+  "known_contract_differences": [
+    "ATR initial high-low inclusion versus native first-bar consumption; explicit test-only seed bridge, raw result also recorded",
+    "RSI flat product None versus C0; tiny exact positive2^-50 increments product100 versus C0 from TA_EPSILON1e-14",
+    "ADX product14-movement seed/min29bars versus C13-movement seed/first output27; hand-derived nonuniform raw C100/27 versus product0"
+  ],
+  "remaining": [
+    "Actual shared-library loading and all numeric comparisons on official Linux x86 and ARM test2",
+    "Root evidence association/integrated review and ordinary commit/qualification/phase disposition"
+  ],
+  "provenance_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de\\tests\\unit\\scanner\\data\\talib\\manifest.json",
+  "no_product_policy_question": true,
+  "no_shared_dependency_or_tool_changes": true,
+  "no_git_index_or_commit_changes": true
+}

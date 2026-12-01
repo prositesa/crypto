@@ -1,0 +1,17 @@
+diff --git a/src/trader/intel/chronos.py b/src/trader/intel/chronos.py
+index acbf5724d7642ec29bbd43d91c1c301c124f3452..1d9a5a7166c859c5c3978193b39ce8e08be01dc7 100644
+--- a/src/trader/intel/chronos.py
++++ b/src/trader/intel/chronos.py
+@@ -376,10 +376,10 @@ class ChronosAdapter:
+             return ForecastOutcome(
+                 status=ForecastStatus.READY
+                 if end < request.deadline_monotonic_ns
+-                else ForecastStatus.LATE,
++                else ForecastStatus.EXPIRED,
+                 request=request,
+                 observed_monotonic_ns=end,
+-                forecast=forecast,
++                forecast=forecast if end < request.deadline_monotonic_ns else None,
+             )
+         finally:
+             with self._guard:

@@ -1,0 +1,30 @@
+{
+  "status": "READ_ONLY_CONTRACT_PROPOSAL_NOT_IMPLEMENTED_OR_QUALIFIED",
+  "owner": "P6 Root retains shared risk/configuration paths",
+  "observed_main": "034060d2041113fd5ca404c7fcac5e1b07f22fd2",
+  "preserved_op2": "33799a53ba6636bad900e4d73dc936ae088bd053",
+  "main_contract": {
+    "aggregate_context": "risk_evaluate.AggregateContext.fast: FastBudget | None; None means unknown/refused for FAST",
+    "fast_budget": "risk_aggregate.FastBudget(max_trades>=1, daily_loss_fraction, global day_start_equity_usd, tuple[FastUse])",
+    "fast_use": "FastUse(venue,trades,day_loss_usd), no observation or UTC-day identity",
+    "collector": "trader/risk/inputs.py builds AggregateContext; no production FastBudget/FastUse constructors found outside record decoding",
+    "default": "Do not replace genuine unknown with _NO_FAST or an empty healthy budget"
+  },
+  "preserved_pr45_contract": {
+    "parallel_use": "RiskInputs.fast_use: FastBookUse(open_trades,day_loss_usd,day_start_equity_usd,as_of_utc_ns) duplicates aggregate FAST counting",
+    "limits": "EvaluationPolicy.fast_limits and risk.limits.fast.*; max_open_positions permits0, unlike old FastBudget minimum1",
+    "checks": "_Pass fast checks and fast_budget_within must become consumers of one current FAST fact/cap authority",
+    "partial_depth": "LiquidityFacts.bid_depth/ask_depth, lower-bound/exact state with actual producer and age; no fabricated freshness",
+    "recorded_intent": "Append-only optional authority/plan/lineage/budget/adapt-set recorded fields preserve legacy intent identity/bytes"
+  },
+  "required_integration_constraints": [
+    "Combine current P6 per-venue loss/HWM/recovery changes by content; never replace held source wholesale with PR45",
+    "Latest per-venue financial-limit decisions govern stops/resumes; old book-global day-start/loss shape is not permission to offset or stop a venue using another venue's results",
+    "Retain global versus per-venue meaning only where the actual approved limit contract specifies it; preserve unknown when no genuine per-venue/day observation exists",
+    "Unify authoritative FAST counts including reserved/working entries, actual realized-day losses, observation freshness and effective min(working,HUMAN ceiling) caps; mirror independently in risk_verify",
+    "Represent the approved zero-open FAST setting truthfully; do not guess1 or invent an empty healthy use",
+    "Bind actual journal/store/recovery producers, replay/codec compatibility and settings activation, then run affected safety qualification on combined current main",
+    "Risk/OMS/Source ownership remains original P6/P5 authority; no second risk engine or financial store"
+  ],
+  "next_owner_return": "A current exact successor/release for the bounded shared integration, with preserved P5/P6 hunks and qualifying-source/evidence association"
+}

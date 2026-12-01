@@ -1,0 +1,9 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 30f39c8d159241831856aff90473906471ace86c merge-base 30f39c8d1, HEAD f1ba34bd6, 15 changed files (11 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-f1ba34bd6c-ug2byge5
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=f1ba34bd6c
+PREGATE RED:
+ - tests/unit/intel/test_chronos.py:206: unpinned subject constant trader_domain.chronos_forecast.MAX_CONTEXT in fixture/row/oracle
+ - tests/unit/intel/test_chronos.py:207: unpinned subject constant trader_domain.chronos_forecast.MAX_HORIZON in fixture/row/oracle

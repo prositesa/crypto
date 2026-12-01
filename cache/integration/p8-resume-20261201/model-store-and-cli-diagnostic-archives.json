@@ -39,6 +39,26 @@
       "archive": ".cache\\integration\\run-logs\\DIAG-P8-OLLAMA-V2-CLEANUP-XB.zip",
       "sha256": "215f87ebf5e6e1de3337991b7207189a7d4831f7e6f4c9c6aed0ff52c4923408",
       "diagnostic_only": true
+    },
+    {
+      "label": "DIAG-P8-GEMMA-2FE864-XB",
+      "head": "2fe864976b30847555d83af25f0146c770d2e1a2",
+      "exit": 1,
+      "archive": ".cache\\integration\\run-logs\\DIAG-P8-GEMMA-2FE864-XB.zip",
+      "sha256": "f499abf429d494b922b8f04f6f8ab727706a6b6c40410bd3c613289a08697955",
+      "diagnostic_only": true,
+      "measured_cause": "515 passed; three historical test-fixture failures repaired in48d506940b, prod unchanged"
+    },
+    {
+      "label": "DIAG-P8-GEMMA-48D5-TB",
+      "head": "48d506940b53e9553724ef846361e08985bc9b8a",
+      "exit": 0,
+      "archive": ".cache\\integration\\run-logs\\DIAG-P8-GEMMA-48D5-TB.zip",
+      "sha256": "3752e2e8d724486544bbb87d1e28c4569530463238d9307f697044daf59592e1",
+      "diagnostic_only": true,
+      "passed": 518,
+      "target": "test3",
+      "scope": "five direct Gemma files only; native ARM64 delta; benchmark excluded under P6 hold; no formal B/phase acceptance"
     }
   ]
 }

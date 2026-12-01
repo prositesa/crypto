@@ -1,0 +1,131 @@
+{
+  "format": "sync-state-push-detail-candidate.v3",
+  "status": "CANDIDATE_ONLY_NOT_APPLIED",
+  "base_commit": "034060d2041113fd5ca404c7fcac5e1b07f22fd2",
+  "observed_origin_main": "a8b7691389aa9f06d8b8f7932f63b8c93224053b",
+  "recorded_utc": "2026-12-01T11:12:54.387012+00:00",
+  "files": [
+    {
+      "path": "scripts/sync_state.py",
+      "before_git_blob": "edec7962b66c54d4fcd5f22a538ec825de524faf",
+      "before_bytes": 157511,
+      "before_sha256": "802231e0136281eb63df41ddee38a94e6f87e1077c76f62e91acf1d50d3e7906",
+      "live_before_sha256": "802231e0136281eb63df41ddee38a94e6f87e1077c76f62e91acf1d50d3e7906",
+      "live_equals_base": true,
+      "candidate_after_git_blob": "15cd92929e3d5769a6441681f3a82d3176266324",
+      "candidate_after_bytes": 159546,
+      "candidate_after_sha256": "97e0ab17b07192d3fcbf151e952ffc22258fa6ae7a672294e424641466f90791",
+      "ast_compile": "PASS",
+      "ruff_check": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "latest_live_sha256": "802231e0136281eb63df41ddee38a94e6f87e1077c76f62e91acf1d50d3e7906",
+      "latest_origin_sha256": "802231e0136281eb63df41ddee38a94e6f87e1077c76f62e91acf1d50d3e7906",
+      "latest_origin_and_live_equal_base": true,
+      "previous_candidate_after_sha256": "d70ab06f8091f24ea46abf4186c7e66d84e858d8502bc4ed2908209168ac3476"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "before_git_blob": "eced3e49f8c4866bbb41f74f3252c46726230506",
+      "before_bytes": 101143,
+      "before_sha256": "8c2adc5bd617f35b6b302c9cecbca25d80eef908bda67eef3f297d6542647aad",
+      "live_before_sha256": "8c2adc5bd617f35b6b302c9cecbca25d80eef908bda67eef3f297d6542647aad",
+      "live_equals_base": true,
+      "candidate_after_git_blob": "2ab6724edfc2e079285ad4508c4322a23430c03d",
+      "candidate_after_bytes": 115003,
+      "candidate_after_sha256": "21be4e738d60868d00eafb4120d48e990eba83e29af8746120be733f739dde1d",
+      "ast_compile": "PASS",
+      "ruff_check": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "latest_live_sha256": "8c2adc5bd617f35b6b302c9cecbca25d80eef908bda67eef3f297d6542647aad",
+      "latest_origin_sha256": "8c2adc5bd617f35b6b302c9cecbca25d80eef908bda67eef3f297d6542647aad",
+      "latest_origin_and_live_equal_base": true,
+      "previous_candidate_after_sha256": "6e8ef7931db9d4828eff3181e663b5a7f52298a679798992ba4129ea74de85c9"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\sync-state-push-detail-20261201-candidate\\sync-state-push-detail.lf.patch",
+    "bytes": 18156,
+    "sha256": "1d35372b177023dc3d5224c51adf644cca1f167824330e6f4bba2986b9ff7d0d"
+  },
+  "affected_functions": [
+    "push_refs",
+    "push_detail",
+    "_push_error_lines",
+    "_push_error_refs"
+  ],
+  "new_test_selectors": [
+    "tests/unit/scaffold/test_sync_state.py::test_push_detail_keeps_precise_remote_error_before_generic_failure",
+    "tests/unit/scaffold/test_sync_state.py::test_push_detail_prefers_actionable_error_over_remote_trace_and_support",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_keeps_its_summary_and_precise_remote_error",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_maps_errors_to_exact_rejected_refs_and_preserves_success",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_leaves_ambiguous_or_unrelated_errors_unassigned",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_preserves_quoted_valid_ref_punctuation",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_quoted_other_ref_blocks_sole_ref_fallback",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_leaves_unquoted_ambiguous_punctuation_unassigned",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_keeps_exact_unquoted_ref_with_external_colon",
+    "tests/unit/scaffold/test_sync_state.py::test_push_error_refs_preserves_unicode_inside_exact_tokens",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_unicode_other_ref_does_not_alias_ascii_sole_ref",
+    "tests/unit/scaffold/test_sync_state.py::test_push_detail_ascii_edges_preserve_trailing_unicode_ref_character",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_invalid_stderr_utf8_does_not_alias_literal_replacement_character",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_scrubs_complete_diagnostics_before_bounding",
+    "tests/unit/scaffold/test_sync_state.py::test_push_detail_preserves_existing_fallback",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_preserves_generic_summary_empty_and_success_results",
+    "tests/unit/scaffold/test_sync_state.py::test_push_refs_preserves_batch_fallback_and_timeout_policy"
+  ],
+  "reused_safety_selectors": [
+    "tests/unit/scaffold/test_sync_state.py::test_a_busy_remote_ref_is_retried_like_a_rejection",
+    "tests/unit/scaffold/test_sync_state.py::test_a_failed_code_push_is_a_failure"
+  ],
+  "semantic_scope": "Diagnostics only. Preserve porcelain status/summary. Attribute only whole refs inside a matched quote pair, preserving semicolon/comma/parentheses and every enclosed character; only punctuation OUTSIDE that pair is diagnostic suffix. Exact ordinary unquoted refs may have an external colon (not a legal Git-ref character). Other unquoted punctuation or ambiguous refs/ mentions suppress per-ref attribution including sole-ref fallback. Never assign diagnostics to successful/unrelated refs. Keep existing scrub before200char bound, fixed trace/support context precedence/fallback, batch/timeout/argv/ref/filter/deletion/force/lock policies. v3 diagnostic-only framing: stderr LF splitting, explicit ASCII whitespace token/edge framing, preservation of all non-ASCII ref code points and pre-attribution byte-preserving decoding; existing scrub/bound renders afterward. Existing stdout/status parser remains byte-identical.",
+  "protection_unchanged": [
+    "publication policy",
+    "ref ancestry",
+    "scrub patterns",
+    "state filter",
+    "25MiB file limit",
+    "deletion guards",
+    "locks",
+    "force behavior",
+    "live source/cache-state"
+  ],
+  "verification": "Static AST/compile and Ruff stdin only. No Windows pytest, product imports, push, sync, lock operation, credentials, large-file hashing, worktree, branch or commit.",
+  "remaining": "P6 owner release, root candidate adoption, official Linux regressions and qualification; candidate never applied to live files.",
+  "existing_functions_changed": [
+    "push_detail",
+    "push_refs"
+  ],
+  "other_existing_function_bodies_byte_identical": 203,
+  "in_memory_patch_application": "Every hunk applied against exact base Git lines without touching any index/worktree; candidate after SHA matched, then static assertion-format repair rebuilt the same bounded patch.",
+  "windows_tests_executed": false,
+  "latest_origin_main_snapshot": "b5653de05902b1e9a4b013655d2eb86a476fff00",
+  "final_readonly_recheck_utc": "2026-12-01T11:43:22.021197+00:00",
+  "supersedes_patch_sha256": "bac6bccb693023cdeb1c008b48d70eee0209650711ae9ce1cd6b765975521e76",
+  "supersedes_manifest_sha256": "5634064eab6611e5c553cde534be03c9479bdc1b4933571015466c6e37e91591",
+  "review_p2": {
+    "finding": "Broad strip removed legal Git ref punctuation and could misattribute refs/heads/a; to refs/heads/a.",
+    "repair": "Preserve quoted content exactly; require a matched quote pair and external-only diagnostic suffix; unquoted ambiguity yields no association.",
+    "focused_controls": [
+      "quoted legal semicolon/comma/parentheses with single/double quotes and both refs requested",
+      "quoted unrequested punctuation ref does not fall back to sole requested ref",
+      "unquoted punctuation remains unassigned with sole/both requested refs",
+      "ordinary unquoted exact ref followed by external colon remains useful"
+    ]
+  },
+  "review_unicode": {
+    "finding": "Default split/splitlines/strip can split or truncate a valid UTF-8 Git ref at NBSP/U+2028/NEL and falsely attribute its diagnostic to an ASCII-prefix ref.",
+    "repair": "Added stderr diagnostic helpers use ASCII-only framing. Non-ASCII remains inside the exact quoted/unquoted token; unknown ref text blocks sole-ref fallback. Surrogateescape avoids malformed-byte normalization into a different literal U+FFFD ref; existing scrub renders after attribution.",
+    "controls": [
+      "NBSP/U+2028/NEL exact quoted/unquoted diagnostic tokens",
+      "Unicode other-ref vs sole ASCII requested ref",
+      "Unicode trailing-ref edge is preserved with ASCII CRLF/space/tab trim",
+      "malformed stderr byte cannot alias a valid literal replacement-character ref"
+    ],
+    "stdout_scope": "No change or claim concerning existing stdout ref transport parsing; exact Unicode diagnostic helper and unrelated ASCII requested-ref controls isolate this fix."
+  }
+}

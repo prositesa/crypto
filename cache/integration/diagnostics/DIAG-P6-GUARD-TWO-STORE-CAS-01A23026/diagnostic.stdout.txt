@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_account_position_recovery.py tests/safebox/guard/test_temporary_risk_recheck.py::test_stale_sender_worker_intent_closes_not_sent_and_never_reuses_it tests/safebox/guard/test_shell.py::test_retired_proof_keeps_recovery_on_hold_and_actual_covered_position_owned
+....                                                                     [100%]
+4 passed in 11.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T11:40:03.312044+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 170264, "steps": {"snapshot": {"exit": 0, "seconds": 81.1, "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}", "files": 2807, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 14.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-GUARD-TWO-STORE-CAS-01A23026: pytest-B

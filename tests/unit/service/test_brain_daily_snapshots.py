@@ -593,7 +593,7 @@ def test_context_identity_port_returns_same_publisher_reader_without_measuring(
             listener = BrainStatusListener(runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000)
             service = BrainService(
                 runtime,
-                BrainServer(runtime, path=tmp_path / "identity.sock", socket_gid=os.getegid()),
+                BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=os.getegid()),
                 journal,
                 Log(),
                 status_listener=listener,

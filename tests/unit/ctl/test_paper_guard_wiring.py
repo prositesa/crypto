@@ -136,7 +136,7 @@ def _assert_profile_contract(
         wire.CeilingKey.MARGIN_MODE: wire.MarginMode.ISOLATED,
     }
     assert selected.max_risk_per_trade_fraction == D(".005")
-    assert selected.daily_loss_fraction == D(".02")
+    assert selected.daily_loss_fraction == D(".20")
     assert selected.max_leverage == 5
     assert selected.max_open_positions == 6
     assert ceilings.liquidity.min_quote_volume_24h == selected.min_quote_volume_24h

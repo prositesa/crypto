@@ -8,6 +8,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- RULES-CONFLICTS-RESOLVED-20261201 (owner Naji, recorded on this branch): ten conflicts resolved in readme-answers and RULES-PRECEDENCE. VENUE-AFTER-BINANCE-OPEN-20261201 stays open (which of OKX, Bybit, Kraken to enable after Binance). No live trading, no venue write path, no VenueLicence. Numeric loss defaults 20%/25%/BLOCK_ONLY are in the registry here; closed-trade measurement and the non-flatten trip stay on draft PR239 and are not reimplemented here.
+
+
+
 ### P5 external additions (Root Codex 01a20925 / win-naji)
 
 - REQUEST 2026-12-01 TO P6 Root (paper_financial_source.py owner): actual Maker4fbc58 SYSTEM leverage succeeds and ACK has real ID/cum0, but _observe_reception fetches FULL debts only for TRADE; exec_machine STREAM also owes VERIFY_ORDER on ACK, so the cancel guard correctly blocks. Confirmed unchanged in PR239 bcb2adc. Bounded proposed _observe_reception hunk + exact failure evidence: C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/integration/external-capabilities-20261130/maker-ack-route-proposal/{ack-verify-route.lf.patch,evidence.json} (normalized LF proposal passes git apply --check; original CRLF artifact retained). Please incorporate/validate original QUERY/FULL debt completion for all applied primary events on your current source and return its reusable successor; preserve immediate PROTECT_FILL. READ/READ active-work contention is separately captured, not waived. P5 removed its exact uncommitted proposal from the shared-owned path and freezes it; no qualification/deploy includes that hunk.
@@ -116,8 +120,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | Project simplification: seven approved scopes | Root Codex 01a20925 | Existing Claude/P6-P11 branches; after PR216/PR217 as approved | PARTIAL_ALREADY_DONE: reuse Claude PR225/main, PR205/31/217/28/44 fixes and ready data PRs232-238. Reconcile only current gaps before source work; risk/dead-code/four-doc remainder follows existing post-merge order. |
 | Phase 6 full closure | Root Codex d4ff / win-naji (successor to 01a20b61) | PR217 Draft; post-P5 risk prerequisite | RESUMED 2026-11-30; current sequence and claims in Now. Full closure authorized; user-only acts preserved. |
 | Phase 7 full closure | Root Codex 01a22e8d / win-naji | claude/p07-lane / PR204 | RESUMED 2026-12-01; tests on trader-test3/test3 only, approved scope/claims above; prior P6 acceptance remains required at formal exit. |
-| Phase 8 | Codex 01a187fc | - | After Phase 5, from AMENDMENT SIMPLIFY-P6-P7-P8-20261126; Kimi kept (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). |
-| Phases 9-20 | Codex 01a187fc | - (Phase 9: PR31) | Plans amended 2026-11-26 (TO CODEX lines above); start in dependency order after 5-8; 1-4 stay closed. |
+| Phase 8 | Codex 01a187fc | - | Built in parallel with later phases (PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201, ARCHITECTURE note of 2026-10-29). Formal exit stays after Phase 7 (M§84). Kimi kept (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). |
+| Phases 9-20 | Codex 01a187fc | - (Phase 9: PR31) | Built in parallel; formal exits stay sequential (same decision; reconciles the 2026-10-29 ARCHITECTURE note with this table). Plans amended 2026-11-26. Phases 1-4 stay closed. |
 | External-component rows P6-P8 | each phase owner | each phase PR | One row per project, three states (ADOPTED, REFERENCE_ONLY, NOT_SELECTED by the user's word); default REFERENCE_ONLY with one recorded comparison unless a measured gap needs reuse (RULES-SIMPLIFY decision 5). |
 | REMIND-USER router memory limits (user 2026-11-27) | Claude 85437152 / win-naji | - | Before the full bot runs (at the Phase 8 local-model measurement and again when everything is built): measure the resident total and give the user the verified RouterOS commands to raise trader-vps memory-high (12 GiB now; about 131 memory.high events a minute measured with nothing extra running) and balance it with the test containers' limits (16 GiB shared). |
 | HISTORY-FULL-ON-USB-20261127 (was 12M) | Claude 85437152 / win-naji | - | Binance whole 1,155 GB, OKX 12m 129.5 GB, Kraken 12m 7.6 GB measured; Bybit and whole-history sizes measuring; then one tool per venue writing to the USB disk. |
@@ -135,6 +139,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Back To Home VPN rotation: `/ip cloud print` showed the Back To Home client config including its private key; the user rotates it (disable, re-enable) when he is home. Current recorded state (user act 2026-11-26): back-to-home-vpn 192.168.216.1/24, rule "VPS: SSH from Back To Home" 192.168.216.0/24 -> 172.31.0.2-.5 tcp/22, before "VPS: SSH from the laptop only".
 - Provider sign-ins: every AI subscription (Kimi included) and every exchange key, entered by the user through the portal in one session at the end (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
 - LIVE / GO LIVE, paid requests and credential entry stay the user's.
+- VENUE-AFTER-BINANCE-OPEN-20261201: which of OKX, Bybit or Kraken to enable after Binance. Futures stay the default. Do not enable those venues or open a VenueLicence until he chooses.
 - RouterOS changes: container start/stop (trader-test containers after a reboot), network, and any deletion of old container definitions/roots.
 - Decision still with the data owner/user: disk use near the free-space floor (ALL-TRADES-ALL-VENUES). P5 H5/per-role decisions are accepted in its published ledger.
 

@@ -1,5 +1,29 @@
 > **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
 
+## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
+
+The owner (Naji) resolved the conflicting rules the same day. Each item is the latest explicit decision and wins over the sources it names. The software live lock stays: GO LIVE and live writes stay refused until `phase_gate` holds passed rows for phases 1 to 19 (RD-Q-03). The AI never sends orders: the Risk Engine approves and the Execution Engine alone sends. This decision opens no venue write path and no VenueLicence gate.
+
+1. RISK-CEILING-INSIDE-USER-20261201. The AI sets its RiskLimitSet only inside a hard ceiling the user sets. It may tighten inside that ceiling and can never exceed or loosen the user's ceiling. This supersedes the reading of UD-17, RD-Q-06 and RD-Q-10 that the AI may loosen with no numeric cap; the RISK_PORTFOLIO RK-01 and RK-08 residuals that a permissive authored set is enforced until STOP LIVE; and any ARCHITECTURE wording of an "AI-authored RiskLimitSet" that let the AI set the ceiling. M§10, M§25 and M§38 stay in force: the ceiling is the user's, the Risk Engine is authoritative, and research does not modify live risk limits. The `risk.limits.*` keys stay class H with AI reach NEVER. Where the engine compares a working value with the user limit, the effective value is the tighter of the two.
+
+2. LIVE-PATH-PAPER-SHADOW-LADDER-20261201. The path to real money is paper, then shadow, then the automatic capital ladder at 10%, 25%, 50% and 100% (FIRST-LIVE-EVIDENCE-20261113, LIVE-CAPITAL-LADDER-AUTO-20261126). This strikes RK-X01 and the RK-04 residual that said full live from the first run with no staged allocation. README RD-S-06 and the ARCHITECTURE CONTROLLED_LIVE row follow this path. The software live lock is unchanged.
+
+3. Reconfirmation of RISK-LIMITS-USER-20261127. Daily loss is 20% on closed trades only. Max drawdown is 25%. A breach stops new entries (BLOCK_ONLY) and does not flatten. The registry defaults are those three values. Draft PR 239 already carries the closed-trade measurement and the drawdown trip that does not flatten; this record does not reimplement that engine work and does not edit PR 239.
+
+4. VENUES-FOUR-FUTURES-DEFAULT-20261201. The documents name four venues: Binance, OKX, Bybit and Kraken, with futures as the default (USDT- and USDC-margined perpetual futures; FUTURES-ONLY-BUILD-20261127). This replaces the Binance-only wording in UD-05, the README opening and RD-S-06. VENUE-AFTER-BINANCE-OPEN-20261201 is still open: the owner has not chosen which venue to enable after Binance. OKX, Bybit and Kraken trading stay disabled.
+
+5. SHADOW-PARALLEL-PAPER-20261201. SHADOW is parallel paper only and never touches the real account. It sends no order, no `order/test` and no listenKey, and it does not read the real account. This fixes AR-P-13 and aligns LEARNING_RESEARCH and the M§53 row in RULES-PRECEDENCE.
+
+6. VOID-SOAK-GATES-STRUCK-20261201. Struck as product gates, and no longer written as current exit criteria: AR-P-06's 10-day entry-test days (`auth_soak_days`) and lock tests (`lockdown_violations` and the PRB lock probes as gates); AR-P-13's 7 paper soak days (`paper_soak_days`); AR-P-18's L1-L3 isolation levels and the long GO LIVE pack. They were already void as additions (RULES-PRECEDENCE, 2026-10-10). M§84 and M§85 remain: a formal exit still waits until the previous phase's tests pass.
+
+7. GOLIVE-ONE-PRESS-20261201. GO LIVE is one press of the button, with no typed phrase. The key facts stay displayed beside the button (the M§77 amendment of 2026-10-15). This fixes AR-P-17. No code or test may require the phrase LIVE TRADING CONFIRMATION.
+
+8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Phase 7 closes with Claude-only router acceptance (SIMPLIFY-P6-P7-P8). The ARCHITECTURE "AR-P-07 and AR-P-08 alignment" note no longer says the two phases share one B12 cycle of Claude, then Gemini.
+
+9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Later phases are built in parallel, and formal exits stay sequential (M§84). This reconciles the HANDOFF task table with ARCHITECTURE's note of 2026-10-29: the work may be built before its formal exit, and the exit still waits its turn.
+
+10. LINUX-NO-WINDOWS-LEFTOVERS-20261201. After the Linux/router amendment of 2026-10-15, these are not current product rules: the AR-P-06 "Job Object supervisor" (the supervisor is a Linux process tree), a Windows reading of DEPLOYMENT_DESKTOP.md, and the "off-PC alert" prohibition. Alerts go by e-mail (the decision of 2026-10-21 and DP-12). Windows paragraphs in that file stay historical and authorize nothing.
+
 ## 2026-11-30 - EXTERNAL-CAPABILITIES-ALL-VENUES-20261130
 
 The user clarified that external components should add useful capabilities absent from the bot, rather than merely reduce lines or replace existing code for speed. A concrete report was delivered before implementation. The subsequent direction to add those capabilities applies to every approved venue: Binance, Bybit, OKX and Kraken, not only the adapters where the first gaps were found. Implement consistent account-ledger/history recovery, a shared execution summary, and maker-child scheduling within the existing PAPER/SIMULATION limits. Reuse already built venue and later-phase code, preserve one financial/OMS/Store authority, exact amounts, real deadlines and native SafeBox signing. A venue-specific unsupported operation must remain explicit, not be fabricated as universal support. This does not activate LIVE, move P6 credentials/gates, introduce a second trading engine or cancel the approved P10-P13 allocations. The earlier request for a report was satisfied; it is not an invented requirement to ask again for routine implementation already directed by the user.

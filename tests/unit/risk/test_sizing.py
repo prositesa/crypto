@@ -417,7 +417,7 @@ def test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one() -> None:
 
 
 def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() -> None:
-    limit = LIMITS.max_drawdown_fraction  # 0.10; start 0.03, floor 0.25
+    limit = Decimal("0.10")  # curve fixture; the 25% ceiling is in test_risk_keys
     expect = {
         "0": Decimal(1),
         "0.03": Decimal(1),
@@ -435,7 +435,7 @@ def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() ->
 
 
 def test_the_day_streak_and_resume_brakes_switch_at_their_thresholds() -> None:
-    daily = LIMITS.daily_loss_fraction  # 0.02: the brake starts at a 1% loss
+    daily = Decimal("0.02")  # curve fixture; the 20% ceiling is in test_risk_keys
     assert day_multiplier(day_loss=Decimal("0.0099"), daily_limit=daily, method=METHOD) == 1
     assert day_multiplier(day_loss=Decimal("0.01"), daily_limit=daily, method=METHOD) == (
         Decimal("0.5")

@@ -720,7 +720,7 @@ Brain-provider terms used by Phases 7 and 8 (ALIGNED 2026-10-29; brain plan B5, 
 - official sign-in relay: the vendor's own login command run in a pseudo-terminal in the trader-brain container and relayed by the portal (`claude auth login`; agy's paste code from accounts.google.com); the program writes only the pasted code and refuses a password prompt or a host outside the allowed list.
 - status probe: the CLI's own status command, read without spending quota (`claude auth status`, whose `authMethod` must be `claude.ai`); agy has none.
 - canary: a two-field call answering {"ok": true, "echo": "<nonce>"}, run after sign-in, after a version change, after a quota reset, on the user's click or daily when idle; the only health check of agy.
-- PREDICTION record: the journal record of one brain's forecast answer (`trader_domain.brain_records`); Phase 7 and Phase 8 acceptance asks for one router cycle with PREDICTION records from Claude, then Gemini.
+- PREDICTION record: the journal record of one brain's forecast answer (`trader_domain.brain_records`). Phase 7 closes on Claude-only router acceptance (P7-CLAUDE-ONLY-ACCEPTANCE-20261201). Phase 8's acceptance is its own providers.
 - single repair: at most one repair call for a schema-breaking answer, carrying the exact validator message (brain plan C24); the runner itself never retries.
 - abstention: a schema-breaking answer whose repair also fails counts as that brain's abstention for that round only; the brain stays in the discussion.
 - seat fallback: the seat of an abstaining brain may pass to the next brain for the role, so the opportunity is not lost; no brain, Gemini included, ever decides alone, because the moderator decides after the debate rounds (readme-answers 2026-10-15).

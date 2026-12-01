@@ -30,7 +30,7 @@ class CodeConstants:
     live_authorized_at_start: bool = False  # D-15: false after every start and restart
     ceiling_at_start: Rung = Rung.SHADOW  # D-14, AR-M-01
     withdrawals_permitted: bool = False  # INV-15, M§56: no code path for withdrawals or transfers
-    second_factor_exists: bool = False  # RD-Q-19: GO LIVE is the typed phrase only
+    second_factor_exists: bool = False  # one GO LIVE press; no typed phrase (M§77)
     primary_ui: str = "WEB_LOCAL"  # DP-02, RD-Q-40: local web UI; PySide6 is an optional shell
     dashboard_bind_host: str = "127.0.0.1"  # D-03, SC-D11 (1): loopback only, never 0.0.0.0
     margin_type: str = "ISOLATED"  # INV-14

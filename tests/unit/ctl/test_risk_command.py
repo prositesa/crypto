@@ -76,10 +76,10 @@ ENTRY: Final = Path(risk.__file__).resolve().with_name("entry.py")
 OUTSIDE_KEY: Final = LIMIT_PREFIX + "agg.one_venue_per_underlying"
 CANARY: Final = "CANARYc0ffee5a1t"
 """A value text that a refusal must never echo (it appears in no legitimate output)."""
-DEFAULT_HASH: Final = "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459"
+DEFAULT_HASH: Final = "576378611e0cb51d0c7ef8ee709ba8c5e3ceb24b92edd282a82c8af646931aa1"
 CEILING_HASH: Final = "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca"
 STEPS_HASH: Final = "9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e"
-JSON_SHA256: Final = "77a555c38fb01187aa3a7cf5e9627105c959ac4953e8be5766159a055a86e66f"
+JSON_SHA256: Final = "7e84e85836dcccd55e9e2a71e294e51d395e6e6c3e554224bc5daedd69ab54d2"
 SUBPROCESS_TIMEOUT_S: Final = 120
 _DEFAULT: Final = LimitSetStatus.REGISTRY_DEFAULT
 
@@ -202,13 +202,13 @@ RISK LIMITS (no key, nothing sent, nothing stored)
 valid for SIMULATION and PAPER only
 label: proposed default, not financial advice, to be calibrated
 status: REGISTRY_DEFAULT
-limit set sha256: b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459
+limit set sha256: 576378611e0cb51d0c7ef8ee709ba8c5e3ceb24b92edd282a82c8af646931aa1
 
 M77 BLOCK (what the LIVE TRADING CONFIRMATION shows)
   risk per trade              0.005 (0.5%)
   maximum exposure            1.5 (150%) of equity, gross
   leverage                    5x
-  daily loss limit            0.02 (2%)
+  daily loss limit            0.20 (20%)
   withdrawal permission       from exchange status (trader-ctl exchange status)
 
 LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
@@ -238,9 +238,9 @@ LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
   risk.limits.min_liq_sigma_multiple                      4.0
   risk.limits.min_liq_distance_fraction                   0.08 (8%)
   risk.limits.allowed_margin_types                        ISOLATED
-  risk.limits.daily_loss_fraction                         0.02 (2%)
-  risk.limits.max_drawdown_fraction                       0.10 (10%)
-  risk.limits.drawdown_breach_action                      FLATTEN
+  risk.limits.daily_loss_fraction                         0.20 (20%)
+  risk.limits.max_drawdown_fraction                       0.25 (25%)
+  risk.limits.drawdown_breach_action                      BLOCK_ONLY
   risk.limits.loss_velocity_fraction                      0.015 (1.5%)
   risk.limits.loss_velocity_window_s                      3600
   risk.limits.max_consecutive_losses                      10
@@ -375,7 +375,7 @@ def test_the_json_render_is_pinned_and_says_the_same() -> None:
         "risk_per_trade": {"value": "0.005", "percent": "0.5"},
         "max_exposure": {"value": "1.5", "percent": "150"},
         "leverage_cap": 5,
-        "daily_loss": {"value": "0.02", "percent": "2"},
+        "daily_loss": {"value": "0.20", "percent": "20"},
         "withdrawal_permission": "from exchange status",
     }
     assert [entry["key"] for entry in document["limits"]] == list(LIMIT_KEYS)

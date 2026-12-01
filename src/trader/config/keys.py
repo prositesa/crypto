@@ -1661,21 +1661,20 @@ RISK_ALLOWED_MARGIN_TYPES: Final[Key[tuple[MarginType, ...]]] = Key(
 # Loss limits and the kill switch.
 RISK_DAILY_LOSS_FRACTION: Final = _share_key(
     "risk.limits.daily_loss_fraction",
-    default="0.02",
-    reason="4R at full size, 8R at bootstrap; a latch released at 00:00 UTC (plan decision D-06)",
+    default="0.20",
+    reason="RISK-LIMITS-USER-20261127: per-venue closed net results only; UTC-day latch",
 )
 RISK_MAX_DRAWDOWN_FRACTION: Final = _share_key(
     "risk.limits.max_drawdown_fraction",
-    default="0.10",
-    reason="Measured from the high-water mark of the marked equity",
+    default="0.25",
+    reason="RISK-LIMITS-USER-20261127: per-venue flow-adjusted high-water mark",
 )
 RISK_DRAWDOWN_BREACH_ACTION: Final = enum_key(
     "risk.limits.drawdown_breach_action",
     DrawdownAction,
-    default=DrawdownAction.FLATTEN,
+    default=DrawdownAction.BLOCK_ONLY,
     source=_labelled(
-        "Survival first; the user may choose BLOCK_ONLY (readme-answers 'Phase 4 plan and its "
-        "defaults')"
+        "RISK-LIMITS-USER-20261127: block new risk; retain open positions and their protection"
     ),
 )
 RISK_LOSS_VELOCITY_FRACTION: Final = _share_key(

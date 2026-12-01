@@ -195,6 +195,30 @@ class GuardJobs(Protocol):
 # --- the per-venue parts made here ------------------------------------------------------------
 
 
+@runtime_checkable
+class VenueClockPort(Protocol):
+    """The actual venue clock owner consumed by staged startup."""
+
+    @property
+    def venue(self) -> VenueId: ...
+
+    @property
+    def clock(self) -> Clock: ...
+
+    @property
+    def policy(self) -> ClockOffsetPolicy: ...
+
+    async def round(self) -> OffsetEstimate: ...
+
+    def estimate(self) -> OffsetEstimate: ...
+
+    def usable(self) -> bool: ...
+
+    def skew(self) -> bool: ...
+
+    def wall_step(self) -> None: ...
+
+
 class VenueClockGate:
     """K3 of ONE venue (P5 PLAN lines 819-824; AMENDMENT 4 E11): its own estimator and alarm.
 
@@ -214,12 +238,21 @@ class VenueClockGate:
         if type(venue) is not VenueId or type(policy) is not ClockOffsetPolicy:
             raise ValueError("VENUE_CLOCK_REFUSED")
         self._venue = venue
+        self._clock = clock
         self._source = source
         self._estimator = ClockOffsetEstimator(clock, policy)
 
     @property
     def venue(self) -> VenueId:
         return self._venue
+
+    @property
+    def clock(self) -> Clock:
+        return self._clock
+
+    @property
+    def policy(self) -> ClockOffsetPolicy:
+        return self._estimator.policy
 
     @property
     def estimator(self) -> ClockOffsetEstimator:
@@ -475,7 +508,7 @@ class VenueParts:
 
     venue: VenueId
     governor: RateGovernor
-    clock: VenueClockGate
+    clock: VenueClockPort
     accounts: RetainedAccountReader
     breaker: VenueBreaker
     io: VenueIo
@@ -511,7 +544,7 @@ class VenueBundle:
 
     venue: VenueId
     governor: RateGovernor
-    clock: VenueClockGate
+    clock: VenueClockPort
     accounts: RetainedAccountReader
     breaker: VenueBreaker
     io: VenueIo
@@ -622,6 +655,8 @@ class VenueStageSpec:
     time_source: AsyncTimeSource
     stream: VenueStream
     clock_alarm_ms: int | None = None
+    clock_gate: VenueClockPort | None = None
+    clock_policy: ClockOffsetPolicy | None = None
     trip_count: int = UNKNOWN_TRIP_COUNT
     trip_window_s: int = UNKNOWN_TRIP_WINDOW_S
     seed: Mapping[RiskBook, AccountState] = field(default_factory=dict)
@@ -1111,12 +1146,39 @@ def _make_parts(
     locks: VenueLocks,
 ) -> VenueParts:
     """One venue's parts, made once (both builders call this at the same position)."""
+    staged = spec if isinstance(spec, VenueStageSpec) else None
+    owned_gate = None if staged is None else staged.clock_gate
+    if owned_gate is None:
+        if staged is not None and staged.clock_policy is not None:
+            raise ValueError("VENUE_CLOCK_OWNER_REQUIRED")
+        venue_clock: VenueClockPort = VenueClockGate(
+            venue=spec.venue, clock=clock, source=spec.time_source, policy=_clock_policy(spec)
+        )
+    else:
+        if staged is None:
+            raise ValueError("VENUE_CLOCK_OWNER_REQUIRED")
+        policy = staged.clock_policy
+        expected_alarm = (
+            DEFAULT_CLOCK_ALARM_MS[spec.venue]
+            if spec.clock_alarm_ms is None
+            else spec.clock_alarm_ms
+        )
+        if (
+            not isinstance(owned_gate, VenueClockPort)
+            or owned_gate.venue is not spec.venue
+            or owned_gate.clock is not clock
+            or type(policy) is not ClockOffsetPolicy
+            or owned_gate.policy != policy
+            or type(expected_alarm) is not int
+            or expected_alarm <= 0
+            or policy.offset_alarm_ms != expected_alarm
+        ):
+            raise ValueError("VENUE_CLOCK_OWNER_CHANGED")
+        venue_clock = owned_gate
     return VenueParts(
         venue=spec.venue,
         governor=governor,
-        clock=VenueClockGate(
-            venue=spec.venue, clock=clock, source=spec.time_source, policy=_clock_policy(spec)
-        ),
+        clock=venue_clock,
         accounts=RetainedAccountReader(
             venue=spec.venue,
             clock=clock,

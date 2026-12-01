@@ -3033,6 +3033,91 @@ def _root_role_remove_marker(
     os.fsync(directory)
 
 
+_P6_CGROUP_RECORD_LIMIT: Final = 4096
+_P6_CGROUP_ID_FIELDS: Final = 5
+
+
+def _p6_owned_cgroup_absent(parent: int, name: str, expected: tuple[int, ...]) -> None:
+    """An already retired exact child group must remain absent under the held parent."""
+    info = os.fstat(parent)
+    identity = (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+    if identity != expected:
+        raise InfraError("P6 cgroup parent identity changed")
+    try:
+        os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise InfraError("P6 owned cgroup retirement unproved")
+
+
+def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
+    """Independently check the recorded exact owned cgroup, if one was created."""
+    try:
+        fd = os.open(
+            "p6-engine-cgroup-owner.json",
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=directory,
+        )
+    except FileNotFoundError:
+        return
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid) != (0, 0)
+            or info.st_nlink != 1
+            or info.st_mode & 0o222
+            or not 0 < info.st_size <= _P6_CGROUP_RECORD_LIMIT
+        ):
+            raise InfraError("P6 cgroup owner record refused")
+        chunks = bytearray()
+        while len(chunks) < info.st_size:
+            part = os.read(fd, info.st_size - len(chunks))
+            if not part:
+                raise InfraError("P6 cgroup owner record truncated")
+            chunks.extend(part)
+        raw = bytes(chunks)
+        if _p6_public_identity(os.fstat(fd)) != _p6_public_identity(info) or _p6_public_identity(
+            os.stat("p6-engine-cgroup-owner.json", dir_fd=directory, follow_symlinks=False)
+        ) != _p6_public_identity(info):
+            raise InfraError("P6 cgroup owner record changed")
+        record = json.loads(raw)
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup("P6 cgroup record cleanup", [primary, cleanup]) from None
+            raise
+    if (
+        type(record) is not dict
+        or set(record) != {"format", "run", "name", "parent", "group"}
+        or record["format"] != "p6.engine-cgroup-owner.v1"
+        or record["run"] != run
+        or record["name"] != "p6-engine-" + run[-32:]
+        or type(record["parent"]) is not list
+        or len(record["parent"]) != _P6_CGROUP_ID_FIELDS
+        or any(type(value) is not int for value in record["parent"])
+        or type(record["group"]) is not list
+        or len(record["group"]) != _P6_CGROUP_ID_FIELDS
+        or any(type(value) is not int for value in record["group"])
+        or _role_canonical(record) != raw
+    ):
+        raise InfraError("P6 cgroup owner record binding refused")
+    parent = os.open("/sys/fs/cgroup", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        _p6_owned_cgroup_absent(parent, record["name"], tuple(record["parent"]))
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(parent)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup("P6 cgroup parent cleanup", [primary, cleanup]) from None
+            raise
+
+
 class _RootRoleFence:
     """One native Root marker, owned before effects and never cleared by a report bool."""
 
@@ -3127,6 +3212,7 @@ class _RootRoleFence:
         if capabilities:
             if scope.directory is None:
                 raise InfraError("P6 capability scope retired")
+            _p6_engine_fence_cgroup(scope.directory, scope.run)
             for name in ("p6-capabilities-mount", "p6-engine-prerequisite-mount"):
                 try:
                     os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
@@ -5235,6 +5321,8 @@ def _p6_public_identity(info: os.stat_result) -> tuple[int, ...]:
         info.st_dev,
         info.st_ino,
         info.st_mode,
+        info.st_uid,
+        info.st_gid,
         info.st_nlink,
         info.st_size,
         info.st_mtime_ns,
@@ -12315,6 +12403,7 @@ def p6_native_engine_prerequisite_findings(result: Mapping[str, Any]) -> list[st
     egress = facts.get("egress")
     if (
         facts.get("cleanup") != "COMPLETE"
+        or facts.get("namespace_cleanup") != "RETIRED_AFTER_OWNED_DESCENDANTS"
         or facts.get("private_net") != "CREATED"
         or facts.get("private_cgroup") != "CREATED"
         or facts.get("cgroup_cleanup") != {"status": "REMOVED"}

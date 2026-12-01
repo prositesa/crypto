@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import io
+import os
 import re
 import tarfile
 from pathlib import Path
@@ -56,14 +57,31 @@ def test_courier_streams_exact_public_file_and_refuses_mutation(
         gate._p6_engine_add_public(archive, tmp_path, name, len(data), pin)
 
 
+def test_fence_checks_actual_owned_group_absence(tmp_path: Path) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        info = os.fstat(parent)
+        identity = (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+        name = "p6-engine-" + "a" * 32
+        gate._p6_owned_cgroup_absent(parent, name, identity)
+        os.mkdir(name, dir_fd=parent)
+        with pytest.raises(gate.InfraError, match="retirement unproved"):
+            gate._p6_owned_cgroup_absent(parent, name, identity)
+        os.rmdir(name, dir_fd=parent)
+        gate._p6_owned_cgroup_absent(parent, name, identity)
+    finally:
+        os.close(parent)
+
+
 def test_embedded_bootstrap_closes_large_exception_to_two_fixed_inputs() -> None:
     tree = ast.parse(gate._ROOT_ROLE_START)
     selected = [
         node
         for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name in {"engine_payload_rows", "rows_ok"}
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {"path_ok", "engine_payload_rows", "rows_ok"}
     ]
-    assert len(selected) == 2
+    assert len(selected) == 3
     scope: dict[str, Any] = {"hashlib": hashlib, "re": re}
 
     def refuse() -> None:
@@ -119,6 +137,7 @@ def _result() -> dict[str, Any]:
             "python_version": "3.14.8",
             "observations": {
                 "cleanup": "COMPLETE",
+                "namespace_cleanup": "RETIRED_AFTER_OWNED_DESCENDANTS",
                 "private_net": "CREATED",
                 "private_cgroup": "CREATED",
                 "cgroup_cleanup": {"status": "REMOVED"},

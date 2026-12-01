@@ -509,21 +509,11 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
                 daemon.close()
             except BaseException as error:  # noqa: BLE001 -- Attempt unmount as well.
                 failures.append(error)
-        if cgroup_mounted:
-            try:
-                _syscall(libc, "umount2", b"/sys/fs/cgroup", 0)
-            except OSError as error:
-                failures.append(error)
-        for directory in reversed(private_mounts):
-            try:
-                _syscall(libc, "umount2", directory, 0)
-            except OSError as error:
-                failures.append(error)
-        if mounted:
-            try:
-                _syscall(libc, "umount2", os.fsencode(path), 0)
-            except OSError as error:
-                failures.append(error)
+        # The original outer _RoleChildren is the only owner able to prove ALL
+        # descendants retired. Do not attempt unmount while they may still be
+        # alive: its successful retirement proves this private namespace exited.
+        if mounted or cgroup_mounted or private_mounts:
+            observations["namespace_cleanup"] = "PENDING_OWNED_DESCENDANT_RETIREMENT"
         if failures:
             observations["cleanup"] = "DEBT"
             observations["cleanup_errors"] = [

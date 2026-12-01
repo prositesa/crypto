@@ -1180,3 +1180,8 @@ Commit small and record actual progress, checks, evidence, remaining work and th
 ## 2026-10-27 — Parallel delivery groups and phase ownership
 
 The user confirms ROOT delivers phases5-16 and Kimi delivers17-20, accepting three parallel ROOT groups:5,6-10,11-16. Close and merge actually completed scopes with their required acceptance/review/source identity; keep full phase completion honest. The requested completion deadline does not waive plan scope, phase gates, secret isolation, verified merges/deployment or LIVE/paid-request gates. Existing shared cache/memory/HANDOFF and disjoint file ownership remain mandatory. Earlier portal-only ownership is expanded to17-20; currently claimed ROOT Linux/runtime foundation files stay owned until a concrete qualified handoff to prevent concurrent edits.
+
+
+## 2026-12-01 - P11-CONTINUE-TEST3-20261201
+
+The user directs Codex to continue Phase 11 with the latest updates, read its relevant plans/decisions/evidence, and borrow `test3` if needed. Resume PR28/codex/p11-position-management, preserving audit fixes and composing the newer maintained Phase 11 lane and saved repairs. Necessary native checks may use `test3` (`trader-test3`, 172.31.0.5) after Linux x86, sharing with Phase 8 under the official target lock: one job per target and at most three router jobs overall. Preserve active/held runs, source leases and historical evidence. This supersedes the earlier pause on P11 source/check work; formal phase exits retain their dependency order and required evidence. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts.

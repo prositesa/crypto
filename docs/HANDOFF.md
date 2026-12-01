@@ -1,5 +1,8 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
 
+- P11 RESUMED/CLAIM 2026-12-01 (Root Codex ef34 / win-naji, successor to Codex 01a187fc): continue PR28/codex/p11-position-management from audited a45f6b24a00642a5383e6930a8e20b082760d02d under P11-CONTINUE-TEST3-20261201. Own P11 positions runtime, plans/review, manage vocabulary/evaluation and direct tests/evidence. Compose current main, p11-lane and four r6 successors preserving audit fixes. P9 management-brain prerequisite and P6 Store/Risk/OMS/service/native leases stay held. Native test3 may be borrowed after x86 only when free under the official lock, sharing with P8. Remaining list: docs/evidence/phase-11/report.md; no phase acceptance claimed.
+
+
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now.
 

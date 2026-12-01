@@ -29,6 +29,23 @@ The names/evidence/mutation mapping in [exit-checks-proposed.md](exit-checks-pro
 is a proposal only. It records no phase-gate results; exact-name presentation and
 registration remain at closure under EXIT-NAMES-P7-P8-20261113.
 
+The independent prepared-runner boundary proof is now on source `2cc28ea117e`
+(test-only commit `e77c8c307e`, including main `2dc40dfe62`). Official Linux x86 B
+passed all six cases; A is NOT_REQUIRED and launched no tests. Exact clean/unchanged
+receipts, verified archives and owned frozen cleanup are recorded in
+`prepared-runner-boundary-e77-evidence.json`. The cases keep uninstalled/injected
+prepared specs from execution and keep HOME variables bound to their explicit
+account home. They change no production, policy or runtime admission.
+
+P6-released registry candidate `78f8d1c03b`, based on Root `8af73e8290`, defines
+the same ten P8 names plus unchanged COMMON3. Independent source review is CLOSED0;
+the official Linux x86 diagnostic passed 69 gate/Settings/LIVE controls, with no
+skips or deselections. This is DIAGNOSTIC_NOT_QUALIFYING and records no gate rows
+or operational approval. The bounded patch and source-byte preservation are in
+`exit-registry-78f8-evidence.json`; final presentation and real acceptance remain
+with closure. All existing registry rows, financial/default values and LIVE are
+unchanged.
+
 The independent readiness audit added six finite local-role preparation cases in
 `tests/fixtures/ollama/local-role-workload.json`, consumed through the original
 request/pack codecs and `parse_output` validator. BP2 cards keep their candidate

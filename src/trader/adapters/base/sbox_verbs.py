@@ -696,6 +696,7 @@ class StreamItem:
     segment: ContractVenue | None = None
     state: str | None = None
     generation: int | None = None
+    received_mono_ns: int | None = None
 
 
 def attach_body(venue: VenueId) -> bytes:
@@ -1181,7 +1182,7 @@ class StreamHub:
         for subscription in tuple(self._subscribers.get(venue, ())):
             subscription.put(item)
 
-    def _dispatch_guard(self, payload: dict[str, object]) -> None:
+    def _dispatch_guard(self, payload: dict[str, object]) -> None:  # noqa: C901, PLR0912 -- One validated guard publication.
         if payload == {"subscribed": True} and type(payload["subscribed"]) is bool:
             if self._guard_pending is None:
                 raise VerbRefusedError("SBOX_GUARD_NOT_ASKED")
@@ -1211,6 +1212,13 @@ class StreamHub:
         else:
             raise VerbRefusedError("SBOX_GUARD_FACTS_REFUSED")
         with self._guard_publication_lock:
+            if facts is not None:
+                received_mono_ns = self._clock.monotonic_ns()
+                if type(received_mono_ns) is not int or received_mono_ns < 0:
+                    raise VerbRefusedError("SBOX_GUARD_RECEIPT_CLOCK_REFUSED")
+                item = StreamItem(
+                    StreamItemKind.FRAME, text=item.text, received_mono_ns=received_mono_ns
+                )
             self._guard_latest = facts
             self._guard_latest_item = item if facts is not None else None
             for subscription in tuple(self._subscribers.get(None, ())):

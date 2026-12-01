@@ -85,6 +85,18 @@ class NativeGuardFacts:
                 raise GuardUnavailable("guard facts unavailable")
             return facts
 
+    def facts_with_receipt(self) -> tuple[GuardFacts, int]:
+        """The same current frame and its Core monotonic receive time, not its source age."""
+        subscription = self._subscription
+        if subscription is None:
+            raise GuardUnavailable("guard facts unavailable")
+        with self._hub._guard_publication_lock, subscription._revision_guard:  # noqa: SLF001
+            facts = self.facts()
+            item = self._hub._guard_latest_item  # noqa: SLF001 -- Same locked publication.
+            if item is None or type(item.received_mono_ns) is not int:
+                raise GuardUnavailable("guard frame receipt unavailable")
+            return facts, item.received_mono_ns
+
     def ceilings(self) -> CeilingView:
         subscription = self._subscription
         if subscription is None:

@@ -32,12 +32,19 @@ from trader_domain.brain_outputs import schema_bytes
 from trader_domain.brain_records import (
     AiDispatchRecord,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     CandidateRecord,
     CheckpointRecordV2,
     RecordKind,
 )
 from trader_domain.brain_specs import CLAUDE_SPEC
-from trader_domain.brain_wire import BrainInvocationV1, CallPurpose, LinkVerb, request_sha256
+from trader_domain.brain_wire import (
+    BrainInvocationV1,
+    BrainInvocationV2,
+    CallPurpose,
+    LinkVerb,
+    request_sha256,
+)
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_S, ManualClock
 
@@ -125,16 +132,17 @@ def test_real_scope_and_durable_debit_produce_one_bound_context(tmp_path: Path, 
         debit = dispatch(job, clock)
         debit_entry = journal.append(debit)
         result = producer.produce(job, session(Channel(journal), clock), debit)
-        assert type(result) is BrainInvocationV1
+        assert type(result) is BrainInvocationV2
         assert result.context.scope_record_hash == scope.record_hash
         assert result.context.dispatch_record_hash == debit_entry.record_hash
+        assert result.context.expected_charter_sha256 == debit.charter_sha256
         assert result.context.request_sha256 == request_sha256(job.request)
         assert result.context.episode_id == job.episode_id
         assert result.output_schema_json == schema_bytes(job.request.output_schema_id).decode(
             "ascii"
         )
         record = journal.replay()[-1].record
-        assert type(record) is AiInvocationRecord
+        assert type(record) is AiInvocationRecordV3
         assert record.context == result.context
         assert "user_text" not in record.body()
         assert "schema_json" not in record.body()
@@ -142,7 +150,7 @@ def test_real_scope_and_durable_debit_produce_one_bound_context(tmp_path: Path, 
         with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
             producer.produce(job, session(Channel(journal), clock), debit)
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as restored:
-        records = [e.record for e in restored.replay() if type(e.record) is AiInvocationRecord]
+        records = [e.record for e in restored.replay() if type(e.record) is AiInvocationRecordV3]
         assert len(records) == 1
         assert records[0].context == result.context
         with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
@@ -176,7 +184,10 @@ def test_closed_scope_cannot_authorize_an_invocation(tmp_path: Path, terminal: R
         journal.append(samples[terminal])
         with pytest.raises(RuntimeRefusedError):
             CoreInvocationProducer(journal, clock).check(job)
-        assert not any(type(e.record) is AiInvocationRecord for e in journal.replay())
+        assert not any(
+            isinstance(e.record, (AiInvocationRecord, AiInvocationRecordV3))
+            for e in journal.replay()
+        )
 
 
 def test_existing_debit_cannot_be_bound_to_a_different_native_prompt(tmp_path: Path) -> None:
@@ -276,7 +287,10 @@ def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(
                     await asyncio.wait_for(future, 1)
                 assert channel.sent.empty()
                 assert runtime.budget.view(P).hour == 0
-                assert not any(type(e.record) is AiInvocationRecord for e in journal.replay())
+                assert not any(
+                    isinstance(e.record, (AiInvocationRecord, AiInvocationRecordV3))
+                    for e in journal.replay()
+                )
                 await runtime.close()
 
     asyncio.run(run())

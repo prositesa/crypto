@@ -42,11 +42,13 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     BrainAdminRecord,
     JournalEntry,
     RecordKind,
 )
 from trader_domain.brain_wire import (
+    BrainInvocationV2,
     LinkVerb,
     NativeBrainInvocation,
     SignInEvent,
@@ -170,7 +172,7 @@ def lineage(journal: BrainJournal) -> tuple[JournalEntry, JournalEntry]:
     entries = journal.replay()
     return (
         next(entry for entry in entries if type(entry.record) is AiDispatchRecord),
-        next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+        next(entry for entry in entries if type(entry.record) is AiInvocationRecordV3),
     )
 
 
@@ -223,9 +225,11 @@ def login_lineage(
 
 @pytest.mark.parametrize("discussion", [False, True])
 def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussion: bool) -> None:
+    """Current DECISION raw8 agrees; separate original V1 literal byte controls stay intact."""
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
         frame = produced(journal, clock, discussion=discussion)
+        assert isinstance(frame, BrainInvocationV2)
         native = frame.context
         vocab = runner_oracle.CallKind if discussion else runner_oracle.RunKind
         explicit = runner_oracle.CallContext(
@@ -237,12 +241,22 @@ def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussi
             request=frame.request,
             schema_json=frame.output_schema_json,
             probe_only=native.probe_only,
+            expected_charter_sha256=native.expected_charter_sha256,
         )
         actual = context.raw_call_bytes(frame)
         assert actual == runner_oracle.encode_call_payload(explicit, frame.request)
         assert actual == safebox_oracle.encode_call(safebox_oracle.decode_call(actual))
         assert not actual.endswith(b"\n")
-        assert set(json.loads(actual)) == {"call_id", "episode_id", "kind", "role", "model", "body"}
+        assert set(json.loads(actual)) == {
+            "call_id",
+            "episode_id",
+            "kind",
+            "role",
+            "model",
+            "body",
+            "version",
+            "expected_charter_sha256",
+        }
 
 
 def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
@@ -277,7 +291,7 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
                 assert phases[-1] == "actual-fsync"
                 assert dispatch_entry == debit_entry
                 assert journal.replay()[-1] == invocation
-                assert type(invocation.record) is AiInvocationRecord
+                assert type(invocation.record) is AiInvocationRecordV3
                 assert invocation.record.context == frame.context
                 phases.append("published-after-fsync")
 
@@ -288,7 +302,7 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
         )
         assert phases[-1] == "published-after-fsync"
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as reopened:
-        assert type(reopened.replay()[-1].record) is AiInvocationRecord
+        assert type(reopened.replay()[-1].record) is AiInvocationRecordV3
 
 
 def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(

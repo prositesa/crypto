@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.safebox.attestd.test_execution import Accounts, Pipes
+from tests.safebox.attestd.test_execution import CALL, EPISODE, Accounts, Pipes
 from tests.safebox.attestd.test_server import MemoryWriter, Sink, admitted, service
 from tests.safebox.attestd.test_slots import profiles
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -59,19 +59,32 @@ LEGACY = (
 
 def decision() -> CallRunV2:
     return CallRunV2(
-        "call1", "episode1", wire.CallKind.FINAL, "FINAL", "gpt-test", CallBody("role", "user"), SHA
+        CALL,
+        EPISODE,
+        wire.CallKind.FINAL,
+        "FINAL",
+        "gpt-test",
+        CallBody("role", "user", "brain.decision.v1", '{"type":"object"}'),
+        SHA,
     )
 
 
 def bound(*, legacy: bool = False) -> BoundCall:
-    request = decode_call(LEGACY) if legacy else decision()
+    value = decision()
+    request = (
+        CallRun(value.call_id, value.episode_id, value.kind, value.role, value.model, value.body)
+        if legacy
+        else value
+    )
     return bind_call(request, peer_uid=1133, profiles=profiles())
 
 
 def test_v1_literal_bytes_and_v2_added_fields_have_separate_closed_encodings() -> None:
     assert type(decode_call(LEGACY)) is CallRun
     assert encode_call(decode_call(LEGACY)) == LEGACY
-    value = decision()
+    value = CallRunV2(
+        "call1", "episode1", wire.CallKind.FINAL, "FINAL", "gpt-test", CallBody("role", "user"), SHA
+    )
     expected = (
         b'{"body":{"system_text":"role","user_text":"user"},"call_id":"call1",'
         b'"episode_id":"episode1","expected_charter_sha256":"'
@@ -184,7 +197,12 @@ def test_matching_raw_unicode_and_legacy_probe_render_without_rewriting() -> Non
         assert rendered is not None
         assert rendered.charter_core == RAW
         probe = CallRun(
-            "probe1", None, RunKind.PROBE, "CANARY", "gpt-test", CallBody("role", "user")
+            "probe1",
+            None,
+            RunKind.PROBE,
+            "CANARY",
+            "gpt-test",
+            CallBody("role", "user", "brain.canary.v1", '{"type":"object"}'),
         )
         observed = asyncio.run(
             execution._render(bind_call(probe, peer_uid=1133, profiles=profiles()))

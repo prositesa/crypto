@@ -17,6 +17,9 @@ _LIMIT = 16384
 _PIPE_LIMIT = 4096
 _CLONE_NEWNS = 0x00020000
 _CLONE_NEWPID = 0x20000000
+_MS_NOSUID = 2
+_MS_NODEV = 4
+_MS_NOEXEC = 8
 _MS_REC = 16384
 _MS_PRIVATE = 1 << 18
 
@@ -81,7 +84,14 @@ def _child(path: Path, identity: tuple[int, int]) -> dict[str, Any]:  # noqa: C9
                 entry = path.lstat()
                 if not stat.S_ISDIR(entry.st_mode) or (entry.st_dev, entry.st_ino) != identity:
                     raise OSError(errno.ESTALE, "mountpoint identity")  # noqa: TRY301 -- Refusal remains in diagnostic.
-                _mount(libc, b"tmpfs", os.fsencode(path), b"tmpfs", 0, b"size=1048576,mode=0700")
+                _mount(
+                    libc,
+                    b"tmpfs",
+                    os.fsencode(path),
+                    b"tmpfs",
+                    _MS_NOSUID | _MS_NODEV | _MS_NOEXEC,
+                    b"size=1048576,mode=0700",
+                )
             except OSError as error:
                 result["tmpfs"] = _result_error(error)
             else:
@@ -145,90 +155,101 @@ def _child(path: Path, identity: tuple[int, int]) -> dict[str, Any]:  # noqa: C9
     return result
 
 
-def run(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement lifetime.
+def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement lifetime.
     control: Any,  # noqa: ANN401 -- Existing protected Root control.
     timer: int,
     signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
+    path: Path,
+    identity: tuple[int, int],
 ) -> dict[str, Any]:
-    """Run through the existing native subreaper and retain uncertainty on any failure."""
-    owner = control._RoleChildren()  # noqa: SLF001 -- The original protected subreaper.
-    base = Path(__file__).resolve().parent.parent.parent.parent
-    path = base / "p6-capabilities-mount"
-    made = False
-    info = None
-    read_fd = write_fd = -1
+    """The same fork/pipe/pidfd/subreaper transaction; path is owned by its fixed caller."""
+    owner = control._RoleChildren()  # noqa: SLF001 -- Original protected subreaper.
+    read_fd = write_fd = pidfd = cleanup = -1
     failures: list[BaseException] = []
     value: dict[str, Any] | None = None
     try:
-        path.mkdir(mode=0o700)
-        made = True
-        info = path.lstat()
-        if not stat.S_ISDIR(info.st_mode) or (
-            info.st_uid,
-            info.st_gid,
-            stat.S_IMODE(info.st_mode),
-        ) != (0, 0, 0o700):
-            raise RuntimeError("capability directory refused")
         read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
         pid = os.fork()
         if pid == 0:
             try:
                 os.close(read_fd)
                 payload = json.dumps(
-                    _child(path, (info.st_dev, info.st_ino)), sort_keys=True, separators=(",", ":")
+                    _child(path, identity), sort_keys=True, separators=(",", ":")
                 ).encode("ascii")
                 if len(payload) > _PIPE_LIMIT:
                     os._exit(2)
                 os.write(write_fd, payload)
                 os.close(write_fd)
                 os._exit(0)
-            except BaseException:  # noqa: BLE001 -- Never return into the root parent in a child.
+            except BaseException:  # noqa: BLE001 -- Never resume the parent in a child.
                 os._exit(2)
-        os.close(write_fd)
-        write_fd = -1
+        closing, write_fd = write_fd, -1  # Never retry an ambiguous descriptor close.
+        os.close(closing)
         pidfd = os.pidfd_open(pid)
-        try:
-            ready, _, _ = select.select([timer, pidfd], [], [])
-            if timer in ready:
-                raise RuntimeError("capability deadline expired")
-            found, status = os.waitpid(pid, 0)
-            if found != pid or status != 0:
-                raise RuntimeError("capability child failed")
-            raw = os.read(read_fd, _LIMIT + 1)
-            if len(raw) > _LIMIT or os.read(read_fd, 1):
-                raise RuntimeError("capability result oversize")
-            value = json.loads(raw)
-            if type(value) is not dict:
-                raise RuntimeError("capability result refused")
-        finally:
-            os.close(pidfd)
+        ready, _, _ = select.select([timer, pidfd], [], [])
+        if timer in ready:
+            raise RuntimeError("capability deadline expired")
+        found, status = os.waitpid(pid, 0)
+        if found != pid or status != 0:
+            raise RuntimeError("capability child failed")
+        raw = os.read(read_fd, _LIMIT + 1)
+        if len(raw) > _LIMIT or os.read(read_fd, 1):
+            raise RuntimeError("capability result oversize")
+        value = json.loads(raw)
+        if type(value) is not dict:
+            raise RuntimeError("capability result refused")
     finally:
         primary = sys.exception()
         signals.retiring = True
-        for fd in (read_fd, write_fd):
+        try:
+            cleanup = control._role_containment_timer()  # noqa: SLF001 -- Existing 2s allowance.
+        except BaseException as error:  # noqa: BLE001 -- Still attempt owned retirement.
+            failures.append(error)
+        try:
+            owner.retire(cleanup)
+        except BaseException as error:  # noqa: BLE001 -- Preserve original and cleanup failures.
+            failures.append(error)
+        for fd in (read_fd, write_fd, pidfd, cleanup):
             if fd >= 0:
                 try:
                     os.close(fd)
-                except OSError as error:
+                except BaseException as error:  # noqa: BLE001 -- Attempt every descriptor once.
                     failures.append(error)
-        retired = False
-        try:
-            owner.retire(timer)
-            retired = True
-        except BaseException as error:  # noqa: BLE001 -- Preserve cancellation and every cleanup failure.
-            failures.append(error)
-        if made and retired:
-            try:
-                now = path.lstat()
-                if info is None or (now.st_dev, now.st_ino) != (info.st_dev, info.st_ino):
-                    raise RuntimeError("capability directory ownership lost")  # noqa: TRY301 -- Preserve residue.
-                path.rmdir()
-            except BaseException as error:  # noqa: BLE001 -- Preserve the owned cleanup failure.
-                failures.append(error)
         if failures:
             raise BaseExceptionGroup(
                 "capability cleanup debt", ([primary] if primary else []) + failures
             ) from None
     if value is None:
         raise RuntimeError("capability result unavailable")
+    return value
+
+
+def _retire_mountpoint(path: Path, info: os.stat_result, value: dict[str, Any]) -> None:
+    """Retain the named entry whenever the child reported an unmount debt."""
+    if value.get("cleanup") != "COMPLETE":
+        return
+    now = path.lstat()
+    if (now.st_dev, now.st_ino) != (info.st_dev, info.st_ino):
+        raise RuntimeError("capability directory ownership lost")
+    path.rmdir()
+
+
+def run(
+    control: Any,  # noqa: ANN401 -- Existing protected Root control.
+    timer: int,
+    signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
+) -> dict[str, Any]:
+    """The protected Root caller owns this fixed mountpoint, never a caller path."""
+    base = Path(__file__).resolve().parent.parent.parent.parent
+    path = base / "p6-capabilities-mount"
+    path.mkdir(mode=0o700)
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode) or (
+        info.st_uid,
+        info.st_gid,
+        stat.S_IMODE(info.st_mode),
+    ) != (0, 0, 0o700):
+        raise RuntimeError("capability directory refused")
+    value = _run_owned(control, timer, signals, path, (info.st_dev, info.st_ino))
+    _retire_mountpoint(path, info, value)
     return value

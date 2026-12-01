@@ -49,6 +49,7 @@ def test_owner_cleanup_failure_keeps_primary(
 
     class Control:
         _RoleChildren = Owner
+        _role_containment_timer = staticmethod(lambda: -1)
 
     class Signals:
         retiring = False
@@ -58,12 +59,9 @@ def test_owner_cleanup_failure_keeps_primary(
 
     signals = Signals()
     with monkeypatch.context() as patch:
-        patch.setattr(
-            capability, "__file__", str(tmp_path / "source/work/scripts/linux_p6_capabilities.py")
-        )
-        patch.setattr(capability.os, "mkdir", fail)
+        patch.setattr(capability.os, "pipe2", fail, raising=False)
         with pytest.raises(BaseExceptionGroup) as captured:
-            capability.run(Control, 3, signals)
+            capability._run_owned(Control, 3, signals, tmp_path, (1, 1))
     assert signals.retiring
     assert any(isinstance(error, FileExistsError) for error in captured.value.exceptions)
     assert any(
@@ -72,29 +70,14 @@ def test_owner_cleanup_failure_keeps_primary(
     )
 
 
-def test_uncertain_child_retirement_preserves_mountpoint(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    class Owner:
-        def retire(self, _timer: int) -> None:
-            raise OSError(errno.EIO, "retirement")
-
-    class Control:
-        _RoleChildren = Owner
-
-    class Signals:
-        retiring = False
-
-    def fail_pipe(_flags: int) -> None:
-        raise OSError(errno.EMFILE, "pipe")
-
-    monkeypatch.setattr(
-        capability, "__file__", str(tmp_path / "source/work/scripts/linux_p6_capabilities.py")
-    )
-    monkeypatch.setattr(capability.os, "pipe2", fail_pipe, raising=False)
-    with pytest.raises(BaseExceptionGroup):
-        capability.run(Control, 3, Signals())
-    assert (tmp_path / "p6-capabilities-mount").is_dir()
+def test_unmount_debt_preserves_the_owned_mountpoint(tmp_path: Path) -> None:
+    path = tmp_path / "p6-capabilities-mount"
+    path.mkdir()
+    original = path.lstat()
+    capability._retire_mountpoint(path, original, {"cleanup": "DEBT"})
+    assert path.is_dir()
+    capability._retire_mountpoint(path, original, {"cleanup": "COMPLETE"})
+    assert not path.exists()
 
 
 def test_findings_refuse_partial_and_cleanup_debt(

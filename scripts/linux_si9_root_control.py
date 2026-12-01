@@ -2027,6 +2027,11 @@ def _role_gate_window_retire(
     return failure
 
 
+def _role_containment_timer() -> int:
+    """The original single bounded native retirement allowance."""
+    return _timer(2)
+
+
 def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the fixed Gate DATA-window retirement.
     prefixes: _RolePrefixes | None,
     owner: _RoleChildren | None,
@@ -2040,7 +2045,7 @@ def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the f
     removed: list[str] = []
     try:
         try:
-            cleanup = _timer(2)  # ONE containment timer, shared across all owned retirement.
+            cleanup = _role_containment_timer()  # One timer shared across all owned retirement.
         except OSError as error:
             failure = error
         evidence_error = _role_retirement_record(prefixes, descriptors[-1], cleanup)
@@ -2121,7 +2126,16 @@ def run_p6_native_capabilities() -> dict[str, Any]:
     try:
         observations = namespace.run(sys.modules[__name__], timer, signals)
         require(not signals.interrupted)
-    finally:
+    except BaseException as primary:
+        signals.retiring = True
+        try:
+            signals.close()
+        except BaseException as cleanup:  # noqa: BLE001 -- Both failures remain visible.
+            raise BaseExceptionGroup(
+                "P6 capability signal cleanup failed", [primary, cleanup]
+            ) from None
+        raise
+    else:
         signals.retiring = True
         signals.close()
     require(_role_source_data(path) == source)

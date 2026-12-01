@@ -63,12 +63,13 @@ import secrets
 import stat
 import struct
 import sys
+import tarfile
 import zlib
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, cast
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -233,6 +234,44 @@ class ApprovedBundle:
 
 
 @dataclass(frozen=True, slots=True)
+class OllamaApprovedBundle(ApprovedBundle):
+    """Ollama IMAGE row adds original-vendor provenance; it grants no approval by itself."""
+
+    vendor_archive_bytes: int
+    vendor_archive_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class _OllamaEntry:
+    path: str
+    kind: str
+    mode: int
+    content: bytes = field(repr=False)
+    target: str | None = None
+    sha256: str | None = None
+
+    def inventory(self) -> dict[str, object]:
+        return {
+            "path": self.path,
+            "kind": self.kind,
+            "mode": f"{self.mode:04o}",
+            "bytes": len(self.content) if self.kind == "file" else 0,
+            "sha256": self.sha256,
+            "target": self.target,
+        }
+
+    def installed_row(self) -> list[object]:
+        return [
+            self.path,
+            self.kind,
+            self.mode,
+            len(self.content) if self.kind == "file" else 0,
+            self.sha256,
+            self.target,
+        ]
+
+
+@dataclass(frozen=True, slots=True)
 class VerifiedBundle:
     """Validated bytes returned by verify_bundle for this job's tree installation."""
 
@@ -240,6 +279,7 @@ class VerifiedBundle:
     version: str
     tar_sha256: str
     artifact: bytes = field(repr=False)
+    ollama_entries: tuple[_OllamaEntry, ...] = ()
 
 
 # Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
@@ -262,6 +302,45 @@ _APPROVED: Final[Mapping[tuple[str, str], ApprovedBundle]] = MappingProxyType(
 )
 
 
+_OLLAMA_KEY: Final = ("ollama", "0.40.3")
+_OLLAMA_MEMBER: Final = "artifact/ollama-linux-arm64-cpu.tar"
+_OLLAMA_SOURCE: Final = (
+    "https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst"
+)
+_OLLAMA_LOGICAL_FORMAT: Final = "trader.cli-tree.v2"
+_OLLAMA_ARTIFACT_FORMAT: Final = "ollama-cpu-tar"
+_OLLAMA_OUTPUT_CAP: Final = 512 * 1024 * 1024
+_OLLAMA_MANIFEST_FIELDS: Final = frozenset(
+    {
+        "format",
+        "provider",
+        "version",
+        "platform",
+        "source_url",
+        "artifact_path",
+        "artifact_format",
+        "artifact_bytes",
+        "artifact_sha256",
+        "member_name",
+        "binary_bytes",
+        "binary_sha256",
+        "tree_format",
+        "tree_inventory",
+        "tree_sha256",
+        "installed_tree_format",
+        "candidate_installed_tree_inventory",
+        "candidate_installed_tree_sha256",
+        "installed_tree_measured",
+        "qualification",
+        "signature_verified",
+        "executed",
+        "installed",
+        "vendor_archive_bytes",
+        "vendor_archive_sha256",
+    }
+)
+
+
 def _approved(provider: object, version: object) -> ApprovedBundle:
     if (
         type(provider) is not str
@@ -273,12 +352,24 @@ def _approved(provider: object, version: object) -> ApprovedBundle:
     row = _APPROVED.get((provider, version))
     if row is None:
         raise CliInstallError("BUNDLE_NOT_APPROVED")
+    if (provider, version) == _OLLAMA_KEY and (
+        row.artifact_member != _OLLAMA_MEMBER
+        or row.binary_name != "ollama"
+        or not 0 < row.artifact_bytes <= _OLLAMA_OUTPUT_CAP
+        or not 0 < row.tar_bytes <= _OLLAMA_OUTPUT_CAP
+        or type(getattr(row, "vendor_archive_bytes", None)) is not int
+        or getattr(row, "vendor_archive_bytes", 0) <= 0
+        or type(getattr(row, "vendor_archive_sha256", None)) is not str
+        or _SHA256_HEX.fullmatch(getattr(row, "vendor_archive_sha256", "")) is None
+    ):
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
     return row
 
 
 def _bundle_bound(row: ApprovedBundle) -> int:
     """The largest bundle a row admits: its tar, one byte per tar block and a fixed margin."""
-    return row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
+    bound = row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
+    return min(bound, _OLLAMA_OUTPUT_CAP) if row.artifact_member == _OLLAMA_MEMBER else bound
 
 
 def _gunzip(data: bytes, row: ApprovedBundle) -> bytes:
@@ -423,6 +514,162 @@ def _binding(raw: bytes, row: ApprovedBundle, provider: str, version: str) -> No
             raise CliInstallError("MANIFEST_BINDING")
 
 
+def _ollama_header(entry: _OllamaEntry) -> bytes:
+    header = tarfile.TarInfo(entry.path)
+    header.mode = entry.mode
+    header.type = {"dir": tarfile.DIRTYPE, "file": tarfile.REGTYPE, "symlink": tarfile.SYMTYPE}[
+        entry.kind
+    ]
+    header.size = len(entry.content)
+    header.linkname = entry.target or ""
+    return header.tobuf(format=tarfile.USTAR_FORMAT, encoding="ascii", errors="strict")
+
+
+def _ollama_entry(content: bytes, offset: int, path: str) -> tuple[_OllamaEntry, int]:
+    block = content[offset : offset + _BLOCK]
+    if len(block) != _BLOCK:
+        raise CliInstallError("TAR_TRUNCATED")
+    # Only the closed expected name determines kind/mode/target, never archive flags.
+    kind = (
+        "dir"
+        if path in policy.OLLAMA_CPU_DIRECTORIES
+        else "file"
+        if path in policy.OLLAMA_CPU_FILES
+        else "symlink"
+    )
+    mode = 0o555 if kind == "dir" else policy.OLLAMA_CPU_FILES[path] if kind == "file" else 0o777
+    size = _octal(block[124:136])
+    if (kind != "file" and size != 0) or (kind == "file" and size == 0):
+        raise CliInstallError("TAR_MEMBER_META")
+    end = offset + _BLOCK + size
+    if end > len(content):
+        raise CliInstallError("TAR_TRUNCATED")
+    payload = content[offset + _BLOCK : end]
+    target = policy.OLLAMA_CPU_LINKS[path] if kind == "symlink" else None
+    digest = hashlib.sha256(payload).hexdigest() if kind == "file" else None
+    entry = _OllamaEntry(path, kind, mode, payload, target, digest)
+    if block != _ollama_header(entry):
+        raise CliInstallError("TAR_MEMBER_META")
+    if kind == "symlink":
+        try:
+            policy.ollama_link_leaf(path, cast("str", target))
+        except helper.HelperError:
+            raise CliInstallError("TAR_MEMBER_META") from None
+    if kind == "file" and not path.endswith("_LICENSE"):
+        _elf_cpu(payload)
+    padded = end + (-size % _BLOCK)
+    if content[end:padded].strip(b"\0"):
+        raise CliInstallError("TAR_MEMBER_META")
+    return entry, padded
+
+
+def _ollama_entries(content: bytes, row: ApprovedBundle) -> tuple[_OllamaEntry, ...]:
+    if len(content) != row.artifact_bytes:
+        raise CliInstallError("ARTIFACT_SIZE")
+    if hashlib.sha256(content).hexdigest() != row.artifact_sha256:
+        raise CliInstallError("ARTIFACT_DIGEST")
+    expected = sorted(
+        set(policy.OLLAMA_CPU_DIRECTORIES)
+        | set(policy.OLLAMA_CPU_FILES)
+        | set(policy.OLLAMA_CPU_LINKS)
+    )
+    offset = 0
+    entries: list[_OllamaEntry] = []
+    for path in expected:
+        entry, offset = _ollama_entry(content, offset, path)
+        entries.append(entry)
+    # Exactly the producer's two end blocks and standard USTAR record padding.
+    end = offset + _END_BLOCKS * _BLOCK
+    archive_size = end + (-end % tarfile.RECORDSIZE)
+    if len(content) != archive_size:
+        raise CliInstallError("TAR_TRUNCATED")
+    if content[offset:].strip(b"\0"):
+        raise CliInstallError("TAR_TRAILING_DATA")
+    return tuple(entries)
+
+
+def _elf_cpu(content: bytes) -> None:
+    if len(content) < _ELF_HEADER_BYTES or content[: len(_ELF_IDENT)] != _ELF_IDENT:
+        raise CliInstallError("ELF_HEADER")
+    kind, machine, version = struct.unpack_from("<HHI", content, 16)
+    (header_size,) = struct.unpack_from("<H", content, 52)
+    if (
+        kind not in _ELF_TYPES
+        or machine != _ELF_MACHINE_AARCH64
+        or version != _ELF_VERSION
+        or header_size != _ELF_HEADER_BYTES
+    ):
+        raise CliInstallError("ELF_TARGET")
+
+
+def _ollama_binding(raw: bytes, row: ApprovedBundle, entries: tuple[_OllamaEntry, ...]) -> None:
+    if not 0 < len(raw) <= _MAX_MANIFEST:
+        raise CliInstallError("MANIFEST_INVALID")
+    try:
+        data = json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        )
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise CliInstallError("MANIFEST_INVALID") from None
+    if type(data) is not dict:
+        raise CliInstallError("MANIFEST_INVALID")
+    inventory = [entry.inventory() for entry in entries]
+    installed = [entry.installed_row() for entry in entries]
+    logical = (
+        json.dumps(
+            {"format": _OLLAMA_LOGICAL_FORMAT, "entries": inventory},
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ).encode("ascii")
+        + b"\n"
+    )
+    installed_sha = hashlib.sha256(
+        json.dumps(
+            [policy.OLLAMA_TREE_FORMAT, installed], separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+    ).hexdigest()
+    binary = next(entry for entry in entries if entry.path == "bin/ollama")
+    provenance = cast("OllamaApprovedBundle", row)
+    expected = {
+        "format": BUNDLE_FORMAT,
+        "provider": _OLLAMA_KEY[0],
+        "version": _OLLAMA_KEY[1],
+        "platform": "linux-arm64",
+        "source_url": _OLLAMA_SOURCE,
+        "artifact_path": row.artifact_member,
+        "artifact_format": _OLLAMA_ARTIFACT_FORMAT,
+        "artifact_bytes": row.artifact_bytes,
+        "artifact_sha256": row.artifact_sha256,
+        "member_name": "bin/ollama",
+        "binary_bytes": len(binary.content),
+        "binary_sha256": binary.sha256,
+        "tree_format": _OLLAMA_LOGICAL_FORMAT,
+        "tree_inventory": inventory,
+        "tree_sha256": hashlib.sha256(logical).hexdigest(),
+        "installed_tree_format": policy.OLLAMA_TREE_FORMAT,
+        "candidate_installed_tree_inventory": installed,
+        "candidate_installed_tree_sha256": row.installed_tree_sha256,
+        "installed_tree_measured": False,
+        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+        "vendor_archive_bytes": provenance.vendor_archive_bytes,
+        "vendor_archive_sha256": provenance.vendor_archive_sha256,
+    }
+    # JSON type equality distinguishes bool/int in all nested inventory fields.
+    if (
+        set(data) != _OLLAMA_MANIFEST_FIELDS
+        or json.dumps(data, sort_keys=True) != json.dumps(expected, sort_keys=True)
+        or installed_sha != row.installed_tree_sha256
+    ):
+        raise CliInstallError("MANIFEST_BINDING")
+
+
 def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     """Verify one in-memory bundle against the IMAGE approval table; no filesystem effect."""
     if type(data) is not bytes:
@@ -433,6 +680,10 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     if tar_sha256 != row.tar_sha256:
         raise CliInstallError("TAR_DIGEST")
     content, manifest = _members(archive, row)
+    if (provider, version) == _OLLAMA_KEY:
+        entries = _ollama_entries(content, row)
+        _ollama_binding(manifest, row, entries)
+        return VerifiedBundle(provider, version, tar_sha256, content, entries)
     _artifact(content, row)
     _binding(manifest, row, provider, version)
     return VerifiedBundle(provider, version, tar_sha256, content)

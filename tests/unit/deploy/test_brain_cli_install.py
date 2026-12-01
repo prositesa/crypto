@@ -2595,3 +2595,271 @@ def test_original_contract_constants_are_literal_pinned() -> None:
     )
     assert builder.BUNDLE_FORMAT == "trader.cli-bundle.v1"
     assert install.BUNDLE_FORMAT == "trader.cli-bundle.v1"
+
+
+# Independent tiny Ollama CPU fixture: original38 names/modes, synthetic DATA only.
+_OLLAMA_FIXTURE_FILES = {
+    "bin/ollama": 0o555,
+    "lib/ollama/CPP_HTTPLIB_LICENSE": 0o444,
+    "lib/ollama/GO_LICENSE": 0o444,
+    "lib/ollama/LLAMA_CPP_LICENSE": 0o444,
+    "lib/ollama/LLAMA_CPP_VENDORS_LICENSE": 0o444,
+    "lib/ollama/libggml-base.so.0.25.3": 0o555,
+    "lib/ollama/libggml-cpu-armv8.0_1.so": 0o444,
+    "lib/ollama/libggml-cpu-armv8.2_1.so": 0o444,
+    "lib/ollama/libggml-cpu-armv8.2_2.so": 0o444,
+    "lib/ollama/libggml-cpu-armv8.2_3.so": 0o444,
+    "lib/ollama/libggml-cpu-armv8.6_1.so": 0o444,
+    "lib/ollama/libggml-cpu-armv8.6_2.so": 0o444,
+    "lib/ollama/libggml-cpu-armv9.2_1.so": 0o444,
+    "lib/ollama/libggml-cpu-armv9.2_2.so": 0o444,
+    "lib/ollama/libggml.so.0.25.3": 0o555,
+    "lib/ollama/libgomp.so.1.0.0": 0o555,
+    "lib/ollama/libllama-common.so.0.5.0": 0o555,
+    "lib/ollama/libllama-quantize-impl.so": 0o555,
+    "lib/ollama/libllama-server-impl.so": 0o555,
+    "lib/ollama/libllama.so.0.5.0": 0o555,
+    "lib/ollama/libmtmd.so.0.5.0": 0o555,
+    "lib/ollama/libomp.so": 0o555,
+    "lib/ollama/llama-quantize": 0o555,
+    "lib/ollama/llama-server": 0o555,
+}
+_OLLAMA_FIXTURE_LINKS = {
+    "lib/ollama/libggml-base.so": "libggml-base.so.0",
+    "lib/ollama/libggml-base.so.0": "libggml-base.so.0.25.3",
+    "lib/ollama/libggml.so": "libggml.so.0",
+    "lib/ollama/libggml.so.0": "libggml.so.0.25.3",
+    "lib/ollama/libgomp.so.1": "libgomp.so.1.0.0",
+    "lib/ollama/libllama-common.so": "libllama-common.so.0",
+    "lib/ollama/libllama-common.so.0": "libllama-common.so.0.5.0",
+    "lib/ollama/libllama.so": "libllama.so.0",
+    "lib/ollama/libllama.so.0": "libllama.so.0.5.0",
+    "lib/ollama/libmtmd.so": "libmtmd.so.0",
+    "lib/ollama/libmtmd.so.0": "libmtmd.so.0.5.0",
+}
+_OLLAMA_FIXTURE_KEY = ("ollama", "0.40.3")
+
+
+class OllamaBuilt(NamedTuple):
+    bundle: bytes
+    archive: bytes
+    artifact: bytes
+    manifest: dict[str, object]
+    row: install.OllamaApprovedBundle
+
+
+def _ollama_cpu_fixture(patch: pytest.MonkeyPatch) -> OllamaBuilt:
+    payloads = {
+        name: (b"synthetic licence " + name.encode("ascii"))
+        if name.endswith("_LICENSE")
+        else _elf() + bytes([index])
+        for index, name in enumerate(sorted(_OLLAMA_FIXTURE_FILES))
+    }
+    paths = sorted({"bin", "lib", "lib/ollama"} | set(payloads) | set(_OLLAMA_FIXTURE_LINKS))
+    members: list[Entry] = []
+    inventory: list[dict[str, object]] = []
+    installed_rows: list[list[object]] = []
+    for path in paths:
+        member = tarfile.TarInfo(path)
+        payload = payloads.get(path, b"")
+        target = _OLLAMA_FIXTURE_LINKS.get(path)
+        if path in {"bin", "lib", "lib/ollama"}:
+            kind, member.type, member.mode = "dir", tarfile.DIRTYPE, 0o555
+        elif target is not None:
+            kind, member.type, member.mode = "symlink", tarfile.SYMTYPE, 0o777
+            member.linkname = target
+        else:
+            kind, member.type, member.mode = "file", tarfile.REGTYPE, _OLLAMA_FIXTURE_FILES[path]
+        member.size = len(payload)
+        members.append((member, payload))
+        digest = hashlib.sha256(payload).hexdigest() if kind == "file" else None
+        inventory.append(
+            {
+                "path": path,
+                "kind": kind,
+                "mode": f"{member.mode:04o}",
+                "bytes": len(payload),
+                "sha256": digest,
+                "target": target,
+            }
+        )
+        installed_rows.append([path, kind, member.mode, len(payload), digest, target])
+    artifact = _pack(members)
+    tree = hashlib.sha256(
+        json.dumps(
+            ["brain.cli.tree.v2", installed_rows], ensure_ascii=True, separators=(",", ":")
+        ).encode("ascii")
+    ).hexdigest()
+    logical = _canonical({"format": "trader.cli-tree.v2", "entries": inventory})
+    manifest: dict[str, object] = {
+        "format": "trader.cli-bundle.v1",
+        "provider": "ollama",
+        "version": "0.40.3",
+        "platform": "linux-arm64",
+        "source_url": "https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst",
+        "artifact_path": "artifact/ollama-linux-arm64-cpu.tar",
+        "artifact_format": "ollama-cpu-tar",
+        "artifact_bytes": len(artifact),
+        "artifact_sha256": hashlib.sha256(artifact).hexdigest(),
+        "member_name": "bin/ollama",
+        "binary_bytes": len(payloads["bin/ollama"]),
+        "binary_sha256": hashlib.sha256(payloads["bin/ollama"]).hexdigest(),
+        "tree_format": "trader.cli-tree.v2",
+        "tree_inventory": inventory,
+        "tree_sha256": hashlib.sha256(logical).hexdigest(),
+        "installed_tree_format": "brain.cli.tree.v2",
+        "candidate_installed_tree_inventory": installed_rows,
+        "candidate_installed_tree_sha256": tree,
+        "installed_tree_measured": False,
+        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+        "vendor_archive_bytes": 123,
+        "vendor_archive_sha256": "a" * 64,
+    }
+    archive = _pack(
+        [
+            _entry("artifact/ollama-linux-arm64-cpu.tar", artifact),
+            _entry("manifest.json", _canonical(manifest)),
+        ]
+    )
+    row = install.OllamaApprovedBundle(
+        "artifact/ollama-linux-arm64-cpu.tar",
+        "ollama",
+        len(artifact),
+        hashlib.sha256(artifact).hexdigest(),
+        len(archive),
+        hashlib.sha256(archive).hexdigest(),
+        tree,
+        123,
+        "a" * 64,
+    )
+    patch.setattr(
+        install, "_APPROVED", MappingProxyType({**install._APPROVED, _OLLAMA_FIXTURE_KEY: row})
+    )
+    return OllamaBuilt(builder._gzip(archive), archive, artifact, manifest, row)
+
+
+def _ollama_repack(
+    patch: pytest.MonkeyPatch,
+    built: OllamaBuilt,
+    *,
+    artifact: bytes | None = None,
+    manifest: dict[str, object] | None = None,
+) -> bytes:
+    content = built.artifact if artifact is None else artifact
+    document = built.manifest if manifest is None else manifest
+    archive = _pack(
+        [
+            _entry("artifact/ollama-linux-arm64-cpu.tar", content),
+            _entry("manifest.json", _canonical(document)),
+        ]
+    )
+    row = dataclasses.replace(
+        built.row,
+        artifact_bytes=len(content),
+        artifact_sha256=hashlib.sha256(content).hexdigest(),
+        tar_bytes=len(archive),
+        tar_sha256=hashlib.sha256(archive).hexdigest(),
+    )
+    patch.setattr(
+        install, "_APPROVED", MappingProxyType({**install._APPROVED, _OLLAMA_FIXTURE_KEY: row})
+    )
+    return builder._gzip(archive)
+
+
+def test_ollama_v2_verifier_accepts_only_closed_complete_cpu_layout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    built = _ollama_cpu_fixture(monkeypatch)
+    verified = install.verify_bundle(built.bundle, "ollama", "0.40.3")
+    assert verified.artifact == built.artifact
+    assert len(verified.ollama_entries) == 38
+    assert sum(entry.kind == "file" for entry in verified.ollama_entries) == 24
+    assert sum(entry.kind == "symlink" for entry in verified.ollama_entries) == 11
+    assert [entry.installed_row() for entry in verified.ollama_entries] == built.manifest[
+        "candidate_installed_tree_inventory"
+    ]
+    assert install.TREE_FORMAT == "brain.cli.tree.v1"
+
+
+@pytest.mark.parametrize("target", ["/outside", "../outside", "libggml.so", "foreign.so"])
+def test_ollama_link_archive_refuses_escape_cycle_and_nonliteral_target(
+    monkeypatch: pytest.MonkeyPatch,
+    target: str,
+) -> None:
+    built = _ollama_cpu_fixture(monkeypatch)
+    changed: list[Entry] = []
+    with tarfile.open(fileobj=io.BytesIO(built.artifact), mode="r:") as archive:
+        for member in archive:
+            raw = archive.extractfile(member) if member.isfile() else None
+            payload = raw.read() if raw is not None else b""
+            if raw is not None:
+                raw.close()
+            if member.name == "lib/ollama/libggml.so":
+                member.linkname = target
+            changed.append((member, payload))
+    bad = _ollama_repack(monkeypatch, built, artifact=_pack(changed))
+    assert _refused(bad, "ollama", "0.40.3") == "TAR_MEMBER_META"
+
+
+@pytest.mark.parametrize("change", ["hardlink", "writable-dir", "missing-licence", "empty-licence"])
+def test_ollama_cpu_archive_preserves_closed_types_modes_and_licences(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    built = _ollama_cpu_fixture(monkeypatch)
+    changed: list[Entry] = []
+    with tarfile.open(fileobj=io.BytesIO(built.artifact), mode="r:") as archive:
+        for member in archive:
+            raw = archive.extractfile(member) if member.isfile() else None
+            payload = raw.read() if raw is not None else b""
+            if raw is not None:
+                raw.close()
+            if member.name == "lib/ollama/libggml.so" and change == "hardlink":
+                member.type = tarfile.LNKTYPE
+            if member.name == "lib" and change == "writable-dir":
+                member.mode = 0o755
+            if member.name == "lib/ollama/GO_LICENSE":
+                if change == "missing-licence":
+                    continue
+                if change == "empty-licence":
+                    payload, member.size = b"", 0
+            changed.append((member, payload))
+    bad = _ollama_repack(monkeypatch, built, artifact=_pack(changed))
+    assert _refused(bad, "ollama", "0.40.3") == "TAR_MEMBER_META"
+
+
+@pytest.mark.parametrize("change", ["format", "target", "flag-type", "extra-key", "provenance"])
+def test_ollama_manifest_is_exact_v2_data_bound_to_image_row(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    built = _ollama_cpu_fixture(monkeypatch)
+    document = json.loads(json.dumps(built.manifest))
+    if change == "format":
+        document["installed_tree_format"] = "brain.cli.tree.v1"
+    elif change == "target":
+        link = next(row for row in document["tree_inventory"] if row["kind"] == "symlink")
+        link["target"] = "../outside"
+    elif change == "flag-type":
+        document["installed_tree_measured"] = 0
+    elif change == "extra-key":
+        document["v2"] = True
+    else:
+        document["vendor_archive_sha256"] = "0" * 64
+    assert (
+        _refused(_ollama_repack(monkeypatch, built, manifest=document), "ollama", "0.40.3")
+        == "MANIFEST_BINDING"
+    )
+
+
+def test_ollama_approved_key_preserves_output_cap_and_never_guesses_version(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    built = _ollama_cpu_fixture(monkeypatch)
+    assert _refused(built.bundle, "ollama", "0.40.4") == "BUNDLE_NOT_APPROVED"
+    row = dataclasses.replace(built.row, tar_bytes=512 * 1024 * 1024 + 1)
+    monkeypatch.setattr(install, "_APPROVED", MappingProxyType({_OLLAMA_FIXTURE_KEY: row}))
+    assert _refused(built.bundle, "ollama", "0.40.3") == "BUNDLE_NOT_APPROVED"

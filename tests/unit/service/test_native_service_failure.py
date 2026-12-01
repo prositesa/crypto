@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.service.test_app import make_ports, settings_at
+from tests.unit.service.test_app import FakeWiring, make_ports, settings_at
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import app
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
@@ -48,7 +48,8 @@ def test_native_failure_halts_service_and_preserves_original_after_owned_cleanup
         asyncio.get_running_loop().call_soon(notified.set)
         await notified.wait()
 
-    monkeypatch.setattr(ports.wiring.hub, "start", start)
+    wiring = cast("FakeWiring", ports.wiring)
+    monkeypatch.setattr(wiring.hub, "start", start)
 
     async def scenario() -> None:
         with pytest.raises(OSError, match="declared native input failure") as caught:

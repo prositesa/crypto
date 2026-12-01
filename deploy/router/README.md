@@ -359,23 +359,25 @@ the older B12 text. Decisions are named by their id or title in docs/spec/readme
 
 ## Binding rules that replace plan text
 
-- Order: Phase 7 code work resumes after Phases 5 and 6 close in order
-  (CLOSE-IN-ORDER-5-THEN-6-20261119; row P7-BRAIN/CP-PARALLEL-CONTINUE). No B12 piece is
-  accepted, merged as complete or deployed before then. The formal close of Phases 7 and 8 also
-  waits for the Phase 9 discussion room.
+- Order: Phase 7 source and check work continues under P7-CLOSURE-TEST2-20261201.
+  Formal Phase 7 acceptance still requires prior Phase 6 acceptance. B12 also requires the
+  integrated B7/B8/B9 discussion-room component from PR31. That component is prepared in
+  parallel under P9-CONTINUE-TEST2-20261201; formal phase exits retain their dependency order.
+  Formal closure of Phase 9 is not a prerequisite for closing Phase 7.
 - Native only, never emulated (readme-answers "Tests on the router itself, never emulated";
   ROUTER-ONLY-IMAGE-QUALIFICATION-20261112): no part of B12 runs under QEMU or any other arm64
   emulation.
 - NO-WINDOWS-TESTS-20261112: no test, probe or check of product code runs on the Windows laptop,
   and no Windows run is evidence. Development checks run in the laptop's Linux Docker legs,
   target checks in the router's test containers; Windows only orchestrates.
-- Test capacity (ROUTER-THREE-CONTAINER-CAPACITY-20261124): Phase 7 runs one native job at a time
-  on its dedicated trader-test3 through the closed selector
-  `scripts/linux_gate.py router-pytest --target test3 --leg A|B --label <label> -- <tests>`,
-  beside the other phases' own containers. Never trader-vps, never another phase's target.
+- Test capacity (P7-CLOSURE-TEST2-20261201; ROUTER-THREE-CONTAINER-CAPACITY-20261124):
+  Phase 7 runs one native job at a time on trader-test2 through the closed selector
+  `scripts/linux_gate.py router-pytest --target test2 --leg A|B --label <label> -- <tests>`.
+  Share test2 with other authorized work under the official target lock; preserve active and
+  held foreign runs. At most three router jobs overall, one per target. Never trader-vps.
 - Checks (rows P7-CLOSURE/ITEM7-GATES and P7-CLOSURE/PER-PACKET-PROCESS): per change the pre-gate
   plus its import-graph focused legs with a source receipt; in the final train ONE x86 whole gate
-  plus ONE router A/B run on test3, started on the same frozen commit; ONE integrated review
+  plus ONE router A/B run on test2, started on the same frozen commit; ONE integrated review
   before merge.
 - Live source of the shared release and installer code: open PR217
   (`codex/p6-phase-join-01a20b61`, Phase 6 owner) carries `deploy/router/brain_cli_install.py`
@@ -391,7 +393,7 @@ the older B12 text. Decisions are named by their id or title in docs/spec/readme
    then with its vault key (the brain is proven never to see it), the brain from a fake CLI bundle,
    portal sign-in with a fake login, one cycle with fake runners, stop/start within budget and
    brain-only rollback.
-2. Then a native trial of the derived image on trader-test3, with VmHWM and router load measured.
+2. Then a Phase 7 native trial of the derived image on trader-test2, with VmHWM and router load measured.
 3. Memory (row P6-BRAIN/B12/MEMORY): measured natively, first on the test container, then on the
    real containers at rollout. memory-high and memory-max come from that measurement under MX-2,
    not from the plan's BR5/BR6 literals.

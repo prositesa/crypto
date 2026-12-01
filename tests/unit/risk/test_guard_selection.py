@@ -153,6 +153,8 @@ def _account(
                 nav_units=D(10_000),
                 reference_capital_usd=D(10_000),
                 fast_realized_pnl_usd=D(0),
+                realized_day_pnl_usd=D(0),
+                total_hwm_nav=D(1),
             ),
         ),
         as_of_ns=as_of_ns,

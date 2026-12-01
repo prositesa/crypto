@@ -230,7 +230,16 @@ def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: De
     intent, inputs, limits, state, derived, policy = entry_case()
     assert policy.guard is not None
     assert policy.ceiling is not None
-    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=D(gap)))
+    guard = policy.guard
+    venue_facts = replace(guard.venues[VenueId.BINANCE], headroom_gap_usd=D(gap))
+    policy = replace(
+        policy,
+        guard=replace(
+            guard,
+            headroom_gap_usd=D(gap),
+            venues={**guard.venues, VenueId.BINANCE: venue_facts},
+        ),
+    )
     assert policy.ceiling is not None
     answer = evaluate(intent, inputs, limits, state, derived, policy)
     approval = answer.approval
@@ -389,7 +398,7 @@ def _bounded_case(  # noqa: PLR0913 - the drawn values, the last three keyword-o
     prior: Decimal = _AT_PEAK,
 ) -> _Case:
     """entry_case with the drawn working values, BINANCE risk step, risk ceiling and request;
-    the state's NAV is marked ``loss`` below its day start, which lay ``prior`` below its peak.
+    the state has a realized ``loss`` below its day start, which lay ``prior`` below its peak.
     ``per_trade`` cuts the limit set's M1 copy (its initial and probe fractions follow it down) and
     ``saved`` is the cap of a Kelly bucket saved under the registry limit set."""
     intent, inputs, limits, state, derived, policy = entry_case()
@@ -425,11 +434,16 @@ def _bounded_case(  # noqa: PLR0913 - the drawn values, the last three keyword-o
     equity = state.ledger.equity
     peak = Rational.of(1 / (1 - Fraction(prior)))
     ledger = state.ledger.mark(equity - equity * loss)
+    assert state.day.start_equity is not None
+    day = state.day.model_copy(
+        update={"realized_net": Rational.of(-Fraction(state.day.start_equity) * Fraction(loss))}
+    )
     state = state.model_copy(
         update={
             "working": working,
             "kelly": kelly,
             "ledger": ledger.model_copy(update={"hwm_nav": peak, "hwm_closed_nav": peak}),
+            "day": day,
         }
     )
     venue = policy.guard.venues[VenueId.BINANCE]

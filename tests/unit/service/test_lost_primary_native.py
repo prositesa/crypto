@@ -285,13 +285,23 @@ def test_unknown_mode_revokes_prior_position_evidence_without_retiring_position(
     _account_recovery_lifecycle(tmp_path, monkeypatch, "0.01", retire=False, mode_fault=True)
 
 
-@pytest.mark.parametrize("expired", [False, True], ids=["before-deadline", "after-deadline"])
+@pytest.mark.parametrize(
+    ("expired", "missing_mode"),
+    [(False, False), (True, False), (False, True)],
+    ids=["before-deadline", "after-deadline", "missing-mode"],
+)
 def test_cancel_after_position_receipt_retains_only_within_original_deadline(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, expired: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, expired: bool, missing_mode: bool
 ) -> None:
     """Keep the completed original position on cancellation, never renew its deadline."""
     _account_recovery_lifecycle(
-        tmp_path, monkeypatch, "0.01", retire=False, expect_stop=True, cancel_expired=expired
+        tmp_path,
+        monkeypatch,
+        "0.01",
+        retire=False,
+        expect_stop=True,
+        cancel_expired=expired,
+        cancel_mode_missing=missing_mode,
     )
 
 
@@ -305,6 +315,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
     mode_fault: bool = False,
     expect_stop: bool = False,
     cancel_expired: bool | None = None,
+    cancel_mode_missing: bool = False,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -316,9 +327,12 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
         HistoryUnavailableGate(venue)
         if history_fault
         else ModeUnavailableGate(venue)
-        if mode_fault
+        if mode_fault or cancel_mode_missing
         else OneWayGate(venue)
     )
+    if cancel_mode_missing:
+        assert isinstance(exchange, ModeUnavailableGate)
+        exchange.unavailable = True
     account, book = VenueId("BINANCE"), RiskBook("LIVE")
     client = "account-entry-without-own-prefix"
     journal = Journal(gate_path, boot_id=BOOT_B, clock=FakeClock())
@@ -443,7 +457,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                         )
                                     )
                                 )
-                                if cancel_expired:
+                                if cancel_expired or cancel_mode_missing:
                                     assert active == ()
                                 else:
                                     (position,) = active

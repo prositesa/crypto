@@ -125,6 +125,7 @@ from trader_domain.user_events import (
     TradeLiteHint,
 )
 from trader_domain.venue_models import (
+    CompletedPositionReadCancelled,
     VenueAlgo,
     VenueBalance,
     VenueConfig,
@@ -2019,7 +2020,26 @@ class Recon:
         algos = self._capture(scope, algos_result, collected)
         if full:
             position_deadline = self._deadline()
-            positions_result = await reader.positions(None, deadline_ns=position_deadline)
+            try:
+                positions_result = await reader.positions(None, deadline_ns=position_deadline)
+            except CompletedPositionReadCancelled as cancelled:
+                positions_result = cancelled.result
+                self._capture_position_receipt(reader, positions_result, collected)
+                positions = self._capture(scope, positions_result, collected)
+                source: object = self._async_local
+                if (
+                    isinstance(source, NativeAccountPositionObservation)
+                    and self._now() < position_deadline
+                ):
+                    await source.observe_account_positions(
+                        reader,
+                        positions,
+                        collected.position_modes.get(scope),
+                        algos,
+                        local,
+                        deadline_ns=position_deadline,
+                    )
+                raise
             self._capture_position_receipt(reader, positions_result, collected)
         else:
             original_positions = []

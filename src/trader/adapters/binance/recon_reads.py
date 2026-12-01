@@ -39,6 +39,7 @@ from trader.adapters.base.sbox_verbs import (
     GateReadRequest,
     LinkFailureError,
     LinkPhase,
+    ObservedReadCancelled,
     SboxGateReader,
     VerbRefusedError,
 )
@@ -93,6 +94,7 @@ from trader_domain.guard_wire import (
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass, classify_read_outcome
 from trader_domain.risk_inputs import BracketBasis, BracketSource, BracketTable, BracketTier
 from trader_domain.venue_models import (
+    CompletedPositionReadCancelled,
     ConfigKind,
     VenueAlgo,
     VenueBalance,
@@ -430,7 +432,13 @@ class BinanceReconReads:
         return outcome, body
 
     async def _get_native(
-        self, name: ReadName, params: Mapping[str, str], deadline_ns: int, *, observe: bool = False
+        self,
+        name: ReadName,
+        params: Mapping[str, str],
+        deadline_ns: int,
+        *,
+        observe: bool = False,
+        cancelled: list[ObservedReadCancelled] | None = None,
     ) -> tuple[ClassifiedOutcome, object | None, VenueReadClockReceipt | None]:
         row = self._profile.rows.get(name)
         if row is None:
@@ -441,7 +449,13 @@ class BinanceReconReads:
             )
             receipt = None
             if observe and type(self._reader) is SboxGateReader:
-                read = await self._reader.read_observed(request, deadline_ns=deadline_ns)
+                try:
+                    read = await self._reader.read_observed(request, deadline_ns=deadline_ns)
+                except ObservedReadCancelled as error:
+                    if cancelled is None:
+                        raise
+                    cancelled.append(error)
+                    read = error.receipt
                 outcome = read.outcome
                 receipt = VenueReadClockReceipt(
                     request.request_id,
@@ -485,8 +499,12 @@ class BinanceReconReads:
         params: Mapping[str, str],
         deadline_ns: int,
         parse: Callable[[object], T],
+        *,
+        cancelled: list[ObservedReadCancelled] | None = None,
     ) -> tuple[ClassifiedOutcome, T | None, VenueReadClockReceipt | None]:
-        outcome, body, receipt = await self._get_native(name, params, deadline_ns, observe=True)
+        outcome, body, receipt = await self._get_native(
+            name, params, deadline_ns, observe=True, cancelled=cancelled
+        )
         if not outcome.data_trustworthy:
             return outcome, None, receipt
         try:
@@ -824,6 +842,7 @@ class BinanceReconReads:
         self._own_key(key)
         self._position_time()
         captured: tuple[Position, ...] | None = None
+        cancelled: list[ObservedReadCancelled] = []
 
         def retain(rows: tuple[Position, ...]) -> None:
             nonlocal captured
@@ -834,6 +853,7 @@ class BinanceReconReads:
             self._position_params(key),
             deadline_ns,
             lambda raw: self._positions(raw, capture=retain),
+            cancelled=cancelled,
         )
         if rows is not None:
             if key is not None:
@@ -845,11 +865,8 @@ class BinanceReconReads:
                     )
                 rows = tuple(row for row in rows if row.key == key)
             if len({row.key for row in rows}) != len(rows):
-                return VenueResult(
-                    ClassifiedOutcome(OutcomeClass.INDETERMINATE, "parse:duplicate_position"),
-                    None,
-                    clock_receipts=() if receipt is None else (receipt,),
-                )
+                outcome = ClassifiedOutcome(OutcomeClass.INDETERMINATE, "parse:duplicate_position")
+                rows = None
         result = VenueResult(outcome, rows, clock_receipts=() if receipt is None else (receipt,))
         now = self._position_time()
         if (
@@ -862,6 +879,8 @@ class BinanceReconReads:
             self._position_receipts[id(result)] = _PositionReceipt(
                 result, captured, result.snapshot, result.outcome, now, deadline_ns
             )
+        if cancelled:
+            raise CompletedPositionReadCancelled(result) from cancelled[0]
         return result
 
     def _position_time(self) -> int | None:

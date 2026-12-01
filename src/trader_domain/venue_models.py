@@ -6,6 +6,7 @@ facts; the later dispatcher projects an existing approval into the existing gate
 envelope. No model signs, classifies a response, reads a clock or invents a price.
 """
 
+import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -805,3 +806,11 @@ class VenueResult[T]:
         if isinstance(self.outcome, ClassifiedWriteOutcome):
             return self.outcome.reason_code
         return None
+
+
+class CompletedPositionReadCancelled(asyncio.CancelledError):
+    """The original position read completed before its caller was cancelled."""
+
+    def __init__(self, result: VenueResult[tuple[VenuePosition, ...]]) -> None:
+        super().__init__("POSITION_READ_CANCELLED_AFTER_REPLY")
+        self.result = result

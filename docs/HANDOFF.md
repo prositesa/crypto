@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 CGROUP PARENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 68eed carrier; actual v2 membership parent, owned-child identity/retirement record v2 and legacy v1 read, independent fence and direct controls only. Init-parent and intent-only fence BEFORE each RED; DIAG-P6-CGROUP-PARENT-AFTER-01A23026 x86 41 PASS on 2f4a plus measured dirty source, archive f6ad9aec69ea77298f274b1d68b76044c433ba10679f8d5a5c94e8297d0acdf0. Strict mypy/Ruff PASS; independent review and native remain OPEN; no changed deadlines.
+
 
 - P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): native4c267 RED at REFUSED_MEMBERSHIP before Docker, exact clean source and owned cleanup (archive86aae4ea). Independently reviewed metadata818 records only actual bounded cgroup facts, retaining read/close errors and incomplete cleanup. Reviewed Git batchb081/bebba preserves admitted OIDs, source metadata/bytes/size bounds and child/pipe retirement; original24, join3 and static-alias8 Linux passes retain their source/archive identities. Root static3 GREEN; CAPS final-local rename is alpha-equivalent; independent review is required before native. Actual daemon/kernel support, IMAGE/build egress and phase acceptance remain OPEN. No production, credentials or timing/speed claim.
 

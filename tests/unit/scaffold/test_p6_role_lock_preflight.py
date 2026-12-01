@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from scripts import linux_gate as gate
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,13 +29,12 @@ def test_p6_probe_reads_real_flock_and_owner_without_mutating_record(
     lock_path = tmp_path / gate.ROUTER_LOCK_NAME
 
     def probe() -> str:
-        result = subprocess.run(
+        result = run_owned(
             [sys.executable, "-I", "-S", "-B", "-c", source],
-            capture_output=True,
-            text=True,
-            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-            check=True,
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+            encoding="utf-8",
         )
+        result.check_returncode()
         return result.stdout.strip()
 
     assert probe() == "ROOT-ROLE-LOCK-ABSENT"

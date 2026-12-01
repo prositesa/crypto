@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 static fixture repair CLAIM 2026-12-01 (Codex 01a23026 / win-naji), isolated 5e316a94e2 carrier: own only measured test fixtures in pregate mypy-1a1509bec8-4e2n0zrg and two named format fixes; exclude production source, P9-owned expectation tests and foreign phase leases. Preserve assertions, cleanup and financial evidence; Root integrates test hunks and coordinates Linux/sync.
+- P6 static fixture repair 2026-12-01 (Codex 01a23026 / win-naji), isolated 5e316a94e2 carrier: repaired measured test typing/owned cleanup and active SafeBox mount parity, with two format-only files AST-identical to base. Strict mypy passed 42 test files; Ruff, format, compile and 22 modified SafeBox manifest hashes passed. Linux failed/affected checks remain OPEN; Root integrates bounded hunks and coordinates Linux/sync. No qualification or production behavior claim.
 
 - P6 observation fixture INTEGRATED 2026-12-01 (Codex 01a23026 / win-naji), isolated e5e50945cd carrier: test-only observation startup keeps its actual public peer live; other fixture users retain the quiet path. The e5e join had 516 PASS/1 funding-pair failure with exact old cause UNKNOWN. Controlled real-WRITER/full quiet/live DIAG-P6-OBSERVATION-FULL-PEER-CAUSE-01A23026 passed 2, proving only the bounded fixture mechanism; DIAG-P6-OBSERVATION-LIVE-FIX-XB-01A23026 passed 7 on dirty 3ffc2cf43 with archived source hashes, archive SHA-256 cd0654fedd4e0f952a3d510493223b1262f70f30ad106730d7c05d93bf5ee69e. Non-qualifying DIAG; no product deadline or risk changes. Integrated into the P6 preview; phase acceptance remains OPEN.
 

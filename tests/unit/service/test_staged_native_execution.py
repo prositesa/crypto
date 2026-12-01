@@ -22,6 +22,7 @@ from trader.sys.service.exec_wiring import compose_trade_face
 from trader.sys.service.oms_runtime import ExecutionInputs
 from trader.sys.service.production_ports import StoreDispatchContexts
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
+from trader.sys.service.sbox_channel import NativeImageRegistry
 from trader.sys.venues.registry import RegistryPhase, stage_registry
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
@@ -40,6 +41,7 @@ def test_actual_staged_registry_builds_engine_but_keeps_entry_held(
             async with _native_parts(tmp_path / "market", current) as (capabilities, clock):
                 bundle, source, hub = capabilities._bundle, capabilities._source, capabilities._hub
                 metadata = capabilities._registry
+                assert isinstance(metadata.source, NativeImageRegistry)
                 settings = metadata.source._settings
                 world = make_world(clock=clock, book=RiskBook.LIVE)
                 registry = stage_registry(

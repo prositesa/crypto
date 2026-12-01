@@ -1133,8 +1133,9 @@ def test_charter_web_cleanup_retires_metadata_and_retains_unproved_web_lock(tmp_
     cleanup = OSError("web retirement debt")
     activation.charter_error = primary
     read_fd, write_fd = os.pipe()
+    metadata_fd = os.dup(read_fd)
     lock_fd = os.open(tmp_path / "lock", os.O_CREAT | os.O_RDONLY, 0o600)
-    activation.metadata = (read_fd, write_fd)
+    activation.metadata = (read_fd, write_fd, metadata_fd)
     activation.lock = lock_fd
 
     def close_web(_deadline: int) -> None:
@@ -1145,14 +1146,14 @@ def test_charter_web_cleanup_retires_metadata_and_retains_unproved_web_lock(tmp_
         with pytest.raises(ExceptionGroup) as caught:
             activation.close(1)
         assert caught.value.exceptions == (primary, cleanup)
-        for descriptor in (read_fd, write_fd):
+        for descriptor in (read_fd, write_fd, metadata_fd):
             with pytest.raises(OSError, match="Bad file descriptor") as retired:
                 os.fstat(descriptor)
             assert retired.value.errno == errno.EBADF
         assert activation.lock == lock_fd
         os.fstat(lock_fd)
     finally:
-        for descriptor in (read_fd, write_fd, lock_fd):
+        for descriptor in (read_fd, write_fd, metadata_fd, lock_fd):
             try:
                 os.close(descriptor)
             except OSError as error:

@@ -537,7 +537,9 @@ async def actual_initial_case(  # noqa: C901, PLR0912, PLR0915 -- Keep original 
                     # This consumer needs current observations during startup; the
                     # quiet-path drain explicitly waits for a peer that has stopped.
                     with observe_original_setup_failure():
-                        owner = await original_bootstrap._started(runtime)
+                        from tests.unit.service.test_paper_runtime import _started  # noqa: PLC0415 -- Original owner fixture.
+
+                        owner = await _started(runtime)
                         assert await runtime.start() is owner
                 else:
                     with (

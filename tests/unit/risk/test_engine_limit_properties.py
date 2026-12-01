@@ -231,6 +231,7 @@ def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: De
     assert policy.guard is not None
     assert policy.ceiling is not None
     guard = policy.guard
+    assert isinstance(guard, GuardFacts)
     venue_facts = replace(guard.venues[VenueId.BINANCE], headroom_gap_usd=D(gap))
     policy = replace(
         policy,
@@ -2197,11 +2198,11 @@ def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
     )
     # The Kraken account alone has a 320 USD high; its 40% stop is 192 USD.
     crossed = usd <= 192
-    assert (transition.state.trip(TripKind.TOTAL_LOSS) is not None) is crossed
+    trip = transition.state.trip(TripKind.TOTAL_LOSS)
+    assert (trip is not None) is crossed
     if crossed:
-        assert transition.state.trip(TripKind.TOTAL_LOSS).scope == RiskScope.of_venue(
-            VenueId.KRAKEN
-        )
+        assert trip is not None
+        assert trip.scope == RiskScope.of_venue(VenueId.KRAKEN)
     assert all(command.kind is not KillCommand.FLATTEN for command in transition.commands)
     binance = RiskState.start(
         book=inputs.book,

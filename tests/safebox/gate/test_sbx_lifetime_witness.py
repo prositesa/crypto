@@ -13,9 +13,12 @@ from tests.safebox.gate.fakes import BOOT_A
 from tests.safebox.gate.test_attest import database, world  # noqa: F401 -- Existing actual SQLite/key fixture.
 from trader_safebox import sbx
 from trader_safebox.gate.journal import Journal
+from trader_safebox.gate.relay import Relay
 from trader_safebox.gate.server import Listener
+from trader_safebox.gate.venueio import VenueIo
 from trader_safebox.gate.verbs import Status
 from trader_safebox.gate.web import DeviceError
+from trader_safebox.gate.weight import WeightBook
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,14 +43,14 @@ def test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores(tmp_path:
     io_stopped = threading.Event()
     with book(tmp_path) as b:
         seams = sbx.default_seams()
-        io = sbx.VenueIo(
+        io = VenueIo(
             keys=seams.keys,
             dispatcher=seams.dispatcher,
             probe=seams.probe,
             origins=seams.origins,
             context=seams.context,
-            weights=sbx.WeightBook(),
-            relay=sbx.Relay(),
+            weights=WeightBook(),
+            relay=Relay(),
             events=b.ledger,
             clock=b.clock,
         )

@@ -39,13 +39,15 @@ def test_legacy_document_and_live_consent_keep_their_original_identity(tmp_path:
         )
         assert "brain_charter_max_bytes" not in json.loads(str(before[0][2]))
         answer = numbers_answer(first.consent)
-        assert "brain_charter_max_bytes" not in answer["numbers"]
+        numbers = answer["numbers"]
+        assert isinstance(numbers, dict)
+        assert "brain_charter_max_bytes" not in numbers
         assert answer["effective"] == {"brain_charter_max_bytes": 3072}
         assert answer["sha256"] == first.consent.ceilings.current().sha256
         rendered = render_numbers({"available": True, **answer})
         assert 'data-num="brain_charter_max_bytes"' in rendered
         assert 'data-old="3072"' in rendered
-        assert "brain_charter_max_bytes" not in answer["numbers"]
+        assert "brain_charter_max_bytes" not in numbers
         consent_before = first.consent.state()
     with book(tmp_path) as reopened:
         assert (

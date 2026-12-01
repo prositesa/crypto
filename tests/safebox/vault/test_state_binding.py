@@ -5,6 +5,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 from types import MappingProxyType
+from typing import cast
 
 import pytest
 
@@ -176,7 +177,9 @@ def test_intent_round_trips_as_one_canonical_record_line() -> None:
 
 def test_intent_fixture_rejects_an_unvalidated_record() -> None:
     with pytest.raises(StateBindingError, match=r"^init intent refused$"):
-        encode_intent(_intent_dict())  # type: ignore[arg-type] -- Unvalidated fixture data.
+        encode_intent(
+            cast("InitIntent", _intent_dict())
+        )  # Deliberately pass unvalidated fixture data.
 
 
 def _intent_variant(change: Callable[[dict[str, object]], object]) -> bytes:

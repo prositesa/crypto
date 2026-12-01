@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 from tests.safebox import guard_support as gs
 from tests.safebox.gate.fakes import Events, FakeClock, known_clocks, make_gate
@@ -15,6 +16,9 @@ from trader_safebox.guard.money import Side
 from trader_safebox.guard.shell import GuardProtectSteps, ShellParts, compose_guard, parse_protect
 from trader_safebox.ledger import Ledger
 from trader_safebox.wire import FaultPhase, Venue
+
+if TYPE_CHECKING:
+    from trader_safebox.guard.backstops import SqliteStars
 
 
 class NativeReads:
@@ -130,13 +134,15 @@ def test_cold_production_protects_signed_position_without_old_declaration(tmp_pa
         (stop,) = account.open_stops
         assert stop["symbol"] == gs.SYMBOL
         assert stop["side"] == "SELL"
-        assert Decimal(0) < Decimal(stop["triggerPrice"]) < Decimal(100)
+        trigger = stop["triggerPrice"]
+        assert isinstance(trigger, str)
+        assert Decimal(0) < Decimal(trigger) < Decimal(100)
         assert stop["closePosition"] is True
         assert stop["reduceOnly"] is True
         assert shell.runtime.venues[Venue.BINANCE].economic_pending
         assert "/fapi/v1/userTrades" not in reader.paths
         assert "/fapi/v1/income" not in reader.paths
     finally:
-        shell.b1.stars().close()
+        cast("SqliteStars", shell.b1.stars()).close()
         gate.journal.close()
         ledger.close()

@@ -146,7 +146,9 @@ def test_retained_stop_protects_actual_position_without_primary_or_history(
         assert stop["symbol"] == SYM
         assert stop["side"] == "SELL"
         assert stop["workingType"] == "MARK_PRICE"
-        assert Decimal(0) < Decimal(stop["triggerPrice"]) < Decimal(100)
+        trigger = stop["triggerPrice"]
+        assert isinstance(trigger, str)
+        assert Decimal(0) < Decimal(trigger) < Decimal(100)
         assert stop["closePosition"] is True
         assert stop["reduceOnly"] is True
         assert abs(w.exchange.account.positions[SYM].qty) == Decimal(filled)
@@ -223,6 +225,7 @@ def test_temporary_stop_rechecks_a_moved_signed_mark_before_placement(
             if path == "/fapi/v3/positionRisk":
                 positions += 1
                 if positions > 1:
+                    assert answer is not None
                     rows = json.loads(answer.body)
                     rows[0]["markPrice"] = "98"
                     w.exchange.mark = Decimal(98)
@@ -232,7 +235,9 @@ def test_temporary_stop_rechecks_a_moved_signed_mark_before_placement(
         monkeypatch.setattr(w.reader, "read", moving_read)
         protect(gate.journal, GuardProtectSteps(w.shell))
         (stop,) = w.exchange.account.open_stops
-        assert Decimal(stop["triggerPrice"]) < Decimal(98)
+        trigger = stop["triggerPrice"]
+        assert isinstance(trigger, str)
+        assert Decimal(trigger) < Decimal(98)
         assert not [
             p
             for method, path, p in w.exchange.seen

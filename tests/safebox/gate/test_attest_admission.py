@@ -83,19 +83,20 @@ def _pair(listener: Listener, label: str) -> Pair:
             "frame_bytes": len(frame),
             "frame_sha256": hashlib.sha256(frame).hexdigest(),
         }
-        assert (
-            peer.ask(
-                "attest",
-                {
-                    "op": "hello",
-                    "format": 1,
-                    "approval_sha256": FINGERPRINT,
-                    "transfer": "chunks-v1",
-                },
-            )["type"]
-            == "attest.hello"
+        hello = peer.ask(
+            "attest",
+            {
+                "op": "hello",
+                "format": 1,
+                "approval_sha256": FINGERPRINT,
+                "transfer": "chunks-v1",
+            },
         )
-        assert peer.ask("attest", {"op": "begin", **common})["type"] == "attest.progress"
+        assert hello is not None
+        assert hello["type"] == "attest.hello"
+        progress = peer.ask("attest", {"op": "begin", **common})
+        assert progress is not None
+        assert progress["type"] == "attest.progress"
         return Pair(peer, client, lease, thread, frame, common)
     except BaseException:
         client.close()
@@ -279,7 +280,9 @@ def test_wait_uses_the_original_first_byte_deadline(database: Database) -> None:
             second = request_chunk(h.second, second_reply)
             try:
                 assert waiting.wait(_WAIT)
-                clock, deadline_ns = h.second.lease._frame_timing()
+                timing = h.second.lease._frame_timing()
+                assert timing is not None
+                clock, deadline_ns = timing
                 assert isinstance(clock, SystemClock)
                 assert type(deadline_ns) is int
                 finish(second)

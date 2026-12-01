@@ -121,6 +121,7 @@ def test_role_wait_uses_native_pidfd_and_original_timer(tmp_path: Path, mode: st
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        encoding="utf-8",
         start_new_session=True,
     )
     try:

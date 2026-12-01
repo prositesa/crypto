@@ -14,7 +14,7 @@ import sqlite3
 import threading
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -260,7 +260,8 @@ def test_completed_attestation_survives_deferred_close_failure(  # noqa: PLR0915
             )
 
         actual.set_authorizer(deny)
-    store._db = CloseFailure()  # type: ignore[assignment] -- Actual SQLite with a measured post-close error.
+    # Actual SQLite with a measured post-close error.
+    store._db = cast("sqlite3.Connection", CloseFailure())
     worker = threading.Thread(target=write)
     worker.start()
     try:
@@ -289,14 +290,17 @@ def test_completed_attestation_survives_deferred_close_failure(  # noqa: PLR0915
             store.close()
         assert error.value is failures[0]
     else:
-        with pytest.raises(OSError, match="public sqlite retirement failure") as error:
+        with pytest.raises(OSError, match="public sqlite retirement failure") as close_error:
             store.close()
-        assert error.value is primary_close
+        assert close_error.value is primary_close
     with closing(sqlite3.connect(database.path)) as connection:
         row = connection.execute(
             "SELECT frame FROM attest_v1 WHERE call_id = ?", ("deferred-close",)
         ).fetchone()
-        assert row == (None if deny_commit else (raw,))
+        if deny_commit:
+            assert row is None
+        else:
+            assert row == (raw,)
 
 
 def test_actual_approval_public_fingerprint_matches_export_spki(database: Database) -> None:

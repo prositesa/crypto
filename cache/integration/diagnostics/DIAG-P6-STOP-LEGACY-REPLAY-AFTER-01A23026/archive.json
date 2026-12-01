@@ -1,0 +1,25 @@
+{
+  "label": "DIAG-P6-STOP-LEGACY-REPLAY-AFTER-01A23026",
+  "qualifying": false,
+  "scope": "diagnostic only; not exact committed source or phase acceptance",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-recovered-stop-version-01a23026",
+  "recorded_head": "b2ab85db4c54f08d65ce12499591ab0a65b797b1",
+  "source_status_before": [
+    " M src/trader/store/repos/primary_recovery.py",
+    " M tests/unit/store/test_account_position_recovery.py"
+  ],
+  "source_status_after": [
+    " M src/trader/store/repos/primary_recovery.py",
+    " M tests/unit/store/test_account_position_recovery.py"
+  ],
+  "source_dirty_at_run": true,
+  "terminal": true,
+  "exit": 0,
+  "outcomes": {
+    "passed": 5
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-STOP-LEGACY-REPLAY-AFTER-01A23026.zip",
+  "sha256": "a876b06e5613745c76275eb59a37d6e70f1c8fdc480f6c4f02cb31cd9b4efc46",
+  "verification": "qualify.archive_logs CRC and byte readback",
+  "tested_git_binary_diff_sha256": "40d7b5dd2affc907f348cd85b93b6c273f53a5614995d4abd09d407383675666"
+}

@@ -1,0 +1,93 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/position/test_continuous_funding.py
+..........................................FFFF                           [100%]
+=================================== FAILURES ===================================
+_ test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_paid_since_entry_usd] _
+tests/unit/position/test_continuous_funding.py:352: in test_signed_net_funding_credit_is_retained_before_the_exit_check
+    funding = _funding(**changes)
+              ^^^^^^^^^^^^^^^^^^^
+tests/unit/position/test_continuous_funding.py:113: in _funding
+    return replace(
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader_domain/manage_vocab.py:638: in __post_init__
+    to_decimal(_not_negative(value, name))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/manage_vocab.py:341: in _not_negative
+    raise ValueError(f"{what} must not be negative")
+E   ValueError: adverse_paid_since_entry_usd must not be negative
+_ test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_unrealised_usd] _
+tests/unit/position/test_continuous_funding.py:352: in test_signed_net_funding_credit_is_retained_before_the_exit_check
+    funding = _funding(**changes)
+              ^^^^^^^^^^^^^^^^^^^
+tests/unit/position/test_continuous_funding.py:113: in _funding
+    return replace(
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader_domain/manage_vocab.py:638: in __post_init__
+    to_decimal(_not_negative(value, name))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/manage_vocab.py:341: in _not_negative
+    raise ValueError(f"{what} must not be negative")
+E   ValueError: adverse_unrealised_usd must not be negative
+___________ test_sampled_near_net_cost_golden_kills_per_payment_rule ___________
+tests/unit/position/test_continuous_funding.py:411: in test_sampled_near_net_cost_golden_kills_per_payment_rule
+    _check_sampled_near_net_cost()
+tests/unit/position/test_continuous_funding.py:379: in _check_sampled_near_net_cost
+    funding = _funding(
+tests/unit/position/test_continuous_funding.py:113: in _funding
+    return replace(
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader_domain/manage_vocab.py:638: in __post_init__
+    to_decimal(_not_negative(value, name))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/manage_vocab.py:341: in _not_negative
+    raise ValueError(f"{what} must not be negative")
+E   ValueError: adverse_paid_since_entry_usd must not be negative
+____ test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom _____
+tests/unit/position/test_continuous_funding.py:471: in test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom
+    control()
+tests/unit/position/test_continuous_funding.py:449: in control
+    actual = management.continuous_funding_close_due(
+src/trader_domain/manage_eval.py:531: in continuous_funding_close_due
+    adverse_next = Fraction(adverse_hourly_rate(profile.side, hourly, caps))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/position/test_continuous_funding.py:462: in absolute_as_relative
+    wrong = replace(
+/usr/local/lib/python3.14/dataclasses.py:1778: in replace
+    raise TypeError("replace() should be called on dataclass instances")
+E   TypeError: replace() should be called on dataclass instances
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_continuous_funding.py::test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_paid_since_entry_usd]
+FAILED tests/unit/position/test_continuous_funding.py::test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_unrealised_usd]
+FAILED tests/unit/position/test_continuous_funding.py::test_sampled_near_net_cost_golden_kills_per_payment_rule
+FAILED tests/unit/position/test_continuous_funding.py::test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom
+4 failed, 42 passed in 0.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:06:58.397267+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83124, "steps": {"snapshot": {"exit": 0, "seconds": 89.0, "tail": "{\"files\": 2836, \"directories\": 215, \"skipped\": 0}", "files": 2836, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 42}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_continuous_funding.py::test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_paid_since_entry_usd]", "kind": "failed", "fingerprint": "6b35aeedd056f8f50765caa7c41d10272f8ec28e078d794f14f97ca15313f264", "lines": ["E   ValueError: adverse_paid_since_entry_usd must not be negative"]}, {"id": "tests/unit/position/test_continuous_funding.py::test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_unrealised_usd]", "kind": "failed", "fingerprint": "69982543a9e78467943f38140b616e1c46ccb14024419676386a2cc509c06591", "lines": ["E   ValueError: adverse_unrealised_usd must not be negative"]}, {"id": "tests/unit/position/test_continuous_funding.py::test_sampled_near_net_cost_golden_kills_per_payment_rule", "kind": "failed", "fingerprint": "6b35aeedd056f8f50765caa7c41d10272f8ec28e078d794f14f97ca15313f264", "lines": ["E   ValueError: adverse_paid_since_entry_usd must not be negative"]}, {"id": "tests/unit/position/test_continuous_funding.py::test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom", "kind": "failed", "fingerprint": "f4dd6f50443985bedcc4762ae225baa393b36cda39650e80611b62d35b0d75bd", "lines": ["E   TypeError: replace() should be called on dataclass instances"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_continuous_funding.py::test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_paid_since_entry_usd]
+  - failed: tests/unit/position/test_continuous_funding.py::test_signed_net_funding_credit_is_retained_before_the_exit_check[adverse_unrealised_usd]
+  - failed: tests/unit/position/test_continuous_funding.py::test_sampled_near_net_cost_golden_kills_per_payment_rule
+  - failed: tests/unit/position/test_continuous_funding.py::test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom
+RED DIAG-P11-NET-FUNDING-CAUSE-B: pytest-B: 5 finding(s)

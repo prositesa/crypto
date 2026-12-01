@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_sync_state.py::test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot __
+tests/unit/scaffold/test_sync_state.py:2662: in test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot
+    assert code == EXIT_OK, text
+E   AssertionError: sync laptop: main at 342cc881
+E     code: integrated nothing; pushed nothing; wip 1; backup 0; busy: modified tracked files
+E     state: up 1, down 0, conflicts 0, skipped 0
+E     router: not reachable (identity file missing)
+E     failed: wip of /scratch/basetemp/test_normally_retired_worktree0/retired: git status failed: fatal: cannot change to '/scratch/basetemp/test_normally_retired_worktree0/retired': No such file or directory
+E     
+E   assert 1 == 0
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_sync_state.py::test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot
+1 failed in 1.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:09:59.653105+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89688, "steps": {"snapshot": {"exit": 0, "seconds": 86.0, "tail": "{\"files\": 2768, \"directories\": 206, \"skipped\": 0}", "files": 2768, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_sync_state.py::test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot", "kind": "failed", "fingerprint": "f63aacd81e3f4cd08029062bc818c078fb5e0f02c410bdca066a91e6f3ba8da2", "lines": ["E   AssertionError: sync laptop: main at 342cc881", "E     code: integrated nothing; pushed nothing; wip 1; backup 0; busy: modified tracked files", "E     state: up 1, down 0, conflicts 0, skipped 0", "E     router: not reachable (identity file missing)", "E     failed: wip of <tmp>: git status failed: fatal: cannot change to '<tmp>': No such file or directory", "E", "E   assert 1 == 0"]}], "skips": {}, "skip_ids": {}}}}}

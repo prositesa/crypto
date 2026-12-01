@@ -1,0 +1,65 @@
+{
+ "label": "DIAG-P9-DISCUSSION-B288-ORIGINAL-XB",
+ "head": "b288ea57ac8b4d03213e9a2dffd9e8e18957f01a",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_discussion_timing_publication.py::test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt",
+  "failed: tests/unit/brain/test_discussion_timing_publication.py::test_on_time_core_final_survives_later_journal_and_publication_reading"
+ ],
+ "started_utc": "2026-12-01T15:02:57.677902+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118868,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 90.1,
+   "tail": "{\"files\": 3038, \"directories\": 215, \"skipped\": 0}",
+   "files": 3038,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_discussion_timing_publication.py::test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt",
+      "kind": "failed",
+      "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8",
+      "lines": [
+       "E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_discussion_timing_publication.py::test_on_time_core_final_survives_later_journal_and_publication_reading",
+      "kind": "failed",
+      "fingerprint": "27dcfc325117176b5a20761cb3d3ec080fa0e10724ceeadd1b546d5c6ee1a9ff",
+      "lines": [
+       "E   AssertionError: assert <OutcomeKind.NO_DECISION: 'NO_DECISION'> is <OutcomeKind.DECIDED: 'DECIDED'>",
+       "E    +  where <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None).kind",
+       "E    +    where OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None) = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001410000000001, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM",
+       "E    +  and   <OutcomeKind.DECIDED: 'DECIDED'> = OutcomeKind.DECIDED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

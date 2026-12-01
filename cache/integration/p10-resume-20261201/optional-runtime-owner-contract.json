@@ -44,35 +44,35 @@
     {
       "path": "src/trader_lab/chronos.py",
       "current_owner": "P10 Root Codex e4de",
-      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "source_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
       "sha256": "0277161de579731c1730b1a16269d1578f6fc51f951b6971e98ea31d60d1f55e",
       "role": "Whole synchronous worker-local Chronos module; includes shared RuntimeWheel/CPU_TORCH_VERSION"
     },
     {
       "path": "src/trader_lab/finbert.py",
       "current_owner": "P10 Root Codex e4de",
-      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
-      "sha256": "0bdf6bd2612254c48fc4f1181be39e500f928d7f682b3469865b94e33ba57fa5",
+      "source_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+      "sha256": "3a1824629b4e79072fad5e828304d56d872e3acc4e67f30cfe0d275bd950165a",
       "role": "Synchronous FinBERT manifest/file verification/known exact-state loader/inference; imports only DOMAIN and Lab"
     },
     {
       "path": "src/trader/intel/news_sentiment.py",
       "current_owner": "P10 Root Codex e4de",
-      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "source_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
       "sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
       "role": "Core async ClassificationPort/prefilter; no Lab implementation import"
     },
     {
       "path": "src/trader_domain/news_sentiment.py",
       "current_owner": "P10 Root Codex e4de",
-      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
-      "sha256": "daa2e0ea272ad14856e6608ca6802975100314c0babba6eb1e2f4fbdfc6bc0ed",
+      "source_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+      "sha256": "fd58dd6d6a5523bf0854f2d4e1683e7559b1f7222403f8e139f15a322e570534",
       "role": "Existing pure request/result/sentiment DATA"
     },
     {
       "path": "src/trader_domain/chronos_forecast.py",
       "current_owner": "P10 Root Codex e4de",
-      "source_head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "source_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
       "sha256": "2cef07269854536ec1ec85bca435a72d88bac8acdcecd3cb87d1b958ea6caab3",
       "role": "Existing pure causal forecast DATA and canonical linear-quantity admission"
     }
@@ -112,7 +112,7 @@
     {
       "owner": "P10 root and its model source owners",
       "scope": "Current Lab/Core homes and existing DOMAIN DTOs are implemented; RuntimeWheel remains Lab-shared. No new DOMAIN manifest record or competing copy required.",
-      "status": "PLACEMENT4FE_DIAG113_AND_LOADER_EEF_DIAG39_ONLY_RUNTIME_OPEN"
+      "status": "SOURCE799_MANIFEST_IDENTITY_CLOSED0_DIAG64_ONLY_RUNTIME_OPEN"
     },
     {
       "owner": "Architecture/dependency owner; root coordinates exact central-file release",
@@ -146,12 +146,12 @@
       ],
       "obligation": "Versioned DATA-only news/sentiment/forecast insertion, raw NEWS_ANALYST quarantine and the actual CandidateSink/arming-publication consumer attachment. No vote/ai_available/intent authority; exact non-model contracts are linked from op2-owner-contract.json.",
       "frozen_data_handback": {
-        "head": "eef0a251690f6d62407e8f27e145611a1428fbe3",
-        "tree": "7805ce5952c91f38d7738a1b181881f49970123d",
+        "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+        "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
         "consumer_reply": "origin/codex/p9-ensemble@9d7310612d46bf2444e0d52b9073d2fba7e3316f docs/HANDOFF.md:19",
         "stale_owner_proposal": "p9-management-20261201/p10-news-consumer-proposal.json:9 still describes uncommitted30f39 declarations; this packet supplies committed constructor custody only, without editing that foreign-owned proposal.",
         "actual_api": {
-          "news.sentiment.v1": "SentimentEvidence.to_record: text-free item/source/content/model/artifact/tokenizer identities, original cutoff/deadline/actual completion, three Decimal probabilities and score/confidence",
+          "news.sentiment.v1": "SentimentEvidence.to_record: text-free item/source/content/model/artifact/tokenizer identities, original cutoff/deadline/actual completion, three Decimal probabilities and score/confidence; now includes required actual declared runtime_sha256 manifest identity",
           "news_quarantine": "NewsAnalystDelivery.to_bytes: raw text for NEWS_ANALYST only; NewsSentimentPrefilter.process ->NewsFilterBatch retains completed/late/pending separately",
           "chronos.forecast.v1": "ChronosForecast.to_record: key/cycle/cutoff plus runtime hash and nine quantiles/step; ForecastOutcome READY only, LATE audit only"
         },
@@ -160,8 +160,8 @@
           "src/trader_domain/chronos_forecast.py",
           "src/trader/intel/news_sentiment.py"
         ],
-        "actual_evidence": "Original4fe placement DIAG113 and affectedeef news DIAG39 are distinct diagnostic-only runs; no whole-source/native/P9 qualification.",
-        "still_open": "Actual source verified/reliability/symbol lookup and worker/runtime binding. Current SentimentEvidence has no runtime_sha256 field; do not infer it or source reliability/symbols from class confidence. No vote/ai_available/order authority."
+        "actual_evidence": "Original4fe DIAG113, eef HF-loader DIAG39 and current799 manifest-propagation DIAG64 are distinct diagnostic-only runs; no whole-source/native/P9 qualification.",
+        "still_open": "Actual source verified/reliability/symbol lookup and qualified worker/runtime admission/IPC. SentimentEvidence now carries the producing manifest identity; do not infer source reliability/symbols from class confidence, or installed/native qualification from this digest. No vote/ai_available/order authority."
       }
     }
   ],
@@ -188,7 +188,7 @@
     "production_or_router_changes": false,
     "scope": "This owner-packet update only; previously committed source placement and its diagnostic are recorded separately."
   },
-  "updated_utc": "2026-12-01T14:16:05.962721+00:00",
+  "updated_utc": "2026-12-01T15:10:23.242477+00:00",
   "updated_by": "/root",
   "original_assessment_scope": "The original utc/assessed_model_head/staging_head_observed/measured_failure remain the exact C4/ec48 assessment; they are historical facts, not a claim about current Lab placement.",
   "historical_files_at_ec48": [
@@ -254,7 +254,7 @@
     "product_commit": "071a65a3c7ad185d16df1064991e2883d7d7eba4",
     "source_review": "CLOSED0_FOR_BOUNDED_HF_STATE_LOADER",
     "review_path": "review-finbert-hfstate-continuation-current.json",
-    "review_sha256": "d747075f2dfab6855799f88892b1d33ef44f96bafa4b0bda4722cfd561a2e181",
+    "review_sha256": "d3e00087ecea316f7ee3d7a917acb2a9c0d3fd56e23c9377cf09401b17af53b4",
     "changed_behavior": "Known HF BERT loader receives None, verified config and unchanged named CPU safetensors state; required four present empty-list reports refuse missing/unexpected/mismatched/error details. No device_map or custom ignore.",
     "compatibility_packet": "finbert-position-buffer-compatibility.json",
     "actual_Prosus_I64_tensor_key": "UNKNOWN_NOT_ACQUIRED",
@@ -274,7 +274,7 @@
       "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
       "official_owned_source_cleanup": true
     },
-    "current_docs_only_carrier": {
+    "original_hfstate_docs_carrier": {
       "head": "c24af8c681a66d2b31f51298b46ec6b0da28c160",
       "tree": "f3a5e50be76fe46de2d37480488d0e0b7c961d08",
       "changed_paths": [
@@ -283,5 +283,35 @@
       ],
       "qualification_source_unchanged": "eef0a251690f6d62407e8f27e145611a1428fbe3"
     }
+  },
+  "current_runtime_manifest_identity": {
+    "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+    "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+    "source_review": "CLOSED0_FOR_BOUNDED_RUNTIME_MANIFEST_IDENTITY_PROPAGATION",
+    "review_path": "review-finbert-hfstate-continuation-current.json",
+    "review_sha256": "d3e00087ecea316f7ee3d7a917acb2a9c0d3fd56e23c9377cf09401b17af53b4",
+    "actual_flow": "Verified local manifest.sha256 ->CpuBackend actual reply ->required LogitObservation.runtime_sha256 ->retained same late observation or copied SentimentEvidence.runtime_sha256/to_record. Request hash, cutoff, deadlines and Core bytes unchanged.",
+    "control": {
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+      "outcomes": {
+        "passed": 64
+      },
+      "result_path": "runtime-manifest/results.json",
+      "result_sha256": "59082bc91cff144c29b49b6ac1721065dc065e002d1d6ff273f4950a79ec0ac5",
+      "archive_sha256": "3f8b191f9a8c106e0c3c727a8820484ed2be5eb53361df87d2054b7eab5e8432",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_source_removed": true
+    },
+    "late_retention_replay": {
+      "reason": "Killing test/shared reply input changed with required identity; one affected planned mutant rerun only.",
+      "head": "859a952369e6a9f690bee2995355219703ded6c7",
+      "tree": "c3a0868c424c8dc01e17157495ba806772886205",
+      "actual_exit": 1,
+      "fingerprint": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7",
+      "archive_sha256": "2b3df3a49de801288d8cc600b50607518f7d334fa15cea50b8b294d23ad96aa4",
+      "owned_source_removed": true,
+      "retained_ref": "refs/heads/codex/p10-runtime-late-mutant-e4de"
+    },
+    "limits": "Manifest identity propagation is source/DATA evidence, not proof that installed wheels, HF/model inference, worker/profile/IPC, native memory/latency or P9 consumers are qualified. All those and the phase remain OPEN."
   }
 }

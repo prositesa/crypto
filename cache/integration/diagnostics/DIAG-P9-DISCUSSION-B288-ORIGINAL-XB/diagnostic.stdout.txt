@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_discussion_timing_publication.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_discussion_timing_publication.py::test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt", "kind": "failed", "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8", "lines": ["E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_discussion_timing_publication.py::test_on_time_core_final_survives_later_journal_and_publication_reading", "kind": "failed", "fingerprint": "27dcfc325117176b5a20761cb3d3ec080fa0e10724ceeadd1b546d5c6ee1a9ff", "lines": ["E   AssertionError: assert <OutcomeKind.NO_DECISION: 'NO_DECISION'> is <OutcomeKind.DECIDED: 'DECIDED'>", "E    +  where <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None).kind", "E    +    where OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None) = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001410000000001, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM", "E    +  and   <OutcomeKind.DECIDED: 'DECIDED'> = OutcomeKind.DECIDED"]}
+                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt _____
+tests/unit/brain/test_discussion_timing_publication.py:283: in test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_discussion_timing_publication.py:279: in run
+    shown = projection.log_view(as_of_ms=decision.published.exchange_ms)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/readviews.py:894: in log_view
+    rows = _log_rows(self._journal, as_of)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/readviews.py:694: in _log_rows
+    raise ReadViewRefusedError("READ_DECISION_BINDING_REFUSED")
+E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED
+____ test_on_time_core_final_survives_later_journal_and_publication_reading ____
+tests/unit/brain/test_discussion_timing_publication.py:309: in test_on_time_core_final_survives_later_journal_and_publication_reading
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_discussion_timing_publication.py:302: in run
+    assert decision.outcome.kind is OutcomeKind.DECIDED
+E   AssertionError: assert <OutcomeKind.NO_DECISION: 'NO_DECISION'> is <OutcomeKind.DECIDED: 'DECIDED'>
+E    +  where <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None).kind
+E    +    where OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None) = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001410000000001, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None), outcome_sha256='0e61e1547ebef7205d4a83966ab0acaeb14fb2b2eb178f3a6a384e4fe59f7a6e', episode_opened_record_hash='cfb50bd08a31360f50f6c19ac72fdfd689cc75d2d0f9a0bd5d954475e112aa50', final_call_record_hash=None, published=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001410000000001, monotonic_ns=210000000001, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001410000000001, anchor_mono_ns=210000000001, server_time_ms=1792001410000), estimate=ClockEstimateV1(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=0, uncertainty_ns=0, rtt_ns=0, sample_age_ns=0, samples_usable=1, samples_held=1)), exchange_ms=1792001410000, unavailable_reason=None)).outcome
+E    +  and   <OutcomeKind.DECIDED: 'DECIDED'> = OutcomeKind.DECIDED
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_discussion_timing_publication.py::test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt
+FAILED tests/unit/brain/test_discussion_timing_publication.py::test_on_time_core_final_survives_later_journal_and_publication_reading
+2 failed in 6.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:02:57.677902+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 118868, "steps": {"snapshot": {"exit": 0, "seconds": 90.1, "tail": "{\"files\": 3038, \"directories\": 215, \"skipped\": 0}", "files": 3038, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_discussion_timing_publication.py::test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt", "kind": "failed", "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8", "lines": ["E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"]}, {"id": "tests/unit/brain/test_discussion_timing_publication.py::test_on_time_core_final_survives_later_journal_and_publication_reading", "kind": "failed", "fingerprint": "27dcfc325117176b5a20761cb3d3ec080fa0e10724ceeadd1b546d5c6ee1a9ff", "lines": ["E   AssertionError: assert <OutcomeKind.NO_DECISION: 'NO_DECISION'> is <OutcomeKind.DECIDED: 'DECIDED'>", "E    +  where <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None).kind", "E    +    where OutcomeView(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>, action=None, source=None, reason=<NoDecisionReason.AI_UNAVAILABLE: 'AI_UNAVAILABLE'>, final=None, votes=(), blocking=(), relieved_by=None) = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001410000000001, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM", "E    +  and   <OutcomeKind.DECIDED: 'DECIDED'> = OutcomeKind.DECIDED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_discussion_timing_publication.py::test_repaired_final_keeps_logical_vote_and_actual_attempt_one_receipt
+  - failed: tests/unit/brain/test_discussion_timing_publication.py::test_on_time_core_final_survives_later_journal_and_publication_reading
+RED DIAG-P9-DISCUSSION-B288-ORIGINAL-XB: pytest-B: 4 finding(s)

@@ -1,0 +1,97 @@
+{
+  "schema": "p9-native-charter-binding-proposal-v1",
+  "state": "SCOPED_RELEASED_AWAIT_ASYNC_REPAIR_FREEZE",
+  "base_inspected": "9b48d795fcc0c2e053f1ddadb83243f1b5678f83",
+  "source_base_required": "exact frozen async admission repair successor, not ordinary timing",
+  "measured_gap": "No authenticated expected-charter field reaches native render. Existing call_payload_sha256 can authenticate a new closed payload field without changing account-context v1 or P8 Root requests.",
+  "constructors": {
+    "InvocationMetadataV2": "Existing V1 fields; v2; required expected_charter_sha256; DECISION kinds only",
+    "BrainInvocationV2": "context V2, original NativeBrainRequest, output_schema_json; new call.invoke.v2 verb; outer wire1 unchanged",
+    "AiInvocationRecordV3": "request_id + InvocationMetadataV2; new AI_INVOCATION/3 closed pair",
+    "CallRunV2": "Existing six fields plus explicit V2 discriminator and mandatory expected digest"
+  },
+  "expected_source": "Only actual already-fsynced AiDispatch.charter_sha256 and original dispatch hash",
+  "authenticated_binding": "Existing protected Core export call_payload_sha256 binds exact added payload field; actual account-reader/helper revalidation remains",
+  "before_shared_write_release_required": {
+    "src/trader_domain/brain_wire.py": [
+      "InvocationMetadataV2",
+      "BrainInvocationV2",
+      "LinkVerb call.invoke.v2",
+      "closed native codec registries"
+    ],
+    "src/trader_domain/brain_records.py": [
+      "AiInvocationRecordV3",
+      "AI_INVOCATION/3",
+      "reader compatibility registration"
+    ],
+    "src/trader/agent/brain/runtime.py": [
+      "CoreInvocationProducer.produce",
+      "duplicate invocation check",
+      "publisher protocol",
+      "send V2 for DECISION; V1 for PROBE"
+    ],
+    "src/trader/agent/brain/management.py": [
+      "durable invocation join accepts V3 and binds expected digest to original debit"
+    ],
+    "src/trader/sys/service/brain_account_context.py": [
+      "raw_call_bytes",
+      "publish_invocation"
+    ],
+    "src/trader_harness/supervisor/invocation.py": [
+      "context_of",
+      "native frame/session typing",
+      "dispatch"
+    ],
+    "src/trader_harness/supervisor/attest_client.py": [
+      "CallContext binding/stamp",
+      "encode_call_payload"
+    ],
+    "src/trader_safebox/attestd/protocol.py": [
+      "CallRunV2",
+      "BoundCall union",
+      "encode/decode/routing"
+    ],
+    "src/trader_safebox/attestd/server.py": [
+      "accept new closed call type with unchanged slot/result lifetime"
+    ],
+    "src/trader_safebox/attestd/execution.py": [
+      "HelperExecution._render: authenticated raw UTF8 digest equality before render/spawn"
+    ],
+    "src/trader_safebox/attestd/reply.py": [
+      "bound pre-spawn charter mismatch refusal"
+    ],
+    "src/trader_harness/supervisor/attest_output.py": [
+      "mirrored closed refusal codec"
+    ],
+    "src/trader_harness/supervisor/runner.py": [
+      "map closed refusal to existing reason/detail"
+    ],
+    "src/trader_safebox/data/MANIFEST.toml": [
+      "changed SafeBox source/test rows only"
+    ]
+  },
+  "retained_interfaces": [
+    "all V1 bytes/history/PROBE",
+    "account-context v1",
+    "AccountBinding",
+    "P8 Root policy/helper/image/entrypoint",
+    "original deadlines and once-charged debit",
+    "same queue, health, slot ownership and cleanup"
+  ],
+  "reader_coordination": "P6 explicit allocation: combine the exact union of experimental reader10 ordinary pairs plus AI_INVOCATION/3 before qualification; preserve all reader9/managementv2 and V1 history/PROBE bytes. No downgrade or unsupported pair acceptance.",
+  "refusal": "Expected/actual mismatch is a call-bound visible HELD before render/spawn, with zero helper/provider requests; no refund or repeated call",
+  "actual_audit": "Existing successful AttestFrame.charter_core_sha256 remains actual. CallOutput has no charter field; no fabricated pre-spawn digest receipt.",
+  "first_causal_control": "Actual existing Core producer -> export -> payload -> account-reader -> HelperExecution fixture, debit SHA A, charter bytes B. Original reaches helper; successor refuses with zero helper requests. Matching Unicode raw bytes succeeds.",
+  "proposed_affected_scope": [
+    "new native charter pipeline controls",
+    "existing invocation wire/runtime and management native/results/runtime",
+    "existing Core export and account-reader custody",
+    "existing protocol/execution/server/reply/attest-client/output/runner",
+    "existing original V1/PROBE byte goldens",
+    "existing owned pipe/cancellation/cleanup and native isolation controls",
+    "architecture/import/frozen/hardening relevant to exact pre-gate scope"
+  ],
+  "qualified": false,
+  "phase_accepted": false,
+  "scoped_release": "P6 direct coordination: all named bounded paths released; P7 test_spawn_profile.py/test_brain_spawn_helper.py and P8 installer/policy/spawn-helper/image/entrypoint held; MF only changed rows."
+}

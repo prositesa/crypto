@@ -1,0 +1,83 @@
+{
+ "schema": "p10-runtime-late-mutation/1",
+ "status": "EXPECTED_KILL_OBSERVED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-RUNTIME-LATE-XB",
+ "selector": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\runtime-manifest\\late-mutant-source",
+ "branch": "codex/p10-runtime-late-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\runtime-manifest\\results.json",
+  "sha256": "59082bc91cff144c29b49b6ac1721065dc065e002d1d6ff273f4950a79ec0ac5",
+  "head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+  "tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+  "archive_sha256": "3f8b191f9a8c106e0c3c727a8820484ed2be5eb53361df87d2054b7eab5e8432",
+  "outcomes": {
+   "passed": 64
+  },
+  "case_basis": "Named test exists in identical whole-file input; actual control passed with no failures/skips/deselection",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-finbert-hfstate-continuation-current.json",
+   "sha256": "ace38c922c1fe3d258e8e64b816522e2227f95928f7946ff841057277955ff58",
+   "carrier_head": "799d510a5ab66d01223c2d98dee905f926e315b5",
+   "carrier_tree": "a355420ca8eb1fb9386304f93b3c58950e1319bf",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "a4afff681241a4d57150e7f06ba601001efb0d767c99d451a5db459e77de7c9b",
+ "worktree_removed": false,
+ "historical_c4_and_chronos_unchanged": true,
+ "head": "859a952369e6a9f690bee2995355219703ded6c7",
+ "tree": "c3a0868c424c8dc01e17157495ba806772886205",
+ "before": {
+  "utc": "2026-12-01T14:54:39Z",
+  "head": "859a952369e6a9f690bee2995355219703ded6c7",
+  "tree": "c3a0868c424c8dc01e17157495ba806772886205",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "aad9315bd10a02ebd1584758eb81bec163fc50c907e94a2fd7b50410165ebbaa"
+ },
+ "source_before_sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+ "source_after_sha256": "f33ecfa5a590b6f0996a0016a52ff16e692cf55c5f7de362d3e35bbee2626d75",
+ "exact_edit": {
+  "before": "                    late_observations.append(attempt.late_observation)",
+  "after": "                    pass"
+ },
+ "expected_assertion_line": 287,
+ "after": {
+  "utc": "2026-12-01T14:56:31Z",
+  "head": "859a952369e6a9f690bee2995355219703ded6c7",
+  "tree": "c3a0868c424c8dc01e17157495ba806772886205",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "aad9315bd10a02ebd1584758eb81bec163fc50c907e94a2fd7b50410165ebbaa"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline",
+   "kind": "failed",
+   "fingerprint": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7",
+   "lines": [
+    "E   assert 0 == 1",
+    "E    +  where 0 = len(())",
+    "E    +    where () = <trader.intel.news_sentiment.NewsFilterBatch object at 0x?>.late_observations"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7"
+ ],
+ "raw_log_sha256": "98545c9237908f7815a551d2900564d6a2135be796fa2c263c36f5c4bc13266c",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80204
+}

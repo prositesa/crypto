@@ -606,5 +606,195 @@
     "phase_accepted": false,
     "held_dependencies": "Combined/route affected qualification and evidence association, actual durable audit and charter/preparer/service composition, timing, P6 atomic management integration, HB1/PAPER/native restart, final train/release/deployment and all remaining phase exits remain OPEN",
     "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "async_charter_prerequisite_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "OPEN_FINDINGS_2",
+    "source": "fe252ceb2d2e5e6dd589730bb43885c9eeb2b1c3",
+    "tree": "4c3456431c73007a8df7ef2869cbcf1287224d34",
+    "reviewed_delta_base": "4020aa56b4f8a493fa6fbf7ee89c9aaefd2886f7",
+    "branch": "codex/p9-async-charter-prerequisite",
+    "source_tree_clean_at_initial_review": true,
+    "packet_before_sha256": "abae32a2e87ae09439ef91c66ef43431e8084de1fda95b09e41fdbd47484ce22",
+    "scope": "Five-path async charter reader prerequisite; no decision-route/M59/timing-v3 or whole-branch adoption",
+    "findings": [
+      {
+        "id": "ASYNC_CHARTER_ACTIVE_OWNERSHIP",
+        "status": "OPEN",
+        "path": "src/trader/agent/brain/runtime.py",
+        "functions": ["BrainRuntime._pump", "BrainRuntime._one", "BrainRuntime.cancel", "BrainRuntime._close_runtime"],
+        "source_evidence": "_pump pops the queued row before awaiting _one/_read_charter, but no active pre-debit owner retains it in _queue or _pending during that I/O",
+        "consequence": "Explicit cancel cannot find the active request. Close cancels the pump/reader then refuses only remaining queued/pending rows, leaving the popped request future unsettled. Unexpected reader failure/cancellation has the same active-row visibility gap.",
+        "repair_requirement": "Retain actual active pre-debit ownership until transfer or retirement; settle the original future through cancel/close/error, finish reader cleanup and expose cleanup failures without a lock across I/O or a fabricated debit/result",
+        "existing_control_gap": "The new ready fixture releases the reader before close; explicit future.cancel and UTC expiry controls do not exercise runtime.cancel/close while the reader remains pending",
+        "root_disposition": "Accepted; Root assigned causal tests on unchanged source before repair and will qualify the measured fix through the official x86 path"
+      },
+      {
+        "id": "ASYNC_CHARTER_POST_READ_MONOTONIC_CAP",
+        "status": "OPEN",
+        "path": "src/trader/agent/brain/runtime.py",
+        "functions": ["BrainRuntime._read_charter", "BrainRuntime._check_queued", "BrainRuntime._one"],
+        "source_evidence": "_read_charter checks the captured monotonic cap only before its await; the post-read _check_queued checks UTC but never the same monotonic cap before preparation/debit",
+        "consequence": "A read completing after its fixed mono cap can still pass UTC admission when clock divergence remains within existing allowance; asyncio timeout scheduling and the budget clock-progress guard do not replace a post-read cap observation",
+        "repair_requirement": "Recheck the same original captured monotonic cap after actual reader completion and before debit, together with the original UTC deadline, without conversion or renewal",
+        "existing_control_gap": "The current elapsed-deadline case advances UTC and monotonic together; no post-await mono-only expiry case exists",
+        "root_disposition": "Accepted; a new causal control will precede the bounded source repair"
+      }
+    ],
+    "reviewed_positive_properties": [
+      "Charter lookup is awaited before the existing durable budget debit, with no added lock across I/O",
+      "After lookup, _prepare rereads actual session, completed STATUS, installation, configured model, canary, account-operation and activation facts; installation is checked again before reserve",
+      "The queued cap is captured once and reused across ordinary budget/installation retries; no original UTC deadline is renewed",
+      "Legacy synchronous callback remains supported, PROBE skips the reader, and production factory/preparer missing-owner HOLD remains unchanged",
+      "BrainService adds an explicit binder and fixed declared IPC-refusal adapter; CharterDigest is DATA and byte-exact P6 b6aa817bf6fa8afcc56e220d9565dfa695983f21",
+      "Wire1, reader9/management records, budget, health, output check and MANIFEST bytes match4020; no generic defining-origin/counterfeit authority fence is added"
+    ],
+    "file_sha256_at_review": {
+      "src/trader/agent/brain/runtime.py": "c596f086b7631d3318b02b4a5b179e055635af815690417c0c594a43126bd173",
+      "src/trader/sys/service/brain.py": "9eab831f3e02477937363ba86550cc0b29ab69916b488488c727c64b4b5bf824",
+      "src/trader_domain/charter.py": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+      "tests/unit/brain/test_async_charter_admission.py": "ac8d60e1426fee49efd162606a7e6669a56f85ab05cd0a90171a75ef966c4375"
+    },
+    "validation": {
+      "reviewer_read_exact_source_and_sixteen_case_control_sources": true,
+      "owner_reported_static": "Compile/Ruff/format/full strict mypy with imports GREEN4",
+      "linux_and_causal_controls_at_review": "NOT_RUN",
+      "reviewer_tests_ssh_ipc_credentials_or_implementation_edits": false
+    },
+    "genuine_p6_producer_and_native_expected_charter_binding": "OPEN",
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "original_timing_contract_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "OPEN_FINDINGS_4",
+    "source": "4aff3fcffaa76b6c6835a9127fb6c1e62f4ed90a",
+    "tree": "17056c23849731b9230369058c365a47f26f57c7",
+    "reviewed_delta_base": "2b5ea08c38f31d2fe407cc1455127542d6a13e12",
+    "source_tree_clean_at_review": true,
+    "packet_before_sha256": "4ab188dc5fda5a7d06702f645ae31f5c682f14952902243f5f8c620c3ff10f3a",
+    "scope": "Original ordinary timing codecs, actual plan/debit/Core receipt/publication producers, cycle/discussion lifetimes, shared source joins and six existing consumers; thirty-two changed paths including tests and two coordination documents",
+    "inherited_open_findings": [
+      "ASYNC_CHARTER_ACTIVE_OWNERSHIP",
+      "ASYNC_CHARTER_POST_READ_MONOTONIC_CAP"
+    ],
+    "additional_findings": [
+      {
+        "id": "TIMED_DISCUSSION_USES_JOURNAL_WRITE_AS_ARRIVAL",
+        "status": "OPEN",
+        "path": "src/trader/agent/brain/discussion_engine.py",
+        "line": 152,
+        "function": "_answer",
+        "source_evidence": "The new AiCallRecordV3 path still applies the legacy row.at_utc_ns > row.deadline_utc_ns check before accepting PARSED. Runtime.receive captures received before checking and resolving the actual debit hash, then captures the later at_utc_ns for journal publication.",
+        "consequence": "An actual on-time Core receipt already checked PARSED becomes LATE in episode_ledger if validation/hash lookup/publication crosses the original UTC deadline. FINAL hash selection calls the same helper, so the valid completed FINAL can also become unusable for publication.",
+        "repair_requirement": "Use the original received observation and original immutable bounds for timed calls while retaining the legacy envelope-time rule for legacy calls; never restamp the receipt or alter the authenticated native output.",
+        "causal_control_needed": "Actual discussion producer with on-time V3 Core receipt/PARSED followed by a journal write after the UTC deadline; replay must retain the same usable answer. A genuinely late receipt must remain absent."
+      },
+      {
+        "id": "TIMED_REPAIRED_FINAL_LOGICAL_ID_MISMATCH",
+        "status": "OPEN",
+        "path": "src/trader/agent/brain/readviews.py",
+        "line": 478,
+        "function": "_Journal._decision_time",
+        "source_evidence": "The maintained decision projection compares outcome.final.request_id with call.request_id. DiscussionEngine._board intentionally normalizes a repaired answer to its original attempt-0 RoleCall ID; _final_call_hash likewise matches that logical ID while storing the actual attempt-1 AiCallRecordV3 hash.",
+        "consequence": "A legitimate INVALID_OUTPUT attempt0 followed by a parsed FINAL repair attempt1 can publish a correctly bound DecisionRecordV3, but the maintained/rebuilt log refuses it with READ_DECISION_BINDING_REFUSED.",
+        "repair_requirement": "Bind the outcome to the original logical RoleCall ID consistently with the producer, while preserving the actual repaired call record hash, attempt, provider/account, original plan/debit chain and structured answer hash.",
+        "causal_control_needed": "Actual FINAL attempt0 INVALID_OUTPUT -> attempt1 PARSED -> decision publication -> maintained projection/tail advance/rebuild must agree, including the actual repaired result hash and logical original vote ID."
+      }
+    ],
+    "reviewed_positive_properties": [
+      "All78 prior top-level brain_records definitions other than the intentionally extended RecordKind remain AST-identical to the exact base; new timing models/pairs are additive and the old model definitions are preserved",
+      "Ordinary brain_wire, brain_invocation, brain_outputs and OutputCheck bytes match the exact base; new records retain authenticated native output and request bytes rather than rewriting or rehashing them",
+      "Runtime checks both original prompt operands before journalling a raw planned request/material, then binds that plan to the actual durable START/opening and retains the actual plan/debit/call hashes",
+      "The actual cycle constructs a fixed exchange/UTC deadline pair once, passes the compiler audit companion to the journal owner, uses a synchronous BUSY reservation and releases its idle lifetime in finally",
+      "The actual discussion records opening/policy/routing, restores completed planned calls and refuses replay of planned-only or uncertain debit states rather than resending them",
+      "Timed forecast pool/label/score joins use the shared original plan/debit scope and actual Core receipt, preserving UNKNOWN or late data without inventing a prediction vote; management-v2 remains separate",
+      "Maintained timed decision visibility waits for known original START/opening/FINAL receipt/publication observations; legacy candidates/decisions do not gain an inferred exchange timestamp",
+      "Production forecast compiler binding requires the additive observed-clock port; the absent genuine charter factory remains HOLD. New DATA does not confer native execution, P6 risk/OMS, health or trading authority."
+    ],
+    "inherited_findings_original_causal_diagnostic": {
+      "label": "DIAG-P9-CHARTER-9B48-ORIGINAL-XB",
+      "source": "9b48d795fcc0c2e053f1ddadb83243f1b5678f83",
+      "status": "TERMINAL_RED_DIAGNOSTIC_NOT_QUALIFYING",
+      "passed": 16,
+      "causal_failed": 7,
+      "errors": 0,
+      "deselected": 0,
+      "pytest_seconds": 32.4,
+      "source_clean_before_and_after": true,
+      "archive_sha256": "c95e4111997bf7c6511c5ce5e140e4a8d0e4e13d7f7e7af013b0ea0d229a699b",
+      "reviewer_verified_archive_sha256_crc_six_members_and_summary": true,
+      "observed_failures": "Six active ownership/cancel/close/error/cleanup controls failed at intended lifetime boundaries; the fixed-cap mono-only case actually dispatched/completed then failed its expected refusal. The original sixteen cases passed.",
+      "no_old_source_verdict_relabelled": true
+    },
+    "validation": {
+      "reviewer_read_frozen_producers_codecs_original_joins_and_consumers": true,
+      "reviewer_verified_exact_head_tree_clean_status_and_legacy_definition_parity": true,
+      "owner_reported_static": "All owned paths compile/Ruff/full strict mypy with normal imports GREEN",
+      "current_four_file_108_case_linux_diagnostic": "IN_PROGRESS_AT_REVIEW_NO_VERDICT_CLAIMED",
+      "additional_causal_controls_and_successor_review": "OPEN",
+      "reviewer_tests_ssh_ipc_credentials_protected_reads_or_implementation_edits": false
+    },
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "held_dependencies": "Both inherited async findings and both new discussion/projection findings require measured bounded repair and exact successor review. Genuine P6 charter/native expected binding, service/decision/PAPER composition, conditional FINAL barrier labels and debate value, full HB1, original native/restart proof, final train/release/deployment and all phase exits remain OPEN.",
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "async_charter_measured_repair_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "OPEN_FINDING_1",
+    "source": "e133068f1f70ee0531681f5f770d833850349ef6",
+    "tree": "1a9ccdb1e1b25aa9e4aeab238c2309ba56ab1158",
+    "reviewed_delta_base": "9b48d795fcc0c2e053f1ddadb83243f1b5678f83",
+    "source_tree_clean_at_review": true,
+    "packet_before_sha256": "3763830fb9dda7199b49e89f3f4deb393a85ccedde4114f0230743fda31e8c98",
+    "scope": "Only Runtime and the same HANDOFF row after the measured original charter diagnostic; source repair review, no new qualification or phase acceptance",
+    "original_findings_addressed_in_source": [
+      "ASYNC_CHARTER_ACTIVE_OWNERSHIP",
+      "ASYNC_CHARTER_POST_READ_MONOTONIC_CAP"
+    ],
+    "findings": [
+      {
+        "id": "ASYNC_CHARTER_COMPLETED_CLOSE_ERROR_LOST",
+        "status": "OPEN",
+        "refines_original_finding": "ASYNC_CHARTER_ACTIVE_OWNERSHIP",
+        "new_phase_finding": false,
+        "path": "src/trader/agent/brain/runtime.py",
+        "line": 3536,
+        "function": "BrainRuntime.close",
+        "source_evidence": "close finally resets _closing_task to None whenever the owned task is done, including an exceptional completion. _stop_admission also consumes and clears _admission_failure before the first close raises it.",
+        "consequence": "After the first close surfaces an actual reader cleanup error, a later close creates a new task against cleared runtime state and can return success. The original terminal cleanup failure is no longer retained for repeated or later close callers.",
+        "repair_requirement": "Retain the completed owned close task or its exact terminal error for subsequent close callers. Later callers must observe the same terminal cleanup failure rather than manufacture a successful second close; preserve caller cancellation separately.",
+        "control_needed": "Fail real pending reader cleanup, await and observe the first close error, then call close again and require the same underlying cleanup error with no new reader/debit/send. Include cancelled and concurrent close callers without losing the terminal owner."
+      }
+    ],
+    "reviewed_positive_properties": [
+      "The exact original heap row remains queued across charter I/O and is retired by its own row identity; per-pass attempted IDs preserve priority/retry progress without a retry spin",
+      "One explicit _Admitting owns the child read; cancel settles the submitted future and joins reader cleanup without terminating the pump",
+      "The original fixed monotonic cap is rechecked after actual reader completion together with the immutable UTC deadline, before the unchanged current-fact preparation and budget debit",
+      "Unexpected reader errors settle the original future; failures after a future has already completed are retained for close unless the explicit retiring caller observes them",
+      "Close synchronously revokes current STATUS and retires account operations, then a shared shielded cleanup task survives caller cancellation; actual completed native results and journal records are preserved during cleanup races",
+      "Close joins both pump and actual read task so a cleanup failure swallowed by the pump remains visible to the closing owner",
+      "All116 unchanged BrainRuntime methods remain AST-identical to9b48; exactly seven old methods change. Preparation, submission, receipt and management methods are unchanged."
+    ],
+    "validation": {
+      "reviewer_verified_exact_head_tree_clean_status_and_source_paths": true,
+      "causal_test_bytes_exactly_unchanged_from_original_9b48": true,
+      "causal_test_sha256": "829cabe68e60b0bf04d907622510e83655c83325e854333db9412e64667de972",
+      "runtime_sha256_at_review": "8d8390f1b6ca105597c60f2dbca87e2963daf3570c201321010ecc1a39f75663",
+      "owner_reported_static": "Compile/Ruff/format/full strict mypy GREEN4",
+      "repaired_linux": "NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_ipc_credentials_or_implementation_edits": false
+    },
+    "original_fe252_review_and_9b48_red_evidence_preserved": true,
+    "ordinary_timing_4aff_review": "OPEN_FINDINGS_4_UNCHANGED_REPAIR_NOT_PORTED",
+    "genuine_p6_producer_and_native_expected_charter_binding": "OPEN_NOT_IMPLEMENTED",
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

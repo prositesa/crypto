@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-NATIVE-VENV-GATE-A-AE8E-01A23026",
+ "leg": "A",
+ "target": "test",
+ "router_reason": "P6S-01 measured historical app venv key absent; P6S-02 requires ordinary native gate leg to build the genuine lock-key environment before installed IMAGE controls; no phase acceptance",
+ "head": "ae8e56ed25e1957f77327ad61c66b263016cc4b7",
+ "status_before": [],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-NATIVE-VENV-GATE-A-AE8E-01A23026: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 618}; .cache/linux-gate/DIAG-P6-NATIVE-VENV-GATE-A-AE8E-01A23026/run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "status_after": [],
+ "head_after": "ae8e56ed25e1957f77327ad61c66b263016cc4b7"
+}

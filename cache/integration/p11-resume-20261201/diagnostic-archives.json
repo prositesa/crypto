@@ -38,5 +38,20 @@
     "exit": 1,
     "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P11-ORDER-READ-CAUSES-B.zip",
     "sha256": "ee168c2878165d04d6fdcb9aaba74e0b51ccd9bb3a15f60480fcc8a4bf2150ea"
+  },
+  {
+    "label": "DIAG-P11-NET-FUNDING-CAUSE-B",
+    "head": "909f3f83c1ac5ef3d690df98061694ddf4b8999c",
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "exit": 1,
+    "failed": 4,
+    "passed": 42,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P11-NET-FUNDING-CAUSE-B.zip",
+    "archive_sha256": "5fe01c6e723889d7052988c236ae6d4b3189a8fe97478d047eb6f96addb65d0f",
+    "source_clean_unchanged": true,
+    "measured_causes": [
+      "three signed credit refusals",
+      "one incorrect dataclass fixture reconstruction of a Pydantic HourlyFunding"
+    ]
   }
 ]

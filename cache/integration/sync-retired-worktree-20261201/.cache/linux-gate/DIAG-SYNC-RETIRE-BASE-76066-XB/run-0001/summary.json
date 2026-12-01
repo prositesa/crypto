@@ -1,0 +1,59 @@
+{
+ "label": "DIAG-SYNC-RETIRE-BASE-76066-XB",
+ "head": "76066cbd74542592ac43b6faa83567727c4adf28",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/scaffold/test_sync_state.py::test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot"
+ ],
+ "started_utc": "2026-12-01T15:09:59.653105+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89688,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 86.0,
+   "tail": "{\"files\": 2768, \"directories\": 206, \"skipped\": 0}",
+   "files": 2768,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_sync_state.py::test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot",
+      "kind": "failed",
+      "fingerprint": "f63aacd81e3f4cd08029062bc818c078fb5e0f02c410bdca066a91e6f3ba8da2",
+      "lines": [
+       "E   AssertionError: sync laptop: main at 342cc881",
+       "E     code: integrated nothing; pushed nothing; wip 1; backup 0; busy: modified tracked files",
+       "E     state: up 1, down 0, conflicts 0, skipped 0",
+       "E     router: not reachable (identity file missing)",
+       "E     failed: wip of <tmp>: git status failed: fatal: cannot change to '<tmp>': No such file or directory",
+       "E",
+       "E   assert 1 == 0"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

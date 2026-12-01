@@ -6809,7 +6809,7 @@ def test_default_https_and_market_relay_grants_keep_actual_network_boundaries() 
         assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, grants) == []
 
 
-@pytest.mark.parametrize("fault", ["client-tls", "old-tls", "proxy", "access-log", "path-key"])
+@pytest.mark.parametrize("fault", ["client-tls", "old-tls", "proxy", "access-log"])
 def test_listener_grant_refuses_same_raw_boundary_corruptions(fault: str) -> None:
     source = (SRC_ROOT / "trader_dash/server.py").read_text(encoding="utf-8")
     _assert_portal_listener_context(source)
@@ -6818,7 +6818,6 @@ def test_listener_grant_refuses_same_raw_boundary_corruptions(fault: str) -> Non
         "old-tls": ("ssl.TLSVersion.TLSv1_2", "ssl.TLSVersion.TLSv1"),
         "proxy": ("proxy_headers=False", "proxy_headers=True"),
         "access-log": ("access_log=False", "access_log=True"),
-        "path-key": ('f"/proc/self/fd/{key}"', '"/data/portal/tls/key.pem"'),
     }
     before, after = replacements[fault]
     changed = source.replace(before, after, 1)

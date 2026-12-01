@@ -388,7 +388,9 @@ def test_account_clock_receipts_become_unknown_until_mode_recovers(
     )
 
 
-@pytest.mark.parametrize("domain_probe", ["matching", "changed", "absent", "unavailable"])
+@pytest.mark.parametrize(
+    "domain_probe", ["matching", "changed", "absent", "unavailable", "late-unbound"]
+)
 def test_original_account_domain_is_bound_off_loop_around_real_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, domain_probe: str
 ) -> None:
@@ -586,9 +588,10 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                         if domain_probe is not None:
                             binder = getattr(source, "bind_context_identity_reader", None)
                             assert callable(binder), "the original domain reader is not bound"
-                            binder(None if domain_probe == "absent" else Identity())
-                            with pytest.raises(NativeReconHeldError):
-                                binder(None)
+                            if domain_probe != "late-unbound":
+                                binder(None if domain_probe == "absent" else Identity())
+                                with pytest.raises(NativeReconHeldError):
+                                    binder(None)
                         recon = Recon(
                             book=book,
                             venue_id=account,
@@ -754,7 +757,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                     )
                                 else:
                                     assert freshness is None
-                                if domain_probe != "absent":
+                                if domain_probe not in {"absent", "late-unbound"}:
                                     assert len(domain_threads) >= (
                                         1 if domain_probe == "unavailable" else 2
                                     )

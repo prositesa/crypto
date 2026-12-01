@@ -78,9 +78,10 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
 from trader_domain.manage_vocab import ExitCategory
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.recon_model import CapturedRead
 from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import VenueResult, VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.gate.journal import Journal
 
@@ -120,6 +121,7 @@ if TYPE_CHECKING:
         "recovered-risk-read-late",
         "recovered-risk-stale",
         "recovered-risk-legacy",
+        "recovered-risk-missing-mode-receipt",
         "recovered-risk-other-domain",
         "recovered-risk-bound-identity",
         "recovered-risk-other-identity",
@@ -335,6 +337,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-read-late",
             "recovered-risk-stale",
             "recovered-risk-legacy",
+            "recovered-risk-missing-mode-receipt",
             "recovered-risk-other-domain",
             "recovered-risk-bound-identity",
             "recovered-risk-other-identity",
@@ -352,6 +355,22 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 )
                 assert account_segment.positions is not None
                 assert account_segment.position_mode is not None
+                mode_read = account_segment.position_mode
+                if kind == "recovered-risk-missing-mode-receipt":
+                    legacy_reader = BinanceReconReads(
+                        scope, reader=account_gate, clock=clock, listing=LISTING
+                    )
+                    legacy_mode = await legacy_reader.position_mode(
+                        deadline_ns=horizon.deadline_mono_ns
+                    )
+                    assert legacy_mode.snapshot is not None
+                    assert not legacy_mode.clock_receipts
+                    mode_read = CapturedRead(
+                        scope,
+                        clock.monotonic_ns(),
+                        VenueResult(legacy_mode.outcome, (legacy_mode.snapshot,)),
+                        complete=True,
+                    )
 
                 def retain_original_domain(writer: WriterConnection) -> None:
                     with writer.transaction():
@@ -363,7 +382,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             writer,
                             clock,
                             account_segment.positions,
-                            account_segment.position_mode,
+                            mode_read,
                             BOOT_B,
                             BTC,
                             account_segment.algos,
@@ -570,6 +589,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     elif kind in {
                         "recovered-risk-stale",
                         "recovered-risk-legacy",
+                        "recovered-risk-missing-mode-receipt",
                         "recovered-risk-other-domain",
                     }:
                         assert packet.current == position

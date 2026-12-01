@@ -51,7 +51,7 @@ def bind_plan_params(
     spec = next((item for item in specs if item.name == KAPPA), None)
     if spec is None:
         raise ValueError("cost-gate kappa needs its registered ParamSpec")
-    if spec != kappa_spec(frequency_proxy=spec.frequency_proxy):
+    if (spec.grid_step, spec.default, spec.direction_when_raised) != (Decimal(1), DEFAULT_KAPPA, Direction.TIGHTEN):
         raise ValueError("cost-gate kappa uses the shared bounds, grid, default and direction")
     value = next((item.value for item in version.params if item.name == KAPPA), None)
     if value is None:

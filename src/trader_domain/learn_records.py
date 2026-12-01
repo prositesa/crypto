@@ -622,8 +622,6 @@ def fill_vwap(legs: tuple[EntryLeg, ...] | tuple[ExitLeg, ...]) -> Fraction:
     Quantity-weighted, as in the linear shortfall. Kept as an exact ratio: a VWAP of unequal
     legs is often recurring (1 at 100 and 2 at 101 is 302/3).
     """
-    if not legs:
-        raise ValueError("a VWAP needs at least one fill")
     quantity = sum((Fraction(leg.quantity) for leg in legs), Fraction())
     return sum((Fraction(leg.quantity) * Fraction(leg.fill_price) for leg in legs), Fraction()) / (
         quantity

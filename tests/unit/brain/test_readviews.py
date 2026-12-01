@@ -664,8 +664,8 @@ def check_the_latest_calibration_is_shown(module: ModuleType) -> None:
     assert late.snapshot == given.books_b.calibration.snapshot
 
 
-VISIBLE_CALL: Final = "if not _visible(record, as_of_ms):"
-"""The log's visibility call in ``_log_rows``; the mutants below widen it in that one place."""
+VISIBLE_CALL: Final = "if not visible:"
+"""The log's current visibility guard; the mutants below widen only legacy derived records."""
 
 
 def receipt_bound(kind: str, symbol: str) -> str:
@@ -678,7 +678,7 @@ def receipt_bound(kind: str, symbol: str) -> str:
         f" and (row.cycle_id, row.symbol) == (record.cycle_id, record.{symbol})]"
     )
     return (
-        f"if not (_visible(record, as_of_ms) or (type(record) is {kind}"
+        f"if not (visible or (type(record) is {kind}"
         f" and bool({inputs}) and max([cycle_ms, *{inputs}]) <= as_of_ms)):"
     )
 
@@ -687,8 +687,8 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "score_after_as_of_hidden",
         check_a_score_after_as_of_is_not_shown,
-        "position = bisect_right(history, as_of_ms)",
-        "position = bisect_right(history, MAX_INT64)",
+        "latest = journal.scores.latest(as_of_ms)",
+        "latest = journal.scores.latest(MAX_INT64)",
     ),
     (
         "latest_score_shown",
@@ -699,7 +699,7 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "conflicting_scores_refused",
         check_two_scores_of_one_cell_and_as_of_are_refused,
-        "seen.setdefault((key, at), digest) != digest",
+        "seen.setdefault(identity, digest) != digest",
         "False",
     ),
     (
@@ -719,8 +719,8 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
         check_nothing_derived_is_visible_before_its_inputs,
         VISIBLE_CALL,
         (
-            "if not (_visible(record, as_of_ms) or"
-            " (record.kind is not RecordKind.PREDICTION and cycle_ms <= as_of_ms)):"
+            "if not (visible or (type(record) in (CandidateRecord, DecisionRecord)"
+            " and cycle_ms <= as_of_ms)):"
         ),
     ),
     (
@@ -774,8 +774,14 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "cycle_end_by_as_of",
         check_cycle_ends_never_outnumber_started_cycles,
-        "if _end_inputs_ms(row, journal, cycle_ms) <= as_of_ms:",
-        "if _end_inputs_ms(row, journal, cycle_ms) <= MAX_INT64:",
+        (
+            "if visible is not None and"
+            " max(_end_inputs_ms(row, journal, cycle_ms), visible) <= as_of_ms:"
+        ),
+        (
+            "if visible is not None and"
+            " max(_end_inputs_ms(row, journal, cycle_ms), visible) <= MAX_INT64:"
+        ),
     ),
     (
         "finish_after_its_answers",
@@ -1079,9 +1085,9 @@ def test_projection_queries_do_not_fold_or_hash_the_restored_prefix(
     original_hash = readviews._content_sha256
     original_body_hash = canonical_sha256
 
-    def fold(owner: Any, record: JournalRecord) -> None:
-        folded.append(record)
-        original_fold(owner, record)
+    def fold(owner: Any, entry: JournalEntry, position: int) -> None:
+        folded.append(entry.record)
+        original_fold(owner, entry, position)
 
     def digest(record: JournalRecord) -> str:
         hashed.append(record)

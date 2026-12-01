@@ -294,9 +294,22 @@ The inherited SI7 GLOBAL-FAST fixture failure has an existing owner fix in
 and paired MANIFEST row were consumed; actual actors, amounts, gates and guards remain.
 The raw test changes from SHA256 `88d2998c22e469d876c0769e2793592287dd672dea6d888755f7cc62e4e67384`
 to `275f71a89e588e5f0771ffec86f320a3ba4b8034575fb418167e90e92f1d774a`.
-Inherited P6 subprocess encoding failures and the P5 verifier text assertion were reported
-to their owner; no test is deleted or protection weakened to hide them. These are measured
-repairs awaiting failed/affected Linux checks, not diagnostic or phase acceptance.
+P6 subsequently released the three exact UTF-8 subprocess arguments and P5 verifier
+assertion fragments. They are now implemented without changing the P5 report, financial
+inputs, approval/hash/evidence-group checks, deadlines or cleanup protection; no bound
+manifest/hash consumer was found for those three scaffold files. Their failed/affected
+Linux checks remain required.
+
+DIAG-P7-REPAIRS-917D-XB ended RED: 535 passed, 3 failed in356.39s, no collection errors;
+source917 stayed clean and unchanged. Canonical archive SHA256 is
+`e48eda198fa92ef1c7ff566af0252961ab7cf8432ae4bf8953fa3ddb8e3b9c37`, and its
+result-summary SHA256 is `3fea3008258d812cf4fd1aad7ef79681e7dd59d7b6897b01c61ca5dbf17441cf`.
+All three failures concern inherited TLS process retirement: the first preserves the original
+TimeoutExpired but leaves the leader visible; the other two follow its fail-closed cleanup
+custody latch. The lower-level cleanup exception was not printed, so its cause remains UNKNOWN.
+A bounded original-call observer is being prepared separately; no latch or deadline is weakened.
+The earlier portal/MA1/scope/SI7 defects did not recur in this selected cohort. This remains
+non-qualifying evidence and does not supply any full-phase acceptance.
 
 ## Required before complete Phase 7 acceptance
 

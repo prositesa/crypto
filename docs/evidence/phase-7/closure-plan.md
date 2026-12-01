@@ -47,7 +47,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
-1. Resolve the measured inherited P6 strict-type blockers from QUAL-P7-COMP-D244-XB by
+1. Resolve the measured TLS child-retirement failure from DIAG-P7-REPAIRS-917D-XB through
+   its actual cleanup exception, keeping the custody latch and original deadlines. Check the
+   now-released three encoding arguments and P5 verifier assertion against their real consumers.
+   Resolve the measured inherited P6 strict-type blockers from QUAL-P7-COMP-D244-XB by
    consuming the owner's bounded successor; the two P7 export errors and released inherited
    runner-format hunk are repaired. No Linux leg launched on that RED attempt. Then qualify
    the current component integration through the official workflow, using baseline

@@ -32,6 +32,7 @@ def test_p6_probe_reads_real_flock_and_owner_without_mutating_record(
             [sys.executable, "-I", "-S", "-B", "-c", source],
             capture_output=True,
             text=True,
+        encoding="utf-8",
             timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
             check=True,
         )

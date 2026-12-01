@@ -15,7 +15,9 @@ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, Dispat
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin
 from trader_domain.market_quality import RestRttWindow
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.paper_ports import PaperSaved
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -92,6 +94,40 @@ def test_actual_paper_port_assignment_and_native_queries(tmp_path: Path) -> None
             missing = await venue.algo_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
             assert not missing.outcome.data_trustworthy
             assert missing.snapshot is None
+
+    asyncio.run(scenario())
+
+
+def test_explicit_current_position_carries_transient_calculated_none(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "liquidation-facts") as r:
+            profile = r.settings.profiles[0]
+            flat = await r.venue.positions(profile.key, deadline_ns=DEADLINE)
+            assert flat.snapshot is not None
+            assert flat.snapshot[0].signed_quantity == 0
+            assert flat.liquidation_status is None
+
+            request = order(profile)
+            await r.venue.submit_order(
+                DispatchToken(request.dispatch_key), request, deadline_ns=DEADLINE
+            )
+            r.inputs.publish()
+            await r.venue.refresh()
+            current = await r.venue.positions(profile.key, deadline_ns=DEADLINE)
+            assert current.outcome.data_trustworthy
+            assert current.snapshot is not None
+            assert current.snapshot[0].signed_quantity == 1
+            assert current.snapshot[0].entry_price == 101
+            assert current.snapshot[0].liquidation_price is None
+            assert current.liquidation_status is LiquidationStatus.NONE
+
+            unselected = await r.venue.positions(None, deadline_ns=DEADLINE)
+            assert unselected.snapshot == current.snapshot
+            assert unselected.liquidation_status is None
+            expired = await r.venue.positions(profile.key, deadline_ns=r.clock.monotonic_ns())
+            assert expired.outcome.outcome_class is OutcomeClass.NOT_SENT
+            assert expired.snapshot is None
+            assert expired.liquidation_status is None
 
     asyncio.run(scenario())
 
@@ -440,5 +476,38 @@ def test_genesis_refusal_under_another_configuration_is_not_sent(tmp_path: Path)
             assert r.owner.call(
                 lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
             ) == [(0,)]
+
+    asyncio.run(scenario())
+
+
+def test_refresh_reads_a_publication_received_while_it_loads_its_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A2-CLOCK-AT-READ-20261120: refresh takes its operation clock after loading its
+    committed state, in the same synchronous section as the market read. A top, mark and
+    contract price received during that load is therefore not newer than the clock and is
+    read. Taking the clock before the load (the old order) refuses that publication as
+    'market publication is stale or from another monotonic chronology', turning this RED."""
+
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            first = await r.venue.refresh()
+            original = r.repo.latest
+            loads: list[int] = []
+
+            def latest_while_a_frame_arrives(scope: VenueScope) -> PaperSaved | None:
+                loads.append(r.clock.monotonic_ns())
+                r.clock.advance_ns(1_000_000)
+                r.inputs.publish()
+                return original(scope)
+
+            monkeypatch.setattr(r.repo, "latest", latest_while_a_frame_arrives)
+            saved = await r.venue.refresh()
+            assert len(loads) == 1
+            assert saved.revision == first.revision + 1
+            assert saved.transition.operation == "MARKET"
+            engine = saved.transition.state.engines[0]
+            assert engine.mark_event_ms == r.inputs.native_ms
+            assert engine.contract_event_ms == r.inputs.native_ms
 
     asyncio.run(scenario())

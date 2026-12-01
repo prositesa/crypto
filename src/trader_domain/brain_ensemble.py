@@ -98,6 +98,7 @@ from trader_domain.brain_outputs import (
     AdvisorV1,
     DecisionAction,
     DecisionV1,
+    DecisionV2,
     ForecastStatus,
     ForecastV1,
     ObjectionLevel,
@@ -1087,7 +1088,7 @@ class RoleAnswer:
     account_id: str
     request_id: str
     pack_ref: str
-    answer: AdvisorV1 | DecisionV1 | None
+    answer: AdvisorV1 | DecisionV1 | DecisionV2 | None
     reason: BrainReason | None = None
 
     def __post_init__(self) -> None:
@@ -1101,8 +1102,8 @@ class RoleAnswer:
         if self.reason is not None:
             _member(self.reason, BrainReason, "reason")
         if self.role is Role.FINAL:
-            if not isinstance(self.answer, DecisionV1 | None):
-                raise TypeError("a FINAL answer is a brain.decision.v1")
+            if not isinstance(self.answer, DecisionV1 | DecisionV2 | None):
+                raise TypeError("a FINAL answer is a supported brain decision")
         elif self.role in _ADVISOR_ROLES:
             if not isinstance(self.answer, AdvisorV1 | None):
                 raise TypeError("an advisor's answer is a brain.advisor.v1")
@@ -1386,10 +1387,10 @@ class DiscussionOutcome:
         return canonical_sha256(self.view())
 
 
-def _decision(answer: RoleAnswer) -> DecisionV1:
+def _decision(answer: RoleAnswer) -> DecisionV1 | DecisionV2:
     given = answer.answer
-    if not isinstance(given, DecisionV1):
-        raise TypeError("a FINAL answer is a brain.decision.v1")
+    if not isinstance(given, DecisionV1 | DecisionV2):
+        raise TypeError("a FINAL answer is a supported brain decision")
     return given
 
 

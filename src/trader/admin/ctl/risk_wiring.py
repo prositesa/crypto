@@ -61,6 +61,7 @@ from trader.risk.inputs import (
     offline_guard_selection,
 )
 from trader.risk.paper_leverage import PaperLeverageBound
+from trader_domain.ai_health import UnknownAiHealth
 from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
 from trader_domain.contract_family import SessionGroup
@@ -253,12 +254,14 @@ class HubRiskInputs:
     def operating(self, venue: VenueId | None = None) -> OperatingFacts | VenueOperatingFacts:
         if venue is None:
             # These are this in-memory diagnostic's actual local components, not live-core health.
+            # No brain runs in this diagnostic: both AI facts stay unknown, never a constant.
+            ai = UnknownAiHealth().facts()
             return OperatingFacts(
                 as_of_utc_ns=self.now(),
-                ai_available=None,
+                ai_available=ai.ai_available,
                 db_ok=True,
                 audit_ok=True,
-                malformed_ai_response=False,
+                malformed_ai_response=ai.malformed_ai_response,
             )
         return VenueOperatingFacts(
             as_of_utc_ns=self.now(),

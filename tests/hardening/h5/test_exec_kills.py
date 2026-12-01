@@ -143,13 +143,17 @@ def test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused() -> None:
     assert tools.check_entry_cap(fok, make_spec(), replace(facts, best_opposite=cap)) is None
     beyond = fok.model_copy(update={"price": cap + D("0.1")})
     assert tools.check_entry_cap(beyond, make_spec(), replace(facts, best_opposite=cap)) == REFUSED
+    # PRICE-MOVES-LIMIT-ORDERS-20261119: the moved ask cannot raise this FOK limit.
     into = replace(facts, best_opposite=cap + D("0.1"))
-    assert tools.check_entry_cap(fok, make_spec(), into) == REFUSED
+    assert tools.check_entry_cap(fok, make_spec(), into) is None
+    assert fok.price == cap
 
 
 def test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused() -> None:
-    """R04 (the SELL side skips the cap and best-opposite terms): a SELL entry priced below
-    its cap, or into a best bid below it, is refused."""
+    """R04 (the SELL side skips its price cap): a limit below the cap is refused.
+
+    A lower best bid alone cannot force a fill below the retained SELL limit.
+    """
     request, facts = _planned()
     cap = _cap(Side.SELL, facts)
     sell = request.model_copy(update={"side": Side.SELL, "price": cap})
@@ -158,7 +162,8 @@ def test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused() -> None:
     below = sell.model_copy(update={"price": cap - D("0.1")})
     assert tools.check_entry_cap(below, make_spec(), at_cap) == REFUSED
     into = replace(facts, best_opposite=cap - D("0.1"))
-    assert tools.check_entry_cap(sell, make_spec(), into) == REFUSED
+    assert tools.check_entry_cap(sell, make_spec(), into) is None
+    assert sell.price == cap
 
 
 def test_e14r_r06_a_buy_entry_above_the_price_band_is_refused() -> None:
@@ -257,8 +262,10 @@ def test_e14r_r15_restore_twap_counts_only_this_intents_primary_rows() -> None:
 
 
 def test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper() -> None:
-    """R17 (the slice shaper skips check_entry_cap): a slice whose market moved beyond its cap
-    is refused EXCESSIVE_SLIPPAGE, never stored."""
+    """R17: the shaper refuses a slice LIMIT beyond its cap, never storing it.
+
+    A moved quote alone leaves a valid limit's exact price and quantity held.
+    """
     approved = plan_cases.approval()
     request, facts = _planned()
     shaper = tools.TwapRunner(
@@ -280,5 +287,11 @@ def test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper() -> No
     )
     assert isinstance(shaped, OrderRequest)
     assert (shaped.quantity, shaped.price) == (quantity, request.price)
-    beyond = replace(facts, best_opposite=cap + D("0.1"))
-    assert shaper.shape(approved, request, quantity, make_spec(), beyond) == REFUSED
+    moved = replace(facts, best_opposite=cap + D("0.1"))
+    held = shaper.shape(approved, request, quantity, make_spec(), moved)
+    assert isinstance(held, OrderRequest)
+    assert (held.quantity, held.price) == (quantity, request.price)
+    beyond = OrderRequest.model_validate(
+        {**dict(request), "price": cap + make_spec().tick}, strict=True
+    )
+    assert shaper.shape(approved, beyond, quantity, make_spec(), moved) == REFUSED

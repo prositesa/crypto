@@ -28,7 +28,7 @@ from trader.execution.protection import (
 )
 
 DEFAULTS: Final[dict[str, object]] = {
-    "protect.verify_deadline_ms": 5000,
+    "protect.verify_deadline_ms": 35000,
     "protect.working_type": "MARK_PRICE",
     "protect.price_protect": False,
     "protect.trigger_stall_ms": 3000,
@@ -102,7 +102,7 @@ def test_desk_keys_are_built_from_the_settings_snapshot() -> None:
     defaults = ProtectionKeys.from_settings(
         build_settings(valid_bootstrap(), []), settle_window_ms=5000, handoff_ms=1000
     )
-    assert defaults.verify_deadline_ms == 5000
+    assert defaults.verify_deadline_ms == 35000
     with pytest.raises(ProtectionError):
         ProtectionKeys.from_settings(
             build_settings(valid_bootstrap(), []), settle_window_ms=5000, handoff_ms=0

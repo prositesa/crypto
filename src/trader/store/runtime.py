@@ -18,6 +18,9 @@ from trader.store import Store
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.errors import StoreError, StoreRefusal
 from trader.store.journal_db import DbJournal
+from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
+from trader.store.market_schema import _Failures as _MarketCloseFailures
+from trader.store.migrate import SchemaFact, observe_schema
 from trader.store.repos.amendments import AmendmentRepository
 from trader.store.repos.events import Outbox
 from trader.store.repos.execution import IntentRepository
@@ -27,14 +30,14 @@ from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
 from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader_domain.clock import NS_PER_MS
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    from trader.store.connection import WriterConnection
+    from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.grade import SqliteGradeRecord
-    from trader.store.migrate import SchemaFact
     from trader_domain.clock import Clock
     from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
 
@@ -80,12 +83,21 @@ class ConfigurationGeneration:
     config_epoch: int
 
 
+type NativeStoreHealth = tuple[
+    Clock,
+    WriterThread,
+    tuple[bool | None, bool | None],
+    WriterThread | None,
+    tuple[bool | None, bool | None] | None,
+]
+
+
 class ExecutionStoreRuntime:
     """One lifetime for the actual durable execution ports of this Core process.
 
     open_writer/grade/close structurally implement the existing service StorePort.
     Core startup returns an observed checksum-bearing schema fact. An unopened
-    paper file and the unsupported market migration remain None, never version 0.
+    paper and market files remain None until explicitly opened, never version 0.
     No getter creates a writer, mints a dispatch token or restores LIVE authority.
     """
 
@@ -116,6 +128,9 @@ class ExecutionStoreRuntime:
         self._store: Store | None = None
         self._core: WriterThread | None = None
         self._paper: WriterThread | None = None
+        self._market: MarketSchemaOwner | None = None
+        self._close_failure: BaseException | None = None
+        self._market_retirement_failure: BaseException | None = None
         self._generation: object | None = None
         self._paper_repository_claimed = False
 
@@ -123,6 +138,28 @@ class ExecutionStoreRuntime:
         if self._closed or self._core is None:
             raise WriterClosedError("EXECUTION_STORE_NOT_OPEN")
         return self._core
+
+    def health_snapshot(self) -> NativeStoreHealth | None:
+        """Short lifetime metadata only: no Writer call, SQL, queue or future wait."""
+        with self._lifetime:
+            core, paper, clock = self._core, self._paper, self.clock
+            if self._closed or core is None or core.closed or core.clock is not clock:
+                return None
+            if paper is not None and (paper.closed or paper.clock is not clock):
+                return None
+            core_health = core.health_snapshot()
+            paper_health = None if paper is None else paper.health_snapshot()
+            # Every exposed original Writer completed S1. Both unknown means
+            # missing/closed/untrusted observation, never a valid Core fallback.
+            if core_health == (None, None) or paper_health == (None, None):
+                return None
+            return (
+                clock,
+                core,
+                core_health,
+                paper,
+                paper_health,
+            )
 
     @property
     def core_writer(self) -> WriterThread:
@@ -371,15 +408,125 @@ class ExecutionStoreRuntime:
         with self._lock:
             return self._core_owner().schema_fact()
 
+    def schema_read_context(
+        self,
+    ) -> tuple[Clock, WriterThread, MarketSchemaOwner | None, object, int] | None:
+        """Current resource lifetime; no file, Writer job or authority is created."""
+        with self._lifetime:
+            core, token = self._core, self._generation
+            budget = self.journal_timeout_ms
+            if (
+                self._closed
+                or core is None
+                or core.closed
+                or core.clock is not self.clock
+                or token is None
+                or type(budget) is not int
+                or budget <= 0
+            ):
+                return None
+            market = self._market
+            if market is not None and market.clock is not self.clock:
+                return None
+            return self.clock, core, market, token, budget
+
+    async def read_core_schema(self, *, deadline_ns: int) -> SchemaFact | None:
+        """Read the actual core.db in the existing asynchronous read-only worker.
+
+        One caller deadline bounds the result. Cancellation retains the original
+        ReaderThread work under its Writer lifetime until normal close joins it.
+        """
+        context = self.schema_read_context()
+        if context is None:
+            return None
+        clock, owner, market, generation, budget = context
+        started = clock.monotonic_ns()
+        if (
+            type(started) is not int
+            or started < 0
+            or type(deadline_ns) is not int
+            or not started < deadline_ns <= started + budget * NS_PER_MS
+            or deadline_ns - started < NS_PER_MS
+        ):
+            return None
+        remaining_ms = (deadline_ns - started) // NS_PER_MS
+        last = started
+
+        def current() -> None:
+            nonlocal last
+            observed = self.schema_read_context()
+            now = clock.monotonic_ns()
+            if (
+                observed is None
+                or observed[0] is not clock
+                or observed[1] is not owner
+                or observed[2] is not market
+                or observed[3] is not generation
+                or observed[4] != budget
+                or type(now) is not int
+                or not last <= now < deadline_ns
+            ):
+                raise TimeoutError("SCHEMA_READ_CONTEXT_REVOKED")
+            last = now
+
+        def capture(reader: ReaderConnection, check: Callable[[], None]) -> SchemaFact | None:
+            check()
+            current()
+            fact = observe_schema(reader, clock)
+            check()
+            current()
+            return fact
+
+        result = await owner.read_snapshot(capture, timeout_ms=remaining_ms)
+        current()
+        return result if type(result) is SchemaFact and result.database_name == "core.db" else None
+
     def paper_schema_fact(self) -> SchemaFact | None:
         with self._lock:
             self._core_owner()
             return None if self._paper is None else self._paper.schema_fact()
 
+    def open_market_schema(
+        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> SchemaFact:
+        """Explicit S1 metadata startup; a getter never provisions or opens this lifetime."""
+        checked = validate_market_settings(settings)
+        if wait_for_dead_holder is not True:
+            raise ValueError("MARKET_RECOVERY_WAIT_REQUIRED")
+        with self._lock:
+            core = self._core_owner()
+            if checked.path.parent != core.settings.path.parent:
+                raise ValueError("MARKET_DATABASE_HOME_REFUSED")
+            if self._market is not None:
+                if self._market.settings != checked:
+                    raise ValueError("MARKET_DATABASE_LIFETIME_CHANGED")
+                observed = self._market.schema_fact()
+                if observed is None:
+                    raise WriterClosedError("MARKET_SCHEMA_UNAVAILABLE")
+                return observed
+            owner = MarketSchemaOwner(checked, self.clock, wait_timeout_ms=self.journal_timeout_ms)
+            with self._lifetime:
+                self._market = owner
+            try:
+                return owner.open(wait_for_dead_holder=True)
+            except BaseException as primary:
+                try:
+                    owner.close()
+                except BaseException as cleanup:
+                    with self._lifetime:
+                        self._market_retirement_failure = cleanup
+                    if cleanup is primary:
+                        raise
+                    raise primary from cleanup
+                else:
+                    with self._lifetime:
+                        self._market = None
+                raise
+
     def market_schema_fact(self) -> SchemaFact | None:
         with self._lock:
             self._core_owner()
-            return None
+            return None if self._market is None else self._market.schema_fact()
 
     @property
     def amendments(self) -> AmendmentRepository:
@@ -425,18 +572,35 @@ class ExecutionStoreRuntime:
         with self._lock:
             with self._lifetime:
                 if self._closed:
+                    if self._close_failure is not None:
+                        raise self._close_failure
                     return
-                # Set before any Writer wait: a queued startup or paper job then refuses.
+                # Revoke jobs before any native owner wait, retaining actual cleanup debt.
                 self._closed = True
-            try:
-                if self._paper is not None:
-                    self._paper.close()
-            finally:
-                try:
-                    if self._core is not None:
-                        self._core.close()
-                finally:
+            failures = _MarketCloseFailures()
+            for name in ("_paper", "_market", "_core"):
+                owner = getattr(self, name)
+                if owner is None:
+                    continue
+                if name == "_market" and self._market_retirement_failure is not None:
+                    failures.record("prior market retirement debt", self._market_retirement_failure)
+                    continue
+                attempt = failures.capture("execution Store " + name)
+                with attempt:
+                    owner.close()
+                if attempt.error is None:
                     with self._lifetime:
-                        self._paper = self._core = None
-                        self._store = None
-                        self._generation = None
+                        setattr(self, name, None)
+            with self._lifetime:
+                if self._core is None:
+                    self._store = None
+                self._generation = None
+                self._close_failure = failures.primary
+            failures.finish()
+
+
+# SHIM-UNTIL-S17: paper_configuration and paper_financial_source still import these operations.
+_PAPER_PROFILE_STARTUP_CALL = ExecutionStoreRuntime.startup_call
+_PAPER_PROFILE_CONFIGURATION_GENERATION = ExecutionStoreRuntime.configuration_generation
+_PAPER_PROFILE_OBSERVE_CONFIGURATION = ExecutionStoreRuntime.observe_configuration
+_NATIVE_FLAT_GENERATION_CURRENT = ExecutionStoreRuntime._generation_current  # noqa: SLF001

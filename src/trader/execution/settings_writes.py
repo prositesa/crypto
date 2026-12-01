@@ -128,8 +128,13 @@ class SettingsWriter:
         check: SettingCheck,
         audit: SettingAudit,
         handoff_ms: int,
+        deadline_ns: int | None = None,
     ) -> None:
-        if type(handoff_ms) is not int or handoff_ms <= 0:
+        if (
+            type(handoff_ms) is not int
+            or handoff_ms <= 0
+            or (deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0))
+        ):
             raise SettingsError("SETTINGS_COMPOSITION_REFUSED")
         self._clock = clock
         self._writer = writer
@@ -137,32 +142,35 @@ class SettingsWriter:
         self._check = check
         self._audit = audit
         self._handoff_ns = handoff_ms * NS_PER_MS
+        self._deadline_ns = deadline_ns
 
     def _deadline(self) -> int:
-        return self._clock.monotonic_ns() + self._handoff_ns
+        deadline = self._clock.monotonic_ns() + self._handoff_ns
+        return deadline if self._deadline_ns is None else min(deadline, self._deadline_ns)
 
     async def prepare(self, target: SettingTarget) -> SettingsOutcome:  # noqa: PLR0911
         """Make the symbol ISOLATED at the planned leverage, or say why the entry is NOT_SENT."""
         if type(target) is not SettingTarget:
             raise SettingsError("SETTINGS_TARGET_REFUSED")
+        _ready, _not_sent = SettingsVerdict.READY, SettingsVerdict.NOT_SENT
         leverage = target.planned_leverage
         codes = self._check.check(target.key, leverage=leverage, margin_type=MarginType.ISOLATED)
         if codes:
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, codes[0], None)
+            return SettingsOutcome(_not_sent, codes[0], None)
         modes = await self._modes_refused()
         if modes is not None:
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, modes, None)
+            return SettingsOutcome(_not_sent, modes, None)
         config = await self._config(target.key)
         if config is None:
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None)
+            return SettingsOutcome(_not_sent, RiskCode.STATE_NOT_RESTORED, None)
         margin_ok = config.margin_type is MarginType.ISOLATED
         if margin_ok and config.leverage == leverage:
-            return SettingsOutcome(SettingsVerdict.READY, None, leverage)
+            return SettingsOutcome(_ready, None, leverage)
         quiet = await self._quiet(target.key)
         if quiet is not True:
             # A position or a working order of ours (or facts we cannot read): never written.
             code = RiskCode.STATE_NOT_RESTORED if quiet is None else RiskCode.POSITION_CONFLICT
-            return SettingsOutcome(SettingsVerdict.NOT_SENT, code, None)
+            return SettingsOutcome(_not_sent, code, None)
         writes: list[WriteOperation] = []
         if not margin_ok:
             writes.append(WriteOperation.MARGIN_TYPE)
@@ -266,23 +274,20 @@ class SettingsWriter:
     async def _read_back(
         self, target: SettingTarget, leverage: int, writes: tuple[WriteOperation, ...]
     ) -> SettingsOutcome:
+        _ready, _not_sent = SettingsVerdict.READY, SettingsVerdict.NOT_SENT
         config = await self._config(target.key)
         if config is None:
-            return SettingsOutcome(
-                SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None, writes
-            )
+            return SettingsOutcome(_not_sent, RiskCode.STATE_NOT_RESTORED, None, writes)
         if config.margin_type is not MarginType.ISOLATED:
             return SettingsOutcome(
-                SettingsVerdict.NOT_SENT,
+                _not_sent,
                 RiskCode.ACCOUNT_MODE_UNSUPPORTED,
                 config.leverage,
                 writes,
             )
         if config.leverage != leverage:
-            return SettingsOutcome(
-                SettingsVerdict.NOT_SENT, RiskCode.LIMIT_LEVERAGE, config.leverage, writes
-            )
-        return SettingsOutcome(SettingsVerdict.READY, None, leverage, writes)
+            return SettingsOutcome(_not_sent, RiskCode.LIMIT_LEVERAGE, config.leverage, writes)
+        return SettingsOutcome(_ready, None, leverage, writes)
 
 
 def _exchange_code(report: SystemReport) -> int | None:

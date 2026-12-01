@@ -843,6 +843,42 @@ def test_mass_local_deletion_is_refused_until_allowed(world: World) -> None:
     assert "cache/keep.txt" in world.state_files()
 
 
+def test_the_mass_deletion_guard_pins_its_threshold() -> None:
+    assert MAX_LOCAL_DELETIONS == 100
+
+
+def test_an_extracted_archive_copy_and_pytest_temp_trees_are_not_mirrored(world: World) -> None:
+    laptop, _ = _synced_pair(world, {"keep.txt": "k\n"})
+    laptop.write(".cache/arch/run/manifest.json", "{}\n")
+    laptop.write(".cache/arch/run/source.zip", b"PK\x05\x06" + bytes(18))
+    laptop.write(".cache/arch/run/source/a.txt", "a\n")
+    laptop.write(".cache/arch/plain/source/b.txt", "b\n")
+    laptop.write(".cache/arch/pt-tmp/t/c.txt", "c\n")
+    text = laptop.sync()
+    state = world.state_files()
+    assert "cache/arch/run/manifest.json" in state
+    assert "cache/arch/run/source/a.txt" not in state
+    assert "cache/arch/plain/source/b.txt" in state
+    assert "cache/arch/pt-tmp/t/c.txt" not in state
+    assert "extracted archive copy" in text
+
+
+def test_retire_propagates_only_the_named_mass_deletion(world: World) -> None:
+    named = {f"many/{number}/source/{number}.txt": f"{number}\n" for number in range(101)}
+    other = {f"other/{number}.txt": f"{number}\n" for number in range(101)}
+    laptop, _ = _synced_pair(world, {**named, **other, "keep.txt": "k\n"})
+    shutil.rmtree(laptop.cache("many"))
+    shutil.rmtree(laptop.cache("other"))
+    text = laptop.sync("--retire", "cache/many/*/source/*")
+    state = world.state_files()
+    assert "retired 101 local deletions named by --retire" in text
+    assert "refused 101 local deletions" in text
+    assert "cache/many/0/source/0.txt" not in state
+    assert "cache/many/100/source/100.txt" not in state
+    assert "cache/other/0.txt" in state
+    assert "cache/keep.txt" in state
+
+
 def test_concurrent_pushes_are_retried_and_merge_both(world: World) -> None:
     laptop, cloud = _synced_pair(world, {"shared.txt": "0\n"})
     laptop.write(".cache/from-laptop.txt", "L\n")
@@ -1183,6 +1219,38 @@ def test_watch_logs_every_round_and_goes_on_after_an_error(world: World) -> None
     code, text = laptop.run("watch", "--interval", "0", max_rounds=2)
     assert code == EXIT_OK
     assert text.count("error: SyncError: git fetch failed") == 2
+
+
+def test_a_second_watch_loop_ends_at_once_while_one_runs(world: World) -> None:
+    """WATCH-ONE-INSTANCE-20261127: two launchers once ran two loops that fought over the lock;
+    while one loop holds the guard a second one logs, ends with EXIT_OK and syncs nothing."""
+    laptop = world.clone("laptop")
+    with sync.single_watcher(laptop.state_dir) as alone:
+        assert alone is True
+        code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+        assert code == EXIT_OK
+        assert "another watch loop holds the guard; this one ends" in text
+        assert "[round 1]" not in text
+    code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+    assert code == EXIT_OK
+    assert "[round 1] sync laptop" in text
+
+
+def test_install_task_removes_a_leftover_startup_entry(world: World, tmp_path: Path) -> None:
+    """When the logon task installs, an earlier Startup folder entry is removed (one launcher)."""
+    laptop = world.clone("laptop")
+    laptop.write("scripts/sync_state.py", "# the script\n")
+    appdata = tmp_path / "AppData" / "Roaming"
+    laptop.env["APPDATA"] = str(appdata)
+    entry = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+    entry.mkdir(parents=True)
+    entry /= "CRYPTO sync.cmd"
+    entry.write_bytes(b'@echo off\r\nstart "" old\r\n')
+    laptop.runner = FakeRunner(answers=lambda _argv: Done(0, b"SUCCESS"))
+    code, text = laptop.run("install-task", system="Windows")
+    assert code == EXIT_OK, text
+    assert not entry.exists()
+    assert "removed the earlier Startup folder entry" in text
 
 
 def test_watch_log_rotates(tmp_path: Path) -> None:

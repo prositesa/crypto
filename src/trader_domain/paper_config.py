@@ -14,16 +14,20 @@ from math import isfinite
 from types import GetSetDescriptorType, MemberDescriptorType
 from typing import Final, Literal, cast
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from trader_domain.candles import Timeframe
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
     ClockBracketRead,
+    ClockOffsetPolicy,
     ClockOffsetSnapshot,
     ClockOffsetState,
     OffsetReason,
+    OffsetSample,
+    _bracket_snapshot,
 )
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
@@ -351,6 +355,321 @@ class PaperConfigView:
     unavailable_reason: PaperConfigUnavailableReason | None
     closure: PaperConfigClosure | None
     current_coordinate: PaperConfigCoordinate
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativePaperConfigOrigins:
+    """Audited native coordinates; their representation never establishes custody."""
+
+    economic_genesis_id: str
+    risk_genesis_id: str
+    risk_publication_id: str
+    risk_audit_sequence: int
+    risk_payload_sha256: str
+    economic_event_id: str
+    economic_audit_sequence: int
+    economic_cut_sha256: str
+    policy_sha256: str
+    configuration_audit_sequence: int
+    configuration_audit_head: str
+    prior_configuration_id: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativePaperConfigActivation:
+    """A distinct native activation, with no invented virtual-account genesis.
+
+    The original native owner must authenticate the loaded configuration, actual
+    clock operation and successful FULL publication. This codec supplies none of
+    those permissions, including when every supplied digest agrees.
+    """
+
+    format: Literal["trader.native-paper-configuration.v1"]
+    book: RiskBook
+    origins: NativePaperConfigOrigins
+    selection: PaperFeeSelection
+    risk_selection: PaperRiskSelection
+    clock_source: VenueId
+    clock_snapshot: ClockOffsetSnapshot
+    preparation_read: ClockBracketRead
+    selected_sample_index: int
+    selected_offset_ns: int
+    final_time: PaperConfigFinalTime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativePaperConfigView:
+    """Current inspection from an actual owner, never an entry approval."""
+
+    book: RiskBook
+    availability: PaperConfigAvailability
+    activation: NativePaperConfigActivation | None
+    publication_id: str | None
+
+
+# These schemas are fixed code metadata. Every call still validates/serializes its
+# actual DATA; a Writer job must not rebuild each schema for every clock sample.
+_NATIVE_ORIGINS_ADAPTER: Final = TypeAdapter(NativePaperConfigOrigins)
+_NATIVE_BRACKET_ADAPTER: Final = TypeAdapter(ClockBracketRead)
+_NATIVE_FINAL_TIME_ADAPTER: Final = TypeAdapter(PaperConfigFinalTime)
+_NATIVE_OFFSET_SAMPLE_ADAPTER: Final = TypeAdapter(OffsetSample)
+_NATIVE_RISK_ROW_ADAPTER: Final = TypeAdapter(PaperRiskRowOrigin)
+
+
+def native_paper_configuration_bytes(value: NativePaperConfigActivation) -> bytes:  # noqa: C901, PLR0912 -- Closed finite DATA validation, not an authority check.
+    """Closed canonical DATA encoding; preserve every original legacy codec."""
+    if type(value) is not NativePaperConfigActivation or value.book is not RiskBook.PAPER:
+        raise ValueError("native configuration requires its distinct PAPER record")
+    selection = copy_paper_fee_selection(value.selection)
+    risk = copy_paper_risk_selection(value.risk_selection)
+    final_time = copy_paper_config_final_time(value.final_time)
+    preparation = value.preparation_read
+    if type(preparation) is not ClockBracketRead:
+        raise ValueError("native configuration requires an original bracket record")
+    preparation = ClockBracketRead(
+        monotonic_before_ns=preparation.monotonic_before_ns,
+        host_utc_ns=preparation.host_utc_ns,
+        monotonic_after_ns=preparation.monotonic_after_ns,
+    )
+    if selection.book is not value.book or risk.book is not value.book:
+        raise ValueError("native configuration selections belong to another book")
+    origins = value.origins
+    if type(origins) is not NativePaperConfigOrigins:
+        raise ValueError("native configuration requires exact origin records")
+    for name in (
+        "economic_genesis_id",
+        "risk_genesis_id",
+        "risk_publication_id",
+        "risk_payload_sha256",
+        "economic_event_id",
+        "economic_cut_sha256",
+        "policy_sha256",
+        "configuration_audit_head",
+    ):
+        digest = getattr(origins, name)
+        if (
+            type(digest) is not str
+            or len(digest) != _SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in digest)
+        ):
+            raise ValueError("native configuration origin must retain its exact digest")
+    for sequence in (origins.risk_audit_sequence, origins.economic_audit_sequence):
+        if type(sequence) is not int or not 0 < sequence <= MAX_INT64:
+            raise ValueError("native configuration needs original audit coordinates")
+    if (
+        type(origins.configuration_audit_sequence) is not int
+        or not 0 <= origins.configuration_audit_sequence <= MAX_INT64
+    ):
+        raise ValueError("native configuration needs its original Core audit coordinate")
+    prior = origins.prior_configuration_id
+    if prior is not None and (
+        type(prior) is not str
+        or len(prior) != _SHA256_HEX_LENGTH
+        or any(char not in "0123456789abcdef" for char in prior)
+    ):
+        raise ValueError("native configuration predecessor is malformed")
+    # The original model/copiers validate snapshot/sample and selected config
+    # DATA; the actual native publisher separately checks the original plan.
+    snapshot = value.clock_snapshot
+    if type(snapshot) is not ClockOffsetSnapshot or value.clock_source is not VenueId.BINANCE:
+        raise ValueError("native configuration requires the original clock source")
+    if (
+        type(value.selected_sample_index) is not int
+        or not 0 <= value.selected_sample_index < len(snapshot.samples)
+        or type(value.selected_offset_ns) is not int
+        or snapshot.samples[value.selected_sample_index].offset_ns != value.selected_offset_ns
+        or type(value.final_time) is not PaperConfigFinalTime
+        or value.final_time.usable_membership_stable is not True
+        or not 0 <= value.final_time.activation_utc_ns <= MAX_INT64
+    ):
+        raise ValueError("native configuration clock DATA is incoherent")
+    if type(value.format) is not str or value.format != "trader.native-paper-configuration.v1":
+        raise ValueError("native configuration requires its exact DATA format")
+    return canonical_bytes(
+        plain_object(
+            {
+                "format": value.format,
+                "book": value.book,
+                "origins": loads_strict(
+                    _NATIVE_ORIGINS_ADAPTER.dump_json(origins, warnings="error")
+                ),
+                "selection": paper_fee_selection_record(selection),
+                "risk_selection": native_paper_risk_selection_record(risk),
+                "clock_source": value.clock_source,
+                "clock_snapshot": _native_configuration_clock_record(snapshot),
+                "preparation_read": loads_strict(
+                    _NATIVE_BRACKET_ADAPTER.dump_json(preparation, warnings="error")
+                ),
+                "selected_sample_index": value.selected_sample_index,
+                "selected_offset_ns": value.selected_offset_ns,
+                "final_time": loads_strict(
+                    _NATIVE_FINAL_TIME_ADAPTER.dump_json(final_time, warnings="error")
+                ),
+            }
+        )
+    )
+
+
+def native_paper_configuration_from_bytes(raw: bytes) -> NativePaperConfigActivation:
+    """Strict round-trip rejects ignored extra fields at every original nesting."""
+    if type(raw) is not bytes or canonical_bytes(loads_strict(raw)) != raw:
+        raise ValueError("native configuration requires canonical bytes")
+    record = _fee_record(
+        loads_strict(raw), tuple(field.name for field in fields(NativePaperConfigActivation))
+    )
+    value = NativePaperConfigActivation(
+        format=cast('Literal["trader.native-paper-configuration.v1"]', _text(record["format"])),
+        book=RiskBook(_text(record["book"])),
+        origins=_NATIVE_ORIGINS_ADAPTER.validate_json(
+            canonical_bytes(record["origins"]), strict=True
+        ),
+        selection=paper_fee_selection_from_record(
+            _fee_record(record["selection"], _FEE_SELECTION_RECORD_FIELDS)
+        ),
+        risk_selection=native_paper_risk_selection_from_record(record["risk_selection"]),
+        clock_source=VenueId(_text(record["clock_source"])),
+        clock_snapshot=_native_configuration_clock_from_record(record["clock_snapshot"]),
+        preparation_read=_NATIVE_BRACKET_ADAPTER.validate_json(
+            canonical_bytes(record["preparation_read"]), strict=True
+        ),
+        selected_sample_index=_integer(record["selected_sample_index"], minimum=0),
+        selected_offset_ns=cast("int", record["selected_offset_ns"]),
+        final_time=_NATIVE_FINAL_TIME_ADAPTER.validate_json(
+            canonical_bytes(record["final_time"]), strict=True
+        ),
+    )
+    if native_paper_configuration_bytes(value) != raw:
+        raise ValueError("native configuration contains non-original DATA")
+    return value
+
+
+def _native_configuration_clock_record(snapshot: ClockOffsetSnapshot) -> JsonObject:
+    original = _bracket_snapshot(snapshot)
+    policy = original.policy.model_dump(mode="python", warnings="error")
+    fraction = policy.pop("degraded_fraction")
+    if type(fraction) is not float or not isfinite(fraction):
+        raise ValueError("native clock policy requires its exact finite original float")
+    policy["degraded_fraction_hex"] = fraction.hex()
+    return plain_object(
+        {
+            "policy": policy,
+            "samples": [
+                loads_strict(_NATIVE_OFFSET_SAMPLE_ADAPTER.dump_json(sample, warnings="error"))
+                for sample in original.samples
+            ],
+            "invalidated": original.invalidated,
+        }
+    )
+
+
+def _native_configuration_clock_from_record(value: object) -> ClockOffsetSnapshot:
+    record = _fee_record(value, ("policy", "samples", "invalidated"))
+    names = tuple(name for name in ClockOffsetPolicy.model_fields if name != "degraded_fraction")
+    policy = _fee_record(record["policy"], (*names, "degraded_fraction_hex"))
+    fraction = float.fromhex(_text(policy.pop("degraded_fraction_hex")))
+    policy["degraded_fraction"] = fraction
+    original_policy = ClockOffsetPolicy.model_validate(policy, strict=True)
+    samples = tuple(
+        _NATIVE_OFFSET_SAMPLE_ADAPTER.validate_json(canonical_bytes(item), strict=True)
+        for item in _fee_record_rows(record["samples"])
+    )
+    invalidated = record["invalidated"]
+    if type(invalidated) is not bool:
+        raise ValueError("native clock invalidation is an original bool")
+    return ClockOffsetSnapshot(policy=original_policy, samples=samples, invalidated=invalidated)
+
+
+def _native_risk_value_from_record(key: str, value: object) -> PaperRiskValue:
+    _, kind = _risk_key_shape(key)
+    if kind == "decimal":
+        decoded: object = Decimal(_text(value))
+    elif kind == "enum:DrawdownAction":
+        decoded = DrawdownAction(_text(value))
+    elif kind == "list[enum:ContractFamily]":
+        decoded = tuple(ContractFamily(_text(item)) for item in _fee_record_rows(value))
+    elif kind == "list[enum:MarginType]":
+        decoded = tuple(MarginType(_text(item)) for item in _fee_record_rows(value))
+    else:
+        decoded = value
+    return _risk_value(key, decoded)
+
+
+def native_paper_risk_selection_record(original: PaperRiskSelection) -> JsonObject:
+    """Persist original finite compiler INPUTS, never derived EWMA float/math."""
+    selected = copy_paper_risk_selection(original)
+    limits, status = _risk_limit_values(selected.configured_limits)
+    values = {
+        **limits,
+        **_risk_method_values(selected.method),
+        **_risk_control_values(selected.controls),
+    }
+    values = {key: str(value) if type(value) is Decimal else value for key, value in values.items()}
+    origins = []
+    for origin in selected.origins:
+        record = {field.name: getattr(origin, field.name) for field in fields(PaperRiskKeyOrigin)}
+        if type(origin.default_value) is Decimal:
+            record["default_value"] = str(origin.default_value)
+        record["history"] = [
+            loads_strict(_NATIVE_RISK_ROW_ADAPTER.dump_json(row, warnings="error"))
+            for row in origin.history
+        ]
+        origins.append(plain_object(record))
+    return plain_object(
+        {
+            "book": selected.book,
+            "source_kind": selected.source_kind,
+            "status": status,
+            "values": values,
+            "origins": origins,
+        }
+    )
+
+
+def native_paper_risk_selection_from_record(value: object) -> PaperRiskSelection:
+    record = _fee_record(value, ("book", "source_kind", "status", "values", "origins"))
+    raw_values = _fee_record(record["values"], PAPER_RISK_KEYS)
+    values = {key: _native_risk_value_from_record(key, raw_values[key]) for key in PAPER_RISK_KEYS}
+    origins = []
+    for item in _fee_record_rows(record["origins"]):
+        raw = _fee_record(item, tuple(field.name for field in fields(PaperRiskKeyOrigin)))
+        key = _text(raw["key"])
+        cls, kind = _risk_key_shape(key)
+        if raw["key_class"] != cls or raw["type_name"] != kind:
+            raise ValueError("native risk origin changed its original finite type")
+        history = tuple(
+            _NATIVE_RISK_ROW_ADAPTER.validate_json(canonical_bytes(row), strict=True)
+            for row in _fee_record_rows(raw["history"])
+        )
+        selected_index = raw["selected_history_index"]
+        origin = PaperRiskKeyOrigin(
+            key=key,
+            key_class=cast('Literal["H", "C"]', cls),
+            type_name=kind,
+            default_kind=_default_kind(raw["default_kind"]),
+            default_value=_native_risk_value_from_record(key, raw["default_value"]),
+            registry_source=_text(raw["registry_source"]),
+            selected_version=_integer(raw["selected_version"], minimum=0),
+            source=_origin_source(raw["source"]),
+            history=history,
+            selected_history_index=None
+            if selected_index is None
+            else _integer(selected_index, minimum=0),
+        )
+        origins.append(copy_paper_risk_key_origin(origin))
+    if record["source_kind"] != "PAPER_CONFIGURED_MODEL":
+        raise ValueError("native risk selection requires original configured basis")
+    return copy_paper_risk_selection(
+        PaperRiskSelection(
+            book=RiskBook(_text(record["book"])),
+            source_kind="PAPER_CONFIGURED_MODEL",
+            configured_limits=_LIMIT_FROM_VALUES(
+                values, status=LimitSetStatus(_text(record["status"]))
+            ),
+            method=_METHOD_FROM_VALUES(values),
+            controls=_risk_controls_from_values(values),
+            origins=tuple(origins),
+        )
+    )
 
 
 def _storage[T](original: T, kind: type[T]) -> dict[str, object]:
@@ -1334,7 +1653,6 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
     storage, book, text, native_tuple = _storage, _book, _text, _tuple
     copy_controls, copy_origin = copy_paper_risk_controls, copy_paper_risk_key_origin
     selection_kind, keys, cast_native = PaperRiskSelection, PAPER_RISK_KEYS, cast
-    selection_init = PaperRiskSelection.__dict__["__init__"]
     limit_kind, method_kind = RiskLimitSet, RiskMethod
 
     def copy_retained(original: PaperRiskSelection) -> PaperRiskSelection:
@@ -1343,8 +1661,6 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
         Only the actual owner may rely on this precondition. No current model
         factory, registry, source or validator is read; public copies validate.
         """
-        if selection_kind.__dict__.get("__init__") is not selection_init:
-            raise TypeError("retained risk DTO constructor changed")
         raw = storage(original, selection_kind)
         selected_book = book(raw["book"])
         if text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":

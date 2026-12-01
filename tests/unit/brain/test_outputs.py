@@ -1246,7 +1246,12 @@ def test_each_portable_schema_is_its_models_structure(schema_id: str) -> None:
 
 def test_the_portable_schemas_are_read_only_and_complete() -> None:
     assert set(PORTABLE_SCHEMAS) == set(OutputSchemaId)
-    assert {item.value for item in OutputSchemaId} == {FORECAST, ADVISOR, DECISION}
+    assert {item.value for item in OutputSchemaId} == {
+        FORECAST,
+        ADVISOR,
+        DECISION,
+        "brain.decision.v2",
+    }
     schema = PORTABLE_SCHEMAS[OutputSchemaId.FORECAST]
     with pytest.raises(TypeError):
         schema["type"] = "array"  # type: ignore[index]

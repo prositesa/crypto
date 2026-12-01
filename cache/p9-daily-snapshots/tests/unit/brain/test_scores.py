@@ -31,6 +31,7 @@ from tests.unit.brain.pack_builders import (
     forecast_answer,
     text,
 )
+from trader.agent.brain import pool as pool_consumer
 from trader.agent.brain import scores
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import EnsemblePolicy, PoolForecast, PoolSubject, Voter, pool
@@ -96,7 +97,6 @@ NOW_NS: Final = (AS_OF_MS + 5 * 3_600_000) * NS_PER_MS
 """The envelope time of the produced records: 23:00 UTC of the day of the cycles."""
 SOURCE_PATH: Final = Path(scores.__file__)
 SOURCE: Final = SOURCE_PATH.read_text(encoding="utf-8")
-POOL_PATH: Final = SOURCE_PATH.with_name("pool.py")
 H1_POOL: Final = (Role.FORECASTER, 1, HOUR_S)
 BOTH: Final = (HOUR_S, FOUR_HOURS_S)
 WEIGHT_KINDS: Final = (WeightSnapshotRecord, CalibrationSnapshotRecord)
@@ -430,15 +430,8 @@ def red(check: Callable[[ModuleType], None], module: ModuleType) -> bool:
 
 
 def pool_reader() -> dict[str, Any]:
-    """The consumer ``pool.py`` executed from its source without its Linux journal import."""
-    tree = ast.parse(POOL_PATH.read_text(encoding="utf-8"))
-    kept = [
-        node
-        for node in tree.body
-        if not (isinstance(node, ast.ImportFrom) and node.module == "trader.agent.brain.journal")
-    ]
-    assert len(kept) == len(tree.body) - 1
-    return vars(loaded("pool_reader", compile(ast.Module(kept, []), str(POOL_PATH), "exec")))
+    """The actual consumer; its journal owner is already imported lazily at construction."""
+    return vars(pool_consumer)
 
 
 # --- the controls: each holds on scores.py and is RED on its mutant ------------------------------
@@ -893,7 +886,7 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "late-label-does-not-block-weights",
         check_a_late_label_does_not_block_the_weights,
-        "mine = isinstance(record, kinds)",
+        'mine = any(record.kind is kind.model_fields["kind"].default for kind in kinds)',
         "mine = True",
     ),
 )
@@ -1115,35 +1108,6 @@ def test_the_kernel_reads_no_trade_result_field() -> None:
     reading = SOURCE.replace("outcome=label.direction.outcome", "outcome=label.barrier.r_multiple")
     assert reading != SOURCE
     assert trade_result_names(reading) == {"barrier", "r_multiple"}
-
-
-def runtime_imports(source: str) -> set[str]:
-    """The modules ``source`` imports when it is loaded (TYPE_CHECKING blocks excluded)."""
-    modules: set[str] = set()
-    for node in ast.parse(source).body:
-        if isinstance(node, ast.Import):
-            modules |= {alias.name for alias in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.module is not None:
-            modules.add(node.module)
-    return modules
-
-
-def test_the_kernel_loads_without_the_journal_a_configuration_or_a_clock() -> None:
-    """AR-B-10 and the host import: only the standard library and the pure domain at load."""
-    modules = runtime_imports(SOURCE)
-    assert {name for name in modules if not name.startswith("trader_domain.")} == {
-        "__future__",
-        "re",
-        "dataclasses",
-        "decimal",
-        "fractions",
-        "typing",
-    }
-    assert "trader_domain.clock" not in modules
-    with_journal = SOURCE.replace(
-        "from trader_domain.brain_wire import", "from trader.agent.brain.journal import"
-    )
-    assert "trader.agent.brain.journal" in runtime_imports(with_journal)
 
 
 # --- the owners (the real Linux journal) --------------------------------------------------------

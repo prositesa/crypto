@@ -1,0 +1,36 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base 56708a4d37c9f5dc9d13cd12c52b0dc48e9be3ed merge-base 56708a4d3, HEAD d431bb7f8, 4 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-d431bb7f86-wyp_28y2
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=d431bb7f86
+PREGATE RED:
+ - ruff check --no-cache:
+  [1m[91mcomplex-structure:[0m[1m `compact_stream_day` is too complex (13 > 12)[0m
+     [1m[94m--> [0mscripts\public_market_recorder.py:813:5
+      [1m[94m|[0m
+  [1m[94m813[0m [1m[94m|[0m def compact_stream_day(root: Path, day: str, venue: str = "binance") -> int:
+      [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^^^[0m
+  [1m[94m814[0m [1m[94m|[0m     """Seal only an owned closed stream day; incomplete retirement is restartable."""
+  [1m[94m815[0m [1m[94m|[0m     if venue not in LIVE_VENUES:
+      [1m[94m|[0m
+  
+  Found 1 error.
+ - ruff format --check --no-cache:
+  [1m[91munformatted:[0m[1m File would be reformatted[0m
+      [1m[94m--> [0mscripts\public_market_recorder.py:2786:29
+  [1m[94m    [0m [1m[94m|[0m
+  [1m[94m2785[0m [1m[94m|[0m         cap = config["bybit"]["args_chars_per_connection"]
+  [1m[94m    [0m [1m[31m-[0m [31m        return [0m[1m[31mbybit_stream([0m[0m[31m
+  [0m[1m[94m    [0m [1m[31m-[0m [1m[31m            root,[0m[0m[31m bybit_cap or (lambda: cap), rules, raw=scope == [0m[1m[31m"on"[0m[0m[31m
+  [0m[1m[94m    [0m [1m[31m-[0m [1m[31m        )[0m[0m[31m
+  [0m[1m[94m2786[0m [1m[32m+[0m [32m        return [0m[1m[32mbybit_stream(root,[0m[0m[32m bybit_cap or (lambda: cap), rules, raw=scope == [0m[1m[32m"on")[0m[0m[32m
+  [0m[1m[94m2787[0m [1m[94m|[0m     if venue == "okx" and scope == "off":
+  [1m[94m    [0m [1m[94m|[0m
+  
+  1 file would be reformatted, 2 files already formatted
+ - mypy --strict:
+  scripts\public_market_recorder.py:2311: error: "CatalogueRules" has no attribute "max_drop"  [attr-defined]
+  scripts\public_market_recorder.py:2487: error: "CatalogueRules" has no attribute "max_drop"  [attr-defined]
+  scripts\public_market_recorder.py:2524: error: Argument 1 to "_take" of "OkxPool" has incompatible type "str | bytes"; expected "str"  [arg-type]
+  Found 3 errors in 1 file (checked 3 source files)

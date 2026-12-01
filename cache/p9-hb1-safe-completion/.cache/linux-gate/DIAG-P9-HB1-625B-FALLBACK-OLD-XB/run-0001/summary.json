@@ -1,0 +1,76 @@
+{
+ "label": "DIAG-P9-HB1-625B-FALLBACK-OLD-XB",
+ "head": "625b88c115c88715644d1e480716153471c97030",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]"
+ ],
+ "started_utc": "2026-12-01T18:27:31.761163+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122400,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 62.0,
+   "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}",
+   "files": 3044,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 26.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+      "kind": "failed",
+      "fingerprint": "068f95a161aa0185035066f635d656de517825cd8932f2603fac555d43dff5cf",
+      "lines": [
+       "E   AssertionError: two real FINAL hops must publish their actual outcome",
+       "E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None",
+       "E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+      "kind": "failed",
+      "fingerprint": "068f95a161aa0185035066f635d656de517825cd8932f2603fac555d43dff5cf",
+      "lines": [
+       "E   AssertionError: two real FINAL hops must publish their actual outcome",
+       "E   assert 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' is None",
+       "E    +  where 'DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED' = EpisodeRun(decision_hash=None, reason='DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED').reason"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]",
+      "kind": "failed",
+      "fingerprint": "0abfcb75915c68635d2eaad99513fe852b2937822ed514d325310aa8c9148c11",
+      "lines": [
+       "E   AssertionError: assert '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' == None",
+       "E    +  where '07a0e70327f2fe2862ce3ae1b8489c0b51cdd411fa44a9276eeaf7401d1a59e2' = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001200000000000, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_72b77c4b01e8c19c', sy"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

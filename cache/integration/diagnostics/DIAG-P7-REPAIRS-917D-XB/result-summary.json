@@ -1,0 +1,40 @@
+{
+  "schema": "p7-diagnostic-summary-v1",
+  "label": "DIAG-P7-REPAIRS-917D-XB",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "verdict": "RED",
+  "source_head": "917dcc835649f3ce5eec69d69278f39a746339cc",
+  "source_before_after_clean": true,
+  "leg": "B",
+  "target": "x86",
+  "outcomes": {
+    "failed": 3,
+    "passed": 535
+  },
+  "pytest_seconds": 356.39,
+  "deselected": 0,
+  "skips": {},
+  "failure_facts": [
+    {
+      "id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release",
+      "kind": "failed",
+      "fingerprint": "3d4e89254a5a3a26f9a0344d5f649145d6274d4b013f30a317ed21759f3ccd95"
+    },
+    {
+      "id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child",
+      "kind": "failed",
+      "fingerprint": "56b4fb24e8f6abbffd236326ac5d767da2fa0ef392f7534544c10da2b802a615"
+    },
+    {
+      "id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive",
+      "kind": "failed",
+      "fingerprint": "c97b5a30389edfa18b586b3286c7eba8ac43508c0a22b3f2b9f09d87d4d280fc"
+    }
+  ],
+  "raw_summary_sha256": "6be7069defb1a2220a38382321cc629a0870f30bccb9a1d112ef6618da8d45d9",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-REPAIRS-917D-XB.zip",
+  "archive_sha256": "e48eda198fa92ef1c7ff566af0252961ab7cf8432ae4bf8953fa3ddb8e3b9c37",
+  "archive_byte_crc_and_source_recheck_verified": true,
+  "phase_accepted": false,
+  "qualification_accepted": false
+}

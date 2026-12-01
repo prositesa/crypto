@@ -1,0 +1,20 @@
+--- a/tests/architecture/rules/plans_static.py
++++ b/tests/architecture/rules/plans_static.py
+@@ -41,6 +41,7 @@
+         "scan_rank",
+         "btc_state",
+         "surge",
++        "surge_params",
+         "regime_v1",
+         "manage_vocab",
+         "manage_eval",
+--- a/tests/architecture/test_plans_static.py
++++ b/tests/architecture/test_plans_static.py
+@@ -506,6 +506,7 @@
+         "src/trader_domain/scan_rank.py",
+         "src/trader_domain/regime_v1.py",
+         "src/trader_domain/surge.py",
++        "src/trader_domain/surge_params.py",
+         "src/trader_domain/manage_vocab.py",
+         "src/trader_domain/manage_eval.py",
+         "src/trader_domain/swing_pivots.py",

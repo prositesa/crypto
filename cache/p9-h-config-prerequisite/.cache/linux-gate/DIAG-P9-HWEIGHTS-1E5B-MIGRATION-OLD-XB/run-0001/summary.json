@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-HWEIGHTS-1E5B-MIGRATION-OLD-XB",
+ "head": "1e5bb1fa427fa55f91a443290c732a6cfccb60d6",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_admin.py::test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_prefix"
+ ],
+ "started_utc": "2026-12-01T18:33:05.151163+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 224108,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.5,
+   "tail": "{\"files\": 3040, \"directories\": 215, \"skipped\": 0}",
+   "files": 3040,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin.py::test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_prefix",
+      "kind": "failed",
+      "fingerprint": "5ec6a9d6fb2ec742c7b908d0e805bf1dd572b9a931cbeddb0bded911db349a3a",
+      "lines": [
+       "E   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

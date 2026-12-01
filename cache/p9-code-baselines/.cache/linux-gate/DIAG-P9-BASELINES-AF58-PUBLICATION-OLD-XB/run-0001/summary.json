@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-BASELINES-AF58-PUBLICATION-OLD-XB",
+ "head": "af58400fc486f3551522cb3cd46e2aaf9daebe40",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_baselines.py::test_known_model_publication_cannot_precede_its_actual_source_availability"
+ ],
+ "started_utc": "2026-12-01T19:28:40.298519+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 159076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.3,
+   "tail": "{\"files\": 3041, \"directories\": 215, \"skipped\": 0}",
+   "files": 3041,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_baselines.py::test_known_model_publication_cannot_precede_its_actual_source_availability",
+      "kind": "failed",
+      "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa",
+      "lines": [
+       "E   Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

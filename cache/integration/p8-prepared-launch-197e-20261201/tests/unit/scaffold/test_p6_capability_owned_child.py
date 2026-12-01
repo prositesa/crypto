@@ -106,6 +106,7 @@ def test_owned_native_child_pipe_pidfd_and_retirement(tmp_path: Path, mode: str)
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        encoding="utf-8",
         start_new_session=True,
     )
     try:

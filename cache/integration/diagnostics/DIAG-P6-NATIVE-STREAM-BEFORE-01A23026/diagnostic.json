@@ -1,0 +1,23 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-NATIVE-STREAM-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "1775ffc6a6f9c60aed869104f22d992c7748eb60",
+ "status_before": [
+  " M src/trader/sys/service/execution_bootstrap.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-NATIVE-STREAM-BEFORE-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/sys/service/execution_bootstrap.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "head_after": "1775ffc6a6f9c60aed869104f22d992c7748eb60"
+}

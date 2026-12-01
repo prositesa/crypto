@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-horizon]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-horizon]", "kind": "failed", "fingerprint": "ec49b1bde7922a83ad2ba71355e0e3c634c9d911810ef0dd9e37601fbdceaeff", "lines": ["E   TypeError: NativeLocalStateSource.capture_management_pack() got an unexpected keyword argument 'horizon'"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_account_clock_and_stop_build_the_native_management_pack[retained-horizon] _
+tests/unit/service/test_recovered_management.py:234: in test_actual_account_clock_and_stop_build_the_native_management_pack
+    asyncio.run(exercise_original_horizon())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management.py:223: in exercise_original_horizon
+    receipt = await owner.capture_management_pack(
+E   TypeError: NativeLocalStateSource.capture_management_pack() got an unexpected keyword argument 'horizon'
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-horizon]
+1 failed in 10.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T19:29:28.931339+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 235664, "steps": {"snapshot": {"exit": 0, "seconds": 60.3, "tail": "{\"files\": 3038, \"directories\": 211, \"skipped\": 0}", "files": 3038, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-horizon]", "kind": "failed", "fingerprint": "ec49b1bde7922a83ad2ba71355e0e3c634c9d911810ef0dd9e37601fbdceaeff", "lines": ["E   TypeError: NativeLocalStateSource.capture_management_pack() got an unexpected keyword argument 'horizon'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-horizon]
+RED DIAG-P6-MANAGEMENT-HORIZON-BEFORE-01A23026: pytest-B: 3 finding(s)

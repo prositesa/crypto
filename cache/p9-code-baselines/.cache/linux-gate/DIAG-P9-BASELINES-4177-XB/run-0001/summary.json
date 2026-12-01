@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-BASELINES-4177-XB",
+ "head": "41775baaacc03a687024c585b1d85d7115aa8311",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T18:58:33.520289+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 158000,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 98.9,
+   "tail": "{\"files\": 3041, \"directories\": 215, \"skipped\": 0}",
+   "files": 3041,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 7.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 45
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

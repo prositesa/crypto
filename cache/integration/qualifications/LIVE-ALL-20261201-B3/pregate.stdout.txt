@@ -1,0 +1,39 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base 56708a4d37c9f5dc9d13cd12c52b0dc48e9be3ed merge-base 56708a4d3, HEAD 89a9603e1, 4 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-89a9603e18-sqrym0pt
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=89a9603e18
+PREGATE RED:
+ - ruff check --no-cache:
+  [1m[94m2487[0m [1m[94m|[0m             return
+       [1m[94m|[0m
+  
+  [1m[91mraise-within-try:[0m[1m Abstract `raise` to an inner function[0m
+      [1m[94m--> [0mscripts\public_market_recorder.py:2523:33
+       [1m[94m|[0m
+  [1m[94m2521[0m [1m[94m|[0m [1m[94m…[0m                         continue
+  [1m[94m2522[0m [1m[94m|[0m [1m[94m…[0m                     if not isinstance(message, str):
+  [1m[94m2523[0m [1m[94m|[0m [1m[94m…[0m                         raise TypeError("OKX frame must be text")
+       [1m[94m|[0m                           [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [1m[94m2524[0m [1m[94m|[0m [1m[94m…[0m                     self._take(message)
+  [1m[94m2525[0m [1m[94m|[0m [1m[94m…[0m                     if monotonic_s() - opened >= STABLE_STREAM_S:
+       [1m[94m|[0m
+  
+  Found 3 errors.
+ - ruff format --check --no-cache:
+  [0m[1m[94m2310[0m [1m[32m+[0m [32m            self.allowed
+  [0m[1m[94m2311[0m [1m[32m+[0m [32m            and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction
+  [0m[1m[94m2312[0m [1m[32m+[0m [32m        ):
+  [0m[1m[94m2313[0m [1m[94m|[0m             LOG.warning("Binance catalogue drop above the limit; kept the last set")
+  --------------------------------------------------------------------------------
+  [1m[94m2487[0m [1m[94m|[0m         wanted = set(names)
+  [1m[94m    [0m [1m[31m-[0m [31m        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction:
+  [0m[1m[94m2488[0m [1m[32m+[0m [32m        if (
+  [0m[1m[94m2489[0m [1m[32m+[0m [32m            self.allowed
+  [0m[1m[94m2490[0m [1m[32m+[0m [32m            and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction
+  [0m[1m[94m2491[0m [1m[32m+[0m [32m        ):
+  [0m[1m[94m2492[0m [1m[94m|[0m             LOG.warning("OKX catalogue drop above the limit; kept the last set")
+  [1m[94m    [0m [1m[94m|[0m
+  
+  1 file would be reformatted, 2 files already formatted

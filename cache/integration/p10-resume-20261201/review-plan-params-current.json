@@ -5,19 +5,19 @@
   "source_verdict": "CLOSED0",
   "findings": [],
   "low_notes": [],
-  "binding": "ROOT_PROVIDED_COMMIT_TREE_WITH_INDEPENDENT_PUBLIC_FS_SHA256",
-  "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
-  "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+  "binding": "ROOT_PROVIDED_TEST_ONLY_MEMBERSHIP_CARRIER_WITH_UNCHANGED_REVIEWED_PRODUCT_BLOBS",
+  "head": "e078171eca283159758bf998e14a79ff50fa247f",
+  "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
   "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-l0-current-e4de",
   "sha256": {
     "src/trader_domain/plan_params.py": "831ec6065bb15b8a7f70224e0dafdbc738a141ca933c8be6b7dce30f88217463",
     "tests/unit/trigger/test_plan_params.py": "513ede9f1f185ddb5303c44e41270d647e3a2f5312eb73d50f7632bf76ff3e58"
   },
   "root_provided_git_identity": {
-    "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
-    "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+    "head": "e078171eca283159758bf998e14a79ff50fa247f",
+    "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
     "clean": true,
-    "evidence_owner": "Root supplied actual Git identity/cleanliness. Reviewer did not invoke Git, read hidden objects or use ownership/trust overrides."
+    "basis": "Root supplied actual Git source/ancestry and exact2test-hunk scope. Reviewer verifies public unchanged product/direct-test hashes and actual diagnostic source evidence, without Git."
   },
   "authority": [
     "Canonical .cache/p10-design/PLAN.md:1756 shared kappa bounds2,6/grid1/default3/raisedTIGHTEN; C1/C2 real registered parameter boundaries.",
@@ -61,10 +61,9 @@
     "strict mypy GREEN on2 paths"
   ],
   "open_obligations": [
-    "Narrow existing L0_PLAN_FILES membership and retained-source coverage pin still pending owner/release and exact carrier association; no shared-file write by reviewer.",
-    "Whole RuleCatalogue/every tunable ParamSpec/value-bound catalogue and other M10-50 subjects remain OPEN; current mutation is partial shared kappa registration only.",
+    "Whole RuleCatalogue/every tunable ParamSpec/value-bound catalogue and other M10-50 subjects remain OPEN; current mutation covers shared kappa registration only.",
     "Actual Core caller producer and authenticated selected-version qualification/activation, runtime trigger/intake/IPC/ownership, PAPER durable result/restart remain OPEN.",
-    "Full profile admission, native/final train, phase-wide exit/mutation/merge/release remain OPEN; DIAG14 and partial mutant do not qualify the phase."
+    "Full profile admission, native/final-train, phase-wide exit/mutation/merge/release remain OPEN; DIAG14, partialM10 and guardDIAG148/148 do not qualify the phase or transfer P11 qualification."
   ],
   "reviewer_limits": {
     "Git": false,
@@ -241,5 +240,192 @@
     "partial_mutation_basis": "Published bde5 base; measured valid-work matcher recognizes only bareValueError and<classValueError> DID_NOT_RAISE spellings, exact2nodes/2fails3passes required. Source/test/operator/control/custody unchanged; final diff adds only dual ABI and CRLF-to-LF.",
     "reviewer_execution": false
   },
-  "qualification": "Source CLOSED0 with independently verified exact4f4/tree79a3 official x86 DIAG14PASS and separate partial M10-50 mutant2a8/treea0fd expected2FAIL3PASS. Diagnostic only; no whole catalogue/runtime/native/phase acceptance claim."
+  "qualification": "Product source CLOSED0 preserved. Original source4f4/tree79a3 DIAG14 and actualpartialM10mutant2a8/treea0fd retain their exactsource identities. Current test-onlymembership carriere078/treed722 has actualexistingguard B148/A148 DIAG GREEN and exact released2hunks; product831e/directtest513e unchanged, no replay needed. Formal profile/runtime/native/wholecatalogue/P10 acceptance and P11 qualification transfer are not claimed.",
+  "review_sha256_before_membership_association": "269e2496331e4ff4c8f831203bb94d7a1e16940f8be366ec300dc6b15a84005d",
+  "original_product_source_binding": {
+    "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+    "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+    "initial_source_review_sha256": "bc5c4a664eca86ccf4c28ff05e9e4f5e20e14e792aa9e306f5bc624b2db087b7",
+    "positive_and_mutant": "Original14-pass source4f4/tree79a3 and actualM10mutant2a8/treea0fd remain unchanged in their original sections."
+  },
+  "original_product_root_provided_identity": {
+    "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+    "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+    "clean": true,
+    "evidence_owner": "Root supplied actual Git identity/cleanliness. Reviewer did not invoke Git, read hidden objects or use ownership/trust overrides."
+  },
+  "actual_membership_association": {
+    "status": "EXACT_TWO_EXISTING_TEST_MEMBERSHIP_HUNKS_AND_ACTUAL_B148_A148_BOUND",
+    "head": "e078171eca283159758bf998e14a79ff50fa247f",
+    "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+    "base_product_source": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+    "association_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership-association.json",
+    "association_sha256": "252490e0a82e6531152bfcb19294bc0d297500f1bf946cb6e0fe122705ee11ec",
+    "changed_paths": [
+      "tests/architecture/rules/plans_static.py",
+      "tests/architecture/test_plans_static.py"
+    ],
+    "actual_root_Git_diff": "diff --git a/tests/architecture/rules/plans_static.py b/tests/architecture/rules/plans_static.py\nindex 7caa14268b..1c3284be21 100644\n--- a/tests/architecture/rules/plans_static.py\n+++ b/tests/architecture/rules/plans_static.py\n@@ -34,6 +34,7 @@ L0_PLAN_FILES: Final = frozenset(\n         \"plan_vocab\",\n         \"arming\",\n         \"plan_eval\",\n+        \"plan_params\",\n         \"rule_specs\",\n         \"scan_vocab\",\n         \"scan_features\",\ndiff --git a/tests/architecture/test_plans_static.py b/tests/architecture/test_plans_static.py\nindex 2eeb856e66..21bdd9747b 100644\n--- a/tests/architecture/test_plans_static.py\n+++ b/tests/architecture/test_plans_static.py\n@@ -500,6 +500,7 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:\n     retained = {\n         \"src/trader_domain/plan_vocab.py\",\n         \"src/trader_domain/plan_eval.py\",\n+        \"src/trader_domain/plan_params.py\",\n         \"src/trader_domain/scan_features.py\",\n         \"src/trader_domain/scan_vocab.py\",\n         \"src/trader_domain/scan_rank.py\",",
+    "current_public_static_file_sha256": {
+      "tests/architecture/rules/plans_static.py": "ef09ef867fe57acdb1fb6e34f6a6d81aadbc4e92337e5f918bf6c0591ff8a4fa",
+      "tests/architecture/test_plans_static.py": "d9cbe547a9244e712eb22b436584b086386af6adab3875dce077050dbf2efb49"
+    },
+    "patch_sha256": "d040891a502f4478c735f80e7aec3e9621565df5e8c3cd698d0ef3db6982bafb",
+    "unchanged_source_and_direct_test": {
+      "src/trader_domain/plan_params.py": "831ec6065bb15b8a7f70224e0dafdbc738a141ca933c8be6b7dce30f88217463",
+      "tests/unit/trigger/test_plan_params.py": "513ede9f1f185ddb5303c44e41270d647e3a2f5312eb73d50f7632bf76ff3e58"
+    },
+    "owner_release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p11-resume-20261201\\p10-plan-membership-response.json",
+      "sha256": "f11d5859f682099fb7e41780cd3c82f280eb9b527da3809b8b93b554d76b97ca",
+      "decision": {
+        "request": "P10 plan-params-static-membership.patch d040891a",
+        "status": "REVIEWED_EXACT_TWO_HUNKS_RELEASED_FOR_P10_ACTUAL_PLAN_PARAMS_CARRIER",
+        "paths": [
+          "tests/architecture/rules/plans_static.py",
+          "tests/architecture/test_plans_static.py"
+        ],
+        "additions": [
+          "plan_params",
+          "src/trader_domain/plan_params.py"
+        ],
+        "preserve": "all existing10P11manageL0leaves andPLNguards/pins; no wholefile replacement",
+        "P11_current_fact": "plan_params.py absent at64bb, so unconditional retained<=files pin would fail onP11without the module",
+        "release": "P10 may apply only the two reviewedhunks onitsownactualmodulecarrier andreturnqualifiedsuccessor; P11 doesnotconsume an absentmodule",
+        "qualification_transferred": false
+      }
+    },
+    "release_file_sha_verified": true,
+    "source_review": "Test-only membership requires no new independent source review; original productCLOSED0 retained. Existing PLN algorithm/fixtures and P11 own branch are preserved.",
+    "evidence": [
+      {
+        "leg": "B",
+        "label": "DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XB",
+        "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership\\B\\results.json",
+        "result_sha256": "6c9054f8fe5ccd9858ba2d435a0c41704a01abc654fee0772f551226c37436ea",
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+        "head": "e078171eca283159758bf998e14a79ff50fa247f",
+        "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+        "selected_scope": [
+          "tests/architecture/test_plans_static.py"
+        ],
+        "review_association": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership-association.json",
+          "sha256": "252490e0a82e6531152bfcb19294bc0d297500f1bf946cb6e0fe122705ee11ec",
+          "carrier_head": "e078171eca283159758bf998e14a79ff50fa247f",
+          "carrier_tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+          "authority": "Root-supplied source/evidence association for test-only membership; original kappa review retained; no qualification transfer"
+        },
+        "before": {
+          "utc": "2026-12-01T18:31:27Z",
+          "head": "e078171eca283159758bf998e14a79ff50fa247f",
+          "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2832,
+          "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+        },
+        "after": {
+          "utc": "2026-12-01T18:33:18Z",
+          "head": "e078171eca283159758bf998e14a79ff50fa247f",
+          "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2832,
+          "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+        },
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "exit": 0,
+        "outcomes": {
+          "passed": 148
+        },
+        "failures": [],
+        "skips": {},
+        "deselected": 0,
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XB.zip",
+        "archive_sha256": "00ccca8bb736675a9aa38a51700dd243376dd2a03e5eb05db73270ae2b3dc3e1",
+        "archive_members": 8,
+        "member_sha256": {
+          "workflow/diagnostic.json": "26ae15cb98bf8ac10be9aa23d3f6be85f385c37b50b00c79084e2ea404197eb5",
+          "workflow/diagnostic.process.json": "5894a853ecd30e6432650ea4cba59156c4b2fd069047378e297fe3ed7ba97525",
+          "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "workflow/diagnostic.stdout.txt": "f8050404aec4a5110a71e4346aa5c42cb71ce6ed5cec13389def5c42886c3df3",
+          "workflow/selected-scope-association.json": "96e209c1f755f99253c643168aa91e306442528b4461360112622ae6d32420bf",
+          "workflow/terminal-source-observation.json": "80af11e943f0b2520f0289e7706f8a6421839910efbca7ada2a9a664f618fe0a",
+          "linux-gate/run-0001/pytest-B.log": "cfb82aeeeb2e74f0f212c17891001ecb65bee3eca91dae45ce2d50c1e080908d",
+          "linux-gate/run-0001/summary.json": "6ae677802c26a74445f54570d1a97be3a5678b26b47d81ec45b4b28807e971a5"
+        },
+        "summary_sha256": "6ae677802c26a74445f54570d1a97be3a5678b26b47d81ec45b4b28807e971a5",
+        "independent_CRC_all_member_hashes_raw_report_terminal_process_archived_source_verified": true,
+        "official_cleanup_recorded": true,
+        "owned_source_absent_FS": true
+      },
+      {
+        "leg": "A",
+        "label": "DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XA",
+        "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership\\A\\results.json",
+        "result_sha256": "b624d12c4c91577837cbc432eb66f4d82c141db46cc3b61f55ca637e361aea87",
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+        "head": "e078171eca283159758bf998e14a79ff50fa247f",
+        "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+        "selected_scope": [
+          "tests/architecture/test_plans_static.py"
+        ],
+        "review_association": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params-membership-association.json",
+          "sha256": "252490e0a82e6531152bfcb19294bc0d297500f1bf946cb6e0fe122705ee11ec",
+          "carrier_head": "e078171eca283159758bf998e14a79ff50fa247f",
+          "carrier_tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+          "authority": "Root-supplied source/evidence association for test-only membership; original kappa review retained; no qualification transfer"
+        },
+        "before": {
+          "utc": "2026-12-01T18:31:25Z",
+          "head": "e078171eca283159758bf998e14a79ff50fa247f",
+          "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2832,
+          "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+        },
+        "after": {
+          "utc": "2026-12-01T18:33:17Z",
+          "head": "e078171eca283159758bf998e14a79ff50fa247f",
+          "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2832,
+          "tracked_index_sha256": "6fbc894d6d93f1e5338d7938b266105a99b4a7a17c39a279642a64f6ab943019"
+        },
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "exit": 0,
+        "outcomes": {
+          "passed": 148
+        },
+        "failures": [],
+        "skips": {},
+        "deselected": 0,
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-PLAN-PARAMS-MEMBERSHIP-XA.zip",
+        "archive_sha256": "1b4f828ecf07b635cb3c2561ebba53b29b913646a7fa71420f694c5c2bc9ba1f",
+        "archive_members": 8,
+        "member_sha256": {
+          "workflow/diagnostic.json": "b9cc96a8e08363b88791176e2c7fddeb5dfe8662df726bd3fe3b531885dff336",
+          "workflow/diagnostic.process.json": "53f49caa2c66563a92d1775ea9b8dc1db3fea56149c469adb71051d30c2fd4e1",
+          "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "workflow/diagnostic.stdout.txt": "77e1f364eaaa07ec7b67bfe32bf0f9d47906592d7bf9a9b5560f90b6f28116b2",
+          "workflow/selected-scope-association.json": "96e209c1f755f99253c643168aa91e306442528b4461360112622ae6d32420bf",
+          "workflow/terminal-source-observation.json": "3158556fba4aa6b4a896269376bf7467945d0755b00504cbe4d2766a54609e00",
+          "linux-gate/run-0001/pytest-A.log": "8d9417263f9bbb2276c4d892b622e78d2cf32da6334d934b9a572fda2f0e8a44",
+          "linux-gate/run-0001/summary.json": "6ab3236a48ba666c85ce491a9e74cee281e6c518b89b0eddfac630bab9872751"
+        },
+        "summary_sha256": "6ab3236a48ba666c85ce491a9e74cee281e6c518b89b0eddfac630bab9872751",
+        "independent_CRC_all_member_hashes_raw_report_terminal_process_archived_source_verified": true,
+        "official_cleanup_recorded": true,
+        "owned_source_absent_FS": true
+      }
+    ],
+    "interpretation": "Only existing L0_PLAN_FILES adds plan_params and its retained-file coverage pin adds actual module path on the P10 carrier that contains it. This gives the reviewed adapter the established no-I/O/authority scan. Actual source_guard B/A each148PASS withoutfail/skip/deselection. No new guard or catalogue/authority bypass.",
+    "qualification_transferred_to_P11": false,
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING; no formal current/full-profile acceptance."
+  },
+  "membership_evidence_updated_utc": "2026-12-01T18:50:21.548317+00:00"
 }

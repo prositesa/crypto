@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/dash/test_assets.py tests/unit/dash/test_http_static.py tests/unit/dash/test_http_claude.py tests/unit/dash/test_http_disable.py tests/unit/dash/test_http_reads.py tests/unit/dash/test_http_healthz.py tests/unit/dash/test_http_market_stream.py tests/unit/dash/test_http_trade.py tests/unit/dash/test_core.py tests/unit/dash/test_core_market.py tests/unit/dash/test_app.py tests/unit/dash/test_server.py tests/unit/dash/test_server_inherited_tls.py tests/unit/dash/test_inherited_tls_process_lifetime.py tests/unit/brain/test_provider_doc_alignment.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it tests/unit/boundary/test_portal_scope.py tests/safebox/consent/test_sbx_si7.py tests/safebox/frozen/test_boundary.py tests/unit/deploy/test_brain_release.py tests/unit/deploy/test_image_context.py tests/unit/deploy/test_safebox_bootstrap_context.py
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 40%]
+.........................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release", "kind": "failed", "fingerprint": "3d4e89254a5a3a26f9a0344d5f649145d6274d4b013f30a317ed21759f3ccd95", "lines": ["E   AssertionError: assert not True", "E    +  where True = exists()", "E    +    where exists = PosixPath('/proc/355').exists", "E    +      where PosixPath('/proc/355') = Path('/proc/355')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child", "kind": "failed", "fingerprint": "56b4fb24e8f6abbffd236326ac5d767da2fa0ef392f7534544c10da2b802a615", "lines": ["E   AssertionError: assert RuntimeError('TLS test child retirement unconfirmed') is RuntimeError('declared TLS interaction failure')", "E    +  where RuntimeError('TLS test child retirement unconfirmed') = <ExceptionInfo RuntimeError('TLS test child retirement unconfirmed') tblen=3>.value"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive", "kind": "failed", "fingerprint": "c97b5a30389edfa18b586b3286c7eba8ac43508c0a22b3f2b9f09d87d4d280fc", "lines": ["E   RuntimeError: TLS test child retirement unconfirmed"]}
+............ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 80%]
+........................................................................ [ 93%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____ test_timeout_retires_stdout_holding_descendant_before_external_release ____
+tests/unit/dash/test_inherited_tls_process_lifetime.py:106: in test_timeout_retires_stdout_holding_descendant_before_external_release
+    assert not Path(f"/proc/{facts['leader']}").exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/proc/355').exists
+E    +      where PosixPath('/proc/355') = Path('/proc/355')
+__ test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child __
+tests/unit/dash/test_inherited_tls_process_lifetime.py:131: in test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child
+    assert caught.value is primary
+E   AssertionError: assert RuntimeError('TLS test child retirement unconfirmed') is RuntimeError('declared TLS interaction failure')
+E    +  where RuntimeError('TLS test child retirement unconfirmed') = <ExceptionInfo RuntimeError('TLS test child retirement unconfirmed') tblen=3>.value
+______ test_successful_leader_cannot_leave_closed_output_descendant_alive ______
+tests/unit/dash/test_inherited_tls_process_lifetime.py:164: in test_successful_leader_cannot_leave_closed_output_descendant_alive
+    result = subject._capture(
+tests/unit/dash/test_server_inherited_tls.py:362: in _capture
+    with _owned_process(arguments, pass_fds=pass_fds) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/dash/test_server_inherited_tls.py:263: in _owned_process
+    raise RuntimeError("TLS test child retirement unconfirmed")
+E   RuntimeError: TLS test child retirement unconfirmed
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release
+FAILED tests/unit/dash/test_inherited_tls_process_lifetime.py::test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child
+FAILED tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive
+3 failed, 535 passed in 356.39s (0:05:56)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T18:36:39.138412+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 296348, "steps": {"snapshot": {"exit": 0, "seconds": 41.3, "tail": "{\"files\": 3013, \"directories\": 211, \"skipped\": 0}", "files": 3013, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 359.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 535}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release", "kind": "failed", "fingerprint": "3d4e89254a5a3a26f9a0344d5f649145d6274d4b013f30a317ed21759f3ccd95", "lines": ["E   AssertionError: assert not True", "E    +  where True = exists()", "E    +    where exists = PosixPath('/proc/355').exists", "E    +      where PosixPath('/proc/355') = Path('/proc/355')"]}, {"id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child", "kind": "failed", "fingerprint": "56b4fb24e8f6abbffd236326ac5d767da2fa0ef392f7534544c10da2b802a615", "lines": ["E   AssertionError: assert RuntimeError('TLS test child retirement unconfirmed') is RuntimeError('declared TLS interaction failure')", "E    +  where RuntimeError('TLS test child retirement unconfirmed') = <ExceptionInfo RuntimeError('TLS test child retirement unconfirmed') tblen=3>.value"]}, {"id": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive", "kind": "failed", "fingerprint": "c97b5a30389edfa18b586b3286c7eba8ac43508c0a22b3f2b9f09d87d4d280fc", "lines": ["E   RuntimeError: TLS test child retirement unconfirmed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release
+  - failed: tests/unit/dash/test_inherited_tls_process_lifetime.py::test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child
+  - failed: tests/unit/dash/test_inherited_tls_process_lifetime.py::test_successful_leader_cannot_leave_closed_output_descendant_alive
+RED DIAG-P7-REPAIRS-917D-XB: pytest-B: 4 finding(s)

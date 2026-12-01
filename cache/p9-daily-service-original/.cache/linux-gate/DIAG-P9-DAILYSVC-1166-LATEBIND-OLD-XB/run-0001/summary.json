@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-DAILYSVC-1166-LATEBIND-OLD-XB",
+ "head": "1166c5fb063401d85feae076e817f5755aa4b3a1",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_start_then_actual_market_bind_while_idle_retains_the_same_owned_clock"
+ ],
+ "started_utc": "2026-12-01T18:58:06.506769+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 174308,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 91.0,
+   "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}",
+   "files": 3044,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_start_then_actual_market_bind_while_idle_retains_the_same_owned_clock",
+      "kind": "failed",
+      "fingerprint": "1182d9ba430f34844fb7213336c612c30a4f6eebbb9d1c3b9066ba20209d032e",
+      "lines": [
+       "E   trader.agent.brain.runtime.RuntimeRefusedError: TIMING_OWNER_BINDING_REFUSED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

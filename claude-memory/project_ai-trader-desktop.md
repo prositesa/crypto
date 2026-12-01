@@ -72,6 +72,7 @@ Receipt runs lock their worktree (2026-11-18, AGENTS lesson 83): run_with_receip
 
 
 - P7 structured errors/notes (2026-11-24): pytest.raises(match=...) includes exception __notes__. Assert exact structured code/args and cleanup notes separately; keep original failure/cancellation and descriptor evidence. A message regex must not force useful product notes to be removed.
+- P7 Pydantic collection cause (2026-12-01): a Field(repr=False) Annotated alias belongs in a model field; a standalone TypeAdapter emits UnsupportedFieldAttributeWarning under warnings-as-errors. Reuse the original alias in a strict private body model with hidden error inputs and duplicate-key rejection. Diagnose the first collection failure before treating missing attributes in partially imported fixture modules as stale APIs; preserve refusal privacy rather than suppressing the warning.
 - P7 native routing: closed test/test2/test3 pytest targets run ordinary tests as uid1000; their availability does not implement the separate privileged native55 installer control. Actual Root source/IMAGE/payload custody and the official fixed runner remain necessary. Staged pinned tool wheels or a source-only cache proposal grant no execution/release authority.
 - Windows tool staging: if pip reports No usable temporary directory, preserve that error and scope child TEMP/TMP to a verified owned canonical cache directory; use isolated/hash-required download with no shared-cache writes. This is tooling only, never a Windows product test.
 
@@ -213,3 +214,5 @@ Phase 5 CLOSED and published on main 62d262d470a7387896c45f2132e5ab33a9e0123b; P
 
 
 - Continuous hourly management funding costs use signed net USD: positive debit, negative credit, settled since entry plus non-overlapping accrued funding at the same publication. CashEvent.amount has the opposite cash-flow sign; normalize once in the account producer. Only the next-hour estimate uses P4 adverse capped relative rates. Keep wallet_delta/liquidation recomputation tied to its separate actual margin observation. A captured hourly-rate sequence is a modelled payment witness, never an account log or proof of missing hours. Current source/results remain in HANDOFF.
+
+- PositionManager retains a pending management action across NOT_SENT or a position/Guard change observed during Risk. Reload the current durable row and version after awaits; status proof precedes retry, and decision_step keeps the original decision ordering across requeue identities. ReviewApplyPort receives the original corrected-UTC deadline for every read and durable admission. Native execution needs its separate original monotonic horizon and boot identity; ManagementRequest.created_ns is only a UTC creation fact.

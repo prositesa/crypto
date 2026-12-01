@@ -1,0 +1,285 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review: selected Surge threshold ParamSpec binding",
+  "reviewer": "/root/p10_integrated_review",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+  "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-surge-params-e4de",
+  "binding": "ROOT_PROVIDED_GIT_IDENTITY_WITH_REVIEWER_VERIFIED_PUBLIC_FS_SHA256",
+  "sha256": {
+    "src/trader_domain/surge_params.py": "1281668b041630e0487533aad4b1133306b6ac11bb15d10583109d27f0845cfc",
+    "tests/unit/surge/test_surge_params.py": "d673f3440e160509418910e9981d989749dc263a7fe8fc56a19aec5d920607ad",
+    "tests/unit/surge/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "root_provided_identity": {
+    "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+    "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+    "clean": true,
+    "basis": "Root supplied actual commit/tree/clean source. Reviewer did not invoke Git, inspect hidden objects or use trust overrides."
+  },
+  "authority": "Canonical P10 PLAN1720-1721: k_det4/10/1/6/TIGHTEN and m_det3/10/1/5/TIGHTEN. Existing LE2 ParamSpec/RuleVersion/change-step contracts, current simplification and AGENTS5.",
+  "source_assessment": [
+    "surge_specs requires both explicit frequency-proxy flags and constructs the existing shared ParamSpec type with exact approved tables.",
+    "bind_surge_params uses genuine constructor-owned PlanSpec/RuleVersion/SurgeParams directly. Exact rv/lineage binding, unique/required registrations, exact approved table, required explicit values and rational grid/bounds checks remain; no own-native revalidation/counterfeit/defining-origin fence.",
+    "Only k_alarm and m_alarm are replaced. Existing pump_sigma, cost_multiple and quiet_ms remain exact, preserving separate movement denominator/quiet lifetime. No context, clock, price, provenance or authority field is changed.",
+    "Pure selected-version numeric adapter: no activation/qualification/candidate admission, global scout configuration, mutation of supplied parameters or runtime authority."
+  ],
+  "test_assessment": {
+    "functions": 7,
+    "statically_counted_cases": 24,
+    "actual_consumer": "Existing real apply_change produces m5->6 at exact20% or k6->7 at1/6, within one grid step. Real SurgeDetector.observe consumes bound thresholds and existing native fixtures. Exact half-integer5.5/6.5 comparisons remove PUMP alarm; separate z>=6 and return.02>=4cost.001 preserve movement record identity/event/price while detect_ms becomes absent.",
+    "actual_refusals": "Out-of-bound/off-grid values, mismatched version/lineage, missing/duplicate registry/value and altered table are real constructor/business boundary controls.",
+    "preview_delta": "Source byte-identical b134 preview. Test changes are equivalent import grouping/format and PT018 splitting two conjunction assertions into consecutive assertions, preserving same expected facts. Required empty test package init added for measured RuffINP001.",
+    "execution": "Reviewer executed no product/tests. Actual official Linux24-pass source control and named partial M10 mutant independently verified below."
+  },
+  "preview_patch_sha256": "b1341a8d3bc0f9c589a0c19130022e41a552ab991e043d30c8e7b7327b713974",
+  "dependency_association": {
+    "all22_LE2_public_SHA256_match_CDE": true,
+    "unchanged_actual_consumer_SHA256": {
+      "src/trader_domain/surge.py": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff",
+      "src/trader_domain/scan_features.py": "667ef2489a8d6864cce2abc8c096c5e727da92b78013f828c6bdfdf5530d2bbb",
+      "src/trader_domain/plan_vocab.py": "a8f84a04dd149abfac45da34b9494ca71b2e8ac897c436557eabcb07e48e452a",
+      "tests/unit/scanner/test_surge.py": "4829f017e8a67ab29db50ee4d18200265f6289f873c48e8eef076c4302db215b",
+      "tests/unit/trigger/support/plans.py": "e24c981b103e92262b77f3a4545533ef186fd1fefdea8ad32ed1a91ffaa4c749"
+    },
+    "basis": "Preview also read actual primary consumers; canonical old prep hashes for scan_features/plan_vocab are not mislabelled current. Current hashes above bind actual reviewed carrier. Old LE2/P10/خ؛ evidence keeps original source IDs."
+  },
+  "reported_static_by_root": [
+    "Ruff check/format all3 GREEN",
+    "strict mypy2 GREEN",
+    "Empty __init__ resolves measured INP001; no product change"
+  ],
+  "open_obligations": [
+    "Existing L0 static membership/pin integration for surge_params pending proper owner scope; P11 κ-only release does not authorize Surge changes.",
+    "Actual selected-version production caller, RuleSpec/RuleBook/global scout activation and LE5/runtime composition remain OPEN.",
+    "Whole RuleCatalogue/ParamSpec and whole M10-50 coverage, formal profile/qualification admission, native/finaltrain/PAPER durable result/restart and full phase/merge/release obligations remain OPEN."
+  ],
+  "reviewer_limits": {
+    "Git": false,
+    "trust_override": false,
+    "product_import_or_tests": false,
+    "source_edits": false,
+    "external_cache_writes": false,
+    "allowed_local_review_only": true
+  },
+  "reviewed_utc": "2026-12-01T18:34:52.893137+00:00",
+  "initial_source_review_sha256": "790ae7dba059b403545ad3f4ac3db23650acc9ed0476c952e399cdb6b386072e",
+  "actual_positive_diagnostic": {
+    "label": "DIAG-P10-SURGE-PARAMS-XB",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\surge-params\\results.json",
+    "result_sha256": "2b16a13e8a477db2da9bb74b8b41d7fb6dacb7ed32a312197f0d3488d29391d5",
+    "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+    "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+    "status": "TERMINAL",
+    "exit": 0,
+    "verdict": "GREEN",
+    "selected_scope": [
+      "tests/unit/surge/test_surge_params.py"
+    ],
+    "initial_source_review_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-surge-params-current.json",
+      "sha256": "790ae7dba059b403545ad3f4ac3db23650acc9ed0476c952e399cdb6b386072e",
+      "carrier_head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+      "carrier_tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+      "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+    },
+    "before": {
+      "utc": "2026-12-01T18:43:31Z",
+      "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+      "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2835,
+      "tracked_index_sha256": "58557e5c3b9047705b979d0d5b02de9472b852ca76ba852238036784036a5726"
+    },
+    "after": {
+      "utc": "2026-12-01T18:45:21Z",
+      "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+      "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2835,
+      "tracked_index_sha256": "58557e5c3b9047705b979d0d5b02de9472b852ca76ba852238036784036a5726"
+    },
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "outcomes": {
+      "passed": 24
+    },
+    "failures": [],
+    "skips": {},
+    "deselected": 0,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-SURGE-PARAMS-XB.zip",
+    "archive_sha256": "62c802a9d37e6ab065aa96860274dfa31d723ea5ab72b26170d8f38cec090fb2",
+    "archive_members": 8,
+    "member_sha256": {
+      "workflow/diagnostic.json": "4f7d4bb05a22f20542241b7a8ca20c699e2c7702bbdff8ce62d82368867d3bd7",
+      "workflow/diagnostic.process.json": "b40c070120d89bfc23d5cf375bff7bdb408a870b2117133aac0f41bf0dc04bd1",
+      "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "workflow/diagnostic.stdout.txt": "364b17aaa99135e3eca3468e3a2fd62d50d510742848bc609e324dd5233dfb88",
+      "workflow/selected-scope-association.json": "218ab7d3fdce91ef9fa5f73b914dda14a9322575fe476fb04317f1dff37f0a43",
+      "workflow/terminal-source-observation.json": "c71bdc70f703190a77640d47aa21ff9839d2d34ac056eab80821ae6c225500b0",
+      "linux-gate/run-0001/pytest-B.log": "f154f6a7687677d238716fb99b7ed56e18cbc9c045315d25f0956a5adfa17ef7",
+      "linux-gate/run-0001/summary.json": "16b15a1e8b1512261276fa903b7a6df8202c75702ac56dbb008e6231cb47adf4"
+    },
+    "summary_sha256": "16b15a1e8b1512261276fa903b7a6df8202c75702ac56dbb008e6231cb47adf4",
+    "independent_CRC_all_member_hashes_raw_summary_process_archived_source_verified": true,
+    "official_owned_cleanup_recorded": true,
+    "owned_source_absent_FS": true
+  },
+  "actual_partial_M10_50_mutation": {
+    "label": "MUT-P10-M10-50-SURGE-BOUNDS-XB",
+    "status": "KILLED_EXPECTED_ASSERTION_ARCHIVED_CLEANED",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\surge-params\\m10-50-surge-bounds-mutation.json",
+    "result_sha256": "fbe9fb6fb75b38516175bd88790b9a5e0919575b3d1032c61907a9133fb4ae0b",
+    "control": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\surge-params\\results.json",
+      "sha256": "2b16a13e8a477db2da9bb74b8b41d7fb6dacb7ed32a312197f0d3488d29391d5",
+      "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+      "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+      "archive_sha256": "62c802a9d37e6ab065aa96860274dfa31d723ea5ab72b26170d8f38cec090fb2",
+      "outcomes": {
+        "passed": 24
+      },
+      "case_basis": "Existing six-row registered-value bounds/grid case in identical24-pass whole-file control; only contains refusal disabled; finite-positive SurgeParams validators and registration/provenance/required/flags intact; no whole RuleCatalogue acceptance",
+      "review_association": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-surge-params-current.json",
+        "sha256": "790ae7dba059b403545ad3f4ac3db23650acc9ed0476c952e399cdb6b386072e",
+        "carrier_head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+        "carrier_tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+        "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+      }
+    },
+    "mutant_head": "fd447f34da43267606b3650c4a5c34cd0b6c596b",
+    "mutant_tree": "d5ac59819e92f3e8583d7fa457d7bf2e3a2c525f",
+    "source_before_sha256": "1281668b041630e0487533aad4b1133306b6ac11bb15d10583109d27f0845cfc",
+    "source_after_sha256": "59b609473495f3b3348538f137fb034a5081749adf0af2d5183ace480630e98c",
+    "exact_edit": {
+      "before": "    if any(not spec.contains(values[spec.name]) for spec in expected):",
+      "after": "    if False:"
+    },
+    "selector": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused",
+    "test_sha256_unchanged": "d673f3440e160509418910e9981d989749dc263a7fe8fc56a19aec5d920607ad",
+    "before": {
+      "utc": "2026-12-01T18:53:12Z",
+      "head": "fd447f34da43267606b3650c4a5c34cd0b6c596b",
+      "tree": "d5ac59819e92f3e8583d7fa457d7bf2e3a2c525f",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2835,
+      "tracked_index_sha256": "22d204d3f5706e325f1124dce289fed8c417fc573e7a8963497ebe89364a275a"
+    },
+    "after": {
+      "utc": "2026-12-01T18:55:00Z",
+      "head": "fd447f34da43267606b3650c4a5c34cd0b6c596b",
+      "tree": "d5ac59819e92f3e8583d7fa457d7bf2e3a2c525f",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2835,
+      "tracked_index_sha256": "22d204d3f5706e325f1124dce289fed8c417fc573e7a8963497ebe89364a275a"
+    },
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "actual_mutant_exit": 1,
+    "root_reported_controller_exit": 0,
+    "outcomes": {
+      "failed": 6
+    },
+    "failures": [
+      {
+        "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-3]",
+        "kind": "failed",
+        "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "lines": [
+          "E   Failed: DID NOT RAISE ValueError"
+        ]
+      },
+      {
+        "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-11]",
+        "kind": "failed",
+        "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "lines": [
+          "E   Failed: DID NOT RAISE ValueError"
+        ]
+      },
+      {
+        "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-6.5]",
+        "kind": "failed",
+        "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "lines": [
+          "E   Failed: DID NOT RAISE ValueError"
+        ]
+      },
+      {
+        "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-2]",
+        "kind": "failed",
+        "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "lines": [
+          "E   Failed: DID NOT RAISE ValueError"
+        ]
+      },
+      {
+        "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-11]",
+        "kind": "failed",
+        "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "lines": [
+          "E   Failed: DID NOT RAISE ValueError"
+        ]
+      },
+      {
+        "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-5.5]",
+        "kind": "failed",
+        "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "lines": [
+          "E   Failed: DID NOT RAISE ValueError"
+        ]
+      }
+    ],
+    "skips": {},
+    "deselected": 0,
+    "raw_log_sha256": "861b3b45c05056d317b1e633751bdb0a6275ca2a6708a908344864b4d4ac60f0",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-M10-50-SURGE-BOUNDS-XB.zip",
+    "archive_sha256": "76c115fcd987cc470644703ac118362cb97455a78d0401f816041f78c7a519e4",
+    "archive_members": 7,
+    "member_sha256": {
+      "workflow/diagnostic.json": "98570310ae738b131842487768a5e577a3d021e7055efca566945feeb9a90a3e",
+      "workflow/diagnostic.process.json": "0302aeb91b132591da7239ee7343eb3a10dcef50dc86013382e0437b3937ffad",
+      "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "workflow/diagnostic.stdout.txt": "b3916c6b9b0928491a07046a62487cbf4d58f6e369d408da4f115829a54e18dc",
+      "workflow/mutation-association.json": "e993caf88d205635f4174e99b440ac11e64ea4676c0188c9ef61b131e2631f6f",
+      "linux-gate/run-0001/pytest-B.log": "861b3b45c05056d317b1e633751bdb0a6275ca2a6708a908344864b4d4ac60f0",
+      "linux-gate/run-0001/summary.json": "dd77ab1dd2221e360573ed036b291a649c084b020eabcac3e4540ccb930b21c0"
+    },
+    "independent_CRC_all_members_raw_report_line167_process_archived_source_verified": true,
+    "official_owned_cleanup_recorded": true,
+    "owned_source_absent_FS": true,
+    "retained_ref_recorded": "refs/heads/codex/p10-m10-50-surge-bounds-mutant-e4de",
+    "retained_ref_basis": "Official controller checks retained mutant branch; reviewer did not invoke Git.",
+    "subject_scope": "Surge registered threshold value bounds/grid only; whole RuleCatalogue and other runtime scope OPEN",
+    "whole_rule_catalogue_accepted": false,
+    "interpretation": "Exact one-hunk registered-value contains predicate disabled. Six actual selected cases k3/k11/k6.5/m2/m11/m5.5 fail DID_NOT_RAISE ValueError atline167 while finite-positive constructors, exact table and required/provenance checks remain. This proves named Surge bounds/grid predicate sensitivity only. All six actual65248898... fingerprints are from this new run; no old LM28/kappa fingerprint was substituted."
+  },
+  "reviewed_controllers": {
+    "positive_sha256": "7da64fcbf7f0fee990e53243c910e756c9049130cb7674ba9234700a24ff4f06",
+    "positive_basis": "Function AST identical approveda47c except schema and intended task constants; one x86B numeric DIAG with custody unchanged.",
+    "partial_M10_sha256": "5431ccc37016d779f3b3be89236dba1bdae541a38f3a9969060afdcaf857b1a8",
+    "partial_M10_basis": "Derived92d with actual24control pins and existing6vector/currentline167 subject. Exact6known DID_NOT_RAISE ValueError spellings only, actual fingerprints, expected-only official cleanup, no retry.",
+    "reviewer_execution": false
+  },
+  "neutral_primary_carrier_observation": {
+    "root_provided_successor_prefix": "17c887f6b3",
+    "root_fact": "Ordinaryfast-forward Surge plus currentmain/report neutral carrier; code unchanged.",
+    "reviewer_public_FS_three_paths_match_tested_isolated_source": true,
+    "tested_source_relabelled": false,
+    "binding_limit": "Only successor prefix supplied here. Original actual tested4cf9/tree f34c and mutantfd447/tree d5ac remain the source identities; no new full commit/tree or qualification is invented."
+  },
+  "qualification": "Source4cf9/tree f34c CLOSED0 with actualx86DIAG24PASS and separate actualpartialM10mutantfd447/tree d5ac six expectedfailures. Verified archive/source/cleanup facts are diagnostic only. Current primary3files match source; no wholecatalogue/M10/profile/runtime/native/phase claim or tested-source retag.",
+  "evidence_updated_utc": "2026-12-01T18:57:35.534082+00:00"
+}

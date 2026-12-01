@@ -1,0 +1,197 @@
+--- handoff_once.before-47de.py
++++ handoff_once.py
+@@ -1,4 +1,7 @@
+-"""One bounded observation of the already approved same-task handoff plan."""
++"""Reviewed-plan proposal; explicit human lifecycle authorization is still required.
++
++This implementation has not been executed. Static review never grants authority.
++"""
+ 
+ import hashlib
+ import importlib.util
+@@ -19,6 +22,7 @@
+ OLD_CREATED = "2026-11-26T07:02:08.3563220Z"
+ OLD_PID = 126688
+ RECEIPT = REPO / ".cache/integration/p8-sync-attempts-01a2302b.json"
++OWNER = "Root01a2302b/sync_retirement_execution"
+ 
+ 
+ def utc():
+@@ -33,7 +37,7 @@
+     return hashlib.sha256(CANON_SOURCE.read_bytes()).hexdigest() == EXPECTED_SHA
+ 
+ 
+-def main():
++def load_tool():
+     assert hashlib.sha256(SOURCE.read_bytes()).hexdigest() == EXPECTED_SHA
+     spec = importlib.util.spec_from_file_location("qualified_handoff_protocol", SOURCE)
+     assert spec and spec.loader
+@@ -41,6 +45,24 @@
+     sys.modules[spec.name] = tool
+     spec.loader.exec_module(tool)
+     assert tool.LOCK_WAIT_S == 60 and tool.LOCK_POLL_S == 1
++    return tool
++
++
++def invoke_scheduler(result, operation, timeout):
++    entry = result[operation]
++    entry.update(attempted=True, process_started="UNKNOWN", effects="UNKNOWN")
++    try:
++        done = subprocess.run(["schtasks.exe", "/" + operation.title(), "/TN", "CRYPTO sync"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
++    except subprocess.TimeoutExpired:
++        # TimeoutExpired proves CreateProcess succeeded; the RPC effect is unknown.
++        entry["process_started"] = True
++        raise
++    entry.update(process_started=True, result_received=True, returncode=done.returncode, stdout=done.stdout, stderr=done.stderr)
++    return done
++
++
++def run_once(tool, result):
++    result["stage"] = "PREPARE_CONTEXT"
+     ctx = tool.make_context(REPO, runner=tool.run_process, environ=os.environ, home=Path("C:/Users/NSDAA"), system="Windows", create=False)
+     executable, arguments = tool.task_parts(ctx, Path(sys.executable))
+     ps = r"""
+@@ -77,8 +99,20 @@
+     def valid_old_task(value):
+         return valid_definition(value) and old_identity(value) and len(value["instances"]) == 1 and value["instances"][0]["pid"] == OLD_PID and value["instances"][0]["created"] == OLD_CREATED
+ 
+-    result = {"kind":"same-task-handoff", "started_utc":utc(), "status":"HELD", "end_executed":False, "run_executed":False}
+-    try:
++    def valid_new_task(value):
++        if not valid_definition(value) or old_identity(value) or len(value["instances"]) != 1:
++            return False
++        instance = value["instances"][0]
++        pid, created = instance.get("pid"), instance.get("created")
++        if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0 or instance.get("image") != "pythonw.exe" or not isinstance(created, str) or created == OLD_CREATED:
++            return False
++        try:
++            return datetime.fromisoformat(created.replace("Z", "+00:00")).tzinfo is not None
++        except ValueError:
++            return False
++
++    try:
++        result["stage"] = "INITIAL_TASK_FACTS"
+         initial = task_snapshot()
+         result["initial_task"] = initial
+         result["canonical_source_matches"] = source_matches()
+@@ -90,6 +124,7 @@
+         outer_deadline = time.monotonic() + tool.LOCK_WAIT_S
+         waiter = threading.Event()
+         while time.monotonic() < outer_deadline:
++            result["stage"] = "OBSERVE_FRESH_ERROR"
+             t0 = time.monotonic()
+             t0_utc = utc()
+             before = log.stat()
+@@ -123,6 +158,7 @@
+                 result["reason"] = "Fresh observation absolute window expired"
+                 return result
+             # Only the existing official helper may admit this maintenance operation.
++            result["stage"] = "STANDARD_NONBLOCKING_ADMISSION"
+             lock_path = ctx.state_dir / tool.LOCK_FILE
+             if lock_path.exists():
+                 holder = tool._lock_holder(lock_path)
+@@ -131,24 +167,34 @@
+                     return result
+             with tool.held_lock(ctx, wait_s=0, break_lock=False):
+                 result["standard_lock_acquired_utc"] = utc()
++                result["stage"] = "FRESH_TASK_SOURCE_RECHECK"
+                 current = task_snapshot(timeout=remaining())
+                 if not (valid_old_task(current) and source_matches() and not tool.startup_file(ctx).exists() and time.monotonic() < deadline):
+                     result["reason"] = "Fresh task/source/absolute-time recheck refused"
+                     return result
+-                ended = subprocess.run(["schtasks.exe","/End","/TN","CRYPTO sync"],capture_output=True,text=True,timeout=remaining())
+-                result.update(end_executed=True,end_exit=ended.returncode,end_stdout=ended.stdout,end_stderr=ended.stderr)
+-                retired = task_snapshot(timeout=remaining())
+-                result["after_end_task"] = retired
+-                timely_exit = time.monotonic() < deadline and not old_identity(retired) and not retired["instances"]
+-                result["old_exit_verified_before_t0_plus_60"] = timely_exit
++                result["stage"] = "END_COMMAND"
++                ended = invoke_scheduler(result, "end", remaining())
++                result["old_exit_verified_before_t0_plus_60"] = False
++                result["stage"] = "VERIFY_TIMELY_OLD_EXIT"
++                while True:
++                    retired = task_snapshot(timeout=remaining())
++                    result["after_end_task"] = retired
++                    timely_exit = time.monotonic() < deadline and not old_identity(retired) and not retired["instances"]
++                    result["old_exit_verified_before_t0_plus_60"] = timely_exit
++                    if timely_exit:
++                        result["end"]["effects"] = "OLD_EXIT_VERIFIED"
++                        break
++                    waiter.wait(min(tool.LOCK_POLL_S, remaining()))
+                 if ended.returncode != 0 or not timely_exit or not valid_definition(retired) or not source_matches():
+                     result["reason"] = "End/actual old exit/source not proven; Run refused"
+                     return result
+-                started = subprocess.run(["schtasks.exe","/Run","/TN","CRYPTO sync"],capture_output=True,text=True,timeout=tool.NETWORK_TIMEOUT_S)
+-                result.update(run_executed=True,run_exit=started.returncode,run_stdout=started.stdout,run_stderr=started.stderr)
++                result["stage"] = "RUN_SAME_TASK_ONCE"
++                started = invoke_scheduler(result, "run", tool.NETWORK_TIMEOUT_S)
++                result["stage"] = "VERIFY_NEW_INSTANCE"
+                 new_task = task_snapshot()
+                 result["after_run_task"] = new_task
+-                if started.returncode == 0 and valid_definition(new_task) and len(new_task["instances"]) == 1 and not old_identity(new_task) and new_task["instances"][0]["image"] == "pythonw.exe":
++                if started.returncode == 0 and valid_new_task(new_task):
++                    result["run"]["effects"] = "NEW_INSTANCE_OBSERVED"
+                     result.update(status="HANDOFF_STARTED",reason="Same-task new instance observed; first terminal watch report remains pending")
+                 else:
+                     result["reason"] = "New exact sole task instance not proven"
+@@ -156,15 +202,54 @@
+         result["reason"] = "No fresh eligible line appeared in the bounded observation"
+         return result
+     except Exception as error:
+-        result.update(reason="Refusal or incomplete observation preserved",error_type=type(error).__name__,error=str(error))
++        result.update(reason="Refusal or incomplete observation preserved",error_type=type(error).__name__)
++        if isinstance(getattr(error, "returncode", None), int):
++            result["error_returncode"] = error.returncode
+         return result
++
++
++def persist_result(tool, result):
++    if tool is None:
++        result.update(receipt_write_failed=True, receipt_failure_stage="QUALIFIED_WRITER_UNAVAILABLE")
++        return
++    try:
++        before = RECEIPT.stat()
++        history = json.loads(RECEIPT.read_text(encoding="utf-8"))
++        if history.get("owner") != OWNER:
++            result.update(receipt_write_failed=True, receipt_failure_stage="OWNER_MISMATCH")
++            return
++        current = RECEIPT.stat()
++        if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns):
++            result.update(receipt_write_failed=True, receipt_failure_stage="RECEIPT_CHANGED")
++            return
++        temporary = RECEIPT.with_name(tool.temporary_name(RECEIPT.name))
++        if temporary.exists():
++            result.update(receipt_write_failed=True, receipt_failure_stage="EXISTING_TEMPORARY_NOT_OVERWRITTEN")
++            return
++        history.setdefault("handoff_observations", []).append(result)
++        tool.write_atomic(RECEIPT, tool.json_bytes(history), executable=None, windows=True)
++    except Exception as error:
++        result.update(receipt_write_failed=True, receipt_failure_stage="ATOMIC_RECEIPT_SAVE", receipt_error_type=type(error).__name__)
++
++
++def main():
++    result = {"kind":"same-task-handoff", "started_utc":utc(), "status":"HELD", "stage":"LOAD_QUALIFIED_TOOL", "receipt_write_failed":False, "first_terminal_watch_report":"PENDING", "end":{"attempted":False,"process_started":False,"result_received":False,"effects":"NOT_ATTEMPTED"}, "run":{"attempted":False,"process_started":False,"result_received":False,"effects":"NOT_ATTEMPTED"}}
++    tool = None
++    try:
++        tool = load_tool()
++        run_once(tool, result)
++    except Exception as error:
++        result.update(reason="Preparation or observation refused", error_type=type(error).__name__)
++        if isinstance(getattr(error, "returncode", None), int):
++            result["error_returncode"] = error.returncode
+     finally:
+         result["completed_utc"] = utc()
+-        history=json.loads(RECEIPT.read_text(encoding="utf-8"))
+-        assert history["owner"] == "Root01a2302b/sync_retirement_execution"
+-        history.setdefault("handoff_observations",[]).append(result)
+-        RECEIPT.write_text(json.dumps(history,indent=2)+"\n",encoding="utf-8")
+-        print(json.dumps(result))
++        try:
++            persist_result(tool, result)
++        except Exception as error:
++            result.update(receipt_write_failed=True, receipt_failure_stage="UNEXPECTED_RECEIPT_FAILURE", receipt_error_type=type(error).__name__)
++        finally:
++            print(json.dumps(result))
+ 
+ 
+ if __name__ == "__main__":

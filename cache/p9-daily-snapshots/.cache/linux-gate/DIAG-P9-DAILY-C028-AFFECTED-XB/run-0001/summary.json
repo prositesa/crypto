@@ -1,0 +1,250 @@
+{
+ "label": "DIAG-P9-DAILY-C028-AFFECTED-XB",
+ "head": "c0288a8424c97be4761e3983d681c76cd2b66477",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[pool-reader-lookup]",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[member-is-the-forecasting-brain]",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[late-label-does-not-block-weights]",
+  "failed: tests/unit/brain/test_scores.py::test_the_unchanged_source_as_a_mutant_module_stays_green",
+  "failed: tests/unit/brain/test_scores.py::test_the_kernel_loads_without_the_journal_a_configuration_or_a_clock",
+  "failed: tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[bound-call]",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[score_after_as_of_hidden]",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[conflicting_scores_refused]",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[derived_not_at_cycle_boundary]",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[decision_hidden_without_exchange_time]",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[candidate_hidden_without_gate_time]",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[cycle_end_by_as_of]",
+  "failed: tests/unit/brain/test_readviews.py::test_projection_queries_do_not_fold_or_hash_the_restored_prefix",
+  "failed: tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis",
+  "failed: tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus"
+ ],
+ "started_utc": "2026-12-01T18:47:37.257505+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 128064,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 129.1,
+   "tail": "{\"files\": 3042, \"directories\": 215, \"skipped\": 0}",
+   "files": 3042,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 62.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 15,
+     "passed": 365
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[pool-reader-lookup]",
+      "kind": "failed",
+      "fingerprint": "974c8fa8c6a5c4a4b470ca1778b386f4ab654e8becda065fd7fb8451684b53a2",
+      "lines": [
+       "E   AssertionError: assert 41 == (41 - 1)",
+       "E    +  where 41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +  and   41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +    where [Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and grants no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[member-is-the-forecasting-brain]",
+      "kind": "failed",
+      "fingerprint": "974c8fa8c6a5c4a4b470ca1778b386f4ab654e8becda065fd7fb8451684b53a2",
+      "lines": [
+       "E   AssertionError: assert 41 == (41 - 1)",
+       "E    +  where 41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +  and   41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +    where [Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and grants no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[late-label-does-not-block-weights]",
+      "kind": "failed",
+      "fingerprint": "602b30eef7c34750abe96f39ae9064b6a037a77ca1328390af19ec343fd248a8",
+      "lines": [
+       "E   AssertionError: mine = isinstance(record, kinds)",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('mine = isinstance(record, kinds)')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 ScoreBook/WeightBook: journaled labels and predictions to SCORE and snapshot records.\\n\\n``score_books`` is a pure kernel over the journal\\'s entries (no I/O, no clock, no settings): it\\njoins every final DIRECTION label of a FORECASTER prediction to that prediction, to the parsed\\ncall that produced it (the CLI major version of"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_the_unchanged_source_as_a_mutant_module_stays_green",
+      "kind": "failed",
+      "fingerprint": "d5d98699ca8368e0ea6982efab6327a8eb84cbf4fc8135172f9de1576d75d1a3",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = red(<function check_the_pool_reader_takes_the_produced_snapshots at 0x?>, <module 'scores_mutant'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_the_kernel_loads_without_the_journal_a_configuration_or_a_clock",
+      "kind": "failed",
+      "fingerprint": "cfe1de86eccfce6cd75a2ff977d360cb6da2312475d7c7d13fac9fc59b3f6384",
+      "lines": [
+       "E   AssertionError: assert {'__future__', 'fractions', 'trader.agent.brain.pool', 'trader.agent.brain.daily_snapshots', 'typing', 're', 'decimal', 'dataclasses'} == {'__future__', 'fractions', 're', 'decimal', 'dataclasses', 'typing'}",
+       "E",
+       "E     Extra items in the left set:",
+       "E     'trader.agent.brain.daily_snapshots'",
+       "E     'trader.agent.brain.pool'",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E           '__future__',",
+       "E           'dataclasses',",
+       "E           'decimal',",
+       "E           'fractions',",
+       "E           're',",
+       "E     +     'trader.agent.brain.daily_snapshots',",
+       "E     +     'trader.agent.brain.pool',",
+       "E           'typing',",
+       "E       }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_discussion_engine.py::test_ledger_control_and_mutant[bound-call]",
+      "kind": "failed",
+      "fingerprint": "9d436eb0706f71a30812a9eb6b1fb3f881088d4b265ea09be0582aa25621ee55",
+      "lines": [
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('if debit is None or not _binding(row, debit):')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B9 fresh discussion orchestration over the original Core runtime.\\n\\nOnly EARLY DecisionRecords are written: no intent or order authority. The\\npreparer and mark source are required composition seams, never native proof.\\n\\nA durable v1 dispatch has a UTC deadline but no exchange-time deadline anchor.\\nConsequently an unfinished ep"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[score_after_as_of_hidden]",
+      "kind": "failed",
+      "fingerprint": "f810aebeebc4aedc9effdac0cbf5746e4e11cc726277790c03fb75b8f94dd9a4",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = red(<function check_a_score_after_as_of_is_not_shown at 0x?>, <module 'readviews_mutant'>)",
+       "E    +    where <module 'readviews_mutant'> = mutant('position = bisect_right(history, as_of_ms)', 'position = bisect_right(history, MAX_INT64)')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[conflicting_scores_refused]",
+      "kind": "failed",
+      "fingerprint": "a671b9f145d8a9fe83fbbfd36582f21372cce70df6de0778e9cea9303f9e4b04",
+      "lines": [
+       "E   AssertionError: seen.setdefault((key, at), digest) != digest",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('seen.setdefault((key, at), digest) != digest')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.\\n\\n``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over\\nthe journal\\'s entries (no I/O, no clock, no settings, no socket). The entries are the ones the\\njournal already verified (``BrainJour"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[derived_not_at_cycle_boundary]",
+      "kind": "failed",
+      "fingerprint": "7290ca75e49985e87fede1f4be6d4de3442230ff3a587a9214d81890d71205d7",
+      "lines": [
+       "E   AssertionError: if not _visible(record, as_of_ms):",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('if not _visible(record, as_of_ms):')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.\\n\\n``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over\\nthe journal\\'s entries (no I/O, no clock, no settings, no socket). The entries are the ones the\\njournal already verified (``BrainJour"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[decision_hidden_without_exchange_time]",
+      "kind": "failed",
+      "fingerprint": "7290ca75e49985e87fede1f4be6d4de3442230ff3a587a9214d81890d71205d7",
+      "lines": [
+       "E   AssertionError: if not _visible(record, as_of_ms):",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('if not _visible(record, as_of_ms):')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.\\n\\n``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over\\nthe journal\\'s entries (no I/O, no clock, no settings, no socket). The entries are the ones the\\njournal already verified (``BrainJour"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[candidate_hidden_without_gate_time]",
+      "kind": "failed",
+      "fingerprint": "7290ca75e49985e87fede1f4be6d4de3442230ff3a587a9214d81890d71205d7",
+      "lines": [
+       "E   AssertionError: if not _visible(record, as_of_ms):",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('if not _visible(record, as_of_ms):')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.\\n\\n``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over\\nthe journal\\'s entries (no I/O, no clock, no settings, no socket). The entries are the ones the\\njournal already verified (``BrainJour"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[cycle_end_by_as_of]",
+      "kind": "failed",
+      "fingerprint": "bf9dbc88e8d921f2b83974c6b70a38837f4599a17c1b7d13bcecc6da9a10cda5",
+      "lines": [
+       "E   AssertionError: if _end_inputs_ms(row, journal, cycle_ms) <= as_of_ms:",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('if _end_inputs_ms(row, journal, cycle_ms) <= as_of_ms:')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.\\n\\n``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over\\nthe journal\\'s entries (no I/O, no clock, no settings, no socket). The entries are the ones the\\njournal already verified (``BrainJour"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_projection_queries_do_not_fold_or_hash_the_restored_prefix",
+      "kind": "failed",
+      "fingerprint": "08b184bda9619f841c7879efe5b0705289f8f96d68d85dcbe4536b695b04d577",
+      "lines": [
+       "E   TypeError: test_projection_queries_do_not_fold_or_hash_the_restored_prefix.<locals>.fold() takes 2 positional arguments but 3 were given"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis",
+      "kind": "failed",
+      "fingerprint": "99d4287b40a055362003b91a6ccbff15facadfb733419cf297d17a6e2f5b8fa4",
+      "lines": [
+       "E   AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'S",
+       "E",
+       "E     At index 1 diff: <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'> != <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>",
+       "E",
+       "E     Full diff:",
+       "E       [",
+       "E           <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+       "E     -     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>,",
+       "E     -     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>,",
+       "E           <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+       "E           <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+       "E           <RecordKind.AI_CALL: 'AI_CALL'>,",
+       "E           <RecordKind.POOL: 'POOL'>,",
+       "E           <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+       "E           <RecordKind.DECISION: 'DECISION'>,",
+       "E           <RecordKind.PREDICTION: 'PREDICTION'>,",
+       "E           <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+       "E           <RecordKind.SCORE: 'SCORE'>,",
+       "E           <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+       "E           <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+       "E           <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+       "E           <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+       "E           <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+       "E     +     <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+       "E     +     <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+       "E       ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+      "kind": "failed",
+      "fingerprint": "5746c0afbc057cf95b25026ab3cdde8e7891a9bea05cea0897144e79f2f0571d",
+      "lines": [
+       "E   AssertionError: assert <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'> is <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>",
+       "E    +  where <RecordKind.AI_DISPATCH: 'AI_DISPATCH'> = RecordKind.AI_DISPATCH"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

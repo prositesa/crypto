@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-DAILY-7648-LEGACY-FIX-XB",
+ "head": "76482b9636ac251b0f173fa910684bbccc2bfb32",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T19:10:40.022707+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 120992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 84.3,
+   "tail": "{\"files\": 3042, \"directories\": 215, \"skipped\": 0}",
+   "files": 3042,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 19.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 219
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

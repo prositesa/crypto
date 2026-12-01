@@ -1,0 +1,110 @@
+{
+ "schema": "p10-surge-params-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-plan-params\\run_plan_params_diagnostic.py",
+  "sha256": "a47c6790816db20dc5c5c5f1e010e618f309652f7395731ca8eb1fb8f1ca029a",
+  "authority": "Root-approved a47c plan-params positive controller"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-SURGE-PARAMS-XB",
+ "leg": "B",
+ "target": "x86",
+ "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+ "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\surge-params\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T18:43:10Z",
+  "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+  "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "58557e5c3b9047705b979d0d5b02de9472b852ca76ba852238036784036a5726"
+ },
+ "selected_scope": [
+  "tests/unit/surge/test_surge_params.py"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-surge-params-current.json",
+  "sha256": "790ae7dba059b403545ad3f4ac3db23650acc9ed0476c952e399cdb6b386072e",
+  "carrier_head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+  "carrier_tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Caller activation, global scout composition, RuleCatalogue/static Surge lease and qualification profile, native PAPER/restart/recovery, final qualification and whole-phase acceptance remain OPEN. This direct numeric-factory DIAG does not transfer qualification or prove runtime composition.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T18:43:31Z",
+  "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+  "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "58557e5c3b9047705b979d0d5b02de9472b852ca76ba852238036784036a5726"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-SURGE-PARAMS-XB: pytest-B"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T18:45:21Z",
+  "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+  "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "58557e5c3b9047705b979d0d5b02de9472b852ca76ba852238036784036a5726"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 24
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96640,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 78.1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.7
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-SURGE-PARAMS-XB.zip",
+ "archive_sha256": "62c802a9d37e6ab065aa96860274dfa31d723ea5ab72b26170d8f38cec090fb2",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "4f7d4bb05a22f20542241b7a8ca20c699e2c7702bbdff8ce62d82368867d3bd7",
+  "workflow/diagnostic.process.json": "b40c070120d89bfc23d5cf375bff7bdb408a870b2117133aac0f41bf0dc04bd1",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "364b17aaa99135e3eca3468e3a2fd62d50d510742848bc609e324dd5233dfb88",
+  "workflow/selected-scope-association.json": "218ab7d3fdce91ef9fa5f73b914dda14a9322575fe476fb04317f1dff37f0a43",
+  "workflow/terminal-source-observation.json": "c71bdc70f703190a77640d47aa21ff9839d2d34ac056eab80821ae6c225500b0",
+  "linux-gate/run-0001/pytest-B.log": "f154f6a7687677d238716fb99b7ed56e18cbc9c045315d25f0956a5adfa17ef7",
+  "linux-gate/run-0001/summary.json": "16b15a1e8b1512261276fa903b7a6df8202c75702ac56dbb008e6231cb47adf4"
+ },
+ "archive_members": 8,
+ "summary_sha256": "16b15a1e8b1512261276fa903b7a6df8202c75702ac56dbb008e6231cb47adf4",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-surge-params-e4de",
+  "refs/remotes/origin/codex/p10-surge-params-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

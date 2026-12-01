@@ -1,0 +1,23 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-STAGED-OWNED-CLOCK-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "ae34f40a2a353bdd4f2e2e933cb11c399cf0261d",
+ "status_before": [
+  " M src/trader/sys/venues/registry.py",
+  "?? src/trader/sys/service/native_venue_clock.py",
+  "?? tests/unit/service/test_staged_native_clock.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STAGED-OWNED-CLOCK-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader/sys/venues/registry.py",
+  "?? src/trader/sys/service/native_venue_clock.py",
+  "?? tests/unit/service/test_staged_native_clock.py"
+ ],
+ "head_after": "ae34f40a2a353bdd4f2e2e933cb11c399cf0261d"
+}

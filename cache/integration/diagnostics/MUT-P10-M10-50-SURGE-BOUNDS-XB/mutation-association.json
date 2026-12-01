@@ -1,0 +1,142 @@
+{
+ "schema": "p10-m10-50-surge-bounds-mutation/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-plan-params\\run_plan_params_bounds_mutation.py",
+  "sha256": "92d21aa3a7657996ec3c98026f81c26fbff95f621ef96cb97313e66e8f1c8b51",
+  "authority": "Root-approved 92d kappa mutation controller"
+ },
+ "status": "EXPECTED_KILL_OBSERVED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-M10-50-SURGE-BOUNDS-XB",
+ "selector": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\surge-params\\surge-bounds-mutant-source",
+ "branch": "codex/p10-m10-50-surge-bounds-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\surge-params\\results.json",
+  "sha256": "2b16a13e8a477db2da9bb74b8b41d7fb6dacb7ed32a312197f0d3488d29391d5",
+  "head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+  "tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+  "archive_sha256": "62c802a9d37e6ab065aa96860274dfa31d723ea5ab72b26170d8f38cec090fb2",
+  "outcomes": {
+   "passed": 24
+  },
+  "case_basis": "Existing six-row registered-value bounds/grid case in identical24-pass whole-file control; only contains refusal disabled; finite-positive SurgeParams validators and registration/provenance/required/flags intact; no whole RuleCatalogue acceptance",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-surge-params-current.json",
+   "sha256": "790ae7dba059b403545ad3f4ac3db23650acc9ed0476c952e399cdb6b386072e",
+   "carrier_head": "4cf9a994a104616fbb3ea972f497230a6de630b7",
+   "carrier_tree": "f34cb7791fd8764e2fb9dc96cfe292898df1de06",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "d673f3440e160509418910e9981d989749dc263a7fe8fc56a19aec5d920607ad",
+ "worktree_removed": false,
+ "mutation_id": "M10-50",
+ "subject_scope": "Surge registered threshold value bounds/grid only; whole RuleCatalogue and other runtime scope OPEN",
+ "whole_rule_catalogue_accepted": false,
+ "head": "fd447f34da43267606b3650c4a5c34cd0b6c596b",
+ "tree": "d5ac59819e92f3e8583d7fa457d7bf2e3a2c525f",
+ "before": {
+  "utc": "2026-12-01T18:53:12Z",
+  "head": "fd447f34da43267606b3650c4a5c34cd0b6c596b",
+  "tree": "d5ac59819e92f3e8583d7fa457d7bf2e3a2c525f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "22d204d3f5706e325f1124dce289fed8c417fc573e7a8963497ebe89364a275a"
+ },
+ "source_before_sha256": "1281668b041630e0487533aad4b1133306b6ac11bb15d10583109d27f0845cfc",
+ "source_after_sha256": "59b609473495f3b3348538f137fb034a5081749adf0af2d5183ace480630e98c",
+ "exact_edit": {
+  "before": "    if any(not spec.contains(values[spec.name]) for spec in expected):",
+  "after": "    if False:"
+ },
+ "expected_assertion_line": 167,
+ "expected_failure_nodes": [
+  "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-3]",
+  "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-11]",
+  "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-6.5]",
+  "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-2]",
+  "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-11]",
+  "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-5.5]"
+ ],
+ "expected_remaining_rows": "No other rows selected; all six positive finite Decimal cases pass SurgeParams validation when registered-value contains alone is disabled",
+ "after": {
+  "utc": "2026-12-01T18:55:00Z",
+  "head": "fd447f34da43267606b3650c4a5c34cd0b6c596b",
+  "tree": "d5ac59819e92f3e8583d7fa457d7bf2e3a2c525f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "22d204d3f5706e325f1124dce289fed8c417fc573e7a8963497ebe89364a275a"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 6
+ },
+ "failures": [
+  {
+   "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-3]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-11]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[k_det-6.5]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-2]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-11]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/surge/test_surge_params.py::test_values_outside_approved_bounds_or_grid_are_refused[m_det-5.5]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "raw_log_sha256": "861b3b45c05056d317b1e633751bdb0a6275ca2a6708a908344864b4d4ac60f0",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96628
+}

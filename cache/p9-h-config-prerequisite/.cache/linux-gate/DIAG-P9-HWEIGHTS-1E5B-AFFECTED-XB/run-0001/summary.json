@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-HWEIGHTS-1E5B-AFFECTED-XB",
+ "head": "1e5bb1fa427fa55f91a443290c732a6cfccb60d6",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T18:29:42.246940+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 222084,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 84.7,
+   "tail": "{\"files\": 3040, \"directories\": 215, \"skipped\": 0}",
+   "files": 3040,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 56.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 569
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -250,7 +250,7 @@ LEDGER_CONTROLS: Final = (
     (
         "bound-call",
         check_call_must_bind_original_debit,
-        "if debit is None or not _binding(row, debit):",
+        "if debit is None or not _binding(row, debit, debit_hashes.get(row.request_id)):",
         "if debit is None:",
     ),
     (

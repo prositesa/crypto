@@ -52,6 +52,38 @@
       "member_no_auto_update_flag_offset": 103050261,
       "member_COPILOT_HOME_offset": 103051028,
       "observed": "The persistent settings schema types autoUpdate as a boolean controlling CLI downloads. The bootstrap updater separately checks the no-auto-update argument and a case-insensitive false value for COPILOT_AUTO_UPDATE. The project recipe writes the boolean false in ~/.copilot/settings.json (plan.txt lines 735-742)."
+    },
+    "native_hooks": {
+      "native_boolean_disableAllHooks_schema_offset": 578496,
+      "main_native_hook_session_offsets": [
+        1677760,
+        1680035
+      ],
+      "main_installed_additional_managed_plugin_offset": 1681603,
+      "observed": "The native hook session receives the boolean disableAllHooks from settings and can combine home, repository and plugin hooks. The prepared check now requires literal true; effective native enforcement remains unproved.",
+      "jsonl_hook_filter_offset": 4972390,
+      "limit": "The JSONL writer suppresses hook lifecycle events, so absence in JSONL does not prove hook absence."
+    },
+    "mcp_discovery": {
+      "native_disable_specific_server_offset": 636739,
+      "native_disable_builtin_offset": 636846,
+      "main_builtin_name_set_offsets": [
+        8083845,
+        7964772
+      ],
+      "main_disabled_precedence_offset": 1058064,
+      "main_merged_configs_offset": 209406,
+      "main_prompt_plugin_sources_offset": 5193740,
+      "main_reload_inputs_offset": 1493384,
+      "observed": "The specific-server option is repeatable; disable-builtin-mcps adds only github-mcp-server/githubiq. Config merging can include user/workspace/plugin/additional inputs. Forced-disabled names persist, while configured-disabled names can be explicitly reenabled. No global disable-all or wildcard selector was established. Model tool restrictions do not prove startup discovery is absent.",
+      "remaining_facts": [
+        "actual effective merged server names and provenance",
+        "effective forced/configured disabled sets and explicit reenables",
+        "resolved installed/additional/managed plugin activation",
+        "native evidence that each server class does not start",
+        "global state file-store codec remains unproved"
+      ],
+      "acceptance": "OPEN; static public-artifact inspection only, no configuration or operational admission added"
     }
   },
   "kimi": {
@@ -86,6 +118,25 @@
       "KIMI_DISABLE_CRON (disabled setting)": 131482039,
       "KIMI_DISABLE_CRON=1 (scheduling-disabled handler)": 131523929,
       "observed": "The update environment parser accepts 1, true, yes and on. The persisted [upgrade].auto_install preference is consulted separately. The project's public plan sets all three environment switches to 1 at line 471."
+    },
+    "configured_and_plugin_hooks": {
+      "home_resolution_offsets": [
+        125116143,
+        125116323
+      ],
+      "hook_schema_offsets": [
+        130679224,
+        130678496
+      ],
+      "installed_plugin_reader_offset": 130694755,
+      "empty_store_offset": 130696080,
+      "plugin_record_offset": 130710408,
+      "enabled_default_offset": 130717911,
+      "enabled_hooks_offset": 130721634,
+      "persist_store_offset": 130725291,
+      "materialize_hook_offset": 130725758,
+      "observed": "The actual installed store uses plugins and each enabled value. ENOENT alone maps to the canonical empty store; unknown/malformed entries do not. The store version field is not an enforcement gate. Prepared Kimi requires no configured hooks and every installed plugin explicitly disabled, under the original leased HOME.",
+      "acceptance": "pure configuration policy qualified; actual installed native hooks/captures remain OPEN"
     }
   },
   "verification_boundary": "Static package evidence only. Runtime --version/--help on the approved target, rule acceptance and denied operations, and credential-custodied signed-in success/refusal/unknown-output samples for decoder and end-to-end verification remain separate. This inspection performed no vendor execution, sign-in, network use, or container action."

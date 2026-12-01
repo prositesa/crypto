@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-DAILYSVC-9498-CLOSE-OLD-XB",
+ "head": "9498886faf33e92e3611d807a30e2fccd4d332b8",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup"
+ ],
+ "started_utc": "2026-12-01T19:04:19.935035+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 162808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 83.4,
+   "tail": "{\"files\": 3044, \"directories\": 215, \"skipped\": 0}",
+   "files": 3044,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup",
+      "kind": "failed",
+      "fingerprint": "13dd61ae4eb70b58f4b1debf60bd9f41899013c6a825e8535bc543f0afc68c1e",
+      "lines": [
+       "E   Failed: DID NOT RAISE OSError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

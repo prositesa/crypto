@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-HWEIGHTS-55CB-MIGRATION-FIX-XB",
+ "head": "55cb02d49d6b4ba4de8fa59e5db0a4d3ed039976",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T18:39:23.089156+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 220992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.9,
+   "tail": "{\"files\": 3040, \"directories\": 215, \"skipped\": 0}",
+   "files": 3040,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 14.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=7m",
+  "params": {
+   "instId": "BTC-USDT-SWAP",
+   "bar": "7m"
+  },
+  "captured_utc": "2026-10-15T23:08:47.373Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:46 GMT",
+   "Content-Type": "application/json",
+   "Transfer-Encoding": "chunked",
+   "Connection": "close",
+   "CF-Ray": "a4b27cd51cae58e9-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "bar=7m: HTTP 200 (not 400) with code '51000' 'Parameter bar error', data [].",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105727373,
+  "local_recv_ms": 1792105727677,
+  "rtt_ms": 303.5,
+  "original_body_bytes": 54,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"51000","data":[],"msg":"Parameter bar error"}
+}

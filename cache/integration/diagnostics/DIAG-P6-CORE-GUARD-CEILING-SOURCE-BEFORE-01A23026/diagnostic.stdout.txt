@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_sbox_ceiling_client.py::test_native_guard_consumer_also_exposes_original_ceiling_source
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_sbox_ceiling_client.py::test_native_guard_consumer_also_exposes_original_ceiling_source", "kind": "failed", "fingerprint": "98fb41d75b4955d74c4f88d39bf216f98a553674e9583df3f90453dd979aead7", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(<trader.sys.service.guard_stream.NativeGuardFacts object at 0x?>, <class 'trader_domain.risk_ports.CeilingSource'>)"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_native_guard_consumer_also_exposes_original_ceiling_source ________
+tests/unit/service/test_sbox_ceiling_client.py:106: in test_native_guard_consumer_also_exposes_original_ceiling_source
+    assert isinstance(source, CeilingSource)
+E   AssertionError: assert False
+E    +  where False = isinstance(<trader.sys.service.guard_stream.NativeGuardFacts object at 0x7bd6a2df6ba0>, <class 'trader_domain.risk_ports.CeilingSource'>)
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_sbox_ceiling_client.py::test_native_guard_consumer_also_exposes_original_ceiling_source
+1 failed in 1.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T18:46:05.688963+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104416, "steps": {"snapshot": {"exit": 0, "seconds": 49.1, "tail": "{\"files\": 3021, \"directories\": 211, \"skipped\": 0}", "files": 3021, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_sbox_ceiling_client.py::test_native_guard_consumer_also_exposes_original_ceiling_source", "kind": "failed", "fingerprint": "98fb41d75b4955d74c4f88d39bf216f98a553674e9583df3f90453dd979aead7", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(<trader.sys.service.guard_stream.NativeGuardFacts object at 0x?>, <class 'trader_domain.risk_ports.CeilingSource'>)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_sbox_ceiling_client.py::test_native_guard_consumer_also_exposes_original_ceiling_source
+RED DIAG-P6-CORE-GUARD-CEILING-SOURCE-BEFORE-01A23026: pytest-B: 3 finding(s)

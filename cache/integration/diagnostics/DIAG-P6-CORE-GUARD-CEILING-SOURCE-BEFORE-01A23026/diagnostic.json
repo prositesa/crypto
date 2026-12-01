@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-CORE-GUARD-CEILING-SOURCE-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "9d4e66f7e907bf435ea2bf552fe0ef9cef544a11",
+ "status_before": [
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/runtime_inputs.py",
+  " M tests/unit/service/test_default_paper_bootstrap.py",
+  "?? tests/unit/service/test_sbox_ceiling_client.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-CORE-GUARD-CEILING-SOURCE-BEFORE-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/runtime_inputs.py",
+  " M tests/unit/service/test_default_paper_bootstrap.py",
+  "?? tests/unit/service/test_sbox_ceiling_client.py",
+  "?? tests/unit/service/test_staged_native_execution.py"
+ ],
+ "head_after": "9d4e66f7e907bf435ea2bf552fe0ef9cef544a11"
+}

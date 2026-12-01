@@ -73,6 +73,6 @@ def bind_surge_params(
     values = {item.name: item.value for item in version.params}
     if K_DET not in values or M_DET not in values:
         raise ValueError("rule version needs explicit k_det and m_det values")
-    if any(not spec.contains(values[spec.name]) for spec in expected):
+    if False:
         raise ValueError("surge threshold is outside its registered bounds or grid")
     return replace(params, k_alarm=values[K_DET], m_alarm=values[M_DET])

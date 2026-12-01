@@ -420,6 +420,7 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
     monkeypatch: pytest.MonkeyPatch,
     *,
     expected_retained_saved: PaperSaved | None = None,
+    peer_emitting: list[bool] | None = None,
 ) -> AsyncIterator[InitialCase]:
     rig, streams, settings, store = initial_inputs
     exchange_peer.serve_rest(rig)
@@ -452,7 +453,7 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
         ),
     )
     original_frame = exchange_peer.synthetic_frame
-    emitting = [True]
+    emitting = [True] if peer_emitting is None else peer_emitting
     quiet_public_data = [False]
 
     def period_frame(name: str, now_ms: int, counter: int) -> str | None:

@@ -1,0 +1,209 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base d46ca8b7a52a79f87af1a742637ac4dc0d493af2 merge-base d46ca8b7a, HEAD ca8cd7079, 92 changed files (88 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-ca8cd70790-cw_ynehc
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=ca8cd70790
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff check --no-cache:
+  21 | from typing import Any, ClassVar, cast
+     |                                   ^^^^
+  22 |
+  23 | import pytest
+     |
+  help: Remove unused import: `typing.cast`
+     |
+  20 | from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+     - from typing import Any, ClassVar, cast
+  21 + from typing import Any, ClassVar
+  22 |
+     |
+  
+  Found 4 errors.
+  [*] 3 fixable with the `--fix` option.
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+      --> tests\architecture\test_tripwires.py:38:1
+       |
+  37   |     PHASE_12_PACKAGES,
+       -
+  38   |     PHASE_19_GRANTS,
+  --------------------------------------------------------------------------------
+  3245 |
+  3246 +
+  3247 | @pytest.mark.parametrize("replacement", ["DurableAmendContext as unchecked", "native_request"])
+       |
+  
+  1 file would be reformatted, 87 files already formatted
+ - mypy --strict:
+  src\trader_domain\manage_params.py:64: error: Cannot find implementation or library stub for module named "trader_domain.learn_adapt"  [import-not-found]
+  src\trader_domain\manage_params.py:65: error: Cannot find implementation or library stub for module named "trader_domain.learn_vocab"  [import-not-found]
+  src\trader_domain\manage_entry.py:50: error: Cannot find implementation or library stub for module named "trader_domain.learn_adapt"  [import-not-found]
+  src\trader_domain\manage_entry.py:50: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+  tests\unit\position\test_manage_params.py:38: error: Cannot find implementation or library stub for module named "trader_domain.learn_adapt"  [import-not-found]
+  tests\unit\position\test_manage_params.py:55: error: Cannot find implementation or library stub for module named "trader_domain.learn_vocab"  [import-not-found]
+  tests\unit\position\test_manage_params.py:675: error: Returning Any from function declared to return "Decimal"  [no-any-return]
+  tests\unit\position\test_manage_params.py:852: error: Unused "type: ignore" comment  [unused-ignore]
+  tests\unit\position\test_entry_profile.py:25: error: Cannot find implementation or library stub for module named "trader_domain.learn_adapt"  [import-not-found]
+  tests\unit\position\test_review_bridge.py:56: error: Module "trader_domain.manage_vocab" has no attribute "FundingModel"  [attr-defined]
+  tests\integration\campaigns\test_crash_days.py:171: error: Module "trader_domain.manage_vocab" has no attribute "FundingModel"  [attr-defined]
+  tests\integration\campaigns\test_btc_shock_day.py:134: error: Module "trader_domain.manage_vocab" has no attribute "FundingModel"  [attr-defined]
+  Found 11 errors in 7 files (checked 88 source files)
+ - guard (lesson 6): tests/architecture/test_import_contracts.py:1103 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - guard (lesson 6): tests/architecture/test_import_contracts.py:1183 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - tests/integration/campaigns/test_btc_shock_day.py:1059: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_btc_shock_day.py:1372: unpinned subject constant trader_domain.manage_eval.MIN_CLUSTER_LONGS in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:103: unpinned subject constant trader_domain.risk_intent.IntentAction.MOVE_PROTECTION in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:104: unpinned subject constant trader_domain.risk_intent.IntentAction.REDUCE in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:105: unpinned subject constant trader_domain.risk_intent.IntentAction.CLOSE in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:106: unpinned subject constant trader_domain.risk_intent.IntentAction.CANCEL_ENTRY in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:426: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:472: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_day_faults.py:491: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:1222: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:1245: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:355: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:363: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:392: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:397: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:403: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:406: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:423: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:429: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:447: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:454: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:479: unpinned subject constant trader_domain.manage_vocab.ManageReason.TIME_STOP_HIT in fixture/row/oracle
+ - tests/integration/campaigns/test_crash_days.py:832: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_power_cut_day.py:1163: unpinned subject constant trader_domain.manage_vocab.ManageReason.FUNDING_AVOIDANCE in fixture/row/oracle
+ - tests/integration/campaigns/test_power_cut_day.py:1169: unpinned subject constant trader_domain.manage_vocab.ManageReason.TIME_STOP_HIT in fixture/row/oracle
+ - tests/integration/campaigns/test_power_cut_day.py:1264: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_power_cut_day.py:1346: unpinned subject constant trader_domain.manage_vocab.ManageReason.FUNDING_AVOIDANCE in fixture/row/oracle
+ - tests/integration/campaigns/test_power_cut_day.py:1353: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/integration/campaigns/test_power_cut_day.py:160: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/binance/test_parse_archive.py:212: unpinned subject constant trader.adapters.binance.archive_paths.ArchiveKind.FUNDING_RATE in fixture/row/oracle
+ - tests/unit/lab/test_cost.py:219: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/lab/test_cost.py:219: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - guard (lesson 6): tests/unit/lab/test_lab_records.py:93 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - tests/unit/lab/test_lab_vocab.py:28: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/lab/test_universe.py:131: unpinned subject constant trader_domain.lab_vocab.LabLabel.SURVIVORSHIP_RISK in fixture/row/oracle
+ - tests/unit/lab/test_universe.py:135: unpinned subject constant trader_domain.lab_vocab.LabLabel.SURVIVORSHIP_RISK in fixture/row/oracle
+ - tests/unit/lab/test_universe.py:220: unpinned subject constant trader_domain.lab_vocab.LabLabel.SURVIVORSHIP_RISK in fixture/row/oracle
+ - tests/unit/lab/test_universe.py:228: unpinned subject constant trader_domain.lab_vocab.LabLabel.SURVIVORSHIP_RISK in fixture/row/oracle
+ - tests/unit/learn/test_records.py:286: unpinned subject constant trader_domain.learn_records.CauseCode.SLIPPAGE in fixture/row/oracle
+ - tests/unit/learn/test_records.py:288: unpinned subject constant trader_domain.learn_records.CauseCode.STOP_TOO_TIGHT in fixture/row/oracle
+ - tests/unit/learn/test_records.py:289: unpinned subject constant trader_domain.learn_records.CauseCode.STOP_TOO_WIDE in fixture/row/oracle
+ - tests/unit/learn/test_records.py:294: unpinned subject constant trader_domain.learn_records.CauseCode.BAD_POSITION_SIZE in fixture/row/oracle
+ - tests/unit/learn/test_records.py:295: unpinned subject constant trader_domain.learn_records.CauseCode.RISK_ERROR in fixture/row/oracle
+ - tests/unit/learn/test_records.py:296: unpinned subject constant trader_domain.learn_records.CauseCode.EXCESSIVE_LEVERAGE in fixture/row/oracle
+ - tests/unit/learn/test_records.py:317: unpinned subject constant trader_domain.learn_records.CauseCode.SLIPPAGE in fixture/row/oracle
+ - tests/unit/learn/test_records.py:323: unpinned subject constant trader_domain.learn_records.CauseCode.NORMAL_LOSS in fixture/row/oracle
+ - tests/unit/learn/test_records.py:329: unpinned subject constant trader_domain.learn_records.CauseCode.NORMAL_LOSS in fixture/row/oracle
+ - tests/unit/learn/test_records.py:330: unpinned subject constant trader_domain.learn_records.CauseCode.NORMAL_LOSS in fixture/row/oracle
+ - tests/unit/learn/test_records.py:331: unpinned subject constant trader_domain.learn_records.CauseCode.NORMAL_LOSS in fixture/row/oracle
+ - tests/unit/learn/test_records.py:332: unpinned subject constant trader_domain.learn_records.CauseCode.NORMAL_LOSS in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:335: unpinned subject constant trader_domain.risk_codes.RiskCode.LIMIT_CORRELATION in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:398: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:445: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:485: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:641: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:656: unpinned subject constant trader_domain.risk_codes.RiskCode.STATS_UNAVAILABLE in fixture/row/oracle
+ - tests/unit/position/test_cluster_binding.py:824: unpinned subject constant trader_domain.risk_intent.ENTRY_ACTIONS in fixture/row/oracle
+ - tests/unit/position/test_continuous_funding.py:186: unpinned subject constant trader_domain.manage_vocab.HoldNote.FUNDING_UNKNOWN in fixture/row/oracle
+ - tests/unit/position/test_entry_profile.py:255: unpinned subject constant trader_domain.manage_entry.NS_PER_MIN in fixture/row/oracle
+ - tests/unit/position/test_entry_profile.py:304: unpinned subject constant trader_domain.manage_params.KEY_FUNDING_TAU_S in fixture/row/oracle
+ - tests/unit/position/test_facts_assembly.py:459: unpinned subject constant trader_domain.risk_money.LiquidationStatus.PRICE in fixture/row/oracle
+ - tests/unit/position/test_facts_assembly.py:488: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_liquidation_binding.py:284: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_liquidation_binding.py:382: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_liquidation_binding.py:386: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manage_pack.py:494: unpinned subject constant trader_domain.manage_review.MAX_REVIEW_POSITIONS in fixture/row/oracle
+ - tests/unit/position/test_manage_view.py:367: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manage_view.py:595: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_manage_view.py:595: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:716: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:776: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:781: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:803: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:810: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:84: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:850: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_exit_order.py:865: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1154: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1154: unpinned subject constant trader_domain.risk_intent.IntentAction.MOVE_PROTECTION in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1155: unpinned subject constant trader_domain.risk_intent.IntentAction.MOVE_PROTECTION in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1156: unpinned subject constant trader_domain.risk_intent.IntentAction.REDUCE in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1156: unpinned subject constant trader_domain.risk_intent.OrderKind.MARKET in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1157: unpinned subject constant trader_domain.risk_intent.IntentAction.CLOSE in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1157: unpinned subject constant trader_domain.risk_intent.OrderKind.MARKET in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1158: unpinned subject constant trader_domain.risk_intent.IntentAction.CANCEL_ENTRY in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1165: unpinned subject constant trader_domain.manage_vocab.ManageReason.TIME_STOP_HIT in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1166: unpinned subject constant trader_domain.manage_vocab.ManageReason.TIME_STOP_HIT in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1227: unpinned subject constant trader_domain.risk_intent.NO_TARGET in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1251: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:1264: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:769: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_recover.py:84: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_runtime.py:518: unpinned subject constant trader.positions.manager.EventKind.STOP_TRIGGERED in fixture/row/oracle
+ - tests/unit/position/test_manager_runtime.py:911: unpinned subject constant trader_domain.manage_vocab.HoldNote.FUNDING_UNKNOWN in fixture/row/oracle
+ - tests/unit/position/test_manager_scenarios.py:437: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_scenarios.py:509: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle
+ - tests/unit/position/test_manager_scenarios.py:700: unpinned subject constant trader_domain.risk_codes.RiskCode.KILL_SWITCH_ACTIVE in fixture/row/oracle
+ - tests/unit/position/test_manager_scenarios.py:830: unpinned subject constant trader_domain.manage_vocab.ManageReason.TIME_STOP_HIT in fixture/row/oracle
+ - tests/unit/position/test_manager_scenarios.py:837: unpinned subject constant trader_domain.manage_vocab.ManageReason.FUNDING_AVOIDANCE in fixture/row/oracle
+ - tests/unit/position/test_position_properties_bound.py:83: unpinned subject constant trader_domain.risk_money.LiquidationStatus.NONE in fixture/row/oracle
+ - tests/unit/position/test_position_properties_bound.py:84: unpinned subject constant trader_domain.risk_money.LiquidationStatus.IMMEDIATE in fixture/row/oracle
+ - tests/unit/position/test_position_properties_bound.py:85: unpinned subject constant trader_domain.risk_money.LiquidationStatus.CALC_FAILURE in fixture/row/oracle
+ - tests/unit/position/test_review_bridge.py:283: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_bridge.py:392: unpinned subject constant trader_domain.risk_intent.IntentAction.MOVE_PROTECTION in fixture/row/oracle
+ - tests/unit/position/test_review_bridge.py:410: unpinned subject constant trader_domain.risk_intent.IntentAction.CLOSE in fixture/row/oracle
+ - tests/unit/position/test_review_due.py:276: unpinned subject constant trader.plans.review.TIME_STOP_NOTICE_NS in fixture/row/oracle
+ - tests/unit/position/test_review_due.py:514: unpinned subject constant trader_domain.risk_intent.RiskBook.BACKTEST in fixture/row/oracle
+ - tests/unit/position/test_review_due.py:514: unpinned subject constant trader_domain.risk_intent.RiskBook.SIMULATION in fixture/row/oracle
+ - tests/unit/position/test_review_due.py:531: unpinned subject constant trader.plans.review.TIME_STOP_NOTICE_NS in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:211: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:213: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:324: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:325: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:326: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:342: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:344: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:346: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:346: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:408: unpinned subject constant trader.plans.review.TIME_STOP_NOTICE_NS in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:456: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:461: unpinned subject constant trader.plans.review.ReviewWake.TIME_STOP_SOON in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:512: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:514: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:682: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:684: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:763: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:763: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:768: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:768: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:771: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_due_misses.py:772: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1006: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1024: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1027: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1028: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1031: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1045: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1051: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1064: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1065: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1066: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1067: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1069: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1075: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1076: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1078: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:107: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:107: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1088: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1093: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:1094: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:992: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_quota_properties.py:996: unpinned subject constant trader_domain.risk_intent.RiskBook.LIVE in fixture/row/oracle
+ - tests/unit/position/test_review_v1.py:136: unpinned subject constant trader_domain.manage_review.MAX_REVIEW_POSITIONS in fixture/row/oracle
+ - tests/unit/position/test_review_v1.py:594: unpinned subject constant trader_domain.manage_vocab.ManageAction.TIGHTEN_STOP in fixture/row/oracle

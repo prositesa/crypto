@@ -1,0 +1,131 @@
+{
+  "schema": "p10-model-worker-placement/1",
+  "base": "cef25a44444fb451e5e0d35526fdb037e6f611b0",
+  "status": "STATIC_READY_LINUX_PENDING",
+  "chronos_entire_module_normalized_bytes_identical": true,
+  "core_prefilter_declarations": {
+    "count": 9,
+    "unchanged": [
+      "ClassificationPort",
+      "NewsFilterDecision",
+      "NewsFilterBatch",
+      "NewsFilterError",
+      "NewsFilterCancelledError",
+      "_Attempt",
+      "_native_time",
+      "_decision",
+      "NewsSentimentPrefilter"
+    ],
+    "changed": []
+  },
+  "finbert_worker_declarations": {
+    "count": 11,
+    "unchanged": [
+      "SentimentFile",
+      "SentimentLocalManifest",
+      "_sentiment_file",
+      "_model_json",
+      "verify_sentiment_artifacts",
+      "_CpuTensor",
+      "_BertTokenizer",
+      "_BertOutput",
+      "_BertClassifier",
+      "_BertFactory",
+      "CpuBackend"
+    ],
+    "changed": []
+  },
+  "tests": {
+    "tests/unit/intel/test_chronos.py": {
+      "count": 18,
+      "unchanged": [
+        "raw",
+        "FakeBackend",
+        "ticks",
+        "test_fake_backend_outputs_are_decimal_data_bound_to_the_causal_request",
+        "test_expired_requests_never_call_backend_and_dispatch_rechecks_the_original_deadline",
+        "test_late_completion_is_retained_with_its_original_deadline",
+        "test_bad_shape_and_nonfinite_or_non_numeric_outputs_are_not_repaired",
+        "test_crossing_output_is_visible_and_never_silently_sorted",
+        "test_backend_failure_and_overlap_release_ownership_without_hiding_errors",
+        "test_monotonic_reversal_is_visible_and_does_not_make_a_ready_result",
+        "manifest",
+        "test_manifest_requires_qualified_config_and_exact_model_cpu_package_pins",
+        "test_actual_public_file_hash_size_and_symlink_checks",
+        "test_local_config_contract_is_checked_after_named_artifact_verification",
+        "Tensor",
+        "test_optional_loader_uses_explicit_verified_config_and_state_without_directory_discovery",
+        "test_missing_local_directory_cannot_fall_back_to_hub_or_import_runtime",
+        "test_actual_float32_input_boundary_rejects_overflow_or_underflow"
+      ],
+      "changed": [],
+      "loader_alias_only_changes": {},
+      "late_deadline_cancellation_retirement_bodies_unchanged": [
+        "test_expired_requests_never_call_backend_and_dispatch_rechecks_the_original_deadline",
+        "test_late_completion_is_retained_with_its_original_deadline"
+      ]
+    },
+    "tests/unit/intel/test_news_sentiment.py": {
+      "count": 24,
+      "unchanged": [
+        "_wait",
+        "_run",
+        "_item",
+        "ScriptedBackend",
+        "_prefilter",
+        "test_classification_deduplication_and_selection_precede_news_only_delivery",
+        "test_receive_cutoff_and_future_dedupe_history_are_causal",
+        "test_independent_sources_survive_dedupe_and_language_is_explicit",
+        "test_caller_budgets_really_withhold_before_the_large_model_input",
+        "test_missing_licence_assets_or_backend_are_not_fake_neutral",
+        "test_late_completion_cannot_renew_the_original_deadline",
+        "test_return_after_suppressed_timeout_remains_audit_only_before_manual_clock_deadline",
+        "test_backend_failure_retains_first_result_and_observes_cleanup",
+        "test_cancellation_keeps_completed_results_and_retires_active_work",
+        "test_returned_completion_cannot_swallow_caller_cancellation_and_start_next_item",
+        "test_repeated_cancellation_cannot_abandon_retirement_or_its_completed_result",
+        "test_cleanup_failure_is_visible_and_forbids_reuse",
+        "test_foreign_backend_result_is_an_error_after_retirement",
+        "_local_assets",
+        "test_local_assets_verify_actual_public_bytes_and_publisher_metadata",
+        "test_local_metadata_does_not_guess_capacity_label_or_tokenizer_semantics",
+        "_TensorFixture"
+      ],
+      "changed": [
+        "test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data",
+        "test_invalid_assets_and_installed_runtime_are_refused_before_numeric_imports"
+      ],
+      "loader_alias_only_changes": {
+        "test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data": true,
+        "test_invalid_assets_and_installed_runtime_are_refused_before_numeric_imports": true
+      },
+      "late_deadline_cancellation_retirement_bodies_unchanged": [
+        "test_late_completion_cannot_renew_the_original_deadline",
+        "test_return_after_suppressed_timeout_remains_audit_only_before_manual_clock_deadline",
+        "test_cancellation_keeps_completed_results_and_retires_active_work",
+        "test_returned_completion_cannot_swallow_caller_cancellation_and_start_next_item",
+        "test_repeated_cancellation_cannot_abandon_retirement_or_its_completed_result",
+        "test_foreign_backend_result_is_an_error_after_retirement"
+      ]
+    }
+  },
+  "core_imports": [
+    "__future__",
+    "dataclasses",
+    "typing",
+    "trader_domain.brain_ids",
+    "trader_domain.canonical_json",
+    "trader_domain.clock",
+    "trader_domain.news_sentiment",
+    "collections.abc",
+    "trader_domain.clock"
+  ],
+  "checks": {
+    "ruff": "GREEN",
+    "ruff_format": "GREEN",
+    "mypy_strict": "GREEN (5 files)",
+    "ast_compile": "GREEN (no module execution)",
+    "git_diff_check": "GREEN"
+  },
+  "remaining": "Official affected Linux qualification and existing P6/P8 worker dependency-lock/admission closure; no own manager, transport, installs or import-rule waiver added."
+}

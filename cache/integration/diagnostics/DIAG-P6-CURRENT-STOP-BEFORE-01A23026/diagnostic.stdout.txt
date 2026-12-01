@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_lost_primary_native.py::test_signed_working_stop_is_retained_before_history_failure
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_signed_working_stop_is_retained_before_history_failure", "kind": "failed", "fingerprint": "6220b9cec8f2333de7b04c07ad52c6db13b62c593b8b39a9f63828575cba0e05", "lines": ["E   AssertionError: assert None == Decimal('59000')", "E    +  where None = RecoveredAccountPosition(trade_ref='trd_RQKHBR5SYYRG804895W079XE7C', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decim", "E    +  and   Decimal('59000') = Decimal('59000')"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_signed_working_stop_is_retained_before_history_failure __________
+tests/unit/service/test_lost_primary_native.py:276: in test_signed_working_stop_is_retained_before_history_failure
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:534: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:402: in run
+    assert position.stop_price == Decimal("59000")
+E   AssertionError: assert None == Decimal('59000')
+E    +  where None = RecoveredAccountPosition(trade_ref='trd_RQKHBR5SYYRG804895W079XE7C', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), state_ver=0, retired=False, stop_price=None).stop_price
+E    +  and   Decimal('59000') = Decimal('59000')
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_lost_primary_native.py::test_signed_working_stop_is_retained_before_history_failure
+1 failed in 10.04s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:58:09.322763+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 232228, "steps": {"snapshot": {"exit": 0, "seconds": 81.8, "tail": "{\"files\": 3010, \"directories\": 211, \"skipped\": 0}", "files": 3010, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_lost_primary_native.py::test_signed_working_stop_is_retained_before_history_failure", "kind": "failed", "fingerprint": "6220b9cec8f2333de7b04c07ad52c6db13b62c593b8b39a9f63828575cba0e05", "lines": ["E   AssertionError: assert None == Decimal('59000')", "E    +  where None = RecoveredAccountPosition(trade_ref='trd_RQKHBR5SYYRG804895W079XE7C', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decim", "E    +  and   Decimal('59000') = Decimal('59000')"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_lost_primary_native.py::test_signed_working_stop_is_retained_before_history_failure
+RED DIAG-P6-CURRENT-STOP-BEFORE-01A23026: pytest-B: 3 finding(s)

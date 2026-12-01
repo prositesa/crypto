@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_late_completion_cannot_renew_the_original_deadline ____________
+tests/unit/intel/test_news_sentiment.py:299: in test_late_completion_cannot_renew_the_original_deadline
+    _run(scenario())
+tests/unit/intel/test_news_sentiment.py:69: in _run
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/intel/test_news_sentiment.py:67: in bounded
+    await asyncio.wait_for(scenario, WAIT_S)
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+tests/unit/intel/test_news_sentiment.py:284: in scenario
+    assert len(result.late_observations) == 1
+E   assert 0 == 1
+E    +  where 0 = len(())
+E    +    where () = <trader.intel.news_sentiment.NewsFilterBatch object at 0x78e2902574c0>.late_observations
+=========================== short test summary info ============================
+FAILED tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline
+1 failed in 0.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T12:28:00.726722+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80000, "steps": {"snapshot": {"exit": 0, "seconds": 81.4, "tail": "{\"files\": 2800, \"directories\": 208, \"skipped\": 0}", "files": 2800, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline", "kind": "failed", "fingerprint": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7", "lines": ["E   assert 0 == 1", "E    +  where 0 = len(())", "E    +    where () = <trader.intel.news_sentiment.NewsFilterBatch object at 0x?>.late_observations"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline
+RED MUT-P10-FINBERT-LATE-C4-XB: pytest-B: 3 finding(s)

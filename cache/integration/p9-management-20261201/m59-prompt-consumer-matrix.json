@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "purpose": "Bounded M59 prompt-context baseline and later repair association",
+  "status": "SOURCE_REVIEWED_LINUX_NOT_RUN",
+  "qualification_accepted": false,
+  "full_hb1_complete": false,
+  "source": {
+    "base_commit": "16b79aa647d876b18f4a7a2e762e86e6c3f78c15",
+    "test_only_commit": "9d9f6325dcbaac93bfbe30716047dc61dab4d2df",
+    "test_only_tree": "97ca442da3fe5f7fed73a71d4ae728533a76f3f4",
+    "branch": "codex/p9-m59-prompt-context",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.cache/p9-m59-prompt-context",
+    "unchanged_src_subtree": "7246589a4d31a11455be90b74cd5e9704956d961",
+    "product_changes": [],
+    "current_main_included_at_pin": "a8b7691389",
+    "generic_scanner_and_safebox_twin_unchanged": true
+  },
+  "authority": {
+    "brain_plan": "C:/Users/NSDAA/CRYPTO/.cache/brain-design/PLAN.md",
+    "closing_amendment": "C:/Users/NSDAA/CRYPTO/.cache/brain-design/SIMPLIFY-PROPOSAL-P9-20261126.md",
+    "definition": "M59: the vault path in the prompt",
+    "hb1_limit": "This bounded path control does not cover the seven-family HB1 corpus or every Phase9 source/sink."
+  },
+  "original_diagnostic": {
+    "label": "DIAG-P9-M59-ORIGINAL-XB",
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "head_before_and_after": "9d9f6325dcbaac93bfbe30716047dc61dab4d2df",
+    "source_clean_and_unchanged": true,
+    "exit": 1,
+    "outcomes": {
+      "failed": 8,
+      "passed": 6,
+      "deselected": 0
+    },
+    "causal_failure": "All four Core cases reached the final refusal assertion after real clean dispatch and matching completion; the old guard also dispatched the path case and its result was consumed. All four runner cases executed the unit port and returned BrainCallResult. Generic six cases passed. No setup/import/timeout proxy.",
+    "pytest_report_seconds": 37.17,
+    "metadata": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-M59-ORIGINAL-XB/diagnostic.json",
+    "metadata_sha256": "5811fbee21d43c3dd18067379f3e444b8a6f08b198d4079bdf477785eb6a8ecb",
+    "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-ORIGINAL-XB.zip",
+    "archive_sha256": "b742f715ce5bb3f70bc09d60e8c272267fb88057aee1cd8d75d8b26fa55c13e4",
+    "archive_api": "Existing canonical qualify.py::archive_logs, include_receipts=False",
+    "verified_archive_members": 6,
+    "original_case_members": {
+      "linux-gate/run-0001/summary.json": "9d5fc8d975afb143ff8892f49d39fe5edf875b3990a2c17f67b409a455425191",
+      "linux-gate/run-0001/pytest-B.log": "ad4c04d1e56304bf8ccf9633d0d381a08acf9c1db44ff3a43860dc19cdbb5d7f"
+    },
+    "cleanup": "After archive CRC/member/readback and source-byte checks, removed only those two verified duplicate source-case files and their empty run/label directories, without recursion. Canonical diagnostic metadata and archive remain unchanged; phase evidence retained."
+  },
+  "repair": {
+    "commit": "fc275c18e76f1e5c23b60da0641b8e1f2342c8d7",
+    "tree": "f4ccfa3284cab8efaa164d138881df926f6281a5",
+    "src_subtree": "760eecce0dd5a670298dd5fa535c4a280b1afbfd",
+    "current_main_included_at_pin": "a2ae0c3f10",
+    "source_delta": "Exactly three source hooks, 12 insertions/2 deletions versus the original test-only source; meaningful HANDOFF update also committed.",
+    "source_sha256": {
+      "src/trader/config/secret_scan.py": "44d8dcc7bdaf9ce94a958f03c60a48a93d2a0108f2c9f2004026fa5833c9092b",
+      "src/trader/sys/service/brain.py": "27c329c586f6afc8e068b039086071d03b67542166e6874e234a4c4b096f688b",
+      "src/trader_harness/supervisor/runner.py": "b899ab71ba65e7affdf648f05df93b7c431beb73f22126e011adcf587919c23f"
+    },
+    "sorted_source_map_sha256": "8ed4bc921ac1dd8344edd69285d7c0e97823e0b4b2abfc808c959089d09e7cb1",
+    "binding": "production_brain now passes looks_like_prompt_secret; the runner's existing _SECRET has the same component-bounded prompt-only path alternative.",
+    "preservation": "All four original generic detector/tree/redact functions and generic marker/bound assignments are AST-identical. All 15 runner functions/methods are AST-identical. Every service function is unchanged except the production guard callback name. SafeBox twin, native ownership/guards and all three original test files are unchanged.",
+    "unchanged_final_controls_sha256": "d326a8f96b5f0e5ca8292bc7d1203ed540959ee48901bd20f8d415ef38758f32",
+    "static": "Compile, no-cache Ruff check/format, full strict mypy with imports on the three source files and diff check GREEN. No repaired Linux tests run by helper.",
+    "qualification": "SUPERSEDED_BEFORE_QUALIFICATION; source remains in Git",
+    "independent_source_review": "Literal file-URI bypass found before qualification; bounded successor below",
+    "narrow_mutant_kills": "OPEN"
+  },
+  "review_successor": {
+    "commit": "5e8e31a0a1281f1a52fd925bf950a66ffc8f4255",
+    "source_commit": "3f9ece07f2f2049cc9670b8f7e97289929f6006f",
+    "tree": "aa741f31bb820dd5c41f9b73d4df0fa43344115f",
+    "src_subtree": "ab47752b5da7b20e7240423620e4319d555e1bd6",
+    "included_main": "b5653de05902b1e9a4b013655d2eb86a476fff00",
+    "measured_review_cause": "The first repair's negative lookbehind rejected the preceding slash in file:///data/vault, so the literal URI naming the protected absolute path bypassed both prompt checks.",
+    "repair_scope": "Two existing prompt-pattern replacements only: allow an optional literal file:// before the protected absolute root. Identical component boundaries in Core and runner; no path parsing, normalization, resolution, opening or reading. No generic detector, queue, native guard, SafeBox twin or clock change.",
+    "same_prompt_pattern": "(?<![\\w./-])(?:file://)?/data/vault(?=$|/|[^\\w./-])",
+    "source_sha256": {
+      "src/trader/config/secret_scan.py": "94fecede45889116ace80f26ff531e54c6bc66aa1e057f7d7f63c2c93a94582e",
+      "src/trader/sys/service/brain.py": "27c329c586f6afc8e068b039086071d03b67542166e6874e234a4c4b096f688b",
+      "src/trader_harness/supervisor/runner.py": "3343317f373f715f3da22f9b6dd53ad1514be30a2bf6f8896e1b29f86414f3e8"
+    },
+    "sorted_source_map_sha256": "42693e68a4398f527b02512f7a2867eb041d8ad14937f25e7ee7290000cab8a6",
+    "current_test_file_sha256": {
+      "tests/unit/brain/test_runner_prompt_vault_path.py": "a6a483dabbd9212c6cdc5df8277c0213b04e7dc4c1ad613854820d575c38a999",
+      "tests/unit/config/test_prompt_context_preserves_paths.py": "e9c18a880565c3f084ecefbe13c03220220fd087221d29101f0f5465dc8bb26f",
+      "tests/unit/service/test_brain_prompt_vault_path.py": "173ae23895deb6d3971a1ef714cabb5cc760e29d6c7f1d4f26a6df218292fe73"
+    },
+    "sorted_current_test_file_map_sha256": "e65134031e0b883b08c9779fc4d4065f8411da3f0ac88e41c8e3fe940e17c90e",
+    "baseline_preservation": "All original14 cases retain exact function/decorator blocks and constants. Both extended files retain their entire original9d byte prefixes; the generic test file remains wholly unchanged.",
+    "baseline_function_decorator_block_sha256": {
+      "test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch": "4759bd445b530478fa8ffa40caca22267fd7ae3e847fc7d9022ab5d4207de276",
+      "test_vault_path_is_refused_before_execution_after_clean_request_succeeds": "ceb5c673ef0921469894220e1220ceff6c9ff3be65b06901abcb7e581967d368",
+      "test_prompt_only_protection_does_not_reclassify_generic_paths": "355e3c2e689e6326e79a82fb1354cd65cafce39602a574a9f944918c4c38c320"
+    },
+    "additional_controls": {
+      "core_function": "test_production_vault_file_uri_reuses_the_same_causal_control",
+      "runner_function": "test_vault_file_uri_reuses_the_same_no_execution_control",
+      "refused_literals": [
+        "file:///data/vault",
+        "file:///data/vault/unit-entry"
+      ],
+      "operands": [
+        "system_text",
+        "user_text"
+      ],
+      "positive_literals": [
+        "file:///data/vault.toml",
+        "file:///data/vault_analytics",
+        "file:///data/vaults",
+        "file:///tmp/data/vault",
+        "/data/vaults",
+        "/tmp/data/vault"
+      ],
+      "binding": "Appended adapters call the unchanged original causal functions and scope only synthetic CLEAN_TEXT replacement. All real factory/STATUS/queue/native-port positive/refusal assertions and cleanup are reused; no product guard or native authority is patched.",
+      "cases": {
+        "core": 4,
+        "runner": 4,
+        "additional_total": 8,
+        "baseline_total": 14,
+        "current_total": 22
+      }
+    },
+    "static": "Compile, no-cache Ruff check/format, full strict mypy with imports on all six source/test files and diff check GREEN. All prior source function/method ASTs unchanged, and both prompt patterns statically verified identical.",
+    "linux_tests": "NOT_RUN_BY_HELPER; no new original campaign",
+    "independent_source_review": "AWAITING_FINAL_PIN_CLOSURE",
+    "qualification": "OPEN"
+  },
+  "consumers": [
+    {
+      "path": "src/trader/config/secret_scan.py",
+      "symbols": [
+        "looks_like_secret",
+        "_MARKERS",
+        "_LONG_TOKEN",
+        "tree_has_secret",
+        "redact_name"
+      ],
+      "current_contract": "Generic secret-shape detection used by configuration, tree and name/redaction consumers; a public short vault path is ordinary DATA.",
+      "repair_contract": "Add looks_like_prompt_secret(text: str) -> bool in this existing module, reusing unchanged looks_like_secret plus the narrow prompt-only protected-root/descendant rule. Generic functions and their accepted paths stay unchanged."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "symbol": "production_brain",
+      "original_binding": "BrainRuntime(..., prompt_guard=looks_like_secret, charter_hash=None)",
+      "repair_binding": "BrainRuntime(..., prompt_guard=looks_like_prompt_secret, charter_hash=None)",
+      "leased_scope": "Guard callback and its import only; no charter, queue, health or native owner change."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "symbols": [
+        "BrainRuntime._prepare",
+        "BrainRuntime.security",
+        "BrainRuntime._one",
+        "BrainRuntime.receive"
+      ],
+      "current_contract": "Check both system_text and user_text through the supplied guard. Refusal appends the fixed SECRET_IN_PROMPT event and returns PROMPT_REFUSED before budget reserve/debit/send.",
+      "product_edit_required": false,
+      "custody": "Keep real submitted requests, native invocation identities, completed output_json/output_sha256 and journal hashes. No fabricated result, redaction-with-rehash, refund or second queue."
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "symbol": "InvocationSession._work",
+      "current_contract": "Construct the existing BrainRunner with its fixed scope and _WorkPort before native execution.",
+      "product_edit_required": false
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "symbols": [
+        "BrainRunner._prompt_refusal",
+        "_SECRET"
+      ],
+      "current_contract": "Separate existing prompt admission checks both text operands before CallPort.execute.",
+      "repair_contract": "Extend only the existing prompt _SECRET recognition for the protected root and descendants, retaining existing token/PEM behavior and sibling-path acceptance.",
+      "architecture": "AR-R-01 forbids importing trader.config into trader_harness. No shared-module bridge or additional scanner is introduced."
+    },
+    {
+      "path": "src/trader_safebox/vault/secret_scan.py",
+      "ownership": "HELD; outside this lease",
+      "product_edit_required": false
+    }
+  ],
+  "public_cases": {
+    "prompt_refusal": [
+      "/data/vault",
+      "/data/vault/unit-entry"
+    ],
+    "prompt_positive_text": "public market context: /data/vault.toml /data/vault_analytics",
+    "generic_acceptance": [
+      "/data/vault",
+      "/data/vault/unit-entry",
+      "/data/vault.toml",
+      "/data/vault_analytics",
+      "/data/market",
+      "/runs/one"
+    ],
+    "provenance": "Public synthetic path literals only. No path is opened, resolved, read or authenticated as a real vault. No credential, bootstrap or protected blob is used."
+  },
+  "controls": {
+    "binding": "Original9d/fc baseline14 controls. Current URI successor adds separate adapters below the complete original file prefixes; their current file pins and eight additional cases are recorded in review_successor.",
+    "test_files": [
+      "tests/unit/service/test_brain_prompt_vault_path.py",
+      "tests/unit/brain/test_runner_prompt_vault_path.py",
+      "tests/unit/config/test_prompt_context_preserves_paths.py"
+    ],
+    "test_file_sha256": {
+      "tests/unit/brain/test_runner_prompt_vault_path.py": "9a1c1602e1bd191cfc3e44d63067718303dcde00b1d1045906e491b674f2f64c",
+      "tests/unit/config/test_prompt_context_preserves_paths.py": "e9c18a880565c3f084ecefbe13c03220220fd087221d29101f0f5465dc8bb26f",
+      "tests/unit/service/test_brain_prompt_vault_path.py": "2e8a82181ab470b27e29d1b62382b9f35bb7621c947e0e27fce49583550f674e"
+    },
+    "sorted_test_file_map_sha256": "d326a8f96b5f0e5ca8292bc7d1203ed540959ee48901bd20f8d415ef38758f32",
+    "parameter_cases": {
+      "core": 4,
+      "runner": 4,
+      "generic": 6,
+      "total": 14
+    },
+    "core_scope": "Real production_brain factory and its original callback, actual Runtime/Admin/Journal/publisher and owned STATUS fixture. Installation/identity leaves, HUMAN inputs and runner replies are declared unit DATA; they establish no CLI, native authentication, paid request or charter authority.",
+    "core_positive": "Budgeted PROBE with explicit InvocationIntent.probe reaches actual CALL_INVOKE and its matching completed result/hash is consumed. Production charter_hash=None remains intact.",
+    "core_negative": "Change one prompt operand to the public root/descendant; require PROMPT_REFUSED, exactly one matching SECRET_IN_PROMPT event and no matching AI_DISPATCH/send. If the original source dispatches, consume that matching unit result and finish owned cleanup before the causal assertion fails.",
+    "runner_scope": "Existing BrainRunner/coordinator and FakePort, explicitly unit DATA. A fresh clean positive executes; the path case requires SECRET_IN_PROMPT/secret_in_prompt and zero execute calls.",
+    "generic_scope": "The same public paths remain accepted by looks_like_secret/tree_has_secret and unchanged by redact_name.",
+    "lifetime": "Use FUNCTIONAL_JOURNAL_WAIT_MS; cancel/join the local frame-wait task, close the real service and observe completed submitted futures on every path. Existing request deadlines and configured pacing remain original."
+  },
+  "original_and_final_binding": {
+    "original": "Frozen test-only source retains the actual generic production callback and original runner pattern. Original DIAG must first fail at the path-admission assertion; an import error, unrelated refusal or timeout is not accepted as M59 reproduction.",
+    "final": "Keep these exact final controls across the later prompt callback/import change. Record the new binding and exact repair source separately, without rewriting or relabelling the original result.",
+    "mutant": "The unchanged controls must kill a narrowly removed vault-only prompt feature at each existing boundary. No wholesale guard removal or import-error proxy counts as M59."
+  },
+  "static_validation": {
+    "compile": "GREEN, three files; no product/test modules executed",
+    "ruff_check_no_cache": "GREEN",
+    "ruff_format_check_no_cache": "GREEN",
+    "full_strict_mypy_with_imports": "GREEN, three files",
+    "git_diff_check": "GREEN",
+    "linux_tests": "Original Root DIAG completed as recorded above; repaired Linux NOT_RUN",
+    "original_diag": "LAUNCHED_BY_ROOT, not helper"
+  },
+  "intended_original_diag": {
+    "engine": "Linux Docker x86",
+    "leg": "B",
+    "kind": "DIAG, non-qualifying original causal reproduction",
+    "scope": "Exact three test paths in controls.test_files",
+    "launcher": "Root through the existing official qualification workflow after its occupied slot is released"
+  },
+  "held_scope": [
+    "Further source edits while the repaired pin awaits review/qualification",
+    "Full HB1 seven-family source/sink coverage",
+    "SafeBox twin, P8 and protected vault/bootstrap/key/blob files",
+    "Ordinary wire/journal/schema and clock/deadline policy",
+    "Frozen PR31 clock, management and route candidates"
+  ],
+  "scheme_case_successor": {
+    "commit": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+    "tree": "910071bc949822082074343e8a6183e0ba7cb8a7",
+    "prior_review_source": "5e8e31a0a1281f1a52fd925bf950a66ffc8f4255",
+    "root_finding": "case-sensitive literal URI scheme omitted FiLe:///data/vault at both existing prompt boundaries",
+    "repair": "(?i:file://)? applies case handling to the scheme only; Linux path components and all original secret rules stay unchanged",
+    "source_sha256": {
+      "src/trader/config/secret_scan.py": "e94a201f8aaa836be50247ca4791a9644c851d7b7f0b82696b4d70511f3ee190",
+      "src/trader/sys/service/brain.py": "27c329c586f6afc8e068b039086071d03b67542166e6874e234a4c4b096f688b",
+      "src/trader_harness/supervisor/runner.py": "81d8236be69ddb3a1c01752ea274cd56da4dc1333894d14d9578596d9d307338"
+    },
+    "current_test_sha256": {
+      "tests/unit/service/test_brain_prompt_vault_path.py": "8a0fc5f69c843be0557a1bcb80248b74bf94728ad69468d70f19faaa91606e34",
+      "tests/unit/brain/test_runner_prompt_vault_path.py": "e910de679a55aef66bc38305edafa7a5f06147a20210a461c34ac8aaf9b113eb",
+      "tests/unit/config/test_prompt_context_preserves_paths.py": "e9c18a880565c3f084ecefbe13c03220220fd087221d29101f0f5465dc8bb26f"
+    },
+    "original14_test_prefixes": "byte-identical to original9d at both causal modules; generic test file wholly identical",
+    "parameter_cases": {
+      "original_core": 4,
+      "original_runner": 4,
+      "generic": 6,
+      "uri_core": 8,
+      "uri_runner": 8,
+      "total": 30
+    },
+    "positive_cases": "mixed-case-scheme .toml/_analytics, longer/foreign roots, file:///data/Vault and raw /DATA/vault",
+    "static": "compile4, Ruff check/format4, strict mypy4 GREEN; previous unchanged service/generic controls retain prior static sources",
+    "source_review": "CLOSED0 exact abb96a26 in same integrated packet",
+    "repaired_linux": {
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "label": "DIAG-P9-M59-ABB96-FIX-XB",
+      "verdict": "GREEN",
+      "exit": 0,
+      "head_before_and_after": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+      "source_clean_and_unchanged": true,
+      "metadata": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-M59-ABB96-FIX-XB/diagnostic.json",
+      "metadata_sha256": "0e04446e51152648f89278122ef7b9c024a9828e4af259a70bec836b3cd70b93",
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-ABB96-FIX-XB.zip",
+      "archive_sha256": "ceba263ad17ac4448074a964dbe3d7021b8f01873d4b86f6bc1df530662a999c",
+      "archive_api": "Existing canonical qualify.py::archive_logs(output, source, label, include_receipts=False), same helper/API as original M59 archive",
+      "archive_helper_sha256": "e31befe4069c5c29c6bd80e1b793143320d9ebf3d1ed55d8cf7dd87651b0d53c",
+      "receipt_helper_sha256": "26590682d23929983e344128b7267cc5c6f64023b7d0e7b3db2adfa3f2dead15",
+      "verified_archive_members": 6,
+      "archive_member_sha256": {
+        "workflow/diagnostic.json": "0e04446e51152648f89278122ef7b9c024a9828e4af259a70bec836b3cd70b93",
+        "workflow/diagnostic.process.json": "7690fb355ef2437d5a910bc6a6cf6cc93242299df70860aa332e64bb50e1f669",
+        "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "workflow/diagnostic.stdout.txt": "653efc252e0cb1e300c300de38be4f5f4a2c50ae60ee6f4b36bb6715c53419e0",
+        "linux-gate/run-0001/pytest-B.log": "cc0a2980bad313eedfe0793c15cb380d1d676896c151b3919533b388ae2fdee4",
+        "linux-gate/run-0001/summary.json": "5ac7ff0f359909332020b47386bc0199b3d4ef106625868cb29e7a19e7c1fb07"
+      },
+      "actual_report_counts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 0
+      },
+      "pytest_report_seconds": 25.13,
+      "pytest_step_seconds": 29.8,
+      "cleanup": {
+        "container_metadata": {
+          "producer_label": "trader.linux-gate.label=DIAG-P9-M59-ABB96-FIX-XB",
+          "query": "docker ps -a --filter label=trader.linux-gate.label=DIAG-P9-M59-ABB96-FIX-XB --format {{json .}}",
+          "exit": 0,
+          "matching_containers": 0
+        },
+        "namespace_scope": "x86 Docker container absent by its exact producer label; no native namespace evidence or claim",
+        "duplicate_case_files": "RETAINED_POLICY_REFUSAL",
+        "retained_paths": [
+          "C:/Users/NSDAA/CRYPTO/.cache/p9-m59-prompt-context/.cache/linux-gate/DIAG-P9-M59-ABB96-FIX-XB/run-0001/summary.json",
+          "C:/Users/NSDAA/CRYPTO/.cache/p9-m59-prompt-context/.cache/linux-gate/DIAG-P9-M59-ABB96-FIX-XB/run-0001/pytest-B.log"
+        ],
+        "refusal": "Automatic approval review rejected the bounded PowerShell file/empty-directory deletion before process creation: blocked by policy. No more specific reason was returned. No deletion or alternate-mechanism retry performed.",
+        "canonical_diagnostic_metadata_retained_and_unchanged": true
+      },
+      "limits": "Account-free bounded M59 prompt admission DIAG only. No qualification receipt admission, native, full HB1, or Phase9 acceptance; scheme_case_successor.qualified remains false."
+    },
+    "qualified": false,
+    "review_packet_sha256": "bfec7392de804a9b808676bb4b0fb6fb57d4dc1f468b85744474b68f9230498f",
+    "stable_test_result_link": {
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-ABB96-FIX-XB.zip",
+      "member": "linux-gate/run-0001/summary.json",
+      "member_sha256": "5ac7ff0f359909332020b47386bc0199b3d4ef106625868cb29e7a19e7c1fb07"
+    },
+    "test_result_counts": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "inverse_mutant_linux": {
+      "packet": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/m59-vault-inverse-mutant.json",
+      "actual_execution_label": "DIAG-P9-M59-INVERSE-FB84-XB",
+      "outcome": "KILLED_AT_BOTH_EXISTING_PROMPT_BOUNDARIES",
+      "head_before_and_after": "fb84d8b9336ec007c1071a9985b471d129b52a65",
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-INVERSE-FB84-XB.zip",
+      "archive_sha256": "bb047b9109f440646d87b779524604fb7691e5a962dc68987544dc924fd3d1ef",
+      "metadata": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-M59-INVERSE-FB84-XB/diagnostic.json",
+      "metadata_sha256": "80bc227f5379a0671c63601340c702db00be7359d0109a1a61ae59658ce1f74c",
+      "actual_report_counts": {
+        "passed": 21,
+        "failed": 24,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0
+      },
+      "failure_groups": [
+        {
+          "module": "tests/unit/service/test_brain_prompt_vault_path.py",
+          "count": 12,
+          "first_id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-system_text]",
+          "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+          "actual_assertion_lines": [
+            "E   AssertionError: the original production guard admitted a vault path"
+          ]
+        },
+        {
+          "module": "tests/unit/brain/test_runner_prompt_vault_path.py",
+          "count": 12,
+          "first_id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-system_text]",
+          "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+          "actual_assertion_lines": [
+            "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal"
+          ]
+        }
+      ],
+      "passing_control_partition": {
+        "generic_public_path_cases": 6,
+        "existing_runner_secret_shape_cases": 8,
+        "existing_name_redaction_cases": 7,
+        "total": 21,
+        "basis": "Actual five selectors;21 passes and all24 failures confined to the two path-control modules. Existing packet/source parameter counts identify6+8+7 unchanged controls."
+      },
+      "duplicate_case_files": "NOT_REMOVED",
+      "qualification_accepted": false,
+      "native_acceptance": false,
+      "phase_accepted": false
+    }
+  }
+}

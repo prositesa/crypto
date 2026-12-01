@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-management-prerequisite",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-MANAGEMENT-D86697-XB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 615996,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-MANAGEMENT-D86697-XB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-MANAGEMENT-D86697-XB.json",
  "before": {
   "utc": "2026-12-01T09:39:20Z",
   "head": "d86697a4565ce2766067dadc0909d6672d60304f",
@@ -102,5 +102,16 @@
   "tests/unit/trigger/test_plan_vocab.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T13:10:15Z",
+  "head": "d86697a4565ce2766067dadc0909d6672d60304f",
+  "tree": "e42a330b2439ed5d96cc914d5ef3f78c58aea724",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2999,
+  "tracked_index_sha256": "7dc2437b25e216cdbe81967807554e5b1f90a42a9e1f59fec9ff71efb3ac5215"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

@@ -1,0 +1,104 @@
+{
+  "schema": "p10.finbert.position-buffer-compatibility.v1",
+  "status": "HF_STATE_LOADER_ABI_SOURCE_SAVED_EXACT_PUBLISHED_KEY_AND_RUNTIME_STILL_OPEN",
+  "utc": "2026-12-01T13:18:27.571964+00:00",
+  "source_changed": true,
+  "model": {
+    "id": "ProsusAI/finbert",
+    "revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+    "file": "model.safetensors",
+    "bytes": 437965908,
+    "publisher_lfs_sha256": "e5897858ff819aad7629b96ce521ae5477952d03634ef5dd30ed2d76357a9f00",
+    "public_metadata_url": "https://huggingface.co/api/models/ProsusAI/finbert/revision/0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031?blobs=true",
+    "publisher_safetensors_parameter_elements": {
+      "I64": 512,
+      "F32": 109484547
+    },
+    "publisher_total_elements": 109485059,
+    "exact_integer_tensor_key": "UNKNOWN_FROM_APPROVED_PUBLIC_METADATA; dtype counts do not name tensors",
+    "inference": "The512 I64 elements strongly suggest legacy bert.embeddings.position_ids, but that name is not asserted as an observed fact.",
+    "numeric_weight_values_read": false,
+    "model_blob_or_header_acquired": false
+  },
+  "upstream": {
+    "version": "transformers4.57.1",
+    "bert_source": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/bert/modeling_bert.py#L140",
+    "bert_source_sha256": "89e5e5098b98a206c8835c6c00b52b40d6d078a5994c40f300f98173969137c2",
+    "observed": "BertEmbeddings lines142-146 registers position_ids and token_type_ids with persistent=False; they are named buffers but absent from state_dict.",
+    "bert_declared_ignore_patterns": "NONE: inspected BERT source contains no _keys_to_ignore_on_load_* declaration; do not invent a BERT-specific ignored-key allowlist.",
+    "generic_source": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_utils.py#L1375",
+    "generic_source_sha256": "bf1c6b2a43cf7c36fb79f37c981424dd6ae78eb863fcaa5d2a37e76c9828611d",
+    "generic_observed": "_find_missing_and_unexpected_keys lines1400-1403 removes model.named_buffers names from unexpected_keys, explicitly covering nonpersistent buffers; missing learned keys remain reported. Shape errors remain errors unless explicitly ignored.",
+    "state_dict_none_path": "from_pretrained permits explicit state_dict only with pretrained_model_name_or_path=None; no directory/PEFT discovery is needed.",
+    "cpu_no_accelerate_evidence": {
+      "source": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_utils.py",
+      "normal_cpu_default": "get_torch_context_manager_or_global_device lines284-297 returns None when default/context device is ordinary CPU",
+      "accelerate_gate": "lines4802-4808 require Accelerate if device_map is non-None; omitting it avoids this gate in the ordinary CPU worker profile",
+      "actual_parameter_placement": "lines754-755 selects param_device=cpu when device_map is None",
+      "internal_meta_initializer": "integrations/accelerate.py defines its own init_empty_weights from Torch/stdlib; the module name is not a requirement to import external accelerate for default CPU loading",
+      "internal_source": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/integrations/accelerate.py#L37"
+    }
+  },
+  "public_header_metadata_checks": [
+    {
+      "url": "https://huggingface.co/api/models/ProsusAI/finbert/safetensors",
+      "result": "HTTP404"
+    },
+    {
+      "url": "https://huggingface.co/ProsusAI/finbert/blob/0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031/model.safetensors",
+      "result": "HTML metadata page has no position_ids string or tensor offset metadata; no blob resolve/read was attempted"
+    }
+  ],
+  "current_implementation": {
+    "path": "src/trader_lab/finbert.py",
+    "method": "CpuBackend.__init__",
+    "observed": "Verified config plus exact named CPU safetensors state passed to known HF BertForSequenceClassification.from_pretrained(None), no device_map, ignore_mismatched_sizes=False and output_loading_info=True. All4 report fields must be list-valued and empty before model CPU+FP32/eval admission. No manual state key drop or adjacent directory discovery.",
+    "conditional_consequence": "Known nonpersistent buffer compatibility belongs to upstream HF, while real missing/unexpected/mismatched learned weights or load errors remain refused. Exact Prosus tensor key remains UNKNOWN and actual published load remains UNRUN.",
+    "actual_published_state_load": "UNRUN; exact name not confirmed and no runtime/model acquisition was performed"
+  },
+  "licence_and_runtime": "Prosus licence/adoption/acquisition/native runtime and actual state-key loading remain OPEN; this source/API compatibility check clears none of them.",
+  "effects": {
+    "source_edits": true,
+    "package_or_weight_download": false,
+    "model_blob_header_or_numeric_data_read": false,
+    "new_test_or_job": false,
+    "default_enablement": false
+  },
+  "proposed_meaningful_controls_not_run": [
+    {
+      "level": "Existing baseline loader-seam unit control",
+      "case": "Assert None path, exact verified config and exact named state, output_loading_info, FP32, no device_map; require all4 present report lists empty. Each nonempty/missing/wrong-type missing_keys/unexpected_keys/mismatched_keys/error_msgs refuses, and actual load exception remains visible. This proves adapter admission and API wiring only, not upstream tensor compatibility."
+    },
+    {
+      "level": "Actual qualified optional CPU profile; remains UNRUN here",
+      "case": "Use a tiny in-memory literal BERT fixture with3 labels, no downloaded checkpoint. Copy its real state, add the actual named nonpersistent bert.embeddings.position_ids buffer, pass through real HF4.57.1 None/config/state loader and assert complete empty loading report plus CPU/FP32 and learned parameters preserved. No manual state-key dropping. This is actual upstream-buffer compatibility, not a mock claim."
+    },
+    {
+      "level": "Same actual optional CPU profile",
+      "case": "Remove classifier.weight from tiny real state and require rejection based on HF missing_keys; add an unrelated.weight tensor and require unexpected_keys rejection. Wrong classifier-head shape must raise with ignore_mismatched_sizes=False. These guard real learned-weight completeness."
+    },
+    {
+      "level": "Profile ownership",
+      "case": "Run actual CPU-profile test with no external Accelerate installed and no device_map; confirm CPU/FP32. No Windows product tests or new wheel acquisition is authorized/performed by this proposal."
+    }
+  ],
+  "implemented_hf_contract": {
+    "pattern": "Verified BertConfig plus exact named safetensors.load_file(...,device=cpu), then BertForSequenceClassification.from_pretrained(None,config=config,state_dict=state,torch_dtype=float32,local_files_only=True,token=False,trust_remote_code=False,use_safetensors=True,output_loading_info=True,ignore_mismatched_sizes=False). OMIT device_map and any device-placement context. Require full empty loading report, then model.to(device=cpu,dtype=float32), model.eval().",
+    "acceptance": "Require returned missing_keys/unexpected_keys/mismatched_keys/error_msgs to be present lists and all empty, then eval. This allows upstream recognized deterministic buffer compatibility, not arbitrary real missing or mismatched learned weights.",
+    "no_discovery_or_blanket_ignore": "No directory argument, no custom ignored-key list, no source/package edits in this task.",
+    "decision": "Parent authorized bounded implementation in src/trader_lab/finbert.py and direct tests only. Saved source awaits parent commit/Linux affected DIAG; no dependency/asset acquisition or real runtime test was performed.",
+    "no_new_direct_dependencies": "With ordinary CPU default and no device_map/GGUF/quantization/distributed plan, Transformers4.57.1 uses CPU placement without external Accelerate; do not add an Accelerate dependency for this FinBERT repair."
+  },
+  "saved_direct_controls": {
+    "source_files": [
+      "src/trader_lab/finbert.py",
+      "tests/unit/intel/test_news_sentiment.py"
+    ],
+    "library_abi": "Assert None/config/exact-state/no device_map/FP32 and unchanged known buffer+learned marker payload; this spy does not claim actual HF tensor compatibility.",
+    "report_cases": "12 combinations: each of missing_keys/unexpected_keys/mismatched_keys/error_msgs absent, nonempty or false-valued nonlist; each refuses before eval.",
+    "exception_cases": "2 combinations: exact safetensors state loader and HF model loader propagate their original error before eval.",
+    "prior_controls": "Selection/deadline/cancellation/completed-audit prefix byte-preserved; root uncommitted module header preserved.",
+    "verification": "Ruff format/check, strict mypy2files, AST/UTF8/whitespace GREEN. No Windows product tests, jobs, index or commit.",
+    "actual_tiny_hf_or_published_model": "OPEN optional-profile qualification; no skipped/fake-availability runtime tests added."
+  }
+}

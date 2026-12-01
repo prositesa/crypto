@@ -1,0 +1,305 @@
+{
+  "schema": "p10.model-behavioral-mutations.v1",
+  "status": "TWO_DIAG_KILLS_ARCHIVED_CLEANED_NONQUALIFYING",
+  "control_commit": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "control_tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+  "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+  "owner": {
+    "assistant": "/root/p10_first_failure",
+    "session": "e4de",
+    "machine": "win-naji",
+    "authority": "Parent root explicitly authorized PREPARE ONLY two approved diagnostic mutants",
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "control_commit": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+    "owned_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf",
+    "owned_worktrees": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf\\finbert-late-audit-e4de",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf\\chronos-late-result-e4de"
+    ],
+    "preserved_local_refs": [
+      "codex/p10-mut-finbert-late-audit-c4caf-e4de",
+      "codex/p10-mut-chronos-late-result-c4caf-e4de"
+    ],
+    "cleanup": "Parent official qualification functions only after observed results/archive verification; preserve diagnostic branch refs"
+  },
+  "execution": {
+    "mode": "DIAG",
+    "architecture": "x86",
+    "started": true,
+    "control_a_b_green_confirmed_by_root": false,
+    "actual_failure_fingerprints": {
+      "finbert-late-audit": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7",
+      "chronos-late-result": "e18783e09675042f938429cdd457528463af25904b2de236749869d2641c0d2f"
+    },
+    "selected_controls_green_confirmed_by_root": true,
+    "original_r2_overall_green": false,
+    "authorization": "Root explicitly authorized only two x86 DIAG runs after selected-control association; full R2 stays RED",
+    "all_jobs_terminal": true,
+    "phase_accepted": false,
+    "jobs_started": 2,
+    "control_a_b_green_scope": "Original overall R2 A/B remain RED; only the selected late-case controls are confirmed GREEN and authorize the two DIAG runs.",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING"
+  },
+  "mutants": [
+    {
+      "id": "finbert-late-audit",
+      "status": "KILLED_EXPECTED_ASSERTION_ARCHIVED_CLEANED",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf\\finbert-late-audit-e4de",
+      "branch": "codex/p10-mut-finbert-late-audit-c4caf-e4de",
+      "commit": "6973f33871cf4dffa274d04f09dd03184d8806cb",
+      "parent": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+      "tree": "48a9c446ddf8683dd346efb8372a3e1c3fb46553",
+      "source_file": "src/trader/intel/news_sentiment.py",
+      "source_before_sha256": "658d913bab3219ca64d589c52c9258420d52ea2e10079e2975b7c1e74a5fccb0",
+      "source_after_sha256": "1b0f85e9885574331edcd2e207ae79af556c786e79c2e7d035a69c32ceaac4ba",
+      "source_before_blob": "cab0c6e378bca54c63d7055eb8c2bd988024beba",
+      "source_after_blob": "da9a7351dae994d4af01c94533974a2360b07d55",
+      "test_file": "tests/unit/intel/test_news_sentiment.py",
+      "test_sha256_unchanged": "ad3adc7ca7b1ac0f53e45d9125d99592e710bbc704fe69883193d45906e67856",
+      "test_blob_unchanged": "8c89ee349905acf0341a254944142ff36ae34b3a",
+      "selector": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline",
+      "exact_edits": [
+        {
+          "before": "                    late_observations.append(attempt.late_observation)",
+          "after": "                    pass"
+        }
+      ],
+      "diff_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf\\finbert-late-audit.diff",
+      "diff_sha256": "17a9eb5d15b57a28d78dba2425fa747798e65562e179b1f2f24256afc1b775ca",
+      "expected_semantic_failure": "Assertion at test line284: len(result.late_observations) is0, expected1; completed/delivery/accepted remain empty",
+      "historical_association": "Restores actual reviewed loss of returned late completed work",
+      "only_intended_source_changed": true,
+      "tests_unchanged": true,
+      "worktree_clean_after_commit": true,
+      "ast_syntax_checked": true,
+      "actual_job": {
+        "label": "MUT-P10-FINBERT-LATE-C4-XB",
+        "target": "x86",
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+        "selector": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline",
+        "state": "TERMINAL",
+        "exit": 1
+      },
+      "actual_failure_fingerprint": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-FINBERT-LATE-C4-XB.zip",
+      "archive_sha256": "0f48715ff01f0660a35a7de02fcb911a830e1825332af5e8aad4d81c48f2d54f",
+      "raw_log_member": "linux-gate/run-0001/pytest-B.log",
+      "raw_log_sha256": "fdd0d4d61cc58c4c862a8434d0484b136b67df4e2e7d1e1cbb204d7a2bcb0c41",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline",
+            "kind": "failed",
+            "fingerprint": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7",
+            "lines": [
+              "E   assert 0 == 1",
+              "E    +  where 0 = len(())",
+              "E    +    where () = <trader.intel.news_sentiment.NewsFilterBatch object at 0x?>.late_observations"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "worktree_removed": true,
+      "branch_ref_preserved": true
+    },
+    {
+      "id": "chronos-late-result",
+      "status": "KILLED_EXPECTED_ASSERTION_ARCHIVED_CLEANED",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf\\chronos-late-result-e4de",
+      "branch": "codex/p10-mut-chronos-late-result-c4caf-e4de",
+      "commit": "56d5229d3b1fedb5686a2332534c58e3d3572c84",
+      "parent": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+      "tree": "6094566ead2372ab6196f0ae03521a3d4ce1e393",
+      "source_file": "src/trader/intel/chronos.py",
+      "source_before_sha256": "0cab4369f9299c584271479ab93a2c80ac4a940002cbb81b21bf60c7dbc32474",
+      "source_after_sha256": "bdabe08f8f6bcc36cd7b949706de2af6485f7af77b2f8a2cc3afd84e54b13312",
+      "source_before_blob": "acbf5724d7642ec29bbd43d91c1c301c124f3452",
+      "source_after_blob": "1d9a5a7166c859c5c3978193b39ce8e08be01dc7",
+      "test_file": "tests/unit/intel/test_chronos.py",
+      "test_sha256_unchanged": "dfdb0e02b7e040a37433ef94e25a175f921f291106fc900fffc363bebec38ca7",
+      "test_blob_unchanged": "22561abe9edf9f7b8a8546a707fb954f1df8639b",
+      "selector": "tests/unit/intel/test_chronos.py::test_late_completion_is_retained_with_its_original_deadline",
+      "exact_edits": [
+        {
+          "before": "                else ForecastStatus.LATE,",
+          "after": "                else ForecastStatus.EXPIRED,"
+        },
+        {
+          "before": "                forecast=forecast,",
+          "after": "                forecast=forecast if end < request.deadline_monotonic_ns else None,"
+        }
+      ],
+      "diff_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\model-mutations-c4caf\\chronos-late-result.diff",
+      "diff_sha256": "71368c8b245fed668f311d9989c6d7a538ae3bb62d90081dad41ccb6c9ddd4b2",
+      "expected_semantic_failure": "Assertion at test line87: ForecastStatus.EXPIRED is not ForecastStatus.LATE; exact original deadline100 and ticks1,2,100",
+      "historical_association": "Declared late-result retention sensitivity; not attributed to an observed historical Chronos defect",
+      "only_intended_source_changed": true,
+      "tests_unchanged": true,
+      "worktree_clean_after_commit": true,
+      "ast_syntax_checked": true,
+      "actual_job": {
+        "label": "MUT-P10-CHRONOS-LATE-C4-XB",
+        "target": "x86",
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+        "selector": "tests/unit/intel/test_chronos.py::test_late_completion_is_retained_with_its_original_deadline",
+        "state": "TERMINAL",
+        "exit": 1
+      },
+      "actual_failure_fingerprint": "e18783e09675042f938429cdd457528463af25904b2de236749869d2641c0d2f",
+      "identity_before_run": {
+        "utc": "2026-12-01T12:32:35Z",
+        "head": "56d5229d3b1fedb5686a2332534c58e3d3572c84",
+        "tree": "6094566ead2372ab6196f0ae03521a3d4ce1e393",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2799,
+        "tracked_index_sha256": "ffe7e347f8c1c16f27c7fa5470eb6cdc2ae636e8a3ac7c5c43c9b85dd8ac83ce"
+      },
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-CHRONOS-LATE-C4-XB.zip",
+      "archive_sha256": "3aea442f753098552134ddb53654ad1db9f99ce2bf2466350772b12756285712",
+      "raw_log_member": "linux-gate/run-0001/pytest-B.log",
+      "raw_log_sha256": "b101003c68f7e6ee6711310b44e11a5a1417da8076cbb466c39c015f242ed7c5",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/intel/test_chronos.py::test_late_completion_is_retained_with_its_original_deadline",
+            "kind": "failed",
+            "fingerprint": "e18783e09675042f938429cdd457528463af25904b2de236749869d2641c0d2f",
+            "lines": [
+              "E   AssertionError: assert <ForecastStatus.EXPIRED: 'EXPIRED'> is <ForecastStatus.LATE: 'LATE'>",
+              "E    +  where <ForecastStatus.EXPIRED: 'EXPIRED'> = ForecastOutcome(status=<ForecastStatus.EXPIRED: 'EXPIRED'>, request=ChronosRequest(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ALTUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, timeframe=<Timeframe.M1: '1m'>, cycle_ref='cycle-example', as_of_exch_ms=179999, cutoff_utc_ns=300, deadline_monotonic_ns=100,",
+              "E    +  and   <ForecastStatus.LATE: 'LATE'> = ForecastStatus.LATE"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "worktree_removed": true,
+      "branch_ref_preserved": true
+    }
+  ],
+  "selected_control_association": {
+    "status": "SELECTED_CONTROLS_GREEN_CONFIRMED_BY_ROOT",
+    "association_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-evidence-association-current.json",
+    "association_sha256": "afb0cfde0938d3ec964a826312169132919417f647fc2d22e023508bee8d18c0",
+    "original_r2_overall": "RED: R2 B1637PASS/3FAIL and A67PASS/1FAIL remain RED",
+    "supporting_runs": [
+      {
+        "label": "QUAL-P10-MODELS-R2-XB",
+        "status": "RED",
+        "head": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+        "tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+        "base": "30f39c8d159241831856aff90473906471ace86c",
+        "required": [
+          "tests/architecture",
+          "tests/unit/domain/test_chronos_forecast.py",
+          "tests/unit/domain/test_news_sentiment.py",
+          "tests/unit/intel/test_chronos.py",
+          "tests/unit/intel/test_news_sentiment.py"
+        ],
+        "target": "x86",
+        "outcomes": {
+          "failed": 3,
+          "passed": 1637
+        },
+        "deselected": 0,
+        "skips": {},
+        "failures": [
+          {
+            "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+            "fingerprint": "14184c5dc3be816d179bfc70ecd6e2b21beb54659ba5adeaadfd4acbacf3d00b"
+          },
+          {
+            "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+            "fingerprint": "e4590b313d6b52a456cfaa86796ba3b659240422ba17159ed2ef1f791f4bdc60"
+          },
+          {
+            "id": "tests/unit/domain/test_news_sentiment.py::test_invalid_backend_numbers_remain_visible[bad2]",
+            "fingerprint": "4dc9261f51efe5aaf48f9bb778215e8b46a13b212d8d432cbb01b5131b2f1584"
+          }
+        ],
+        "archive_sha256": "36e59ddd4c039cef26e05d1b9c491b0f40cf8cb697ed18912c705c725c41e783",
+        "result_sha256": "93b2ed23f1b9f4d7a9d34aefbad05c6634b0f1fe8d53468af272ebe5caee0279",
+        "receipt_sha256": "9b425800e2d4c08887e603b4d57d87d353606aba16bbb9bb521c1216737a6d16",
+        "raw_log_member": "linux-gate/run-0001/pytest-B.log",
+        "raw_log_sha256": "c22aa03a611d4b662502a9334ad186b1a68b909f5d435f3075b8a3e240957fbf",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_worktree_removed": true
+      },
+      {
+        "label": "QUAL-P10-NEWS-MESSAGE-R3-XA",
+        "status": "GREEN",
+        "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+        "tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+        "base": "30f39c8d159241831856aff90473906471ace86c",
+        "required": [
+          "tests/unit/domain/test_news_sentiment.py",
+          "tests/unit/intel/test_chronos.py",
+          "tests/unit/intel/test_news_sentiment.py",
+          "tests/unit/scanner/test_talib_comparison.py"
+        ],
+        "target": "x86",
+        "outcomes": {
+          "passed": 105
+        },
+        "deselected": 0,
+        "skips": {},
+        "failures": [],
+        "archive_sha256": "bf52d9e6ffe7d796cba519e6ca76f708c0ec9ffbd190f2fc8c459d0df8290910",
+        "result_sha256": "2fe919ebff8b35e591ba579c544ed0136a46162a9e50e9a6357a4cdfc30aeec3",
+        "receipt_sha256": "5d4733bb16873907200365fdfdcd593759b4ae09f3227833fb4d504b60bd9a8c",
+        "raw_log_member": "linux-gate/run-0001/pytest-A.log",
+        "raw_log_sha256": "3b1ed44646192c8eb48be975a947b8df1df9388a482217662eea9d5207cd21c5",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_worktree_removed": true
+      },
+      {
+        "label": "QUAL-P10-NEWS-MESSAGE-R3-XB",
+        "status": "GREEN",
+        "head": "ec48fc4a9cb334fa599d895519da417e99f62668",
+        "tree": "d7b7cc54849078f399de39ff679ca61da095ec46",
+        "base": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+        "required": [
+          "tests/unit/domain/test_news_sentiment.py",
+          "tests/unit/intel/test_news_sentiment.py"
+        ],
+        "target": "x86",
+        "outcomes": {
+          "passed": 41
+        },
+        "deselected": 0,
+        "skips": {},
+        "failures": [],
+        "archive_sha256": "b21017a6050b5724bb94bb7ebec2a04d1d119872fa30afb6bf629b97175035b5",
+        "result_sha256": "a9a649a343905c17eda124dc3644804514db7ee900f8bea22c6d8ea04afe6747",
+        "receipt_sha256": "f851dd45c8b57bd472a1db12829b35e5f5cbda4ae39f1a7b9ed2f9692959e4c4",
+        "raw_log_member": "linux-gate/run-0001/pytest-B.log",
+        "raw_log_sha256": "f0776d48c37c095f339324b9407580d70f933817d41763790ded999c11087c68",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_worktree_removed": true
+      }
+    ],
+    "unchanged_intel_test_and_cpu_source_bytes": true,
+    "later_domain_change": "ec48 only unrelated expected-domain-error-message helper; no ownership of old receipts transferred to later heads",
+    "meaning": "Chosen original late-control cases passed complete/unskipped; this authorizes exactly two diagnostic mutants, not phase/overall qualification"
+  },
+  "optional_runtime_owner_contract": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\optional-runtime-owner-contract.json",
+    "sha256": "e3266e5a10351cb744042aa1edb8fa553b8665fb826c294107d90d7ce93b86fa",
+    "status": "OPEN_READ_ONLY_PROPOSAL_NOT_IMPLEMENTED"
+  },
+  "updated_utc": "2026-12-01T12:35:33.638104+00:00"
+}

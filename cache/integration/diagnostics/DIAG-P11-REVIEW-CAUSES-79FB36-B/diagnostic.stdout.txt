@@ -1,0 +1,249 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/position/test_review_bridge.py::test_waiting_for_one_apply_does_not_block_an_unrelated_trade tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision
+FFFFFFFFF.FF.                                                            [100%]
+=================================== FAILURES ===================================
+_________ test_waiting_for_one_apply_does_not_block_an_unrelated_trade _________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/position/test_review_bridge.py", line 749, in test_waiting_for_one_apply_does_not_block_an_unrelated_trade
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/position/test_review_bridge.py", line 727, in scenario
+  |     async with asyncio.TaskGroup() as tasks:
+  |                ~~~~~~~~~~~~~~~~~^^
+  |   File "/usr/local/lib/python3.14/asyncio/taskgroups.py", line 72, in __aexit__
+  |     return await self._aexit(et, exc)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/taskgroups.py", line 174, in _aexit
+  |     raise BaseExceptionGroup(
+  |     ...<2 lines>...
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/position/test_review_bridge.py", line 739, in scenario
+    |     assert await entered.get() == "unrelated_apply"
+    | AssertionError: assert 'scheduler_checkpoint' == 'unrelated_apply'
+    |   
+    |   - unrelated_apply
+    |   + scheduler_checkpoint
+    +------------------------------------
+_ test_apply_admission_receives_and_enforces_the_original_prepared_deadline[False] _
+tests/unit/position/test_review_bridge.py:797: in test_apply_admission_receives_and_enforces_the_original_prepared_deadline
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_review_bridge.py:795: in scenario
+    assert received == [original_deadline]
+E   assert [None] == [1760003720000000000]
+E     
+E     At index 0 diff: None != 1760003720000000000
+E     
+E     Full diff:
+E       [
+E     -     1760003720000000000,
+E     +     None,
+E       ]
+_ test_apply_admission_receives_and_enforces_the_original_prepared_deadline[True] _
+tests/unit/position/test_review_bridge.py:797: in test_apply_admission_receives_and_enforces_the_original_prepared_deadline
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_review_bridge.py:794: in scenario
+    assert port.calls == ([] if at_deadline else [delivery.delivery_ref])
+E   AssertionError: assert ['rvd_S3JNBWQMSAFPVDC6C4PC1YC1EP'] == []
+E     
+E     Left contains one more item: 'rvd_S3JNBWQMSAFPVDC6C4PC1YC1EP'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'rvd_S3JNBWQMSAFPVDC6C4PC1YC1EP',
+E     + ]
+_ test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-False] _
+tests/unit/position/test_review_due.py:570: in test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_review_due.py:565: in scenario
+    assert getattr(batch, "wake_reasons", None) == ((wake or ReviewWake.PERIODIC,),), (
+E   AssertionError: the producer lost the original routine/event routing cause
+E   assert None == ((<ReviewWake.PERIODIC: 'PERIODIC'>,),)
+E    +  where None = getattr(ReviewBatch(batch_ref='rvb_DC95P4BJH753ASFASJ7C7PFA52', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=57600000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), cluster=ClusterPolicy(auto_reduce=False), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, state=ManageState(quantity=Decimal('10.000'), stop=Decimal('98.00'), best_mark=Decimal('100.00'), best_at_ns=1760000000000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760057600000000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), fast_entry=False, closed=False),), purpose=<ReviewPurpose.MANAGE: 'MANAGE'>, created_ns=1760014400000000000, deadline_ns=1760014520000000000), 'wake_reasons', None)
+_ test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-True] _
+tests/unit/position/test_review_due.py:570: in test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_review_due.py:565: in scenario
+    assert getattr(batch, "wake_reasons", None) == ((wake or ReviewWake.PERIODIC,),), (
+E   AssertionError: the producer lost the original routine/event routing cause
+E   assert None == ((<ReviewWake.PERIODIC: 'PERIODIC'>,),)
+E    +  where None = getattr(ReviewBatch(batch_ref='rvb_DS5645D4KQE1E4NTHZ102623BM', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=57600000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), cluster=ClusterPolicy(auto_reduce=False), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, state=ManageState(quantity=Decimal('10.000'), stop=Decimal('98.00'), best_mark=Decimal('100.00'), best_at_ns=1760000000000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760057600000000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), fast_entry=True, closed=False),), purpose=<ReviewPurpose.MANAGE: 'MANAGE'>, created_ns=1760018000000000000, deadline_ns=1760018120000000000), 'wake_reasons', None)
+_ test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-False] _
+tests/unit/position/test_review_due.py:570: in test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_review_due.py:565: in scenario
+    assert getattr(batch, "wake_reasons", None) == ((wake or ReviewWake.PERIODIC,),), (
+E   AssertionError: the producer lost the original routine/event routing cause
+E   assert None == ((<ReviewWake.BTC_SHOCK: 'BTC_SHOCK'>,),)
+E    +  where None = getattr(ReviewBatch(batch_ref='rvb_7M7NECNQ2N7TMTEHR5YD1KMRF8', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=57600000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), cluster=ClusterPolicy(auto_reduce=False), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, state=ManageState(quantity=Decimal('10.000'), stop=Decimal('98.00'), best_mark=Decimal('100.00'), best_at_ns=1760000000000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760057600000000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), fast_entry=False, closed=False),), purpose=<ReviewPurpose.MANAGE: 'MANAGE'>, created_ns=1760014400000000000, deadline_ns=1760014520000000000), 'wake_reasons', None)
+_ test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-True] _
+tests/unit/position/test_review_due.py:570: in test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_review_due.py:565: in scenario
+    assert getattr(batch, "wake_reasons", None) == ((wake or ReviewWake.PERIODIC,),), (
+E   AssertionError: the producer lost the original routine/event routing cause
+E   assert None == ((<ReviewWake.BTC_SHOCK: 'BTC_SHOCK'>,),)
+E    +  where None = getattr(ReviewBatch(batch_ref='rvb_Z6P89BQSJWE1YCGC0J41KM65AM', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=57600000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), cluster=ClusterPolicy(auto_reduce=False), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, state=ManageState(quantity=Decimal('10.000'), stop=Decimal('98.00'), best_mark=Decimal('100.00'), best_at_ns=1760000000000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760057600000000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), fast_entry=True, closed=False),), purpose=<ReviewPurpose.MANAGE: 'MANAGE'>, created_ns=1760018000000000000, deadline_ns=1760018120000000000), 'wake_reasons', None)
+_______ test_exact_exit_quantities_do_not_depend_on_ambient_precision[6] _______
+tests/unit/position/test_manage_record.py:491: in test_exact_exit_quantities_do_not_depend_on_ambient_precision
+    observation = replace(
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:14: in __init__
+    ???
+src/trader_domain/manage_record.py:185: in __post_init__
+    self._check_fills()
+src/trader_domain/manage_record.py:232: in _check_fills
+    raise ValueError("the exit fills close exactly the entry quantity")
+E   ValueError: the exit fills close exactly the entry quantity
+______ test_exact_exit_quantities_do_not_depend_on_ambient_precision[28] _______
+tests/unit/position/test_manage_record.py:491: in test_exact_exit_quantities_do_not_depend_on_ambient_precision
+    observation = replace(
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:14: in __init__
+    ???
+src/trader_domain/manage_record.py:185: in __post_init__
+    self._check_fills()
+src/trader_domain/manage_record.py:232: in _check_fills
+    raise ValueError("the exit fills close exactly the entry quantity")
+E   ValueError: the exit fills close exactly the entry quantity
+_________ test_funding_amounts_remain_exact_under_ambient_precision[6] _________
+tests/unit/position/test_manage_record.py:519: in test_funding_amounts_remain_exact_under_ambient_precision
+    assert [(item.paid, item.received) for item in fields.exit.funding] == [(amount, amount)], (
+E   AssertionError: ambient Decimal context rounded recorded funding
+E   assert [(Decimal('0.123457'), Decimal('0.123457'))] == [(Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))]
+E     
+E     At index 0 diff: (Decimal('0.123457'), Decimal('0.123457')) != (Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))
+E     
+E     Full diff:
+E       [
+E           (
+E     -         Decimal('0.123456789012345678901234567890'),
+E     -         Decimal('0.123456789012345678901234567890'),
+E     +         Decimal('0.123457'),
+E     +         Decimal('0.123457'),
+E           ),
+E       ]
+________ test_funding_amounts_remain_exact_under_ambient_precision[28] _________
+tests/unit/position/test_manage_record.py:519: in test_funding_amounts_remain_exact_under_ambient_precision
+    assert [(item.paid, item.received) for item in fields.exit.funding] == [(amount, amount)], (
+E   AssertionError: ambient Decimal context rounded recorded funding
+E   assert [(Decimal('0.1234567890123456789012345679'), Decimal('0.1234567890123456789012345679'))] == [(Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))]
+E     
+E     At index 0 diff: (Decimal('0.1234567890123456789012345679'), Decimal('0.1234567890123456789012345679')) != (Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))
+E     
+E     Full diff:
+E       [
+E           (
+E     -         Decimal('0.123456789012345678901234567890'),
+E     ?                                               - -
+E     +         Decimal('0.1234567890123456789012345679'),
+E     -         Decimal('0.123456789012345678901234567890'),
+E     ?                                               - -
+E     +         Decimal('0.1234567890123456789012345679'),
+E           ),
+E       ]
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_review_bridge.py::test_waiting_for_one_apply_does_not_block_an_unrelated_trade
+FAILED tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline[False]
+FAILED tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline[True]
+FAILED tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-False]
+FAILED tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-True]
+FAILED tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-False]
+FAILED tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-True]
+FAILED tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision[6]
+FAILED tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision[28]
+FAILED tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision[6]
+FAILED tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision[28]
+11 failed, 2 passed in 2.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:49:25.090957+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102072, "steps": {"snapshot": {"exit": 0, "seconds": 74.5, "tail": "{\"files\": 2868, \"directories\": 215, \"skipped\": 0}", "files": 2868, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_review_bridge.py::test_waiting_for_one_apply_does_not_block_an_unrelated_trade", "kind": "failed", "fingerprint": "6402eab430f79d13e12cde82957f1672f65f865b47f1176b4639cab1a822c7a3", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/position/test_review_bridge.py\", line N, in test_waiting_for_one_apply_does_not_block_an_unrelated_trade", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/position/test_review_bridge.py\", line N, in scenario", "  |     async with asyncio.TaskGroup() as tasks:", "  |                ~~~~~~~~~~~~~~~~~^^", "  |   File \"/usr/local/lib/python3.14/asyncio/taskgroups.py\", line N, in __aexit__", "  |     return await self._aexit(et, exc)", "  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/taskgroups.py\", line N, in _aexit", "  |     raise BaseExceptionGroup(", "  |     ...<2 lines>...", "  |     ) from None", "  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/position/test_review_bridge.py\", line N, in scenario", "    |     assert await entered.get() == \"unrelated_apply\"", "    | AssertionError: assert 'scheduler_checkpoint' == 'unrelated_apply'", "    |", "    |   - unrelated_apply", "    |   + scheduler_checkpoint", "    +------------------------------------"]}, {"id": "tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline[False]", "kind": "failed", "fingerprint": "21073bd3b17753b845b782359019a4dae218d3e71fd9cd2cc4e297f2624b9f94", "lines": ["E   assert [None] == [1760003720000000000]", "E", "E     At index 0 diff: None != 1760003720000000000", "E", "E     Full diff:", "E       [", "E     -     1760003720000000000,", "E     +     None,", "E       ]"]}, {"id": "tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline[True]", "kind": "failed", "fingerprint": "5386fbb3d988abd7011256cf0d575a692406c1e908436d4abb370a03826e2e19", "lines": ["E   AssertionError: assert ['rvd_S3JNBWQMSAFPVDC6C4PC1YC1EP'] == []", "E", "E     Left contains one more item: 'rvd_S3JNBWQMSAFPVDC6C4PC1YC1EP'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'rvd_S3JNBWQMSAFPVDC6C4PC1YC1EP',", "E     + ]"]}, {"id": "tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-False]", "kind": "failed", "fingerprint": "5c244224d95b7eb93c1d293fbc1ec97f89e68d4f73f37528ebef795962d1d738", "lines": ["E   AssertionError: the producer lost the original routine/event routing cause", "E   assert None == ((<ReviewWake.PERIODIC: 'PERIODIC'>,),)", "E    +  where None = getattr(ReviewBatch(batch_ref='rvb_DC95P4BJH753ASFASJ7C7PFA52', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('"]}, {"id": "tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-True]", "kind": "failed", "fingerprint": "e9251073de6f5164553b1d2231bddcb868d3eaff93bf5fc09adb81bc7fc5a4d8", "lines": ["E   AssertionError: the producer lost the original routine/event routing cause", "E   assert None == ((<ReviewWake.PERIODIC: 'PERIODIC'>,),)", "E    +  where None = getattr(ReviewBatch(batch_ref='rvb_DS5645D4KQE1E4NTHZ102623BM', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('"]}, {"id": "tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-False]", "kind": "failed", "fingerprint": "8060c732210618256cb32eb852a90dd04616afd95578746174a3564d7c940a4a", "lines": ["E   AssertionError: the producer lost the original routine/event routing cause", "E   assert None == ((<ReviewWake.BTC_SHOCK: 'BTC_SHOCK'>,),)", "E    +  where None = getattr(ReviewBatch(batch_ref='rvb_7M7NECNQ2N7TMTEHR5YD1KMRF8', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('"]}, {"id": "tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-True]", "kind": "failed", "fingerprint": "173aabdf7be99c22f2dcee9fdb9b25f577b6a3e1af17444fcab9d8b9521f6aff", "lines": ["E   AssertionError: the producer lost the original routine/event routing cause", "E   assert None == ((<ReviewWake.BTC_SHOCK: 'BTC_SHOCK'>,),)", "E    +  where None = getattr(ReviewBatch(batch_ref='rvb_Z6P89BQSJWE1YCGC0J41KM65AM', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('"]}, {"id": "tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision[6]", "kind": "failed", "fingerprint": "3469858c67a45cb3cd69c78a894c7125dd9afbc4571382c776c864e025219595", "lines": ["E   ValueError: the exit fills close exactly the entry quantity"]}, {"id": "tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision[28]", "kind": "failed", "fingerprint": "3469858c67a45cb3cd69c78a894c7125dd9afbc4571382c776c864e025219595", "lines": ["E   ValueError: the exit fills close exactly the entry quantity"]}, {"id": "tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision[6]", "kind": "failed", "fingerprint": "59ab6b63a236b008cc22bc5450303d5cb47a9a8c4ff40421668cb3ece41b8db7", "lines": ["E   AssertionError: ambient Decimal context rounded recorded funding", "E   assert [(Decimal('0.123457'), Decimal('0.123457'))] == [(Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))]", "E", "E     At index 0 diff: (Decimal('0.123457'), Decimal('0.123457')) != (Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))", "E", "E     Full diff:", "E       [", "E           (", "E     -         Decimal('0.123456789012345678901234567890'),", "E     -         Decimal('0.123456789012345678901234567890'),", "E     +         Decimal('0.123457'),", "E     +         Decimal('0.123457'),", "E           ),", "E       ]"]}, {"id": "tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision[28]", "kind": "failed", "fingerprint": "da8b9589c9722697f4a2acf6a83e36df8aa0cd10227a10bb92e41925a33ab1df", "lines": ["E   AssertionError: ambient Decimal context rounded recorded funding", "E   assert [(Decimal('0.1234567890123456789012345679'), Decimal('0.1234567890123456789012345679'))] == [(Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))]", "E", "E     At index 0 diff: (Decimal('0.1234567890123456789012345679'), Decimal('0.1234567890123456789012345679')) != (Decimal('0.123456789012345678901234567890'), Decimal('0.123456789012345678901234567890'))", "E", "E     Full diff:", "E       [", "E           (", "E     -         Decimal('0.123456789012345678901234567890'),", "E     ?                                               - -", "E     +         Decimal('0.1234567890123456789012345679'),", "E     -         Decimal('0.123456789012345678901234567890'),", "E     ?                                               - -", "E     +         Decimal('0.1234567890123456789012345679'),", "E           ),", "E       ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_review_bridge.py::test_waiting_for_one_apply_does_not_block_an_unrelated_trade
+  - failed: tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline[False]
+  - failed: tests/unit/position/test_review_bridge.py::test_apply_admission_receives_and_enforces_the_original_prepared_deadline[True]
+  - failed: tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-False]
+  - failed: tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[None-True]
+  - failed: tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-False]
+  - failed: tests/unit/position/test_review_due.py::test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared[BTC_SHOCK-True]
+  - failed: tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision[6]
+  - failed: tests/unit/position/test_manage_record.py::test_exact_exit_quantities_do_not_depend_on_ambient_precision[28]
+  - failed: tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision[6]
+  - failed: tests/unit/position/test_manage_record.py::test_funding_amounts_remain_exact_under_ambient_precision[28]
+RED DIAG-P11-REVIEW-CAUSES-79FB36-B: pytest-B: 12 finding(s)

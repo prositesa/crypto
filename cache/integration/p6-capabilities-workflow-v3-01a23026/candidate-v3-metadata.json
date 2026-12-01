@@ -1,0 +1,14 @@
+{
+  "base_sha256": {
+    "qualify.py": "d92599d56039a44d7abdea6d756b6e09bee3d47d1db3fc6002819ee97828ff53",
+    "run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e"
+  },
+  "candidate_sha256": {
+    "qualify.py": "e31befe4069c5c29c6bd80e1b793143320d9ebf3d1ed55d8cf7dd87651b0d53c",
+    "run_with_receipt.py": "26590682d23929983e344128b7267cc5c6f64023b7d0e7b3db2adfa3f2dead15",
+    "control_p6_native_workflow.py": "57c261cd3c9168815c15b6d188f07890ee94fc30f8255ed07eba195bec276bbd"
+  },
+  "patch_sha256": "1c1057db9f9c522df02d7dea4dbb2446a98d509e6825f1d58dd53e917a37afa3",
+  "scope": "P6 diagnostic only; no qualifying acceptance; candidate only",
+  "verification": "py_compile, Ruff F, embedded gate stub compile and git apply --check; no Linux execution"
+}

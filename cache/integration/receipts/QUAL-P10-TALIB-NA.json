@@ -1,0 +1,71 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-TALIB-NA",
+ "label": "QUAL-P10-TALIB-NA",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P10-TALIB-NA",
+  "--target",
+  "test2",
+  "--",
+  "tests/unit/scanner/test_talib_comparison.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T12:31:58Z",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "9fedcc4fb5929ed407b050a29c220ce073568866b0e0b4926af45c72918d59e8"
+ },
+ "after": {
+  "utc": "2026-12-01T12:32:30Z",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "9fedcc4fb5929ed407b050a29c220ce073568866b0e0b4926af45c72918d59e8"
+ },
+ "scope": {
+  "base": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scanner/test_talib_comparison.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scanner/test_talib_comparison.py"
+   ],
+   "required": [
+    "tests/unit/scanner/test_talib_comparison.py"
+   ],
+   "pregate_stdout_sha256": "1b0549ebdd35e503538f3acac69130b2bb4da2cf547b4820e1bca19d8730d81e",
+   "source_head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+   "source_tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P10-TALIB-NA: router pytest-A: strict checks passed; pytest-A {'passed': 37}; .cache/linux-gate/QUAL-P10-TALIB-NA/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 58280
+}

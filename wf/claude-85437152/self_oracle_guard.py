@@ -8,12 +8,15 @@ Scope (user decision LEGENDARY-HOME-ROUTER-20261120, removal 3): the 'unpinned s
 finding covers only financial values and hard limits: a constant whose UPPER name holds a
 financial/limit word of FINANCIAL_WORDS as a whole underscore-separated word (plural allowed), or
 that is defined in a financial module (financial_module). Every other constant is out of scope.
-The fixture-size check is unchanged. findings(in_scope=...) exists only for the selfcheck: it
+Statically proved symbolic string Enum/StrEnum codes are not amounts, including their serialized
+value/name. Numeric members and numeric-looking strings remain guarded. The fixture-size check
+is unchanged. findings(in_scope=...) exists only for the selfcheck: it
 replays the pin machinery over every constant and runs the scope mutants.
 """
 import ast
 import hashlib
 import re
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 PROJECT_ROOTS = {"scripts", "deploy", "trader", "trader_domain", "trader_harness", "trader_safebox"}
@@ -238,45 +241,33 @@ def findings(source, path, added=None, read_module=None, in_scope=financial_scop
             return None
         return ref if member in members else None
 
-    def enum_identity_use(node):
-        parent = parents.get(node)
-        if isinstance(parent, ast.Compare):
-            return all(isinstance(op, (ast.Is, ast.IsNot)) for op in parent.ops)
-        # A literal parametrization column may carry identity values when every use of
-        # that exact test parameter is an `is` comparison, never `.value` or equality.
-        current = node
-        while current in parents:
-            current = parents[current]
-            if not isinstance(current, ast.Call) or not isinstance(current.func, ast.Attribute) or current.func.attr != "parametrize" or len(current.args) < 2:
-                continue
-            try:
-                labels = ast.literal_eval(current.args[0])
-            except (ValueError, TypeError):
-                return False
-            labels = [x.strip() for x in labels.split(",")] if isinstance(labels, str) else labels
-            rows = current.args[1]
-            if not isinstance(labels, (tuple, list)) or not isinstance(rows, (ast.List, ast.Tuple)):
-                return False
-            column = None
-            for row in rows.elts:
-                cells = row.elts if isinstance(row, (ast.Tuple, ast.List)) else [row]
-                for pos, cell in enumerate(cells):
-                    if any(child is node for child in ast.walk(cell)):
-                        column = pos
-            target = parents.get(current)
-            if column is None or column >= len(labels) or not isinstance(target, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                return False
-            parameter = labels[column]
-            uses = [n for body in target.body for n in ast.walk(body) if isinstance(n, ast.Name) and n.id == parameter and isinstance(n.ctx, ast.Load)]
-            return bool(uses) and all(scope_of.get(n) is target and isinstance(parents.get(n), ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot)) for op in parents[n].ops) for n in uses)
-        # Track a direct alias only to identity uses; a value read/equality is left OPEN.
-        if isinstance(parent, (ast.Assign, ast.AnnAssign)) and parent.value is node:
-            targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
-            if len(targets) != 1 or not isinstance(targets[0], ast.Name):
-                return False
-            name = targets[0].id
-            uses = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, ast.Load) and binding(name, scope_of[n]) == ("value", node, parent)]
-            return bool(uses) and all(isinstance(parents.get(n), ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot)) for op in parents[n].ops) for n in uses)
+    def symbolic_enum(node):
+        """A proved plain enum member whose source value is a symbolic string, never an amount.
+
+        An enum's module/name alone does not make its book/action/reason tag a financial value.
+        The proof above rejects custom creation/equality/value behavior. Literal numeric values,
+        Decimal constructors and strings that look like numbers retain ordinary pinning.
+        """
+        ref = enum_ref(node)
+        if not ref:
+            return False
+        owner, member = ref.rsplit(".", 1)
+        cls = declaration(owner)
+        value = next(
+            entry.value.value
+            for entry in cls.body
+            if isinstance(entry, ast.Assign)
+            and isinstance(entry.targets[0], ast.Name)
+            and entry.targets[0].id == member
+        )
+        if not isinstance(value, str) or not re.fullmatch(
+            r"[A-Za-z][A-Za-z0-9_]*(?:[./:-][A-Za-z][A-Za-z0-9_]*)*", value
+        ):
+            return False
+        try:
+            Decimal(value)
+        except InvalidOperation:
+            return True
         return False
 
     def key(node):
@@ -287,15 +278,17 @@ def findings(source, path, added=None, read_module=None, in_scope=financial_scop
             return None
         if not UPPER.fullmatch(ref.rsplit(".", 1)[-1]):
             if isinstance(node, ast.Attribute) and node.attr in {"value", "name"}:
+                if symbolic_enum(node.value):
+                    return None
                 value_ref = enum_ref(node.value)
                 return value_ref + "." + node.attr if value_ref else None
             return None
-        # Exempt only an actual class object, or a proved class member used as an
-        # identity. A class-owned numeric constant in an expected row is still guarded.
+        # Actual class objects and proved symbolic enum codes are not financial amounts.
+        # Numeric enum members and class-owned financial constants remain guarded.
         parent = ref.rsplit(".", 1)[0]
         if declaration(ref) is not None:
             return None
-        if enum_ref(node) and enum_identity_use(node):
+        if symbolic_enum(node):
             return None
         return ref
 
@@ -895,18 +888,18 @@ def selfcheck():
         "added_only": (prefix + "rows = [subject.LIMIT]\n", False),
         "class_identity": ("from trader_domain.codes import Reason\nassert actual is Reason.ERROR\n", False),
         "enum_param_identity": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual is reason\n", False),
-        "enum_param_value": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual == reason.value\n", True),
-        "enum_param_equal": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual == reason\n", True),
+        "enum_param_value": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual == reason.value\n", False),
+        "enum_param_equal": ("from trader_domain.codes import Reason\n@pytest.mark.parametrize('reason', [Reason.ERROR])\ndef test_a(reason):\n    assert actual == reason\n", False),
         "enum_evil_identity": ("from trader_domain.evil import Reason\nassert actual is Reason.ERROR\n", True),
-        "enum_data": ("from trader_domain.codes import Reason\nrows=[Reason.ERROR.value]\n", True),
+        "enum_data": ("from trader_domain.codes import Reason\nrows=[Reason.ERROR.value]\n", False),
         "enum_data_literal_pin": ("from trader_domain.codes import Reason\nassert Reason.ERROR.value == 'error'\nrows=[Reason.ERROR.value]\n", False),
         "enum_alias_identity": ("from trader_domain.codes import Reason\nexpected=Reason.ERROR\nassert actual is expected\n", False),
-        "enum_alias_value": ("from trader_domain.codes import Reason\nexpected=Reason.ERROR\nassert actual == expected.value\n", True),
+        "enum_alias_value": ("from trader_domain.codes import Reason\nexpected=Reason.ERROR\nassert actual == expected.value\n", False),
         "transitive_pins": (prefix + "assert subject.LIMIT == 3\nassert subject.LIMIT == subject.OTHER\nrows=[subject.OTHER]\n", False),
         "unproved_cycle": (prefix + "assert subject.LIMIT == subject.OTHER\nrows=[subject.OTHER]\n", True),
         "default_factory": ("from scripts.deploy import defaults as subject\nassert subject.PIN == subject.Pin(limit=3)\nrows=[subject.PIN]\n", True),
         "module_identity": (prefix + "assert actual is subject.LIMIT\n", True),
-        "class_value_oracle": ("from trader_domain.codes import Reason\nrows=[Reason.ERROR]\n", True),
+        "class_value_oracle": ("from trader_domain.codes import Reason\nrows=[Reason.ERROR]\n", False),
         "uncalled_helper": (prefix + "def helper():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
         "helper_local_pin": (prefix + "def helper():\n    assert subject.LIMIT == 3\n    rows=[subject.LIMIT]\n", False),
         "collected_test_pin": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
@@ -992,6 +985,16 @@ def selfcheck():
         got = findings(source, name, {1} if name == "added_only" else None, modules.get, in_scope=every_constant)
         if bool(got) != expected:
             raise AssertionError((name, got, expected))
+    modules["trader_domain.risk_symbolic"] = (
+        "from enum import Enum, StrEnum\nfrom decimal import Decimal\n"
+        "MAX_LEVERAGE=3\nMAX_FEE_BPS=Decimal('5')\n"
+        "class RiskBook(StrEnum):\n    PAPER='PAPER'\n    LIVE='LIVE'\n"
+        "class ManageAction(StrEnum):\n    TIGHTEN_STOP='TIGHTEN_STOP'\n    CLOSE='CLOSE'\n"
+        "class Numeric(Enum):\n    MAX_LEVERAGE=3\n"
+        "class NumericText(StrEnum):\n    MAX_LEVERAGE='3'\n    MAX_FEE='1e3'\n    MAX_LOSS='NaN'\n    MAX_MARGIN='Infinity'\n"
+        "class DecimalValue(Enum):\n    MAX_LEVERAGE=Decimal('3')\n"
+        "class Custom(StrEnum):\n    TIGHTEN_STOP='TIGHTEN_STOP'\n    def __eq__(self, other):\n        return True\n"
+    )
     # LEGENDARY-HOME-ROUTER-20261120 (3): the DEFAULT scope covers only financial values and hard limits.
     modules["trader_domain.brain_catalog"] = "from enum import Enum\nclass ProviderId(Enum):\n    CLAUDE_CLI = 'claude'\n"
     scoped = {
@@ -1003,11 +1006,29 @@ def selfcheck():
         "scope_risk_module": ("from trader.risk import cash as subject\nrows = [subject.DEFAULT_BOOK]\n", True),
         "scope_domain_risk_module": ("from trader_domain.risk_book import DEFAULT_BOOK\nrows = [DEFAULT_BOOK]\n", True),
         "scope_financial_module": ("from trader_domain import exec_plan as subject\nrows = [subject.DEFAULT_ROUTE]\n", True),
+        # Symbolic enum tags are not financial values, even in risk modules or STOP names.
+        "scope_risk_book_row": ("from trader_domain.risk_symbolic import RiskBook\nrows=[RiskBook.PAPER]\n", False),
+        "scope_risk_book_equal": ("from trader_domain.risk_symbolic import RiskBook\nassert actual == RiskBook.PAPER\n", False),
+        "scope_stop_tag_membership": ("from trader_domain.risk_symbolic import ManageAction\nassert actual in (ManageAction.TIGHTEN_STOP, ManageAction.CLOSE)\n", False),
+        "scope_stop_tag_serialized": ("from trader_domain.risk_symbolic import ManageAction\nrows=[ManageAction.TIGHTEN_STOP.value, ManageAction.TIGHTEN_STOP.name]\n", False),
+        "scope_risk_book_param_value": ("from trader_domain.risk_symbolic import RiskBook\n@pytest.mark.parametrize('book', [RiskBook.PAPER])\ndef test_a(book):\n    assert actual == book.value\n", False),
+        # A numeric enum is an amount in financial scope, including identity comparisons.
+        "scope_numeric_enum_row": ("from trader_domain.risk_symbolic import Numeric\nrows=[Numeric.MAX_LEVERAGE]\n", True),
+        "scope_numeric_enum_identity": ("from trader_domain.risk_symbolic import Numeric\nassert actual is Numeric.MAX_LEVERAGE\n", True),
+        "scope_numeric_enum_value": ("from trader_domain.risk_symbolic import Numeric\nrows=[Numeric.MAX_LEVERAGE.value]\n", True),
+        "scope_numeric_string": ("from trader_domain.risk_symbolic import NumericText\nrows=[NumericText.MAX_LEVERAGE]\n", True),
+        "scope_exponent_string": ("from trader_domain.risk_symbolic import NumericText\nrows=[NumericText.MAX_FEE.value]\n", True),
+        "scope_nan_string": ("from trader_domain.risk_symbolic import NumericText\nrows=[NumericText.MAX_LOSS.value]\n", True),
+        "scope_infinite_string": ("from trader_domain.risk_symbolic import NumericText\nrows=[NumericText.MAX_MARGIN.value]\n", True),
+        "scope_decimal_enum": ("from trader_domain.risk_symbolic import DecimalValue\nrows=[DecimalValue.MAX_LEVERAGE]\n", True),
+        "scope_decimal_scalar": ("from trader_domain.risk_symbolic import MAX_FEE_BPS\nrows=[MAX_FEE_BPS]\n", True),
+        "scope_custom_enum": ("from trader_domain.risk_symbolic import Custom\nrows=[Custom.TIGHTEN_STOP]\n", True),
         # an independent literal pin still clears an in-scope constant
         "scope_financial_limit_pinned": (prefix + "assert subject.MAX_LEVERAGE == 3\nrows = [subject.MAX_LEVERAGE]\n", False),
         # negative: non-financial constants are out of scope
         "scope_device_policy": ("from trader_domain import portal_devices as subject\nrows = [subject.DEFAULT_DEVICE_POLICY]\n", False),
         "scope_enum_identity_row": ("from trader_domain.brain_catalog import ProviderId\nrows = [ProviderId.CLAUDE_CLI]\n", False),
+        "scope_plain_label": (prefix + "rows = [subject.DEFAULT_ROUTE]\n", False),
         "scope_whole_words_only": (prefix + "rows = [subject.ADMIN_TIMEOUT, subject.CAPTURE_DIR, subject.TERMINAL_STATES, subject.NAVIGATION_ROWS, subject.TIMEOUT_MINS]\n", False),
         # the other check of the guard is unchanged and not scoped
         "scope_size_check_kept": ("from scripts.deploy import pages as subject\nfixture = bytes(subject._page_rows())\n", True),
@@ -1021,7 +1042,7 @@ def selfcheck():
         "name rule removed": (financial_module, "scope_financial_limit"),
         "module rule removed": (financial_name, "scope_risk_module"),
         "every constant (old scope) on the device policy": (every_constant, "scope_device_policy"),
-        "every constant (old scope) on an enum row": (every_constant, "scope_enum_identity_row"),
+        "every constant (old scope) on a nonfinancial scalar": (every_constant, "scope_plain_label"),
         "substring words": (lambda ref: any(w in ref.rsplit(".", 1)[-1] for w in FINANCIAL_WORDS), "scope_whole_words_only"),
     }
     for label, (scope, control) in mutants.items():

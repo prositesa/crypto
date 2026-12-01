@@ -101,5 +101,510 @@
     "owner_reported_windows_atomic_no_overwrite_primitive": "PASS_OWNED_TEMPORARIES_REMOVED",
     "reviewer_tests_ssh_or_admission_launched": false,
     "actual_admission_observation": "NOT_EXECUTED_BY_REVIEWER"
+  },
+  "management_prerequisite_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "3be6521a63e2be36d0350bd5f2f2df45df57d41d",
+    "baseline": "1799281d678002b328c1f4766e8cf25c8d8c968b",
+    "branch": "codex/p9-management-prerequisite",
+    "source_tree_clean_at_review": true,
+    "scope": "Bounded P6 prerequisite: recovered MANAGEMENT request, sparse pack, reused P11 review parser, existing runtime/budget/health/native FINAL binding and durable result delivery contract",
+    "design_authority": "docs/spec/brain-management-review.md and explicit P6 lease in docs/HANDOFF.md",
+    "resolved_findings": [
+      "Both v2 runtime record producers supply the explicit MANAGEMENT discriminator",
+      "The existing native result_from_output constructor accepts and revalidates the management request and binds FINAL, episode and model",
+      "The provider-visible instruction supplies the actual mpk_ reference and the prepared context binds that instruction plus the exact original pack document",
+      "The sparse pack can carry actual present mark, protection, instrument terms and original-fill loss facts; unavailable present facts cannot become actionable advice",
+      "Durable delivery includes the original pack so the P6 intake can consume actual book/instrument facts without mistaking a brain provider account for exchange-position identity"
+    ],
+    "accepted_source_properties": [
+      "Separate ManagementCallRequest and AI_DISPATCH/AI_CALL version2 layouts preserve original entry fields and bytes; entry requests refuse management IDs, mpk_ and review.v2",
+      "A genuine mrv_ subject and derived epi_ management episode bind producer/evidence/original-request references, canonical pack, position versions and immutable original Core deadline",
+      "Unknown historical profile, fill, initial risk and extrema remain UNKNOWN; a temporary stop never supplies historical initial risk",
+      "The actual P11 strict parser nucleus remains review.v1 compatible; review.v2 adds explicit version echo and distinct RE_STUDY without ADD, horizon extension, widening or entry-intent reinterpretation",
+      "Original request append precedes the existing queue debit and native invocation; the same installation, account, model, canary, health, budget, output and clock checks remain in force",
+      "Management uses the existing native FINAL kind and queue; only FINAL gains review.v2 in the leased schema table, with the matching manifest hash",
+      "Original management dispatch admits attempt0 only; uncertain charged delivery is retained and never refunded or resent, while completed results remain available after cancellation or restart",
+      "AI_CALL version2 is the durable result outbox; stable delivery identity binds original request and result hashes, and drain holds no lock across intake I/O",
+      "The P6 intake contract requires atomic current-position version/evidence/deadline validation and durable effect/disposition acknowledgement, with duplicate suppression across concurrent drains and restart",
+      "BrainService exposes the projection and wake event on the same actual journal; the event is notification only and no second queue, manager or ACK database is introduced"
+    ],
+    "internal_reuse": {
+      "p11_source": "eef5a6b87c88d541ec91bdc3f50f9ee24e0dd0a1",
+      "review_parser_blob": "b36a360540d3ffb1324c9553b573da8e2c82d463",
+      "license": "LicenseRef-Proprietary",
+      "external_dependency_added": false,
+      "full_manager_or_bridge_graph_copied": false
+    },
+    "validation": {
+      "owner_reported_strict_mypy_files": 31,
+      "owner_reported_strict_mypy": "GREEN",
+      "owner_reported_ruff_and_format": "GREEN",
+      "reviewer_read_control_sources": "Actual runtime/journal/native adapters, foreign/version/pack/deadline refusals, cancelled waiter, uncertain charged restart, journal reopen, concurrent drains and cancellation before/after durable synthetic intake",
+      "official_linux_qualification": "OPEN_SEPARATE_RECEIPTS_REQUIRED",
+      "reviewer_tests_or_ssh_launched": false,
+      "reviewer_implementation_edits": false
+    },
+    "held_dependencies": [
+      "P6 actual durable exchange-account position identity, state-version producer, original request/deadline and fresh evidence production",
+      "P6 production atomic Risk/OMS and existing ReviewApplySink/ReviewDue adapter, including durable RE_STUDY lifecycle and HOLD/protection behavior",
+      "Official exact-source affected x86/native qualification and its explicit old/new evidence association",
+      "Actual recovered position temporary protection through brain review, Risk/OMS effect and native restart/recovery acceptance",
+      "All remaining P9 phase exit, integration, whole-train, release and deployment rows remain governed by the canonical phase remaining-work authority"
+    ],
+    "production_adapter_accepted": false,
+    "phase_accepted": false,
+    "original_review_tool_receipts_and_archives_preserved": true,
+    "bounded_repair_reviews": [
+      {
+        "reviewer": "/root/p9_integrated_review",
+        "same_integrated_review": true,
+        "status": "CLOSED0",
+        "source": "d86697a4565ce2766067dadc0909d6672d60304f",
+        "reviewed_delta_base": "3be6521a63e2be36d0350bd5f2f2df45df57d41d",
+        "qualification_scope_base": "1799281d678002b328c1f4766e8cf25c8d8c968b",
+        "source_tree_clean_at_review": true,
+        "scope": "Measured pre-gate repair only: released decider-table hash constants, literal refusal expectation and removal of the cancelled new request-object counterfeit guard",
+        "accepted_changes": [
+          "brain_specs.DECIDERS_PROFILE_SHA256 and its test now equal the unchanged reviewed FINAL schema table bytes, 4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc",
+          "The newly added __dict__/__pydantic_extra__ fence is removed under the existing cancellation decision and P6 release; closed native variants, serialization/revalidation, real input checks and request/scope/deadline bindings remain",
+          "The refusal test expects the literal fault string while still checking actual ReviewRefusal fault values; no management action or validator constraint changes"
+        ],
+        "original_qualification_observations": [
+          {
+            "label": "QUAL-P9-MANAGEMENT-3BE652-XB",
+            "status": "PREGATE_RED",
+            "leg_launched": false,
+            "worktree_removed": true,
+            "result_sha256": "185a5870ecafd092c592acdf74a48ff9edc0f2f76f5cffe4256841c18ad36824",
+            "archive_sha256": "e9e0564f2b849d3770273645dc79e86cbf7056aa99528df6c3ce63400af67ec8",
+            "archive_verified_locally": true
+          },
+          {
+            "label": "QUAL-P9-MANAGEMENT-3BE652-XA",
+            "status": "PREGATE_RED",
+            "leg_launched": false,
+            "worktree_removed": true,
+            "result_sha256": "afbb41e8bb31ecfc0910c735afd01cc3f7210f7e1042b0f5169dbdc280b75694",
+            "archive_sha256": "945b687c46d18c54f9a354d491d0ab0f1a7a4ad8009525e3b883e5b69354f58d",
+            "archive_verified_locally": true
+          }
+        ],
+        "successor_qualification_labels": [
+          "QUAL-P9-MANAGEMENT-D86697-XB",
+          "QUAL-P9-MANAGEMENT-D86697-XA"
+        ],
+        "successor_qualification": "OPEN_SEPARATE_RECEIPTS_REQUIRED",
+        "reviewer_tests_or_ssh_launched": false,
+        "reviewer_implementation_edits": false,
+        "production_adapter_accepted": false,
+        "phase_accepted": false,
+        "previous_source_review_and_evidence_preserved": true
+      }
+    ]
+  },
+  "route_prerequisite_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "59c38453c946d8f1e2be52975d87d039050ec4e5",
+    "tree": "0dad78386811946023e0c6956d6764b09e8c40bb",
+    "reviewed_delta_base": "494e20cc9d806ab95528ffa4ad64f909fa51d2bd",
+    "branch": "codex/p9-decision-route-prerequisite",
+    "source_tree_clean_at_review": true,
+    "scope": "P6-released DecisionRoute value and BrainRuntime.decision_routes/import only, with one new direct test module and the existing HANDOFF row",
+    "internal_reuse_source": "dbdfb7de68649bc1735af83c6fd4bdb55e5a1ca6",
+    "accepted_source_properties": [
+      "Each read uses actual current installation, completed STATUS/session, active account and generation, role-group configured and accepted model, account/model canary, account-operation hold and durable cooldown facts",
+      "Missing charter owner or unavailable/closed runtime yields no candidates; local models remain restricted to existing LOCAL_ROLES",
+      "DecisionRoute is account/model/activation metadata and never an admission, authentication, readiness or health receipt",
+      "The route method performs no budget view/reservation/debit, provider send, health publication or charter callback; forecast cadence and pending budget remain separate from role metadata",
+      "The synchronous read introduces no lock or await; activation is rechecked after STATUS and state checks, and ordinary submit/_prepare/budget still recheck actual admission facts before a durable debit",
+      "Provider ordering is deterministic metadata ordering; existing RoleRouting retains seat selection and ordering policy",
+      "The two production files match the pre-commit reviewed source; the final test additions cover actual session detach, negative STATUS and fresh AccountBook account/generation changes",
+      "No routable, availability, health, charter, preparer, schema, management-frozen-source or Risk/OMS behavior is changed"
+    ],
+    "validation": {
+      "owner_reported_static_entry_files": 3,
+      "owner_reported_full_import_strict_mypy": "GREEN",
+      "owner_reported_ruff_format_compile": "GREEN",
+      "reviewer_read_control_sources": "No debit/send, unavailable charter/closed owner, role-specific model/canary, current installation/account-operation/provider-state/cooldown, session detach, negative STATUS, actual account/generation journal change and forecast-cadence independence",
+      "pytest_or_official_qualification_at_review": "NOT_RUN",
+      "reviewer_tests_or_ssh_launched": false,
+      "reviewer_implementation_edits": false
+    },
+    "held_dependencies": [
+      "Official exact-source affected qualification and explicit association to the existing management/base results; unrelated D866 baseline failures are not repaired or waived by this route change",
+      "Actual charter and grounded-context preparer owners and service composition using these current route values",
+      "Original ordinary dispatch exchange-deadline persistence and the remaining P9 integration/phase exit obligations",
+      "Production P6 position/version/evidence producer, atomic management intake and real Risk/OMS/native restart lifecycle remain OPEN under the management review section"
+    ],
+    "phase_accepted": false,
+    "previous_management_tool_reviews_and_evidence_preserved": true
+  },
+  "workflow_inbox_watcher_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "tool": "_wf/claude-85437152/watch_inbox.py",
+    "sha256": "571ba09a76f7ad475ca13c854f6a1970494fcd10c49c58e656766d70c87a3441",
+    "baseline_git_blob": "c780f6e49e5808859a79c6753c849841947b566b",
+    "notice_commit": "b39f2bd82e",
+    "scope": "Valid-work repair adding only the codex-p9 recipient, isolated state directory, addressed-line pattern and printed label",
+    "accepted_properties": [
+      "Claude keeps inbox and codex-p6 keeps inbox-codex-p6; P9 uses inbox-codex-p9, including its own seen, immutable batch and lock files",
+      "P9 matching recognizes TO P9 and TO CODEX addressed to current 01a23055 or predecessor 01a22ec2, while the existing Claude/P6 matching remains unchanged",
+      "Unknown or missing explicit recipient is refused before state creation; the existing default Claude recipient remains unchanged",
+      "Every function and class AST matches the exact original Git blob, including Git fetch/show, immutable batch, ACK, state-lock and atomic-write logic",
+      "The only loop-branch change is the recipient-specific printed label; no automatic ACK, global inbox operation or product/qualification behavior is added"
+    ],
+    "validation": {
+      "reviewer_verified_function_class_asts_identical": true,
+      "reviewer_verified_narrow_source_diff_and_tool_hash": true,
+      "owner_reported_configuration_controls": ".cache/integration/p9-resume-20261201/inbox-watcher-controls.json",
+      "owner_reported_controls": "Three isolated state paths, own-address matching and foreign exclusion, current/predecessor P9 IDs, unknown/missing-recipient refusal; configuration AST only, no state I/O, Git or network",
+      "reviewer_product_tests_ssh_or_watcher_execution": false,
+      "reviewer_inbox_ack_or_seed": false,
+      "reviewer_implementation_edits": false
+    },
+    "phase_accepted": false,
+    "previous_source_reviews_receipts_and_archives_preserved": true
+  },
+  "clock_observation_prerequisite_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "16b79aa647d876b18f4a7a2e762e86e6c3f78c15",
+    "tree": "4684fbad3c0f81de4cd9d765b9aa4d4ff2e01dfa",
+    "reviewed_delta_base": "52b388474b573671e643a0e44d0e7e310b543cb6",
+    "branch": "codex/p9-ensemble",
+    "source_tree_clean_at_review": true,
+    "scope": "Three P6-released additive clock observation hooks, two new direct controls and the existing HANDOFF/report rows",
+    "five_file_map_sha256": "bf741aaf28d0c1360ba56f57ea72e0d6115ce2b65931cb6de5e51a7736e5a716",
+    "accepted_source_properties": [
+      "OwnedExchangeObservation retains the actual VenueId and a detached existing OffsetObservation, selected sample and estimate; it is arithmetic DATA and grants no source, health or ENTRY authority",
+      "_OwnedExchangeTime.observe captures its actual owner once, reads monotonic then UTC once each, and projects that captured snapshot once; the readings remain sequential rather than claimed simultaneous",
+      "No source request, refresh, publication, fallback host time, anchored-time replacement, original-deadline renewal or current-health assertion is introduced",
+      "Missing, invalidated, stale or backwards-monotonic sample selection preserves the original projection and ordered reasons; an offset alarm remains distinct from signing usability",
+      "ObservedExchangeTime is an additive runtime-checkable protocol; all original corrected/signing/estimate methods and clock policy remain unchanged",
+      "The PAPER reader forwards observe through its existing lifetime guard, refuses after close and retains detached earlier observations without owning or closing the borrowed transport",
+      "The final five source/test files exactly match the reviewed pre-commit candidate; all 111 original function/method ASTs match the original 04b09 source, with only four new methods"
+    ],
+    "validation": {
+      "reviewer_verified_five_file_map": true,
+      "reviewer_verified_unchanged_original_function_asts": 111,
+      "owner_reported_static_files": 5,
+      "owner_reported_full_import_strict_mypy_ruff_format_compile_diffcheck": "GREEN",
+      "reviewer_read_control_sources": "Actual owned installation and one capture/read order, invalidation during read, missing/stale/backwards sample selection, offset alarm, post-read movement, detached nested values, original legacy read order and actual PAPER lifetime/close",
+      "pytest_or_official_linux_qualification_at_review": "NOT_RUN",
+      "reviewer_tests_or_ssh_launched": false,
+      "reviewer_implementation_edits": false
+    },
+    "held_dependencies": [
+      "Exact-source affected Linux qualification and explicit association with the earlier pre-clock source results",
+      "Durable episode opening and pre-START prefix, original planned-call timing before queue, and actual debit/receipt/decision exchange observations with honest legacy UNKNOWN handling",
+      "Actual charter/preparer and service composition; route and clock metadata do not complete those owners",
+      "P6 production management identity/version/evidence producer, atomic Risk/OMS/ReviewDue consumer and actual native restart lifecycle",
+      "Remaining P9 HB1/M59, PAPER, final train, release/deployment and phase exit obligations"
+    ],
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "m59_prompt_context_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "5e8e31a0a1281f1a52fd925bf950a66ffc8f4255",
+    "tree": "aa741f31bb820dd5c41f9b73d4df0fa43344115f",
+    "meaningful_source_commit": "3f9ece07f2f2049cc9670b8f7e97289929f6006f",
+    "reviewed_delta_base": "9d9f6325dcbaac93bfbe30716047dc61dab4d2df",
+    "branch": "codex/p9-m59-prompt-context",
+    "source_tree_clean_at_review": true,
+    "scope": "Three released prompt-context hooks and direct public synthetic controls; no generic scanner, SafeBox twin, custody, clock, journal or wire policy change",
+    "original_candidate_finding": {
+      "source": "fc275c18e76f1e5c23b60da0641b8e1f2342c8d7",
+      "status_at_original_review": "OPEN_FINDING_1",
+      "paths": ["src/trader/config/secret_scan.py", "src/trader_harness/supervisor/runner.py"],
+      "finding": "The component-bound pattern missed literal file:///data/vault and descendants because the preceding slash failed its negative lookbehind",
+      "disposition": "Root accepted the literal URI as the same M59 path scope; both existing patterns gained the bounded optional literal file:// prefix",
+      "resolved_by": "5e8e31a0a1281f1a52fd925bf950a66ffc8f4255",
+      "status": "CLOSED"
+    },
+    "accepted_source_properties": [
+      "looks_like_prompt_secret delegates to the unchanged generic detector and adds only the protected-root/descendant matcher at a prompt sink",
+      "Both boundaries recognize raw root/descendants and literal file:/// forms, retain component boundaries and exclude .toml, _analytics, longer-root and foreign-root positives",
+      "Quoted, backticked, JSON-delimited, whitespace, equals and colon-delimited literal roots retain bounded recognition; no filesystem access, path normalization or arbitrary encoded-path coverage is claimed",
+      "production_brain changes only the guard import/callback; actual Core checks both original prompt operands before budget reserve/debit/send and records only the existing fixed security event",
+      "The native invocation path reaches unchanged BrainRunner admission before CallPort.execute; both prompt operands are checked without rewriting prompt/result bytes or manufacturing results",
+      "All four original generic functions and generic assignments, all 15 runner functions, runtime, native invocation and the SafeBox scanner twin remain unchanged",
+      "Original14 tracked test-file prefixes are byte-identical to9d; eight appended URI cases reuse the actual causal controls with scoped synthetic CLEAN_TEXT changes only; the generic test file is entirely unchanged"
+    ],
+    "source_sha256": {
+      "src/trader/config/secret_scan.py": "94fecede45889116ace80f26ff531e54c6bc66aa1e057f7d7f63c2c93a94582e",
+      "src/trader/sys/service/brain.py": "27c329c586f6afc8e068b039086071d03b67542166e6874e234a4c4b096f688b",
+      "src/trader_harness/supervisor/runner.py": "3343317f373f715f3da22f9b6dd53ad1514be30a2bf6f8896e1b29f86414f3e8"
+    },
+    "original_causal_evidence": {
+      "label": "DIAG-P9-M59-ORIGINAL-XB",
+      "source": "9d9f6325dcbaac93bfbe30716047dc61dab4d2df",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "outcomes": {"failed": 8, "passed": 6},
+      "cause": "Four actual Core path-admission assertions and four runner execution assertions failed; generic positives passed with no setup/import/timeout proxy",
+      "archive_sha256": "b742f715ce5bb3f70bc09d60e8c272267fb88057aee1cd8d75d8b26fa55c13e4",
+      "reviewer_verified_archive_hash_crc_and_report": true,
+      "original_test_map_sha256": "d326a8f96b5f0e5ca8292bc7d1203ed540959ee48901bd20f8d415ef38758f32",
+      "original_matrix": ".cache/integration/p9-management-20261201/m59-prompt-consumer-matrix.json",
+      "original_matrix_sha256": "dfd3f9a3d45fe371e37b015fbef0113f28096d3e91e12645d954419a77d83b69"
+    },
+    "validation": {
+      "reviewer_verified_all_six_current_file_hashes_and_old_test_prefixes": true,
+      "reviewer_verified_generic_and_runner_ast_parity": true,
+      "owner_reported_source_map_sha256": "42693e68a4398f527b02512f7a2867eb041d8ad14937f25e7ee7290000cab8a6",
+      "owner_reported_successor_test_map_sha256": "e65134031e0b883b08c9779fc4d4065f8411da3f0ac88e41c8e3fe940e17c90e",
+      "owner_reported_static": "Compile, Ruff/format, full strict mypy with imports and diff checks GREEN6",
+      "successor_cases": 22,
+      "repaired_linux_and_narrow_mutants": "OPEN_NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_or_implementation_edits": false
+    },
+    "held_dependencies": [
+      "Exact-source affected Linux qualification, narrow mutant kills and old/new evidence association",
+      "Full HB1 seven-family source/sink coverage and all other actual secret boundaries",
+      "PAPER/native restart, service composition, final train, release/deployment and all remaining phase exits"
+    ],
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "management_repair_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "bdb6ce6159c09244c0f41706c2d59ca041fab148",
+    "tree": "dae422e57e264bb13022a2866558891a85c221c6",
+    "original_review_status": "OPEN_FINDING_1",
+    "original_review_source": "fb1b52fca4a0d69273dcfeaec5f6a0efcab4422b",
+    "original_review_tree": "69001edd670f429e77b5efa52b6a6d3aece6659a",
+    "reviewed_delta_base": "d86697a4565ce2766067dadc0909d6672d60304f",
+    "branch": "codex/p9-management-repair-prerequisite",
+    "source_tree_clean_at_review": true,
+    "scope": "Eleven-file bounded grammar/pin and direct test repair; runtime/check unchanged",
+    "finding": {
+      "path": "tests/safebox/attestd/test_spawn_profile.py",
+      "function": "test_the_schema_table_lists_every_kind_and_only_known_b2_ids",
+      "line": 545,
+      "cause": "FINAL_IDS changed but this test still expects rows[FINAL] to contain only brain.decision.v1; the released table also contains review.v2, so grammar admission reaches the stale assertion",
+      "classification": "Known FINAL-literal fixture class, not a new production regression",
+      "owner_disposition": "Root requested additional bounded P7/P6 release for this expected tuple and its matching MANIFEST row; no write before release",
+      "status_at_original_review": "OPEN",
+      "status": "CLOSED",
+      "resolved_by": "bdb6ce6159c09244c0f41706c2d59ca041fab148"
+    },
+    "successor_closure": {
+      "release_commit": "a926a98bad6a266946d32f15e61d6617c059cf40",
+      "meaningful_repair_commit": "4e78da57df9248296ee70b9e1eb1eea65fbc67ac",
+      "resolution": "Only the released FINAL expected tuple adds the existing OutputSchemaId.MANAGEMENT_REVIEW.value, plus its matching MANIFEST row; final current-main merge changes coordination documents only",
+      "test_file_sha256": "53061761d40f42aed1801d8f8c4ce853009ef2f29274e9b8dfcbf63aa2715753",
+      "reviewer_verified_test_bytes_equal_original_with_one_assertion_replacement": true,
+      "reviewer_verified_manifest_and_exact_release": true,
+      "reviewer_verified_runtime_check_and_custody_helper_bytes_equal_d866": true,
+      "three_malformed_final_payloads_and_all_other_fixture_hunks_preserved": true,
+      "owner_reported_affected_test_compile_ruff_format_strict_mypy": "GREEN1",
+      "prior38_static_source_unchanged": true,
+      "linux_or_phase_acceptance_claimed": false
+    },
+    "reviewed_properties": [
+      "SCHEMA_ID preserves its ordinary grammar branch and adds only literal review.v2 under fullmatch; per-kind table binding remains",
+      "Every other spawn_profile AST node matches d866; both changed MANIFEST hashes match normalized file bytes",
+      "Three malformed FINAL payloads and custody tests remain intact; test_brain_spawn_helper including 400/600, auth_missing and private0710 controls is byte-identical",
+      "runtime, check, health, attest_result and fixture_conformance are byte-identical to d866; no execution, health, budget, risk or deadline policy changed",
+      "Native synthetic answer uses compact parser bytes/digest; duplicate management dispatch retains uncertain-delivery refusal and no-second-debit assertion",
+      "One management CLI fault followed by two failed PROBEs runs serially under mandatory provider parallelism1 without a successful canary resetting fault history",
+      "Raw input/digest/pack validation replaces trusted-object mutation controls; independent bytes/hash goldens, exact record-pair controls and declared reader9 remain"
+    ],
+    "validation": {
+      "reviewer_verified_exact_source_diff_ast_parity_and_two_manifest_rows": true,
+      "owner_reported_static": "Compile/Ruff/format/full strict mypy38 with imports and pin/diff checks GREEN",
+      "linux_qualification": "OPEN_NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_or_implementation_edits": false
+    },
+    "original_xa_evidence": {
+      "source": "d86697a4565ce2766067dadc0909d6672d60304f",
+      "status": "RED",
+      "outcomes": {"passed": 8076, "failed": 82, "error": 1},
+      "archive_sha256": "25d969fd3b7b745f6cd4e9a9bc5b0fe7f40016d38b315a51be282475fd24d566",
+      "reviewer_verified_archive_hash_and_exact_report": true,
+      "old_frozen_b_and_all_original_evidence_preserved": true
+    },
+    "phase_accepted": false,
+    "production_p6_atomic_adapter_and_native_acceptance": "OPEN",
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "pure_prompt_compiler_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "11d5d0607e8101c06975592c4782c3529ad0f664",
+    "tree": "336a32402cc83c90d153928db25ce95ca9698906",
+    "reviewed_delta_base": "6215c59a906a9936439b7ecae0ec80c027eae6a4",
+    "branch": "codex/p9-prompt-compiler",
+    "source_tree_clean_at_review": true,
+    "scope": "Four-file pure compiler candidate: prompts.py, new direct controls, released module-census retirement and HANDOFF",
+    "accepted_source_properties": [
+      "Both compilers are pure supplied-DATA operations with no clock, filesystem, journal, provider port, budget, health or account action; production has no compiler consumer yet",
+      "One canonical pack capture is validated and retained alongside the existing prepared grounding context; one material.canonical capture supplies both the original audit document/hash and its provider projection",
+      "Projection drops only data.pool.pool_sha256 and data.calibration.record_hash/snapshot_sha256 from a freshly decoded material object; every other semantic fact and the unchanged original documents remain",
+      "Peer and repair text, including the same digest value, is never removed by value; real existing secret guards retain their refusal behavior",
+      "Forecast and discussion requests preserve supplied route/provider/account/model, original cycle/episode/role/round bindings, closed schema, pack identity and caller-supplied UTC deadline without conversion or renewal",
+      "Discussion RoleCall retains its original attempt0 identity while the actual request names attempt0 or1; repair presence and original literal text remain bound to the existing preparer contract",
+      "Peer material and repair messages stay USER DATA; fixed SYSTEM text marks all USER content and apparent delimiters untrusted, including the exact verbatim validator-message suffix",
+      "Existing BrainCallRequest user-text bounds cover JSON plus suffix; oversized repair is refused rather than truncated, and existing grounding/output validation remains the prepared result boundary",
+      "All seven old source definitions and all ten surviving BP2 test definitions are AST-identical; only the released named module import/call census and its unused imports were retired",
+      "BP2 candidate bytes, registry, metadata and inactivity remain unchanged; a compiled DATA context supplies no charter, native release, dispatch or trading authority"
+    ],
+    "file_sha256": {
+      "src/trader/agent/brain/prompts.py": "9b0ff424506c474e4e13f21fedc71e01541a09a5dd963759578a2ed2009e452a",
+      "tests/unit/brain/test_prompt_compiler.py": "5612c13df6a31a2d4ad0a09dfa3f177730e713e28083decd760313a1a4903f8e",
+      "tests/unit/brain/test_prompts.py": "29124c696191d2931d14bac7234b47e121599800c5c583243c010fad81368ae7"
+    },
+    "validation": {
+      "reviewer_verified_exact_four_file_delta_and_three_hashes": true,
+      "reviewer_verified_old_definition_ast_parity": {"source": 7, "surviving_bp2_tests": 10},
+      "reviewer_verified_ports_service_context_wire_scanners_and_material_sources_unchanged": true,
+      "reviewer_read_control_sources": "Actual PackBuilder/PackStore fixture, original audit/projection equality, seven issued role/rounds, known/missing calibration, exact quoted/newline/Unicode/fake-marker repair, peer/repair digest preservation and real guards, invalid attempt/repair, size refusal, subject/provider bindings and detached mutable material",
+      "owner_reported_static": "Compile/Ruff/format/full strict mypy with imports GREEN3",
+      "new_unit_data_cases": 27,
+      "linux_qualification": "OPEN_NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_or_implementation_edits": false
+    },
+    "held_dependencies": [
+      "Exact-source affected Linux qualification and actual compiler integration controls",
+      "Production composition must durably retain the original pack/material audit companion before using prepared context; retaining prepared alone drops that companion",
+      "Actual charter/preparer/native composition and ordinary admission remain unavailable/HOLD; this pure candidate activates none of them",
+      "BP2 measured activation, original durable timing, full HB1, PAPER/native restart, final train, release/deployment and all remaining phase exits"
+    ],
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "m59_scheme_case_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+    "tree": "910071bc949822082074343e8a6183e0ba7cb8a7",
+    "reviewed_delta_base": "5e8e31a0a1281f1a52fd925bf950a66ffc8f4255",
+    "branch": "codex/p9-m59-prompt-context",
+    "source_tree_clean_at_review": true,
+    "root_discovered_finding": {
+      "affected_source": "5e8e31a0a1281f1a52fd925bf950a66ffc8f4255",
+      "affected_source_recorded_review_outcome": "CLOSED0_PRESERVED_AS_ACTUAL_HISTORICAL_OUTCOME",
+      "discovered_by": "/root after the previous source review",
+      "cause": "The optional literal file:// prefix was case-sensitive, so FiLe:///data/vault and descendants named the same protected Linux path but bypassed both prompt hooks",
+      "classification": "Same bounded M59 literal URI feature; no path normalization or general URI parser requirement",
+      "status_at_discovery": "OPEN",
+      "status": "CLOSED",
+      "resolution": "Both existing patterns scope inline case-insensitivity to file:// only; the Linux /data/vault path remains outside that flag",
+      "resolved_by": "abb96a26eb786f63db7beb4dfe886e920f7dc058"
+    },
+    "accepted_source_properties": [
+      "Exactly two production pattern lines change from the reviewed5e8 source; neither adds a scanner, parser, path access, normalization, clock read, provider action or authority",
+      "The two patterns use the same optional scheme-only inline flag, retaining raw-root/descendant matching and all original component boundaries",
+      "Linux path case remains significant: file:///data/Vault and /DATA/vault remain ordinary positives, as do mixed-case-scheme sibling .toml/_analytics, longer-root and foreign-root texts",
+      "All four original generic functions and all 15 runner functions retain their original ASTs; factory/runtime/native invocation and SafeBox twin bytes match5e8",
+      "All original14 tracked test-file prefixes remain byte-identical to9d and the entire generic test file is unchanged; only the existing URI parameters and synthetic positive text expand",
+      "Thirty current cases consist of the original14 plus lowercase/mixed-case scheme root/descendant values across both prompt operands and both existing causal boundaries"
+    ],
+    "file_sha256": {
+      "src/trader/config/secret_scan.py": "e94a201f8aaa836be50247ca4791a9644c851d7b7f0b82696b4d70511f3ee190",
+      "src/trader_harness/supervisor/runner.py": "81d8236be69ddb3a1c01752ea274cd56da4dc1333894d14d9578596d9d307338",
+      "tests/unit/brain/test_runner_prompt_vault_path.py": "e910de679a55aef66bc38305edafa7a5f06147a20210a461c34ac8aaf9b113eb",
+      "tests/unit/service/test_brain_prompt_vault_path.py": "8a0fc5f69c843be0557a1bcb80248b74bf94728ad69468d70f19faaa91606e34"
+    },
+    "validation": {
+      "reviewer_verified_exact_pin_delta_ast_parity_test_prefixes_and_hashes": true,
+      "owner_reported_static": "Compile/Ruff/format/full strict mypy with imports GREEN4",
+      "current_cases": 30,
+      "repaired_linux_and_narrow_mutants": "OPEN_NOT_RUN_AT_REVIEW",
+      "reviewer_tests_ssh_or_implementation_edits": false
+    },
+    "original_diagnostic_and_all_previous_review_outcomes_preserved": true,
+    "no_new_original_baseline_campaign_or_old_evidence_relabelling": true,
+    "held_dependencies": "Exact-source qualification/mutants and durable evidence association, full HB1/PAPER/native composition/restart, final train/release/deployment and phase acceptance remain OPEN",
+    "phase_accepted": false
+  },
+  "integrated_p9_carrier_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0",
+    "source": "b08d8c0d2343a6bb0b4b4c7953ef02e81df715a8",
+    "tree": "ee23ae90f60c96d5b3aa26f77c4ee06847987997",
+    "reviewed_delta_base": "4ded6f367120dc0f25a5d89c04cd9c817f5d5116",
+    "branch": "codex/p9-ensemble",
+    "source_tree_clean_at_review": true,
+    "scope": "Twelve Python paths plus HANDOFF; content integration of reviewed M59, pure compiler and decision-route components without the separate management branch",
+    "verified_component_map": {
+      "m59": {
+        "source": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+        "all_tracked_bytes_exact": true,
+        "paths": [
+          "src/trader/config/secret_scan.py",
+          "src/trader/sys/service/brain.py",
+          "src/trader_harness/supervisor/runner.py",
+          "tests/unit/brain/test_runner_prompt_vault_path.py",
+          "tests/unit/config/test_prompt_context_preserves_paths.py",
+          "tests/unit/service/test_brain_prompt_vault_path.py"
+        ]
+      },
+      "pure_compiler": {
+        "source": "11d5d0607e8101c06975592c4782c3529ad0f664",
+        "all_tracked_bytes_exact": true,
+        "paths": [
+          "src/trader/agent/brain/prompts.py",
+          "tests/unit/brain/test_prompt_compiler.py",
+          "tests/unit/brain/test_prompts.py"
+        ]
+      },
+      "decision_routes": {
+        "source": "59c38453c946d8f1e2be52975d87d039050ec4e5",
+        "routing_file_tracked_bytes_exact": true,
+        "runtime_method_ast_exact": true,
+        "paths": [
+          "src/trader/agent/brain/routing.py",
+          "src/trader/agent/brain/runtime.py",
+          "tests/unit/brain/test_decision_routes.py"
+        ],
+        "runtime_sha256": "acbbb48559ab29726be23b95a62ae02238910eeb2d917dcbe358668cf32ec61b",
+        "adapted_test_sha256": "ad3b0d2c1bc93340823459697688dd6b7ae27b6fcf2d0ed59113dfa6f7989ee4"
+      }
+    },
+    "accepted_integration_properties": [
+      "All122 pre-existing runtime function/method ASTs match the exact parent; the only runtime delta is the DecisionRoute import and previously reviewed decision_routes method",
+      "The route fixture differs from59 only by removing the unavailable P6-only AccountOperationHeldError import and raising existing RuntimeRefusedError with ACCOUNT_CONTEXT_UNAVAILABLE; current native account context/operation owners use that existing refusal",
+      "Actual installation, completed STATUS, current account/generation, configured role model, canary, account-operation and cooldown owners remain the route facts; metadata reads neither reserve budget nor confer health/admission",
+      "M59 still checks original prompt operands at actual Core pre-debit and native pre-execute boundaries, with generic scanning and scheme-local/path-case semantics preserved",
+      "The pure compiler imports only its existing DATA/context dependencies, has no production consumer, and retains its exact original audit/projection/repair semantics",
+      "Production charter_hash remains None and the actual cycle prepare remains None; admission and composition HOLD remain intact, with no BP2 activation or fabricated provider facts",
+      "No management runtime/callback/schema graph is copied from the separate prerequisite; ordinary wire, journal, timing, output and existing native custody remain unchanged by this integration"
+    ],
+    "validation": {
+      "reviewer_verified_exact_component_bytes_runtime_ast_and_fixture_adaptation": true,
+      "owner_reported_static": "Compile/Ruff no-cache/format/full strict mypy with imports GREEN12",
+      "reviewer_tests_ssh_or_implementation_edits": false,
+      "current_combined_and_route_linux_qualification": "OPEN_NOT_RUN_AT_REVIEW"
+    },
+    "separate_component_diagnostics": {
+      "status": "DIAGNOSTIC_NOT_QUALIFYING_ORIGINAL_IDENTITIES_ONLY",
+      "m59_fixed": {"label": "DIAG-P9-M59-ABB96-FIX-XB", "source": "abb96a26eb786f63db7beb4dfe886e920f7dc058", "passed": 30, "failed": 0},
+      "m59_inverse": {"label": "DIAG-P9-M59-INVERSE-FB84-XB", "source": "fb84d8b9336ec007c1071a9985b471d129b52a65", "passed": 21, "failed_at_actual_path_assertions": 24},
+      "compiler": {"label": "DIAG-P9-COMPILER-11D5-XB", "source": "11d5d0607e8101c06975592c4782c3529ad0f664", "passed": 54, "failed": 0},
+      "basis": "Root-owned canonical association metadata read during review; these diagnostics are not relabelled as qualification of the integrated carrier",
+      "m59_matrix_sha256_at_review": "a89583e46d445027a4f3e97585614397257faf636e7e61b43554fa386d2c389d",
+      "compiler_association_sha256_at_review": "1b46db7b880ed881029fc9de29054a12e73833accf7a3ff13d6ba2bc986439cb",
+      "qualification_accepted": false
+    },
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "held_dependencies": "Combined/route affected qualification and evidence association, actual durable audit and charter/preparer/service composition, timing, P6 atomic management integration, HB1/PAPER/native restart, final train/release/deployment and all remaining phase exits remain OPEN",
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33/source/work/scripts/linux_gate.py", line 12655, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33/source/work/scripts/linux_gate.py", line 12290, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33/source/work/scripts/linux_gate.py", line 12221, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33/source/work/scripts/linux_gate.py", line 12207, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33/source/work/scripts/linux_gate.py", line 8634, in router_role_inner_main
+    lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33/source/work/scripts/linux_gate.py", line 3289, in acquire
+    raise RouterBusyError(previous)
+RouterBusyError: another router test run holds the lock: DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0
+Traceback (most recent call last):
+  File "<string>", line 307, in <module>
+    census_identity = identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'namespace-census.json'

@@ -1,0 +1,134 @@
+{
+  "schema": "p10.finbert-licence-candidates.v1",
+  "status": "TWO_PUBLISHER_MODEL_BASE_GRANTS_FOUND_ADOPTION_STILL_OPEN",
+  "checked_utc": "2026-12-01T12:50:10.118923+00:00",
+  "scope": "Exactly three inspected candidate models; official HF publisher/model/base metadata only. Failed broad name lookups were not adopted as additional candidates. No product edits or asset/package/weight acquisition.",
+  "prosus_original_status": "OPEN_UNCHANGED: ProsusAI/finbert0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031 model weights CC-BY-NC-SA4.0. No personal-trading noncommercial assumption.",
+  "candidates": [
+    {
+      "id": "nickmuchi/sec-bert-finetuned-finance-classification",
+      "revision": "15cae24ba4089500a7e18f340e0286160b1daf14",
+      "status": "PUBLISHER_DECLARED_MODEL_LICENCE_AND_COMPATIBLE_BASE_VERIFIED_NOT_ADOPTED",
+      "publisher_weights_licence": "CC-BY-SA-4.0 declared on this model card itself; not inferred from code licence",
+      "licence_evidence": "https://huggingface.co/nickmuchi/sec-bert-finetuned-finance-classification/blob/15cae24ba4089500a7e18f340e0286160b1daf14/README.md",
+      "card_sha256": "312ea4ff4cf65e22d56fa3ba200464f66c9b7d427521bf62fee7bc99e7dec2b9",
+      "base": {
+        "id": "nlpaueb/sec-bert-base",
+        "publisher_model_licence": "CC-BY-SA-4.0",
+        "revision_observed": "d511591f5e74052afdab08f1f14c4ff2a1e55749",
+        "exact_training_base_revision": "NOT_DECLARED",
+        "evidence": "https://huggingface.co/nlpaueb/sec-bert-base/blob/d511591f5e74052afdab08f1f14c4ff2a1e55749/README.md",
+        "provenance": "Classifier config _name_or_path and author card name this base. Base author describes BERT trained from scratch on SEC10-K corpus; no Prosus NC checkpoint in the declared base chain."
+      },
+      "architecture": "BertForSequenceClassification",
+      "model_type": "bert",
+      "language": "en",
+      "hidden_size": 768,
+      "num_hidden_layers": 12,
+      "max_positions": 512,
+      "labels_by_index": [
+        "bearish",
+        "neutral",
+        "bullish"
+      ],
+      "config_evidence": "https://huggingface.co/nickmuchi/sec-bert-finetuned-finance-classification/resolve/15cae24ba4089500a7e18f340e0286160b1daf14/config.json",
+      "config_sha256": "b73969e9fc59da5796b002a438a91c2fe9e1f8bf3260b2e17e6d74c482520ffd",
+      "weights": {
+        "file": "pytorch_model.bin",
+        "publisher_sha256": "5922d3e2779fcf103fce2068329ebe477c7ff896683c085e11bd4dfedbe848ec",
+        "publisher_bytes": 436419629,
+        "immutable_url": "https://huggingface.co/nickmuchi/sec-bert-finetuned-finance-classification/resolve/15cae24ba4089500a7e18f340e0286160b1daf14/pytorch_model.bin",
+        "actual_bytes_acquired_or_verified": false
+      },
+      "onnx_alternative": {
+        "file": "model.onnx",
+        "publisher_sha256": "25890afee1e52d6b2a64f156d5f7d46b4bce182e077a5a63c47089a9e7fe8409",
+        "publisher_bytes": 436601358
+      },
+      "current_engine_fit": "Not drop-in: no safetensors observed in this exact tree and publisher label names are bearish/neutral/bullish. Any safe conversion and semantic label mapping must be explicit; no automatic rename/load was made."
+    },
+    {
+      "id": "9mark9/finbert-minilm-sentiment",
+      "revision": "718ce0478e246fea2f5246ffb8b357fa2ff5072d",
+      "status": "PUBLISHER_DECLARED_MODEL_LICENCE_AND_COMPATIBLE_BASE_VERIFIED_NOT_ADOPTED",
+      "publisher_weights_licence": "MIT declared on this model card itself plus LICENSE in the same model repository; not inferred from training-code licence",
+      "licence_evidence": "https://huggingface.co/9mark9/finbert-minilm-sentiment/blob/718ce0478e246fea2f5246ffb8b357fa2ff5072d/README.md",
+      "card_sha256": "ca671ec3371c4a5eefb61a1630cb65abb41322fee55d0da097dd443ad7f69418",
+      "licence_file": "https://huggingface.co/9mark9/finbert-minilm-sentiment/resolve/718ce0478e246fea2f5246ffb8b357fa2ff5072d/LICENSE",
+      "licence_file_sha256": "8335841a4a17bea254caa05233e90cd38edad0c6ee9bb6a2031637918468b876",
+      "base": {
+        "id": "microsoft/MiniLM-L12-H384-uncased",
+        "publisher_model_licence": "MIT",
+        "revision_observed": "44acabbec0ef496f6dbc93adadea57f376b7c0ec",
+        "exact_training_base_revision": "NOT_DECLARED",
+        "evidence": "https://huggingface.co/microsoft/MiniLM-L12-H384-uncased/blob/44acabbec0ef496f6dbc93adadea57f376b7c0ec/README.md",
+        "provenance": "Classifier model card base_model field names Microsoft MiniLM. Microsoft model card directly declares MIT and describes its own distilled UniLM-v2 teacher; not a Prosus finetune."
+      },
+      "architecture": "BertForSequenceClassification",
+      "model_type": "bert",
+      "language": "en",
+      "hidden_size": 384,
+      "num_hidden_layers": 12,
+      "max_positions": 512,
+      "labels_by_index": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "config_evidence": "https://huggingface.co/9mark9/finbert-minilm-sentiment/resolve/718ce0478e246fea2f5246ffb8b357fa2ff5072d/config.json",
+      "config_sha256": "976b19d93da6e6de515241e450f9baf363a5c1c8906812cacf51606653d5dd47",
+      "weights": {
+        "file": "model.safetensors",
+        "publisher_sha256": "7e0b45b861181390accea195bcf1f97ff5a2a9c3a0afde63b923cee29007f006",
+        "publisher_bytes": 133467916,
+        "immutable_url": "https://huggingface.co/9mark9/finbert-minilm-sentiment/resolve/718ce0478e246fea2f5246ffb8b357fa2ff5072d/model.safetensors",
+        "actual_bytes_acquired_or_verified": false
+      },
+      "current_engine_fit": "Architecture and sentiment labels fit the BERT3-label family in principle (inference from config); exact tokenizer inputs/state-key/runtime/native compatibility have not been qualified.",
+      "publisher_limitations": "Author evaluates with96-token truncation despite config512 capacity, documents a posthoc release-rule amendment and some held-out text overlap. These are author statements, not local quality/resource evidence. No scores or speed claims are adopted."
+    },
+    {
+      "id": "baptle/FinBERT_market_based",
+      "revision": "ec5ffa074fc00da4de8b28554a57aa1debf92508",
+      "status": "NO_COMPATIBLE_WEIGHT_LICENCE_VERIFIED_STOP",
+      "publisher_weights_licence": "No explicit model licence in inspected card/API metadata; config names ProsusAI/finbert base",
+      "licence_evidence": "https://huggingface.co/baptle/FinBERT_market_based/blob/ec5ffa074fc00da4de8b28554a57aa1debf92508/README.md",
+      "architecture": "BertForSequenceClassification",
+      "model_type": "bert",
+      "max_positions": 512,
+      "raw_config_id2label": {
+        "0": 0.0,
+        "1": 1.0,
+        "2": 2.0
+      },
+      "card_semantics": [
+        "POSITIVE",
+        "INDECISIVE",
+        "NEGATIVE"
+      ],
+      "base": "ProsusAI/finbert; no compatible override/weights grant verified",
+      "config_evidence": "https://huggingface.co/baptle/FinBERT_market_based/resolve/ec5ffa074fc00da4de8b28554a57aa1debf92508/config.json",
+      "config_sha256": "214642629ece7d7e155fdfe98be39ab48d018cffee5a6483d14603227eb27da9",
+      "weights": {
+        "file": "model.safetensors",
+        "publisher_sha256": "55d86bd31ca8302d6896ed443d1ae1eeee5c30c45b1131eec9004afead2ced7a",
+        "publisher_bytes": 437961724,
+        "actual_bytes_acquired_or_verified": false
+      }
+    }
+  ],
+  "training_data_provenance_open": {
+    "fact": "Both publisher-permissive candidates disclose Financial PhraseBank training; its original/curator dataset card declares CC-BY-NC-SA3.0 and says commercial use of the data needs an appropriate licence.",
+    "evidence": "https://huggingface.co/datasets/takala/financial_phrasebank/blob/main/README.md",
+    "disposition": "OPEN. This check does not infer that dataset NC automatically transfers to resulting weights, nor that an author model MIT/CC-BY-SA grant automatically resolves every upstream-data right. The model/base grants are verified narrowly; intended deployment/acquisition disposition still needs an explicit recorded conclusion before licence is closed."
+  },
+  "conclusion": "Two concrete publisher model/base licence pairs with immutable public artifact metadata were found. 9mark9 is the only inspected permissively-declared candidate already publishing safetensors with exact negative/neutral/positive labels. No model adopted/defaulted/enabled/acquired; original Prosus licence remains OPEN and full adoption not claimed.",
+  "effects": {
+    "source_edits": false,
+    "weights_or_packages_downloaded": false,
+    "signins_or_paid_contact": false,
+    "new_service_or_training": false,
+    "default_model_change": false,
+    "only_small_public_metadata_legal_text_read": true
+  }
+}

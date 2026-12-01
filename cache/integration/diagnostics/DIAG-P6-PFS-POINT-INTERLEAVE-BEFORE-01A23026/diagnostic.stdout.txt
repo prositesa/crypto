@@ -1,0 +1,302 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_funding_point_interleave.py::test_genesis_full_accepts_new_valid_mark_during_point_recheck
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_genesis_full_accepts_new_valid_mark_during_point_recheck _________
+src/trader/sys/service/paper_service.py:460: in _close_runtime
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:472: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:312: in _start
+    repository = await runtime.start()
+                 ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:312: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4474: in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+src/trader/adapters/paper/venue.py:368: in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4183: in commit
+    saved = await self.owner.run(apply_job)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4179: in apply_job
+    return apply(writer)
+           ^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:4122: in apply
+    source.before_full(self, proposed, writer)
+src/trader/sys/service/paper_financial_source.py:5007: in before_full
+    _validate_current_funding(origin, prepared.cut)
+src/trader/sys/service/paper_financial_source.py:6053: in _validate_current_funding
+    fresh = origin.funding.capture(max_age_ns=origin.max_age_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:376: in capture
+    or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+       ^^^^^
+src/trader/sys/service/paper_funding.py:376: in <genexpr>
+    or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:231: in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    await runtime.close()
+  File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    repository = await runtime.start()
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4474, in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+  File "/work/src/trader/adapters/paper/venue.py", line 368, in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/repos/paper.py", line 4183, in commit
+    saved = await self.owner.run(apply_job)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 328, in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    return self._work(operation)
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    return operation(self._writer)
+  File "/work/src/trader/store/repos/paper.py", line 4179, in apply_job
+    return apply(writer)
+  File "/work/src/trader/store/repos/paper.py", line 4122, in apply
+    source.before_full(self, proposed, writer)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 5007, in before_full
+    _validate_current_funding(origin, prepared.cut)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 6053, in _validate_current_funding
+    fresh = origin.funding.capture(max_age_ns=origin.max_age_ns)
+  File "/work/src/trader/sys/service/paper_funding.py", line 376, in capture
+    or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+       ^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 376, in <genexpr>
+    or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 231, in _forecast
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_funding_point_interleave.py", line 161, in test_genesis_full_accepts_new_valid_mark_during_point_recheck
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_funding_point_interleave.py", line 95, in scenario
+  |     async with _unstarted_recovery_service(tmp_path, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 919, in _unstarted_recovery_service
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 515, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4474, in bootstrap
+    |     await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+    |   File "/work/src/trader/adapters/paper/venue.py", line 368, in _genesis
+    |     saved = await self.store.commit(transition)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 4183, in commit
+    |     saved = await self.owner.run(apply_job)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 328, in run
+    |     return await asyncio.wrap_future(self._submit_work(operation))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 4179, in apply_job
+    |     return apply(writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 4122, in apply
+    |     source.before_full(self, proposed, writer)
+    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 5007, in before_full
+    |     _validate_current_funding(origin, prepared.cut)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 6053, in _validate_current_funding
+    |     fresh = origin.funding.capture(max_age_ns=origin.max_age_ns)
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 376, in capture
+    |     or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+    |        ^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 376, in <genexpr>
+    |     or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+    |              ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 231, in _forecast
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4474, in bootstrap
+    |     await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+    |   File "/work/src/trader/adapters/paper/venue.py", line 368, in _genesis
+    |     saved = await self.store.commit(transition)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 4183, in commit
+    |     saved = await self.owner.run(apply_job)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 328, in run
+    |     return await asyncio.wrap_future(self._submit_work(operation))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 4179, in apply_job
+    |     return apply(writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 4122, in apply
+    |     source.before_full(self, proposed, writer)
+    |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 5007, in before_full
+    |     _validate_current_funding(origin, prepared.cut)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 6053, in _validate_current_funding
+    |     fresh = origin.funding.capture(max_age_ns=origin.max_age_ns)
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 376, in capture
+    |     or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+    |        ^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 376, in <genexpr>
+    |     or tuple(_forecast(origin, key, latest, age) for key in origin.keys) != forecasts
+    |              ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 231, in _forecast
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE
+    +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+{'point_mono_ns': 208938119841, 'mark_received_mono_ns': 208939011308, 'fresh_mono_ns': 208951065665, 'max_age_ns': 4000000000, 'original_periods': ((1796131382383, 1796134982383),), 'fresh_periods': ((1796131382383, 1796134982383),)}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_funding_point_interleave.py::test_genesis_full_accepts_new_valid_mark_during_point_recheck
+1 failed in 21.39s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:21:13.441321+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 267048, "steps": {"snapshot": {"exit": 0, "seconds": 144.5, "tail": "{\"files\": 2798, \"directories\": 207, \"skipped\": 0}", "files": 2798, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 5.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_funding_point_interleave.py::test_genesis_full_accepts_new_valid_mark_during_point_recheck", "kind": "failed", "fingerprint": "56043bc9f623196985165958fe8f45f36d9915d09785a3c828c79349b43c4e31", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_funding_point_interleave.py::test_genesis_full_accepts_new_valid_mark_during_point_recheck
+RED DIAG-P6-PFS-POINT-INTERLEAVE-BEFORE-01A23026: pytest-B: 3 finding(s)

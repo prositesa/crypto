@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book tests/unit/risk/test_verify_gates.py::test_virtual_other_venue_total_latch_does_not_block_the_own_venue tests/unit/risk/test_guard_selection.py tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop tests/unit/risk/test_engine_limit_properties.py::test_mvp4_explicit_prior_loss_condition_survives_an_estimated_mark tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account
+........................................................................ [ 67%]
+...................................                                      [100%]
+107 passed in 7.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T12:34:32.101222+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 131924, "steps": {"snapshot": {"exit": 0, "seconds": 83.6, "tail": "{\"files\": 2794, \"directories\": 207, \"skipped\": 0}", "files": 2794, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 10.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 107}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-RISK-FOURTEEN-REPAIR-01A23026: pytest-B

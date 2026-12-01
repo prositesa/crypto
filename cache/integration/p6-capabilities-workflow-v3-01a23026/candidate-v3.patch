@@ -1,0 +1,299 @@
+--- a/qualify.py
++++ b/qualify.py
+@@ -94,12 +94,15 @@
+         ):
+             parser.error("native recovery needs a new label, explicit original leg/target and no launch/case/batch/selection options")
+         return args
++    p6_capabilities = args.native_case == "p6-native-capabilities"
++    if p6_capabilities and (not args.diagnostic or args.base):
++        parser.error("P6 capability case is diagnostic only and takes no pre-gate base")
+     if args.native_case is not None and (
+         args.leg != "B"
+         or args.target != receipt.native_case_target(args.native_case)
+         or split != len(values)
+-        or args.diagnostic
+-        or args.router_reason
++        or (args.diagnostic and not p6_capabilities)
++        or (args.router_reason and not p6_capabilities)
+         or args.show_passing_output
+         or args.native_batch
+         or args.join_native_batch
+@@ -128,7 +131,10 @@
+         for suffix in ("A", "B1", "B2", "B3"):
+             receipt.valid_label(args.label + "-" + suffix)
+     if args.diagnostic:
+-        if not args.selectors or any(
++        if p6_capabilities:
++            if args.selectors or not args.router_reason.strip():
++                parser.error("P6 capability diagnostic requires a router reason and no selectors")
++        elif not args.selectors or any(
+             not p.startswith("tests/")
+             or p.rstrip("/") == "tests"
+             or ".." in p.split("/")
+@@ -453,16 +459,21 @@
+ 
+ 
+ def native_case(
+-    frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str],
+-    base: str, output: Path, logs: Path, data: dict[str, Any],
++    frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str] | None,
++    base: str | None, output: Path, logs: Path, data: dict[str, Any],
+ ) -> tuple[int, bool]:
++    diagnostic_case = args.native_case == "p6-native-capabilities"
+     if args.native_case == "brain-cli-approved-installed":
+         data["focused_proofs"] = install_focused_proof(frozen, before, pre, args.focused_proof)
+-    data.update(status="NATIVE_CASE_RUNNING", leg_launched="POSSIBLE_UNTIL_RECEIPT")
++    data.update(
++        status="DIAGNOSTIC_RUNNING" if diagnostic_case else "NATIVE_CASE_RUNNING",
++        leg_launched="POSSIBLE_UNTIL_RECEIPT",
++    )
+     receipt.write_json(output / "source.json", data)
+     code, run = receipt.run_receipted(
+         frozen, args.label, receipt.native_case_args(args.label, args.native_case),
+         delta=base, pre=pre, expected=before, native_case=args.native_case,
++        diagnostic=diagnostic_case,
+     )
+     data.update(
+         receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"),
+@@ -473,10 +484,21 @@
+         p.is_symlink() or p.is_junction() or not p.is_dir() or not re.fullmatch(r"run-[0-9]+", p.name)
+         for p in dirs
+     ):
+-        data["status"] = "NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
++        data["status"] = (
++            "DIAGNOSTIC_TERMINALITY_OR_IDENTITY_UNPROVEN" if diagnostic_case
++            else "NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
++        )
+         return 3, False
+     run_dir = dirs[0]
+     data["native_run"] = run_dir.name
++    if diagnostic_case:
++        terminal = p6_diagnostic_terminal(run_dir, args.label, run)
++        data["diagnostic"] = terminal
++        data["native_summary_sha256"] = terminal["summary_sha256"]
++        observed = terminal["observation"]
++        can_remove = observed in {"COMPLETE", "RED"} and (code == 0) == (observed == "COMPLETE")
++        data["status"] = ("DIAGNOSTIC_" + observed) if can_remove else "DIAGNOSTIC_TERMINALITY_OR_IDENTITY_UNPROVEN"
++        return (terminal["exit"] if can_remove else 3), can_remove
+     data["status"], can_remove, data["native_summary_sha256"] = native_case_terminal(run_dir, args, run)
+     return (code if can_remove else 3), can_remove
+ 
+@@ -613,6 +635,78 @@
+         for key, path in (("final_delta_summary_ref", saved), ("final_delta_receipt_ref", Path(data["receipt"]))):
+             data[key] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+     return code if can_remove else 3, can_remove
++
++
++def p6_diagnostic_terminal(
++    run_dir: Path, label: str, run: dict[str, Any]
++) -> dict[str, Any]:
++    """Observe this closed diagnostic only; any incomplete identity remains UNKNOWN."""
++    result: dict[str, Any] = {
++        "observation": "UNKNOWN", "gate_verdict": None, "namespace_removed": None,
++        "summary_sha256": None, "exit": 3,
++        "phase_accepted": None, "pytest_leg_accepted": None,
++    }
++    path = run_dir / "summary.json"
++    try:
++        if path.is_symlink() or path.is_junction() or not path.is_file():
++            return result
++        raw = path.read_bytes()
++        summary = json.loads(raw)
++        if type(summary) is not dict:
++            return result
++        result["summary_sha256"] = hashlib.sha256(raw).hexdigest()
++        result["gate_verdict"] = summary.get("verdict")
++        result["namespace_removed"] = summary.get("namespace_removed")
++        before, after = run["before"], run["after"]
++        target = summary.get("target")
++        code = run["exit"]
++        if (
++            run.get("state") != "TERMINAL"
++            or run.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
++            or type(before) is not dict or type(after) is not dict
++            or not receipt.unchanged(before, after)
++            or before.get("detached") is not True or before.get("status_porcelain") != []
++            or type(code) is not int
++            or type(target) is not dict
++            or target.get("name") != "test"
++            or target.get("hostname") != "trader-test"
++            or target.get("host") != "root@172.31.0.3"
++            or summary.get("native_case") != "p6-native-capabilities"
++            or summary.get("head") != before.get("head")
++            or summary.get("phase_accepted") is not False
++            or summary.get("pytest_leg_accepted") is not False
++        ):
++            return result
++        result.update(phase_accepted=False, pytest_leg_accepted=False)
++        lines = run.get("result_lines")
++        if type(lines) is not list or not lines or type(lines[-1]) is not str:
++            return result
++        steps = summary.get("steps")
++        control = summary.get("root_control")
++        snapshot = steps.get("snapshot-after") if type(steps) is dict else None
++        completed = (
++            summary.get("complete") is True and summary.get("namespace_removed") is True
++            and type(snapshot) is dict and type(snapshot.get("exit")) is int
++            and snapshot["exit"] == 0
++            and type(control) is dict and control.get("case") == "p6-native-capabilities"
++        )
++        if (
++            summary.get("verdict") == "RED" and code != 0 and completed
++            and lines[-1].startswith(f"RED {label}: p6-native-capabilities component only;")
++            and summary.get("qualification") == "UNQUALIFIED"
++        ):
++            result.update(observation="RED", exit=code)
++            return result
++        if (
++            code == 0 and summary.get("verdict") == "GREEN"
++            and lines[-1].startswith(f"GREEN {label}: p6-native-capabilities component only;")
++            and summary.get("qualification") == "DIAGNOSTIC_NOT_QUALIFYING"
++            and completed
++        ):
++            result.update(observation="COMPLETE", exit=0)
++        return result
++    except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError):
++        return result
+ 
+ 
+ def diagnostic(args: argparse.Namespace, source: Path, output: Path) -> int:
+@@ -1276,7 +1370,8 @@
+     ):
+         raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous native case evidence")
+     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
+-    if args.diagnostic:
++    diagnostic_case = args.native_case == "p6-native-capabilities"
++    if args.diagnostic and not diagnostic_case:
+         return diagnostic(args, source, output)
+     source_id = receipt.ident(source)
+     if source_id["status_porcelain"]:
+@@ -1287,7 +1382,7 @@
+     frozen = parent / args.label
+     if receipt.present(frozen) or frozen.is_symlink() or frozen.is_junction():
+         raise RuntimeError("frozen path already exists; preserve it")
+-    base = (
++    base = None if diagnostic_case else (
+         receipt.git(source, "rev-parse", "--verify", f"{args.base}^{{commit}}").stdout.strip()
+         if args.base
+         else receipt.git(source, "merge-base", "origin/main", source_id["head"]).stdout.strip()
+@@ -1311,9 +1406,12 @@
+     }
+     if native_logs is not None:
+         data.update(
+-            native_case=args.native_case, qualification="NATIVE_CASE_ONLY",
++            native_case=args.native_case,
++            qualification="DIAGNOSTIC_NOT_QUALIFYING" if diagnostic_case else "NATIVE_CASE_ONLY",
+             pytest_leg_accepted=False, phase_accepted=False,
+         )
++        if diagnostic_case:
++            data["router_reason"] = args.router_reason
+     receipt.write_json(output / "source.json", data)
+     created, can_remove, code = False, False, 3
+     try:
+@@ -1328,32 +1426,36 @@
+             or before["head"] != source_id["head"]
+         ):
+             raise RuntimeError("frozen source not clean/detached at the pinned head")  # noqa: TRY301 -- Record refusal in the common preservation path.
+-        receipt.git(
+-            CANON, "worktree", "lock", "--reason", f"qualify pre-gate {args.label}", str(frozen)
+-        )
+-        pre = run_logged(
+-            [sys.executable, "-I", str(receipt.PREGATE), str(frozen), "--base", base],
+-            frozen,
+-            output,
+-            "pregate",
+-        )
+-        receipt.git(CANON, "worktree", "unlock", str(frozen))
+-        data["pregate_exit"] = pre.returncode
+-        if pre.returncode:
+-            data["status"], code, can_remove = "PREGATE_RED", pre.returncode, True
++        if diagnostic_case:
++            data["pregate_status"] = "NOT_RUN_DIAGNOSTIC"
++            code, can_remove = native_case(frozen, args, before, None, None, output, native_logs, data)
+         else:
+-            if args.final_delta:
+-                code, can_remove = final_delta_leg(frozen, args, before, pre, base, output, data)
+-            elif args.native_batch:
+-                if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+-                    raise RuntimeError("missing official pre-gate GREEN marker")
+-                code, can_remove = native_batch(frozen, args, before, pre, base, output, data)
+-            elif native_logs is not None:
+-                if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+-                    raise RuntimeError("missing official pre-gate GREEN marker")
+-                code, can_remove = native_case(frozen, args, before, pre, base, output, native_logs, data)
++            receipt.git(
++                CANON, "worktree", "lock", "--reason", f"qualify pre-gate {args.label}", str(frozen)
++            )
++            pre = run_logged(
++                [sys.executable, "-I", str(receipt.PREGATE), str(frozen), "--base", base],
++                frozen,
++                output,
++                "pregate",
++            )
++            receipt.git(CANON, "worktree", "unlock", str(frozen))
++            data["pregate_exit"] = pre.returncode
++            if pre.returncode:
++                data["status"], code, can_remove = "PREGATE_RED", pre.returncode, True
+             else:
+-                code, can_remove = focused_leg(frozen, args, before, pre, base, output, data)
++                if args.final_delta:
++                    code, can_remove = final_delta_leg(frozen, args, before, pre, base, output, data)
++                elif args.native_batch:
++                    if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
++                        raise RuntimeError("missing official pre-gate GREEN marker")
++                    code, can_remove = native_batch(frozen, args, before, pre, base, output, data)
++                elif native_logs is not None:
++                    if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
++                        raise RuntimeError("missing official pre-gate GREEN marker")
++                    code, can_remove = native_case(frozen, args, before, pre, base, output, native_logs, data)
++                else:
++                    code, can_remove = focused_leg(frozen, args, before, pre, base, output, data)
+         data["after"] = receipt.ident(frozen)
+         clean = receipt.unchanged(before, data["after"]) and not data["after"]["status_porcelain"]
+         data["identity"] = "PROVEN_CLEAN_AND_UNCHANGED" if clean else "IDENTITY_UNPROVEN"
+@@ -1407,6 +1509,8 @@
+         data.update(worktree_removed=False, preservation_error=f"{type(exc).__name__}: {exc}")
+         if args.native_batch:
+             data["status"] = "BATCH_PRESERVATION_UNPROVEN"
++        elif diagnostic_case:
++            data["status"] = "DIAGNOSTIC_PRESERVATION_UNPROVEN"
+         elif native_logs is not None:
+             data["status"] = "NATIVE_CASE_PRESERVATION_UNPROVEN"
+         code = 3
+--- a/run_with_receipt.py
++++ b/run_with_receipt.py
+@@ -30,12 +30,14 @@
+     "brain-b6-composed": "test2",
+     "brain-b6-signin-ttl": "test2",
+     "ollama-model-store": "test3",
++    "p6-native-capabilities": "test",
+ }
+ NATIVE_CASE_QUALIFICATIONS = {
+     "brain-cli-approved-installed": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
+     "brain-b6-composed": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
+     "brain-b6-signin-ttl": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
+     "ollama-model-store": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
++    "p6-native-capabilities": "DIAGNOSTIC_NOT_QUALIFYING",
+ }
+ 
+ 
+@@ -475,14 +477,16 @@
+     if present(receipt_path) or any(p.name.startswith(label + ".") for p in receipts.iterdir()):
+         raise ReceiptRefusedError("LABEL_USED: preserve previous receipts; use a fresh run label")
+     if native_case is not None:
++        p6_diagnostic = native_case == "p6-native-capabilities"
+         if (
+-            native_case not in NATIVE_CASE_QUALIFICATIONS
++            p6_diagnostic != diagnostic
++            or native_case not in NATIVE_CASE_QUALIFICATIONS
+             or args != native_case_args(label, native_case)
+-            or diagnostic
++            or (diagnostic and not p6_diagnostic)
+             or native_batch is not None
+             or batch_part is not None
+             or final_delta is not None
+-            or pre is None
++            or (pre is None and not p6_diagnostic)
+             or expected is None
+         ):
+             raise ReceiptRefusedError(

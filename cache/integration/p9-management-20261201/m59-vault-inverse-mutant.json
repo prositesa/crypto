@@ -1,0 +1,234 @@
+{
+  "all_selected_test_file_map_sha256": "1f5e59f6909495d7fc5bdf4d316f8502d81cf1144b5ef05f1b8c6bb66e765a92",
+  "all_selected_test_file_sha256": {
+    "tests/unit/brain/test_runner.py": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+    "tests/unit/brain/test_runner_prompt_vault_path.py": "e910de679a55aef66bc38305edafa7a5f06147a20210a461c34ac8aaf9b113eb",
+    "tests/unit/config/test_prompt_context_preserves_paths.py": "e9c18a880565c3f084ecefbe13c03220220fd087221d29101f0f5465dc8bb26f",
+    "tests/unit/config/test_secret_names_and_depth.py": "0366c6620f39122918055c56dea2dc2d3601a6e6c04c8ef19c95b35036df53af",
+    "tests/unit/service/test_brain_prompt_vault_path.py": "8a0fc5f69c843be0557a1bcb80248b74bf94728ad69468d70f19faaa91606e34"
+  },
+  "association": {
+    "consumer_matrix": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/m59-prompt-consumer-matrix.json",
+    "healthy_result_authority": "Root must verify the existing healthy final30 GREEN before launching; this artifact supplies no runtime result",
+    "inverse_of": "ONLY vault-path prompt feature on healthy source above",
+    "original_causal_diagnostic": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-M59-ORIGINAL-XB/diagnostic.json"
+  },
+  "branch": "codex/p9-m59-vault-inverse-mutant",
+  "execution_status": "UNRUN",
+  "final30_test_map_sha256": "1df8d8bb9a4f7fb92b155b495ff3f2084ecb0dea7fd37f94c43da089821a1a2b",
+  "final30_test_sha256": {
+    "tests/unit/brain/test_runner_prompt_vault_path.py": "e910de679a55aef66bc38305edafa7a5f06147a20210a461c34ac8aaf9b113eb",
+    "tests/unit/config/test_prompt_context_preserves_paths.py": "e9c18a880565c3f084ecefbe13c03220220fd087221d29101f0f5465dc8bb26f",
+    "tests/unit/service/test_brain_prompt_vault_path.py": "8a0fc5f69c843be0557a1bcb80248b74bf94728ad69468d70f19faaa91606e34"
+  },
+  "healthy_source": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+  "healthy_source_sha256": {
+    "src/trader/config/secret_scan.py": "e94a201f8aaa836be50247ca4791a9644c851d7b7f0b82696b4d70511f3ee190",
+    "src/trader_harness/supervisor/runner.py": "81d8236be69ddb3a1c01752ea274cd56da4dc1333894d14d9578596d9d307338"
+  },
+  "kind": "NONQUALIFYING_M59_VAULT_ONLY_INVERSE_MUTANT",
+  "limits": [
+    "No Linux launch by child",
+    "Native controls use explicit unit FakePort, not CLI or attestation authority",
+    "Generic controls prove the delegated detector, not independent Core production admission",
+    "Full HB1 remains OPEN",
+    "No healthy/frozen source edits or new PR/production merge"
+  ],
+  "mutant_source": "fb84d8b9336ec007c1071a9985b471d129b52a65",
+  "mutant_src_tree": "9a83a6b13060069c97d82aae1add48d7369722f5",
+  "mutant_tree": "a13d6134123f28437ab388bbc838c9932365d173",
+  "mutation_proof": {
+    "all_other_source_git_blobs_preserved": true,
+    "all_tests_git_blobs_preserved": true,
+    "core_helper_api_and_production_callback_preserved": true,
+    "core_only_return_inverse": "looks_like_secret(text)",
+    "private_vault_pattern_data_retained": true,
+    "runner_only_vault_alternative_removed": true,
+    "runner_remaining_secret_pattern_ast_equals_pre_M59_16b79": true,
+    "selected_test_file_bytes_equal_actual_healthy_worktree": true
+  },
+  "predictions_only": {
+    "final30": {
+      "generic_passes": 6,
+      "path_assertion_failures": 24
+    },
+    "not_actual_results": true,
+    "with_legacy_controls45": {
+      "passes": 21,
+      "path_assertion_failures": 24
+    }
+  },
+  "proposed_selectors": [
+    {
+      "cases": 12,
+      "selector": "tests/unit/service/test_brain_prompt_vault_path.py"
+    },
+    {
+      "cases": 12,
+      "selector": "tests/unit/brain/test_runner_prompt_vault_path.py"
+    },
+    {
+      "cases": 6,
+      "selector": "tests/unit/config/test_prompt_context_preserves_paths.py"
+    },
+    {
+      "cases": 8,
+      "selector": "tests/unit/brain/test_runner.py::test_secret_shaped_prompt_is_never_sent"
+    },
+    {
+      "cases": 7,
+      "selector": "tests/unit/config/test_secret_names_and_depth.py::test_a_secret_shaped_name_is_redacted_whole_or_by_segment"
+    }
+  ],
+  "published_origin_head": "fb84d8b9336ec007c1071a9985b471d129b52a65",
+  "qualification_eligible": false,
+  "source_sha256": {
+    "src/trader/config/secret_scan.py": "b276ec798cdcfaa93569438ca3e377b8554ffd55a990c8686c92d04f112ba271",
+    "src/trader_harness/supervisor/runner.py": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016"
+  },
+  "static_controls": {
+    "compile_two_source_files": "GREEN using built-in compile of source text only",
+    "exact_text_inverse_proof": "GREEN: healthy text differs only at the two authorized inverse hunks",
+    "git_diff_check": "GREEN",
+    "mypy": "GREEN --strict --follow-imports=normal --no-incremental --cache-dir=nul on both source paths",
+    "no_product_tests_or_imports_executed": true,
+    "ruff_check": "GREEN --no-cache",
+    "ruff_format_check": "GREEN --no-cache --check"
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-m59-vault-inverse-mutant",
+  "actual_execution": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P9-M59-INVERSE-FB84-XB",
+    "verdict": "RED",
+    "exit": 1,
+    "head_before_and_after": "fb84d8b9336ec007c1071a9985b471d129b52a65",
+    "source_clean_and_unchanged": true,
+    "metadata": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-M59-INVERSE-FB84-XB/diagnostic.json",
+    "metadata_sha256": "80bc227f5379a0671c63601340c702db00be7359d0109a1a61ae59658ce1f74c",
+    "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-INVERSE-FB84-XB.zip",
+    "archive_sha256": "bb047b9109f440646d87b779524604fb7691e5a962dc68987544dc924fd3d1ef",
+    "archive_api": "Existing canonical qualify.py::archive_logs(output, source, label, include_receipts=False)",
+    "archive_helper_sha256": "e31befe4069c5c29c6bd80e1b793143320d9ebf3d1ed55d8cf7dd87651b0d53c",
+    "verified_archive_members": 6,
+    "archive_member_sha256": {
+      "workflow/diagnostic.json": "80bc227f5379a0671c63601340c702db00be7359d0109a1a61ae59658ce1f74c",
+      "workflow/diagnostic.process.json": "102430077e72595e638e0349e52b5b4a2f3f4a138d303fcc1971d4a394adf1a2",
+      "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "workflow/diagnostic.stdout.txt": "f032816bf2155ec9cc8351ac6eb10a52314e22ae01bd08cceffdd0596acefdf0",
+      "linux-gate/run-0001/pytest-B.log": "06f15408c81e5403794619f6ec4d072000f3ab79585945168af01dcb1f9a0fad",
+      "linux-gate/run-0001/summary.json": "f6cd7090d284a4a1e183bad3737db834d072e64aa8aed760b1e22831ae7e2fb3"
+    },
+    "actual_report_counts": {
+      "passed": 21,
+      "failed": 24,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "selectors": [
+      "tests/unit/service/test_brain_prompt_vault_path.py",
+      "tests/unit/brain/test_runner_prompt_vault_path.py",
+      "tests/unit/config/test_prompt_context_preserves_paths.py",
+      "tests/unit/brain/test_runner.py::test_secret_shaped_prompt_is_never_sent",
+      "tests/unit/config/test_secret_names_and_depth.py::test_a_secret_shaped_name_is_redacted_whole_or_by_segment"
+    ],
+    "pytest_result_line": "24 failed, 21 passed in 23.51s",
+    "pytest_report_seconds": 23.51,
+    "pytest_step_seconds": 26.5,
+    "stable_test_result_link": {
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-INVERSE-FB84-XB.zip",
+      "member": "linux-gate/run-0001/summary.json",
+      "member_sha256": "f6cd7090d284a4a1e183bad3737db834d072e64aa8aed760b1e22831ae7e2fb3"
+    },
+    "cleanup": {
+      "container_metadata": {
+        "producer_label": "trader.linux-gate.label=DIAG-P9-M59-INVERSE-FB84-XB",
+        "query": "docker ps -a --filter label=trader.linux-gate.label=DIAG-P9-M59-INVERSE-FB84-XB --format {{json .}}",
+        "exit": 0,
+        "matching_containers": 0
+      },
+      "namespace_scope": "x86 Docker container absent by exact producer label; no native namespace evidence or claim",
+      "duplicate_case_files": "NOT_REMOVED",
+      "cleanup_attempted": false,
+      "retained_paths": [
+        "C:/Users/NSDAA/CRYPTO/.cache/p9-m59-vault-inverse-mutant/.cache/linux-gate/DIAG-P9-M59-INVERSE-FB84-XB/run-0001/summary.json",
+        "C:/Users/NSDAA/CRYPTO/.cache/p9-m59-vault-inverse-mutant/.cache/linux-gate/DIAG-P9-M59-INVERSE-FB84-XB/run-0001/pytest-B.log"
+      ],
+      "reason": "Retained pending an approved cleanup path; no deletion attempted and no policy refusal attributed to this label.",
+      "canonical_diagnostic_metadata_retained_and_unchanged": true
+    },
+    "qualification_accepted": false,
+    "native_acceptance": false,
+    "phase_accepted": false,
+    "bounded_mutant_outcome": "KILLED_AT_BOTH_EXISTING_PROMPT_BOUNDARIES",
+    "failure_groups": [
+      {
+        "module": "tests/unit/service/test_brain_prompt_vault_path.py",
+        "count": 12,
+        "first_id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-system_text]",
+        "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+        "actual_assertion_lines": [
+          "E   AssertionError: the original production guard admitted a vault path"
+        ]
+      },
+      {
+        "module": "tests/unit/brain/test_runner_prompt_vault_path.py",
+        "count": 12,
+        "first_id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-system_text]",
+        "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+        "actual_assertion_lines": [
+          "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal"
+        ]
+      }
+    ],
+    "failure_ids": [
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-system_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-user_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault/unit-entry-system_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault/unit-entry-user_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault-system_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault-user_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault/unit-entry-system_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault/unit-entry-user_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault-system_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault-user_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault/unit-entry-system_text]",
+      "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault/unit-entry-user_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-system_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-user_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault/unit-entry-system_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault/unit-entry-user_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault-system_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault-user_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault/unit-entry-system_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault/unit-entry-user_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault-system_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault-user_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault/unit-entry-system_text]",
+      "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault/unit-entry-user_text]"
+    ],
+    "causal_evidence": "All24 failures are the unchanged Core/runner vault-path admission assertions after their clean causal controls. Core admitted the path (None rather than PROMPT_REFUSED); runner returned BrainCallResult rather than AdmissionRefusal. No import, setup, timeout, error, skip or deselection proxy.",
+    "passing_control_partition": {
+      "generic_public_path_cases": 6,
+      "existing_runner_secret_shape_cases": 8,
+      "existing_name_redaction_cases": 7,
+      "total": 21,
+      "basis": "Actual five selectors;21 passes and all24 failures confined to the two path-control modules. Existing packet/source parameter counts identify6+8+7 unchanged controls."
+    },
+    "limits": "Narrow M59 feature inverse in unit DATA/native-runner-port controls only. This is expected RED diagnostic mutant evidence, not a failed qualification, actual native/CLI authentication, full HB1, PAPER, or Phase9 acceptance.",
+    "healthy_control": {
+      "head_before_and_after": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+      "metadata": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-M59-ABB96-FIX-XB/diagnostic.json",
+      "metadata_sha256": "0e04446e51152648f89278122ef7b9c024a9828e4af259a70bec836b3cd70b93",
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-M59-ABB96-FIX-XB.zip",
+      "archive_sha256": "ceba263ad17ac4448074a964dbe3d7021b8f01873d4b86f6bc1df530662a999c",
+      "actual_report_counts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 0
+      },
+      "qualified": false
+    }
+  }
+}

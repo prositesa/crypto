@@ -1,0 +1,177 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review, worker placement and canonical quantity gate continuation",
+  "reviewer": "/root/p10_integrated_review",
+  "utc": "2026-12-01T12:40:42.694303+00:00",
+  "source_verdict": "CLOSED0_FOR_BOUNDED_PLACEMENT_AND_QUANTITY_GATE",
+  "findings_in_new_delta": [],
+  "binding": "EXACT_COMMITTED_BLOBS_MATCH_REVIEWED_BYTES",
+  "reviewed_base_head": "cef25a44444fb451e5e0d35526fdb037e6f611b0",
+  "sha256": {
+    "src/trader/intel/news_sentiment.py": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a",
+    "src/trader_lab/chronos.py": "0cab4369f9299c584271479ab93a2c80ac4a940002cbb81b21bf60c7dbc32474",
+    "src/trader_lab/finbert.py": "d11de729196892ab0fcc1feb30efab1ba640b47eca201bf23609573d398dd4b9",
+    "tests/unit/intel/test_chronos.py": "6f2b22744d35d7536e7d8ccb53fbd3aa6c2c5d935debf3ef749525f5063d65f9",
+    "tests/unit/intel/test_news_sentiment.py": "3f20656f3dfea0506de56c60659e01bddb168be3ada5dde15e50f0c0a1d2d306",
+    "src/trader_domain/chronos_forecast.py": "2cef07269854536ec1ec85bca435a72d88bac8acdcecd3cb87d1b958ea6caab3",
+    "tests/unit/domain/test_chronos_forecast.py": "0912df4757c84b5b823de5c621ed9066b03c4f75e7e2602ffc60afbfd3920a0e"
+  },
+  "deleted_source": {
+    "path": "src/trader/intel/chronos.py",
+    "reviewed_previous_sha256": "0cab4369f9299c584271479ab93a2c80ac4a940002cbb81b21bf60c7dbc32474",
+    "new_home": "src/trader_lab/chronos.py",
+    "normalized_entire_file_identical": true
+  },
+  "checked": [
+    "Independent AST comparison:9 retained Core prefilter declarations and11 moved FinBERT worker declarations unchanged; all moved model constants unchanged.",
+    "Chronos entire normalized file unchanged; all18 direct test declarations unchanged. FinBERT22 declarations unchanged and two CPU loader monkeypatch receiver renames only.",
+    "Core imports no Lab; Lab imports no Core. Shared RuntimeWheel stays inside Lab, which imports only itself/domain and standard/optional numeric dependencies; Lab initializer has no execution.",
+    "Exact local named config/state loading, CPU ABI/statistics, immutable deadlines, cancellation/completed result audit and short ownership locks retain prior reviewed behavior.",
+    "Canonical quantity_unit_of gate preserves four linear segments and inverse refusal plus retained CRYPTO/TRADFI perpetual families. Eight acceptance/two inverse/twenty removed-family controls preserve exact existing mapping semantics."
+  ],
+  "known_open_integration": [
+    "IMP-3 maintained isolated worker dependency-profile/lock and admission is still OPEN. Merely moving source does not declare/install/qualify Torch/Transformers/chronos/safetensors.",
+    "Existing worker launch/identity/measured CPU allocation and typed job/result/cancel/retire IPC remain OPEN under P6/P8 ownership; no replacement service/manager introduced.",
+    "FinBERT lawful weights/licence, acquired exact assets, actual native model inference, latency/RSS/resource measurements and P9 consumers remain OPEN."
+  ],
+  "qualification": "Whole current source/P10 qualification remains OPEN. Root DIAG units are non-qualifying; original c4caf R2RED and its cause remain preserved. No import guard, lock/default/dependency/tool or download change is supplied by this delta.",
+  "native_talib": {
+    "status": "ALL_FOUR_ORDINARY_X86_TEST2_LEGS_GREEN37",
+    "actual_native_evidence": [
+      {
+        "label": "QUAL-P10-TALIB-NA",
+        "status": "GREEN",
+        "target": "test2",
+        "machine": "aarch64",
+        "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+        "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+        "outcomes": {
+          "passed": 37
+        },
+        "skips": {},
+        "deselected": 0,
+        "archive_sha256": "c132be5f0c03d25326b2ae7d53a5ca164bebf99fd57d8e7dcb6fab93873b3b7f",
+        "result_sha256": "595ac1778630da4bd07b69aeb3397222d6064c8b306beb406b73414361331215",
+        "receipt_sha256": "3265e2da717cfb1205299d9fd78e23e48e14ae8d583bb11e9c089ef6529cd345",
+        "raw_log_member": "linux-gate/run-0001/router-pytest-A.log",
+        "raw_log_sha256": "10bc8a7725bee583d2dddc412315a7b0a5361c47259aa564e33ff8be80f4f5dc",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_worktree_removed": true
+      },
+      {
+        "label": "QUAL-P10-TALIB-NB",
+        "status": "GREEN",
+        "target": "test2",
+        "machine": "aarch64",
+        "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+        "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+        "outcomes": {
+          "passed": 37
+        },
+        "skips": {},
+        "deselected": 0,
+        "archive_sha256": "c94224bd500bc286eae7f34d31809727e502c5df1ee8663d165a39bed046be95",
+        "result_sha256": "e8ee937ee212022526bd442bfcc35f8dcaaf74f59a082a2a9699d3555aa1d598",
+        "receipt_sha256": "a02ce1971dd5b659bbfa8ea1a94acec1d4b3d7e0c434972b95bd02014ce19095",
+        "raw_log_member": "linux-gate/run-0001/router-pytest-B.log",
+        "raw_log_sha256": "0bd0a08caef256cca93df087ce8a3286cf6aae5e8ae9c44e7c548bf0a2633565",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_worktree_removed": true
+      }
+    ],
+    "scope": "Only test-only TA-Lib C numeric/loading comparison; no model inference/whole-phase claim.",
+    "external_disposition": "ADOPTED_TEST_ONLY_COMPLETE; actual four-leg proof, licence and source/test/library paths recorded. No phase/model runtime acceptance."
+  },
+  "model_mutations": {
+    "manifest_sha256": "535ccaa94f26e4d278aa9381d72ffaab59ac4f90f54c1ba26e3a10dc9185c778",
+    "control_commit": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+    "control_tree": "388f53a337bff2aab14895b2a905e166261e9bba",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "original_r2_overall_green": false,
+    "mutants": [
+      {
+        "id": "finbert-late-audit",
+        "commit": "6973f33871cf4dffa274d04f09dd03184d8806cb",
+        "tree": "48a9c446ddf8683dd346efb8372a3e1c3fb46553",
+        "source_file": "src/trader/intel/news_sentiment.py",
+        "test_file": "tests/unit/intel/test_news_sentiment.py",
+        "test_sha256_unchanged": "ad3adc7ca7b1ac0f53e45d9125d99592e710bbc704fe69883193d45906e67856",
+        "selector": "tests/unit/intel/test_news_sentiment.py::test_late_completion_cannot_renew_the_original_deadline",
+        "failure_fingerprint": "b589fa0da1246e7ab2f7944092057d121db7b0ded4d3e1e205fb75bd99b466a7",
+        "archive_sha256": "0f48715ff01f0660a35a7de02fcb911a830e1825332af5e8aad4d81c48f2d54f",
+        "raw_log_sha256": "fdd0d4d61cc58c4c862a8434d0484b136b67df4e2e7d1e1cbb204d7a2bcb0c41",
+        "worktree_removed": true,
+        "branch_ref_preserved": true,
+        "historical_association": "Restores actual reviewed loss of returned late completed work"
+      },
+      {
+        "id": "chronos-late-result",
+        "commit": "56d5229d3b1fedb5686a2332534c58e3d3572c84",
+        "tree": "6094566ead2372ab6196f0ae03521a3d4ce1e393",
+        "source_file": "src/trader/intel/chronos.py",
+        "test_file": "tests/unit/intel/test_chronos.py",
+        "test_sha256_unchanged": "dfdb0e02b7e040a37433ef94e25a175f921f291106fc900fffc363bebec38ca7",
+        "selector": "tests/unit/intel/test_chronos.py::test_late_completion_is_retained_with_its_original_deadline",
+        "failure_fingerprint": "e18783e09675042f938429cdd457528463af25904b2de236749869d2641c0d2f",
+        "archive_sha256": "3aea442f753098552134ddb53654ad1db9f99ce2bf2466350772b12756285712",
+        "raw_log_sha256": "b101003c68f7e6ee6711310b44e11a5a1417da8076cbb466c39c015f242ed7c5",
+        "worktree_removed": true,
+        "branch_ref_preserved": true,
+        "historical_association": "Declared late-result retention sensitivity; not attributed to an observed historical Chronos defect"
+      }
+    ]
+  },
+  "windows_product_or_library_execution": false,
+  "source_edits_by_reviewer": false,
+  "head": "4fe4a1355668bc80e78516670bc6df6c8df5085c",
+  "tree": "3ded3f209041cc7c3279e97f22f99ab6c4f39234",
+  "binding_verified_utc": "2026-12-01T12:58:57.266335+00:00",
+  "saved_review_sha256_before_binding": "d6c9551bc5c39e5b09865c9182be37816205247407282a001d40c8a98ee3f89e",
+  "product_commit": "8bd66f534d8fe94539815013ed1d4ca8fa58835d",
+  "coordination_merge": "Ordinary current-main f476 merge; only HANDOFF differs from source parent8bd66f.",
+  "reviewed_record_sha256": {
+    "docs/evidence/phase-10/report.md": "a07ad379a7309e4f10d9321e5b8485684a0fd9c10c5a7c8fcd5d427e7f55aa69",
+    "docs/evidence/phase-10/external-references.md": "ef8eebeaa076cd6ab477d2b1cb7f86008d59b62a16b3c13176e8444ae1f308c6",
+    "tests/unit/scanner/data/talib/README.md": "dee3d2172cc4a80d2dd9cb19ecccf8220afc9cd043ad01875b25b363098a7018"
+  },
+  "talib_metadata_impact": {
+    "qualified_original_head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+    "successor_head": "4fe4a1355668bc80e78516670bc6df6c8df5085c",
+    "changed_metadata": {
+      "tests/unit/scanner/data/talib/manifest.json": {
+        "only_changed_keys": [
+          "status",
+          "system_dependencies"
+        ],
+        "original_sha256": "be699e5cb6ffd482955aaf2ef4fed419860d36ff93d8eb12fccfcbe29da21526",
+        "current_sha256": "95c9bd5eab62789bb2cff80480467aba9d16743a4adad1648a30c5722fcb19af",
+        "unchanged_projection_sha256": "c10e89f5adc477724eefb72592931c9f93dbd75aadf2cea9bc6bd8836fe50430",
+        "readers": "Unchanged helper reads manifest.artifacts; test indicator-key payloads never read changed descriptive fields."
+      },
+      "tests/unit/scanner/data/talib/goldens.json": {
+        "only_changed_keys": [
+          "origin"
+        ],
+        "original_sha256": "9fcf622ecbd92fbf01920c82d98cbe26874de9d54fabad98de7c140d1960ab20",
+        "current_sha256": "827b3874b95b068a6da97c739ce742f567b86cbb2872f48a3ddd11a4d8bb22ca",
+        "unchanged_projection_sha256": "6261c196a80605746b0013e7bb920c07ebcedfc47aba159330a2c7e9e13d60f3",
+        "readers": "Unchanged helper reads manifest.artifacts; test indicator-key payloads never read changed descriptive fields."
+      }
+    },
+    "unchanged_code_library_license_and_execution_inputs": [
+      "tests/unit/scanner/oracles/talib_reference.py",
+      "tests/unit/scanner/test_talib_comparison.py",
+      "tests/unit/scanner/data/talib/LICENSE.ta-lib",
+      "tests/unit/scanner/data/talib/x86_64/libta-lib-5c7e2605.so.0.6.4",
+      "tests/unit/scanner/data/talib/aarch64/libta-lib-f4d605bf.so.0.6.4",
+      "src/trader_domain/scan_features.py",
+      "src/trader_domain/regime_v1.py",
+      "tests/conftest.py",
+      "scripts/linux_gate.py"
+    ],
+    "canonical_proof_sha256": "c1d7e060084096b5d513365a8784fecb37b07ddfd017f93bf8d0f825a73d6b4e",
+    "impact": "Only descriptive non-consumed status/origin/system dependency text and prose changed; consumed artifact/expectation projections, shared libraries, comparison/helper/product code, conftest and Linux gate remain identical. Reuse exact original four37PASS receipts; no TA-Lib rerun needed."
+  },
+  "final_record_consistency": "Final report, external reference and README accurately record four actual TA37PASS legs, distinguish hand-derived expectations from captured execution, and preserve R2 RED plus model worker/profile/IPC/native/licence obligations as OPEN.",
+  "low_notes": []
+}

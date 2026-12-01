@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_contracts.py tests/unit/brain/test_management_native.py tests/unit/brain/test_management_runtime.py tests/unit/brain/test_management_results.py tests/unit/position/test_management_review.py tests/unit/brain/test_invocation_wire.py tests/unit/brain/test_output_check.py tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip tests/unit/brain/test_record_v2.py::test_exact_version_pairs_refuse_forged_envelopes tests/unit/brain/test_record_v2.py::test_start_policy_v2_is_exact_native_pair_and_legacy_start_bytes_are_held tests/unit/domain/test_brain_records_installation.py::test_installation_original_codec_has_independent_bytes_and_chain_goldens tests/unit/brain/test_canary_verdict_journal.py::test_new_canary_kind_has_independent_literal_golden_and_exact_native_version tests/safebox/attestd/test_protocol.py::test_every_b2_portable_schema_travels_byte_for_byte tests/safebox/attestd/test_protocol.py::test_schema_ids_have_one_closed_grammar tests/safebox/attestd/test_protocol.py::test_binding_admits_only_a_schema_id_the_table_lists_for_the_kind tests/safebox/attestd/test_spawn_profile.py::test_the_schema_table_lists_every_kind_and_only_known_b2_ids tests/safebox/attestd/test_spawn_profile.py::test_widened_or_malformed_r3_rows_fail_closed tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256
+........................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_native.py::test_actual_final_adapters_deliver_pack_reference_and_exact_management_data", "kind": "failed", "fingerprint": "23af2c6ee9060690d4efbcf28654d88d7f877c4bcc70589478a9011eb3ad86bc", "lines": ["E   trader_safebox.attestd.spawn_profile.ProfileError: model is outside its pinned profile"]}
+............................................... [ 34%]
+........................................................................ [ 68%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+_ test_actual_final_adapters_deliver_pack_reference_and_exact_management_data __
+tests/unit/brain/test_management_native.py:127: in test_actual_final_adapters_deliver_pack_reference_and_exact_management_data
+    bind_call(native, peer_uid=1133, profiles=protocol_tests.schema_table()).request == native
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/protocol.py:325: in bind_call
+    profile.check_model(request.model)
+src/trader_safebox/attestd/spawn_profile.py:553: in check_model
+    raise ProfileError("model is outside its pinned profile")
+E   trader_safebox.attestd.spawn_profile.ProfileError: model is outside its pinned profile
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_management_native.py::test_actual_final_adapters_deliver_pack_reference_and_exact_management_data
+1 failed, 209 passed in 19.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:11:01.761350+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125248, "steps": {"snapshot": {"exit": 0, "seconds": 135.6, "tail": "{\"files\": 3000, \"directories\": 214, \"skipped\": 0}", "files": 3000, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 209}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_management_native.py::test_actual_final_adapters_deliver_pack_reference_and_exact_management_data", "kind": "failed", "fingerprint": "23af2c6ee9060690d4efbcf28654d88d7f877c4bcc70589478a9011eb3ad86bc", "lines": ["E   trader_safebox.attestd.spawn_profile.ProfileError: model is outside its pinned profile"]}], "skips": {}, "skip_ids": {}}}}}

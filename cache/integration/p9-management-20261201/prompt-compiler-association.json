@@ -1,0 +1,110 @@
+{
+  "schema": "p9-prompt-compiler-association-v1",
+  "state": "PURE_COMPILER_COMPONENT_DIAG_GREEN",
+  "purpose": "Associate the exact reviewed pure compiler source with its existing account-free Linux DIAG; no new remaining-work list or acceptance authority.",
+  "source": {
+    "commit": "11d5d0607e8101c06975592c4782c3529ad0f664",
+    "tree": "336a32402cc83c90d153928db25ce95ca9698906",
+    "reviewed_delta_base": "6215c59a906a9936439b7ecae0ec80c027eae6a4",
+    "branch": "codex/p9-prompt-compiler",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.cache/p9-prompt-compiler",
+    "file_sha256": {
+      "src/trader/agent/brain/prompts.py": "9b0ff424506c474e4e13f21fedc71e01541a09a5dd963759578a2ed2009e452a",
+      "tests/unit/brain/test_prompt_compiler.py": "5612c13df6a31a2d4ad0a09dfa3f177730e713e28083decd760313a1a4903f8e",
+      "tests/unit/brain/test_prompts.py": "29124c696191d2931d14bac7234b47e121599800c5c583243c010fad81368ae7"
+    },
+    "file_git_blobs": {
+      "src/trader/agent/brain/prompts.py": "358f798b556d72f82d5d066586a21741639f7e84",
+      "tests/unit/brain/test_prompt_compiler.py": "ce10f5ee3ddc08a47ef5a036d8c3307ce2bc3710",
+      "tests/unit/brain/test_prompts.py": "0c50902487ff1ee43cd605dc4ae7f4cce2c36f73"
+    }
+  },
+  "review": {
+    "packet": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-resume-20261201/review-b64543.json",
+    "packet_sha256": "bfec7392de804a9b808676bb4b0fb6fb57d4dc1f468b85744474b68f9230498f",
+    "section": "pure_prompt_compiler_review",
+    "status": "CLOSED0",
+    "same_integrated_review": true,
+    "source": "11d5d0607e8101c06975592c4782c3529ad0f664"
+  },
+  "diagnostic": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P9-COMPILER-11D5-XB",
+    "verdict": "GREEN",
+    "exit": 0,
+    "head_before_and_after": "11d5d0607e8101c06975592c4782c3529ad0f664",
+    "source_clean_and_unchanged": true,
+    "metadata": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-COMPILER-11D5-XB/diagnostic.json",
+    "metadata_sha256": "0f110248ac67fec8d2d7b2517c5a304882c57ac2489540de39a329b92ac27858",
+    "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-COMPILER-11D5-XB.zip",
+    "archive_sha256": "423b95a3008ba9f21cd88e5c9ab7c0137fad91b80e2a5b082c85e7adcfab6d94",
+    "archive_api": "Existing canonical qualify.py::archive_logs(output, source, label, include_receipts=False)",
+    "archive_helper_sha256": "e31befe4069c5c29c6bd80e1b793143320d9ebf3d1ed55d8cf7dd87651b0d53c",
+    "verified_archive_members": 6,
+    "archive_member_sha256": {
+      "workflow/diagnostic.json": "0f110248ac67fec8d2d7b2517c5a304882c57ac2489540de39a329b92ac27858",
+      "workflow/diagnostic.process.json": "d2937d2d3cfe36c9f6e8a53f8f89eb1f69f70209fa6dca9b8dd3129a0bc59136",
+      "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "workflow/diagnostic.stdout.txt": "f9ee157abeff3d02fda36043532408d1d4273f18e06f1f3d42920da4592a0756",
+      "linux-gate/run-0001/pytest-B.log": "1c76831c36788e4b48ffdad8569cfa6855bd108c5da9a06f78d0d8d6e44b2b1d",
+      "linux-gate/run-0001/summary.json": "5f20ccc7e603d6e5e516d062bdf937f17c4a13453af76e8050a1966eb03ea2e9"
+    },
+    "actual_report_counts": {
+      "passed": 54,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0
+    },
+    "selectors": [
+      "tests/unit/brain/test_prompt_compiler.py",
+      "tests/unit/brain/test_prompts.py"
+    ],
+    "pytest_result_line": "54 passed in 7.38s",
+    "pytest_report_seconds": 7.38,
+    "pytest_step_seconds": 10.3,
+    "stable_test_result_link": {
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-COMPILER-11D5-XB.zip",
+      "member": "linux-gate/run-0001/summary.json",
+      "member_sha256": "5f20ccc7e603d6e5e516d062bdf937f17c4a13453af76e8050a1966eb03ea2e9"
+    },
+    "cleanup": {
+      "container_metadata": {
+        "producer_label": "trader.linux-gate.label=DIAG-P9-COMPILER-11D5-XB",
+        "query": "docker ps -a --filter label=trader.linux-gate.label=DIAG-P9-COMPILER-11D5-XB --format {{json .}}",
+        "exit": 0,
+        "matching_containers": 0
+      },
+      "namespace_scope": "x86 Docker container absent by exact producer label; no native namespace evidence or claim",
+      "duplicate_case_files": "NOT_REMOVED",
+      "cleanup_attempted": false,
+      "retained_paths": [
+        "C:/Users/NSDAA/CRYPTO/.cache/p9-prompt-compiler/.cache/linux-gate/DIAG-P9-COMPILER-11D5-XB/run-0001/summary.json",
+        "C:/Users/NSDAA/CRYPTO/.cache/p9-prompt-compiler/.cache/linux-gate/DIAG-P9-COMPILER-11D5-XB/run-0001/pytest-B.log"
+      ],
+      "reason": "Retained pending an approved cleanup path; no deletion attempted and no policy refusal attributed to this label.",
+      "canonical_diagnostic_metadata_retained_and_unchanged": true
+    },
+    "qualification_accepted": false,
+    "native_acceptance": false,
+    "phase_accepted": false
+  },
+  "coverage": {
+    "actual_total_passed": 54,
+    "new_compiler_unit_data_cases": 27,
+    "existing_bp2_cases": 27,
+    "partition_basis": "Exact two unfiltered source test files, actual54 passes/no failures/skips/deselections; reviewed new compiler source has27 parameter cases. Existing BP2 controls remain in their original file apart from the explicitly released census retirement."
+  },
+  "custody_and_limits": {
+    "original_pack_material_bytes_and_exact_projection": "Covered by direct compiler unit DATA controls; source retains original documents/hash separately from prepared context.",
+    "production_consumer_active": false,
+    "charter_authority_supplied": false,
+    "provider_or_native_authentication_qualified": false,
+    "compiler_integration_requirement": "Existing integrated review requires production composition to durably retain the original pack/material audit companion before using prepared context; this pure component DIAG exercises no production composition.",
+    "qualification_accepted": false,
+    "native_acceptance": false,
+    "paper_order_or_restart_acceptance": false,
+    "phase_accepted": false
+  },
+  "remaining_work_authority": "Existing docs/evidence/phase-9/report.md and the preserved integrated review; this artifact adds no second plan/list."
+}

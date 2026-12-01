@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 307, in <module>
+    census_identity = identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'namespace-census.json'

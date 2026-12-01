@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-M59-ABB96-FIX-XB",
+ "head": "abb96a26eb786f63db7beb4dfe886e920f7dc058",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T12:36:51.497870+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 218048,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.6,
+   "tail": "{\"files\": 2796, \"directories\": 207, \"skipped\": 0}",
+   "files": 2796,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 29.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 30
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

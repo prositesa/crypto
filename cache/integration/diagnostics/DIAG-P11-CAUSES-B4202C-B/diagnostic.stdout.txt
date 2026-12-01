@@ -1,0 +1,229 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery tests/unit/position/test_manager_exit_order.py::test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price tests/unit/position/test_manage_view.py::test_not_sent_pending_order_remains_visible_until_recovery_proves_its_status tests/unit/position/test_manage_view.py::test_review_row_book_domain_matches_the_actual_review_position
+FFFFFFFFFFFFF.....                                                       [100%]
+=================================== FAILURES ===================================
+_ test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-submit] _
+tests/unit/position/test_manager_exit_order.py:1065: in test_external_not_sent_keeps_the_decided_action_for_bounded_recovery
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1028: in scenario
+    assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+E   AssertionError: external NOT_SENT lost the decided management action
+E   assert [] == ['ti_YGDFXKVCCG8XN8AWY5TW0G7V3D']
+E     
+E     Right contains one more item: 'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D',
+E     - ]
+_ test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-progress] _
+tests/unit/position/test_manager_exit_order.py:1065: in test_external_not_sent_keeps_the_decided_action_for_bounded_recovery
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1028: in scenario
+    assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+E   AssertionError: external NOT_SENT lost the decided management action
+E   assert [] == ['ti_YGDFXKVCCG8XN8AWY5TW0G7V3D']
+E     
+E     Right contains one more item: 'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D',
+E     - ]
+_ test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-submit] _
+tests/unit/position/test_manager_exit_order.py:1065: in test_external_not_sent_keeps_the_decided_action_for_bounded_recovery
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1028: in scenario
+    assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+E   AssertionError: external NOT_SENT lost the decided management action
+E   assert [] == ['ti_N7WCH46DV338JJW1CCVGQ52YTP']
+E     
+E     Right contains one more item: 'ti_N7WCH46DV338JJW1CCVGQ52YTP'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'ti_N7WCH46DV338JJW1CCVGQ52YTP',
+E     - ]
+_ test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-progress] _
+tests/unit/position/test_manager_exit_order.py:1065: in test_external_not_sent_keeps_the_decided_action_for_bounded_recovery
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1028: in scenario
+    assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+E   AssertionError: external NOT_SENT lost the decided management action
+E   assert [] == ['ti_N7WCH46DV338JJW1CCVGQ52YTP']
+E     
+E     Right contains one more item: 'ti_N7WCH46DV338JJW1CCVGQ52YTP'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'ti_N7WCH46DV338JJW1CCVGQ52YTP',
+E     - ]
+_ test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-submit] _
+tests/unit/position/test_manager_exit_order.py:1065: in test_external_not_sent_keeps_the_decided_action_for_bounded_recovery
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1028: in scenario
+    assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+E   AssertionError: external NOT_SENT lost the decided management action
+E   assert [] == ['ti_1AKHNHWBJ06R1T54QKKBX1N7Q7']
+E     
+E     Right contains one more item: 'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7',
+E     - ]
+_ test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-progress] _
+tests/unit/position/test_manager_exit_order.py:1065: in test_external_not_sent_keeps_the_decided_action_for_bounded_recovery
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1028: in scenario
+    assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+E   AssertionError: external NOT_SENT lost the decided management action
+E   assert [] == ['ti_1AKHNHWBJ06R1T54QKKBX1N7Q7']
+E     
+E     Right contains one more item: 'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7',
+E     - ]
+_ test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity _
+tests/unit/position/test_manager_exit_order.py:1143: in test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_exit_order.py:1115: in scenario
+    assert result.state.stop == BREAK_EVEN, "restart lost the decided fallback stop"
+E   AssertionError: restart lost the decided fallback stop
+E   assert Decimal('98.00') == Decimal('100.27')
+E    +  where Decimal('98.00') = ManageState(quantity=Decimal('3.000'), stop=Decimal('98.00'), best_mark=Decimal('102.5'), best_at_ns=1760014400000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=1).stop
+E    +    where ManageState(quantity=Decimal('3.000'), stop=Decimal('98.00'), best_mark=Decimal('102.5'), best_at_ns=1760014400000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=1) = ManagementRecord(trade=ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('98'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='dec_01JA0000000000000000000000', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=14400000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), cluster=ClusterPolicy(auto_reduce=False), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, filters=ManageFilters(tick=Decimal('0.01'), step=Decimal('0.001'), min_qty=Decimal('0.001'), min_notional=Decimal('5'), contract_size=None), fill_ns=1760000000000000000, entry_client_id='ent-01JB0000000000000000000000'), state=ManageState(quantity=Decimal('3.000'), stop=Decimal('98.00'), best_mark=Decimal('102.5'), best_at_ns=1760014400000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=1), revision=4, event_sequence=0, event_ref='event:0', decision=ManageDecision(steps=(ManageStep(action=<ManageAction.CLOSE: 'CLOSE'>, reason=<ManageReason.TIME_STOP_HIT: 'TIME_STOP_HIT'>, category=<ExitCategory.MOMENTUM_EXHAUSTION: 'MOMENTUM_EXHAUSTION'>, style=<ExitStyle.REDUCE_ONLY_MARKET: 'REDUCE_ONLY_MARKET'>, stop=None, quantity=Decimal('10.000'), activate_price=None, callback_rate=None), ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None)), stop_after=Decimal('100.27'), cover_quantity=Decimal('0'), hard_deadline_ns=1760014400000000000, notes=(<HoldNote.LIQUIDATION_UNKNOWN: 'LIQUIDATION_UNKNOWN'>,), review=<ReviewOutcome.NONE: 'NONE'>, review_requested=None), pending=(PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.CLOSE: 'CLOSE'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=3, order_kind=<OrderKind.MARKET: 'MARKET'>, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=None, invalidation_price=None, timeframe=None, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760014400000000000), state_ver=0, step=ManageStep(action=<ManageAction.CLOSE: 'CLOSE'>, reason=<ManageReason.TIME_STOP_HIT: 'TIME_STOP_HIT'>, category=<ExitCategory.MOMENTUM_EXHAUSTION: 'MOMENTUM_EXHAUSTION'>, style=<ExitStyle.REDUCE_ONLY_MARKET: 'REDUCE_ONLY_MARKET'>, stop=None, quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760014400000000000, parent_decision_id='dec_01JA0000000000000000000000', source='SYSTEM'), state=<DispatchState.ACKNOWLEDGED: 'ACKNOWLEDGED'>, cumulative_filled=Decimal('7'), progress_sequence=1),), completed_ids=('ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',), closed=False, wind_down=False, availability=<ExecutionAvailability.ACTIVE: 'ACTIVE'>, last_stop_move_ns=None, last_clock_ns=1760014400000000000).state
+__ test_position_row_refuses_terminal_dispatches_in_pending_orders[COMPLETED] __
+tests/unit/position/test_manage_view.py:505: in test_position_row_refuses_terminal_dispatches_in_pending_orders
+    with pytest.raises(ValueError, match=r"terminal.*open order"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+__ test_position_row_refuses_terminal_dispatches_in_pending_orders[REJECTED] ___
+tests/unit/position/test_manage_view.py:505: in test_position_row_refuses_terminal_dispatches_in_pending_orders
+    with pytest.raises(ValueError, match=r"terminal.*open order"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_______ test_open_order_row_refuses_terminal_dispatch_states[COMPLETED] ________
+tests/unit/position/test_manage_view.py:512: in test_open_order_row_refuses_terminal_dispatch_states
+    with pytest.raises(ValueError, match=r"terminal.*open order"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_open_order_row_refuses_terminal_dispatch_states[REJECTED] ________
+tests/unit/position/test_manage_view.py:512: in test_open_order_row_refuses_terminal_dispatch_states
+    with pytest.raises(ValueError, match=r"terminal.*open order"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_ test_position_row_refuses_a_contract_size_before_projecting_any_price[None] __
+tests/unit/position/test_manage_view.py:532: in test_position_row_refuses_a_contract_size_before_projecting_any_price
+    with pytest.raises(ValueError, match=r"linear.*contract size"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_ test_position_row_refuses_a_contract_size_before_projecting_any_price[mark1] _
+tests/unit/position/test_manage_view.py:532: in test_position_row_refuses_a_contract_size_before_projecting_any_price
+    with pytest.raises(ValueError, match=r"linear.*contract size"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-submit]
+FAILED tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-progress]
+FAILED tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-submit]
+FAILED tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-progress]
+FAILED tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-submit]
+FAILED tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-progress]
+FAILED tests/unit/position/test_manager_exit_order.py::test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity
+FAILED tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders[COMPLETED]
+FAILED tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders[REJECTED]
+FAILED tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states[COMPLETED]
+FAILED tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states[REJECTED]
+FAILED tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price[None]
+FAILED tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price[mark1]
+13 failed, 5 passed in 2.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:23:42.921552+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95480, "steps": {"snapshot": {"exit": 0, "seconds": 115.7, "tail": "{\"files\": 2852, \"directories\": 213, \"skipped\": 0}", "files": 2852, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-submit]", "kind": "failed", "fingerprint": "5812cd6c5a4f882451752aab248c0db1efd30f35b57cde4a1fce9984bb057274", "lines": ["E   AssertionError: external NOT_SENT lost the decided management action", "E   assert [] == ['ti_YGDFXKVCCG8XN8AWY5TW0G7V3D']", "E", "E     Right contains one more item: 'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D',", "E     - ]"]}, {"id": "tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-progress]", "kind": "failed", "fingerprint": "5812cd6c5a4f882451752aab248c0db1efd30f35b57cde4a1fce9984bb057274", "lines": ["E   AssertionError: external NOT_SENT lost the decided management action", "E   assert [] == ['ti_YGDFXKVCCG8XN8AWY5TW0G7V3D']", "E", "E     Right contains one more item: 'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'ti_YGDFXKVCCG8XN8AWY5TW0G7V3D',", "E     - ]"]}, {"id": "tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-submit]", "kind": "failed", "fingerprint": "dca54d9409a4a660512733149722c35f68a734ead2a3e6adb04e7295e59196b6", "lines": ["E   AssertionError: external NOT_SENT lost the decided management action", "E   assert [] == ['ti_N7WCH46DV338JJW1CCVGQ52YTP']", "E", "E     Right contains one more item: 'ti_N7WCH46DV338JJW1CCVGQ52YTP'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'ti_N7WCH46DV338JJW1CCVGQ52YTP',", "E     - ]"]}, {"id": "tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-progress]", "kind": "failed", "fingerprint": "dca54d9409a4a660512733149722c35f68a734ead2a3e6adb04e7295e59196b6", "lines": ["E   AssertionError: external NOT_SENT lost the decided management action", "E   assert [] == ['ti_N7WCH46DV338JJW1CCVGQ52YTP']", "E", "E     Right contains one more item: 'ti_N7WCH46DV338JJW1CCVGQ52YTP'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'ti_N7WCH46DV338JJW1CCVGQ52YTP',", "E     - ]"]}, {"id": "tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-submit]", "kind": "failed", "fingerprint": "01bf2c39387adffdc6a0e2abd27987e72d424bbe9398dbcc09756ecb7e297a01", "lines": ["E   AssertionError: external NOT_SENT lost the decided management action", "E   assert [] == ['ti_1AKHNHWBJ06R1T54QKKBX1N7Q7']", "E", "E     Right contains one more item: 'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7',", "E     - ]"]}, {"id": "tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-progress]", "kind": "failed", "fingerprint": "01bf2c39387adffdc6a0e2abd27987e72d424bbe9398dbcc09756ecb7e297a01", "lines": ["E   AssertionError: external NOT_SENT lost the decided management action", "E   assert [] == ['ti_1AKHNHWBJ06R1T54QKKBX1N7Q7']", "E", "E     Right contains one more item: 'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7'", "E", "E     Full diff:", "E     + []", "E     - [", "E     -     'ti_1AKHNHWBJ06R1T54QKKBX1N7Q7',", "E     - ]"]}, {"id": "tests/unit/position/test_manager_exit_order.py::test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity", "kind": "failed", "fingerprint": "688eaf60b361849f64a1f9ae594b021c6e088b506fcccff61badba702a305aa2", "lines": ["E   AssertionError: restart lost the decided fallback stop", "E   assert Decimal('98.00') == Decimal('100.27')", "E    +  where Decimal('98.00') = ManageState(quantity=Decimal('3.000'), stop=Decimal('98.00'), best_mark=Decimal('102.5'), best_at_ns=1760014400000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=1).stop", "E    +    where ManageState(quantity=Decimal('3.000'), stop=Decimal('98.00'), best_mark=Decimal('102.5'), best_at_ns=1760014400000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=1) = ManagementRecord(trade=ManagedTrade(trade_ref='trd_01JA00000000000000000000"]}, {"id": "tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders[COMPLETED]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders[REJECTED]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states[COMPLETED]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states[REJECTED]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price[None]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price[mark1]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-submit]
+  - failed: tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[REDUCE-progress]
+  - failed: tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-submit]
+  - failed: tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CLOSE-progress]
+  - failed: tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-submit]
+  - failed: tests/unit/position/test_manager_exit_order.py::test_external_not_sent_keeps_the_decided_action_for_bounded_recovery[CANCEL_ENTRY-progress]
+  - failed: tests/unit/position/test_manager_exit_order.py::test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity
+  - failed: tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders[COMPLETED]
+  - failed: tests/unit/position/test_manage_view.py::test_position_row_refuses_terminal_dispatches_in_pending_orders[REJECTED]
+  - failed: tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states[COMPLETED]
+  - failed: tests/unit/position/test_manage_view.py::test_open_order_row_refuses_terminal_dispatch_states[REJECTED]
+  - failed: tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price[None]
+  - failed: tests/unit/position/test_manage_view.py::test_position_row_refuses_a_contract_size_before_projecting_any_price[mark1]
+RED DIAG-P11-CAUSES-B4202C-B: pytest-B: 14 finding(s)

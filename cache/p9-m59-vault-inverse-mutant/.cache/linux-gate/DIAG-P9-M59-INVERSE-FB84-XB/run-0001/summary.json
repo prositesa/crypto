@@ -1,0 +1,284 @@
+{
+ "label": "DIAG-P9-M59-INVERSE-FB84-XB",
+ "head": "fb84d8b9336ec007c1071a9985b471d129b52a65",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-system_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-user_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault/unit-entry-system_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault/unit-entry-user_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault-system_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault-user_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault/unit-entry-system_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault/unit-entry-user_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault-system_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault-user_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault/unit-entry-system_text]",
+  "failed: tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault/unit-entry-user_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-system_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-user_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault/unit-entry-system_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault/unit-entry-user_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault-system_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault-user_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault/unit-entry-system_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault/unit-entry-user_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault-system_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault-user_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault/unit-entry-system_text]",
+  "failed: tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault/unit-entry-user_text]"
+ ],
+ "started_utc": "2026-12-01T12:49:26.569373+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 219572,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.6,
+   "tail": "{\"files\": 2796, \"directories\": 207, \"skipped\": 0}",
+   "files": 2796,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 26.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 24,
+     "passed": 21
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-system_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault-user_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault/unit-entry-system_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch[/data/vault/unit-entry-user_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault-system_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault-user_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault/unit-entry-system_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[file:///data/vault/unit-entry-user_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault-system_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault-user_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault/unit-entry-system_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_prompt_vault_path.py::test_production_vault_file_uri_reuses_the_same_causal_control[FiLe:///data/vault/unit-entry-user_text]",
+      "kind": "failed",
+      "fingerprint": "b10c6e488ebd5bc7a57ba0a56c4a22d666859ddb29f817bb73591f8cc339022c",
+      "lines": [
+       "E   AssertionError: the original production guard admitted a vault path",
+       "E   assert None == 'PROMPT_REFUSED'"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-system_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault-user_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault/unit-entry-system_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_path_is_refused_before_execution_after_clean_request_succeeds[/data/vault/unit-entry-user_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault-system_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault-user_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault/unit-entry-system_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[file:///data/vault/unit-entry-user_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault-system_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault-user_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault/unit-entry-system_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runner_prompt_vault_path.py::test_vault_file_uri_reuses_the_same_no_execution_control[FiLe:///data/vault/unit-entry-user_text]",
+      "kind": "failed",
+      "fingerprint": "ccc5bd614348b6c3c80f5b8e07c9219a37fdc2d4be0080803be27458c03cb1f6",
+      "lines": [
+       "E   assert <class 'trader_domain.brain_wire.BrainCallResult'> is AdmissionRefusal",
+       "E    +  where <class 'trader_domain.brain_wire.BrainCallResult'> = type(BrainCallResult(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='claude-sonnet-4-5', model_reported='claude-sonnet-4-5-20260901', cli_version='2.1.292', output_json='"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

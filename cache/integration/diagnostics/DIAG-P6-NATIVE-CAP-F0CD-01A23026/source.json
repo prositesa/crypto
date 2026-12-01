@@ -6,10 +6,10 @@
  "target": "test",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-capability-candidate-01a23026",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-CAP-F0CD-01A23026",
- "status": "DIAGNOSTIC_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "DIAGNOSTIC_TERMINALITY_OR_IDENTITY_UNPROVEN",
+ "leg_launched": true,
  "owner_pid": 399612,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-NATIVE-CAP-F0CD-01A23026\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-CAP-F0CD-01A23026.json",
  "native_case": "p6-native-capabilities",
  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
  "pytest_leg_accepted": false,
@@ -24,5 +24,27 @@
   "tracked_files": 2979,
   "tracked_index_sha256": "b810153a0c7f135311c1f7a3b456200ea3728e9bde52a48ee171747b69526935"
  },
- "pregate_status": "NOT_RUN_DIAGNOSTIC"
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 3,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "UNKNOWN",
+  "gate_verdict": "INFRA",
+  "namespace_removed": null,
+  "summary_sha256": "75b537731d081c2fcc9951ce19ecfade589277edcf31a3a1b6357e5babba4fbe",
+  "exit": 3,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "75b537731d081c2fcc9951ce19ecfade589277edcf31a3a1b6357e5babba4fbe",
+ "after": {
+  "utc": "2026-12-01T12:43:00Z",
+  "head": "f0cd194d2ab5b480fcb0e9ba28c1027e3f25aa2a",
+  "tree": "aaba32a49e609ddcf2f367433001304865e59da6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2979,
+  "tracked_index_sha256": "b810153a0c7f135311c1f7a3b456200ea3728e9bde52a48ee171747b69526935"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

@@ -334,7 +334,7 @@ def literal_pass_findings(tree, lines, where_prefix, wanted=None):
 
 # The candidate binds and executes one immutable in-memory helper snapshot per invocation.
 # Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
-ORACLE_HELPER_SHA256 = "5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585"
+ORACLE_HELPER_SHA256 = "25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804"
 # Step 9 (P0-NO-NEW-FENCE-GUARD): the reviewed fence_guard.py; a changed tool needs a new pin here.
 FENCE_GUARD_SHA256 = "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
 

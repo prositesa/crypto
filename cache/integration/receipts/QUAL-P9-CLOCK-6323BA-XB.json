@@ -44,7 +44,15 @@
   "tracked_files": 2792,
   "tracked_index_sha256": "0c396d2def1ec0cc2d0fb3853c00f450e8ddf5ec57cc9c5328f7cb185bfa78fd"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-01T12:34:02Z",
+  "head": "6323ba4e7d58cc3d4902f2912ce7dc66f3022b5c",
+  "tree": "e9809bb62397a50f46626e71a3b99b994cf656b0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2792,
+  "tracked_index_sha256": "0c396d2def1ec0cc2d0fb3853c00f450e8ddf5ec57cc9c5328f7cb185bfa78fd"
+ },
  "scope": {
   "base": "52b388474b573671e643a0e44d0e7e310b543cb6",
   "delta": true,
@@ -142,10 +150,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P9-CLOCK-6323BA-XB: pytest-B: 3 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 136800
 }

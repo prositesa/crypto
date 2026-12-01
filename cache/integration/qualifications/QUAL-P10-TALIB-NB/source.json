@@ -1,0 +1,58 @@
+{
+ "label": "QUAL-P10-TALIB-NB",
+ "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+ "base": "c4cafbcca07d21098bb9b4a69aa42b9d041a506b",
+ "leg": "B",
+ "target": "test2",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-models-gate-source-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P10-TALIB-NB",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 217408,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P10-TALIB-NB.json",
+ "before": {
+  "utc": "2026-12-01T12:25:07Z",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "9fedcc4fb5929ed407b050a29c220ce073568866b0e0b4926af45c72918d59e8"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/scanner/test_talib_comparison.py"
+  ],
+  "required": [
+   "tests/unit/scanner/test_talib_comparison.py"
+  ],
+  "pregate_stdout_sha256": "433eaeada487cf402acc760dacef8dff77ce7572020e5c4dd8e3ad6a72e72455",
+  "source_head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "source_tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "required": [
+  "tests/unit/scanner/test_talib_comparison.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T12:28:14Z",
+  "head": "e2b102694d82819ad56dc8ad2172b888b0e59073",
+  "tree": "75d0fd6e5b6a7cc83452e9168bda1c5eff0185fc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2807,
+  "tracked_index_sha256": "9fedcc4fb5929ed407b050a29c220ce073568866b0e0b4926af45c72918d59e8"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/position/test_manager_runtime.py tests/unit/position/test_manager_recover.py tests/unit/position/test_manager_exit_order.py tests/unit/position/test_manage_view.py
+..............F.......................................................F. [ 41%]
+........................................................................ [ 83%]
+............................                                             [100%]
+=================================== FAILURES ===================================
+_ test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_erase_it _
+tests/unit/position/test_manager_runtime.py:503: in test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_erase_it
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:495: in scenario
+    result = await manager.handle(_event())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:584: in handle
+    record = await self._send_decided(record, pending.command.intent.intent_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:615: in _send_decided
+    return await self._submit(record, intent_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:694: in _submit
+    progress = await self._execution.submit(deepcopy(pending.command), deepcopy(answer))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:468: in submit
+    assert progress.done(), "submit held the trade lock across execution I/O"
+E   AssertionError: submit held the trade lock across execution I/O
+E   assert False
+E    +  where False = <built-in method done of _asyncio.Task object at 0x79391339a270>()
+E    +    where <built-in method done of _asyncio.Task object at 0x79391339a270> = <Task pending name='Task-44' coro=<PositionManager.progress() running at /work/src/trader/positions/manager.py:700> wait_for=<Future pending cb=[Task.task_wakeup()]>>.done
+_ test_recovery_journals_but_never_sends_a_reprepared_exit_while_guard_owns_it _
+tests/unit/position/test_manager_recover.py:832: in test_recovery_journals_but_never_sends_a_reprepared_exit_while_guard_owns_it
+    _golden_guard_holds_the_reprepared_exit()
+tests/unit/position/test_manager_recover.py:828: in _golden_guard_holds_the_reprepared_exit
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_recover.py:820: in scenario
+    (successor,) = result.pending
+    ^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 1, got 2)
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_manager_runtime.py::test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_erase_it
+FAILED tests/unit/position/test_manager_recover.py::test_recovery_journals_but_never_sends_a_reprepared_exit_while_guard_owns_it
+2 failed, 170 passed in 3.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:39:13.395981+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100332, "steps": {"snapshot": {"exit": 0, "seconds": 43.9, "tail": "{\"files\": 2868, \"directories\": 215, \"skipped\": 0}", "files": 2868, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 170}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_manager_runtime.py::test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_erase_it", "kind": "failed", "fingerprint": "2eb52c4b962356111ace5c70d76d4e5eaedff0235e00f28f9855b2a6044961ca", "lines": ["E   AssertionError: submit held the trade lock across execution I/O", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task pending name='Task-44' coro=<PositionManager.progress() running at /work/src/trader/positions/manager.py:N> wait_for=<Future pending cb=[Task.task_wakeup()]>>.done"]}, {"id": "tests/unit/position/test_manager_recover.py::test_recovery_journals_but_never_sends_a_reprepared_exit_while_guard_owns_it", "kind": "failed", "fingerprint": "9eeeaba5b8da182a151e8901dd02b461c62c98748af4f9539026512ed2b6ade9", "lines": ["E   ValueError: too many values to unpack (expected 1, got 2)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_manager_runtime.py::test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_erase_it
+  - failed: tests/unit/position/test_manager_recover.py::test_recovery_journals_but_never_sends_a_reprepared_exit_while_guard_owns_it
+RED DIAG-P11-REPAIR-1382EC-B: pytest-B: 3 finding(s)

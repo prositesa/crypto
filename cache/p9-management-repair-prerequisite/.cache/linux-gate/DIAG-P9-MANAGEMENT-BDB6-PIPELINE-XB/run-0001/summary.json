@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-MANAGEMENT-BDB6-PIPELINE-XB",
+ "head": "bdb6ce6159c09244c0f41706c2d59ca041fab148",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_management_native.py::test_actual_final_adapters_deliver_pack_reference_and_exact_management_data"
+ ],
+ "started_utc": "2026-12-01T13:11:01.761350+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 125248,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 135.6,
+   "tail": "{\"files\": 3000, \"directories\": 214, \"skipped\": 0}",
+   "files": 3000,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 22.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 209
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_native.py::test_actual_final_adapters_deliver_pack_reference_and_exact_management_data",
+      "kind": "failed",
+      "fingerprint": "23af2c6ee9060690d4efbcf28654d88d7f877c4bcc70589478a9011eb3ad86bc",
+      "lines": [
+       "E   trader_safebox.attestd.spawn_profile.ProfileError: model is outside its pinned profile"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

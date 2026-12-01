@@ -1,0 +1,148 @@
+{
+ "qualification": "READ_ONLY_PUBLIC_OWNER_METADATA",
+ "records": {
+  "DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33": {
+   "bootstrap-owner.json": {
+    "keys": [
+     "boot_id",
+     "dev",
+     "format",
+     "ino",
+     "namespaces",
+     "pgid",
+     "pid",
+     "run",
+     "session",
+     "start_ticks"
+    ],
+    "public_identity": {
+     "boot_id": "f658e479-5167-48c6-a118-237ed5ce84b9",
+     "format": "linux-gate.role-bootstrap-owner.v1",
+     "pgid": 122,
+     "pid": 122,
+     "run": "DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33",
+     "start_ticks": 6866867
+    }
+   },
+   "owner.json": {
+    "keys": [
+     "leader_start",
+     "pgid",
+     "pid",
+     "run"
+    ],
+    "public_identity": {
+     "pgid": 122,
+     "pid": 122,
+     "run": "DIAG-P6-NATIVE-CAP-F0CD-01A23026--role-fe9a804c44680e8580977cbe1eb69d33"
+    }
+   },
+   "uncertainty.json": {
+    "exists": false
+   }
+  },
+  "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0": {
+   "bootstrap-owner.json": {
+    "keys": [
+     "boot_id",
+     "dev",
+     "format",
+     "ino",
+     "namespaces",
+     "pgid",
+     "pid",
+     "run",
+     "session",
+     "start_ticks"
+    ],
+    "public_identity": {
+     "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+     "format": "linux-gate.role-bootstrap-owner.v1",
+     "pgid": 8096,
+     "pid": 8096,
+     "run": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0",
+     "start_ticks": 40695565
+    }
+   },
+   "owner.json": {
+    "keys": [
+     "leader_start",
+     "pgid",
+     "pid",
+     "run"
+    ],
+    "public_identity": {
+     "pgid": 8096,
+     "pid": 8096,
+     "run": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0"
+    }
+   },
+   "uncertainty.json": {
+    "keys": [
+     "format",
+     "run"
+    ],
+    "public_identity": {
+     "format": "linux-gate.role-uncertainty.v1",
+     "run": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0"
+    }
+   }
+  }
+ },
+ "root_processes": [
+  {
+   "executable_name": "dash",
+   "pgid": 1,
+   "pid": 1,
+   "ppid": 0,
+   "scope_related": [],
+   "start_ticks": 1333,
+   "state": "S"
+  },
+  {
+   "executable_name": "sed",
+   "pgid": 1,
+   "pid": 68,
+   "ppid": 1,
+   "scope_related": [],
+   "start_ticks": 1349,
+   "state": "S"
+  },
+  {
+   "executable_name": "sshd",
+   "pgid": 1,
+   "pid": 69,
+   "ppid": 1,
+   "scope_related": [],
+   "start_ticks": 1350,
+   "state": "S"
+  },
+  {
+   "executable_name": "sshd-session",
+   "pgid": 137,
+   "pid": 137,
+   "ppid": 69,
+   "scope_related": [],
+   "start_ticks": 6988160,
+   "state": "S"
+  },
+  {
+   "executable_name": "sshd-session",
+   "pgid": 137,
+   "pid": 139,
+   "ppid": 137,
+   "scope_related": [],
+   "start_ticks": 6988172,
+   "state": "S"
+  },
+  {
+   "executable_name": "python3.14",
+   "pgid": 140,
+   "pid": 140,
+   "ppid": 139,
+   "scope_related": [],
+   "start_ticks": 6988173,
+   "state": "R"
+  }
+ ]
+}

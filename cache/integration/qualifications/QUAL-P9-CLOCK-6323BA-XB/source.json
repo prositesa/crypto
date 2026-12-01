@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test2\\.cache\\p9-continuation",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P9-CLOCK-6323BA-XB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 409604,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P9-CLOCK-6323BA-XB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P9-CLOCK-6323BA-XB.json",
  "before": {
   "utc": "2026-12-01T11:28:34Z",
   "head": "6323ba4e7d58cc3d4902f2912ce7dc66f3022b5c",
@@ -111,5 +111,16 @@
   "tests/unit/service/test_paper_clock_observation.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T12:34:03Z",
+  "head": "6323ba4e7d58cc3d4902f2912ce7dc66f3022b5c",
+  "tree": "e9809bb62397a50f46626e71a3b99b994cf656b0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2792,
+  "tracked_index_sha256": "0c396d2def1ec0cc2d0fb3853c00f450e8ddf5ec57cc9c5328f7cb185bfa78fd"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

@@ -1,0 +1,315 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_funding_current_full.py tests/unit/service/test_paper_funding_point_interleave.py tests/unit/service/test_paper_funding.py tests/unit/service/test_paper_funding_restore_period.py tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks tests/unit/service/test_paper_funding_cut_currentness.py::test_changed_real_stream_prediction_never_invalidates_a_young_cut
+FF..............                                                         [100%]
+=================================== FAILURES ===================================
+_ test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[before_full] _
+src/trader/sys/service/paper_service.py:460: in _close_runtime
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:472: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:312: in _start
+    repository = await runtime.start()
+                 ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:312: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4478: in bootstrap
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:414: in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    await runtime.close()
+  File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    repository = await runtime.start()
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4478, in bootstrap
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 414, in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_funding_current_full.py", line 196, in test_actual_genesis_full_uses_current_funding_without_renewing_original_cut
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_funding_current_full.py", line 144, in scenario
+  |     async with _unstarted_recovery_service(tmp_path, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 919, in _unstarted_recovery_service
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 515, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4478, in bootstrap
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 414, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4478, in bootstrap
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 414, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +------------------------------------
+_ test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[after_full] _
+src/trader/sys/service/paper_service.py:460: in _close_runtime
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+src/trader/sys/service/paper_service.py:472: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:312: in _start
+    repository = await runtime.start()
+                 ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:312: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4478: in bootstrap
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+src/trader/sys/service/paper_funding.py:414: in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    await runtime.close()
+  File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    raise self._failure
+  File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    await asyncio.shield(task)
+  File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    repository = await runtime.start()
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    return _Outcome(value=operation())
+                          ~~~~~~~~~^^
+  File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    physical.result()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4478, in bootstrap
+    origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_funding.py", line 414, in validate
+    raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_funding_current_full.py", line 196, in test_actual_genesis_full_uses_current_funding_without_renewing_original_cut
+  |     run_async(scenario())
+  |     ~~~~~~~~~^^^^^^^^^^^^
+  |   File "/work/tests/unit/marketdata/support.py", line 150, in run_async
+  |     return asyncio.run(coroutine)
+  |            ~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_funding_current_full.py", line 144, in scenario
+  |     async with _unstarted_recovery_service(tmp_path, monkeypatch) as service:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 919, in _unstarted_recovery_service
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+  |     await asyncio.shield(self._retirement)
+  |   File "/work/src/trader/sys/service/paper_service.py", line 515, in _close
+  |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+  | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4478, in bootstrap
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 414, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 312, in restore
+    |     physical.result()
+    |     ~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 4478, in bootstrap
+    |     origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
+    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_funding.py", line 414, in validate
+    |     raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    | trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_funding_current_full.py::test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[before_full]
+FAILED tests/unit/service/test_paper_funding_current_full.py::test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[after_full]
+2 failed, 14 passed in 49.93s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T13:39:38.702240+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 263948, "steps": {"snapshot": {"exit": 0, "seconds": 91.6, "tail": "{\"files\": 2798, \"directories\": 207, \"skipped\": 0}", "files": 2798, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 4.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 53.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 14}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_funding_current_full.py::test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[before_full]", "kind": "failed", "fingerprint": "a573938dff6a6a4e951565ec48ce61f4e2126413250f150e046d75ac0642cd98", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT"]}, {"id": "tests/unit/service/test_paper_funding_current_full.py::test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[after_full]", "kind": "failed", "fingerprint": "a573938dff6a6a4e951565ec48ce61f4e2126413250f150e046d75ac0642cd98", "lines": ["E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_funding_current_full.py::test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[before_full]
+  - failed: tests/unit/service/test_paper_funding_current_full.py::test_actual_genesis_full_uses_current_funding_without_renewing_original_cut[after_full]
+RED DIAG-P6-PFS-CURRENT-PERIOD-AFTER-01A23026: pytest-B: 3 finding(s)

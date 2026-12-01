@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-MANAGEMENT-4020-NATIVE-XB",
+ "head": "4020aa56b4f8a493fa6fbf7ee89c9aaefd2886f7",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T13:26:40.301424+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89928,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 115.0,
+   "tail": "{\"files\": 3000, \"directories\": 214, \"skipped\": 0}",
+   "files": 3000,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

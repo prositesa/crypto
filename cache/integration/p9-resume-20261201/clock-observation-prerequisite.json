@@ -1,6 +1,6 @@
 {
   "schema": "p9-clock-observation-prerequisite-v1",
-  "state": "SOURCE_REVIEWED_LINUX_PENDING",
+  "state": "X86_SCOPE_RED_WITH_TWO_SHARED_PAPER_FAILURES",
   "reviewed_source": "16b79aa647d876b18f4a7a2e762e86e6c3f78c15",
   "docs_only_carrier": "6323ba4e7d58cc3d4902f2912ce7dc66f3022b5c",
   "carrier_tree": "e9809bb62397a50f46626e71a3b99b994cf656b0",
@@ -55,5 +55,33 @@
     "docs/HANDOFF.md",
     "docs/evidence/phase-9/report.md",
     "docs/spec/readme-answers.md"
-  ]
+  ],
+  "linux_B": {
+    "label": "QUAL-P9-CLOCK-6323BA-XB",
+    "head": "6323ba4e7d58cc3d4902f2912ce7dc66f3022b5c",
+    "tree": "e9809bb62397a50f46626e71a3b99b994cf656b0",
+    "status": "RED",
+    "passed": 9342,
+    "failed": 2,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "findings": 3,
+    "findings_note": "two test failures plus nonzero pytest step",
+    "pytest_seconds": 3665.82,
+    "step_seconds": 3673.2,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "4b21b58e37ada927b39df6c7f3bbc6a73292e66455dd3fd756eb6a06119633f9",
+    "worktree_removed": true,
+    "result_sha256": "ab871bcba1621546022f058728dc6ace364f46d4c97044a888203b93b077a3fc",
+    "failed_ids": [
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+    ],
+    "new_clock_cases": "all10 ctl observation cases and1 service observation case selected/passed; no skips/deselections and onlytwo other failures",
+    "measured_first_boundary": "original positive DECISION prerequisite has approval None while physical_commit is None, before intended clock/metadata mutation",
+    "cause_limit": "archived full verdict is truncated; no refusal code captured; do not infer clock regression/performance cause",
+    "impact_comparison": "all10 examined non-clock Risk/PAPER/source/fixture paths identical6323 vs officialbase52b; some differ vsd866/e722, so no blanket cross-P6 identity",
+    "owner_next": "P6 needs actual full prepared verdict before claiming cause/fix; no new time value or whole replay"
+  }
 }

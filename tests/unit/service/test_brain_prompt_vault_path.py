@@ -191,12 +191,21 @@ def test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch(
 
 URI_CLEAN_TEXT = (
     "public market context: file:///data/vault.toml file:///data/vault_analytics "
-    "file:///data/vaults file:///tmp/data/vault /data/vaults /tmp/data/vault"
+    "file:///data/vaults file:///tmp/data/vault /data/vaults /tmp/data/vault "
+    "FiLe:///data/vault.toml FiLe:///data/vault_analytics file:///data/Vault /DATA/vault"
 )
 
 
 @pytest.mark.parametrize("field", ["system_text", "user_text"])
-@pytest.mark.parametrize("vault_uri", ["file:///data/vault", "file:///data/vault/unit-entry"])
+@pytest.mark.parametrize(
+    "vault_uri",
+    [
+        "file:///data/vault",
+        "file:///data/vault/unit-entry",
+        "FiLe:///data/vault",
+        "FiLe:///data/vault/unit-entry",
+    ],
+)
 def test_production_vault_file_uri_reuses_the_same_causal_control(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

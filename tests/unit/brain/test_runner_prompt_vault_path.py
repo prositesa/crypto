@@ -38,12 +38,21 @@ def test_vault_path_is_refused_before_execution_after_clean_request_succeeds(
 
 URI_CLEAN_TEXT = (
     "public market context: file:///data/vault.toml file:///data/vault_analytics "
-    "file:///data/vaults file:///tmp/data/vault /data/vaults /tmp/data/vault"
+    "file:///data/vaults file:///tmp/data/vault /data/vaults /tmp/data/vault "
+    "FiLe:///data/vault.toml FiLe:///data/vault_analytics file:///data/Vault /DATA/vault"
 )
 
 
 @pytest.mark.parametrize("field", ["system_text", "user_text"])
-@pytest.mark.parametrize("vault_uri", ["file:///data/vault", "file:///data/vault/unit-entry"])
+@pytest.mark.parametrize(
+    "vault_uri",
+    [
+        "file:///data/vault",
+        "file:///data/vault/unit-entry",
+        "FiLe:///data/vault",
+        "FiLe:///data/vault/unit-entry",
+    ],
+)
 def test_vault_file_uri_reuses_the_same_no_execution_control(
     monkeypatch: pytest.MonkeyPatch, field: str, vault_uri: str
 ) -> None:

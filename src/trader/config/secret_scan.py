@@ -42,7 +42,7 @@ _LONG_TOKEN: Final = re.compile(rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}")
 
 # M59 is prompt context only. Configuration may legitimately name this root;
 # sibling components such as vault.toml and vault_analytics are not this path.
-_PROMPT_VAULT_PATH: Final = re.compile(r"(?<![\w./-])(?:file://)?/data/vault(?=$|/|[^\w./-])")
+_PROMPT_VAULT_PATH: Final = re.compile(r"(?<![\w./-])(?i:file://)?/data/vault(?=$|/|[^\w./-])")
 
 # SECURITY.md section 12: a secret renders as three asterisks everywhere.
 REDACTED: Final = "***"

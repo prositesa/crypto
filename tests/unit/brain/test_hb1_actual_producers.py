@@ -73,7 +73,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.agent.brain.runtime import Session
+    from trader.config import ConfigRow
     from trader_domain.brain_pack import EvidencePack
+    from trader_domain.brain_specs import ProviderSpec
 
 Q = ProviderId.CODEX_CLI
 CANARY = "tvk1:public-producer-test-data"
@@ -107,6 +109,8 @@ class ProducerWorld:
     cycle: BrainCycleEngine
     channels: dict[ProviderId, Channel]
     sessions: dict[ProviderId, Session]
+    status_owner: status_data.StatusOwnerData
+    files: SettingsFile
 
 
 def native_answer(
@@ -148,7 +152,14 @@ async def activate_probes(given: ProducerWorld, accounts: dict[ProviderId, str])
 
 
 @asynccontextmanager
-async def world(tmp_path: Path, root: Path, *, mixed: bool = False) -> AsyncIterator[ProducerWorld]:
+async def world(
+    tmp_path: Path,
+    root: Path,
+    *,
+    mixed: bool = False,
+    extra_specs: tuple[ProviderSpec, ...] = (),
+    extra_rows: tuple[ConfigRow, ...] = (),
+) -> AsyncIterator[ProducerWorld]:
     providers = (P, Q) if mixed else (P,)
     model_rows = [
         row(MODEL_KEYS[P, group], json.dumps(old.MODEL), actor=HUMAN)
@@ -168,7 +179,8 @@ async def world(tmp_path: Path, root: Path, *, mixed: bool = False) -> AsyncIter
                 row(MIN_GAP_KEYS[provider], "0", actor=HUMAN),
                 row(RAMP_KEYS[provider], "false", actor=HUMAN),
             )
-        ),
+        )
+        + extra_rows,
     )
     settings, models = snapshot(base)
     clock = ManualClock(old.AT_NS)
@@ -186,6 +198,7 @@ async def world(tmp_path: Path, root: Path, *, mixed: bool = False) -> AsyncIter
         specs = {P: replace(CLAUDE_SPEC, tree_sha256=TREE)}
         if mixed:
             specs[Q] = replace(CODEX_SPEC, tree_sha256=codex_data.TREE)
+        specs.update((spec.provider, spec) for spec in extra_specs)
         runtime = BrainRuntime(
             journal,
             clock,
@@ -241,6 +254,8 @@ async def world(tmp_path: Path, root: Path, *, mixed: bool = False) -> AsyncIter
                 cycle,
                 channels,
                 sessions,
+                owner,
+                files,
             )
             await activate_probes(given, accounts)
             snapshots(journal, clock, pack, old.MODEL)

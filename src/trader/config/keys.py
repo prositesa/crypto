@@ -207,12 +207,27 @@ PHASE_6_EXIT_NAMES: Final = (
     "final_train_integrated_acceptance_pass",  # P6-10
     "deployment_run_sync_pass",  # P6-11
 )
+# Existing P8 B5/B6/B12 and M79/M80 acceptance, including the approved B13/B14 amendments.
+# Names identify measured phase_gate rows; registration supplies no result or config default.
+PHASE_8_EXIT_NAMES: Final = (
+    "provider_parser_scenarios_green",
+    "runner_scenarios_green",
+    "os_no_tools_secrets_green",
+    "genuine_mutations_green",
+    "approved_tree_install_green",
+    "install_restart_activation_rollback_green",
+    "official_portal_account_canary_status_green",
+    "router_native_container_green",
+    "b12_gemini_read_only_cycle_green",
+    "local_models_conformance_residency_green",
+)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        8: (*PHASE_8_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

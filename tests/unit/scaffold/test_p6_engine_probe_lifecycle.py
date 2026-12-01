@@ -121,6 +121,51 @@ finally:
 """
 compile(_GROUP_PROGRAM, "<p6-engine-cgroup-control>", "exec")
 
+_PUBLISH_PROGRAM = r"""
+import os, sys
+from pathlib import Path
+from types import SimpleNamespace
+sys.path.insert(0, sys.argv[1])
+from scripts import linux_p6_capabilities as probe
+from scripts import linux_si9_root_control as control
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+root = Path(sys.argv[2])
+group = root / 'owned-group'
+group.mkdir()
+info = group.stat()
+identity = (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+mount = root / 'owned-mount'
+mount.mkdir()
+mount_stat = mount.stat()
+parent_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+timer = control._timer((FUNCTIONAL_JOURNAL_WAIT_MS + 999) // 1000)
+# Replace only the child source seam; owner, pipe, pidfd and retirement remain real.
+fixture = b"def child(*args): return {'cleanup':'COMPLETE', 'outcome':'completed'}\n"
+compile(fixture, '<public-control-fixture>', 'exec')
+control._role_source_data = lambda _path: fixture
+try:
+    try:
+        probe._run_owned(control, timer, SimpleNamespace(retiring=False), mount,
+            (mount_stat.st_dev, mount_stat.st_ino), engine_fds=(parent_fd, parent_fd, parent_fd),
+            engine_group=(parent_fd, group.name, identity))
+    except BaseExceptionGroup as errors:
+        assert any('engine observation scope refused' in str(error) for error in errors.exceptions)
+    else:
+        raise AssertionError('non-root observation scope was accepted')
+    assert not group.exists(), 'owner retirement did not run after publication refusal'
+    assert not (root / 'p6-engine-observation.partial.json').exists()
+    try:
+        os.waitpid(-1, os.WNOHANG)
+    except ChildProcessError:
+        pass
+    else:
+        raise AssertionError('owned child remains')
+finally:
+    os.close(timer)
+    os.close(parent_fd)
+"""
+compile(_PUBLISH_PROGRAM, "<p6-engine-publication-control>", "exec")
+
 
 @pytest.mark.parametrize("mode", ["complete", "failure", "timeout"])
 def test_real_owned_daemon_and_client_retire(mode: str) -> None:
@@ -181,6 +226,24 @@ def test_failure_after_mkdir_keeps_group_and_fence_refuses(tmp_path: Path) -> No
 def test_real_owned_child_retires_before_group_or_preserves_debt(tmp_path: Path, mode: str) -> None:
     process = subprocess.Popen(
         [sys.executable, "-I", "-c", _GROUP_PROGRAM, str(_ROOT), mode, str(tmp_path)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = process.communicate(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    except subprocess.TimeoutExpired:
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        raise
+    assert process.returncode == 0, (stdout, stderr)
+
+
+def test_publication_refusal_still_retires_actual_owned_child(tmp_path: Path) -> None:
+    assert os.geteuid() != 0
+    process = subprocess.Popen(
+        [sys.executable, "-I", "-c", _PUBLISH_PROGRAM, str(_ROOT), str(tmp_path)],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         start_new_session=True,

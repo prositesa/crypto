@@ -223,6 +223,27 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement life
             cleanup = control._role_containment_timer()  # noqa: SLF001 -- Existing 2s allowance.
         except BaseException as error:  # noqa: BLE001 -- Still attempt owned retirement.
             failures.append(error)
+        if engine_fds is not None and value is not None and cleanup >= 0:
+            scope_fd = -1
+            try:
+                scope_fd = os.open(
+                    path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+                )
+                scope = os.fstat(scope_fd)
+                if (scope.st_uid, scope.st_gid, stat.S_IMODE(scope.st_mode)) != (0, 0, 0o700):
+                    raise RuntimeError("engine observation scope refused")  # noqa: TRY301
+                encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
+                control._role_write(  # noqa: SLF001 -- The same fixed Root owner and cleanup budget.
+                    scope_fd, "p6-engine-observation.partial.json", encoded, 0o444, cleanup
+                )
+            except BaseException as error:  # noqa: BLE001 -- Still retire every owned child.
+                failures.append(error)
+            finally:
+                if scope_fd >= 0:
+                    try:
+                        os.close(scope_fd)
+                    except BaseException as error:  # noqa: BLE001 -- Preserve the close debt.
+                        failures.append(error)
         retired = False
         try:
             owner.retire(cleanup)

@@ -233,3 +233,54 @@ def test_clean_forecast_keeps_actual_native_hash_provenance_and_parsed_result(
             assert received.completed.record.check is CheckStatus.PARSED
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("shape", MALFORMED_SHAPES)
+def test_malformed_double_escaped_literal_is_not_decoded_again(
+    tmp_path: Path, owned_status_files: Path, shape: str
+) -> None:
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            text = escaped_document(PUBLIC_CANARIES[-1], shape).replace("\\", "\\\\")
+            received = await receive_forecast(rig, text)
+            assert isinstance(received.completed.record, AiCallRecord)
+            assert received.completed.record.result.output_json == text
+            assert isinstance(received.receipt.parsed, Abstain)
+            assert received.receipt.parsed.reason is BrainReason.INVALID_OUTPUT
+            assert received.receipt.parsed.message != "SECRET_IN_OUTPUT"
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("sibling", [r"\uZZZZ", r"\u12", r"\q", r"\uD800"])
+def test_bad_escape_sibling_does_not_hide_valid_escaped_secret_data(
+    tmp_path: Path, owned_status_files: Path, sibling: str
+) -> None:
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            text = escaped_document(PUBLIC_CANARIES[-1], "unterminated_string") + sibling
+            received = await receive_forecast(rig, text)
+            assert_safe_completion(received, tmp_path / "journal", text)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "escaped",
+    [
+        r"\u0074vk1\u003anot-a-key",
+        "Bearer" + r"\t" + "abcdefgh12345678",
+        ("A+" + r"\/" + "=") * 16,
+        "Bearer" + r"\r\n" + "abcdefgh12345678",
+    ],
+)
+def test_adjacent_unicode_and_simple_escape_units_expose_the_same_marker(
+    tmp_path: Path, owned_status_files: Path, escaped: str
+) -> None:
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            text = '{"provider_note":"' + escaped
+            received = await receive_forecast(rig, text)
+            assert_safe_completion(received, tmp_path / "journal", text)
+
+    asyncio.run(run())

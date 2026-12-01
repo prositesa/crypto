@@ -51,6 +51,25 @@ _BRAIN_TEXT_SECRET: Final = re.compile(
     r"[A-Za-z0-9._~+/-]{4,}",
     re.IGNORECASE,
 )
+# A lexical DATA projection for a malformed answer, not a JSON reader. Consume
+# whole escape units once, left to right; substituted backslashes are not scanned
+# again. Invalid/truncated units remain raw, and no projected text is retained.
+_JSON_ESCAPE: Final = re.compile(r'\\(?:u[0-9a-fA-F]{4}|["\\/bfnrt])')
+_JSON_SIMPLE_ESCAPES: Final = {
+    '"': '"',
+    "\\": "\\",
+    "/": "/",
+    "b": "\b",
+    "f": "\f",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+}
+
+
+def _json_escape_data(match: re.Match[str]) -> str:
+    unit = match.group()[1:]
+    return chr(int(unit[1:], 16)) if unit.startswith("u") else _JSON_SIMPLE_ESCAPES[unit]
 
 
 def looks_like_brain_secret(text: str) -> bool:
@@ -63,13 +82,15 @@ def brain_output_has_secret(text: str) -> bool:
 
     Native envelope/provenance hashes are outside this operand. The unchanged
     strict reader exposes JSON escapes even when a schema/enum is invalid.
+    A failed document still exposes valid escape units to the same detector;
+    this neither accepts its JSON nor changes its original text or hash.
     """
     if looks_like_brain_secret(text):
         return True
     try:
         tree = loads_strict(text.encode("utf-8"))
     except ValueError:
-        return False
+        return looks_like_brain_secret(_JSON_ESCAPE.sub(_json_escape_data, text))
     return any(looks_like_brain_secret(part) for part in _strings(tree, max_depth=MAX_NESTING))
 
 

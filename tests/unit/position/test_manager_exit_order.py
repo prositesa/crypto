@@ -25,19 +25,26 @@ clock, journal and risk doubles of ``test_manager_runtime`` (reused read-only):
   fill moves it under the fallback stop. Each such step is re-prepared at the version in force
   and sent once; after a full CLOSE fill the fallback stop ends and nothing is written after
   flat. The mutant ``_OnlyCancelRebased`` is the ``_send_decided`` of lane head eef5a6b87, which
-  re-based only a CANCEL_ENTRY: the strict port refuses each of these steps stale.
+  re-based only a CANCEL_ENTRY: the strict port refuses each of these steps stale;
+* a real partial fill during Risk moves the position version. The old request stays durable
+  without execution admission. ``_stale_state_version_accepted`` omits only the current-version
+  predicate after Risk; the strict port then refuses it and wrongly ends its pending lifetime.
 
 Each golden is a plain function run against an in-test mutant that turns it RED (lesson 81); the
 goldens of this round and the no-duplicate golden pin the message of the oracle that fails.
 Nothing here is a SimExchange, a P5 intake or native evidence. All numbers are SYNTHETIC.
 """
 
+import ast
 import asyncio
+import inspect
+import textwrap
 from collections import Counter
 from collections.abc import Coroutine
 from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
+from types import CodeType, FunctionType
 from typing import Any
 
 import pytest
@@ -68,9 +75,11 @@ from tests.unit.position.test_manager_runtime import (
     _trade,
 )
 from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID
+from trader.positions import manager as manager_module
 from trader.positions.manager import (
     DispatchState,
     EventKind,
+    ExecutionAvailability,
     ExecutionProgress,
     ManagedTrade,
     ManagementEvent,
@@ -321,6 +330,44 @@ class _OnlyCancelRebased(PositionManager):
         for again_id in again:
             record = await self._submit(record, again_id)
         return record
+
+
+def _stale_state_version_accepted() -> type[PositionManager]:
+    """Omit exactly the real current ``_submit``'s version predicate after Risk.
+
+    Reuse the source-compile/FunctionType mechanism of test_review_quota_properties; actual
+    command/position versions, ownership, fresh reads and every other admission guard stay.
+    """
+    original = PositionManager._submit
+    lines, first = inspect.getsourcelines(original)
+    module = ast.parse(textwrap.dedent("".join(lines)))
+    comparison = ast.parse(
+        "current.command.state_ver != record.state.state_ver", mode="eval"
+    ).body
+    target = ast.dump(comparison)
+    removed = 0
+    for node in ast.walk(module):
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
+            kept = [value for value in node.values if ast.dump(value) != target]
+            removed += len(node.values) - len(kept)
+            node.values = kept
+    assert removed == 1, f"the post-Risk state_ver mutation matched {removed} times"
+    filename = inspect.getsourcefile(original)
+    assert filename is not None
+    ast.increment_lineno(module, first - 1)
+    compiled = compile(ast.fix_missing_locations(module), filename, "exec")
+    (code,) = [
+        value
+        for value in compiled.co_consts
+        if isinstance(value, CodeType) and value.co_name == original.__name__
+    ]
+    assert not code.co_freevars
+
+    class Mutant(PositionManager):
+        """The current manager with only stale-version admission enabled."""
+
+    setattr(Mutant, "_submit", FunctionType(code, vars(manager_module), original.__name__))
+    return Mutant
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1364,3 +1411,79 @@ def test_concurrent_recovery_never_sends_a_dependent_step_while_first_attempt_ru
             assert result.remaining_quantity == D(7)
 
     asyncio.run(scenario())
+
+
+def _golden_stale_state_version_after_risk(manager_type: type[PositionManager]) -> None:
+    """Reuse the ordinary partial-fill-during-Risk case with the strict execution port.
+
+    A genuine ``filled(3)`` leaves seven held at version one while the original version-zero
+    stop is still awaiting Risk. Admission must retain that exact pending command, allowing
+    later status-proven recovery; stale execution refusal is not permission to lose the action.
+    """
+
+    async def scenario() -> None:
+        clock, journal = _Clock(), _Journal()
+        risk, venue = _PauseFirstRisk(journal), _StrictVenue(journal, position=D(10))
+        manager = manager_type(
+            clock=clock,
+            risk=risk,
+            execution=venue,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        await manager.open(_trade())
+        deciding = asyncio.create_task(manager.handle(_event()))
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await risk.entered.wait()
+                before = manager.snapshot(TRADE_ID)
+                assert len(before.pending) == 1
+                original = before.pending[0]
+                assert original.command.step.action is TIGHTEN_STOP
+                assert original.command.state_ver == before.state.state_ver == 0
+                assert original.command.step.quantity == before.remaining_quantity == D(10)
+                observed = await manager.filled(
+                    TRADE_ID,
+                    sequence=1,
+                    event_ref="fill:during-risk",
+                    quantity=D(3),
+                )
+                assert observed.state.state_ver == 1
+                assert observed.remaining_quantity == D(7)
+                assert not observed.closed
+                assert observed.availability is ExecutionAvailability.ACTIVE
+                assert observed.pending == before.pending
+                assert venue.submits == []
+                risk.resume.set()
+                result = await deciding
+        finally:
+            risk.resume.set()
+            requested_cancel = False
+            if not deciding.done():
+                requested_cancel = deciding.cancel()
+            try:
+                await deciding
+            except asyncio.CancelledError:
+                if not requested_cancel:
+                    raise
+        assert result.state == observed.state
+        assert result.remaining_quantity == D(7)
+        assert result.state.hard_deadline_ns == before.state.hard_deadline_ns
+        assert result.pending == observed.pending, "stale state_ver crossed post-Risk admission"
+        assert result.pending[0].command.intent.intent_id == original.command.intent.intent_id
+        assert result.completed_ids == observed.completed_ids == ()
+        assert risk.calls == [original.command.intent]
+        assert venue.submits == []
+        assert venue.writes == venue.stale == []
+        assert result == manager.snapshot(TRADE_ID) == journal.rows[TRADE_ID]
+
+    asyncio.run(scenario())
+
+
+def test_stale_state_version_after_risk_keeps_the_original_request_durable() -> None:
+    _golden_stale_state_version_after_risk(PositionManager)
+
+
+def test_mutant_accepting_stale_state_version_after_risk_turns_the_golden_red() -> None:
+    with pytest.raises(AssertionError, match="stale state_ver crossed post-Risk admission"):
+        _golden_stale_state_version_after_risk(_stale_state_version_accepted())

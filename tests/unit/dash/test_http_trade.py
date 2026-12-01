@@ -280,7 +280,7 @@ async def _wire_scenario(
             policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("127.0.0.1",))
             security = PortalSecurity(value.custody, policy)
             application = compose_http_app(security, value.native.client)
-            settings = portal_server.ServerSettings("127.0.0.1", port, value.native.path, tmp_path)
+            settings = portal_server.ServerSettings("127.0.0.1", port, value.native.path)
             owner = await _start_wire_listener(settings, application, context, listener)
             async with httpx.AsyncClient(
                 base_url=origin,

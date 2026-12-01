@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 TLS CLAIM 2026-12-01 (Codex 01a23026 / win-naji): isolated S20 retirement of `trader_dash/server.py` fallback TLS and direct dash/native-test callers plus the exact architecture tripwire; keep inherited FD7, CA custody and all other owners unchanged.
+- P6 TLS CANDIDATE 2026-12-01 (Codex 01a23026 / win-naji): isolated S20 removal of portal fallback TLS; explicit server SSLContext required, inherited FD7/CA custody retained, test callers updated. Static checks and embedded child compilation passed; independent review and affected Linux/native evidence remain OPEN.
 
 - P11 RESUMED/CLAIM 2026-12-01 (Root Codex ef34 / win-naji, successor to Codex 01a187fc): continue PR28/codex/p11-position-management from audited a45f6b24a00642a5383e6930a8e20b082760d02d under P11-CONTINUE-TEST3-20261201. Own P11 positions runtime, plans/review, manage vocabulary/evaluation and direct tests/evidence. Compose current main, p11-lane and four r6 successors preserving audit fixes. P9 management-brain prerequisite and P6 Store/Risk/OMS/service/native leases stay held. Native test3 may be borrowed after x86 only when free under the official lock, sharing with P8. Remaining list: docs/evidence/phase-11/report.md; no phase acceptance claimed.
 

@@ -32,7 +32,6 @@ if TYPE_CHECKING:
 _PORTAL_UID: Final = 1002
 _DEPLOY_UID: Final = 1003
 _BOOTSTRAP: Final = Path("/etc/trader/bootstrap.toml")
-_TLS_DIRECTORY: Final = Path("/data/portal/tls")
 _MAX_FILE_BYTES: Final = 65_536
 _PRIVATE_DIRECTORY_MODE: Final = 0o700
 _PRIVATE_FILE_MODE: Final = 0o600
@@ -149,7 +148,6 @@ class ServerSettings:
     host: str
     port: int
     core_path: Path
-    tls_directory: Path = _TLS_DIRECTORY
 
     def __post_init__(self) -> None:
         # This matches the actual DashboardSection constructor, not a new public bind ABI.
@@ -160,7 +158,6 @@ class ServerSettings:
             and self.core_path.is_absolute()
             and self.core_path.name == "core.sock"
             and ".." not in self.core_path.parts
-            and self.tls_directory.is_absolute()
         )
 
     def request_policy(self) -> PortalRequestPolicy:
@@ -209,19 +206,6 @@ def read_settings(path: Path) -> ServerSettings:
     )
     _require(condition=not low <= settings.port <= high)
     return settings
-
-
-def _tls_context(directory: Path) -> ssl.SSLContext:
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.options |= ssl.OP_NO_COMPRESSION
-    with (
-        _protected_file(directory / "cert.pem", private=True) as certificate,
-        _protected_file(directory / "key.pem", private=True) as key,
-    ):
-        # The stdlib consumes only these still-owned native FDs, never a reopened pathname.
-        context.load_cert_chain(f"/proc/self/fd/{certificate}", f"/proc/self/fd/{key}")
-    return context
 
 
 _TLS_INPUT_FD: Final = 7
@@ -306,15 +290,18 @@ def _inherited_tls_context() -> ssl.SSLContext:
 
 
 def build_server(
-    settings: ServerSettings, application: ASGIApp, *, tls_context: ssl.SSLContext | None = None
+    settings: ServerSettings, application: ASGIApp, *, tls_context: ssl.SSLContext
 ) -> uvicorn.Server:
-    """Compose the real listener around the explicit concrete ASGI resource owner."""
-    context = _tls_context(settings.tls_directory) if tls_context is None else tls_context
+    """Compose the listener around its explicit server-side TLS context and ASGI owner."""
+    _require(
+        condition=isinstance(tls_context, ssl.SSLContext)
+        and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER
+    )
 
     def selected_context(
         _config: uvicorn.Config, _default: Callable[[], ssl.SSLContext]
     ) -> ssl.SSLContext:
-        return context
+        return tls_context
 
     config = uvicorn.Config(
         application,
@@ -340,7 +327,7 @@ def build_server(
         ssl_context_factory=selected_context,
     )
     config.load()
-    _require(condition=config.is_ssl and config.ssl is context)
+    _require(condition=config.is_ssl and config.ssl is tls_context)
     return uvicorn.Server(config)
 
 

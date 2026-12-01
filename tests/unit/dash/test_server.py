@@ -28,7 +28,9 @@ _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual native Linux TLS and FDs")
 
 
-def tls_pair(tmp_path: Path, patch: pytest.MonkeyPatch) -> tuple[Path, ssl.SSLContext]:
+def tls_pair(
+    tmp_path: Path, patch: pytest.MonkeyPatch
+) -> tuple[Path, ssl.SSLContext, ssl.SSLContext]:
     uid = os.geteuid()
     patch.setattr(server, "_PORTAL_UID", uid)
     patch.setattr(server, "_DEPLOY_UID", uid)
@@ -41,9 +43,13 @@ def tls_pair(tmp_path: Path, patch: pytest.MonkeyPatch) -> tuple[Path, ssl.SSLCo
         target = directory / name
         target.write_bytes(source.read_bytes())
         target.chmod(0o600)
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    context.load_verify_locations(cafile=material.ca_file)
-    return directory, context
+    client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    client.load_verify_locations(cafile=material.ca_file)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.options |= ssl.OP_NO_COMPRESSION
+    context.load_cert_chain(str(directory / "cert.pem"), str(directory / "key.pem"))
+    return directory, client, context
 
 
 async def request(
@@ -97,7 +103,7 @@ def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    directory, context = tls_pair(tmp_path, monkeypatch)
+    _directory, client_context, server_context = tls_pair(tmp_path, monkeypatch)
 
     async def scenario() -> None:
         async with reads.http_data(tmp_path, monkeypatch) as value:
@@ -107,9 +113,11 @@ def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
             listener.setblocking(False)  # noqa: FBT003 -- Native socket API parameter is positional-only.
             port = listener.getsockname()[1]
             # The actual OS-selected loopback port is fixture DATA; production settings are8443.
-            settings = server.ServerSettings("127.0.0.1", 8443, value.native.path, directory)
+            settings = server.ServerSettings("127.0.0.1", 8443, value.native.path)
             value.security._policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("127.0.0.1",))
-            listener_owner = server.build_server(settings, value.application)
+            listener_owner = server.build_server(
+                settings, value.application, tls_context=server_context
+            )
             assert listener_owner.config.ssl is not None
             assert listener_owner.config.ssl.minimum_version == ssl.TLSVersion.TLSv1_2
             assert listener_owner.config.proxy_headers is False
@@ -117,22 +125,25 @@ def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
             running = asyncio.create_task(listener_owner.serve(sockets=[listener]))
             try:
                 async with asyncio.timeout(_WAIT):
-                    status, headers, body = await request(port, context, "/healthz")
+                    status, headers, body = await request(port, client_context, "/healthz")
                     assert status == 200
                     assert body == b""
                     assert headers["cache-control"] == "no-store"
                     status, _, _ = await request(
-                        port, context, "/healthz", headers={"Host": "foreign.invalid"}
+                        port, client_context, "/healthz", headers={"Host": "foreign.invalid"}
                     )
                     assert status == 400
                     status, _, _ = await request(
-                        port, context, reads.PATH, headers={"X-Forwarded-For": "192.168.0.100"}
+                        port,
+                        client_context,
+                        reads.PATH,
+                        headers={"X-Forwarded-For": "192.168.0.100"},
                     )
                     assert status == 403
                     issued = value.custody.issue_pairing()
                     status, headers, body = await request(
                         port,
-                        context,
+                        client_context,
                         "/api/v1/devices/pair",
                         method="POST",
                         body=json.dumps({"code": issued.code}).encode("utf-8"),
@@ -148,11 +159,11 @@ def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
                     cookie = headers["set-cookie"].split(";", 1)[0]
                     assert set(json.loads(body)) == {"csrf"}
                     status, _, body = await request(
-                        port, context, reads.PATH, headers={"Cookie": cookie}
+                        port, client_context, reads.PATH, headers={"Cookie": cookie}
                     )
                     assert status == 200
                     assert json.loads(body)["provider_id"] == P.value
-                    await _forwarded_refusal(value, port, context, cookie)
+                    await _forwarded_refusal(value, port, client_context, cookie)
                     clear_reader, clear_writer = await asyncio.open_connection("127.0.0.1", port)
                     clear_writer.write(b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
                     await clear_writer.drain()
@@ -168,40 +179,29 @@ def test_real_verified_tls_pairing_private_read_host_and_plaintext_boundaries(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize(
-    "fault",
-    ["key_mode", "directory_mode", "key_link", "certificate_hardlink", "certificate_replaced"],
-)
-def test_tls_refuses_real_file_permission_link_and_path_replacement_before_listener(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    fault: str,
+def test_public_bootstrap_replacement_refuses_before_listener(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    directory, _context = tls_pair(tmp_path, monkeypatch)
-    key, certificate = directory / "key.pem", directory / "cert.pem"
-    if fault == "key_mode":
-        key.chmod(0o644)
-    elif fault == "directory_mode":
-        directory.chmod(0o755)
-    elif fault == "key_link":
-        original = directory / "real-key.pem"
-        key.rename(original)
-        key.symlink_to(original.name)
-    elif fault == "certificate_hardlink":
-        os.link(certificate, directory / "extra-cert.pem")
-    if fault == "certificate_replaced":
-        with (  # noqa: PT012 -- Rename/replacement is the actual external path race while the original FD is held.
-            pytest.raises(server.PortalServerHeldError),
-            server._protected_file(certificate, private=True),
-        ):
-            certificate.rename(directory / "retired-cert.pem")
-            certificate.write_bytes(b"changed")
-            certificate.chmod(0o600)
-    else:
-        before = set(Path("/proc/self/fd").iterdir())
-        with pytest.raises((server.PortalServerHeldError, OSError)):
-            server._tls_context(directory)
-        assert set(Path("/proc/self/fd").iterdir()) == before
+    monkeypatch.setattr(server, "_DEPLOY_UID", os.geteuid())
+    bootstrap = tmp_path / "bootstrap.toml"
+    bootstrap.write_text("public bootstrap data", encoding="ascii")
+    bootstrap.chmod(0o600)
+    with (  # noqa: PT012 -- The replacement races the retained original public FD.
+        pytest.raises(server.PortalServerHeldError),
+        server._protected_file(bootstrap, private=False),
+    ):
+        bootstrap.rename(tmp_path / "old-bootstrap.toml")
+        bootstrap.write_text("different bootstrap data", encoding="ascii")
+        bootstrap.chmod(0o600)
+
+
+def test_server_requires_explicit_server_tls_context() -> None:
+    settings = server.ServerSettings("127.0.0.1", 8443, Path("/run/trader-core/core.sock"))
+    with pytest.raises(TypeError):
+        server.build_server(settings, object())  # type: ignore[call-arg, arg-type]
+    for invalid in (None, ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)):
+        with pytest.raises(server.PortalServerHeldError):
+            server.build_server(settings, object(), tls_context=invalid)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("host", ["0.0.0.0", "::", "8.8.8.8", "localhost", "192.168.0.1"])

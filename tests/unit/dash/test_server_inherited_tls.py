@@ -139,6 +139,7 @@ def bundle(material: bytes, *, sealed: bool = True, readonly: bool = True) -> It
 
 
 def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
+    compile(SCRIPT, "<inherited-portal-tls-child>", "exec")
     spec = kernel.ServiceSpec(
         "portal",
         (

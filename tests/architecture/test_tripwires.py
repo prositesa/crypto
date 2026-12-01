@@ -6648,7 +6648,7 @@ def _assert_portal_listener_context(source: str) -> None:
         and isinstance(node.func, ast.Attribute)
         and ast.unparse(node.func) == "ssl.SSLContext"
     ]
-    assert len(context_calls) == 2
+    assert len(context_calls) == 1
     assert all(
         ast.unparse(node) == "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)" for node in context_calls
     )
@@ -6661,29 +6661,24 @@ def _assert_portal_listener_context(source: str) -> None:
         and node.func.value.id == "uvicorn"
     ]
     assert len(listener_calls) == 2
-    tls = _portal_core_function(tree, "_tls_context")
     inherited = _portal_core_function(tree, "_inherited_tls_context")
-    for factory in (tls, inherited):
-        _portal_core_calls(factory, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
-        _portal_core_statements(
-            [node for node in ast.walk(factory) if isinstance(node, ast.stmt)],
-            "context.minimum_version = ssl.TLSVersion.TLSv1_2",
-        )
-        _portal_core_statements(
-            [node for node in ast.walk(factory) if isinstance(node, ast.stmt)],
-            "context.options |= ssl.OP_NO_COMPRESSION",
-        )
-    _portal_core_calls(tls, "_protected_file(directory / 'cert.pem', private=True)")
-    _portal_core_calls(tls, "_protected_file(directory / 'key.pem', private=True)")
-    scope = next(node for node in tls.body if isinstance(node, ast.With))
-    _portal_core_calls(
-        scope, "context.load_cert_chain(f'/proc/self/fd/{certificate}', f'/proc/self/fd/{key}')"
+    _portal_core_calls(inherited, "ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)")
+    _portal_core_statements(
+        [node for node in ast.walk(inherited) if isinstance(node, ast.stmt)],
+        "context.minimum_version = ssl.TLSVersion.TLSv1_2",
+    )
+    _portal_core_statements(
+        [node for node in ast.walk(inherited) if isinstance(node, ast.stmt)],
+        "context.options |= ssl.OP_NO_COMPRESSION",
     )
     _assert_inherited_portal_tls(tree, inherited)
     build = _portal_core_function(tree, "build_server")
+    assert [arg.arg for arg in build.args.kwonlyargs] == ["tls_context"]
+    assert build.args.kw_defaults == [None]
     _portal_core_statements(
         build.body,
-        "context = _tls_context(settings.tls_directory) if tls_context is None else tls_context",
+        "_require(condition=isinstance(tls_context, ssl.SSLContext) "
+        "and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER)",
     )
     configs = _portal_core_calls(
         build,
@@ -6700,7 +6695,7 @@ def _assert_portal_listener_context(source: str) -> None:
         for node in build.body
         if isinstance(node, ast.FunctionDef) and node.name == "selected_context"
     )
-    _portal_core_statements(selected.body, "return context")
+    _portal_core_statements(selected.body, "return tls_context")
     _portal_core_calls(build, "config.load()")
     _portal_core_calls(build, "uvicorn.Server(config)")
     main = _portal_core_function(tree, "main")

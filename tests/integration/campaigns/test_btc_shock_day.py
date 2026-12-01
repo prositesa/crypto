@@ -691,7 +691,8 @@ class _Venue:
             intent_id=intent.intent_id, sequence=0, state=DispatchState.ACKNOWLEDGED
         )
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         raise AssertionError(f"VENUE: no reply is lost in this campaign, status({intent_id})")
 
 

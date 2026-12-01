@@ -192,7 +192,8 @@ class _StrictVenue:
             raise _TransportError(dispatched=True)
         return outcome
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         self.statuses.append(intent_id)
         if intent_id in self.book:
             return replace(self.book[intent_id], sequence=1)
@@ -1054,8 +1055,9 @@ class _NotSentVenue(_StrictVenue):
         self.book[intent_id] = progress
         return progress
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
-        progress = await super().status(intent_id)
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
+        progress = await super().status(command)
         return replace(progress, sequence=self.observation(intent_id).sequence)
 
 

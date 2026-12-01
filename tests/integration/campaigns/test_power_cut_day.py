@@ -108,6 +108,7 @@ from trader_domain.manage_vocab import (
     ReviewDirective,
     TimeStopSpec,
 )
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_ports import GateAnswer
 
@@ -395,7 +396,8 @@ class _Venue:
             )
         return self._emit(reply)
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         self._note("status", intent_id, self.actions.get(intent_id))
         truth = self.truth.get(intent_id)
         if truth is None:
@@ -643,7 +645,7 @@ class _ReductionFirstOnRecover(PositionManager):
         record = self._load(trade_ref)
         for old in reversed(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(intent_id)
+            progress = await self._execution.status(old.command)
             if progress.intent_id != intent_id:
                 raise ValueError("status answered a different intent")
             if progress.state is DispatchState.NOT_SENT:
@@ -690,13 +692,23 @@ class _IgnoresFundingWindowEnd(PositionManager):
     first evaluation after a reboot closes the trade."""
 
     async def handle(
-        self, event: ManagementEvent, *, journal_deadline_ns: int | None = None
+        self,
+        event: ManagementEvent,
+        *,
+        journal_deadline_ns: int | None = None,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
     ) -> ManagementRecord:
         funding = event.facts.funding
         now = self._clock.corrected_utc_ns()
         if isinstance(funding, FundingFacts) and funding.funding_time_ns <= now:
             ahead = replace(funding, funding_time_ns=now + 1)
             event = replace(event, facts=replace(event.facts, funding=ahead))
+        if operation_horizon is not None:
+            return await super().handle(
+                event,
+                journal_deadline_ns=journal_deadline_ns,
+                operation_horizon=operation_horizon,
+            )
         if journal_deadline_ns is None:
             return await super().handle(event)
         return await super().handle(event, journal_deadline_ns=journal_deadline_ns)
@@ -723,11 +735,21 @@ class _SettlesFirstAfterRecover(PositionManager):
         return record
 
     async def handle(
-        self, event: ManagementEvent, *, journal_deadline_ns: int | None = None
+        self,
+        event: ManagementEvent,
+        *,
+        journal_deadline_ns: int | None = None,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
     ) -> ManagementRecord:
         if self.settling:
             self.settling = False
             event = replace(event, availability=ExecutionAvailability.FROZEN)
+        if operation_horizon is not None:
+            return await super().handle(
+                event,
+                journal_deadline_ns=journal_deadline_ns,
+                operation_horizon=operation_horizon,
+            )
         if journal_deadline_ns is None:
             return await super().handle(event)
         return await super().handle(event, journal_deadline_ns=journal_deadline_ns)

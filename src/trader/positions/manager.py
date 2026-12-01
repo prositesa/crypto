@@ -19,9 +19,9 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
 from enum import StrEnum
-from typing import Final, Protocol, TypedDict, runtime_checkable
+from typing import Annotated, Final, Protocol, TypedDict, runtime_checkable
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter
 
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_eval import (
@@ -50,6 +50,7 @@ from trader_domain.manage_vocab import (
     ReviewDirective,
     TpSlice,
 )
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.risk_intent import (
     MAX_REF_CHARS,
     NO_TARGET,
@@ -242,6 +243,8 @@ class ManagementRequest:
     must derive the actual step-aligned size using its existing P5 sizing path.
     decision_step is this command's ordinal in the original deciding evaluation;
     re-preparation preserves it when the intent id or even an exit action changes.
+    operation_horizon retains the original Core call, not the trigger event or
+    the DB wait bound. None is legacy DATA, never execution authority.
     """
 
     intent: TradeIntent
@@ -252,6 +255,9 @@ class ManagementRequest:
     parent_decision_id: str
     decision_step: int
     source: str = "SYSTEM"
+    operation_horizon: Annotated[
+        ManagementOperationHorizonV1 | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
     def __post_init__(self) -> None:
         _whole(self.state_ver, "request state version")
@@ -260,6 +266,10 @@ class ManagementRequest:
         _ref(self.event_ref)
         _ref(self.parent_decision_id)
         object.__setattr__(self, "step", replace(self.step))
+        if self.operation_horizon is not None and not isinstance(
+            self.operation_horizon, ManagementOperationHorizonV1
+        ):
+            raise TypeError("native original management operation horizon required")
         if self.source != "SYSTEM" or self.intent.action is not INTENT_ACTION_OF[self.step.action]:
             raise ValueError("a management request carries its SYSTEM action")
         if self.parent_decision_id != self.intent.decision_id:
@@ -400,14 +410,17 @@ class ManagementExecutionPort(Protocol):
     submit with an existing intent_id must not create another venue write. A
     request is risk-reducing only: state_ver, trade/key/book, original stop floor,
     quantity and GateAnswer must be checked by the actual P5 intake, not trusted.
-    status is a read/reconcile operation; UNKNOWN is not evidence of NOT_SENT.
+    status receives the retained command, including its original Core horizon;
+    a second intent-to-trade registry must not replace that durable identity.
+    The actual execution owner must bind the original horizon before I/O; legacy
+    None and a DB wait bound grant no execution authority. UNKNOWN is not NOT_SENT.
     """
 
     async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
         """Submit the journalled intent once through the existing P5 path."""
         ...
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
         """Resolve a lost response before any idempotent same-id retry."""
         ...
 
@@ -667,10 +680,18 @@ class PositionManager:
         return deepcopy(record)
 
     async def handle(
-        self, event: ManagementEvent, *, journal_deadline_ns: int | None = None
+        self,
+        event: ManagementEvent,
+        *,
+        journal_deadline_ns: int | None = None,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
     ) -> ManagementRecord:
         """Evaluate code plus an optional review, persist, then dispatch through P5."""
         event = deepcopy(replace(event))
+        if operation_horizon is not None and not isinstance(
+            operation_horizon, ManagementOperationHorizonV1
+        ):
+            raise TypeError("native original management operation horizon required")
         record = await self._load_async(event.trade_ref, journal_deadline_ns=journal_deadline_ns)
         if event.sequence <= record.event_sequence or record.closed:
             return deepcopy(record)
@@ -719,7 +740,9 @@ class PositionManager:
                     facts=facts,
                     filters=record.trade.filters,
                 )
-                commands = self._prepare(record, state, event, decision, now)
+                commands = self._prepare(
+                    record, state, event, decision, now, operation_horizon=operation_horizon
+                )
         record = await self._save_async(
             record,
             replace(
@@ -806,6 +829,8 @@ class PositionManager:
         event: ManagementEvent,
         decision: ManageDecision,
         now: int,
+        *,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
     ) -> list[PendingAction]:
         actions = {p.command.step.action for p in record.pending}
         prepared: list[PendingAction] = []
@@ -839,6 +864,7 @@ class PositionManager:
                 event_ref=event.event_ref,
                 created_ns=now,
                 decision_step=decision_step,
+                operation_horizon=operation_horizon,
             )
             prepared.append(PendingAction(command=command))
             actions.add(step.action)
@@ -1160,7 +1186,7 @@ class PositionManager:
             if owner is None:
                 continue
             try:
-                progress = await self._execution.status(intent_id)
+                progress = await self._execution.status(current.command)
             finally:
                 self._release(intent_id, owner)
             if progress.intent_id != intent_id:
@@ -1386,6 +1412,7 @@ class PositionManager:
                         event_ref=old.command.event_ref,
                         created_ns=now,
                         decision_step=old.command.decision_step,
+                        operation_horizon=old.command.operation_horizon,
                     )
                 )
         journalled = replace(

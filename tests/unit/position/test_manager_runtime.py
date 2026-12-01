@@ -167,7 +167,8 @@ class _Execution:
             intent_id=command.intent.intent_id, sequence=0, state=DispatchState.ACKNOWLEDGED
         )
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         self.queries.append(intent_id)
         return self.reply or ExecutionProgress(
             intent_id=intent_id, sequence=1, state=DispatchState.UNKNOWN
@@ -585,11 +586,11 @@ class _PausedStatus(_Execution):
         self.resume = asyncio.Event()
         self.status_calls = 0
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
         self.status_calls += 1
         self.entered.set()
         await self.resume.wait()
-        return await super().status(intent_id)
+        return await super().status(command)
 
 
 def test_concurrent_recovery_has_one_status_attempt_and_keeps_a_newer_completion() -> None:

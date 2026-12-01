@@ -15,6 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.position.test_manager_recover import (
@@ -48,6 +49,7 @@ from trader.store.migrate import require_full
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, ManualClock, SystemClock
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.risk_intent import IntentEffect, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import FeasibilityAnswer
@@ -219,6 +221,7 @@ class _KnownEntryPort:
         self.lose_reduce = False
         self.submits: list[ManagementRequest] = []
         self.queries: list[str] = []
+        self.status_commands: list[ManagementRequest] = []
         self.refired: list[str] = []
         self.book: dict[str, ExecutionProgress] = {}
 
@@ -300,8 +303,10 @@ class _KnownEntryPort:
             raise _TransportError(dispatched=True)
         return outcome
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         self.queries.append(intent_id)
+        self.status_commands.append(command)
         found = self.book.get(intent_id)
         if found is None:
             return ExecutionProgress(intent_id=intent_id, sequence=0, state=DispatchState.NOT_SENT)
@@ -325,6 +330,30 @@ def test_normal_codec_retains_supplied_profile_pending_and_completed_results() -
         assert restored.trade == _reduction_trade()
         assert management_record_bytes(restored) == document
         assert b'"v":1' in document
+
+
+def test_legacy_none_horizon_keeps_exact_old_journal_wire() -> None:
+    """Only the new absent horizon is omitted; the old wire's other nulls remain."""
+    history, pending = asyncio.run(_history())
+    for record in (history[0], pending):
+        # Build the previous wire independently of the versioned codec: the
+        # actual old record shape, with ONLY the new command field removed.
+        legacy = TypeAdapter(ManagementRecord).dump_python(record, mode="json")
+        for item in legacy["pending"]:
+            assert item["command"].pop("operation_horizon", None) is None
+        old_document = canonical_bytes({"v": 1, "record": legacy})
+        assert management_record_bytes(record) == old_document
+        restored = management_record_from_bytes(old_document)
+        assert restored == record
+        assert all(item.command.operation_horizon is None for item in restored.pending)
+        if record.pending:
+            (saved,) = legacy["pending"]
+            assert saved["command"]["step"]["stop"] is None
+            assert saved["command"]["step"]["activate_price"] is None
+            assert saved["command"]["step"]["callback_rate"] is None
+        else:
+            assert legacy["decision"] is None
+            assert legacy["last_stop_move_ns"] is None
 
 
 @pytest.mark.parametrize(
@@ -441,6 +470,8 @@ def test_manager_lost_response_reopens_same_core_and_reads_pending_before_retry(
             assert restored == stranded
             result = await resumed.recover(TRADE_ID, journal_deadline_ns=deadline)
             assert port.queries == [pending.command.intent.intent_id]
+            assert port.status_commands == [pending.command]
+            assert pending.command.operation_horizon is None
             assert len(port.submits) == 2
             assert not port.refired
             assert not result.pending
@@ -453,6 +484,89 @@ def test_manager_lost_response_reopens_same_core_and_reads_pending_before_retry(
             assert result.trade == _reduction_trade()
             assert await reopened.load_async(TRADE_ID, deadline_ns=deadline) == result
             await current.writer.run(lambda writer: AuditLog(writer, current.clock).verify())
+        finally:
+            await current.close()
+
+    asyncio.run(scenario())
+
+
+def test_original_horizon_survives_full_requeue_and_reopened_status_without_registry(
+    tmp_path: Path,
+) -> None:
+    """Caller-supplied metadata survives; these declared fixtures grant no send authority."""
+
+    async def scenario() -> None:
+        journal, owner = await _core(tmp_path)
+        deadline = _deadline(owner)
+        issued_mono_ns = owner.clock.monotonic_ns()
+        operation_horizon = ManagementOperationHorizonV1(
+            original_request_ref="core:original-management-call",
+            issued_utc_ns=_Clock().now,
+            deadline_utc_ns=_Clock().now + NS_PER_S,
+            issued_mono_ns=issued_mono_ns,
+            deadline_mono_ns=issued_mono_ns + NS_PER_S,
+            boot_id="00000000-0000-0000-0000-000000000123",
+            time_namespace="kernel-global",
+        )
+        event = _decided(0, "102.5", 0)
+        assert operation_horizon.original_request_ref != event.event_ref
+        port = _KnownEntryPort(journal, deadline)
+        manager = _manager(journal, port)
+        try:
+            # Supply the original Core metadata before the first manager I/O.
+            await manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+            port.lose_reduce = True
+            with pytest.raises(_TransportError):
+                await manager.handle(
+                    event, operation_horizon=operation_horizon, journal_deadline_ns=deadline
+                )
+            stranded = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            (saved,) = stranded.pending
+            states = await owner.writer.run(
+                lambda writer: [
+                    management_record_from_bytes(canonical_bytes(payload))
+                    for action, payload in AuditLog(writer, owner.clock).rows_with_prefix(
+                        "execution.position-management."
+                    )
+                    if action == MANAGEMENT_STATE_ACTION
+                ]
+            )
+            commands = {
+                item.command.intent.intent_id: item.command
+                for state in states
+                for item in state.pending
+            }
+            reductions = [command for command in commands.values() if command.step.action is REDUCE]
+            original, successor = reductions
+            assert original.intent.intent_id != successor.intent.intent_id
+            assert successor == saved.command
+            assert successor.event_ref == original.event_ref == event.event_ref
+            assert successor.decision_step == original.decision_step
+            assert all(
+                command.operation_horizon == operation_horizon for command in commands.values()
+            )
+        finally:
+            await owner.close()
+
+        reopened, current = await _core(tmp_path)
+        deadline = _deadline(current)
+        status_port = _KnownEntryPort(reopened, deadline)
+        # This is only the synthetic venue's effect book, without the old
+        # manager, submitted-command list or a command/horizon registry.
+        status_port.book = dict(port.book)
+        status_port.position = port.position
+        resumed = _manager(reopened, status_port)
+        try:
+            restored = await resumed.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            assert restored == stranded
+            assert restored.pending[0].command.operation_horizon == operation_horizon
+            result = await resumed.recover(TRADE_ID, journal_deadline_ns=deadline)
+            assert status_port.status_commands == [saved.command]
+            assert status_port.queries == [saved.command.intent.intent_id]
+            assert not status_port.submits
+            assert not result.pending
+            assert result.state.quantity == Decimal(7)
+            assert result.trade == _reduction_trade()
         finally:
             await current.close()
 

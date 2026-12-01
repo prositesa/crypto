@@ -103,6 +103,8 @@ SignInSessionId = Annotated[StrictStr, Field(pattern=SIGNIN_SESSION_ID_PATTERN)]
 PackRef = Annotated[StrictStr, Field(pattern=PACK_REF_PATTERN)]
 Sha256Hex = Annotated[StrictStr, Field(pattern=SHA256_PATTERN)]
 ModelId = Annotated[StrictStr, Field(pattern=MODEL_ID_PATTERN)]
+EvidenceRef = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
+"""Opaque producer/evidence DATA references; their spelling grants no ownership."""
 
 _SYMBOL: Final = TypeAdapter(Symbol)
 _CYCLE: Final = re.compile(CYCLE_ID_PATTERN)

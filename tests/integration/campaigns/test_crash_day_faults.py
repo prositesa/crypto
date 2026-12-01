@@ -293,7 +293,8 @@ class _FaultPort:
             raise VenueFaultError(503, dispatched=True)
         return outcome
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         self._latency()
         nth = self.statuses
         self.statuses += 1
@@ -1075,7 +1076,7 @@ class _ReductionFirstOnRecover(PositionManager):
         record = self._load(trade_ref)
         for old in reversed(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(intent_id)
+            progress = await self._execution.status(old.command)
             if progress.state is DispatchState.NOT_SENT:
                 if old.command.state_ver != record.state.state_ver or record.closed:
                     record = self._apply(record, progress)
@@ -1097,7 +1098,7 @@ class _StaleExitDroppedOnRecover(PositionManager):
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(intent_id)
+            progress = await self._execution.status(old.command)
             if progress.state is DispatchState.NOT_SENT:
                 if old.command.state_ver != record.state.state_ver or record.closed:
                     record = self._apply(record, progress)

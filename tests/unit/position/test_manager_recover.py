@@ -147,7 +147,8 @@ class _Venue:
             raise _TransportError(dispatched=True)
         return outcome
 
-    async def status(self, intent_id: str) -> ExecutionProgress:
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
         self.statuses.append(intent_id)
         if intent_id in self.book:
             return replace(self.book[intent_id], sequence=1)
@@ -277,7 +278,7 @@ class _StaleExitDropped(PositionManager):
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(intent_id)
+            progress = await self._execution.status(old.command)
             if progress.state is DispatchState.NOT_SENT:
                 if old.command.state_ver != record.state.state_ver or record.closed:
                     record = self._apply(record, progress)
@@ -298,7 +299,7 @@ class _ExitBeforeProtection(PositionManager):
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(intent_id)
+            progress = await self._execution.status(old.command)
             stale = old.command.state_ver != record.state.state_ver
             if progress.state is not DispatchState.NOT_SENT:
                 record = self._apply(record, progress, expected_intent_id=intent_id)
@@ -371,7 +372,7 @@ class _GroupedRecover(PositionManager):
         stale: list[Unsent] = []
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(intent_id)
+            progress = await self._execution.status(old.command)
             if progress.intent_id != intent_id:
                 raise ValueError("status answered a different intent")
             if progress.state is not DispatchState.NOT_SENT:

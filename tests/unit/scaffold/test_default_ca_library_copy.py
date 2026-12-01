@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def _copy_plan() -> list[tuple[str, str]]:
     """Read the actual library table and default-only extra-copy loop as DATA."""
-    cohort = ast.parse((ROOT / "scripts/linux_si9_root_control.py").read_text())
+    cohort = ast.parse((ROOT / "scripts/linux_si9_root_control.py").read_text(encoding="utf-8"))
     table = next(
         node.value
         for node in cohort.body
@@ -25,7 +25,7 @@ def _copy_plan() -> list[tuple[str, str]]:
         )
     )
     library: dict[str, int] = ast.literal_eval(table)
-    adapter = ast.parse((ROOT / "scripts/linux_default_ca_control.py").read_text())
+    adapter = ast.parse((ROOT / "scripts/linux_default_ca_control.py").read_text(encoding="utf-8"))
     owner = next(
         node
         for node in adapter.body

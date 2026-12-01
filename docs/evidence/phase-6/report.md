@@ -217,7 +217,8 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   these changes. Preserve production pairing-server revoke, real TLS admission and session life.
 - The empty `PortalSecurity._check` and its eleven callers plus the HTTP no-op call are removed
   in the join preview; the real `_HTTP._check` closed-lifetime guard remains. Static Ruff and
-  syntax checks passed; Linux affected checks and review are OPEN. Coordinate removal of
+  syntax checks and the selected Linux Portal/architecture mechanics passed, with independent
+  source review CLOSED for that delta; formal/native acceptance remains OPEN. Coordinate removal of
   `NativeHistory.check_binding` and `AutomaticCanaryOwner.check_binding` with the P9 owner of
   `src/trader/sys/service/brain.py`, preserving its actual health/ownership checks.
 - Provider sign-ins, account and credential acts, RouterOS changes and LIVE stay user-only.

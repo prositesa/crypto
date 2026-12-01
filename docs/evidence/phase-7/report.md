@@ -520,3 +520,18 @@ builder.CLAUDE_MANIFEST_MAX_BYTES instead of an independent bound. That payload 
 its original64KiB JSON/128B synthetic ELF contract directly. No builder/runtime limit or
 protection changed; the official pre-gate is rerun on the repaired source. Original report
 and mypy-09721447f5-ua406roq remain in canonical cache.
+
+QUAL-P7-COMMON-46F-XB completed on exact clean46f with3742PASS/4FAIL and one approved
+native-only SI5-latency skip, archive SHA3c23012cd40b6a794d17ebe0d97de9fe999d1326db4feb2c6a8523e6bebd4dac;
+source identity held and its owned frozen worktree was removed. Two failures were stale
+P8 oracles that still called Claude unknown; the test-only repair now preserves unknown
+other_cli refusal and known Claude INPUT_LAYOUT before file I/O when manifest is absent.
+Ruff/format/compile/strict normal-import mypy pass on that affected file.
+
+The remaining failures are inherited source contracts: VEN requires registration and
+real earlier same-operand Binance-segment guards at observe_account_positions,
+RecoveredAccountProtection.covers and _recover, and the native portal export is missing
+recovered_primary.py's runtime-domain import closure. RootP6 released only the three
+registry entries and measured export/current-pin rows; actual financial guard behavior
+stays with that owner. No scanner exemption, TYPE_CHECKING move, financial rewrite or
+whole rerun is authorized by this result. Original failed scopes/evidence stay recorded.

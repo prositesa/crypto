@@ -1443,7 +1443,7 @@ def test_existing_output_directory_or_linked_file_is_kept(
 
 
 @pytest.mark.parametrize(
-    "provider", ["claude_cli", "agy", "KIMI_CLI", "kimi", "", "kimi_cli ", " kimi_cli", "grok"]
+    "provider", ["other_cli", "agy", "KIMI_CLI", "kimi", "", "kimi_cli ", " kimi_cli", "grok"]
 )
 def test_unknown_provider_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
@@ -1502,13 +1502,14 @@ def test_main_reports_and_refuses_without_data(
     assert json.loads(captured.out) == {"status": "REFUSED", "reason": "TAR_MEMBER_NAME"}
     assert "secret-marker" not in captured.out + captured.err
     assert not refused.exists()
-    args = ["--provider", "claude_cli", "--artifact", str(secret), "--output", str(refused)]
-    assert builder.main(args) == 1
-    assert json.loads(capsys.readouterr().out) == {
-        "status": "REFUSED",
-        "reason": "PROVIDER_UNKNOWN",
-    }
     absent = tmp_path / "absent.tar.gz"
+    # Claude's missing manifest is refused before attempting to read the absent ELF.
+    args = ["--provider", "claude_cli", "--artifact", str(absent), "--output", str(refused)]
+    assert builder.main(args) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == {"status": "REFUSED", "reason": "INPUT_LAYOUT"}
+    assert captured.err == ""
+    assert not refused.exists()
     args = ["--provider", "kimi_cli", "--artifact", str(absent), "--output", str(refused)]
     assert builder.main(args) == 1
     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}

@@ -1,4 +1,4 @@
-"""Synchronous local FinBERT inference for an existing bounded keyless Lab worker.
+"""Synchronous local FinBERT inference for a bounded keyless Lab worker.
 
 Core owns its async ClassificationPort prefilter. This module implements only
 the verified local model/runtime manifest and CPU inference inside the worker;
@@ -218,13 +218,13 @@ class _BertClassifier(Protocol):
 
     def eval(self) -> object: ...
 
-    def load_state_dict(self, state: object, *, strict: bool) -> object: ...
-
     def __call__(self, **inputs: _CpuTensor) -> _BertOutput: ...
 
 
 class _BertFactory(Protocol):
-    def __call__(self, config: object) -> _BertClassifier: ...
+    def from_pretrained(
+        self, path: None, **kwargs: object
+    ) -> tuple[_BertClassifier, dict[str, object]]: ...
 
 
 class CpuBackend:
@@ -256,14 +256,31 @@ class CpuBackend:
         make_config = cast(
             "Callable[[dict[str, object]], object]", transformers.BertConfig.from_dict
         )
-        self._classifier = factory(make_config(config))
-        self._classifier.to(device="cpu", dtype=torch.float32)
         load_state = cast("Callable[..., object]", safetensors.load_file)
         state = load_state(str(root / "model.safetensors"), device="cpu")
-        # Exact state load avoids from_pretrained's optional adjacent PEFT discovery/redirect.
-        # Every model parameter is required; no random/missing head or downloaded fallback.
-        self._classifier.load_state_dict(state, strict=True)
+        # No directory is passed for adjacent PEFT discovery. HF handles its known nonpersistent
+        # buffers; every real learned-weight omission/mismatch still refuses admission below.
+        # The published Prosus metadata has 512 I64 values, but its exact key/load is unproved.
+        classifier, information = factory.from_pretrained(
+            None,
+            config=make_config(config),
+            state_dict=state,
+            torch_dtype=torch.float32,
+            local_files_only=True,
+            token=False,
+            trust_remote_code=False,
+            use_safetensors=True,
+            ignore_mismatched_sizes=False,
+            output_loading_info=True,
+        )
         del state
+        if any(
+            not isinstance(information.get(name), list) or information[name]
+            for name in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")
+        ):
+            raise ValueError("BERT weights did not load completely from the named state")
+        self._classifier = classifier
+        self._classifier.to(device="cpu", dtype=torch.float32)
         self._classifier.eval()
         self._model, self._runtime_sha256 = manifest.model, manifest.sha256
         self._guard, self._busy = Lock(), False

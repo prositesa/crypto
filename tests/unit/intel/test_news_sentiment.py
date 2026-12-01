@@ -689,14 +689,8 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
             return {"input_ids": _TensorFixture((1, 512), [[1] * 512])}
 
     class Classifier:
-        def __init__(self, config: object) -> None:
-            calls.append(("construct", config))
-
         def to(self, **options: object) -> None:
             calls.append(("device", options))
-
-        def load_state_dict(self, state: object, *, strict: bool) -> None:
-            calls.append(("state", (state, strict)))
 
         def eval(self) -> None:
             calls.append(("eval", True))
@@ -706,9 +700,23 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
             calls.append(("infer", inputs))
             return SimpleNamespace(logits=_TensorFixture((1, 3), raw_logits))
 
-    def load(path: str, **options: object) -> str:
+    def load(path: str, **options: object) -> dict[str, str]:
         calls.append(("load", (path, options)))
-        return "synthetic-exact-state"
+        # This ABI spy requires the known upstream buffer and learned weight to reach HF
+        # unchanged. Actual HF buffer compatibility remains optional-profile qualification.
+        return {
+            "bert.embeddings.position_ids": "synthetic nonpersistent buffer",
+            "classifier.weight": "synthetic learned weight",
+        }
+
+    def pretrained(path: None, **options: object) -> tuple[Classifier, dict[str, object]]:
+        calls.append(("pretrained", (path, options)))
+        return Classifier(), {
+            "missing_keys": [],
+            "unexpected_keys": [],
+            "mismatched_keys": [],
+            "error_msgs": [],
+        }
 
     torch = cast(
         "ModuleType",
@@ -723,7 +731,7 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
         SimpleNamespace(
             BertTokenizer=Tokenizer,
             BertConfig=SimpleNamespace(from_dict=lambda config: config),
-            BertForSequenceClassification=Classifier,
+            BertForSequenceClassification=SimpleNamespace(from_pretrained=pretrained),
         ),
     )
     safetensors = cast("ModuleType", SimpleNamespace(load_file=load))
@@ -747,7 +755,26 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
     assert ("device", {"device": "cpu", "dtype": "synthetic-float32"}) in calls
     assert ("eval", True) in calls
     assert ("load", (str(tmp_path.resolve() / "model.safetensors"), {"device": "cpu"})) in calls
-    assert ("state", ("synthetic-exact-state", True)) in calls
+    assert (
+        "pretrained",
+        (
+            None,
+            {
+                "config": json.loads((tmp_path / "config.json").read_text(encoding="utf-8")),
+                "state_dict": {
+                    "bert.embeddings.position_ids": "synthetic nonpersistent buffer",
+                    "classifier.weight": "synthetic learned weight",
+                },
+                "torch_dtype": "synthetic-float32",
+                "local_files_only": True,
+                "token": False,
+                "trust_remote_code": False,
+                "use_safetensors": True,
+                "ignore_mismatched_sizes": False,
+                "output_loading_info": True,
+            },
+        ),
+    ) in calls
     assert inference_active is False
     full_length = 512
     assert engine.classify(req).truncated is False
@@ -759,6 +786,102 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
     assert engine.classify(req).tokens_used == 512
     with pytest.raises(ValueError, match="loaded model"):
         engine.classify(replace(req, model=model()))
+
+
+def _script_loading_information(
+    monkeypatch: pytest.MonkeyPatch,
+    manifest: SentimentLocalManifest,
+    information: dict[str, object],
+    *,
+    fail_at: str | None = None,
+) -> tuple[list[str], RuntimeError]:
+    """Only the library ABI, never actual HF/native compatibility or package availability."""
+    calls: list[str] = []
+    fault = RuntimeError("synthetic exact-state loading failure")
+
+    def load(_path: str, **_options: object) -> str:
+        calls.append("state")
+        if fail_at == "state":
+            raise fault
+        return "synthetic exact state"
+
+    def pretrained(_path: None, **_options: object) -> tuple[object, dict[str, object]]:
+        calls.append("hf")
+        if fail_at == "hf":
+            raise fault
+        classifier = SimpleNamespace(
+            to=lambda **_options: calls.append("cpu"),
+            eval=lambda: calls.append("eval"),
+        )
+        return classifier, information
+
+    modules = {
+        "torch": cast(
+            "ModuleType",
+            SimpleNamespace(
+                set_num_threads=lambda _threads: None,
+                inference_mode=lambda: None,
+                float32="synthetic-float32",
+            ),
+        ),
+        "transformers": cast(
+            "ModuleType",
+            SimpleNamespace(
+                BertTokenizer=lambda **_options: None,
+                BertConfig=SimpleNamespace(from_dict=lambda config: config),
+                BertForSequenceClassification=SimpleNamespace(from_pretrained=pretrained),
+            ),
+        ),
+        "safetensors.torch": cast("ModuleType", SimpleNamespace(load_file=load)),
+    }
+    monkeypatch.setattr(finbert, "import_module", lambda name: modules[name])
+    versions = {pin.package: pin.version for pin in manifest.runtime_wheels}
+    monkeypatch.setattr(metadata, "version", versions.__getitem__)
+    return calls, fault
+
+
+@pytest.mark.parametrize(
+    "field", ["missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs"]
+)
+@pytest.mark.parametrize("problem", ["missing", "nonempty", "mistyped"])
+def test_hf_loading_report_refuses_missing_nonempty_or_mistyped_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str, problem: str
+) -> None:
+    manifest = _local_assets(tmp_path)
+    information: dict[str, object] = {
+        "missing_keys": [],
+        "unexpected_keys": [],
+        "mismatched_keys": [],
+        "error_msgs": [],
+    }
+    if problem == "missing":
+        information.pop(field)
+    elif problem == "nonempty":
+        information[field] = ["unloaded learned-weight detail"]
+    else:
+        information[field] = ()  # False-valued but not the upstream list contract.
+    calls, _fault = _script_loading_information(monkeypatch, manifest, information)
+    with pytest.raises(ValueError, match="weights did not load completely"):
+        CpuBackend(tmp_path, manifest, threads=2)
+    assert "eval" not in calls
+
+
+@pytest.mark.parametrize("stage", ["state", "hf"])
+def test_exact_state_or_hf_loading_exception_remains_visible(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    manifest = _local_assets(tmp_path)
+    information: dict[str, object] = {
+        "missing_keys": [],
+        "unexpected_keys": [],
+        "mismatched_keys": [],
+        "error_msgs": [],
+    }
+    calls, fault = _script_loading_information(monkeypatch, manifest, information, fail_at=stage)
+    with pytest.raises(RuntimeError, match="exact-state loading failure") as caught:
+        CpuBackend(tmp_path, manifest, threads=2)
+    assert caught.value is fault
+    assert "eval" not in calls
 
 
 def test_invalid_assets_and_installed_runtime_are_refused_before_numeric_imports(

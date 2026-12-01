@@ -1,9 +1,10 @@
-"""Synchronous optional Chronos CPU inference inside an existing bounded keyless worker.
+"""Synchronous optional Chronos CPU inference for a bounded keyless Lab worker.
 
 This module creates no thread, service, scheduler, subprocess or network client. The owning
-worker supplies its immutable request deadline and Clock, and bounds/terminates its session.
+worker must supply its immutable request deadline and Clock, and bound/terminate its session.
 A synchronous model call cannot be interrupted here; a completed late result is retained with
 LATE status and cannot be used as current evidence. No trading or brain-voting port exists.
+Maintained worker dependency admission and its supervised request/result transport remain OPEN.
 
 Real loading requires exact local model/config hashes and caller-qualified runtime wheel pins.
 The config hash is mandatory: public metadata alone is not a verified local installation.

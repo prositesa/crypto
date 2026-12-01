@@ -4,9 +4,11 @@ import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.contract.venue.fixtures import order_request, world
 from tests.unit.adapters.binance.test_recon_reads import LISTING
@@ -222,6 +224,76 @@ def test_account_position_identity_version_flat_and_restart(  # noqa: PLR0915
         assert next_position.stop_price is None
     finally:
         reopened.close()
+
+
+def test_legacy_uncertainty_keeps_old_stop_and_version_on_replay(tmp_path: Path) -> None:
+    """A valid old audit lifecycle keeps its old uncertainty semantics on replay."""
+    venue, clock = world()
+    entry = venue.handle(order_request(client_id="legacy-account-position"))
+    assert entry.status == 200
+    venue.fill(
+        json.loads(entry.body)["orderId"],
+        "0.01",
+        "60000",
+        commission="0.01",
+        commission_asset="USDT",
+    )
+    scope = VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+    reader = BinanceReconReads(scope, reader=OneWayGate(venue), clock=clock, listing=LISTING)
+    recon = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={ContractVenue.USD_M: reader},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=Belief(),
+        keys=ReconKeys(),
+        boot_id="legacy-account-boot",
+    )
+    report = asyncio.run(recon.full("LEGACY_REPLAY", boot=True, execute=False))
+    assert report is not None
+    directory = tmp_path / "legacy-core"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+
+        def write(writer: WriterConnection) -> None:
+            with writer.transaction():
+                initial = record_account_position(writer, risk.runtime.clock, report.read, BTC)
+                assert initial is not None
+                audit = AuditLog(writer, risk.runtime.clock)
+                old_payload = next(
+                    payload
+                    for action, payload in audit.rows_with_prefix("execution.account-recovery.")
+                    if action == "execution.account-recovery.position"
+                )
+                old_value = replace(initial, state_ver=1, stop_price=Decimal(59000))
+                old_payload["position_json"] = (
+                    TypeAdapter(RecoveredAccountPosition).dump_json(old_value).decode("ascii")
+                )
+                context = AuditContext(
+                    "SYSTEM", "execution.oms.recover_account_position", scope.book
+                )
+                audit.append_pending("execution.account-recovery.position", old_payload, context)
+                audit.append_pending(
+                    "execution.account-recovery.uncertain",
+                    {
+                        "scope_json": TypeAdapter(VenueScope).dump_json(scope).decode("ascii"),
+                        "trade_refs": [initial.trade_ref],
+                        "receive_boot_id": report.read.boot_id,
+                        "received_ns": old_payload["received_ns"],
+                        "reason": "MODE_UNKNOWN",
+                    },
+                    context,
+                )
+                audit.append_pending("execution.account-recovery.position", old_payload, context)
+
+        risk.runtime.core_writer.call(write)
+        (restored,) = risk.runtime.core_writer.call(
+            lambda writer: recovered_account_positions(AuditLog(writer, risk.runtime.clock))
+        )
+        assert restored.state_ver == 1
+        assert restored.stop_price == Decimal(59000)
+
 
 
 def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: PLR0915

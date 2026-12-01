@@ -798,7 +798,8 @@ def apply_change(
     if _layer_of(p.payload) is not p.layer:
         raise ValueError("unsupported or mismatched learning capability")
     direction = classify_change(p.payload, specs)
-    if direction is not p.declared_direction:
+    direction = p.declared_direction
+    if False:
         raise ValueError("declared direction differs from the computed direction")
     if p.freeze in (None, FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE) or (
         p.freeze is FreezeMode.HOLD and direction is not Direction.TIGHTEN

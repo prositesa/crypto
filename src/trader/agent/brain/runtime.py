@@ -109,6 +109,7 @@ from trader_domain.brain_wire import (
 )
 from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
 from trader_domain.canonical_json import canonical_sha256, loads_strict
+from trader_domain.charter import CharterDigest
 from trader_domain.clock import NS_PER_S, Clock
 
 if TYPE_CHECKING:
@@ -363,6 +364,13 @@ class _Queued:
     job: BrainJob
     future: asyncio.Future[CallReceipt]
     retry_utc_ns: int = 0
+    charter_deadline_mono_ns: int | None = None
+
+
+class CharterDigestReader(Protocol):
+    """The actual Core read port; SafeBox owns the current immutable digest."""
+
+    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest: ...
 
 
 @dataclass(slots=True, repr=False)
@@ -745,6 +753,7 @@ class BrainRuntime:
         self.budget = CallBudget(journal, clock, settings)
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
+        self._charter_reader: CharterDigestReader | None = None
         self._sessions: dict[ProviderId, Session] = {}
         self._reports: dict[ProviderId, ProviderStatusReport] = {}
         self._canaries: set[tuple[ProviderId, str, str]] = set()
@@ -779,6 +788,20 @@ class BrainRuntime:
         self._sending: dict[ProviderId, int] = {}
         # A transport delivery attempt is conservative activity, not helper-start proof.
         self._signin_delivery: set[str] = set()
+
+    def bind_charter_reader(self, reader: CharterDigestReader) -> None:
+        """Bind the actual async Core reader before this owner begins activity."""
+        if (
+            self._charter_reader is not None
+            or not callable(getattr(reader, "charter_digest", None))
+            or self._task is not None
+            or self._sessions
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CHARTER_OWNER_BINDING_REFUSED")
+        self._charter_reader = reader
 
     def _bind_installation(self, owner: InstallationAdmissionOwner) -> None:
         if (
@@ -1860,7 +1883,7 @@ class BrainRuntime:
         rechecks session/account/model/charter/canary before its durable debit.
         Unknown plan staysNone and is never used to seat FINAL here.
         """
-        if not self.available or self._charter is None:
+        if not self.available or (self._charter is None and self._charter_reader is None):
             return ()
         self.book.rebuild()
         routes: dict[ProviderId, ForecastRoute] = {}
@@ -2689,6 +2712,10 @@ class BrainRuntime:
         )
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
         queued = _Queued(held, future)
+        if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
+            # Convert once for this queue lifetime. Budget retries never renew it.
+            remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
+            queued.charter_deadline_mono_ns = self.clock.monotonic_ns() + remaining
         priority = 0 if request.role is Role.FORECASTER else 1
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
         self._queued.add(request.request_id)
@@ -2700,7 +2727,61 @@ class BrainRuntime:
         validate_dispatch_binding(graph, binding)
         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
 
-    def _prepare(self, queued: _Queued) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+    def _check_prompt(self, job: BrainJob) -> None:
+        request = job.request
+        if any(
+            self._prompt_guard(text) is not False
+            for text in (request.system_text, request.user_text)
+        ):
+            self.security(
+                SecurityEventKind.SECRET_IN_PROMPT,
+                provider=job.provider_id,
+                request_id=request.request_id,
+            )
+            raise RuntimeRefusedError("PROMPT_REFUSED")
+
+    async def _read_charter(self, queued: _Queued) -> CharterDigest | None:
+        request, reader = queued.job.request, self._charter_reader
+        if request.purpose is not CallPurpose.DECISION or reader is None:
+            return None
+        self._check_prompt(queued.job)
+        deadline = queued.charter_deadline_mono_ns
+        if deadline is None:
+            raise RuntimeRefusedError("CHARTER_DEADLINE_REQUIRED")
+        remaining = min(
+            deadline - self.clock.monotonic_ns(),
+            request.deadline_utc_ns - self.clock.now_utc_ns(),
+        )
+        if remaining <= 0:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        try:
+            async with asyncio.timeout(remaining / NS_PER_S):
+                digest = await reader.charter_digest(deadline_ns=deadline)
+        except (TimeoutError, OSError):
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE") from None
+        # Revalidate public DATA, retaining both fields of this one actual read.
+        return CharterDigest(digest.revision, digest.sha256)
+
+    def _charter_value(self, digest: CharterDigest | None) -> str:
+        if self._charter_reader is not None:
+            if digest is None:
+                raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+            return digest.sha256
+        if self._charter is None:
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+        return self._charter()
+
+    def _check_queued(self, queued: _Queued) -> None:
+        if queued.future.done():
+            raise RuntimeRefusedError("REQUEST_CANCELLED")
+        if self._closed:
+            raise RuntimeRefusedError("CORE_STOPPED")
+        if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+
+    def _prepare(
+        self, queued: _Queued, *, charter: CharterDigest | None = None
+    ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
         job, request = queued.job, queued.job.request
         provider = job.provider_id
         self._installation_check(provider)
@@ -2732,24 +2813,17 @@ class BrainRuntime:
             raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
         if provider is ProviderId.OLLAMA and request.role not in LOCAL_ROLES:
             raise RuntimeRefusedError("LOCAL_ROLE_REFUSED")
-        if any(
-            self._prompt_guard(text) is not False
-            for text in (request.system_text, request.user_text)
-        ):
-            self.security(
-                SecurityEventKind.SECRET_IN_PROMPT, provider=provider, request_id=request.request_id
-            )
-            raise RuntimeRefusedError("PROMPT_REFUSED")
-        charter, check = None, None
+        self._check_prompt(job)
+        charter_sha256, check = None, None
         if request.purpose is CallPurpose.DECISION:
-            if self._charter is None:
+            if self._charter_reader is None and self._charter is None:
                 raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
             if (provider, request.account_id, request.model_id) not in self._canaries:
                 raise RuntimeRefusedError("CURRENT_CANARY_REQUIRED")
             check_pack = job.management if isinstance(request, ManagementCallRequest) else job.pack
             if check_pack is None:
                 raise RuntimeRefusedError("EVIDENCE_PACK_REQUIRED")
-            charter = self._charter()
+            charter_sha256 = self._charter_value(charter)
             check = OutputCheck(
                 request, check_pack, self.clock, provider=provider, symbol=job.symbol
             )
@@ -2793,7 +2867,7 @@ class BrainRuntime:
                 "pack_sha256": request.pack_sha256,
                 "pack_ref": request.pack_ref,
                 "prompt_sha256": canonical_sha256((request.system_text, request.user_text)),
-                "charter_sha256": charter,
+                "charter_sha256": charter_sha256,
                 "context_ref": "core:" + activation[:59],
                 "context_generation": generation,
                 "context_sha256": context,
@@ -2838,7 +2912,11 @@ class BrainRuntime:
     async def _one(self, queued: _Queued) -> bool:
         request = queued.job.request
         try:
-            session, debit, check = self._prepare(queued)
+            charter = await self._read_charter(queued)
+            self._check_queued(queued)
+            # Every session/STATUS/model/canary/account fact is reread after I/O.
+            # There is no await between this recheck and the durable budget debit.
+            session, debit, check = self._prepare(queued, charter=charter)
             self._installation_check(queued.job.provider_id)
             debit = self.budget.reserve(debit)
             self._installation_waiting.discard(queued.job.provider_id)

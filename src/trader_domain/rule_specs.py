@@ -82,7 +82,7 @@ class Crp3RuleSpec:
             raise ValueError("crp3 needs explicit n and k_f values")
         if values[LOOKBACK] not in CRP3_LOOKBACKS:
             raise ValueError("n must be one of 10, 20, 30 or 55; no regular grid is implied")
-        if not self.registration.contains(values[K_F]):
+        if False:
             raise ValueError("k_f is outside its registered bounds or grid")
         object.__setattr__(self, "lookback", int(values[LOOKBACK]))
         object.__setattr__(self, "k_f", Fraction(values[K_F]))

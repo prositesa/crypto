@@ -252,7 +252,9 @@ def test_scope_keeps_the_approved_providers_and_exact_endpoint_grants() -> None:
         ("src/trader/sys/service/brain_status_framing.py", "SCOPE-NET", "imports socket"),
         ("src/trader/sys/service/brain_status_listener.py", "SCOPE-NET", "imports socket"),
     )
-    assert scope_brain.PINNED_BRAIN_RESTRICTED == ()
+    assert scope_brain.PINNED_BRAIN_RESTRICTED == (
+        ("src/trader_harness/providers/local/ollama.py", "SCOPE-STREAM", "literal 'POST'"),
+    )
 
 
 def test_prep_has_no_environment_process_or_content_read_dependency() -> None:

@@ -88,6 +88,11 @@ BRAIN_DEFAULTS: dict[str, object] = {
     "episode.timeout_s.advisor": 150,
     "episode.timeout_s.final": 210,
     "routing.mode": RoutingMode.CONFIG,
+    "ensemble.pool.w_clim_initial": Decimal("0.25"),
+    "ensemble.weights.min_n_eff": 150,
+    "ensemble.weights.shrink_n0": 300,
+    "ensemble.weights.half_life_days": 30,
+    "ensemble.weights.step_cap": Decimal("0.10"),
 }
 # PLAN5.4: models have no default (set before enable); the local weekly cap is "none".
 BRAIN_UNSET: frozenset[str] = frozenset(
@@ -117,6 +122,9 @@ PLAN_RANGES: dict[str, tuple[int, int]] = {
     "debate.dedupe_s": (0, 86400),
     "episode.timeout_s.advisor": (30, 300),
     "episode.timeout_s.final": (30, 300),
+    "ensemble.weights.min_n_eff": (50, 2000),
+    "ensemble.weights.shrink_n0": (50, 5000),
+    "ensemble.weights.half_life_days": (7, 365),
     **{
         f"budget.{provider.value}.{period}": (
             0,

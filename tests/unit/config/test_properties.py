@@ -336,6 +336,11 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         "episode.timeout_s.advisor": int,
         "episode.timeout_s.final": int,
         "routing.mode": RoutingMode,
+        "ensemble.pool.w_clim_initial": Decimal,
+        "ensemble.weights.min_n_eff": int,
+        "ensemble.weights.shrink_n0": int,
+        "ensemble.weights.half_life_days": int,
+        "ensemble.weights.step_cap": Decimal,
     }
 )
 

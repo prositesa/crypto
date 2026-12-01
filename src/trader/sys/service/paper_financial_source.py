@@ -4353,7 +4353,7 @@ class NativePaperFinancialSource:
         if prepared is None or prepared.proposed is not transition:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ISSUED_TRANSITION_REQUIRED")
         _core_metadata(origin)
-        origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, prepared.cut)
         operation = _economic_transition_operation(self, transition)
         if operation is not None:
             _physical_operation_current(self, operation.binding.venue)
@@ -5004,7 +5004,7 @@ class NativePaperFinancialSource:
             configured.check_generation(deadline_ns=operation.deadline_ns)
             _economic_worker_current(self, operation, writer)
         _NATIVE_FLAT_CHECK_HISTORY(paper, prepared.history, writer)
-        origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, prepared.cut)
 
     async def after_full(self, proposed: PaperTransition) -> None:
         operation = _economic_transition_operation(self, proposed, allow_closed=True)
@@ -5022,7 +5022,7 @@ class NativePaperFinancialSource:
             )
         # A failed observation here cannot erase the original FULL or accounting.
         await _core_generation(origin)
-        origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, prepared.cut)
 
     def finish_commit(self, proposed: PaperTransition) -> None:
         origin = _CHECK_SOURCE(self, allow_closed=True)
@@ -6046,6 +6046,13 @@ class NativePaperFinancialSource:
         origin.funding.close()
         if not retained:
             origin.bound.clear()
+
+
+def _validate_current_funding(origin: _SourceOrigin, original: NativePaperFundingCut) -> None:
+    """Recheck current source facts without renewing the issued cut or operation deadline."""
+    fresh = origin.funding.capture(max_age_ns=origin.max_age_ns)
+    same_restore_period(original, fresh)
+    origin.funding.validate(fresh, max_age_ns=origin.max_age_ns)
 
 
 def _fresh_restore_cut(origin: _SourceOrigin, binding: _RuntimeBinding) -> NativePaperFundingCut:

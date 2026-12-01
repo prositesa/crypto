@@ -25,7 +25,7 @@ from tests.safebox.guard import support
 from tests.safebox.guard.fakes import U8_TEST_CODE, FakeExchange, FakeGuardReader
 from trader_safebox import venues, wire
 from trader_safebox.gate.journal import WriteAction, WriteKey, WriteState
-from trader_safebox.gate.server import ProtectError, protect
+from trader_safebox.gate.server import Delivered, ProtectError, protect
 from trader_safebox.gate.verbs import ReplaceStop
 from trader_safebox.gate.weight import WeightBook
 from trader_safebox.guard.backstops import (
@@ -50,6 +50,7 @@ from trader_safebox.guard.shell import (
     GuardProtectSteps,
     GuardShell,
     backstop_request,
+    classify_answer,
     mint_client_id,
 )
 from trader_safebox.guard.view import GuardLane, ReadKind, ReadSchedule
@@ -489,6 +490,206 @@ def test_restore_refuses_retired_proof_while_the_position_remains_open(
     finally:
         reader.close()
         writer.close()
+
+
+def test_restore_waits_for_actual_b1_placement_ack(tmp_path: Path) -> None:
+    gate = make_gate(tmp_path / "j")
+    stars = MemoryStars()
+    stars.declare(BN, SYM, D(99))
+    w = world(journal=gate.journal, stars=stars)
+    w.rig.fakes[BN].open(SYM, "0.5", "100", leverage=10, liq="90")
+    steps = GuardProtectSteps(w.shell)
+    before_ack: list[bool] = []
+
+    def pending(_request: object, _params: dict[str, str]) -> None:
+        assert not w.exchange.account.open_stops
+        before_ack.append(steps.cover(BN))
+
+    w.exchange.before_send = pending
+    protect(gate.journal, steps)
+    assert before_ack == [False]
+    assert len(w.exchange.algo_posts()) == 1
+    assert steps.cover(BN)
+
+
+def test_unknown_b1_placement_needs_confirmed_venue_cover(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate = make_gate(tmp_path / "j")
+    stars = MemoryStars()
+    stars.declare(BN, SYM, D(99))
+    w = world(journal=gate.journal, stars=stars)
+    w.rig.fakes[BN].open(SYM, "0.5", "100", leverage=10, liq="90")
+    steps = GuardProtectSteps(w.shell)
+    apply_stop = FakeExchange._stop
+
+    def unknown(_exchange: FakeExchange, _params: dict[str, str]) -> Delivered:
+        return Delivered(503, {}, b"{}")
+
+    monkeypatch.setattr(FakeExchange, "_stop", unknown)
+    with pytest.raises(ProtectError, match="a position is uncovered"):
+        protect(gate.journal, steps)
+    assert not steps.cover(BN)
+    (placement,) = w.exchange.algo_posts()
+    assert not w.exchange.account.open_stops
+    assert apply_stop(w.exchange, placement).status == 200
+    assert steps.cover(BN)
+    assert w.exchange.algo_posts() == [placement]
+
+
+@pytest.mark.parametrize("retire", [False, True])
+def test_cover_rechecks_physical_stop_and_ownership_after_dispatch(
+    tmp_path: Path, retire: bool
+) -> None:
+    path = tmp_path / "sbox.db"
+    reader = SqliteStars(path)
+    reader.declare(BN, SYM, D(99))
+    writer = SqliteStars(path)
+    try:
+        w = world(stars=reader)
+        w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+        steps = GuardProtectSteps(w.shell)
+        steps.restore(BN)
+
+        def changed(_request: object, _params: dict[str, str]) -> None:
+            if retire:
+                writer.drop(BN, SYM)
+            else:
+                writer.put(BN, SYM, D("99.5"))
+
+        w.exchange.before_send = changed
+        assert not steps.cover(BN)
+        assert not steps.cover(BN)
+        assert len(w.exchange.algo_posts()) == 1
+        assert reader.proof(BN, SYM) == writer.refresh(BN, SYM)
+        assert reader.declared(BN, SYM) == (None if retire else D(99))
+    finally:
+        reader.close()
+        writer.close()
+
+
+def test_fixed_quantity_ack_does_not_cover_growth_during_dispatch() -> None:
+    stars = MemoryStars()
+    stars.declare(BN, SYM, D(99))
+    w = world(stars=stars, refuse_close_position=-4137)
+    w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+    steps = GuardProtectSteps(w.shell)
+    steps.restore(BN)
+
+    def grew(_request: object, params: dict[str, str]) -> None:
+        if "quantity" in params:
+            w.exchange.account.open(SYM, "0.75", "100", leverage=10, liq="90")
+            assert w.shell.read_kind(BN, ReadKind.POSITIONS, w.shell.now_ns())
+
+    w.exchange.before_send = grew
+    assert not steps.cover(BN)
+    assert not steps.cover(BN)
+    assert [p.get("quantity") for p in w.exchange.algo_posts()] == [None, "0.5"]
+
+
+@pytest.mark.parametrize("before_ack", [False, True])
+def test_terminal_stop_event_invalidates_unobserved_ack(
+    monkeypatch: pytest.MonkeyPatch, before_ack: bool
+) -> None:
+    stars = MemoryStars()
+    stars.declare(BN, SYM, D(99))
+    w = world(stars=stars)
+    w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+    steps = GuardProtectSteps(w.shell)
+    steps.restore(BN)
+
+    def terminal(cid: str) -> None:
+        payload = {"e": "ALGO_UPDATE", "o": {"caid": cid, "s": SYM, "X": "CANCELED"}}
+        w.rig.runtime.binance_event(json.dumps(payload), w.shell.now_ns())
+
+    def accepted(_exchange: FakeExchange, params: dict[str, str]) -> Delivered:
+        if before_ack:
+            terminal(params["clientAlgoId"])
+        return Delivered(200, {}, b'{"algoStatus":"NEW"}')
+
+    monkeypatch.setattr(FakeExchange, "_stop", accepted)
+    assert steps.cover(BN) is not before_ack
+    (placed,) = w.exchange.algo_posts()
+    if not before_ack:
+        terminal(placed["clientAlgoId"])
+    assert not steps.cover(BN)
+    assert w.rig.runtime.venues[BN].orders[placed["clientAlgoId"]].state == "CANCELED"
+    assert w.exchange.algo_posts() == [placed]
+
+
+@pytest.mark.parametrize("status", [200, 503])
+def test_whole_close_counts_only_after_dispatch_and_for_its_original_deadline(
+    monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    stars = MemoryStars()
+    stars.declare(BN, SYM, D(99))
+    w = world(stars=stars)
+    w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+    steps = GuardProtectSteps(w.shell)
+    steps.restore(BN)
+    w.shell.sync(w.shell.now_ns())
+
+    def pending(_exchange: FakeExchange, _params: dict[str, str]) -> Delivered:
+        assert not steps.cover(BN)
+        assert not w.shell.close_whole(BN, SYM)
+        return Delivered(status, {}, b"{}")
+
+    monkeypatch.setattr(FakeExchange, "_order", pending)
+    assert w.shell.close_whole(BN, SYM) == (status == 200)
+    assert steps.cover(BN)
+    assert w.shell.close_whole(BN, SYM) == (status == 200)
+    assert len(w.exchange.seen) == 1
+    _advance(w, 6)
+    position = w.shell.held_positions(BN)[SYM]
+    assert not w.shell.covered((BN, SYM), w.shell.now_ns(), position)
+    assert len(w.exchange.seen) == 1
+
+
+@pytest.mark.parametrize(
+    ("venue", "body", "answer"),
+    [
+        (BN, b'{"algoStatus":"NEW","clientAlgoId":"the-request"}', Answer.ACKED),
+        (BN, b'{"code":-2021}', Answer.WOULD_TRIGGER),
+        (BN, b'{"code":-1013}', Answer.UNCONFIRMED),
+        (BN, b'{"algoStatus":"CANCELED"}', Answer.UNCONFIRMED),
+        (BN, b'{"clientOrderId":"another-request"}', Answer.UNCONFIRMED),
+        (BN, b"not JSON", Answer.UNCONFIRMED),
+        (Venue.BYBIT, b'{"retCode":0,"result":{"orderLinkId":"the-request"}}', Answer.ACKED),
+        (Venue.BYBIT, b'{"retCode":10001}', Answer.UNCONFIRMED),
+        (Venue.BYBIT, b'{"retCode":false}', Answer.UNCONFIRMED),
+        (Venue.BYBIT, b'{"retCode":10001,"retCode":0}', Answer.UNCONFIRMED),
+        (Venue.OKX, b'{"code":"0","data":[{"sCode":"0","clOrdId":"the-request"}]}', Answer.ACKED),
+        (Venue.OKX, b'{"code":"0","data":[{"sCode":"51008"}]}', Answer.UNCONFIRMED),
+        (Venue.OKX, b'{"code":"1","data":[{"sCode":"51008"}]}', Answer.UNCONFIRMED),
+        (Venue.OKX, b'{"code":"0","data":[]}', Answer.UNCONFIRMED),
+        (Venue.KRAKEN, b'{"sendStatus":{"status":"placed"}}', Answer.ACKED),
+    ],
+)
+def test_backstop_requires_the_venue_placement_ack(
+    venue: Venue, body: bytes, answer: Answer
+) -> None:
+    assert classify_answer(venue, Delivered(200, {}, body), client_id="the-request") is answer
+
+
+def test_unconfirmed_application_response_keeps_the_close_watchdog_without_asserting_cover(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stars = MemoryStars()
+    stars.declare(BN, SYM, D(99))
+    w = world(stars=stars)
+    w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+    steps = GuardProtectSteps(w.shell)
+    steps.restore(BN)
+    w.shell.sync(w.shell.now_ns())
+
+    def rejected(_exchange: FakeExchange, _params: dict[str, str]) -> Delivered:
+        return Delivered(200, {}, b'{"code":-1013}')
+
+    monkeypatch.setattr(FakeExchange, "_order", rejected)
+    assert not w.shell.close_whole(BN, SYM)
+    assert not steps.cover(BN)
+    assert not w.shell.close_whole(BN, SYM)
+    assert len(w.exchange.seen) == 1
 
 
 def test_after_a_restart_listen_after_protect_places_at_s_star(tmp_path: Path) -> None:

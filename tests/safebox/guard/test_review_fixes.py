@@ -315,6 +315,22 @@ def test_a_venue_stale_at_midnight_waits_for_the_ledger_rebuild() -> None:
     assert _state(item) == (False, D(190))
 
 
+def test_next_observed_midnight_uses_last_fresh_read_after_an_unbuilt_day() -> None:
+    first_midnight = (gs.NOW_NS // DAY_NS + 1) * DAY_NS
+    next_midnight = first_midnight + DAY_NS
+    item, _ = _day_runtime(first_midnight - 600 * S)
+    _read(item, "200", first_midnight - 600 * S)
+    _read(item, "190", first_midnight + 600 * S)
+    assert _state(item) == (True, None)
+
+    _read(item, "185", next_midnight - 30 * S)
+    assert _state(item) == (True, None)
+    _read(item, "180", next_midnight + 30 * S)
+    assert _state(item) == (False, D(185))
+    assert item.equity_basis() == D(180)
+    assert item.day_index == next_midnight // DAY_NS
+
+
 def test_an_unbuilt_day_blocks_entries_as_not_restored() -> None:
     rig = support.rig()
     item = rig.runtime.venues[Venue.BINANCE]

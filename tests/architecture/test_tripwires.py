@@ -1122,6 +1122,19 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
         ("src/trader_safebox/attestd/root_publish.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/vault/tls_ca.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/execution/list'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/api/v5/trade/fills-history'",
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/api/v5/account/bills-archive'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/history'"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -3444,7 +3457,7 @@ def _assert_si6_guard_stream_occurrences(findings: list[Violation]) -> None:
             "src/trader_safebox/guard/shell.py",
             "SCOPE-STREAM",
             "literal '/v5/account/transaction-log'",
-            1,
+            2,
         ),
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'", 1),
         (
@@ -3459,8 +3472,23 @@ def _assert_si6_guard_stream_occurrences(findings: list[Violation]) -> None:
             "literal '/derivatives/api/v3/pnlpreferences'",
             1,
         ),
-        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'", 2),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'", 3),
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'", 1),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/execution/list'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/api/v5/trade/fills-history'",
+            1,
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/api/v5/account/bills-archive'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/history'", 1),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/trade/order'", 1),
     )
     actual = sorted(
         (finding.path, finding.rule, finding.detail)

@@ -49,6 +49,8 @@ L0_PLAN_FILES: Final = frozenset(
         "weis_waves",
         "trading_range",
         "pattern_context",
+        "chronos_forecast",
+        "news_sentiment",
     )
 )
 PLAN_ROOT: Final = "src/trader/plans/"

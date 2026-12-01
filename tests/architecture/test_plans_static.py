@@ -218,25 +218,38 @@ def _enum_source(name: str, members: tuple[tuple[str, str], ...]) -> str:
     return f"from enum import StrEnum\nclass {name}(StrEnum):\n{body or '    pass'}\n"
 
 
+def _pinned_enum_module(pin: EnumPin, members: tuple[tuple[str, str], ...]) -> str:
+    """Keep each other pinned enum in this module while changing only the subject."""
+    return "\n".join(
+        _enum_source(other.name, members if other.name == pin.name else other.members)
+        for other in ENUM_PINS
+        if other.path == pin.path
+    )
+
+
 @pytest.mark.parametrize("pin", ENUM_PINS, ids=lambda pin: pin.name)
 def test_enum_pin_deletion_change_and_reordering_all_bite(pin: EnumPin) -> None:
     # Literal source mutations below exercise the rule, not a product enum import.
     expected = pin.members
     name = pin.name
     label = pin.path
-    assert "PLN-8" not in _rules(_enum_source(name, expected), label)
+    assert "PLN-8" not in _rules(_pinned_enum_module(pin, expected), label)
     changed = ((expected[0][0], "CHANGED"), *expected[1:])
-    reordered = (expected[1], expected[0], *expected[2:])
-    for members in (expected[1:], changed, reordered):
-        assert "PLN-8" in _rules(_enum_source(name, members), label)
+    variants = [expected[1:], changed]
+    if len(expected) > 1:
+        variants.append((expected[1], expected[0], *expected[2:]))
+    for members in variants:
+        assert "PLN-8" in _rules(_pinned_enum_module(pin, members), label)
     assert "PLN-8" in _rules("", label)
-    plain_class = _enum_source(name, expected).replace("(StrEnum)", "(object)")
+    plain_class = _pinned_enum_module(pin, expected).replace(
+        f"class {name}(StrEnum)", f"class {name}(object)"
+    )
     assert "PLN-8" in _rules(plain_class, label)
 
 
 def test_append_only_enum_extension_is_allowed_after_the_pinned_prefix() -> None:
     pin = ENUM_PINS[0]
-    source = _enum_source(pin.name, (*pin.members, ("REVIEWED_APPEND", "REVIEWED_APPEND")))
+    source = _pinned_enum_module(pin, (*pin.members, ("REVIEWED_APPEND", "REVIEWED_APPEND")))
     assert "PLN-8" not in _rules(source, pin.path)
 
 
@@ -498,6 +511,8 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
         "src/trader_domain/weis_waves.py",
         "src/trader_domain/trading_range.py",
         "src/trader_domain/pattern_context.py",
+        "src/trader_domain/chronos_forecast.py",
+        "src/trader_domain/news_sentiment.py",
     }
     assert retained <= files
     assert retained <= L0_PLAN_FILES

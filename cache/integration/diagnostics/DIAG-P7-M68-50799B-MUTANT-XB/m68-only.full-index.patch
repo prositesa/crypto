@@ -1,0 +1,13 @@
+diff --git a/src/trader_domain/brain_cli.py b/src/trader_domain/brain_cli.py
+index d006cf39a0600beb54b8e1f7f330fc560fd400f9..475651549641b0303e68fa7056382161c23361ed 100644
+--- a/src/trader_domain/brain_cli.py
++++ b/src/trader_domain/brain_cli.py
+@@ -1604,7 +1604,7 @@ def extract_login(text: str, spec: ProviderSpec) -> LoginView:
+         refused_host=refused_host,
+         device_code=device_code,
+         paste_prompt=_starts_line(spec.paste_prompts, lines),
+-        password_prompt=_PASSWORD_PROMPT.search(clean) is not None,
++        password_prompt=False,
+         token_shaped=_token_shaped(rest),
+         success=_starts_line(success, lines),
+     )

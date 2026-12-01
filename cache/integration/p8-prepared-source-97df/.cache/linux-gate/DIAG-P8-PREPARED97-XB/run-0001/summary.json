@@ -1,0 +1,233 @@
+{
+ "label": "DIAG-P8-PREPARED97-XB",
+ "head": "97df4d0d0881c5311ffbd33f90d554518e52cd62",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_the_corpus_has_one_file_per_cell_and_nothing_else",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_a_file_sits_in_its_provider_folder_and_starts_with_its_scenario[ollama/synthetic-generate]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_a_file_sits_in_its_provider_folder_and_starts_with_its_scenario[ollama/synthetic-tags]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_cell_names_its_provenance_its_source_and_how_it_was_made",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[claude_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[agy_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[codex_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[grok_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[claude_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[agy_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[codex_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[grok_cli]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_expected_reason_is_the_matrix_reason",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_only_the_cells_the_matrix_names_are_not_applicable_and_each_says_why",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[ollama/synthetic-generate]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[ollama/synthetic-tags]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_other_status_is_read_from_standard_output",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[ollama/synthetic-generate]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[ollama/synthetic-tags]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_the_captured_streams_parse_without_a_fault"
+ ],
+ "started_utc": "2026-12-01T06:11:29.548917+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118208,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.4,
+   "tail": "{\"files\": 2799, \"directories\": 212, \"skipped\": 0}",
+   "files": 2799,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 13.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 21,
+     "passed": 1218
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_the_corpus_has_one_file_per_cell_and_nothing_else",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_a_file_sits_in_its_provider_folder_and_starts_with_its_scenario[ollama/synthetic-generate]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_a_file_sits_in_its_provider_folder_and_starts_with_its_scenario[ollama/synthetic-tags]",
+      "kind": "failed",
+      "fingerprint": "d45bca522143bcfbed37b562a205a3336bd0f0c7d11ad4ba39a34fa04132fc28",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-tags.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_cell_names_its_provenance_its_source_and_how_it_was_made",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[claude_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[agy_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[codex_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_provider_has_captured_s01_s02_and_s10_or_s11[grok_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[claude_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[agy_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[codex_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_a_synthetic_version_mismatch_says_why_it_is_synthetic[grok_cli]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_expected_reason_is_the_matrix_reason",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_only_the_cells_the_matrix_names_are_not_applicable_and_each_says_why",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[ollama/synthetic-generate]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[ollama/synthetic-tags]",
+      "kind": "failed",
+      "fingerprint": "d45bca522143bcfbed37b562a205a3336bd0f0c7d11ad4ba39a34fa04132fc28",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-tags.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_other_status_is_read_from_standard_output",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[ollama/synthetic-generate]",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[ollama/synthetic-tags]",
+      "kind": "failed",
+      "fingerprint": "d45bca522143bcfbed37b562a205a3336bd0f0c7d11ad4ba39a34fa04132fc28",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-tags.json"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_the_captured_streams_parse_without_a_fault",
+      "kind": "failed",
+      "fingerprint": "34a80b9e480f0f6b8d72284bb05beecead9a8fc508d83cb412e6655623b52a7d",
+      "lines": [
+       "E   AssertionError: /work/tests/fixtures/brain/ollama/synthetic-generate.json"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

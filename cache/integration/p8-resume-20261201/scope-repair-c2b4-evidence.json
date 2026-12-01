@@ -1,0 +1,86 @@
+{
+  "kind": "phase8_scope_repair_evidence_association",
+  "baseline_head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+  "repair_head": "c2b4d27536fe6961b22a46ca310bc997558fc34c",
+  "product_source_unchanged_for_scope_repair": true,
+  "actual_changes": [
+    "docs-only current-main merge and coordination",
+    "three stale exact-scope expectations in test_prep_grok.py"
+  ],
+  "receipts": [
+    {
+      "label": "QUAL-P8-LOCAL31-XA",
+      "receipt_sha256": "37a00c4c55afd880b53f6ebfd9f0130b88d05b325480568ebd76f84e518c6cce",
+      "head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+      "tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "state": "TERMINAL",
+      "selected": [
+        "tests/unit/brain/test_ollama_adapter.py",
+        "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+      ]
+    },
+    {
+      "label": "QUAL-P8-LOCAL31-TA",
+      "receipt_sha256": "136f3313f90b058827ed5fd25e7c12795f690acd2e56dcf9a2c8da87bbde32e6",
+      "head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+      "tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "state": "TERMINAL",
+      "selected": [
+        "tests/unit/brain/test_ollama_adapter.py",
+        "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+      ]
+    },
+    {
+      "label": "QUAL-P8-LOCAL31-XB",
+      "receipt_sha256": "1b762d049a96bc363636a869f93f580015a08293b5a5e5ef8ebfb7f15c861605",
+      "head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+      "tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 1,
+      "state": "TERMINAL",
+      "selected": [
+        "tests/architecture",
+        "tests/hardening",
+        "tests/unit/brain/test_ollama_adapter.py",
+        "tests/unit/brain/test_prep_copilot.py",
+        "tests/unit/brain/test_prep_grok.py",
+        "tests/unit/brain/test_prep_kimi.py",
+        "tests/unit/deploy/test_build_ollama_model_bundle.py",
+        "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+        "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+        "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+      ]
+    },
+    {
+      "label": "QUAL-P8-SCOPE-C2B4-XB",
+      "receipt_sha256": "0dcf2c562d2f57de6c9add0d3e983683f69ce422eb1f4822f868212b2f44c44b",
+      "head": "c2b4d27536fe6961b22a46ca310bc997558fc34c",
+      "tree": "a434f50e2669f16f98e3b3977f9cd96c5e9f9e98",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "state": "TERMINAL",
+      "selected": [
+        "tests/unit/brain/test_prep_grok.py"
+      ]
+    },
+    {
+      "label": "QUAL-P8-SCOPE-C2B4-TB",
+      "receipt_sha256": "14de694f325eb53c8d335ccb6b959d99a31d28499e3b26dd1249fa82548ec4b2",
+      "head": "c2b4d27536fe6961b22a46ca310bc997558fc34c",
+      "tree": "a434f50e2669f16f98e3b3977f9cd96c5e9f9e98",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "state": "TERMINAL",
+      "selected": [
+        "tests/unit/brain/test_prep_grok.py"
+      ]
+    }
+  ],
+  "not_phase_green": true,
+  "remaining_baseline_failure": "NEW-P5-RECOVERY-CASH-01 BASELINE_RED before reservation guard",
+  "encoding_delta": "empty, from official pre-gate"
+}

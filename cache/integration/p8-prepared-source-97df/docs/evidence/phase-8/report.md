@@ -1,0 +1,668 @@
+# Phase 8: six providers and local models — acceptance report
+
+Status **OPEN**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
+P8-RESUME-TEST3-20261201. Phase 5 is closed. Phase 6 and formal Phase 7 acceptance
+remain dependencies for final closure. Native Phase 8 tests use `test3` when needed.
+
+## Current work and exit evidence, 2026-12-01
+
+PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
+PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
+Both PR53 and PR143 heads are in its ancestry. The earlier sections below retain the
+results and limitations on the versions that produced them.
+
+| Scope | Evidence now available | Remaining acceptance |
+|---|---|---|
+| Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
+| Ollama | The loopback adapter has synthetic generate/tags controls. The model builder emits a dedicated data-bundle format. The shared streaming verifier now supplies a bounded held-descriptor tee to the actual model-store library. The library keeps original model namespaces, stages before publishing and retains a durable operation lease on uncertain publication; its operational approval table remains empty. | Connect the adapter and supervised service under UID 1109. Verify installation including the third model's original release and pin. Measure the three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
+| Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
+| Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check at the launch boundary. Adopt the prepared Copilot spec/parser and finish authenticated captures, native installed-tree and runner checks and the canaries. Determine quotas only from observed output. |
+| Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
+
+The controlling sources are the master prompt §§79–80 and 84, ARCHITECTURE AR-P-08,
+AI_PROVIDERS, the user decisions in `docs/spec/readme-answers.md`, the brain plan B5/B6 and
+B10–B14, its November 26 simplification amendment and November 27 three-model addendum.
+The full verdicts in `.cache/brain-design/SIMPLIFY-PROPOSAL-P6-P8-20261126.md`,
+the Phase 9 routing amendment, the P6–P11 branch audit and the Phase 8 entry in the
+November 30 reconciliation distinguish completed source work from remaining acceptance.
+The three resident models are Qwen3.5-2B, Llama 3.2 3B and the approved Jackrong distilled
+Qwen3.5-4B, subject to native measurement. One model serves a role per cycle. P9 owns
+routing and externally available AI quorum. A read-only check on `trader-test3` returned
+`memory.max=4294967296` and `memory.high=3758096384`. Its 4 GiB limit is below the plan's
+7–9 GB estimate for the three models. The three authenticated GGUF tensor sections
+occupy 6,047,452,672 bytes (5.632 GiB) on disk. Including the two projectors raises the
+total to 7,085,684,224 bytes (6.599 GiB). A native run under representative load is still
+needed to measure resident memory, context buffers and the remaining bot and CLI workload.
+
+### Cross-phase requirements checked against the source
+
+- Of 30 published Phase 8 development and related P7/P8 branch heads reviewed, 28 are
+  ancestors of `50c0903fed`. The separate Grok audit contributes a historical HANDOFF
+  entry. The local adapter branch supplies the code and fixtures incorporated here.
+  The Codex provenance patch under `hunks/codex-copilot` still needs its P6 source owner.
+  PR217 already contains a separate fix and test for signed-out STATUS with nonzero exit.
+- B13 retains a 7,200-second default cadence for Copilot and excludes Copilot Free from
+  FINAL. B14 retains a 3,600-second local cadence and a 0.15 local weight cap. The current
+  shared budget still returns the global cadence for these providers. Reconcile this at
+  the P6/P9 budget join and verify it with the actual scheduling consumer.
+- The November 22 local-role decision covers screening, news classification, extra market
+  analysis, execution analysis after conformance, trade reviews and reduce-only position
+  management. The admitted wire roles today are FORECASTER and SCREENER. Prove the mapping
+  and use the approved roles in the native workload. Emergency protection runs independently.
+- AR-P-08 calls for one schema repair at most, then an abstention for that round and
+  fallback where available. B12 uses P7's Claude result and requires Gemini through a real
+  cycle, the provider tile, first-candidate discussion room, C8–C14 and brain-only rollback
+  while the market feed continues. The terms indicator is informational. Gemini health
+  uses a canary following the user's official portal sign-in.
+- The model-store library includes nine supplemental native filesystem transactions, stable
+  source custody before publishing and an empty operational approval table. The x86 format tests do not
+  qualify an installation. The GGUF distributor identifies the approved candidate
+  as `hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M`.
+  [Original model](https://huggingface.co/Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B)
+  and [GGUF distribution](https://huggingface.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF).
+
+### Verified offline artifacts and Linux checks
+
+All five CLI packages and all three local-model packages were built twice. Each pair
+matched exactly. The common CLI builder's implementation matches the one used for the agy
+receipt above. Its module documentation was updated after that measurement.
+
+| Input | Bundle bytes | Bundle SHA256 |
+|---|---:|---|
+| agy 1.4.10 | 62,403,283 | `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0` |
+| Kimi 2.1.1 | 65,003,003 | `1c51d4d1b982f91358aa6e88e2f223cb824d1a0afe4f7e7cf7cfe86bf95ced1c` |
+| Copilot 1.0.95 | 115,727,092 | `95178e0a3605e63130e840275ef20be163066e37cd002ee244cd03c3ce3fc02f` |
+| Codex 0.162.1 | 103,505,147 | `cf8c162b95358d3695f940f92116a1871000bdbf87f92b1795a5cd5fccd3ecc1` |
+| Grok 1.0.52, four-member layout | 117,481,143 | `e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912` |
+| Qwen3.5-2B Q4_K_M | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
+| Llama 3.2 3B | 1,985,461,812 | `b007ba36c35f615569cb6c605753b0e77b39b18d3e7c5a46e478c1b5599a41a7` |
+| Jackrong distilled Qwen3.5-4B, mradermacher Q4_K_M | 3,082,646,983 | `b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1` |
+
+Per-provider and model receipts live under `.cache/integration/p8-resume-20261201` in
+`p8-provider-bundles` and `model-proof`. For the third model, the downloaded model and
+projector total 3,150,343,488 bytes. Their SHA256 digests match the versioned distribution
+and its Ollama registry manifest. Both builds on `08905107f3` passed the streaming
+verifier and a full independent byte comparison. The two tar streams have SHA256
+`7508094425ab246cdd17d348089637430655abce3c23e3e93bbd6f9e1bb7e0b4`.
+Receipt `model-proof/deepseek-v4-pro-qwen3.5-4b-q4_k_m/receipt.json`, SHA256
+`9df654c2e20b3a4c6a68221e0d423f6530291842696a6200eab920527fee0350`.
+The registry prompt branch contains literal ` .Prompt }}`. The offline builder and
+verifier bind the original namespace, layer types and config.
+The config declares file type `unknown` and lists the projector and template in the
+reverse of manifest order. The adapter can report this candidate's unsuffixed store
+name in `/api/tags`. Generation remains restricted to Qwen 2B and Llama 3B while
+the third candidate awaits an installed prompt check. Cache record
+`.cache/p8-cli-artifacts/deepseek-v4-pro-qwen3.5-4b-q4_k_m/PROVENANCE.json`,
+SHA256 `582b27a8a1d3bbf3de600603c26edddd10adcbc7408d16fb826350a7fbcd96d3`.
+
+For two fixed user messages with the same system message, the registry template yields
+the same 104-byte prefix before the response. The embedded GGUF template includes
+the supplied text and yields distinct 119-byte and 124-byte prefixes. This offline
+comparison traces the literal branches. Native Ollama prompt handling remains open.
+Receipt `model-proof/third-candidate-template-receipt.json`, SHA256
+`d81a710fa949b3acc7041aa501e1503a3ea25f57f1e7659c446042375b0fd4e0`.
+
+On the pinned Ollama source, the default template selector prefers the embedded GGUF
+template for this config. Forcing `OLLAMA_GO_TEMPLATE=true` changes the selection to
+the faulty registry template. The supervisor must preserve the default and verify the
+effective behavior on its installed model. The render-only endpoint schedules a runner
+before returning the rendered prompt. Two distinct user inputs with the same system
+message can check that behavior without issuing an inference.
+[Template selection](https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L280-L342)
+and [generation and render-only handling](https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L561-L727).
+Sixteen upstream files were checked against their Git blob IDs, including the two
+that confirm the adapter's explicit `think=false` reaches the native template.
+Canonical receipt `model-proof/ollama-0.40.3-source/SOURCE_RECEIPT-v2.json`, SHA256
+`6bffcaf5efa0758254c35f8162fa793f9d6f1cd5309a282375f3ab86c3059407`.
+
+Each generated request uses the server's explicit `:local` qualifier. The adapter
+requires that exact name in the response, returns the canonical model ID to its
+caller and retains the raw response hash. On the pinned server, the qualifier rejects
+a remotely configured model before forwarding. [Ollama generate handler](https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L334-L395).
+
+The embedded Copilot 1.0.95 help describes JSONL. Its parser separates a comma-delimited
+list of denied tools and its settings schema defines boolean `autoUpdate`. Kimi 2.1.1
+contains the `stream-json` output option and its `permission.rules` denial handler.
+Signed-in event shapes, effective tool denials and observed error/limit events still
+require the installed runners. Offline receipt `p8-provider-bundles/pinned-cli-static-options.json`,
+SHA256 `fe69eb8bbe68db9fe8c96de1d43bcf2e40122f0343bbc5f3f1da63740c81dee0`.
+
+The first x86 diagnostic `DIAG-P8-PROVIDERS-DEC01-X1` on `50c0903fed` recorded 572
+passes, four failures and one collection error. The repaired x86 diagnostic
+`DIAG-P8-PROVIDERS-DEC01-X2` on `7254d3fb0f` passed all 79 selected cases, including
+the previously uncollected adapter and all four failed cases. Its report recorded zero skips.
+The pre-gate for `QUAL-P8-PROVIDERS-DEC01-XB1` stopped before launching the qualifying leg.
+Its only failure was the then-pending decision on main. After PR243 merged, the
+pre-gate on `27ef183004` passed and selected nine paths for leg B and one for leg A.
+
+### December 1 continuation and measured failures
+
+Current main through `de8d013aa9` is incorporated by the ordinary merge `eed8c0c2e6`.
+P7 now uses test2; P8 retains test3. A passive test3 check returned hostname
+`trader-test3`, UID0, no held lslocks and the same 4 GiB memory limit.
+
+On exact `31ffcfc7ea`, official `QUAL-P8-LOCAL31-XA` and native test3
+`QUAL-P8-LOCAL31-TA` are GREEN (the native A leg passed 273). The B leg
+`QUAL-P8-LOCAL31-XB` remains RED: 3,789 passed, two failed, zero skips.
+The provider-scope test still expected the earlier provider set and no restricted
+Ollama POST. Commits `c4b646ea36` and `c2b4d27536` align all three exact assertions
+with the approved packages and fixed endpoint; they widen no production grant.
+The first repair diagnostic preserved its remaining stale restricted-row failure;
+`DIAG-P8-SCOPE-PIN-XB` then passed all 58 Grok prep/scope cases on `c2b4d27536`.
+Diagnostics are not phase qualification. Official `QUAL-P8-SCOPE-C2B4-XB` also passed
+all 58 after its pre-gate selected exactly that affected file; leg A was empty.
+
+Kimi 2.1.1 and Copilot 1.0.95 now have prepared specs and standalone strict stream
+parsers with direct synthetic controls. `SPECS` and the SafeBox decider projection stay
+unchanged. Tool evidence outranks malformed/unknown events and completed results.
+The Kimi serializer can render hook output as ordinary assistant text, so the actual
+launch boundary must exclude hooks before it admits that provider. No quota, model,
+authentication fact or captured event is invented. Pinned-package shape evidence:
+`p8-provider-bundles/shape-scratch/pinned-stream-shapes-v2.json`, SHA256
+`3011dcac068fbfd6892ba34f769a282176d73caad3a90d7d253f9b22d5d02aac`.
+
+The former local-model-store patches are now actual source at
+`scripts/deploy/ollama_model_store.py` and the existing verifier, with direct tests.
+Their five superseded patch/README files were retired; Git preserves their review history.
+The supplemental root transactions are still UNRUN and require an official runner entry.
+Installed Ollama rendering additionally needs the pinned server payload under UID1109.
+Neither path is among the current runner's five closed root-control cases. P8 requests
+that bounded integration from the P6 gate/installer owner; no held runner path is changed here.
+
+The other B failure, `NEW-P5-RECOVERY-CASH-01`, is BASELINE_RED before mutation:
+the original PAPER entry raises `InvalidCommit("native retained entry governing inputs changed")`
+before its reservation guard. Its financial source remains with P6/P5. The exact
+failure and the original 3,789 successes stay in the canonical LOCAL31 receipt;
+no Phase 8 result waives that failure or relabels the broader RED as GREEN.
+
+The sync-state attempts were refused by the existing `win-naji` lock owned by
+PID126688 (`pythonw.exe`). The lock and all deletion refusals remain untouched.
+Code changes continue through commits; cache/workflow/memory synchronization remains debt.
+
+## Audit consolidation, 2026-11-27
+
+The branch audit `.cache/claude-85437152/branch-audit-p6-p11-20261127/REPORT.md` (P8-1 to P8-9)
+applied AMENDMENT SIMPLIFY-P6-P7-P8-20261126 row P6-BRAIN/B10/CLI-BUNDLES (ONE bundle format,
+ONE laptop builder, ONE root verifier/installer) to this lane. The sections below are history
+wherever they name a retired tool.
+
+- `scripts/deploy/build_pinned_cli_bundle.py` is the one builder of the CLI provider rows. It is
+  not yet the one producer of the format: `build_ollama_model_bundle.py` (below) still writes
+  trader.cli-bundle.v1. Its closed table has the single-member rows kimi_cli, codex_cli,
+  copilot_cli and now agy_cli 1.4.10 (the archive and binary pins of "Official Linux-arm64
+  artifact prerequisite" below; the real archive header was re-read on 2026-11-27: one REGTYPE
+  `antigravity` member, mode 0755, GNU magic, 18 zero end blocks), and the grok_cli row with the
+  four-member decoded layout only. By source comparison (same manifest keys and values, the same
+  canonical tar and gzip code), the Kimi, Codex, Copilot and decoded Grok bundle bytes are
+  unchanged; this is not yet re-measured by a build. The agy bundle now uses the
+  common single-member manifest (no vendor_sha512 or source_manifest_sha256 field), so its
+  recorded 62,403,262-byte bundle identity below no longer applies and its two-build must be
+  rerun with this builder (P7-CLOSURE/B10-TWOBUILD: rerun when the builder changes).
+- Retired, bytes kept in Git history: the agy builder `build_cli_bundle.py` and its qualifier
+  `scripts/qualify_agy_artifact.py`, `build_grok_bundle.py` with its three-member default mode
+  (P8-6), the laptop verifiers `verify_agy_bundle.py`, `verify_pinned_cli_bundle.py` and
+  `verify_grok_bundle.py` (P8-3; the root verifier is PR217 `brain_cli_install.verify_bundle`
+  with one approval row per provider), the unconsumed Ollama server qualifier
+  `qualify_ollama_server_artifact.py` (P8-5; its archive check returns as the Ollama server row
+  of the one builder when B14 LOCAL-SERVICE is built) and the `pyproject.toml` mypy target
+  change to 3.14 that only that qualifier needed (P8-9).
+- The installer format hunk `hunks/installer-formats/` was prepared against the installer from
+  before P7-S2 and is dropped (P8-4). The provider-row layout extension is re-derived on the
+  P7-S2 installer carried by PR217, coordinated with its owner (one writer per file).
+- OPEN remainder of P8-1 and P8-2: `build_ollama_model_bundle.py`, the B14 local-model builder,
+  still writes trader.cli-bundle.v1 with its own `_canonical` and streaming `_TarSink`, although
+  the B10 row names it among the builders to retire. P8-3 does not cover it (P8-3 holds only the
+  verifier). It is kept, not folded, in this change because `verify_ollama_model_bundle.py` and
+  the former local-model-store proposal imported it as its pin and layout source, and that unit's store layout is still open (MODEL_STORE_CONTRACT_OPEN).
+  B14 (P6-BRAIN/B10/LOCAL-MODEL-BUNDLE, "delivered the same way") closes it in the same change
+  as the verifier decision: fold the model into the one builder as a streaming row, or give the
+  model bundle its own format id. Until then P8-1 and P8-2 are not closed for this file.
+- Kept for the B14 model-store decision (P8-3, the verifier only): `verify_ollama_model_bundle.py`
+  with the former local-model-store proposal. Either the one root verifier/installer gains a model layout
+  row, or the B10 row records that the model store keeps exactly this one verifier.
+- No test ran on Windows for this change; the static tools and the pre-gate ran, and the
+  focused Linux legs are the next step.
+
+## Current source and evidence, 2026-11-17
+
+The reviewed product source is `51bf648831ef15eedf353887a9c1b49bca06bca8` on
+`claude/p08-lane`. It includes Qwen model/projector support (`0b98de831`, merged by
+`e512326e`), the pinned Ollama server qualifier (`d980d8db`, merged by `424df22d`), Python
+3.14 typing configuration (`1cfde888`, merged by `dc8e5e68`), independent Ollama census
+controls (`a4e55`, merged by `374d15c8`), and optional decoded Grok bundles (`cd5a326f1`,
+merged by `51bf6488`). Earlier Codex replay, Grok verifier and isolated agy entrypoint
+repairs remain in that history. These are branch integrations, not verified `main` merges.
+
+- The final official pre-gate is **GREEN on all 12 affected paths** at exact `51bf6488`
+  against `e3d88f4e0`. All 2,516 tracked raw file hashes, Git head/tree/index and clean status,
+  and active tools `42f09de2` / `d01b18e0` matched before and after. Evidence:
+  `integration/final-grok-pregate/{BEFORE,AFTER,RESULT}.json` and `PREGATE.log`.
+- Root froze that source in `.claude/worktrees/p8-final-51bf`, clean and detached. The first
+  raw comparison refused two documentation files whose CRLF/LF bytes differed. After their
+  line endings were matched to the pre-gate source, **all 2,516 raw files matched**; the
+  original refusal is preserved in `integration/FREEZE_IDENTITY_INITIAL_REFUSAL.json`, with
+  corrected proof in `FROZEN_51BF.json` and `FROZEN_51BF_MATCH.json`. This documentation-only
+  update leaves all other tracked file bytes unchanged and does not alter the frozen source.
+- The next Linux scope is **13 paths**, the 12 pre-gate paths plus the whole
+  `tests/unit/scaffold/test_tooling.py`: it consumes the changed mypy configuration through
+  a subprocess, beyond the import graph. A/B and actual Linux tools are prepared, not run;
+  P6 retains the shared execution resource. Evidence: `integration/FOCUSED_LINUX_PLAN.json`
+  and `ADDITIONAL_CONFIG_RUNTIME_SCOPE.json`.
+- Retained Linux A/B each passed **9,621** on `e3d88f4e0`, bound in `TAKEOVER.json`.
+  Whole-tree **host static mypy passed 2,002 files** on `dc8e5e68`, using Python 3.14/Linux
+  targets with unchanged source identities. Both remain source-specific evidence; the
+  Windows static run is not actual Linux qualification. No Phase 8 router leg has run.
+- The earlier `dc8e5e68` pre-gate **RED with three unpinned CENSUS findings** remains in
+  `integration/current-pregate/`. The original owner repaired those test controls without
+  changing product code; `374d15c8` then passed the 12-path pre-gate. Final `51bf6488` GREEN
+  supersedes the current status, not the preserved failure. The shared oracle guard is
+  adopted with 64 static selfchecks; its earlier candidate failures remain historical.
+- Grok's explicit `--decoded-binary` / `--with-decoded-binary` mode now carries the pinned
+  160,670,952-byte decoded ELF and recomputes logical and candidate installed trees. The
+  legacy three-member layout, limits and null guards remain intact. Independent source
+  review `grok-payload/source/INDEPENDENT_REVIEW.json` (`d2fffdd4`) approved the four files.
+  Host DATA materialization (`grok-payload/HOST_DATA_MATERIALIZATION.json`, `011d1c78`) saved and verified
+  SHA256 `fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d` in canonical cache.
+  This is host-only artifact evidence: `installable`, `installed_tree_measured`, `installed`
+  and `executed` remain false, with `INSTALLATION_AND_RUNTIME_OPEN`.
+- The original offline build `P8-ACTUAL-BUNDLES-A682` is still **RED**: agy raised
+  `ModuleNotFoundError: scripts` before input parsing and before any bundle was produced.
+  Later jobs did not start. Repair `ef7f038250` remains unexecuted; the failure is retained in
+  `actual-build/FIRST_FAILURE.json`. The final host wrapper `9a7ac98b` and decoded-aware inner
+  driver `ef5d0300` have independent source approvals (`actual-build/HOST_DRIVER_FINAL_REVIEW.json` and
+  `actual-build/INNER_DECODED_REVIEW.json`); their current actual Linux dispatch remains unrun pending P6.
+- Qwen's six blobs are pin-verified: **1,945,781,358 bytes**, plus the unchanged 1,088-byte
+  manifest SHA256 `1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7`.
+  Ollama 0.40.3's archive is pin-verified: **1,558,419,074 bytes**, SHA256
+  `5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8`. Current real Linux
+  qualification/builds, installation, model loading and execution remain unrun.
+- The capture-readiness audit finds **zero captured wire records for both Copilot and Kimi**.
+  Their pinned archives do not establish output shapes. The historical Copilot capture kit
+  is not a current dispatch authority; official portal sign-in and capture custody remain
+  required. Evidence: `integration/capture-readiness/COPILOT_KIMI.json`.
+- The installer join is in progress as a bounded P8 adapter/hunk task. The existing P7
+  installer accepts its approved Claude raw ELF; P8 formats need a reviewed consumer join.
+  The measured contract proposal is in `integration/installer-join/P8_INSTALLER_JOIN.json`;
+  it is not a completed installer or end-to-end result.
+- Readiness audit `integration/readiness-audit/READINESS_AUDIT.json` (`42c191da`) proves the
+  complete PR53/PR143 heads are lane ancestors and neither is in `main`; both remain open.
+  Retained PR53 **A41,100 + B41,100** on `921eef3db0` is source-specific, not current acceptance.
+
+The retained readiness audit is updated by the concrete source/DATA results above. Its
+remaining obligations still include real Linux artifacts/current-input qualification,
+installer/list/activation and trusted published pins, provider runners and account status,
+Kimi/Copilot adapters and captures, local runtime measurements, portal/Core/release joins,
+and full gates, integrated review, verified main merge and deployment. Source review and
+host preparation do not close these requirements.
+
+## OpenMausBot reference benefit
+
+OpenMausBot is REFERENCE_ONLY at pinned upstream5e3b992220cb04b02590ab338f5ebd6e8fef81c0. The Phase8 comparison maps its alternate ACP/app-server, quota/reset and permission/egress patterns to our captured agy/Codex/Grok parsers, strict unknown/error classification, tool-lockdown controls and original P6 network ownership. No upstream runtime, code or dependency was adopted; Apache/NOTICE/T3 and enterprise boundaries were retained and rehashed. The useful output is the explicit protocol/capture and coverage matrix in integration/openmausbot-benefit/P8_BENEFIT.json. Own missing official captures, Kimi/Copilot implementation, authenticated Grok tool rejection, native installed-tree/canary and P6/B12 integration remain OPEN; this is a completed source-reference comparison, not operational or full Phase8 acceptance.
+
+The exact comparison record has SHA256 `607c7a04ff840bf1c60184e97af83052242d9c0accc01d95f90a775ddf0a3398`.
+Its reference disposition does not qualify local Qwen/Llama/Ollama inference or replace the
+original implementation and native acceptance work.
+
+All relative evidence names above are under canonical
+`.cache/phase8-kimi-assignment-20261106/continuation-20261117/` unless a full project-relative
+path is shown. Original cache records and review/failure receipts are preserved.
+
+## Scope and current provider state
+
+The effective brain plan is `.cache/brain-design/PLAN.md` B10/B13/B14 (SHA256
+`0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216`), with
+GROK-P8-20261109, KIMI-P8-20261109, P8-CODEX-COPILOT-LLAMA-20261112,
+EXIT-NAMES-P7-P8-20261113 and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113. Provider scope is Gemini,
+Grok, Kimi, Codex, Copilot and local Ollama, with Qwen and Meta Llama beside it.
+
+| Provider | Source delivered | Acceptance still open |
+|---|---|---|
+| Gemini (`agy_cli`) | Retained spec/parser/prep/status foundation, pinned qualifier, deterministic builder and read-only verifier; direct CLI import repair `ef7f038250`. | Repaired-entrypoint Linux execution and current double build; installed tree/pin migration, runner/IMAGE/portal, new-version captures and final acceptance. |
+| Grok (`grok_cli`) | Spec/parser/corpus/prep/status, npm qualifier and verifier; reviewed optional decoded four-member bundle with exact ELF pin and candidate trees. Host DATA file is materialized; source review closed. | Actual Linux qualification/build, installed-tree measurement and pin publication, installer/runner join, authenticated tool rejection, quota captures and canary. The bundle remains noninstallable and runtime open. |
+| Kimi (`kimi_cli`) | Pinned 2.1.1 row in the shared CLI producer/verifier; source bundle work exists. | Zero captured wire records; no accepted spec/parser/prep/runtime. Actual double build, key/scope/profile/runner, renewal and official sign-in at acceptance. |
+| Codex (`codex_cli`) | Spec/parser/prep, 28-fixture corpus, L0/L1 report, fake-process replay/M§80 controls, pinned bundle producer/verifier and reviewed stdin/stream corrections. | Current Linux/native qualification, actual double build/tree pin, held spec hunk and runner join, exact-argv/auth/quota captures and canary. |
+| Copilot (`copilot_cli`) | Pinned 1.0.95 row in the shared CLI producer/verifier. | Zero captured wire records; no accepted spec/parser/corpus/prep/status/profile. Actual double build, provider/runtime integration and acceptance. |
+| Local Ollama (Qwen + Meta Llama) | Reviewed Qwen model/projector extension, retained Llama tooling and Ollama 0.40.3 server qualifier. Qwen six blobs and server archive are pin-verified. | Current Linux artifact qualification/builds, response/parser/runtime, service/network/role join, model-store installation, per-model native speed/memory and BR6 selection. |
+
+The user signs in to all providers once through the official portal when Phases 7/8 reach
+acceptance; no early sign-in or Kimi-renewal request is implied. The full current gates, target
+hardware checks, integrated independent review, verified main merges, release/deployment,
+shared memory/HANDOFF and every allocated component obligation are required before closure.
+User-only LIVE or RouterOS actions are not granted by this continuation.
+
+## Historical evidence retained below
+
+The following dated checkpoints preserve the original findings, failures, passes and limits.
+Their pending/paused statements describe that checkpoint only; the current sections above
+supersede stale ownership, development-pause and “nothing implemented” statements. Successful
+component checks remain reusable only on their qualified inputs.
+
+## Historical provider checkpoint, 2026-11-12: Grok (`grok_cli`)
+
+### What exists on the lane
+
+- `GROK_SPEC`: `src/trader_domain/brain_specs.py:812` (pin `GROK_VERSION_PIN = "1.0.52"` at
+  `src/trader_domain/brain_specs.py:758`); its `SPECS` row `ProviderId.GROK_CLI: GROK_SPEC` at
+  `src/trader_domain/brain_specs.py:884`. The spec's own open items (sign-out command, signed-out
+  CALL text, model list beyond `grok-4.7`, `tree_sha256` pinned by the release channel B10) remain
+  listed in that spec and are not closed here.
+- Parsers: `parse_grok_envelope` at `src/trader_domain/brain_cli.py:863` and
+  `parse_grok_models_status` at `src/trader_domain/brain_cli.py:1038`.
+- Fixtures: `tests/fixtures/brain/grok_cli/` s01 to s26 plus k01 (captured signed-in status) and
+  k02 (captured pinned version); the s01 and k01 files were added in `7664700b4`.
+- Prep: `src/trader_harness/providers/grok/prep.py` (`GROK_MEMORY` checked at
+  `src/trader_harness/providers/grok/prep.py:24`; file added in `b3ab9a91d`).
+- Status: `src/trader_harness/providers/grok/status.py` (`probe_report`, the L0/L1 probe report),
+  round 1 of this lane: commit `1dcc33940`, merged into the lane by the ordinary merge `c6f457683`.
+  Nothing consumes it yet; runner wiring is not done, so a passed probe is not a wired or proven
+  Grok path.
+- Configuration: the HUMAN enable row `ProviderId.GROK_CLI: None` at
+  `src/trader/config/keys.py:489` (its default remains false).
+- Architecture scope: the `EARLY_BRAIN_PACKAGES` row `"trader_harness.providers.grok"` at
+  `tests/architecture/rules/scope_brain.py:32`.
+
+### Measured evidence of round 1 (HOST only, lesson 80)
+
+From the lane record of round 1 (`integrate:p08:r1`), word for word: "Host evidence: the Grok
+status tests all pass. Every other host failure has a measured Windows or sandbox cause outside
+the merged files: fcntl missing, the 32767-char env-var limit, the venv launcher denied mkdir in
+the scratchpad, and venv-less children under the base-interpreter workaround. tests/hardening did
+not finish on the host."
+
+Static pre-gate on the merged lane head `c6f457683`: "GREEN (static), with --base
+8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main)". Its 7 affected
+paths: `tests/architecture`, `tests/hardening`, `tests/safebox/attestd/test_spawn_profile.py`,
+`tests/unit/brain/test_prep_grok.py`, `tests/unit/brain/test_provider_status_grok.py`,
+`tests/unit/deploy/test_build_cli_bundle.py`, `tests/unit/scaffold/test_qualify_agy_artifact.py`.
+
+**NOT run:** the x86 focused legs (A and B) on those 7 paths, and the router legs. No receipt
+exists for them; no Linux or ARM evidence exists for the Grok status report.
+
+### Still required for Grok
+
+Runner wiring and the B13 mutations (env-forbidden leak, lockdown event ignored, quota string
+mapped to CLI_ERROR with a captured string); native fake-CLI process replay on Linux; the
+release-channel tree pin (B10); official sign-in relayed by the portal and a canary on the router
+(the user's act); the complete gates, integrated review, verified merge and release.
+
+## Historical provider checkpoint, 2026-11-12: Kimi (`kimi_cli`)
+
+At this historical checkpoint, the Kimi provider runtime was absent: no `ProviderSpec` or
+`SPECS` row, no parser, no
+fixture and no `trader_harness/providers/kimi` package. Its configuration row is still
+`ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14)` at `src/trader/config/keys.py:491`.
+Exact blockers:
+
+- No capture: `.cache/brain-design/captures/` holds no Kimi folder (it has `agy`, `claude`,
+  `codex`, `copilot`, `grok` and one canary text file), so no CAPTURED S01, S02 or S10/S11 can be
+  written.
+- `EARLY_BRAIN_PACKAGES` is pinned at `tests/architecture/rules/scope_brain.py:26-35` and holds no
+  Kimi package; adding the row edits that file.
+- `src/trader_domain/brain_specs.py` and `src/trader/config/keys.py` (and
+  `tests/architecture/rules/scope_brain.py`) are changed on open Codex branches (for example
+  `codex/p5-native-order-machine`), so under the parallel work law this lane does not edit them
+  until they are released or merged.
+- KIMI-ENDED-20261109: the Kimi subscription has ended; if the provider uses the same
+  subscription, renewing it is the user's act, and sign-in and canary stay with the user.
+
+## Historical provider checkpoint, 2026-11-12: local model (Ollama)
+
+At this historical checkpoint, the local-model runtime was absent.
+`src/trader_harness/providers/local/`
+holds only its 6-line `__init__.py` docstring; there is no `ollama.py`, no grant row, no
+supervisor service, no spec row and no capture. Exact blockers:
+
+- No capture: `.cache/brain-design/captures/` holds no Ollama folder.
+- `EARLY_BRAIN_PACKAGES` (`tests/architecture/rules/scope_brain.py:26-35`) holds no local
+  package, and the B14 SCOPE-NET grant row for `ollama.py` does not exist; both edit that pinned
+  file, which is changed on open Codex branches.
+- `src/trader_domain/brain_specs.py` and `src/trader/config/keys.py` are changed on open Codex
+  branches (as for Kimi above).
+- The O3 measurement (`llama-bench` or Ollama tokens per second, memory per call) runs on the
+  router only (`.cache/brain-design/PLAN.md` B14 and the O3 row); B14 requires it before the BR6
+  memory setting, and the router's test capacity stays with Phases 5/6.
+
+## Gemini (`agy_cli`)
+
+The sections from "Retained foundation" to the end of this file are the existing Gemini evidence,
+kept unchanged as history.
+
+## Retained foundation
+
+The old `codex/p8-gemini-provider` head `7e065044e` is an ancestor of main. Its bounded
+preparation and vendor-fact evidence remains in the existing
+`.cache/continuation-20261024/phase8-gemini-continuation/` directory.
+
+PR46 additionally delivered the shared Claude/Gemini parser, fixture, account-oracle,
+canary and status foundation. Its actual ordinary merge is `9777d0c02`; the qualified
+frozen source `1afc31585` passed **A40919 + B40919**, with no failures, errors, skips or
+deselections, all tools and integrated review closed. See the Phase7 report for exact
+source/archive identities and retained failures. This evidence is reused, not rerun or
+presented as whole-Phase8 acceptance.
+
+## Official Linux-arm64 artifact prerequisite
+
+The official repository links Google's installer:
+[Antigravity CLI](https://github.com/google-antigravity/antigravity-cli).
+The downloaded [installer](https://antigravity.google/cli/install.sh), inspected as data,
+points to a platform release manifest. Its observed Linux-arm64 manifest declares **1.4.10**.
+The existing 2026-10-29 approval permits preparing the current replacement for unavailable1.3.5.
+
+The [Google artifact](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.10-5501573669978112/linux-arm/cli_linux_arm64.tar.gz)
+was downloaded to canonical project cache and matches the manifest's SHA512 exactly:
+
+- Archive: 63,116,831 bytes, SHA256
+  `107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba`.
+- Archive inventory: exactly one regular `antigravity` file, mode0755, 221,204,856 bytes.
+- Executable bytes: SHA256
+  `e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc`.
+- Static header: ELF64, little-endian, AArch64183, ET_DYN; interpreter
+  `/lib/ld-linux-aarch64.so.1`.
+
+This is vendor-download and static-format qualification. The installer and executable were
+not run; the runtime version, production tree pin, account custody and CLI compatibility
+remain unqualified. No SPECS/deciders pin was changed. That change must be coupled to the
+actual B10 image/release integration with Kimi. Existing1.3.5 captures are not relabelled as1.4.10.
+
+Evidence: existing `phase8-gemini-continuation/artifact-20261030/`, including original installer,
+vendor manifest, fetch/download receipts, archive inventory and `artifact-qualified.json`.
+The large vendor archive/binary stay local under canonical cache: the existing sync suffix
+and25MiB limits exclude them. Small provenance/receipts are eligible for sync; no filters are
+overridden and no binary is split to evade them.
+
+## Repeatable local qualifier — historical implementation checkpoint
+
+The exclusively claimed `scripts/qualify_agy_artifact.py` checks a supplied manifest and
+download without networking, installation, extraction to the filesystem or process execution.
+It checks vendor SHA512 before inspecting gzip/tar; bounds compressed/decompressed/content
+sizes; refuses duplicate manifest keys, links, paths, extra entries, wrong modes and wrong
+ELF architecture; and hashes the source again after inspection. Output is a static candidate
+inventory, never a production release-tree algorithm or runtime-ready claim.
+
+Source AST, literal selector/reserved-name preflight, Ruff check/format and strict mypy pass.
+First frozen source d9945917f passed native B45 with zero other outcomes; all1636 files, ZIP9926c721 and image identity held. Integrated review is **OPEN3** (ABA source mixing, skipped malformed tar tails, uncaught deflate errors); five new regression cases precede the repair. PR53 remains DRAFT. Original host/cache/format failures are retained
+in `static-initial.json`, `static-results.json` and their logs; corrected results are separate.
+No whole-gate pass or merge readiness is claimed for this new tool. Original45 is retained on its original source; next only the five new regression cases run to expose the review findings.
+
+## Required before complete Phase 8 acceptance
+
+- Kimi's actual runner/attestd/helper/image, including R5/R10/R12 account and settings controls.
+- Native S01–S26 and security/mutation acceptance through those actual process boundaries.
+- Coupled official bundle/version/tree pins and new-version captures; actual isolated account
+  sign-in, canary and honest provider status.
+- PR31 core-cycle integration and the B11/L12 portal; one-repair and fallback behaviour.
+- Shared B12 Claude-then-Gemini prediction cycle and target container/router acceptance.
+- Required complete gates, integrated review, verified merges, qualified release/deployment,
+  current shared handoff/memory and the existing formal phase-acceptance requirements.
+
+### Historical RED-first and repair checkpoint
+
+Frozen d4d5226c4 ran the five new cases: **3 failed + 2 passed**, rawd9136644, with all source/ZIP/image identities held. The ABA case and both malformed-tail cases reproduce the original defects. Extra-member and corrupt-deflate cases passed already; the latter is not described as a reproduced old failure. Original failures remain unchanged in the saved receipt.
+
+The repair hashes and inspects one bounded immutable compressed snapshot. It parses the vendor's single flat tar header, consumes exactly the member bytes and zero padding, then requires complete zero end blocks and refuses invalid data after them. The new direct gzip reader catches deflate errors explicitly. Repair Ruff/format/strictmypy and AST preflight pass; repaired native50, actual vendor-input run and final integrated review/gates remain **PENDING**.
+
+### Qualified repair and dependency precheck
+
+Frozen1c672 passed native x86 B50 (rawc1f03ff2), trader-test aarch64 B50 (raw2d9aceec), and the actual official1.4.10 archive through the repaired qualifier. All1636 source files/ZIPeb0882d3 held, and the remote run directory was removed. The same integrated review is CLOSED0.
+
+The architecture precheck preserved **1234 passed + 1 failed** (rawe878813b). The only failure is ENC-3 at the previously merged router runner: proc-stat read with `encoding="ascii"`. A narrow prerequisite changes that single argument to UTF-8; `errors="replace"`, field parsing and every other file byte remain unchanged. The failed scanner and two existing process-cleanup controls are next; the other1234 successes are not replayed. At that historical checkpoint the complete authoritative gate had not started; current state follows below.
+
+The first router attempt packed zero files from the ignored export (INFRA, rawf5ee8a36; no tests). The qualified retry bound the real existing worktree HEAD/index to the byte-exact frozen source for tracked inventory; no Git metadata was fabricated. Initial architecture directory-selector rejection was preflight only; both are retained separately.
+
+## Historical artifact merge qualification
+
+Frozen source **09aeaf8179aaa4627215edabb919594da19a57dc**,1636 files, ZIP
+`7a26c7d787a5e103a23179898b634c23842289564867a57e0af0ccbd64076d90`.
+The sole encoding scanner plus two existing process-cleanup controls passed **B3**, zero
+other outcomes, raw`ac7b0112…`, with all source/archive/image identities held. The previous1234
+passing architecture cases are input-qualified retained evidence, not a new1235-case run.
+The qualifier/tests remain byte-exact1c672, retaining qualified x86B50, routerB50 and the
+actual Google artifact result. Final integrated review on09a is **CLOSED0**.
+
+**Historical gate P8-ARTIFACT-GATE-09a: INTERRUPTED/SUPERSEDED**, never a passing result or merge readiness; see the confirmed later concern below.
+PR53 remains DRAFT until the complete gate and final source checks finish. Whole Phase8
+runtime, pin migration, release/deployment and formal acceptance remain OPEN.
+
+### New concrete parser concern during gate
+
+A development diagnostic on frozen09a found that a JSON integer with5000digits, within the64KiB manifest cap, raises Python's integer-conversion ValueError outside the closed diagnostic. This is not a request to raise that limit. A regression is added before repair; native Linux confirmation is pending. Gate09a remains on its original source and cannot qualify this new concern or any later repair.
+
+### Historical JSON repair checkpoint
+
+Frozen bac286a03 confirmed the new concern on native Linux: **1 failed + 6 passed**, rawa9534ec0, all identities held. Gate09a was stopped only for its two verified own frozen-source containers; its tools and partial logs remain preserved and no GREEN is claimed. The repair retains explicit custom JSON refusals and routes generic ValueError to MANIFEST_JSON; no size or integer-conversion limit is raised. Static checks/AST pass; repaired51 native x86/router, actual vendor requalification, final review delta and a fresh complete gate are pending.
+
+
+### Historical qualified result, 2026-10-30: artifact-tool gate GREEN; Phase 8 deferred
+
+The already-running authoritative `P8-ARTIFACT-GATE-921` completed on frozen
+`921eef3db0e2a0bd03dbb6ed30765680ac6648de`: **A41100 + B41100 passed**, zero
+failures/errors/skips/deselections, all tools successful and 32 import contracts.
+All 1636 source files, ZIP `dc5d5cc5866e34b80671e34b40ddb257380daa730d629a824d1e6f060330b9d3`,
+image `b04f0459`, and native x86 Python 3.14.8 held before and after. Raw log
+SHA256 `c94e04c283b493b795f5512281cdaafc1573709f787ef892adad566f4f86acb1`;
+wrapper exit 0 after 5409.11 seconds. Receipt: existing
+`.cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-ARTIFACT-GATE-921-result.json`.
+
+The repaired JSON diagnostic also has actual native B53 (51 qualifier + two affected
+architecture controls), router B51, actual Google artifact-input qualification and
+same-source integrated review CLOSED0. Earlier pending statements above are historical;
+the 09a interruption and all original RED/INFRA receipts remain preserved.
+
+The user subsequently ordered full Phase 6, then full 7, then full 8. This entry
+records a check already running before that change; PR53 stays draft and deferred.
+No new feature change, merge, runtime pin, install or provider call is authorized by
+this result. Full Phase 8, including real runtime/Core/portal/target/release acceptance,
+remains OPEN. After phases 6 and 7, qualify their actual dependency changes and exact
+PR source before merge; this retained source gate does not qualify future changed inputs.
+
+### Historical independent B10 CLI bundle builder, 2026-11-06
+
+The user/Root assigned Kimi Code the independent Phase 8 continuation. PR53's status was
+reconciled with the terminal evidence above without changing its executable/test inputs. The
+narrow stacked follow-up is **PR143 DRAFT**, branch `kimi/p8-cli-bundle`, based on PR53
+`add652385818848c83cc6afe71665bde556ad943`; its exclusive claim was published before source
+creation in `5f23ab649` and `f1f9721fc`.
+
+The new `scripts/deploy/build_cli_bundle.py` reuses the existing `qualify()` on one fixed
+bounded snapshot. It packs only the original artifact and a deterministic manifest, with
+provider/version, official source manifest hash, vendor SHA512, archive bytes/SHA256 and a
+post-unpack tree digest. `trader.cli-tree.v1` hashes sorted canonical JSON rows containing each
+file's path, bytes, mode and content SHA256. The tar members use fixed metadata and gzip mtime0;
+an existing output is never overwritten. No product-path extraction, installation, CLI
+execution, network, production pin or activation is performed.
+
+Host qualification: **4 passed**, including a real `main()` call, two byte-identical synthetic
+builds, vendor-hash refusal, no-overwrite and tree-field mutations. Ruff, format and strict mypy
+are GREEN. Initial functional/static failures are retained in
+`.cache/phase8-kimi-assignment-20261106/cli-bundle/host.json`; the buffer lifetime, valid-mode
+mutation, typing, package/style and format causes were repaired without assertion weakening.
+The existing Phase 6 deploy test was not edited when a proposed test initializer made its old
+namespace waiver unused; that initializer was removed instead.
+
+Focused native x86 `P8-CLI-BUNDLE-A/B` each passed **187**, with zero failures, errors, skips or
+deselections, on Python 3.14.8 and 1640-file snapshots. A/B summary SHA256:
+`e4f512b1d3ced8a365f05ce163d3dd977290bb4c7e50453aca741010adea6b74` and
+`7929e1706d41d71710277a602687ad2c948ed7e16d2e91bce1422898157b3fbf`.
+
+Two offline builds from the retained official agy 1.4.10 input produced identical 62,403,262-byte
+bundles, SHA256 `f21b5944f916091fdd7a0505990e0463b71f7521d37ef4f4621a6c03068f16e2`,
+and tree SHA256 `1fc73adc88e97543342e053b8de1ec984e3eb1cda4e62f59f3ca977e1cca7534`.
+The manifest replay confirms the original 63,116,831-byte artifact, archive SHA256
+`107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba`, and the one
+`bin/agy` entry with its previously qualified content hash. Large outputs stay canonical-local
+under existing sync filters; no filter override.
+
+This is bounded builder qualification only. Installer, activation, actual IMAGE/Root/runner/P6
+integration, full changed-input B10/P8 gates, integrated independent review, verified merge and
+release/deployment remain OPEN. No LIVE, paid call, sign-in, RouterOS or phase acceptance.
+
+
+## Historical Codex continuation and independent review, 2026-11-08
+
+Decision P78-CODEX-CONTINUATION-20261108 starts both phases now, preserving their actual
+dependencies and every acceptance requirement. Original PR143 source `8aacb18fc` and all
+retained bytes/evidence were inspected before takeover; no Kimi source was overwritten.
+
+ONE independent integrated source/test/dependency review on that original source is
+**CLOSED0**. Report: `.cache/phase8-kimi-assignment-20261106/cli-bundle/CODEX_INTEGRATED_REVIEW_20261108.json`,
+SHA256 `8729b71b55270bdd07f6a6c2e082d7fe364dbd03f970948190db885b16c199f0`.
+Both original actual bundles remain62,403,262bytes/SHA256f21b5944, and the reviewer independently
+reconstructed canonical tree SHA2561fc73adc without a new build or test replay.
+
+**P8-BUNDLE-E01 remains OPEN:** original native A/B summaries report187PASS each, but both
+record `head=unknown`. No original receipt binding all1640 executed source files/archive/image
+was found with those runs; host.json binds only three source files. Those original successes
+remain historical evidence with that limit and cannot carry an exact-head merge ACK.
+This narrows the qualification statement above; no passing result is fabricated or erased.
+Current-main dependency integration also changes actual architecture/test/config inputs.
+The next native affected run therefore has a concrete source-identity/dependency concern;
+it must carry a clean before/after receipt after the current Docker/ARM owners release resources.
+No routine qualified GREEN is replayed merely for documentation.
+
+Ordinary current-main integration preserves the PR143 builder/test/package marker and PR53
+qualifier/test bytes. HANDOFF uses the current main state plus this review; all original
+conflict sides are retained in canonical cache, and Kimi's user-decision section is preserved.
+Current pregate/affected native checks, integrated train/full gates, verified merge and all
+runtime/installation/activation/B12/release/phase-exit requirements remain OPEN.
+
+
+### Historical consumed IMAGE tree contract and builder delta
+
+Source-contract measurement found an actual producer/consumer difference: protected IMAGE
+`ff528ede3c033f7fc7953ddf6813228613dc63f1:deploy/router/brain_root_policy.py::tree_sha256`
+(module SHA2564c8e9922) uses compact ASCII JSON `["brain.cli.tree.v1", rows]`, NO LF,
+with directory rows and integer immutable modes. The logical artifact inventory above uses
+`trader.cli-tree.v1`, mode0755 and JSON+LF; it cannot be copied into the runtime tree pin.
+
+The builder now preserves that original logical digest and adds separately named
+`installed_tree_format`, `installed_tree_inventory` and `installed_tree_sha256` CANDIDATE
+fields for exactly the original qualifier's single `bin/agy` layout: bin0755, agy0555.
+Other layouts refuse; no generic guessed installation is accepted. Actual root ownership,
+filesystem measurement, trusted pin publication and activation remain unqualified.
+The result still says installed=false and executed=false.
+
+Source SHA256f3f355e0d2bb6f6a688977f90092695acf78ff71b84409f509f0a64e616a2a7c;
+test SHA256e792bcabb1d0b77213922df2f4e7d50a7f8360f462343f631061781aed445827.
+Ruff/format/strictmypy2 pass. New4 plus actually affected original reproducibility1:
+HOST Windows5PASS0.73s, raw3dd5fe1cbcd96302aa2ec85d0885693195b6ce4dfd623dbeb664ddf779f37ee2,
+with source hashes held. This is not Linux/ARM acceptance.
+Original eight product function bodies and every original test/helper body are preserved.
+The same integrated source review is supplemented by CLOSED0 delta review
+`installed-tree/CODEX_DELTA_REVIEW.json`, SHA256bc09a6dcc1c705609022dec48b75bbf0e6af590b9b2c6a8a6dbf3a5620f6a76c.
+Original f21b bundles remain historical; new metadata intentionally changes packed bytes.
+Current pregate, affected native2paths, original E01 source-identity debt and full phase gates
+remain OPEN; no old result is retroactively upgraded.
+
+
+## Historical user pause, 2026-11-08 05:36 UTC (superseded)
+
+This pause was superseded for development by PARALLEL-PHASES-7-20-20261112 and the explicit
+P8-FULL-CLOSURE-20261117 continuation. The following is its historical state, not an active
+stop instruction. Prior phase acceptance requirements still apply.
+
+The user stopped Phase7/8 work until full Phases5/6 complete. Source and all original
+failures/results remain preserved. Current clean pregate is STATIC GREEN only; its
+printed affected native leg has not started. No new native/full gate, actual build,
+install, activation, merge or deployment proceeds during this pause. Resume from
+the exact current HANDOFF next step only after actual full5/6 closure or an explicit
+user resume. This phase remains OPEN, not accepted or complete.

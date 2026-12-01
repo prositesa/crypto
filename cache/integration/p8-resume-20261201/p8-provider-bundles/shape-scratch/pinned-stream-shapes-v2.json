@@ -1,0 +1,225 @@
+{
+  "kind": "offline pinned package serializer source inspection; no execution or captured runtime evidence",
+  "copilot": {
+    "archive_sha256": "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+    "binary_sha256": "6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a",
+    "source": "package/cli-main.js",
+    "source_sha256": "f0df8f0e9d9956be0dd9056cc7184ebd3282043353dcd0bb00fd2768bd3b4c8b",
+    "excerpts": {
+      "event_filter_and_writers": {
+        "start_byte": 4971950,
+        "end_byte": 4973673,
+        "source": "var qZr=new Set([\"session.idle\",\"session.title_changed\",\"session.usage_info\",\"session.truncation\",\"session.snapshot_rewind\",\"session.shutdown\",\"session.model_change\",\"session.mode_changed\",\"session.autopilot_objective_changed\",\"session.permissions_changed\",\"session.plan_changed\",\"session.workspace_file_changed\",\"session.context_changed\",\"session.compaction_start\",\"session.compaction_complete\",\"pending_messages.modified\",\"assistant.streaming_delta\",\"assistant.usage\",\"assistant.intent\",\"permission.requested\",\"permission.completed\",\"user_input.requested\",\"user_input.completed\",\"elicitation.requested\",\"elicitation.completed\",\"auto_mode_switch.requested\",\"auto_mode_switch.completed\",\"hook.start\",\"hook.end\",\"hook.progress\",\"system.message\",\"skill.invoked\",\"skill.invoked_ref\",\"skill.context_delivered\",\"skill.context_delivered_ref\",\"sandbox.decision\"]);function Han(e,t){if(IM(e)||qZr.has(e.type))return;let n=v.processSecretFilterFilter(JSON.stringify(e)).value;t.write(n+`\n`)}function Gan(e,t,n,r,o){let s={type:\"result\",timestamp:new Date().toISOString(),sessionId:t,exitCode:n,usage:{premiumRequests:r.totalPremiumRequestCost,totalApiDurationMs:r.totalApiDurationMs,sessionDurationMs:Date.now()-Date.parse(r.sessionStartTime),codeChanges:{linesAdded:r.codeChanges.linesAdded,linesRemoved:r.codeChanges.linesRemoved,filesModified:r.codeChanges.filesModified}},...o};e.write(v.processSecretFilterFilter(JSON.stringify(s)).value+`\n`)}function zan(e,t,n,r={}){let o=r.omitResult!==!0?n:Object.fromEntries(Object.entries(n).filter(([a])=>a!==\"result\")),s={type:\"workflow.result\",data:{name:t,run:o,...r.resultFile===void 0?{}:{resultFile:r.resultFile}}};e.write(v.processSecretFilterFilter(JSON.stringify(s)).value+`\n`)}"
+      },
+      "prompt_event_writer_dispatch": {
+        "start_byte": 5170339,
+        "end_byte": 5170380,
+        "source": "function Cno(e,t,n,r){Eno(e,t)&&Han(n,r)}"
+      },
+      "headless_json_subscription": {
+        "start_byte": 5191768,
+        "end_byte": 5193368,
+        "source": "Gt=J===\"json\",$n=be.on(\"*\",Qt=>{if(IM(Qt))return;if(Qt.type===\"session.error\"&&(Gt||P0(`\n${Kno(Qt.data)}`),P.debug(`session.error event received: errorType=${Qt.data.errorType}, message=${Qt.data.message}`)),!Me&&Yno(Qt)&&(Me=!0,P.debug(`hasError set to true due to terminal ${Qt.type} event`)),Gt&&Cno(e,le??!1,Qt,process.stdout),!Gt&&Nt&&!le){let En=Hwe(Nt,Qt);if(En){let Jt=EF.formatTimingBreakdown(En);process.stdout.write(`\n${Jt}\n\n`)}else Qt.type===\"assistant.usage\"?Qt.data.duration!==void 0&&Nt.recordModelCall(0,Qt.data.duration):Qt.type===\"tool.execution_start\"?Nt.recordToolStart(0,Qt.data.toolCallId,Date.parse(Qt.timestamp)):Qt.type===\"tool.execution_complete\"&&Nt.recordToolEnd(0,Qt.data.toolCallId,Date.parse(Qt.timestamp))}Pno(Qt)&&nn.reset();let ht=Qt.type===\"assistant.message\"||Qt.type===\"assistant.message_delta\"?Qt.data.messageId:void 0,{timeline:Ut,stdout:ln,stderr:vn}=Jno(Qt,$t,{enableStreaming:M,emitText:!Gt,silent:le??!1,renderMarkdown:te??!0,columns:process.stdout.columns,messageState:nn.stateFor(ht),workingDirectory:be.getWorkingDirectory(),showToolDurations:yt});nn.record(Qt,ln),ln&&process.stdout.write(ln),vn&&process.stderr.write(vn),$t=Ut}),Bt=!0,rn=()=>{Bt&&(Bt=!1,$n())};try{let Qt=await v.userSettingsLoad({configDir:ve?.configDir,homeDirectory:qre.homedir(),environment:process.env})||{};yt=Qt.showToolDurations!==!1;let ht=a9(!1,Ve,Qt.sandbox?.enabled,ke),Ut=Ve??(ke?!1:void 0);Ut!==void 0&&(Qt.sandbox={...Qt.sandbox??{},enabled:Ut});let ln=v.sandboxResolveFlooredConfig(Qt.sandbox,Ce),vn=await v.globalStateLoadForContext({configDir:ve?.configDir,homeDirect"
+      },
+      "terminal_result_invocation": {
+        "start_byte": 5219396,
+        "end_byte": 5220396,
+        "source": "if(e.kind===\"prompt\"){if(Gt)Gan(process.stdout,be.sessionId,Me||Ai||_r||Xr||vo?1:0,yr,Ct?{outcome:\"blocked\",blocker:He}:void 0);else if(!le){let Gn=$w(V7e.default.createElement(lKe,{sessionId:be.sessionId,metrics:yr,hasCustomProvider:Be!==void 0,isTbbUser:Ne.isTbbUser}));process.stderr.write(`\n`+Gn+`\n`)}}return P.debug(`executeHeadlessDirectly completing: operation=${e.kind}, hasError=${Me}, taskBlocked=${Ct}, blockedExit=${Ai}, exportFailed=${_r}, saveFailed=${Xr}, usageOutputFailed=${vo}, will return ${!(Me||Ai||_r||Xr||vo)}`),!(Me||Ai||_r||Xr||vo)}catch(Qt){if(Qt instanceof g9)throw Qt;if(Qt instanceof MF){try{await Yo(I).save({sessionId:be.sessionId})}catch(Ut){P.debug?.(`Error saving session after dynamic workflow usage error: ${k(Ut)}`)}throw Qt}let ht=e.kind===\"workflow\"?`Error executing dynamic workflow \"${e.name}\": ${k(Qt)}`:`Error executing prompt: ${k(Qt)}`;P0(ht),P.error(ht),P.debug?.(`executeHeadlessDirectly caught exception: ${k(Qt)}`);try{await Yo(I).save({sessionId:be.s"
+      },
+      "assistant_message_shape": {
+        "start_byte": 1259382,
+        "end_byte": 1260482,
+        "source": "case\"messageFinal\":this.emit(\"assistant.message\",{messageId:t.messageId,content:t.content});return;case\"reasoningDelta\":this.emitEphemeral(\"assistant.reasoning_delta\",{reasoningId:t.reasoningId,deltaContent:t.content});return;case\"peerPresence\":{this.relayState.presenceSaw(t.clientId,Date.now())&&(this.announcePresence(),this.onPresenceChange?.(this.sessionId));return}case\"peerGone\":this.relayState.presenceLeft(t.clientId),this.onPresenceChange?.(this.sessionId);return;case\"systemNotification\":this.emit(\"system.notification\",{content:t.content,kind:wvr(t.metadata)});return;case\"permissionRequested\":{this.applyPermissionRequested(t.request);return}case\"toolRequested\":{let o=t.request;this.emit(\"assistant.message\",{messageId:xm(),content:\"\",toolRequests:[{toolCallId:o.toolCallId,name:o.toolName,arguments:o.args,...o.toolTitle?{toolTitle:o.toolTitle}:{}}]});return}case\"toolCompleted\":{let o=t.result;this.emit(\"tool.execution_complete\",{toolCallId:o.toolCallId,success:o.success,turnId:o.turnId,...o.success?{result:{content:o.content,...o.detailedContent===void 0?{}:{detailedContent:o.det"
+      },
+      "assistant_import_model_shape": {
+        "start_byte": 7939142,
+        "end_byte": 7940142,
+        "source": "e.emit(\"assistant.message\",{messageId:Ele(),content:a.text,...a.model?{model:a.model}:{},...r(a.turnId)?{turnId:r(a.turnId)}:{},...c?{toolRequests:c.map(({record:d,nativeId:u})=>({name:d.name,toolCallId:u,...Object.hasOwn(d,\"arguments\")?{arguments:d.arguments}:{}}))}:{}})}continue}if(a.type===\"tool-call\"){let c=s.get(a.id)??Ele();s.set(a.id,c),e.emit(\"tool.execution_start\",{toolCallId:c,toolName:a.name,...Object.hasOwn(a,\"arguments\")?{arguments:a.arguments}:{},...r(a.turnId)?{turnId:r(a.turnId)}:{}});continue}let l=s.get(a.toolCallId);e.emit(\"tool.execution_complete\",{toolCallId:l,success:a.success,...r(a.turnId)?{turnId:r(a.turnId)}:{},...a.success?{result:{content:a.content??\"\"}}:{error:{message:a.content?`${a.error.message}\n\n${a.content}`:a.error.message,...a.error.code?{code:a.error.code}:{}}}})}}function V9o(e,t){let n=e.header.workspace?.repository;return Promise.resolve({cwd:t,...n?{repository:`${n.owner}/${n.name}`,repositoryHost:n.host,hostType:n.hostType}:{},...e.header.works"
+      }
+    },
+    "neutral_event_name_evidence": {
+      "session.start": [
+        {
+          "start_byte": 1243485,
+          "source": "content}async start(t){t?.throwIfAborted(),!this.started&&(this.started=!0,this.emit(\"session.start\",{sessionId:this.sessionId,version:1,producer:\"copilot-agent\",copilotVersion:this.relayCopilotVersion,startTime:this.startTime.toISOString()}),this.unsubscribeLive=await this.runtime.subscribeSession(this.sessionUri,n=>{try{if(n.rejectionReason){this.handleRejectedDispatch(n);return}let r=n.turnId;r&&n.originBackend&&this.emitAcceptedClientTurnUserMessage(r),r&&n.originBackend&&n.isTurnEnd&&this.relayState.abortDrainMatches(r)&&this.resolveAbortDrain(r),r&&n.isTurnStart&&this"
+        },
+        {
+          "start_byte": 1679355,
+          "source": "erSessionLock(b.sessionId,_,\"create\");b.alreadyInUse=T,b.isSubagentSession()||b.emit(\"session.start\",JSON.parse(v.sessionPlanLocalSessionStartEventDataJson(b.nativeSessionId,JSON.stringify({sessionId:b.sessionId,copilotVersion:this.copilotVersion,startTime:b.startTime.toISOString(),sessionLimits:b.getSessionLimits(),autoTier:b.getAutoTier(),context:d,githubMcpToolConfig:t?.githubMcpToolConfig,alreadyInUse:T,remoteSteerable:t?.remoteSteerable,detachedFromSpawningParentSessionId:b.detachedFromSpawningParentSessionId}))))}return b}async getHooksDir(t,n=!0){if(!n)return{hooksDi"
+        },
+        {
+          "start_byte": 4937438,
+          "source": ":case\"assistant.usage\":case\"prompt_cache_break\":case\"hook.start\":case\"hook.end\":case\"session.start\":case\"session.truncation\":case\"session.snapshot_rewind\":case\"session.usage_info\":case\"session.quota_observation\":case\"session.model_change\":case\"session.resume\":case\"session.remote_steerable_changed\":break;case\"session.model_deselected\":p.push({type:\"warning\",id:e.id,timestamp:new Date(e.timestamp),text:`${e.data.previousModel} is no longer available and has been deselected. Choose a model with /model to continue.`});break;case\"session.auto_mode_resolved\":{let f=e.data.selecti"
+        },
+        {
+          "start_byte": 6169422,
+          "source": "text_changed\"],Urt=\"remote\",$To=2+Urt.length+1+1;function Vxn(e){switch(e.type){case\"session.start\":case\"session.resume\":return e.data.context;case\"session.context_changed\":return e.data}}async function HTo(e,t){let n,r;for(;!t();){let o=await e.read({cursor:n,waitMs:0,types:[...UTo]});for(let s of o.events)if(s.type===\"session.start\"||s.type===\"session.resume\"||s.type===\"session.context_changed\"){let a=Vxn(s);a&&(r=a)}if(!o.hasMore)break;n=o.cursor}return r}function jxn(e,t){let[n,r]=(0,oj.useState)(void 0);return(0,oj.useEffect)(()=>{if(!t||!e){r(void 0);return}let o=!1,s"
+        }
+      ],
+      "user.message": [
+        {
+          "start_byte": 1247593,
+          "source": "is.relayState.markSteeringRendered(r);let a=this.relayState.activeTurnId();this.emit(\"user.message\",{content:o,messageId:r,delivery:\"steering\",...a!==null?{turnId:a}:{},...t.source?{source:t.source}:{}})}this.noteDroppedAttachments(t),await this.runtime.setPendingMessage(this.sessionUri,n,r,o,s)}async dispatchTurn(t,n){if(this.abortDrain){this.relayState.setDispatchWaitingOnDrain(!0);try{await this.abortDrain.promise}finally{this.relayState.setDispatchWaitingOnDrain(!1)}}if(this.relayState.consumeAbortedWhileQueued())return;let r=t.prompt,o=t.displayPrompt??r,s=o!==r?r:void"
+        },
+        {
+          "start_byte": 1259061,
+          "source": "rMessage\":if(this.relayState.clientTurnUserMessageEmitted(t.turnId))return;this.emit(\"user.message\",{content:t.content,turnId:t.turnId,...t.messageId?{messageId:t.messageId}:{}});return;case\"messageStart\":this.emitEphemeral(\"assistant.message_start\",{messageId:t.messageId});return;case\"messageDelta\":this.emitEphemeral(\"assistant.message_delta\",{messageId:t.messageId,deltaContent:t.content});return;case\"messageFinal\":this.emit(\"assistant.message\",{messageId:t.messageId,content:t.content});return;case\"reasoningDelta\":this.emitEphemeral(\"assistant.reasoning_delta\",{reasoningId"
+        },
+        {
+          "start_byte": 1264786,
+          "source": "uedItems));let o=t.steering;o&&this.relayState.markSteeringRendered(o.id)&&this.emit(\"user.message\",{content:o.displayText,messageId:o.id,delivery:\"steering\"}),this.emitEphemeral(\"pending_messages.modified\",{});return}}}compactionWithoutCheckpointKey(t){return v.ahpRelayCompactionDedupeKey(JSON.stringify(t))}getLoadedSkills(){return(this.hostSkills??[]).map(t=>gB(t))}isSkillDisabled(t){let n=this.hostSkills?.find(r=>r.name===t);return n?!n.enabled:!1}async ensureSkillsLoaded(){}mirrorHostRegistriesToRuntime(t){let n=JSON.stringify(t);this.registryMirrorQueue=this.registryMi"
+        },
+        {
+          "start_byte": 1641038,
+          "source": " error: ${k(T)}`)}),await _},g=!0,h=e.on(\"*\",_=>{if(!g||p)return;switch(_.type){case\"user.message\":case\"assistant.message\":case\"session.compaction_complete\":if(Ra(_))return;break;case\"session.title_changed\":if(e.isRestoredWorkspaceTitleEvent(_))return;break;case\"assistant.usage\":case\"tool.execution_start\":case\"tool.execution_complete\":break;default:return}let T;try{T=HEr(_)}catch(M){x.debug(`Session store event serialization error: ${k(M)}`);return}let E=_.type===\"tool.execution_complete\"?_.data.result?.content??_.data.error?.message??\"\":\"\",I=2*(T.length+E.length);if(d>=128"
+        },
+        {
+          "start_byte": 4927338,
+          "source": "(e,t,n,r,o,s,a,l=!1,c,d,u){if(IM(e))return t;let p=a||l?t:[...t];switch(e.type){case\"user.message\":{if(Ra(e)||!e.data.content||!Uq(e.data.source))break;a===void 0&&TKe(p,{all:!0}),p.push({type:\"user\",id:e.id,timestamp:new Date(e.timestamp),text:e.data.content,agentMode:e.data.agentMode??n,noPin:uUe(e.data.source)?!0:void 0,delivery:e.data.delivery,images:oan(e.data.attachments)});break}case\"system.notification\":{if(e.data.kind.type===\"new_inbox_message\")break;let{text:f,detail:m}=_Zr(e.data.kind,e.data.content);p.push({type:\"system_notification\",id:e.id,timestamp:new Date(e"
+        }
+      ],
+      "assistant.turn_start": [
+        {
+          "start_byte": 1258919,
+          "source": "itch(t.kind){case\"turnStart\":this.relayState.adoptHostTurnIfIdle(t.turnId),this.emit(\"assistant.turn_start\",{turnId:t.turnId});return;case\"userMessage\":if(this.relayState.clientTurnUserMessageEmitted(t.turnId))return;this.emit(\"user.message\",{content:t.content,turnId:t.turnId,...t.messageId?{messageId:t.messageId}:{}});return;case\"messageStart\":this.emitEphemeral(\"assistant.message_start\",{messageId:t.messageId});return;case\"messageDelta\":this.emitEphemeral(\"assistant.message_delta\",{messageId:t.messageId,deltaContent:t.content});return;case\"messageFinal\":this.emit(\"assista"
+        },
+        {
+          "start_byte": 1738358,
+          "source": " s)n.session.emit(a.type,a.data)}else o.kind===\"assistant.turn_start\"?n.session.emitEphemeral(\"assistant.turn_start\",JSON.parse(o.payloadJson)):o.kind===\"session.idle\"&&n.session.emitEphemeral(\"session.idle\",{})}catch(s){x.error(`Error processing remote session monitor update for ${n.taskId}: ${k(s)}`)}}}async getLastSession(){let t=await this.getLastSessionId();if(t)return this.getSession({sessionId:t})}async getLastSessionId(){let t=await this.listSessions();if(t.length!==0)return t.sort((n,r)=>r.modifiedTime.getTime()-n.modifiedTime.getTime()),t[0].sessionId}async create"
+        },
+        {
+          "start_byte": 5171595,
+          "source": "ailed: ${k(d)}`))}:{}}function Rno(e,t){return e||!Ra(t)}function Pno(e){return e.type===\"assistant.turn_start\"&&!Ra(e)}var Mno=3e4,Ono=85e3,Dno=12e4;async function K7e(e){await edn(tdn.dirname(e),{recursive:!0}),await _no(e,\"waiting\",\"utf8\")}async function Nno(e){await K7e(e);let t=process.env.COPILOT_TEST_MANAGED_MCP_SETTLEMENT_RELEASE_FILE;if(!t)return;let n=Date.now()+Dno;for(;;)try{await vno(t);return}catch(r){if(!(r instanceof Error&&\"code\"in r&&r.code===\"ENOENT\"))throw r;if(Date.now()>=n)throw new Error(`Timed out waiting for the managed MCP settlement release: ${t}`"
+        },
+        {
+          "start_byte": 4937311,
+          "source": "tant.intent\":break;case\"session.idle\":vc(e)||vKe(p,new Date(e.timestamp));break;case\"assistant.turn_start\":case\"assistant.idle\":case\"assistant.usage\":case\"prompt_cache_break\":case\"hook.start\":case\"hook.end\":case\"session.start\":case\"session.truncation\":case\"session.snapshot_rewind\":case\"session.usage_info\":case\"session.quota_observation\":case\"session.model_change\":case\"session.resume\":case\"session.remote_steerable_changed\":break;case\"session.model_deselected\":p.push({type:\"warning\",id:e.id,timestamp:new Date(e.timestamp),text:`${e.data.previousModel} is no longer available a"
+        },
+        {
+          "start_byte": 7139123,
+          "source": ":t,type:e.type,hasAnswer:!!e.data.content.trim()&&!e.data.toolRequests?.length};case\"assistant.turn_start\":case\"assistant.turn_end\":case\"abort\":case\"session.error\":return{id:t,type:e.type}}}function Pst(e,t){if(!e.hadPriorTurn)switch(e.lastEventId=t.id,t.type){case\"user.message\":case\"session.mode_changed\":e.hasAnswer=!1,t.autopilot!==void 0&&(e.autopilot=t.autopilot);break;case\"abort\":case\"session.error\":case\"assistant.turn_start\":e.hasAnswer=!1;break;case\"assistant.message\":e.hasAnswer=t.hasAnswer;break;case\"assistant.turn_end\":e.hadPriorTurn=e.hasAnswer&&e.autopilot===!1,"
+        }
+      ],
+      "assistant.turn_end": [
+        {
+          "start_byte": 1252543,
+          "source": "pted(n)&&this.emitPendingModelCallStart(n),this.emitTurnAbort(n,t?.reason),this.emit(\"assistant.turn_end\",{turnId:n})),this.emitEphemeral(\"session.idle\",{aborted:!0}),this.settleTurn(n)}async abortForSchema(t){try{return await this.abort(t),{success:!0}}catch(n){return{success:!1,error:k(n)}}}async setAgentPrompt(t,n){throw FI(\"agent prompt overrides\")}async respondToPermission(t,n,r){let o=this.relayState.removePermission(t),s=this.pendingPermissions.get(t);if(this.pendingPermissions.delete(t),!o||!s)return super.respondToPermission(t,n,r);let a=Ovr(n),l=n.selectedOptionId"
+        },
+        {
+          "start_byte": 1260634,
+          "source": "eturn}case\"turnEnd\":if(n||!this.relayState.ownsActiveTurn(t.turnId))return;this.emit(\"assistant.turn_end\",{turnId:t.turnId});return;case\"inputRequested\":this.applyInputRequested({...t.request,...t.chatUri!==void 0?{chatUri:t.chatUri}:{}});return;case\"inputCompleted\":this.dismissInputRequest(t.requestId,t.inputKind);return;case\"sessionInputNeededChanged\":this.applySessionInputNeeded(t.requests);return;case\"toolAuthenticationRequired\":this.applyToolAuthenticationRequested(t.request);return;case\"toolAuthenticationResolved\":this.dismissToolAuthentication(t.toolCallId);return;ca"
+        },
+        {
+          "start_byte": 4937143,
+          "source": "ate(e.timestamp),content:e.data.summary??\"\",isError:e.data.success===!1});break}case\"assistant.turn_end\":vc(e)||SKe(p,a);break;case\"session.compaction_start\":case\"assistant.intent\":break;case\"session.idle\":vc(e)||vKe(p,new Date(e.timestamp));break;case\"assistant.turn_start\":case\"assistant.idle\":case\"assistant.usage\":case\"prompt_cache_break\":case\"hook.start\":case\"hook.end\":case\"session.start\":case\"session.truncation\":case\"session.snapshot_rewind\":case\"session.usage_info\":case\"session.quota_observation\":case\"session.model_change\":case\"session.resume\":case\"session.remote_steer"
+        },
+        {
+          "start_byte": 7139150,
+          "source": "e.data.content.trim()&&!e.data.toolRequests?.length};case\"assistant.turn_start\":case\"assistant.turn_end\":case\"abort\":case\"session.error\":return{id:t,type:e.type}}}function Pst(e,t){if(!e.hadPriorTurn)switch(e.lastEventId=t.id,t.type){case\"user.message\":case\"session.mode_changed\":e.hasAnswer=!1,t.autopilot!==void 0&&(e.autopilot=t.autopilot);break;case\"abort\":case\"session.error\":case\"assistant.turn_start\":e.hasAnswer=!1;break;case\"assistant.message\":e.hasAnswer=t.hasAnswer;break;case\"assistant.turn_end\":e.hadPriorTurn=e.hasAnswer&&e.autopilot===!1,e.hasAnswer=!1;break}}async"
+        },
+        {
+          "start_byte": 7139553,
+          "source": "art\":e.hasAnswer=!1;break;case\"assistant.message\":e.hasAnswer=t.hasAnswer;break;case\"assistant.turn_end\":e.hadPriorTurn=e.hasAnswer&&e.autopilot===!1,e.hasAnswer=!1;break}}async function tBo(e,t){let n=Rst(!1);for await(let r of e.getInitialEventPages()){if(t())break;for(let o of r){let s=HNn(o);if(s&&Pst(n,s),n.hadPriorTurn)return n}}return n}Et();function nBo(...e){return e.find(t=>typeof t==\"string\"&&t.trim().length>0)?.trim()}function GNn(e,t){let n=e.getSnapshot();if(!n.isRemote||!n.remoteMetadata)return;let{remoteMetadata:r}=n,o=r.resourceId??n.sessionId,s=nBo(t,n.ini"
+        }
+      ],
+      "assistant.message_delta": [
+        {
+          "start_byte": 1259287,
+          "source": "ssistant.message_start\",{messageId:t.messageId});return;case\"messageDelta\":this.emitEphemeral(\"assistant.message_delta\",{messageId:t.messageId,deltaContent:t.content});return;case\"messageFinal\":this.emit(\"assistant.message\",{messageId:t.messageId,content:t.content});return;case\"reasoningDelta\":this.emitEphemeral(\"assistant.reasoning_delta\",{reasoningId:t.reasoningId,deltaContent:t.content});return;case\"peerPresence\":{this.relayState.presenceSaw(t.clientId,Date.now())&&(this.announcePresence(),this.onPresenceChange?.(this.sessionId));return}case\"peerGone\":this.relayState.pre"
+        },
+        {
+          "start_byte": 4904506,
+          "source": ".current=lt;let ze=be=>{if(ae?.delete(be.id)){ae.size===0&&(ae=null);return}if(be.type===\"assistant.message_delta\"){lt.buffer(be);return}if(be.type===\"assistant.reasoning_delta\"){lt.buffer(be);return}if(be.type===\"assistant.message\"?lt.flushMessage(be.data.messageId,!1):be.type===\"assistant.reasoning\"?lt.flushReasoning(be.data.reasoningId,!1):be.type===\"session.snapshot_rewind\"?(lt.cleanup(),O.current.clear(),F.current=!0):((be.type===\"abort\"||be.type===\"session.idle\")&&!Ra(be)||be.type===\"session.info\"&&be.data.infoType===\"model_retry\"||(be.type===\"model.call_failure\"||be."
+        },
+        {
+          "start_byte": 5185792,
+          "source": "&&this.stateById.set(t.data.messageId,\"rendered-full\")}};function Jno(e,t,n){if(e.type===\"assistant.message_delta\"&&n.messageState===\"rendered-full\")return{timeline:t,stdout:\"\",stderr:\"\"};if(n.emitText&&n.enableStreaming&&e.type===\"assistant.message_delta\")return{timeline:t,stdout:e.data.deltaContent,stderr:\"\"};let r=J8(e,t),o=\"\",s=\"\";if(n.emitText)for(let a=0;a<r.length;a++){let l=r[a],c=t[a],d=a>=t.length,u=c&&(c.type===\"tool_call_requested\"||c.type===\"group_tool_call_requested\")&&(l.type===\"tool_call_completed\"||l.type===\"group_tool_call_completed\"),p=!n.enableStreaming&"
+        },
+        {
+          "start_byte": 5185934,
+          "source": "-full\")return{timeline:t,stdout:\"\",stderr:\"\"};if(n.emitText&&n.enableStreaming&&e.type===\"assistant.message_delta\")return{timeline:t,stdout:e.data.deltaContent,stderr:\"\"};let r=J8(e,t),o=\"\",s=\"\";if(n.emitText)for(let a=0;a<r.length;a++){let l=r[a],c=t[a],d=a>=t.length,u=c&&(c.type===\"tool_call_requested\"||c.type===\"group_tool_call_requested\")&&(l.type===\"tool_call_completed\"||l.type===\"group_tool_call_completed\"),p=!n.enableStreaming&&e.type===\"assistant.message\"&&l.type===\"copilot\"&&l.id===e.data.messageId;if(!(!d&&!u&&!p))switch(l.type){case\"tool_call_completed\":case\"grou"
+        },
+        {
+          "start_byte": 4930634,
+          "source": "(m.toolCallId,{group:T,childIndex:T.timelineEntries.length-1});continue}}}break;case\"assistant.message_delta\":{let f=Sre(e);if(!f)Hsn(p,e.data.messageId,e.data.deltaContent,new Date(e.timestamp));else{let m=AKe(p,f);m&&Wsn(m,g=>Hsn(g,e.data.messageId,e.data.deltaContent,new Date(e.timestamp)))}}break;case\"tool.user_requested\":{let f=e.data.toolName===uR,m=f?dR.safeParse(e.data.arguments):void 0,g=f&&m?.success?`$ ${m.data.command}`:void 0,h={type:\"tool_call_requested\",id:`${e.id}:${e.data.toolCallId}`,timestamp:new Date(e.timestamp),callId:e.data.toolCallId,name:e.data.tool"
+        }
+      ],
+      "assistant.reasoning": [
+        {
+          "start_byte": 4904698,
+          "source": ";return}if(be.type===\"assistant.message\"?lt.flushMessage(be.data.messageId,!1):be.type===\"assistant.reasoning\"?lt.flushReasoning(be.data.reasoningId,!1):be.type===\"session.snapshot_rewind\"?(lt.cleanup(),O.current.clear(),F.current=!0):((be.type===\"abort\"||be.type===\"session.idle\")&&!Ra(be)||be.type===\"session.info\"&&be.data.infoType===\"model_retry\"||(be.type===\"model.call_failure\"||be.type===\"model.call_start\")&&!vc(be))&&lt.flushAll(!1),be.type===\"session.snapshot_rewind\"){Be.abort();let We=e.getInitialEvents();if(Dsn(We))ve=We,++xe,de=null;else{let Qe=++xe,Ne=We.then(Ze=>"
+        },
+        {
+          "start_byte": 4935687,
+          "source": "a.handoffTime),resourceGlobalId:e.data.remoteSessionId,host:e.data.host});break;case\"assistant.reasoning\":if(e.data.content){if(vc(e))break;uZr(p,e.data.reasoningId,e.data.content,new Date(e.timestamp),!1,a)}break;case\"assistant.reasoning_delta\":vc(e)||pZr(p,e.data.reasoningId,e.data.deltaContent,new Date(e.timestamp),a);break;case\"assistant.server_tool_progress\":{if(vc(e)||e.data.kind!==\"web_search\"||mZr(p)||p.some(g=>g.type===\"server_tool_use\"&&g.id.startsWith(\"server_tool_live:\"))||fZr.has(e.data.status))break;let m={type:\"server_tool_use\",id:\"server_tool_live:web_search"
+        }
+      ],
+      "assistant.reasoning_delta": [
+        {
+          "start_byte": 1259507,
+          "source": "ge\",{messageId:t.messageId,content:t.content});return;case\"reasoningDelta\":this.emitEphemeral(\"assistant.reasoning_delta\",{reasoningId:t.reasoningId,deltaContent:t.content});return;case\"peerPresence\":{this.relayState.presenceSaw(t.clientId,Date.now())&&(this.announcePresence(),this.onPresenceChange?.(this.sessionId));return}case\"peerGone\":this.relayState.presenceLeft(t.clientId),this.onPresenceChange?.(this.sessionId);return;case\"systemNotification\":this.emit(\"system.notification\",{content:t.content,kind:wvr(t.metadata)});return;case\"permissionRequested\":{this.applyPermissi"
+        },
+        {
+          "start_byte": 4904567,
+          "source": "e=null);return}if(be.type===\"assistant.message_delta\"){lt.buffer(be);return}if(be.type===\"assistant.reasoning_delta\"){lt.buffer(be);return}if(be.type===\"assistant.message\"?lt.flushMessage(be.data.messageId,!1):be.type===\"assistant.reasoning\"?lt.flushReasoning(be.data.reasoningId,!1):be.type===\"session.snapshot_rewind\"?(lt.cleanup(),O.current.clear(),F.current=!0):((be.type===\"abort\"||be.type===\"session.idle\")&&!Ra(be)||be.type===\"session.info\"&&be.data.infoType===\"model_retry\"||(be.type===\"model.call_failure\"||be.type===\"model.call_start\")&&!vc(be))&&lt.flushAll(!1),be.type"
+        },
+        {
+          "start_byte": 4935821,
+          "source": "break;uZr(p,e.data.reasoningId,e.data.content,new Date(e.timestamp),!1,a)}break;case\"assistant.reasoning_delta\":vc(e)||pZr(p,e.data.reasoningId,e.data.deltaContent,new Date(e.timestamp),a);break;case\"assistant.server_tool_progress\":{if(vc(e)||e.data.kind!==\"web_search\"||mZr(p)||p.some(g=>g.type===\"server_tool_use\"&&g.id.startsWith(\"server_tool_live:\"))||fZr.has(e.data.status))break;let m={type:\"server_tool_use\",id:\"server_tool_live:web_search\",timestamp:new Date(e.timestamp),kind:\"web_search\",title:\"Searching the web\",queries:[],provider:\"openai-responses\",failed:!1,inProgr"
+        }
+      ]
+    }
+  },
+  "kimi": {
+    "archive_sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+    "binary_sha256": "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+    "excerpts": {
+      "prompt_option": {
+        "start_byte": 139842634,
+        "end_byte": 139843534,
+        "source": ".addOption(new Option(\"-p, --prompt <prompt>\", \"Run one prompt non-interactively and print the response.\")).addOption(new Option(\"--output-format <format>\", \"Output format for prompt mode. Defaults to text.\").choices([\"text\", \"stream-json\"])).addOption(new Option(\"--skills-dir <dir>\", \"Load skills from this directory instead of auto-discovered user and project directories. Can be repeated.\").argParser((value, previous) => [...previous ?? [], value]).default([])).addOption(new Option(\"--agent <name>\", \"Agent profile to start the new session with. Custom profiles are discovered from agent directories or loaded via --agent-file. Cannot be combined with --session/--continue.\").argParser((value, previous) => {\n\t\tif (previous !== void 0) throw new InvalidArgumentError(\"--agent may only be specified once.\");\n\t\treturn value;\n\t}).conflicts(\"agentFile\")).addOption(new Option(\"--agent-file <path>\","
+      },
+      "meta_output": {
+        "start_byte": 142198545,
+        "end_byte": 142199266,
+        "source": "function writeExperimentalVersion(version, outputFormat, stdout, stderr) {\n\tif (outputFormat === \"stream-json\") {\n\t\tconst message = {\n\t\t\trole: \"meta\",\n\t\t\ttype: \"system.version\",\n\t\t\tversion\n\t\t};\n\t\tstdout.write(`${JSON.stringify(message)}\\n`);\n\t\treturn;\n\t}\n\tstderr.write(`kimi version ${version}\\n`);\n}\nfunction writeResumeHint(sessionId, outputFormat, stdout, stderr) {\n\tconst command = `kimi -r ${sessionId}`;\n\tconst content = `To resume this session: ${command}`;\n\tif (outputFormat === \"stream-json\") {\n\t\tconst message = {\n\t\t\trole: \"meta\",\n\t\t\ttype: \"session.resume_hint\",\n\t\t\tsession_id: sessionId,\n\t\t\tcommand,\n\t\t\tcontent\n\t\t};\n\t\tstdout.write(`${JSON.stringify(message)}\\n`);\n\t\treturn;\n\t}\n\tstderr.write(`${content}\\n`);\n}\n"
+      },
+      "json_writer": {
+        "start_byte": 142200331,
+        "end_byte": 142202899,
+        "source": "PromptJsonWriter = class {\n\t\tstdout;\n\t\tassistantText = \"\";\n\t\ttoolCalls = [];\n\t\tconstructor(stdout) {\n\t\t\tthis.stdout = stdout;\n\t\t}\n\t\twriteAssistantDelta(delta) {\n\t\t\tthis.assistantText += delta;\n\t\t}\n\t\twriteHookResult(event) {\n\t\t\tthis.flushAssistant();\n\t\t\tthis.writeJsonLine({\n\t\t\t\trole: \"assistant\",\n\t\t\t\tcontent: formatHookResultPlain$1(event)\n\t\t\t});\n\t\t}\n\t\twriteThinkingDelta() {}\n\t\twriteToolCall(toolCallId, name, args) {\n\t\t\tconst existing = this.toolCalls.find((toolCall) => toolCall.id === toolCallId);\n\t\t\tif (existing !== void 0) {\n\t\t\t\texisting.function.name = name;\n\t\t\t\texisting.function.arguments = stringifyJsonValue(args);\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tthis.toolCalls.push({\n\t\t\t\ttype: \"function\",\n\t\t\t\tid: toolCallId,\n\t\t\t\tfunction: {\n\t\t\t\t\tname,\n\t\t\t\t\targuments: stringifyJsonValue(args)\n\t\t\t\t}\n\t\t\t});\n\t\t}\n\t\twriteToolCallDelta(toolCallId, name, argumentsPart) {\n\t\t\tconst toolCall = this.findOrCreateToolCall(toolCallId, name ?? \"\");\n\t\t\tif (name !== void 0) toolCall.function.name = name;\n\t\t\tif (argumentsPart !== void 0) toolCall.function.arguments += argumentsPart;\n\t\t}\n\t\twriteToolResult(toolCallId, output) {\n\t\t\tthis.flushAssistant();\n\t\t\tthis.writeJsonLine({\n\t\t\t\trole: \"tool\",\n\t\t\t\ttool_call_id: toolCallId,\n\t\t\t\tcontent: stringifyToolOutput(output)\n\t\t\t});\n\t\t}\n\t\twriteRetrying(event) {\n\t\t\tconst message = {\n\t\t\t\trole: \"meta\",\n\t\t\t\ttype: \"turn.step.retrying\",\n\t\t\t\tfailed_attempt: event.failedAttempt,\n\t\t\t\tnext_attempt: event.nextAttempt,\n\t\t\t\tmax_attempts: event.maxAttempts,\n\t\t\t\tdelay_ms: event.delayMs,\n\t\t\t\terror_name: event.errorName,\n\t\t\t\terror_message: event.errorMessage,\n\t\t\t\tstatus_code: event.statusCode\n\t\t\t};\n\t\t\tthis.writeJsonLine(message);\n\t\t}\n\t\tflushAssistant() {\n\t\t\tif (this.assistantText.length === 0 && this.toolCalls.length === 0) return;\n\t\t\tconst message = {\n\t\t\t\trole: \"assistant\",\n\t\t\t\tcontent: this.assistantText.length > 0 ? this.assistantText : void 0,\n\t\t\t\ttool_calls: this.toolCalls.length > 0 ? [...this.toolCalls] : void 0\n\t\t\t};\n\t\t\tthis.writeJsonLine(message);\n\t\t\tthis.discardAssistant();\n\t\t}\n\t\tdiscardAssistant() {\n\t\t\tthis.assistantText = \"\";\n\t\t\tthis.toolCalls.length = 0;\n\t\t}\n\t\tfinish() {\n\t\t\tthis.flushAssistant();\n\t\t}\n\t\tfindOrCreateToolCall(toolCallId, name) {\n\t\t\tconst existing = this.toolCalls.find((toolCall) => toolCall.id === toolCallId);\n\t\t\tif (existing !== void 0) return existing;\n\t\t\tconst toolCall = {\n\t\t\t\ttype: \"function\",\n\t\t\t\tid: toolCallId,\n\t\t\t\tfunction: {\n\t\t\t\t\tname,\n\t\t\t\t\targuments: \"\"\n\t\t\t\t}\n\t\t\t};\n\t\t\tthis.toolCalls.push(toolCall);\n\t\t\treturn toolCall;\n\t\t}\n\t\twriteJsonLine(message) {\n\t\t\tthis.stdout.write(`${JSON.stringify(message)}\\n`);\n\t\t}\n\t};"
+      },
+      "prompt_entry": {
+        "start_byte": 142205430,
+        "end_byte": 142206730,
+        "source": "async function runV2Print(opts, version, io = {}) {\n\tconst startedAt = Date.now();\n\tconst stdout = io.stdout ?? process.stdout;\n\tconst stderr = io.stderr ?? process.stderr;\n\tconst promptProcess = io.process ?? process;\n\tconst outputFormat = resolveOutputFormat(opts);\n\tconst workDir = process.cwd();\n\twriteExperimentalVersion(version, outputFormat, stdout, stderr);\n\tconst homeDir = resolveKimiHome();\n\tlet firstLaunch = false;\n\tconst deviceId = createKimiDeviceId(homeDir, { onFirstLaunch: () => {\n\t\tfirstLaunch = true;\n\t} });\n\tconst logging = resolveLoggingConfig({\n\t\thomeDir,\n\t\tenv: process.env\n\t});\n\tconst identity = createKimiCodeHostIdentity(version);\n\tconst { app } = bootstrap$1({\n\t\thomeDir,\n\t\tclientIdentity: identity,\n\t\targs: {\n\t\t\trequestHeaders: createKimiDefaultHeaders({\n\t\t\t\thomeDir,\n\t\t\t\t...identity\n\t\t\t}),\n\t\t\tnonInteractive: true,\n\t\t\tskillDirs: opts.skillsDirs,\n\t\t\tagentFiles: opts.agentFiles\n\t\t}\n\t}, [...logSeed(logging)]);\n\tconst auth = app.accessor.get(IOAuthToolkit);\n\tconst configService = app.accessor.get(IConfigService);\n\tawait configService.ready;\n\tawait applyPrintModeConfigDefaults(configService);\n\tconst defaultModel = configService.get(\"defaultModel\") ?? void 0;\n\tlet configTelemetryEnabled = true;\n\ttry {\n\t\tconfigTelemetryEnabled = configService.get(\"telemetry\") !== false"
+      },
+      "prompt_success_resume": {
+        "start_byte": 142209610,
+        "end_byte": 142210560,
+        "source": "const goalCreate = parseHeadlessGoalCreate(opts.prompt);\n\t\tif (goalCreate !== void 0) await runNativeGoal(app, resolved.session, resolved.agent, goalCreate, resolved.goalModel, outputFormat, stdout, stderr);\n\t\telse await runNativeTurn(app, resolved.session, resolved.agent, opts.prompt, outputFormat, stdout, stderr);\n\t\twriteResumeHint(resolved.session.id, outputFormat, stdout, stderr);\n\t\ttelemetryService.withContext({ session_id: resolved.session.id }).track2(\"exit\", { duration_ms: Date.now() - startedAt });\n\t} finally {\n\t\tawait cleanup();\n\t}\n}\nasync function resolveNativeSession(app, opts, workDir, defaultModel, stderr) {\n\tconst sessions = app.accessor.get(ISessionManager);\n\tconst index = app.accessor.get(ISessionIndex);\n\tlet agentProfileName = opts.agent;\n\tconst agentFile = opts.agentFiles[0];\n\tif (agentProfileName === void 0 && agentFile !== void 0) {\n\t\tconst agentFilePath = resolveAgentPath(agentFile, workDir, app.accessor.get(IBoots"
+      },
+      "turn_runner": {
+        "start_byte": 142215885,
+        "end_byte": 142218615,
+        "source": "async function runNativeTurn(app, session, agent, prompt, outputFormat, stdout, stderr) {\n\tconst writer = outputFormat === \"stream-json\" ? new PromptJsonWriter(stdout) : new PromptTranscriptWriter(stdout, stderr);\n\tawait agent.accessor.get(IAuthSummaryService).ensureReady();\n\tconst turnEndings = createPrintTurnEndings();\n\tconst subscription = agent.accessor.get(IEventBus).subscribe((event) => {\n\t\tdispatchNativeEvent(writer, event, stderr);\n\t\tif (event.type === \"turn.ended\") turnEndings.push(event);\n\t});\n\ttry {\n\t\tconst loop = agent.accessor.get(IAgentLoopService);\n\t\tconst { id } = loop.submit({\n\t\t\tmessage: {\n\t\t\t\trole: \"user\",\n\t\t\t\tcontent: [{\n\t\t\t\t\ttype: \"text\",\n\t\t\t\t\ttext: prompt\n\t\t\t\t}]\n\t\t\t},\n\t\t\tmeta: {\n\t\t\t\torigin: { kind: \"user\" },\n\t\t\t\ttracked: true\n\t\t\t}\n\t\t});\n\t\tconst handle = loop.promptHandle(id);\n\t\tconst turn = await handle.launched;\n\t\tif (turn === void 0) {\n\t\t\twriter.finish();\n\t\t\tconst completion = await handle.completion;\n\t\t\tthrow new Error(completion.state === \"blocked\" ? \"Prompt hook blocked the request.\" : \"Prompt turn could not be started\");\n\t\t}\n\t\tconst result = await turn.result;\n\t\twriter.flushAssistant();\n\t\tif (result.type === \"completed\") {\n\t\t\tconst skipTurnId = turn.id;\n\t\t\tif (skipTurnId === void 0) throw new Error(\"Prompt turn ended before it started\");\n\t\t\tconst configService = app.accessor.get(IConfigService);\n\t\t\tconst taskConfig = resolveAgentTaskConfig(configService);\n\t\t\tconst goalService = agent.accessor.get(IAgentGoalService);\n\t\t\tconst cronService = agent.accessor.get(IAgentCronService);\n\t\t\ttry {\n\t\t\t\tawait applyPrintBackgroundPolicy({\n\t\t\t\t\tmode: resolvePrintBackgroundMode(configService),\n\t\t\t\t\tceilingS: taskConfig?.printWaitCeilingS ?? PRINT_WAIT_CEILING_S_DEFAULT,\n\t\t\t\t\tmaxTurns: taskConfig?.printMaxTurns ?? 1e5,\n\t\t\t\t\tcountPending: () => countPendingBackgroundTasks(session),\n\t\t\t\t\tdrain: () => drainBackgroundTasks(session, taskConfig?.printWaitCeilingS),\n\t\t\t\t\tturnEndings,\n\t\t\t\t\tskipTurnId,\n\t\t\t\t\twarn: (message) => stderr.write(`Warning: ${message}\\n`),\n\t\t\t\t\tnow: () => Date.now(),\n\t\t\t\t\tgoalActive: () => goalService.getGoal().goal?.status === \"active\",\n\t\t\t\t\tcronNextFireAt: () => cronService.getNextFireTime(),\n\t\t\t\t\tturnActive: () => loop.snapshot().state === \"running\"\n\t\t\t\t});\n\t\t\t} catch (error) {\n\t\t\t\tif (error instanceof PrintSteeredTurnFailedError) {\n\t\t\t\t\twriter.finish();\n\t\t\t\t\tthrow error;\n\t\t\t\t}\n\t\t\t\tstderr.write(`Warning: print background policy failed: ${error instanceof Error ? error.message : String(error)}\\n`);\n\t\t\t}\n\t\t\twriter.finish();\n\t\t\treturn;\n\t\t}\n\t\twriter.finish();\n\t\tthrow new Error(formatNativeTurnFailure(result));\n\t} catch (error) {\n\t\twriter.finish();\n\t\tthrow error instanceof Error ? error : new Error(String(error));\n\t} finally {\n\t\tsubscription.dispose();\n\t}\n}\n"
+      },
+      "event_dispatch": {
+        "start_byte": 142219666,
+        "end_byte": 142220812,
+        "source": "function dispatchNativeEvent(writer, event, stderr) {\n\tswitch (event.type) {\n\t\tcase \"turn.step.started\":\n\t\tcase \"turn.step.interrupted\":\n\t\t\twriter.flushAssistant();\n\t\t\treturn;\n\t\tcase \"turn.step.retrying\":\n\t\t\twriter.discardAssistant();\n\t\t\twriter.writeRetrying(event);\n\t\t\treturn;\n\t\tcase \"assistant.delta\":\n\t\t\twriter.writeAssistantDelta(event.delta);\n\t\t\treturn;\n\t\tcase \"hook.result\":\n\t\t\twriter.writeHookResult(event);\n\t\t\treturn;\n\t\tcase \"thinking.delta\":\n\t\t\twriter.writeThinkingDelta(event.delta);\n\t\t\treturn;\n\t\tcase \"tool.call.started\": {\n\t\t\tconst started = event;\n\t\t\twriter.writeToolCall(started.toolCallId, started.name, started.args);\n\t\t\treturn;\n\t\t}\n\t\tcase \"tool.call.delta\": {\n\t\t\tconst delta = event;\n\t\t\twriter.writeToolCallDelta(delta.toolCallId, delta.name, delta.argumentsPart);\n\t\t\treturn;\n\t\t}\n\t\tcase \"tool.result\": {\n\t\t\tconst result = event;\n\t\t\twriter.writeToolResult(result.toolCallId, result.output);\n\t\t\treturn;\n\t\t}\n\t\tcase \"tool.progress\": {\n\t\t\tconst progress = event.update;\n\t\t\tif (progress.text !== void 0 && progress.text.length > 0) stderr.write(progress.text.endsWith(\"\\n\") ? progress.text : `${progress.text}\\n`);\n\t\t\treturn;\n\t\t}\n\t}\n}\n"
+      },
+      "main_failure_exit": {
+        "start_byte": 143031209,
+        "end_byte": 143032309,
+        "source": "handleMainCommand(opts, version).then(async (outcome) => {\n\t\t\tif (outcome.headlessCompleted) await finalizeHeadlessRun(process, [process.stdout, process.stderr], () => Number(process.exitCode) || 0);\n\t\t}).catch(async (error) => {\n\t\t\tprocess.exitCode = 1;\n\t\t\tconst operation = opts.prompt !== void 0 ? \"run prompt\" : \"start shell\";\n\t\t\tawait logStartupFailure(operation, error);\n\t\t\tprocess.stderr.write(formatStartupError(error, { operation }));\n\t\t\tprocess.stderr.write(`See log: ${resolveGlobalLogPath(resolveKimiHome())}\\n`);\n\t\t\tprocess.exit(1);\n\t\t});\n\t}, (migrateOptions) => {\n\t\thandleMigrateCommand(version, migrateOptions).catch(async (error) => {\n\t\t\tawait logStartupFailure(\"run migration\", error);\n\t\t\tprocess.stderr.write(formatStartupError(error, { operation: \"run migration\" }));\n\t\t\tprocess.stderr.write(`See log: ${resolveGlobalLogPath(resolveKimiHome())}\\n`);\n\t\t\tprocess.exit(1);\n\t\t});\n\t}, (entry, args) => {\n\t\trunPluginNodeEntry(entry, args).catch(async (error) => {\n\t\t\tawait logStartupFailure(\"run plugin node entry\", error);\n\t\t\tprocess.stderr.write(`${error instanceof Error ? error.messa"
+      }
+    }
+  },
+  "limits": [
+    "Kimi emits no separate successful final JSON event. Original process exit0 plus one text-bearing assistant envelope is required; multiple text envelopes are ambiguous under strict EXTRACT unless a later capture establishes a safe rule.",
+    "Kimi hook.result is formatted into role assistant/content and has no source marker. Its configuration must disable/admit no hooks at launch; captures remain required.",
+    "Kimi writer emits no model id. Copilot result emits no guaranteed model id. Do not invent identity or quota facts.",
+    "Both official signed-in capture corpora remain open."
+  ]
+}

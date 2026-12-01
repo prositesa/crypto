@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-SCOPE-PIN-XB",
+ "head": "c2b4d27536fe6961b22a46ca310bc997558fc34c",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T06:03:29.985094+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63192,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 68.7,
+   "tail": "{\"files\": 2800, \"directories\": 213, \"skipped\": 0}",
+   "files": 2800,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 58
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

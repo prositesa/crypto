@@ -1,0 +1,360 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen tests/unit/brain/test_login_corpus.py
+FFFFFF.................................................................. [ 54%]
+.FFFF..........F...........FFFF..........F..................             [100%]
+=================================== FAILURES ===================================
+_______________ test_a_password_prompt_is_always_seen[Password:] _______________
+tests/unit/brain/test_cli_parsers.py:1111: in test_a_password_prompt_is_always_seen
+    assert extract_login(prompt, CLAUDE_SPEC).password_prompt
+E   assert False
+E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt
+E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('Password:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+____ test_a_password_prompt_is_always_seen[Enter your passphrase for key:] _____
+tests/unit/brain/test_cli_parsers.py:1111: in test_a_password_prompt_is_always_seen
+    assert extract_login(prompt, CLAUDE_SPEC).password_prompt
+E   assert False
+E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt
+E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('Enter your passphrase for key:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+_________ test_a_password_prompt_is_always_seen[PASSWORD for trader:] __________
+tests/unit/brain/test_cli_parsers.py:1111: in test_a_password_prompt_is_always_seen
+    assert extract_login(prompt, CLAUDE_SPEC).password_prompt
+E   assert False
+E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt
+E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('PASSWORD for trader:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+_ test_a_password_prompt_is_always_seen[\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631:] _
+tests/unit/brain/test_cli_parsers.py:1111: in test_a_password_prompt_is_always_seen
+    assert extract_login(prompt, CLAUDE_SPEC).password_prompt
+E   assert False
+E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt
+E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+_ test_a_password_prompt_is_always_seen[\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631] _
+tests/unit/brain/test_cli_parsers.py:1111: in test_a_password_prompt_is_always_seen
+    assert extract_login(prompt, CLAUDE_SPEC).password_prompt
+E   assert False
+E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt
+E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+________ test_a_password_prompt_is_always_seen[\x1b[1mPassword\x1b[0m:] ________
+tests/unit/brain/test_cli_parsers.py:1111: in test_a_password_prompt_is_always_seen
+    assert extract_login(prompt, CLAUDE_SPEC).password_prompt
+E   assert False
+E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt
+E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\x1b[1mPassword\x1b[0m:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+____ test_every_cell_gives_the_view_it_names[agy_cli/l11-english-pw-prompt] ____
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+____ test_every_cell_gives_the_view_it_names[agy_cli/l12-passphrase-prompt] ____
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+_ test_every_cell_gives_the_view_it_names[agy_cli/l13-arabic-kalimat-al-murur] _
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+_ test_every_cell_gives_the_view_it_names[agy_cli/l14-arabic-kalimat-al-sirr] __
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+____ test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt] _____
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+__ test_every_cell_gives_the_view_it_names[claude_cli/l11-english-pw-prompt] ___
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+__ test_every_cell_gives_the_view_it_names[claude_cli/l12-passphrase-prompt] ___
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+_ test_every_cell_gives_the_view_it_names[claude_cli/l13-arabic-kalimat-al-murur] _
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+_ test_every_cell_gives_the_view_it_names[claude_cli/l14-arabic-kalimat-al-sirr] _
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+___ test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt] ___
+tests/unit/brain/test_login_corpus.py:220: in test_every_cell_gives_the_view_it_names
+    assert _view_fields(view) == cell.expect
+E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E     
+E     Common items:
+E     {'paste_prompt': False,
+E      'refusal': None,
+E      'refused_host': None,
+E      'success': False,
+E      'token_shaped': False,
+E      'url_ok': False}
+E     Differing items:
+E     {'password_prompt': False} != {'password_prompt': True}
+E     
+E     Full diff:
+E       {
+E           'url_ok': False,
+E           'refusal': None,
+E           'refused_host': None,
+E           'paste_prompt': False,
+E     -     'password_prompt': True,
+E     ?                        ^^^
+E     +     'password_prompt': False,
+E     ?                        ^^^^
+E           'token_shaped': False,
+E           'success': False,
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631:]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\x1b[1mPassword\x1b[0m:]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l11-english-pw-prompt]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l12-passphrase-prompt]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l13-arabic-kalimat-al-murur]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l14-arabic-kalimat-al-sirr]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l11-english-pw-prompt]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l12-passphrase-prompt]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l13-arabic-kalimat-al-murur]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l14-arabic-kalimat-al-sirr]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]
+16 failed, 116 passed in 1.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T06:07:55.538762+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86632, "steps": {"snapshot": {"exit": 0, "seconds": 58.7, "tail": "{\"files\": 2771, \"directories\": 206, \"skipped\": 0}", "files": 2771, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 16, "passed": 116}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]", "kind": "failed", "fingerprint": "ce4515199c578b7fc5a63178a30c37995666f677b2ae34fe8b1f5fc93587d701", "lines": ["E   assert False", "E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt", "E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('Password:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=Non"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]", "kind": "failed", "fingerprint": "41c3a1dd6abde0219b07c493f72d69a7f48b53418660d8387e199d78074563a2", "lines": ["E   assert False", "E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt", "E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('Enter your passphrase for key:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]", "kind": "failed", "fingerprint": "1b086e9c130bad6f318f7f2589dc5816018897953e1bbe837c3db1b2216df1f1", "lines": ["E   assert False", "E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt", "E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('PASSWORD for trader:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]", "kind": "failed", "fingerprint": "a64228ae8c28a9d8c73ec80ede852834e405811cf5daca388b433efee6e320e3", "lines": ["E   assert False", "E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt", "E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]", "kind": "failed", "fingerprint": "4ea7db07841ecd3b81cc0105805e7d3823dff7b3c423d82017a58d55bc36806d", "lines": ["E   assert False", "E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt", "E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), versio"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\x1b[1mPassword\\x1b[0m:]", "kind": "failed", "fingerprint": "65dbe002dd72c6a4084005b550af0345ef729a0466ec445705e37e26dd777b9a", "lines": ["E   assert False", "E    +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt", "E    +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\\x1b[1mPassword\\x1b[0m:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', t"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l11-english-pw-prompt]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l12-passphrase-prompt]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l13-arabic-kalimat-al-murur]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l14-arabic-kalimat-al-sirr]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l11-english-pw-prompt]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l12-passphrase-prompt]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l13-arabic-kalimat-al-murur]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l14-arabic-kalimat-al-sirr]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]", "kind": "failed", "fingerprint": "456e1108292410d56eb91d22e0918e0faaf7391170618c7e6262d71b1726d149", "lines": ["E   AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E     Common items:", "E     {'paste_prompt': False,", "E      'refusal': None,", "E      'refused_host': None,", "E      'success': False,", "E      'token_shaped': False,", "E      'url_ok': False}", "E     Differing items:", "E     {'password_prompt': False} != {'password_prompt': True}", "E", "E     Full diff:", "E       {", "E           'url_ok': False,", "E           'refusal': None,", "E           'refused_host': None,", "E           'paste_prompt': False,", "E     -     'password_prompt': True,", "E     ?                        ^^^", "E     +     'password_prompt': False,", "E     ?                        ^^^^", "E           'token_shaped': False,", "E           'success': False,", "E       }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631:]
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631]
+  - failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\x1b[1mPassword\x1b[0m:]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l11-english-pw-prompt]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l12-passphrase-prompt]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l13-arabic-kalimat-al-murur]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l14-arabic-kalimat-al-sirr]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l11-english-pw-prompt]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l12-passphrase-prompt]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l13-arabic-kalimat-al-murur]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l14-arabic-kalimat-al-sirr]
+  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]
+RED DIAG-P7-M68-50799B-MUTANT-XB: pytest-B: 17 finding(s)

@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-RETIRE-9393DD-XA",
+ "label": "QUAL-P7-RETIRE-9393DD-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P7-RETIRE-9393DD-XA",
+  "--",
+  "tests/unit/deploy/test_brain_spawn_helper.py",
+  "tests/unit/deploy/test_brain_status_cancel_native.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T06:14:31Z",
+  "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "a83d06fdc6bff33b6d9c7651bc840507720e3f5a60ab0113184c13648f9bea49"
+ },
+ "after": {
+  "utc": "2026-12-01T06:15:20Z",
+  "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "a83d06fdc6bff33b6d9c7651bc840507720e3f5a60ab0113184c13648f9bea49"
+ },
+ "scope": {
+  "base": "18766041e48895a4926ea62e6d2e846add0c06c7",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "pregate_stdout_sha256": "6b3e9b6da619485c011e3244b246e276601a1836a77d53eac434f51ce280769a",
+   "source_head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+   "source_tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-RETIRE-9393DD-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 738428
+}

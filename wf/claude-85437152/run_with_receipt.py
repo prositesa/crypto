@@ -24,6 +24,12 @@ from typing import Any
 CANON = Path("C:/Users/NSDAA/CRYPTO")
 PREGATE = CANON / "_wf/claude-85437152/pregate.py"
 ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
+NATIVE_CASE_TARGET = "test2"
+NATIVE_CASE_QUALIFICATIONS = {
+    "brain-cli-approved-installed": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
+    "brain-b6-composed": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
+    "brain-b6-signin-ttl": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
+}
 
 
 class ReceiptRefusedError(RuntimeError):
@@ -296,6 +302,13 @@ def command_leg(args: list[str]) -> str:
     return leg
 
 
+def native_case_args(label: str, case: str) -> list[str]:
+    return [
+        "router-pytest", "--leg", "B", "--label", label,
+        "--target", NATIVE_CASE_TARGET, "--root-control", case,
+    ]
+
+
 def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any], *, revision: str | None = None) -> dict[str, Any]:
     """Validate the approved final native batch as a union, never a partial qualification.
 
@@ -430,6 +443,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     native_batch: dict[str, Any] | None = None,
     batch_part: int | None = None,
     final_delta: dict[str, Any] | None = None,
+    native_case: str | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run one child to terminal; interrupted/uncertain children retain their marker and lock."""
     valid_label(label)
@@ -446,9 +460,23 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     receipt_path = receipts / f"{label}.json"
     if present(receipt_path) or any(p.name.startswith(label + ".") for p in receipts.iterdir()):
         raise ReceiptRefusedError("LABEL_USED: preserve previous receipts; use a fresh run label")
+    if native_case is not None:
+        if (
+            native_case not in NATIVE_CASE_QUALIFICATIONS
+            or args != native_case_args(label, native_case)
+            or diagnostic
+            or native_batch is not None
+            or batch_part is not None
+            or final_delta is not None
+            or pre is None
+            or expected is None
+        ):
+            raise ReceiptRefusedError("NATIVE_CASE: exact frozen pre-gate and closed B/test2 argv required")
+        if present(CANON / ".cache/linux-gate" / label):
+            raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
     scope = None
     if args and args[0] in ("pytest", "router-pytest") and not diagnostic:
-        leg = command_leg(args)
+        leg = "B" if native_case is not None else command_leg(args)
         against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
         if pre is None:
             pre = subprocess.run(
@@ -471,7 +499,17 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
                 "PREGATE: official pre-gate was not GREEN; raw output preserved"
             )
         native = args[0] == "router-pytest"
-        if final_delta is not None:
+        if native_case is not None:
+            scope = {
+                "base": against,
+                "leg": leg,
+                "target": NATIVE_CASE_TARGET,
+                "native_case": native_case,
+                "qualification": "NATIVE_CASE_ONLY",
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+            }
+        elif final_delta is not None:
             if native_batch is not None or expected is None:
                 raise ReceiptRefusedError("FINAL_DELTA: explicit original frozen/pre-gate context required")
             # Reuse this invocation's one shared-validator result. No registry or
@@ -500,15 +538,16 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
         else:
             required, plan = scope_plan(wt, pre.stdout, leg, native=native)
             checked_scope(args, required, native=native)
-        scope = {
-            "base": against,
-            "delta": delta is not None,
-            "leg": leg,
-            "required": required,
-            "scope_plan": plan,
-            "platform": "native" if native else "x86",
-            "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
-        }
+        if native_case is None:
+            scope = {
+                "base": against,
+                "delta": delta is not None,
+                "leg": leg,
+                "required": required,
+                "scope_plan": plan,
+                "platform": "native" if native else "x86",
+                "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
+            }
         if final_delta is not None:
             scope["qualification"] = "FINAL_DELTA_MEMBER_ONLY"
             scope["final_delta_baseline_sha256"] = member["baseline"]["sha256"]

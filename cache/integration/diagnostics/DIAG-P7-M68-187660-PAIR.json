@@ -1,0 +1,67 @@
+{
+  "status": "M68_KILLED",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "scope": "Linux x86_64 leg B",
+  "selectors": [
+    "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen",
+    "tests/unit/brain/test_login_corpus.py"
+  ],
+  "baseline": "18766041e48895a4926ea62e6d2e846add0c06c7",
+  "mutant": "50799bf79d37950e39e4aefaac7c7f486929b551",
+  "mutation_patch_sha256": "ecc95ca7148700f705ad78b84f198fb170d204bc117e080e7133fafae03b84db",
+  "same_git_blobs": {
+    "tests/unit/brain/test_cli_parsers.py": "6b8d667875b956fce9d78b7a1f54dbebd03d1f82",
+    "tests/unit/brain/test_login_corpus.py": "f142ccb6f503937359033cb7f326bfbb195392cb",
+    "scripts/linux_gate.py": "d5a2cb697821633d360ef4c510fcc5abbe9e8930"
+  },
+  "results": [
+    {
+      "label": "DIAG-P7-M68-187660-BASE-XB",
+      "verdict": "GREEN",
+      "head": "18766041e48895a4926ea62e6d2e846add0c06c7",
+      "tree": "d7a7491d73ebc498cfec78bca0aeba1d70249909",
+      "report": {
+        "passed": 132
+      },
+      "failing_nodes": [],
+      "workflow_sha256": "fcac6d72c77ecc5ae0343acc88b0c541373c9b74d1b983cdf4e4d9dc8d409c0b",
+      "runner_summary_sha256": "a786d321b65a3d85793207e67a29b81a0b5ee12cf45357860bd86d19e501f4dc",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M68-187660-BASE-XB.zip",
+      "archive_sha256": "02d25c8a8a5afb97223a1f760068452000481f5233171b2fada05aea95d464d1",
+      "owned_worktree_removed": true
+    },
+    {
+      "label": "DIAG-P7-M68-50799B-MUTANT-XB",
+      "verdict": "RED",
+      "head": "50799bf79d37950e39e4aefaac7c7f486929b551",
+      "tree": "09aec3d17abc38780675794477dd7f7bfd0b7195",
+      "report": {
+        "failed": 16,
+        "passed": 116
+      },
+      "failing_nodes": [
+        "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]",
+        "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]",
+        "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]",
+        "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]",
+        "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]",
+        "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\x1b[1mPassword\\x1b[0m:]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l11-english-pw-prompt]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l12-passphrase-prompt]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l13-arabic-kalimat-al-murur]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l14-arabic-kalimat-al-sirr]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l11-english-pw-prompt]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l12-passphrase-prompt]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l13-arabic-kalimat-al-murur]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l14-arabic-kalimat-al-sirr]",
+        "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]"
+      ],
+      "workflow_sha256": "22ffa5dbb85347f5c4643e7170c26ef3c3ee291d4c4f172ff8455f8b7949db73",
+      "runner_summary_sha256": "4e1df252a84b39d12acf0b69a1ba494361d7411a37f11c4ea742fccf6a8e6dd8",
+      "archive": ".cache/integration/run-logs/DIAG-P7-M68-50799B-MUTANT-XB.zip",
+      "archive_sha256": "369d84e500e16449870e153a961212a4db74de476a3a50a74c4ee2a99c61a650",
+      "owned_worktree_removed": true
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
+qualify.py SOURCE LABEL --leg B --target test2 --native-case CASE [--focused-proof LABEL ...]
 Append --join-native-batch to join an already completed pending batch, without tests.
 Native DIAG additionally requires --target test|test2|test3 --router-reason TEXT.
 Use a fresh label for every leg/batch. The explicit approved native batch alone
@@ -34,6 +35,7 @@ if _spec is None or _spec.loader is None:
 receipt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(receipt)
 CANON = receipt.CANON
+NATIVE_COURIER_PAYLOADS = ("payload.tar.gz", "router-pack.tar.gz")
 
 
 def options(argv: list[str] | None = None) -> argparse.Namespace:
@@ -52,11 +54,30 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--router-reason", default="")
     parser.add_argument("--native-batch", type=Path, help="approved exact-head Phase 5 final native manifest")
     parser.add_argument("--join-native-batch", action="store_true", help="join a completed native batch to its later whole x86 receipt, without launching tests")
+    parser.add_argument("--native-case", choices=tuple(receipt.NATIVE_CASE_QUALIFICATIONS), help="one closed Phase 7 native component")
+    parser.add_argument("--focused-proof", action="append", default=[], metavar="LABEL", help="same-head x86 focused qualification for the approved vendor install")
     values = list(sys.argv[1:] if argv is None else argv)
     split = values.index("--") if "--" in values else len(values)
     args = parser.parse_args(values[:split])
     args.selectors = values[split + 1 :]
     receipt.valid_label(args.label)
+    if args.native_case is not None and (
+        args.leg != "B"
+        or args.target != receipt.NATIVE_CASE_TARGET
+        or split != len(values)
+        or args.diagnostic
+        or args.router_reason
+        or args.show_passing_output
+        or args.native_batch
+        or args.join_native_batch
+        or args.final_delta
+        or args.join_final_delta
+    ):
+        parser.error("native case requires a separate closed B/test2 run without pytest args")
+    if args.focused_proof and args.native_case != "brain-cli-approved-installed":
+        parser.error("focused proof labels apply only to the approved vendor install")
+    for label in args.focused_proof:
+        receipt.valid_label(label)
     if args.final_delta or args.join_final_delta:
         if args.diagnostic or args.native_batch or args.join_native_batch or args.selectors or args.router_reason or args.show_passing_output:
             parser.error("final delta is exclusive of DIAG/native-batch/manual selectors")
@@ -122,7 +143,7 @@ def run_logged(
     )
 
 
-def collected_logs(root: Path, prefix: str) -> dict[str, Path]:
+def collected_logs(root: Path, prefix: str, *, omit_courier_payloads: bool = False) -> dict[str, Path]:
     files: dict[str, Path] = {}
 
     def walk_error(error: OSError) -> None:
@@ -139,19 +160,29 @@ def collected_logs(root: Path, prefix: str) -> dict[str, Path]:
                 raise RuntimeError("linked log path refused")
         for name in names:
             path = Path(directory) / name
+            if omit_courier_payloads and path.parent.name == "courier" and name in NATIVE_COURIER_PAYLOADS:
+                continue
+            if omit_courier_payloads and not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode):
+                raise RuntimeError("nonregular log path refused")
             files[f"{prefix}/{path.relative_to(root).as_posix()}"] = path
     return files
 
 
-def archive_logs(output: Path, frozen: Path, label: str, member_labels: list[str] | None = None) -> tuple[Path, str]:
+def archive_logs(
+    output: Path, frozen: Path, label: str, member_labels: list[str] | None = None,
+    *, native_logs: Path | None = None, native_summary_sha256: str | None = None,
+    include_receipts: bool = True,
+) -> tuple[Path, str]:
     """Reuse the finish_run/consolidation byte-readback and source-recheck discipline."""
     files = collected_logs(output, "workflow")
     labels = [label, *(member_labels or [])]
     for member in labels:
         prefix = "linux-gate" if member == label else f"linux-gate/{member}"
         files.update(collected_logs(frozen / ".cache/linux-gate" / member, prefix))
+    if native_logs is not None:
+        files.update(collected_logs(native_logs, f"native-case/{native_logs.name}", omit_courier_payloads=True))
     receipts = CANON / ".cache/integration/receipts"
-    for path in receipts.iterdir() if receipt.present(receipts) else ():
+    for path in receipts.iterdir() if include_receipts and receipt.present(receipts) else ():
         if not any(path.name.startswith(member + ".") for member in labels):
             continue
         if path.is_symlink() or path.is_junction():
@@ -164,6 +195,10 @@ def archive_logs(output: Path, frozen: Path, label: str, member_labels: list[str
         raise RuntimeError("archive destination outside canonical workspace")
     destination.parent.mkdir(parents=True, exist_ok=True)
     before = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in files.items()}
+    if native_logs is not None and native_summary_sha256 is not None and (
+        before.get(f"native-case/{native_logs.name}/summary.json") != native_summary_sha256
+    ):
+        raise RuntimeError("native summary changed after terminal validation")
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as saved:
         for name, path in files.items():
             saved.write(path, name)
@@ -223,6 +258,172 @@ def terminal_summary(frozen: Path, args: argparse.Namespace, run: dict[str, Any]
     if args.target != "x86":
         return summary.get("complete") is True and summary.get("router", {}).get("removed") is True
     return True
+
+
+def canonical_native_logs(label: str) -> Path:
+    root = CANON / ".cache/linux-gate"
+    logs = root / label
+    if root.is_symlink() or root.is_junction() or not logs.resolve().is_relative_to(CANON.resolve()):
+        raise RuntimeError("native case logs must stay in the canonical cache")
+    return logs
+
+
+def retire_native_courier(run_dir: Path) -> None:
+    """Retire only the two transport files of the just archived native run."""
+    courier = run_dir / "courier"
+    if not receipt.present(courier):
+        return
+    if (
+        not courier.resolve().is_relative_to((CANON / ".cache/linux-gate").resolve())
+        or any(p.is_symlink() or p.is_junction() or not p.is_dir() for p in (run_dir.parent, run_dir, courier))
+    ):
+        raise RuntimeError("native courier cleanup path is not the owned run")
+    for name in NATIVE_COURIER_PAYLOADS:
+        path = courier / name
+        if not receipt.present(path):
+            continue
+        if not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode):
+            raise RuntimeError("native courier cleanup refused a nonregular file")
+        path.unlink()
+        if receipt.present(path):
+            raise RuntimeError("native courier cleanup was not proven")
+
+
+def native_case_terminal(run_dir: Path, args: argparse.Namespace, run: dict[str, Any]) -> tuple[str, bool, str | None]:
+    unproven = "NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN", False, None
+    path = run_dir / "summary.json"
+    if (
+        path.is_symlink() or path.is_junction() or not path.is_file()
+        or run.get("state") != "TERMINAL"
+        or run.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+    ):
+        return unproven
+    raw = path.read_bytes()
+    summary = json.loads(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    target = summary.get("target", {})
+    if (
+        target.get("name") != receipt.NATIVE_CASE_TARGET
+        or target.get("hostname") != "trader-test2"
+        or target.get("host") != "root@172.31.0.4"
+        or summary.get("pytest_leg_accepted") is not False
+        or summary.get("phase_accepted") is not False
+    ):
+        return unproven
+    if (
+        run["exit"] != 0 and summary.get("verdict") == "INFRA"
+        and summary.get("qualification") == "UNQUALIFIED"
+        and summary.get("native_case") == args.native_case
+        and summary.get("head") == run["before"]["head"]
+    ):
+        return "NATIVE_CASE_INFRA", False, digest
+    verdict = "GREEN" if run["exit"] == 0 else "RED"
+    control = summary.get("root_control") or {}
+    inputs = summary.get("pack", {}).get("role_inputs", {})
+    before = run["before"]
+    if (
+        not run.get("result_lines")
+        or not run["result_lines"][-1].startswith(f"{verdict} {args.label}: {args.native_case} component only;")
+        or summary.get("verdict") != verdict
+        or summary.get("complete") is not True
+        or summary.get("namespace_removed") is not True
+        or control.get("case") != args.native_case
+        or control.get("source_head") != before["head"]
+        or control.get("source_before_after_held") is not True
+        or inputs.get("head") != before["head"]
+        or inputs.get("current_producer", {}).get("tree") != before["tree"]
+        or summary.get("qualification") != (
+            receipt.NATIVE_CASE_QUALIFICATIONS[args.native_case] if verdict == "GREEN" else "UNQUALIFIED"
+        )
+    ):
+        return unproven
+    return f"NATIVE_CASE_{verdict}", True, digest
+
+
+def install_focused_proof(
+    frozen: Path, before: dict[str, Any], pre: subprocess.CompletedProcess[str], labels: list[str],
+) -> dict[str, dict[str, str]]:
+    required = {leg: receipt.scope_plan(frozen, pre.stdout, leg)[0] for leg in ("A", "B")}
+    established: dict[str, dict[str, str]] = {}
+    cache = CANON / ".cache/integration"
+    for label in labels:
+        proof = cache / "qualifications" / label / "result.json"
+        saved = cache / "run-logs" / f"{label}.zip"
+        for path in (proof, saved):
+            if (
+                path.is_symlink() or path.is_junction() or not path.is_file()
+                or not path.resolve().is_relative_to(cache.resolve())
+            ):
+                raise receipt.ReceiptRefusedError(f"NATIVE_CASE: missing canonical focused evidence for {label}")
+        result = json.loads(proof.read_text(encoding="utf-8"))
+        leg = result.get("leg")
+        if (
+            result.get("label") != label
+            or result.get("target") != "x86"
+            or result.get("head") != before["head"]
+            or leg not in required or leg in established
+            or result.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+            or result.get("exit") != 0
+            or not receipt.unchanged(before, result.get("before", {}))
+        ):
+            raise receipt.ReceiptRefusedError(f"NATIVE_CASE: {label} is not matching same-head x86 focused evidence")
+        with saved.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != result.get("archive_sha256"):
+            raise receipt.ReceiptRefusedError(f"NATIVE_CASE: focused archive changed for {label}")
+        if result.get("status") == "GREEN":
+            with zipfile.ZipFile(saved) as archive:
+                record = json.loads(archive.read(f"receipts/{label}.json"))
+            argv = record.get("command", [])
+            if (
+                argv[:7] != ["scripts/linux_gate.py", "pytest", "--leg", leg, "--label", label, "--"]
+                or record.get("state") != "TERMINAL" or record.get("exit") != 0
+                or record.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+                or not receipt.unchanged(before, record.get("before", {}))
+                or not receipt.unchanged(before, record.get("after", {}))
+                or record.get("scope", {}).get("qualification") is not None
+            ):
+                raise receipt.ReceiptRefusedError(f"NATIVE_CASE: {label} lacks an ordinary GREEN x86 receipt")
+            if required[leg]:
+                receipt.checked_scope(argv[1:], required[leg])
+        elif not (leg == "A" and not required[leg] and result.get("status") == "NOT_REQUIRED"):
+            raise receipt.ReceiptRefusedError(f"NATIVE_CASE: {label} is not GREEN focused evidence")
+        established[leg] = {"label": label, "archive_sha256": digest}
+    missing = {"B", *(leg for leg, paths in required.items() if paths)} - established.keys()
+    if missing:
+        raise receipt.ReceiptRefusedError(
+            "NATIVE_CASE: approved install needs same-head focused x86 proof for " + "/".join(sorted(missing))
+        )
+    return established
+
+
+def native_case(
+    frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str],
+    base: str, output: Path, logs: Path, data: dict[str, Any],
+) -> tuple[int, bool]:
+    if args.native_case == "brain-cli-approved-installed":
+        data["focused_proofs"] = install_focused_proof(frozen, before, pre, args.focused_proof)
+    data.update(status="NATIVE_CASE_RUNNING", leg_launched="POSSIBLE_UNTIL_RECEIPT")
+    receipt.write_json(output / "source.json", data)
+    code, run = receipt.run_receipted(
+        frozen, args.label, receipt.native_case_args(args.label, args.native_case),
+        delta=base, pre=pre, expected=before, native_case=args.native_case,
+    )
+    data.update(
+        receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"),
+        gate_exit=run["exit"], leg_launched=True,
+    )
+    dirs = list(logs.glob("run-*"))
+    if len(dirs) != 1 or logs.is_symlink() or logs.is_junction() or any(
+        p.is_symlink() or p.is_junction() or not p.is_dir() or not re.fullmatch(r"run-[0-9]+", p.name)
+        for p in dirs
+    ):
+        data["status"] = "NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
+        return 3, False
+    run_dir = dirs[0]
+    data["native_run"] = run_dir.name
+    data["status"], can_remove, data["native_summary_sha256"] = native_case_terminal(run_dir, args, run)
+    return (code if can_remove else 3), can_remove
 
 
 def batch_join(data: dict[str, Any]) -> int:
@@ -435,6 +636,17 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         receipt.write_json(output / "result.json", data)
         print(json.dumps(data))
         return code
+    native_logs = canonical_native_logs(args.label) if args.native_case else None
+    if native_logs is not None and any(
+        receipt.present(path) for path in (
+            native_logs,
+            output,
+            CANON / ".cache/integration/diagnostics" / args.label,
+            CANON / ".cache/integration/run-logs" / f"{args.label}.zip",
+            CANON / ".cache/integration/receipts" / f"{args.label}.json",
+        )
+    ):
+        raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous native case evidence")
     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
     if args.diagnostic:
         return diagnostic(args, source, output)
@@ -469,6 +681,11 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         "owner_pid": os.getpid(),
         "receipt": str(output / "source.json"),
     }
+    if native_logs is not None:
+        data.update(
+            native_case=args.native_case, qualification="NATIVE_CASE_ONLY",
+            pytest_leg_accepted=False, phase_accepted=False,
+        )
     receipt.write_json(output / "source.json", data)
     created, can_remove, code = False, False, 3
     try:
@@ -503,6 +720,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
                 if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
                     raise RuntimeError("missing official pre-gate GREEN marker")
                 code, can_remove = native_batch(frozen, args, before, pre, base, output, data)
+            elif native_logs is not None:
+                if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+                    raise RuntimeError("missing official pre-gate GREEN marker")
+                code, can_remove = native_case(frozen, args, before, pre, base, output, native_logs, data)
             else:
                 code, can_remove = focused_leg(frozen, args, before, pre, base, output, data)
         data["after"] = receipt.ident(frozen)
@@ -537,9 +758,18 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         labels = [args.label + "-" + p["name"] for p in data.get("native_batch_plan", {}).get("parts", []) if receipt.present(frozen / ".cache/linux-gate" / (args.label + "-" + p["name"]) / "receipt.json")]
         if data.get("final_delta_tools"):
             labels.append(data["final_delta_tools"]["label"])
-        archive, digest = archive_logs(output, frozen, args.label, labels)
+        native_run_dir = native_logs / data["native_run"] if native_logs is not None and "native_run" in data else None
+        archive, digest = archive_logs(
+            output, frozen, args.label, labels,
+            native_logs=native_run_dir,
+            native_summary_sha256=data.get("native_summary_sha256"),
+            include_receipts=native_logs is None or data["leg_launched"] is True,
+        )
         data.update(archive=str(archive), archive_sha256=digest)
         if created and can_remove:
+            if native_run_dir is not None:
+                retire_native_courier(native_run_dir)
+                data["native_courier_retired"] = True
             cleanup(frozen, parent, source, before)
             data["worktree_removed"] = True
         else:
@@ -549,6 +779,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         data.update(worktree_removed=False, preservation_error=f"{type(exc).__name__}: {exc}")
         if args.native_batch:
             data["status"] = "BATCH_PRESERVATION_UNPROVEN"
+        elif native_logs is not None:
+            data["status"] = "NATIVE_CASE_PRESERVATION_UNPROVEN"
         code = 3
     data["exit"] = code
     receipt.write_json(output / "result.json", data)

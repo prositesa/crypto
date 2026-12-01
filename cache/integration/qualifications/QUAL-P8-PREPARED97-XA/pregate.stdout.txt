@@ -1,0 +1,18 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base c2b4d27536fe6961b22a46ca310bc997558fc34c merge-base c2b4d2753, HEAD 97df4d0d0, 10 changed files (8 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-97df4d0d08-mkzf9ppv
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=97df4d0d08
+PREGATE RED:
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:69 pytest.raises(match='^MODEL_NOT_APPROVED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:92 pytest.raises(match='^MODEL_PIN$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:133 pytest.raises(match='^DEADLINE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:137 pytest.raises(match='^CANCELLED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:106 pytest.raises(match='^SOURCE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:122 pytest.raises(match='^SOURCE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:221 pytest.raises(match='^STORE_BUSY$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:252 pytest.raises(match='^IO$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:281 pytest.raises(match='^IO$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:355 pytest.raises(match='^CANCELLED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/deploy/test_ollama_model_store.py:421 pytest.raises(match='^IO$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead

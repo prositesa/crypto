@@ -475,7 +475,7 @@ def _param_direction(payload: ParamChange, specs: tuple[ParamSpec, ...]) -> Dire
     if p.old == p.new:
         result = Direction.NEUTRAL
     elif spec is None:
-        result = Direction.LOOSEN
+        result = Direction.NEUTRAL
     elif p.new > p.old or spec.direction_when_raised is Direction.NEUTRAL:
         result = spec.direction_when_raised
     else:
@@ -520,7 +520,7 @@ def classify_change(
         result = (
             Direction.NEUTRAL
             if checked.old == checked.new
-            else register.get(checked.slot, Direction.LOOSEN)
+            else register.get(checked.slot, Direction.NEUTRAL)
         )
         if type(result) is not Direction:
             raise TypeError("direction register contains native Direction values")

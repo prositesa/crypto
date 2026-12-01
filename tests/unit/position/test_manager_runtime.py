@@ -503,6 +503,146 @@ def test_execution_progress_can_commit_while_submit_waits_and_late_ack_cannot_er
     asyncio.run(scenario())
 
 
+class _PausedRisk(_Risk):
+    """The same Risk evaluation pauses while a real concurrent observation is journalled."""
+
+    def __init__(self, journal: _Journal) -> None:
+        super().__init__(journal)
+        self.entered = asyncio.Event()
+        self.resume = asyncio.Event()
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await super().evaluate(intent)
+        self.entered.set()
+        await self.resume.wait()
+        return answer
+
+
+@pytest.mark.parametrize("observation", ["flat", "partial", "guard"])
+def test_current_position_and_guard_observations_during_risk_prevent_the_old_send(
+    observation: str,
+) -> None:
+    async def scenario() -> None:
+        clock, journal = _Clock(), _Journal()
+        risk, execution = _PausedRisk(journal), _Execution(journal)
+        manager = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=execution,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        await manager.open(_trade())
+        deciding = asyncio.create_task(manager.handle(_event()))
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await risk.entered.wait()
+                if observation == "guard":
+                    latest = await manager.handle(
+                        _event(sequence=1, kind=EventKind.PROTECTION_MISSING, mark="100")
+                    )
+                else:
+                    latest = await manager.filled(
+                        TRADE_ID,
+                        sequence=1,
+                        event_ref="fill:during-risk",
+                        quantity=D(10) if observation == "flat" else D(3),
+                    )
+                risk.resume.set()
+                result = await deciding
+        finally:
+            risk.resume.set()
+            if not deciding.done():
+                deciding.cancel()
+            await asyncio.gather(deciding, return_exceptions=True)
+        assert execution.calls == []
+        assert len(risk.calls) == 1
+        assert result == manager.snapshot(TRADE_ID)
+        assert result.event_sequence == latest.event_sequence == 1
+        assert result.remaining_quantity == latest.remaining_quantity
+        assert result.state.hard_deadline_ns == latest.state.hard_deadline_ns
+        if observation == "flat":
+            # filled() preserves the last open state at flat, so a version comparison alone
+            # cannot prevent this old send. The closed fact itself must be rechecked.
+            assert result.state.state_ver == latest.state.state_ver == 0
+            assert result.closed
+            assert result.pending == ()
+            assert result.completed_ids == (risk.calls[0].intent_id,)
+        else:
+            assert result.pending == latest.pending
+            assert result.completed_ids == ()
+            assert result.availability is latest.availability
+
+    asyncio.run(scenario())
+
+
+class _PausedStatus(_Execution):
+    """One status read returns an old NOT_SENT after a newer completion is committed."""
+
+    def __init__(self, journal: _Journal) -> None:
+        super().__init__(journal)
+        self.entered = asyncio.Event()
+        self.resume = asyncio.Event()
+        self.status_calls = 0
+
+    async def status(self, intent_id: str) -> ExecutionProgress:
+        self.status_calls += 1
+        self.entered.set()
+        await self.resume.wait()
+        return await super().status(intent_id)
+
+
+def test_concurrent_recovery_has_one_status_attempt_and_keeps_a_newer_completion() -> None:
+    async def scenario() -> None:
+        clock, journal = _Clock(), _Journal()
+        risk, execution = _Risk(journal), _PausedStatus(journal)
+        manager = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=execution,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        await manager.open(_trade())
+        execution.lost = True
+        with pytest.raises(OSError, match="lost response"):
+            await manager.handle(_event())
+        intent_id = execution.calls[0].intent.intent_id
+        execution.lost = False
+        execution.reply = ExecutionProgress(
+            intent_id=intent_id, sequence=1, state=DispatchState.NOT_SENT
+        )
+        recovering = asyncio.create_task(manager.recover(TRADE_ID))
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await execution.entered.wait()
+                await manager.recover(TRADE_ID)
+                assert execution.status_calls == 1
+                completed = await manager.progress(
+                    TRADE_ID,
+                    ExecutionProgress(
+                        intent_id=intent_id,
+                        sequence=2,
+                        state=DispatchState.COMPLETED,
+                        confirmed_stop=D("100.27"),
+                    ),
+                )
+                execution.resume.set()
+                result = await recovering
+        finally:
+            execution.resume.set()
+            if not recovering.done():
+                recovering.cancel()
+            await asyncio.gather(recovering, return_exceptions=True)
+        assert result == completed == manager.snapshot(TRADE_ID)
+        assert result.pending == ()
+        assert result.completed_ids == (intent_id,)
+        assert len(execution.calls) == len(risk.calls) == 1
+        assert execution.queries == [intent_id]
+
+    asyncio.run(scenario())
+
+
 def test_exchange_clock_deadline_fires_on_tick_and_pending_close_is_unique() -> None:
     async def scenario() -> None:
         manager, clock, _, execution, _ = _runtime()

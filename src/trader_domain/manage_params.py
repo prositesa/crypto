@@ -10,15 +10,16 @@ Filled in: Phase 11 (AR-P-11), task OP15, the binding ``manage_vocab`` and ``man
     open ("the parameters are plain frozen dataclasses until OP15 binds them to the LE2
     ParamSpecs").
 
-Every one of the fourteen ``manage.*`` keys of the OP16 table is in exactly one of three closed
-tables here, with its plan default:
+Each of the thirteen retained ``manage.*`` keys is in exactly one of three closed tables,
+with its approved default. The closing K19 amendment removes ``manage.cluster.auto_reduce``:
 
 * ``MANAGE_PARAM_SPECS``: the tunables that HAVE a closed range, so a ParamSpec can be declared.
 * ``MANAGE_FIXED_NUMBERS``: the numeric keys for which neither the plan nor a ``manage_vocab``
   validator gives a closed range. A ParamSpec needs a finite ``lo`` and ``hi``; inventing one
   would be a guess, so these stay fixed at the plan default until the rules designer states a
   range. They are NOT tunable through LE2.
-* ``MANAGE_FIXED_FLAGS``: the three booleans. A ParamSpec is numeric; a flag is not a ParamSpec.
+* ``MANAGE_FIXED_FLAGS``: the two retained booleans. A ParamSpec is numeric; a flag is not a
+  ParamSpec.
 
 Where each ParamSpec field comes from (``MANAGE_SPEC_SOURCES`` records it per key):
 
@@ -80,7 +81,7 @@ from trader_domain.manage_vocab import (
 )
 
 # ---------------------------------------------------------------------------------------------
-# The fourteen keys of the OP16 table, in its order
+# The retained OP16 keys, in table order after the closing K19 amendment
 # ---------------------------------------------------------------------------------------------
 
 KEY_BE_R: Final = "manage.be_r"
@@ -95,7 +96,6 @@ KEY_FUNDING_PHI_HARD: Final = "manage.funding.phi_hard"
 KEY_FUNDING_PHI: Final = "manage.funding.phi"
 KEY_TRADFI_PRE_CLOSE_S: Final = "manage.tradfi.pre_close_s"
 KEY_TRADFI_WEEKEND_HOLD: Final = "manage.tradfi.weekend_hold"
-KEY_CLUSTER_AUTO_REDUCE: Final = "manage.cluster.auto_reduce"
 KEY_BTC_SHOCK_BE: Final = "manage.btc_shock_be"
 
 MANAGE_KEYS: Final = (
@@ -111,10 +111,9 @@ MANAGE_KEYS: Final = (
     KEY_FUNDING_PHI,
     KEY_TRADFI_PRE_CLOSE_S,
     KEY_TRADFI_WEEKEND_HOLD,
-    KEY_CLUSTER_AUTO_REDUCE,
     KEY_BTC_SHOCK_BE,
 )
-"""The OP16 "Keys" table, row by row (pinned)."""
+"""The retained OP16 "Keys" rows after K19 removes automatic cluster reduction."""
 
 
 class SpecSource(StrEnum):
@@ -213,12 +212,11 @@ the interval is the manager's ``stop_interval_ns`` argument). Fixed at the OP16 
 MANAGE_FIXED_FLAGS: Final[Mapping[str, bool]] = MappingProxyType(
     {
         KEY_TRADFI_WEEKEND_HOLD: False,
-        KEY_CLUSTER_AUTO_REDUCE: False,
         KEY_BTC_SHOCK_BE: True,
     }
 )
-"""The booleans of the OP16 table: not tunable. ``manage.cluster.auto_reduce`` is a HUMAN switch
-(Q7); nothing here can set it."""
+"""The retained OP16 flags, not tunable. K19 removes the old cluster-reduction switch;
+cluster drift still requests review and permitted break-even protection under P4's entry limits."""
 
 
 # ---------------------------------------------------------------------------------------------

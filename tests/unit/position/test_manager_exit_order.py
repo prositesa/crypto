@@ -294,11 +294,10 @@ class _ResentWithoutStatus(PositionManager):
     """Mutant: recover resends every pending request without reading its status first."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                record = await self._submit(record, old.command.intent.intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            record = await self._submit(record, old.command.intent.intent_id)
+        return deepcopy(record)
 
 
 class _OnlyCancelRebased(PositionManager):
@@ -928,12 +927,13 @@ def test_handle_ends_the_fallback_stop_after_a_full_close_and_writes_nothing_aft
     _golden_fallback_stop_ends_after_a_full_close(PositionManager)
 
 
-def test_mutant_only_rebasing_the_cancel_turns_the_full_close_golden_red() -> None:
-    """The lane head submits the fallback stop as journalled at version 0 after the CLOSE closed
-    the record at version 1: a request reaches the port after flat (the strict port refuses it
-    stale)."""
-    with pytest.raises(AssertionError, match=AFTER_FLAT):
-        _golden_fallback_stop_ends_after_a_full_close(_OnlyCancelRebased)
+def test_submit_closed_guard_also_stops_a_handle_with_old_cancel_only_rebasing() -> None:
+    """The pre-submit closed check now also blocks this old send-order helper after flat.
+
+    Restoring the old helper alone is equivalent behind that real guard, not a mutation kill.
+    The independent concurrent-full-fill control exercises the closed check during Risk I/O.
+    """
+    _golden_fallback_stop_ends_after_a_full_close(_OnlyCancelRebased)
 
 
 # ---------------------------------------------------------------------------------------------

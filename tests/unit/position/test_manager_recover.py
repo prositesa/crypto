@@ -257,53 +257,50 @@ class _StaleExitDropped(PositionManager):
     """Mutant: the recover before PP-8, which ends a stale NOT_SENT exit by version."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                intent_id = old.command.intent.intent_id
-                progress = await self._execution.status(intent_id)
-                if progress.state is DispatchState.NOT_SENT:
-                    if old.command.state_ver != record.state.state_ver or record.closed:
-                        record = self._apply(record, progress)
-                    elif record.availability is ExecutionAvailability.ACTIVE:
-                        record = await self._submit(record, intent_id)
-                else:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            intent_id = old.command.intent.intent_id
+            progress = await self._execution.status(intent_id)
+            if progress.state is DispatchState.NOT_SENT:
+                if old.command.state_ver != record.state.state_ver or record.closed:
+                    record = self._apply(record, progress)
+                elif record.availability is ExecutionAvailability.ACTIVE:
+                    record = await self._submit(record, intent_id)
+            else:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+        return deepcopy(record)
 
 
 class _ExitBeforeProtection(PositionManager):
     """Mutant: a stale exit is re-prepared and sent where it is read, before later stops."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                intent_id = old.command.intent.intent_id
-                progress = await self._execution.status(intent_id)
-                stale = old.command.state_ver != record.state.state_ver
-                if progress.state is not DispatchState.NOT_SENT:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-                elif stale and old.command.step.action in EXITS and not record.closed:
-                    record, again = self._requeued(record, [(old, progress)])
-                    for again_id in again:
-                        record = await self._submit(record, again_id)
-                elif stale or record.closed:
-                    record = self._apply(record, progress)
-                else:
-                    record = await self._submit(record, intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            intent_id = old.command.intent.intent_id
+            progress = await self._execution.status(intent_id)
+            stale = old.command.state_ver != record.state.state_ver
+            if progress.state is not DispatchState.NOT_SENT:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+            elif stale and old.command.step.action in EXITS and not record.closed:
+                record, again = self._requeued(record, [(old, progress)])
+                for again_id in again:
+                    record = await self._submit(record, again_id)
+            elif stale or record.closed:
+                record = self._apply(record, progress)
+            else:
+                record = await self._submit(record, intent_id)
+        return deepcopy(record)
 
 
 class _ResentWithoutStatus(PositionManager):
     """Mutant: recover resends every pending request without reading its status first."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                record = await self._submit(record, old.command.intent.intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            record = await self._submit(record, old.command.intent.intent_id)
+        return deepcopy(record)
 
 
 class _StaleCancelDropped(PositionManager):
@@ -338,32 +335,31 @@ class _GroupedRecover(PositionManager):
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
         fates = manager_module._UnsentFate
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            stale: list[Unsent] = []
-            for old in tuple(record.pending):
-                intent_id = old.command.intent.intent_id
-                progress = await self._execution.status(intent_id)
-                if progress.intent_id != intent_id:
-                    raise ValueError("status answered a different intent")
-                if progress.state is not DispatchState.NOT_SENT:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-                    continue
-                manager_module._check_never_sent(old, progress)
-                fate = self._unsent_fate(record, old)
-                if fate is fates.REPREPARE:
-                    stale.append((old, progress))
-                elif fate is fates.END:
-                    record = self._apply(record, progress)
-                elif record.availability is ExecutionAvailability.ACTIVE:
-                    record = await self._submit(record, intent_id)
-            for group in manager_module._by_decision(stale):
-                exits = [item for item in group if item[0].command.step.action is not CANCEL_ENTRY]
-                cancels = [item for item in group if item[0].command.step.action is CANCEL_ENTRY]
-                for part in (cancels, exits) if self.cancel_first else (exits, cancels):
-                    if part:
-                        record = await self._reprepared(record, part)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        stale: list[Unsent] = []
+        for old in tuple(record.pending):
+            intent_id = old.command.intent.intent_id
+            progress = await self._execution.status(intent_id)
+            if progress.intent_id != intent_id:
+                raise ValueError("status answered a different intent")
+            if progress.state is not DispatchState.NOT_SENT:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+                continue
+            manager_module._check_never_sent(old, progress)
+            fate = self._unsent_fate(record, old)
+            if fate is fates.REPREPARE:
+                stale.append((old, progress))
+            elif fate is fates.END:
+                record = self._apply(record, progress)
+            elif record.availability is ExecutionAvailability.ACTIVE:
+                record = await self._submit(record, intent_id)
+        for group in manager_module._by_decision(stale):
+            exits = [item for item in group if item[0].command.step.action is not CANCEL_ENTRY]
+            cancels = [item for item in group if item[0].command.step.action is CANCEL_ENTRY]
+            for part in (cancels, exits) if self.cancel_first else (exits, cancels):
+                if part:
+                    record = await self._reprepared(record, part)
+        return deepcopy(record)
 
 
 class _CancelBeforeClose(_GroupedRecover):
@@ -817,13 +813,23 @@ def _golden_guard_holds_the_reprepared_exit() -> None:
         assert venue.statuses == [stop_id, stranded_id]
         assert _ids(venue.submits) == [stop_id]
         assert venue.writes == []
-        (successor,) = result.pending
+        protective, successor = result.pending
+        assert [item.command.step.action for item in result.pending] == [TIGHTEN_STOP, REDUCE]
+        assert all(item.state is DispatchState.PREPARED for item in result.pending)
+        assert all(item.command.state_ver == 1 for item in result.pending)
+        assert protective.command.step == stop.command.step
+        assert protective.command.intent.intent_id != stop_id
+        assert protective.command.event_ref == stop.command.event_ref
         assert _exit_ids(journal) == [stranded_id, successor.command.intent.intent_id]
-        assert successor.state is DispatchState.PREPARED
         assert successor.command.step == reduction.command.step
-        assert successor.command.state_ver == 1
+        assert successor.command.event_ref == reduction.command.event_ref
+        swap = _first_holding(journal, protective.command.intent.intent_id)
+        assert swap == _first_holding(journal, successor.command.intent.intent_id)
+        assert swap.pending == result.pending
         assert result.availability is ExecutionAvailability.EMERGENCY
         assert result.completed_ids == (stop_id, stranded_id)
+        assert result.remaining_quantity == held.remaining_quantity
+        assert result.state.hard_deadline_ns == SHORTER_NS
 
     asyncio.run(scenario())
 

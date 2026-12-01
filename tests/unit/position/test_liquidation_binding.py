@@ -1,33 +1,24 @@
-"""OP15 PM-1 bound to Phase 4's liquidation function, and the recompute after funding (M10-43).
+"""OP15 PM-1 consumes Phase 4's liquidation result and recomputes after funding (M10-43).
 
-The standard trade is the long of ``support`` (entry 100.00, stop 98.00, 10 units, tick 0.01) on
-a SYNTHETIC USD-M table (tier 1: notional below 50 000, maintenance rate 1 %, cum 0; tier 2: to
-250 000, 2 %, cum 500) with Phase 4's B = 3, so PM-1's buffer is ``3 x 2.00 = 6.00``. Expected
-prices are written out by hand from Binance's isolated USD-M formula and checked against
-``_liquidation_oracle`` here (plain rationals in the formula's documented form, rounded by
-``divmod``; plan law L10) and the restore levels against ``oracle.restore``:
+The standard trade is the long of ``support`` (entry 100.00, stop 98.00, 10 units, tick 0.01)
+on a SYNTHETIC USD-M tier table. Phase 4's B = 3 binds PM-1's buffer to 6.00. Expected prices
+and stop levels below are independent literal goldens; this file contains no second liquidation
+formula or restore oracle, as the closing P11/OP15-LIQ-ORACLE amendment requires.
 
-* long, wallet 100: ``(1000 - 100) / 9.9 = 90.909...`` -> 90.91; the stop is 7.09 beyond it;
-* long, wallet 89.2: exactly 92.00, the stop exactly 6.00 beyond it (the boundary);
-* long, wallet 89 (a funding payment of 11): ``911 / 9.9 = 92.0202...`` -> 92.03, 5.97 beyond;
-* short (stop 102.00), wallet 100: ``1100 / 10.1 = 108.9108...`` -> 108.91; wallet 90.8: exactly
-  108.00; wallet 90 (a payment of 10): ``1090 / 10.1 = 107.9207...`` -> 107.92.
-
-Mutations killed here: M10-43 (no liquidation recompute after funding: the stale variant of
-``test_m10_43_...`` turns its check RED), a second buffer law (``test_the_buffer_is_phase_4s...``
-compares PM-1 with ``risk_cash.margin_buffer_ok`` and a variant without B disagrees), a second
-price formula (the spy test: the facts carry what Phase 4's function returned, nothing else).
+The injection control proves the exact Phase 4 result is consumed unchanged. A delegating
+recorder also proves the actual P4 function is called again with the settled wallet after
+funding, including a zero change. The M10-43 stale-reading mutant fails those same funding
+checks. The existing buffer-law control compares the binding with P4's own public rule and
+rejects a variant that drops B. No real exchange observation is claimed.
 """
 
 from collections.abc import Callable
 from dataclasses import replace
 from decimal import Decimal
-from fractions import Fraction
 from typing import Any
 
 import pytest
 
-from tests.unit.position import oracle
 from tests.unit.position.support import (
     ENTRY,
     QUANTITY,
@@ -110,21 +101,6 @@ def _inputs(side: PositionDirection = LONG, wallet: str = "100", **changes: Any)
     return replace(base, **changes)
 
 
-def _liquidation_oracle(
-    side: PositionDirection, wallet: str, *, quantity: str, rate: str, cum: str, tick: Decimal
-) -> Decimal:
-    """Binance's isolated USD-M price in its documented form, ``(WB + cum - side Q EP) / (Q MMR -
-    side Q)``, in plain rationals, then the neighbouring tick toward the entry by ``divmod``."""
-    sign = 1 if side is LONG else -1
-    size = Fraction(D(quantity))
-    exact = (Fraction(D(wallet)) + Fraction(D(cum)) - sign * size * Fraction(ENTRY)) / (
-        size * Fraction(D(rate)) - sign * size
-    )
-    whole, rest = divmod(exact, Fraction(tick))
-    ticks = whole + 1 if rest and side is LONG else whole
-    return D(ticks) * tick
-
-
 def _decide(
     profile: ExitProfile, facts: ManageFacts, reading: LiquidationReading
 ) -> ManageDecision:
@@ -164,21 +140,14 @@ def test_the_facts_carry_phase_4s_price_and_b_stop_distances(
     assert reading.estimate.status is LiquidationStatus.PRICE
     assert reading.estimate.tier_index == 0
     assert reading.facts == LiquidationFacts(price=D(price), buffer=BUFFER)
-    assert D(price) == _liquidation_oracle(
-        side, wallet, quantity="10", rate="0.01", cum="0", tick=TICK
-    )
     assert not reading.immediate
 
 
 def test_a_larger_position_is_priced_on_its_own_tier() -> None:
-    """600 units are a notional of 60 000 (tier 2: 2 %, cum 500): ``(60000 - 6000 - 500) / 588 =
-    90.986...`` -> 90.99, a price Phase 4's tier search finds and nothing here could."""
+    """The binding carries P4's literal tier-2 result for a 600-unit position unchanged."""
     reading = liquidation_reading(_inputs(wallet="6000", quantity=D("600.000")))
     assert reading.estimate.tier_index == 1
     assert reading.facts == LiquidationFacts(price=D("90.99"), buffer=BUFFER)
-    assert D("90.99") == _liquidation_oracle(
-        LONG, "6000", quantity="600", rate="0.02", cum="500", tick=TICK
-    )
 
 
 def test_the_facts_are_exactly_what_the_injected_function_returns(
@@ -217,6 +186,28 @@ def test_the_facts_are_exactly_what_the_injected_function_returns(
             },
         )
     ]
+
+
+def test_each_funding_settlement_calls_the_actual_p4_function_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real P4 call follows both a payment and a zero-delta settlement."""
+    phase_4 = manage_liquidation.liquidation_price
+    wallets: list[Decimal] = []
+
+    def recorder(table: BracketTable, **arguments: Any) -> LiquidationEstimate:
+        wallets.append(arguments["wallet"])
+        return phase_4(table, **arguments)
+
+    monkeypatch.setattr(manage_liquidation, "liquidation_price", recorder)
+    inputs = _inputs()
+    before = liquidation_reading(inputs)
+    paid = liquidation_after_funding(inputs, wallet_delta=D(-11))
+    unchanged = liquidation_after_funding(paid.inputs, wallet_delta=D(0))
+    assert wallets == [D(100), D(89), D(89)]
+    assert before.facts == LiquidationFacts(price=D("90.91"), buffer=BUFFER)
+    assert paid.reading.facts == LiquidationFacts(price=D("92.03"), buffer=BUFFER)
+    assert unchanged.reading.facts == LiquidationFacts(price=D("92.03"), buffer=BUFFER)
 
 
 def _buffer_law(*, side: PositionDirection, stop: Decimal) -> Decimal:
@@ -284,9 +275,6 @@ def test_the_stop_exactly_at_the_buffer_holds_and_one_tick_inside_is_restored(
         ManageAction.TIGHTEN_STOP,
         ManageReason.LIQUIDATION_BUFFER,
         D(restored),
-    )
-    assert Fraction(D(restored)) == oracle.restore(
-        Fraction(D(price)), Fraction(BUFFER), Fraction(TICK), long=side is LONG
     )
 
 
@@ -399,10 +387,6 @@ def test_a_funding_payment_that_moves_the_liquidation_price_tightens_or_closes(
     _funding_moves_the_stop(
         liquidation_after_funding, side, paid=paid, price=price, mark=mark, expected=expected
     )
-    if expected[0] is ManageAction.TIGHTEN_STOP:
-        assert Fraction(expected[1]) == oracle.restore(
-            Fraction(D(price)), Fraction(BUFFER), Fraction(TICK), long=side is LONG
-        )
 
 
 @pytest.mark.parametrize(("side", "paid", "price", "mark", "expected"), FUNDING_ROWS)
@@ -430,12 +414,9 @@ def test_a_settlement_changes_the_wallet_only_and_exactly() -> None:
     untouched = liquidation_after_funding(before, wallet_delta=D(0))
     assert untouched.inputs == before
     assert untouched.reading == liquidation_reading(before)
-    # funding received moves the liquidation price away: (1000 - 111) / 9.9 = 89.79...
+    # funding received carries P4's literal 89.80 result
     received = liquidation_after_funding(before, wallet_delta=D(11))
     assert received.reading.facts == LiquidationFacts(price=D("89.80"), buffer=BUFFER)
-    assert D("89.80") == _liquidation_oracle(
-        LONG, "111", quantity="10", rate="0.01", cum="0", tick=TICK
-    )
     # a second settlement starts from the first one's inputs
     twice = liquidation_after_funding(
         liquidation_after_funding(before, wallet_delta=D(-5)).inputs, wallet_delta=D(-6)

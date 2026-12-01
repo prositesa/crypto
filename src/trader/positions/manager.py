@@ -433,6 +433,8 @@ class PositionManager:
 
     stop_interval_ns is the existing manage.trail.min_interval_s supplied by the
     composition root (converted to ns). No new product default is invented here.
+    Synchronous journal compare-and-swap owns mutations between await points. Actual Task
+    ownership bounds each external intent attempt; no lock is held across journal or venue I/O.
     """
 
     def __init__(
@@ -450,10 +452,37 @@ class PositionManager:
         self._execution = execution
         self._journal = journal
         self._stop_interval_ns = stop_interval_ns
-        self._locks: dict[str, asyncio.Lock] = {}
+        self._attempts: dict[str, asyncio.Task[object]] = {}
 
-    def _lock(self, trade_ref: str) -> asyncio.Lock:
-        return self._locks.setdefault(trade_ref, asyncio.Lock())
+    def _claim(self, intent_id: str) -> asyncio.Task[object] | None:
+        """Own one actual external attempt; journal CAS owns every durable mutation.
+
+        There is no await between checking and publishing the owner on the runtime's loop.
+        Another invocation leaves the request pending instead of waiting on an I/O-held lock.
+        Progress/fill/ownership observations can therefore commit while the attempt runs.
+        """
+        owner = asyncio.current_task()
+        if owner is None:
+            raise RuntimeError("a management attempt requires its actual Task")
+        if intent_id in self._attempts:
+            return None
+        self._attempts[intent_id] = owner
+        return owner
+
+    def _release(self, intent_id: str, owner: asyncio.Task[object]) -> None:
+        if self._attempts.get(intent_id) is not owner:
+            raise RuntimeError("a management attempt lost its actual owner")
+        del self._attempts[intent_id]
+
+    @staticmethod
+    def _pending(record: ManagementRecord, intent_id: str) -> PendingAction | None:
+        """A current pending request, or its retained completion; absence is never fabricated."""
+        found = next(
+            (item for item in record.pending if item.command.intent.intent_id == intent_id), None
+        )
+        if found is None and intent_id not in record.completed_ids:
+            raise ValueError("management request has no journalled lifetime")
+        return found
 
     def _load(self, trade_ref: str) -> ManagementRecord:
         record = self._journal.load(trade_ref)
@@ -495,94 +524,92 @@ class PositionManager:
     async def open(self, trade: ManagedTrade) -> ManagementRecord:
         """Journal the actual first fill and freeze its profile exactly once."""
         trade = deepcopy(replace(trade))
-        async with self._lock(trade.trade_ref):
-            old = self._journal.load(trade.trade_ref)
-            if old is not None:
-                if old.trade != trade:
-                    raise ValueError("a trade id cannot adopt a different frozen entry profile")
-                return deepcopy(old)
-            now = self._clock.corrected_utc_ns()
-            _whole(now, "exchange time")
-            if trade.fill_ns > now:
-                raise ValueError("a first fill cannot be in the future")
-            record = ManagementRecord(
-                trade=trade,
-                state=start_state(trade.profile, fill_ns=trade.fill_ns),
-                last_clock_ns=now,
-            )
-            self._journal.commit(None, deepcopy(record))
-            return deepcopy(record)
+        old = self._journal.load(trade.trade_ref)
+        if old is not None:
+            if old.trade != trade:
+                raise ValueError("a trade id cannot adopt a different frozen entry profile")
+            return deepcopy(old)
+        now = self._clock.corrected_utc_ns()
+        _whole(now, "exchange time")
+        if trade.fill_ns > now:
+            raise ValueError("a first fill cannot be in the future")
+        record = ManagementRecord(
+            trade=trade,
+            state=start_state(trade.profile, fill_ns=trade.fill_ns),
+            last_clock_ns=now,
+        )
+        self._journal.commit(None, deepcopy(record))
+        return deepcopy(record)
 
     async def handle(self, event: ManagementEvent) -> ManagementRecord:
         """Evaluate code plus an optional review, persist, then dispatch through P5."""
         event = deepcopy(replace(event))
-        async with self._lock(event.trade_ref):
-            record = self._load(event.trade_ref)
-            if event.sequence <= record.event_sequence or record.closed:
-                return deepcopy(record)
-            now = self._clock.corrected_utc_ns()
-            _whole(now, "exchange time")
-            if now < record.last_clock_ns or event.facts.now_ns > now:
-                raise ValueError("regressed exchange clock or future market facts")
-            if event.expected_state_ver != record.state.state_ver:
-                raise ValueError("a management event belongs to an old position version")
-            funding = event.facts.funding
-            model = record.trade.funding_model
-            expected = FundingFacts if model is FundingModel.DISCRETE else ContinuousFundingFacts
-            if funding is not None and type(funding) is not expected:
-                raise ValueError("continuous hourly/discrete facts mismatch observed funding model")
-            if model is FundingModel.CONTINUOUS_HOURLY:
-                if event.kind is not EventKind.FUNDING:
-                    funding = None
-                elif funding is None:
-                    funding = ContinuousFundingFacts(
-                        adverse_paid_since_entry_usd=None,
-                        adverse_unrealised_usd=None,
-                        hourly=None,
-                        caps=None,
-                        published_ns=None,
-                        next_publication_ns=None,
-                    )
-            facts = replace(
-                event.facts,
-                now_ns=now,
-                bar_closed=event.kind is EventKind.CLOSED_BAR,
-                funding=funding,
-            )
-            with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
-                state = observe_mark(record.state, record.trade.profile, mark=facts.mark, at_ns=now)
-                availability = event.availability
-                if event.kind in {EventKind.PROTECTION_MISSING, EventKind.STOP_TRIGGERED}:
-                    availability = ExecutionAvailability.EMERGENCY
-                decision = None
-                commands: list[PendingAction] = []
-                if availability is ExecutionAvailability.ACTIVE:
-                    decision = manage_merge(
-                        decide_manage(record.trade.profile, state, facts, record.trade.filters),
-                        event.review,
-                        profile=record.trade.profile,
-                        state=state,
-                        facts=facts,
-                        filters=record.trade.filters,
-                    )
-                    commands = self._prepare(record, state, event, decision, now)
-            record = self._save(
-                record,
-                replace(
-                    record,
-                    state=state,
-                    event_sequence=event.sequence,
-                    event_ref=event.event_ref,
-                    decision=decision,
-                    pending=(*record.pending, *commands),
-                    availability=availability,
-                    wind_down=record.wind_down or event.kind is EventKind.LIVE_STOPPED,
-                    last_clock_ns=now,
-                ),
-            )
-            for pending in commands:
-                record = await self._send_decided(record, pending.command.intent.intent_id)
+        record = self._load(event.trade_ref)
+        if event.sequence <= record.event_sequence or record.closed:
             return deepcopy(record)
+        now = self._clock.corrected_utc_ns()
+        _whole(now, "exchange time")
+        if now < record.last_clock_ns or event.facts.now_ns > now:
+            raise ValueError("regressed exchange clock or future market facts")
+        if event.expected_state_ver != record.state.state_ver:
+            raise ValueError("a management event belongs to an old position version")
+        funding = event.facts.funding
+        model = record.trade.funding_model
+        expected = FundingFacts if model is FundingModel.DISCRETE else ContinuousFundingFacts
+        if funding is not None and type(funding) is not expected:
+            raise ValueError("continuous hourly/discrete facts mismatch observed funding model")
+        if model is FundingModel.CONTINUOUS_HOURLY:
+            if event.kind is not EventKind.FUNDING:
+                funding = None
+            elif funding is None:
+                funding = ContinuousFundingFacts(
+                    adverse_paid_since_entry_usd=None,
+                    adverse_unrealised_usd=None,
+                    hourly=None,
+                    caps=None,
+                    published_ns=None,
+                    next_publication_ns=None,
+                )
+        facts = replace(
+            event.facts,
+            now_ns=now,
+            bar_closed=event.kind is EventKind.CLOSED_BAR,
+            funding=funding,
+        )
+        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+            state = observe_mark(record.state, record.trade.profile, mark=facts.mark, at_ns=now)
+            availability = event.availability
+            if event.kind in {EventKind.PROTECTION_MISSING, EventKind.STOP_TRIGGERED}:
+                availability = ExecutionAvailability.EMERGENCY
+            decision = None
+            commands: list[PendingAction] = []
+            if availability is ExecutionAvailability.ACTIVE:
+                decision = manage_merge(
+                    decide_manage(record.trade.profile, state, facts, record.trade.filters),
+                    event.review,
+                    profile=record.trade.profile,
+                    state=state,
+                    facts=facts,
+                    filters=record.trade.filters,
+                )
+                commands = self._prepare(record, state, event, decision, now)
+        record = self._save(
+            record,
+            replace(
+                record,
+                state=state,
+                event_sequence=event.sequence,
+                event_ref=event.event_ref,
+                decision=decision,
+                pending=(*record.pending, *commands),
+                availability=availability,
+                wind_down=record.wind_down or event.kind is EventKind.LIVE_STOPPED,
+                last_clock_ns=now,
+            ),
+        )
+        for pending in commands:
+            record = await self._send_decided(record, pending.command.intent.intent_id)
+        return deepcopy(record)
 
     async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
         """Submit one request ``handle`` just journalled, in its decision's order (PM-8: the stop
@@ -610,8 +637,17 @@ class PositionManager:
         submit delays the cancel and the fallback stop by design (PM-8: the CLOSE first).
         ``recover`` also retains useful stale protection through ``_unsent_fate``.
         """
-        pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
-        if pending.command.state_ver == record.state.state_ver:
+        record = self._load(record.trade.trade_ref)
+        pending = self._pending(record, intent_id)
+        if (
+            pending is None
+            or intent_id in self._attempts
+            or record.availability is not ExecutionAvailability.ACTIVE
+        ):
+            return record
+        if pending.command.state_ver == record.state.state_ver and (
+            not record.closed or pending.command.step.action is ManageAction.CANCEL_ENTRY
+        ):
             return await self._submit(record, intent_id)
         never_sent = ExecutionProgress(
             intent_id=intent_id,
@@ -668,37 +704,79 @@ class PositionManager:
         return prepared
 
     async def _submit(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
-        pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
-        answer = await self._risk.evaluate(deepcopy(pending.command.intent))
+        """One owned external attempt, with current journal facts on both sides of every await.
+
+        A state/ownership observation during Risk is durable and prevents the old request from
+        being sent. Recovery can resolve it later; this invocation never spins or renews it.
+        A completed observation during submit remains complete when the late reply arrives.
+        """
+        trade_ref = record.trade.trade_ref
+        record = self._load(trade_ref)
+        pending = self._pending(record, intent_id)
+        owner = (
+            self._claim(intent_id)
+            if pending is not None and record.availability is ExecutionAvailability.ACTIVE
+            else None
+        )
+        if owner is None or pending is None:
+            return record
+        try:
+            answer = await self._risk.evaluate(deepcopy(pending.command.intent))
+            self._bind_risk_answer(pending.command.intent, answer)
+            record = self._load(trade_ref)
+            current = self._pending(record, intent_id)
+            if current is None or current != pending:
+                return record
+            if record.closed and current.command.step.action is not ManageAction.CANCEL_ENTRY:
+                return self._retire_unsent(record, current)
+            if (
+                record.availability is not ExecutionAvailability.ACTIVE
+                or current.command.state_ver != record.state.state_ver
+            ):
+                return record
+            if answer.verdict.decision is VerdictDecision.REJECTED:
+                return self._apply(
+                    record,
+                    ExecutionProgress(
+                        intent_id=intent_id,
+                        sequence=current.progress_sequence + 1,
+                        state=DispatchState.REJECTED,
+                    ),
+                )
+            # An exception retains the pending lifetime. Only a later status proof permits a
+            # retry; the port owns its original immutable deadline and physical cleanup.
+            progress = await self._execution.submit(deepcopy(current.command), deepcopy(answer))
+            return self._apply(self._load(trade_ref), progress, expected_intent_id=intent_id)
+        finally:
+            self._release(intent_id, owner)
+
+    @staticmethod
+    def _bind_risk_answer(intent: TradeIntent, answer: GateAnswer) -> None:
         verdict = answer.verdict
-        intent = pending.command.intent
         if (
-            verdict.intent_id != intent_id
+            verdict.intent_id != intent.intent_id
             or verdict.book is not intent.book
             or verdict.venue is not intent.venue
             or verdict.dry_run
             or verdict.effect is not IntentEffect.RISK_REDUCING
         ):
             raise ValueError("a management risk answer must bind this reducing intent")
-        if verdict.decision is VerdictDecision.REJECTED:
-            return self._apply(
-                record,
-                ExecutionProgress(
-                    intent_id=intent_id,
-                    sequence=pending.progress_sequence + 1,
-                    state=DispatchState.REJECTED,
-                ),
-            )
-        # The journal already owns PREPARED. An exception leaves an uncertain send,
-        # resolved by status() after restart, never inferred to be NOT_SENT.
-        progress = await self._execution.submit(deepcopy(pending.command), deepcopy(answer))
-        return self._apply(record, progress, expected_intent_id=intent_id)
+
+    def _retire_unsent(self, record: ManagementRecord, pending: PendingAction) -> ManagementRecord:
+        return self._apply(
+            record,
+            ExecutionProgress(
+                intent_id=pending.command.intent.intent_id,
+                sequence=pending.progress_sequence + 1,
+                state=DispatchState.NOT_SENT,
+            ),
+            retire_not_sent=True,
+        )
 
     async def progress(self, trade_ref: str, progress: ExecutionProgress) -> ManagementRecord:
         """Commit a reconciled execution observation atomically with its cumulative cursor."""
         progress = deepcopy(replace(progress))
-        async with self._lock(trade_ref):
-            return deepcopy(self._apply(self._load(trade_ref), progress))
+        return deepcopy(self._apply(self._load(trade_ref), progress))
 
     def _apply(
         self,
@@ -851,36 +929,51 @@ class PositionManager:
         A submit returning NOT_SENT remains pending for a later explicit recovery; it never
         loops inside this invocation.
         """
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            stale: list[_Unsent] = []
-            cancels: list[_Unsent] = []
-            for old in tuple(record.pending):
-                intent_id = old.command.intent.intent_id
+        record = self._load(trade_ref)
+        stale: list[_Unsent] = []
+        cancels: list[_Unsent] = []
+        for old in tuple(record.pending):
+            intent_id = old.command.intent.intent_id
+            owner = self._claim(intent_id)
+            if owner is None:
+                continue
+            try:
                 progress = await self._execution.status(intent_id)
-                if progress.intent_id != intent_id:
-                    raise ValueError("status answered a different intent")
-                if progress.state is not DispatchState.NOT_SENT:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-                    continue
-                _check_never_sent(old, progress)
-                if old.command.step.action is ManageAction.CANCEL_ENTRY:
-                    cancels.append((old, progress))
-                elif self._unsent_fate(record, old) is _UnsentFate.REPREPARE:
-                    stale.append((old, progress))
-                else:
-                    record = await self._resolved(record, (old, progress))
-            for group in _by_decision(stale):
-                record = await self._reprepared(record, group)
-            for item in cancels:
-                record = await self._resolved(record, item)
-            return deepcopy(record)
+            finally:
+                self._release(intent_id, owner)
+            if progress.intent_id != intent_id:
+                raise ValueError("status answered a different intent")
+            record = self._load(trade_ref)
+            current = self._pending(record, intent_id)
+            if current is None:
+                continue
+            if progress.state is not DispatchState.NOT_SENT:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+                continue
+            _check_never_sent(current, progress)
+            if current.command.step.action is ManageAction.CANCEL_ENTRY:
+                cancels.append((current, progress))
+            elif self._unsent_fate(record, current) is _UnsentFate.REPREPARE:
+                stale.append((current, progress))
+            else:
+                record = await self._resolved(record, (current, progress))
+        for group in _by_decision(stale):
+            record = await self._reprepared(record, group)
+        for item in cancels:
+            record = await self._resolved(record, item)
+        return deepcopy(self._load(trade_ref))
 
     async def _resolved(self, record: ManagementRecord, item: _Unsent) -> ManagementRecord:
         """``item``, proven NOT_SENT, by its fate in ``record`` as ``recover`` has it now
         (``_unsent_fate``): retried under its own id (SEND, only while ACTIVE), ended (END), or
         ended and re-prepared in one commit and its successor submitted (REPREPARE)."""
         old, progress = item
+        record = self._load(record.trade.trade_ref)
+        current = self._pending(record, old.command.intent.intent_id)
+        if current is None or old.command.intent.intent_id in self._attempts:
+            return record
+        _check_never_sent(current, progress)
+        old = current
         fate = self._unsent_fate(record, old)
         if fate is _UnsentFate.REPREPARE:
             return await self._reprepared(record, [item])
@@ -896,6 +989,7 @@ class PositionManager:
         """One journal step of ``recover``: ``group`` ended and re-prepared in ONE commit
         (``_requeued``), then each new id submitted, only while ACTIVE (Guard owns the symbol
         otherwise: the successor stays journalled PREPARED for the next recovery)."""
+        record = self._load(record.trade.trade_ref)
         record, again = self._requeued(record, group)
         for intent_id in again:
             if record.availability is ExecutionAvailability.ACTIVE:
@@ -971,6 +1065,8 @@ class PositionManager:
         retired = record
         ended: list[PendingAction] = []
         for old, progress in group:
+            if old.command.intent.intent_id in self._attempts:
+                continue
             after = self._applied(retired, progress, retire_not_sent=True)
             if after is not retired:
                 ended.append(old)
@@ -1062,36 +1158,34 @@ class PositionManager:
         _quantity(quantity)
         if quantity == 0:
             raise ValueError("a fill must reduce positive quantity")
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            if sequence <= record.event_sequence or record.closed:
-                return deepcopy(record)
-            if quantity > record.state.quantity:
-                raise ValueError("a fill exceeds the remaining position")
-            closed = quantity == record.state.quantity
-            with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
-                state = (
-                    record.state
-                    if closed
-                    else after_reduce(record.state, quantity=quantity, take_profit=take_profit)
-                )
-            return deepcopy(
-                self._save(
-                    record,
-                    replace(
-                        record,
-                        state=state,
-                        closed=closed,
-                        event_sequence=sequence,
-                        event_ref=event_ref,
-                    ),
-                )
+        record = self._load(trade_ref)
+        if sequence <= record.event_sequence or record.closed:
+            return deepcopy(record)
+        if quantity > record.state.quantity:
+            raise ValueError("a fill exceeds the remaining position")
+        closed = quantity == record.state.quantity
+        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+            state = (
+                record.state
+                if closed
+                else after_reduce(record.state, quantity=quantity, take_profit=take_profit)
             )
+        return deepcopy(
+            self._save(
+                record,
+                replace(
+                    record,
+                    state=state,
+                    closed=closed,
+                    event_sequence=sequence,
+                    event_ref=event_ref,
+                ),
+            )
+        )
 
     async def shorten(self, trade_ref: str, *, deadline_ns: int) -> ManagementRecord:
         """Downward runtime change; frozen ExitProfile is never rewritten."""
         _whole(deadline_ns, "hard deadline")
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            state = shorten_hold(record.state, deadline_ns=deadline_ns)
-            return deepcopy(self._save(record, replace(record, state=state)))
+        record = self._load(trade_ref)
+        state = shorten_hold(record.state, deadline_ns=deadline_ns)
+        return deepcopy(self._save(record, replace(record, state=state)))

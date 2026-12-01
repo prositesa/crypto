@@ -5,7 +5,7 @@ ParamSpecs" and the OP16 "Keys" table; C-1 "every tunable value has one; the def
 Each control below is a function that runs its subject on a concrete table and returns the
 problems it finds; the test asserts none on the real table and at least one on a mutant of it.
 
-* the fourteen keys are pinned and split into ParamSpecs, fixed numbers and fixed flags;
+* the thirteen retained keys are pinned and split into ParamSpecs, fixed numbers and flags;
 * every default is the plan table's and builds the policy objects the position tests use;
 * ``lo`` and ``hi`` are exactly the bounds the real ``manage_vocab`` validators accept;
 * the direction of every spec is what the real evaluator formulas do between ``lo`` and ``hi``;
@@ -103,10 +103,9 @@ PLAN_KEYS = (
     "manage.funding.phi",
     "manage.tradfi.pre_close_s",
     "manage.tradfi.weekend_hold",
-    "manage.cluster.auto_reduce",
     "manage.btc_shock_be",
 )
-"""The OP16 "Keys" table, copied row by row."""
+"""The OP16 rows retained after the closing K19 amendment."""
 
 PLAN_DEFAULTS: Mapping[str, Decimal | bool] = {
     "manage.be_r": D("1.0"),
@@ -121,10 +120,9 @@ PLAN_DEFAULTS: Mapping[str, Decimal | bool] = {
     "manage.funding.phi": D("0.10"),
     "manage.tradfi.pre_close_s": D(900),
     "manage.tradfi.weekend_hold": False,
-    "manage.cluster.auto_reduce": False,
     "manage.btc_shock_be": True,
 }
-"""The OP16 defaults, copied row by row."""
+"""The approved defaults of the retained OP16 rows."""
 
 SPEC_NAMES = (
     "manage.be_r",
@@ -184,7 +182,6 @@ def test_the_key_list_is_pinned_and_split_exactly_once() -> None:
     )
     assert tuple(MANAGE_FIXED_FLAGS) == (
         "manage.tradfi.weekend_hold",
-        "manage.cluster.auto_reduce",
         "manage.btc_shock_be",
     )
     # mutants: a dropped key, a reordered list, a key in two tables
@@ -200,10 +197,10 @@ def test_the_key_list_is_pinned_and_split_exactly_once() -> None:
 
 def test_the_fixed_tables_cannot_be_written() -> None:
     with pytest.raises(TypeError):
-        MANAGE_FIXED_FLAGS["manage.cluster.auto_reduce"] = True  # type: ignore[index]
+        MANAGE_FIXED_FLAGS["manage.tradfi.weekend_hold"] = True  # type: ignore[index]
     with pytest.raises(TypeError):
         MANAGE_FIXED_NUMBERS["manage.funding.phi"] = D(1)  # type: ignore[index]
-    assert MANAGE_FIXED_FLAGS["manage.cluster.auto_reduce"] is False
+    assert MANAGE_FIXED_FLAGS["manage.tradfi.weekend_hold"] is False
     assert all(type(flag) is bool for flag in MANAGE_FIXED_FLAGS.values())
 
 
@@ -240,8 +237,8 @@ def test_every_default_is_the_plan_table() -> None:
     assert _default_problems(
         MANAGE_PARAM_SPECS,
         MANAGE_FIXED_NUMBERS,
-        {**MANAGE_FIXED_FLAGS, "manage.cluster.auto_reduce": True},
-    ) == ["manage.cluster.auto_reduce"]
+        {**MANAGE_FIXED_FLAGS, "manage.tradfi.weekend_hold": True},
+    ) == ["manage.tradfi.weekend_hold"]
 
 
 def test_the_fixed_trail_step_is_the_evaluators_constant() -> None:
@@ -258,7 +255,7 @@ def test_the_defaults_build_the_policies_the_position_tests_use() -> None:
     assert funding_policy(values) == profile.funding == FundingPolicy()
     assert time_stop_spec(hard_hold_ns=HOLD_NS, expiry_close_ns=None) == profile.time_stop
     assert session_policy() == SessionPolicy(pre_close_s=900, weekend_hold=False)
-    assert ClusterPolicy().auto_reduce is MANAGE_FIXED_FLAGS["manage.cluster.auto_reduce"]
+    assert ClusterPolicy().auto_reduce is False
     built = replace(
         profile,
         break_even=break_even_spec(values),
@@ -843,6 +840,19 @@ def test_the_value_set_is_exactly_the_declared_keys_in_sorted_order() -> None:
                 build(candidate)
     assert dict(checked_values(values)) == {x.name: x.value for x in values}
     assert dict(checked_values(list(values))) == dict(checked_values(values))
+
+
+def test_removed_cluster_auto_reduce_is_not_registered_or_admitted() -> None:
+    """K19 removes the switch; an old setting never becomes an admitted parameter."""
+    retired = "manage.cluster.auto_reduce"
+    assert retired not in MANAGE_KEYS
+    assert retired not in MANAGE_FIXED_FLAGS
+    assert retired not in MANAGE_FIXED_NUMBERS
+    assert retired not in MANAGE_SPEC_NAMES
+    values = (*default_values(), ParamValue(name=retired, value=D(1)))
+    for build in BUILDERS:
+        with pytest.raises(ValueError, match="exactly the declared keys in sorted order"):
+            build(values)
 
 
 def test_a_value_that_is_not_a_param_value_is_refused() -> None:

@@ -127,7 +127,7 @@ def _expected(
         funding=FundingPolicy(
             lead_s=600, close_fraction=Decimal("0.10"), hard_fraction=Decimal("0.25")
         ),
-        cluster=ClusterPolicy(auto_reduce=False),
+        cluster=ClusterPolicy(),
         session=None,
     )
 
@@ -289,6 +289,7 @@ def test_the_defaults_equal_make_profile_where_they_overlap() -> None:
     assert built.trail == standard.trail
     assert built.funding == standard.funding
     assert built.cluster == standard.cluster
+    assert built.cluster.auto_reduce is False
     assert built.session is standard.session is None
     assert replace(built.time_stop, hard_hold_ns=standard.time_stop.hard_hold_ns) == (
         standard.time_stop
@@ -308,6 +309,12 @@ def test_each_tunable_reaches_the_profile(key: str, value: str, field: str) -> N
     default = profile_of(build(long_decision()))
     changed = profile_of(build(long_decision(), values=with_value(key, value)))
     assert getattr(changed, field) != getattr(default, field)
+
+
+def test_removed_cluster_auto_reduce_value_is_refused_at_entry() -> None:
+    values = (*default_values(), ParamValue(name="manage.cluster.auto_reduce", value=Decimal(1)))
+    with pytest.raises(ValueError, match="exactly the declared keys in sorted order"):
+        build(long_decision(), values=values)
 
 
 def test_expiry_and_tradfi_session_are_carried() -> None:

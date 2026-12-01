@@ -9,10 +9,12 @@
   treats as HOLD while the code exits keep running. A pack index that belongs to another pack
   than the prepared request is a wiring fault and raises.
 * ``ReviewApplySink`` implements ``review.ReviewSink``: it rechecks the delivery reference, the
-  current position version and the deadline at intake, then hands the ``ReviewedPosition`` to
-  the injected ``ReviewApplyPort`` (in the service: ``PositionManager.handle`` with a REVIEW
-  event, whose ``manage_merge`` and fresh Risk/Execution decide the effect). It is idempotent by
-  ``delivery_ref`` through the port's durable record.
+  current position version and the deadline at intake, then hands the ``ReviewedPosition`` and
+  its immutable prepared deadline to the injected ``ReviewApplyPort``. That owner must check the
+  current version and deadline at its actual durable admission and record ``delivery_ref`` with
+  the effect. One owned task per delivery coalesces concurrent redeliveries without holding a
+  lock across port I/O. Cancellation drains that task before returning. The production service
+  adapter to the existing management merge remains to be implemented and qualified.
 
 AR-P-10: this module imports only ``trader.plans`` and L0 ``trader_domain``; it never imports
 ``trader.positions``. It grants no trading authority: a passed reply is only a directive that the
@@ -67,7 +69,12 @@ class ReviewIntake(StrEnum):
 
 
 class ReviewApplyPort(Protocol):
-    """The Core owner of the reviewed positions (the service wires PositionManager here)."""
+    """The Core owner of the reviewed positions; the production adapter is still owed.
+
+    ``apply`` is the atomic admission authority. Its I/O must be bounded by the original
+    ``deadline_ns``; immediately before the durable effect it checks that deadline, current
+    position version and durable idempotency. A preliminary sink check replaces none of these.
+    """
 
     async def current_state_ver(self, book: RiskBook, trade_ref: str) -> int | None:
         """The current state version of an open owned trade; ``None`` when closed or unknown."""
@@ -77,8 +84,19 @@ class ReviewApplyPort(Protocol):
         """True when the durable journal already holds this delivery's effect."""
         ...
 
-    async def apply(self, delivery_ref: str, book: RiskBook, answer: ReviewedPosition) -> None:
-        """Apply through the existing merge and record delivery_ref in the same commit."""
+    async def apply(
+        self,
+        delivery_ref: str,
+        book: RiskBook,
+        answer: ReviewedPosition,
+        *,
+        deadline_ns: int,
+    ) -> ReviewIntake:
+        """Atomically admit through the existing merge and record the reference with its effect.
+
+        Return APPLIED only for that commit; DUPLICATE for an already committed reference, or
+        STALE_VERSION/LATE without an effect. Never refresh the supplied prepared deadline.
+        """
         ...
 
 
@@ -174,12 +192,12 @@ def _checked(delivery: ReviewDelivery) -> ReviewDelivery:
 
 
 class ReviewApplySink:
-    """``review.ReviewSink`` over an injected apply port; one intake at a time."""
+    """``review.ReviewSink`` over an apply port; one owned task per delivery reference."""
 
     def __init__(self, *, clock: ReviewClock, port: ReviewApplyPort) -> None:
         self._clock = clock
         self._port = port
-        self._lock = asyncio.Lock()
+        self._pending: dict[str, asyncio.Task[ReviewIntake]] = {}
 
     async def _already(self, delivery_ref: str) -> bool:
         seen = await self._port.applied(delivery_ref)
@@ -194,23 +212,66 @@ class ReviewApplySink:
         return now
 
     async def intake(self, delivery: ReviewDelivery) -> ReviewIntake:
-        """Recheck reference, version and deadline, then apply exactly once."""
+        """Join this delivery's owned operation; unrelated deliveries remain independent."""
         delivery = _checked(delivery)
-        async with self._lock:
-            if delivery.delivery_ref != _delivery_ref_of(delivery):
-                return ReviewIntake.UNBOUND_REF
-            if await self._already(delivery.delivery_ref):
-                return ReviewIntake.DUPLICATE
-            current = await self._port.current_state_ver(delivery.book, delivery.answer.trade_ref)
-            if current is not None and type(current) is not int:
-                raise TypeError("the apply port must answer a native version")
-            if not _same_version(current, delivery.answer):
-                return ReviewIntake.STALE_VERSION
-            # Read the clock after the await above: the deadline is checked last.
-            if not _in_time(self._now(), delivery.prepared):
-                return ReviewIntake.LATE
-            await self._port.apply(delivery.delivery_ref, delivery.book, deepcopy(delivery.answer))
-            return ReviewIntake.APPLIED
+        reference = delivery.delivery_ref
+        if reference != _delivery_ref_of(delivery):
+            return ReviewIntake.UNBOUND_REF
+        task = self._pending.get(reference)
+        joined = task is not None
+        if task is None:
+            # Registration completes before the operation can run or invoke a reentrant port.
+            task = asyncio.create_task(self._apply(delivery), eager_start=False)
+            self._pending[reference] = task
+        if task is asyncio.current_task():
+            raise RuntimeError("a review apply task cannot await its own delivery")
+        outcome = await self._collect(reference, task)
+        return ReviewIntake.DUPLICATE if joined and outcome is ReviewIntake.APPLIED else outcome
+
+    async def _collect(self, reference: str, task: asyncio.Task[ReviewIntake]) -> ReviewIntake:
+        """Finish the actual operation before propagating caller cancellation; expose errors."""
+        cancelled: asyncio.CancelledError | None = None
+        try:
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError as error:
+                    if task.cancelled():
+                        raise
+                    cancelled = error
+            outcome = task.result()
+        finally:
+            if task.done() and self._pending.get(reference) is task:
+                del self._pending[reference]
+        if cancelled is not None:
+            raise cancelled
+        return outcome
+
+    async def _apply(self, delivery: ReviewDelivery) -> ReviewIntake:
+        if await self._already(delivery.delivery_ref):
+            return ReviewIntake.DUPLICATE
+        current = await self._port.current_state_ver(delivery.book, delivery.answer.trade_ref)
+        if current is not None and type(current) is not int:
+            raise TypeError("the apply port must answer a native version")
+        if not _same_version(current, delivery.answer):
+            return ReviewIntake.STALE_VERSION
+        # Read the clock after the await above. The owner rechecks at its actual commit.
+        if not _in_time(self._now(), delivery.prepared):
+            return ReviewIntake.LATE
+        outcome = await self._port.apply(
+            delivery.delivery_ref,
+            delivery.book,
+            deepcopy(delivery.answer),
+            deadline_ns=delivery.prepared.deadline_ns,
+        )
+        if type(outcome) is not ReviewIntake or outcome not in {
+            ReviewIntake.APPLIED,
+            ReviewIntake.DUPLICATE,
+            ReviewIntake.STALE_VERSION,
+            ReviewIntake.LATE,
+        }:
+            raise TypeError("the apply port must answer its typed admission outcome")
+        return outcome
 
     async def deliver(self, delivery: ReviewDelivery) -> None:
         """``ReviewSink.deliver``: returning acknowledges intake, not venue execution."""

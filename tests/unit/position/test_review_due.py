@@ -555,13 +555,16 @@ def test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared(
         await queue.observe(position, sequence=0)
         if fast:
             initial = await queue.run_once(producer, sink)
-            assert initial is not None and initial.purpose is ReviewPurpose.FAST_REVIEW
+            assert initial is not None
+            assert initial.purpose is ReviewPurpose.FAST_REVIEW
         clock.now = (FILL_NS + HOUR_NS if fast else FILL_NS) + INTERVAL_NS
         if wake is not None:
             await queue.notice(RiskBook.PAPER, TRADE_ID, wake, sequence=1)
         batch = await queue.run_once(producer, sink)
-        assert batch is not None and batch.purpose is ReviewPurpose.MANAGE
-        assert store.state is not None and not store.state.slots[0].wakes
+        assert batch is not None
+        assert batch.purpose is ReviewPurpose.MANAGE
+        assert store.state is not None
+        assert not store.state.slots[0].wakes
         assert getattr(batch, "wake_reasons", None) == ((wake or ReviewWake.PERIODIC,),), (
             "the producer lost the original routine/event routing cause"
         )

@@ -119,6 +119,7 @@ class ReviewBatch:
     batch_ref: str
     book: RiskBook
     positions: tuple[ReviewPosition, ...]
+    wake_reasons: tuple[tuple[ReviewWake, ...], ...]
     purpose: ReviewPurpose
     created_ns: int
     deadline_ns: int
@@ -136,6 +137,22 @@ class ReviewBatch:
             p.book is not self.book or p.closed for p in self.positions
         ):
             raise ValueError("a batch contains distinct open positions of one book")
+        if type(self.wake_reasons) is not tuple or len(self.wake_reasons) != len(self.positions):
+            raise ValueError("captured wake reasons align with the batch positions")
+        for reasons in self.wake_reasons:
+            if type(reasons) is not tuple or any(type(wake) is not ReviewWake for wake in reasons):
+                raise TypeError("captured wake reasons are native ReviewWake tuples")
+            if tuple(wake for wake in ReviewWake if wake in reasons) != reasons:
+                raise ValueError("captured wake reasons occur once in declaration order")
+        if not any(self.wake_reasons):
+            raise ValueError("a review batch has an actual periodic or event wake")
+
+    @property
+    def external_review_required(self) -> bool:
+        """FAST/event wakes use external brains; routine-only batches go local first."""
+        return any(
+            wake is not ReviewWake.PERIODIC for reasons in self.wake_reasons for wake in reasons
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -516,6 +533,11 @@ class ReviewDue:
             (s for s in state.slots if s.position.book is book),
             key=lambda s: (ReviewWake.FIRST_FILL not in s.wakes, s.position.trade_ref),
         )
+        causes = tuple(
+            slot.wakes
+            or ((ReviewWake.PERIODIC,) if now - slot.last_review_ns >= self._interval_ns else ())
+            for slot in book_slots
+        )
         ref = content_id(
             "rvb_",
             {
@@ -523,7 +545,12 @@ class ReviewDue:
                 "created_ns": now,
                 "revision": state.revision,
                 "positions": [
-                    [s.position.trade_ref, s.position.state.state_ver] for s in book_slots
+                    [
+                        slot.position.trade_ref,
+                        slot.position.state.state_ver,
+                        [wake.value for wake in wakes],
+                    ]
+                    for slot, wakes in zip(book_slots, causes, strict=True)
                 ],
             },
         )
@@ -531,6 +558,7 @@ class ReviewDue:
             batch_ref=ref,
             book=book,
             positions=tuple(s.position for s in book_slots),
+            wake_reasons=causes,
             purpose=ReviewPurpose.FAST_REVIEW
             if any(ReviewWake.FIRST_FILL in s.wakes for s in book_slots)
             else ReviewPurpose.MANAGE,

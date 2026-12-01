@@ -65,6 +65,7 @@ from trader_domain.learn_records import (
 )
 from trader_domain.manage_eval import r_multiple, side_sign
 from trader_domain.manage_vocab import ExitProfile, ManageState, TpKind
+from trader_domain.risk_money import _exact_decimal
 
 NS_PER_MS: Final = 1_000_000
 HOUR_NS: Final = 3600 * 1_000_000_000
@@ -228,7 +229,9 @@ class ManageObservation:
         refs = tuple(fill.event_ref for fill in self.exit_fills)
         if len(set(refs)) != len(refs):
             raise ValueError("each exit fill event occurs once")
-        if sum((fill.quantity for fill in self.exit_fills), Decimal(0)) != self.profile.quantity:
+        if sum((Fraction(fill.quantity) for fill in self.exit_fills), Fraction()) != Fraction(
+            self.profile.quantity
+        ):
             raise ValueError("the exit fills close exactly the entry quantity")
 
     def _check_times(self) -> None:
@@ -396,17 +399,19 @@ def _partial(profile: ExitProfile, fill: ExitFill) -> ExitPartial:
 def _funding_totals(events: tuple[CashEvent, ...] | None) -> tuple[FundingTotal, ...] | None:
     if events is None:
         return None
-    paid: dict[str, Decimal] = {}
-    received: dict[str, Decimal] = {}
+    paid: dict[str, Fraction] = {}
+    received: dict[str, Fraction] = {}
     for event in events:
-        paid.setdefault(event.asset, Decimal(0))
-        received.setdefault(event.asset, Decimal(0))
+        paid.setdefault(event.asset, Fraction())
+        received.setdefault(event.asset, Fraction())
         if event.amount < 0:
-            paid[event.asset] -= event.amount
+            paid[event.asset] -= Fraction(event.amount)
         else:
-            received[event.asset] += event.amount
+            received[event.asset] += Fraction(event.amount)
     return tuple(
-        FundingTotal(asset=asset, paid=paid[asset], received=received[asset])
+        FundingTotal(
+            asset=asset, paid=_exact_decimal(paid[asset]), received=_exact_decimal(received[asset])
+        )
         for asset in sorted(paid)
     )
 

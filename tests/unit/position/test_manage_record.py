@@ -503,12 +503,18 @@ def test_funding_amounts_remain_exact_under_ambient_precision(precision: int) ->
     amount = D("0.123456789012345678901234567890")
     funding = (
         CashEvent(
-            event_ref="precise-payment", asset="USDT", amount=amount.copy_negate(),
-            at_ns=FILL_NS + 1, liquidity="FUNDING",
+            event_ref="precise-payment",
+            asset="USDT",
+            amount=amount.copy_negate(),
+            at_ns=FILL_NS + 1,
+            liquidity="FUNDING",
         ),
         CashEvent(
-            event_ref="precise-credit", asset="USDT", amount=amount,
-            at_ns=FILL_NS + 2, liquidity="FUNDING",
+            event_ref="precise-credit",
+            asset="USDT",
+            amount=amount,
+            at_ns=FILL_NS + 2,
+            liquidity="FUNDING",
         ),
     )
     observation = replace(observation, funding=funding)

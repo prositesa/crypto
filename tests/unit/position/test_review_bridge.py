@@ -140,8 +140,9 @@ class _Producer:
 class _ManagerPort:
     """Test-only apply port over the real OP16 PositionManager.handle(REVIEW)."""
 
-    def __init__(self, manager: PositionManager, *, mark: str) -> None:
+    def __init__(self, manager: PositionManager, *, clock: _Clock, mark: str) -> None:
         self.manager = manager
+        self.clock = clock
         self.mark = mark
         self.sequence = 0
         self.calls: list[tuple[str, RiskBook, ReviewedPosition]] = []
@@ -156,7 +157,21 @@ class _ManagerPort:
     async def applied(self, delivery_ref: str) -> bool:
         return delivery_ref in self.records
 
-    async def apply(self, delivery_ref: str, book: RiskBook, answer: ReviewedPosition) -> None:
+    async def apply(
+        self,
+        delivery_ref: str,
+        book: RiskBook,
+        answer: ReviewedPosition,
+        *,
+        deadline_ns: int,
+    ) -> ReviewIntake:
+        if delivery_ref in self.records:
+            return ReviewIntake.DUPLICATE
+        if self.clock.now >= deadline_ns:
+            return ReviewIntake.LATE
+        record = self.manager.snapshot(answer.trade_ref)
+        if book is not RiskBook.PAPER or record.closed or record.state.state_ver != answer.state_ver:
+            return ReviewIntake.STALE_VERSION
         self.calls.append((delivery_ref, book, answer))
         self.sequence += 1
         event = ManagementEvent(
@@ -170,6 +185,7 @@ class _ManagerPort:
             review=answer.directive,
         )
         self.records[delivery_ref] = await self.manager.handle(event)
+        return ReviewIntake.APPLIED
 
 
 @dataclass
@@ -204,7 +220,7 @@ async def _path(reply: Reply, *, mark: str = "100", cycles: int = 1) -> _Run:
     queue = ReviewDue(
         clock=clock, store=store, interval_ns=INTERVAL_NS, max_per_day=24, timeout_ns=TIMEOUT_NS
     )
-    port = _ManagerPort(manager, mark=mark)
+    port = _ManagerPort(manager, clock=clock, mark=mark)
     run = _Run(
         queue=queue,
         clock=clock,
@@ -237,8 +253,9 @@ async def _path(reply: Reply, *, mark: str = "100", cycles: int = 1) -> _Run:
 class _FakePort:
     """Sink-only port: a settable current version and a durable-looking applied set."""
 
-    def __init__(self, version: int | None) -> None:
+    def __init__(self, version: int | None, *, clock: _Clock | None = None) -> None:
         self.version = version
+        self.clock = _Clock() if clock is None else clock
         self.calls: list[str] = []
         self.refs: set[str] = set()
 
@@ -250,11 +267,46 @@ class _FakePort:
     async def applied(self, delivery_ref: str) -> bool:
         return delivery_ref in self.refs
 
-    async def apply(self, delivery_ref: str, book: RiskBook, answer: ReviewedPosition) -> None:
+    async def apply(
+        self,
+        delivery_ref: str,
+        book: RiskBook,
+        answer: ReviewedPosition,
+        *,
+        deadline_ns: int,
+    ) -> ReviewIntake:
         assert book is RiskBook.PAPER
         assert answer.trade_ref == TRADE_ID
+        if delivery_ref in self.refs:
+            return ReviewIntake.DUPLICATE
+        if self.version != answer.state_ver:
+            return ReviewIntake.STALE_VERSION
+        if self.clock.now >= deadline_ns:
+            return ReviewIntake.LATE
         self.calls.append(delivery_ref)
         self.refs.add(delivery_ref)
+        return ReviewIntake.APPLIED
+
+
+class _WaitingPort(_FakePort):
+    """One external apply paused before its atomic fixture admission."""
+
+    def __init__(self) -> None:
+        super().__init__(0)
+        self.entered = asyncio.Event()
+        self.release = asyncio.Event()
+
+    async def apply(
+        self,
+        delivery_ref: str,
+        book: RiskBook,
+        answer: ReviewedPosition,
+        *,
+        deadline_ns: int,
+    ) -> ReviewIntake:
+        self.entered.set()
+        await self.release.wait()
+        return await super().apply(delivery_ref, book, answer, deadline_ns=deadline_ns)
 
 
 def _unit_prepared(pack_ref: str = UNIT_PACK, batch_ref: str = UNIT_BATCH) -> PreparedReview:
@@ -316,6 +368,7 @@ def check_index_reads_the_captured_state() -> None:
         batch_ref=UNIT_BATCH,
         book=RiskBook.PAPER,
         positions=(position,),
+        wake_reasons=((ReviewWake.PERIODIC,),),
         purpose=ReviewPurpose.MANAGE,
         created_ns=FILL_NS,
         deadline_ns=UNIT_DEADLINE,
@@ -558,19 +611,11 @@ def _refusal_as_empty(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(rb, "_validated", validate)
 
 
-async def _never_applied(_self: ReviewApplySink, _ref: str) -> bool:
-    return False
-
-
 def _set(name: str, value: object) -> Mutant:
     def apply(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(rb, name, value)
 
     return apply
-
-
-def _no_idempotency(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ReviewApplySink, "_already", _never_applied)
 
 
 def _entry_stop(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -595,12 +640,6 @@ CONTROLS: dict[str, tuple[Callable[[], None], Mutant]] = {
         check_close_thesis_invalidated_goes_through_merge,
         _set("_reviewed", _action_dropped),
     ),
-    "redelivery": (check_redelivery_is_a_no_op, _no_idempotency),
-    "version": (
-        check_sink_rechecks_the_version,
-        _set("_same_version", lambda _current, _answer: True),
-    ),
-    "deadline": (check_sink_rechecks_the_deadline, _set("_in_time", lambda _now, _prepared: True)),
     "delivery_ref": (
         check_sink_refuses_an_unbound_delivery_ref,
         _set("_delivery_ref_of", lambda delivery: delivery.delivery_ref),
@@ -616,6 +655,18 @@ CONTROLS: dict[str, tuple[Callable[[], None], Mutant]] = {
 @pytest.mark.parametrize("name", sorted(CONTROLS))
 def test_control_holds(name: str) -> None:
     CONTROLS[name][0]()
+
+
+def test_redelivery_is_a_no_op() -> None:
+    check_redelivery_is_a_no_op()
+
+
+def test_sink_and_owner_recheck_the_current_version() -> None:
+    check_sink_rechecks_the_version()
+
+
+def test_sink_and_owner_recheck_the_prepared_deadline() -> None:
+    check_sink_rechecks_the_deadline()
 
 
 @pytest.mark.parametrize("name", sorted(CONTROLS))
@@ -700,10 +751,10 @@ def test_waiting_for_one_apply_does_not_block_an_unrelated_trade() -> None:
                 book: RiskBook,
                 answer: ReviewedPosition,
                 *,
-                deadline_ns: int | None = None,
-            ) -> None:
+                deadline_ns: int,
+            ) -> ReviewIntake:
                 assert book is RiskBook.PAPER
-                assert deadline_ns is None or deadline_ns == UNIT_DEADLINE
+                assert deadline_ns == UNIT_DEADLINE
                 if answer.trade_ref == TRADE_ID:
                     entered.put_nowait("first_apply_waiting")
                     await release.wait()
@@ -712,6 +763,7 @@ def test_waiting_for_one_apply_does_not_block_an_unrelated_trade() -> None:
                     entered.put_nowait("unrelated_apply")
                 self.calls.append(delivery_ref)
                 self.refs.add(delivery_ref)
+                return ReviewIntake.APPLIED
 
         port = Port(0)
         sink = ReviewApplySink(clock=_Clock(), port=port)
@@ -726,24 +778,15 @@ def test_waiting_for_one_apply_does_not_block_an_unrelated_trade() -> None:
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             async with asyncio.TaskGroup() as tasks:
                 first_task = tasks.create_task(sink.intake(first))
-                checkpoint: asyncio.Handle | None = None
                 try:
                     assert await entered.get() == "first_apply_waiting"
                     other_task = tasks.create_task(sink.intake(other))
-                    # FIFO call_soon order gives the already-scheduled intake one turn. Its
-                    # port is immediate, so it reaches apply before this checkpoint unless
-                    # another trade's external await holds it back.
-                    checkpoint = asyncio.get_running_loop().call_soon(
-                        entered.put_nowait, "scheduler_checkpoint"
-                    )
                     assert await entered.get() == "unrelated_apply"
                     assert await other_task is ReviewIntake.APPLIED
                     assert other.delivery_ref in port.refs
                     assert not first_task.done()
                 finally:
                     release.set()
-                    if checkpoint is not None:
-                        checkpoint.cancel()
             assert first_task.result() is ReviewIntake.APPLIED
 
     asyncio.run(scenario())
@@ -759,7 +802,7 @@ def test_apply_admission_receives_and_enforces_the_original_prepared_deadline(
         entered = asyncio.Event()
         release = asyncio.Event()
         clock = _Clock()
-        received: list[int | None] = []
+        received: list[int] = []
 
         class Port(_FakePort):
             async def apply(
@@ -768,16 +811,16 @@ def test_apply_admission_receives_and_enforces_the_original_prepared_deadline(
                 book: RiskBook,
                 answer: ReviewedPosition,
                 *,
-                deadline_ns: int | None = None,
-            ) -> None:
+                deadline_ns: int,
+            ) -> ReviewIntake:
                 received.append(deadline_ns)
                 entered.set()
                 await release.wait()
-                if deadline_ns is not None and clock.now >= deadline_ns:
-                    return
-                await super().apply(delivery_ref, book, answer)
+                if clock.now >= deadline_ns:
+                    return ReviewIntake.LATE
+                return await super().apply(delivery_ref, book, answer, deadline_ns=deadline_ns)
 
-        port = Port(0)
+        port = Port(0, clock=clock)
         sink = ReviewApplySink(clock=clock, port=port)
         delivery = _unit_delivery()
         original_deadline = delivery.prepared.deadline_ns
@@ -789,9 +832,90 @@ def test_apply_admission_receives_and_enforces_the_original_prepared_deadline(
                     clock.now = original_deadline if at_deadline else original_deadline - 1
                 finally:
                     release.set()
-            if not at_deadline:
-                assert apply_task.result() is ReviewIntake.APPLIED
+            expected = ReviewIntake.LATE if at_deadline else ReviewIntake.APPLIED
+            assert apply_task.result() is expected
         assert port.calls == ([] if at_deadline else [delivery.delivery_ref])
         assert received == [original_deadline]
+
+    asyncio.run(scenario())
+
+
+def test_concurrent_redelivery_joins_one_owned_apply() -> None:
+    async def scenario() -> None:
+        port = _WaitingPort()
+        sink = ReviewApplySink(clock=_Clock(), port=port)
+        delivery = _unit_delivery()
+        joined = asyncio.Event()
+
+        async def redeliver() -> ReviewIntake:
+            joined.set()
+            return await sink.intake(delivery)
+
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            async with asyncio.TaskGroup() as tasks:
+                owner = tasks.create_task(sink.intake(delivery))
+                try:
+                    await port.entered.wait()
+                    follower = tasks.create_task(redeliver())
+                    await joined.wait()
+                    assert port.calls == []
+                finally:
+                    port.release.set()
+            assert owner.result() is ReviewIntake.APPLIED
+            assert follower.result() is ReviewIntake.DUPLICATE
+        assert port.calls == [delivery.delivery_ref]
+        assert not sink._pending
+
+    asyncio.run(scenario())
+
+
+def test_cancellation_drains_the_owned_apply_and_retains_its_committed_result() -> None:
+    async def scenario() -> None:
+        port = _WaitingPort()
+        sink = ReviewApplySink(clock=_Clock(), port=port)
+        delivery = _unit_delivery()
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            async with asyncio.TaskGroup() as tasks:
+                owner = tasks.create_task(sink.intake(delivery))
+                try:
+                    await port.entered.wait()
+                    owner.cancel()
+                finally:
+                    port.release.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await owner
+            assert port.calls == [delivery.delivery_ref]
+            assert await sink.intake(delivery) is ReviewIntake.DUPLICATE
+        assert not sink._pending
+
+    asyncio.run(scenario())
+
+
+def test_reentrant_apply_cannot_wait_for_its_own_delivery() -> None:
+    async def scenario() -> None:
+        delivery = _unit_delivery()
+
+        class Port(_FakePort):
+            async def apply(
+                self,
+                delivery_ref: str,
+                book: RiskBook,
+                answer: ReviewedPosition,
+                *,
+                deadline_ns: int,
+            ) -> ReviewIntake:
+                assert (delivery_ref, book, answer, deadline_ns) == (
+                    delivery.delivery_ref,
+                    delivery.book,
+                    delivery.answer,
+                    delivery.prepared.deadline_ns,
+                )
+                return await sink.intake(delivery)
+
+        sink = ReviewApplySink(clock=_Clock(), port=Port(0))
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            with pytest.raises(RuntimeError, match="cannot await its own delivery"):
+                await sink.intake(delivery)
+        assert not sink._pending
 
     asyncio.run(scenario())

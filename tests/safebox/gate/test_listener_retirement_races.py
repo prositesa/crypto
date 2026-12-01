@@ -11,15 +11,16 @@ import threading
 from contextlib import suppress
 from typing import TYPE_CHECKING
 
+import pytest
+
 from tests.safebox.gate.fakes import Events
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from trader_safebox.gate.server import Listener, ServerError
+from trader_safebox.gate.server import HANDSHAKE_SLOTS, Listener, ServerError
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    import pytest
+    from pathlib import Path
 
     from trader_safebox.gate.admission import AcceptedConnection
 
@@ -165,4 +166,134 @@ def test_stop_handles_worker_registered_before_its_real_start(  # noqa: PLR0915 
             listener.stop()
     assert spawn_errors == []
     assert not handled.is_set()
+    assert listener.connection_count == 0
+
+
+def test_root_maintenance_retains_owner_while_worker_is_unretired(tmp_path: Path) -> None:
+    from tests.safebox.test_unrestored_root_runtime import maintenance  # noqa: PLC0415 -- Existing real pathname owner fixture.
+
+    path = tmp_path / "root.sock"
+    listener = maintenance(path)
+    entered, release = threading.Event(), threading.Event()
+
+    def handler(_lease: AcceptedConnection) -> None:
+        entered.set()
+        assert release.wait(_WAIT)
+
+    listener.start_root_maintenance(SystemClock())
+    listener._handler = handler
+    owner = listener._maintenance_owner
+    original = path.stat()
+    client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    policy = listener._admission.policy.peers[0]
+    lease = listener._admission._reserve(accepted, policy, os.getpid())
+    worker: threading.Thread | None = None
+    try:
+        listener._spawn(lease)
+        worker = listener._live[lease]
+        assert entered.wait(_WAIT)
+        with pytest.raises(ServerError, match="listener retirement unconfirmed"):
+            listener.stop()
+        assert path.stat().st_ino == original.st_ino
+        os.fstat(owner.lock)
+        assert worker.is_alive()
+    finally:
+        release.set()
+        if worker is not None:
+            join(worker)
+        client.close()
+        if not lease.closed:
+            lease.close()
+        listener.stop()
+    assert not path.exists()
+
+
+@pytest.mark.parametrize("kind", ["handshake", "worker"])
+def test_failed_thread_start_retires_actual_socket_and_admission(
+    monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    listener = new_listener(lambda _lease: None)
+    client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    policy = listener._admission.policy.peers[1120]
+    lease = (
+        None if kind == "handshake" else listener._admission._reserve(accepted, policy, os.getpid())
+    )
+    original_start = threading.Thread.start
+
+    def fail_start(thread: threading.Thread) -> None:
+        if thread.name in {"sbox-hello-attest.sock", "sbox-conn-attest.sock"}:
+            raise OSError("public thread birth failure")
+        original_start(thread)
+
+    def start_owner() -> None:
+        if lease is None:
+            listener._handshake(accepted)
+        else:
+            listener._spawn(lease)
+
+    monkeypatch.setattr(threading.Thread, "start", fail_start)
+    try:
+        with pytest.raises(OSError, match="public thread birth failure"):
+            start_owner()
+        assert accepted.fileno() == -1
+        assert listener.connection_count == 0
+        assert listener._live == {}
+        assert listener._handshake_live == {}
+        assert listener._starting == {}
+        permits = 0
+        try:
+            for _ in range(HANDSHAKE_SLOTS):
+                assert listener._handshakes.acquire(blocking=False)
+                permits += 1
+            assert not listener._handshakes.acquire(blocking=False)
+        finally:
+            for _ in range(permits):
+                listener._handshakes.release()
+    finally:
+        client.close()
+        if lease is not None and not lease.closed:
+            lease.close()
+        accepted.close()
+        listener.stop()
+
+
+def test_error_after_actual_worker_birth_keeps_owner_until_retirement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entered, release = threading.Event(), threading.Event()
+
+    def handler(_lease: AcceptedConnection) -> None:
+        entered.set()
+        assert release.wait(_WAIT)
+
+    listener = new_listener(handler)
+    client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    policy = listener._admission.policy.peers[1120]
+    lease = listener._admission._reserve(accepted, policy, os.getpid())
+    workers: list[threading.Thread] = []
+    original_start = threading.Thread.start
+
+    def fail_after_birth(thread: threading.Thread) -> None:
+        original_start(thread)
+        if thread.name == "sbox-conn-attest.sock":
+            workers.append(thread)
+            assert entered.wait(_WAIT)
+            raise OSError("public partial worker start")
+
+    monkeypatch.setattr(threading.Thread, "start", fail_after_birth)
+    try:
+        with pytest.raises(OSError, match="public partial worker start"):
+            listener._spawn(lease)
+        assert len(workers) == 1
+        assert listener._live.get(lease) is workers[0]
+        assert workers[0].is_alive()
+        assert lease.stopped
+    finally:
+        release.set()
+        if workers:
+            join(workers[0])
+        client.close()
+        if not lease.closed:
+            lease.close()
+        listener.stop()
     assert listener.connection_count == 0

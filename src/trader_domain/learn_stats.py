@@ -152,7 +152,7 @@ class _Window:
             self.count,
             quantize(mean),
             quantize(variance) if variance is not None else None,
-            quantize(self.w * self.w / self.w2),
+            quantize(D(self.count)),
             quantize(self.w),
             quantize(self.w2),
         )

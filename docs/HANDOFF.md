@@ -9,7 +9,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 risk fixture repair (Codex 01a23026 / win-naji), isolated carrier from 52bf72685b: test-only PAPER facts, per-venue limits and independent oracle fixes. Non-qualifying x86 DIAG-P6-RISK-FIXTURE-FIRST-01A23026 had 330 PASS/14 FAIL; DIAG-P6-RISK-FOURTEEN-REPAIR-01A23026 had 107 PASS on dirty dbce9e4015. Determinism historical pins remain OPEN; prepare an explicit USER_SET scenario and independent old/new leaf association. Preserve live guards and product defaults.
+- P6 risk fixture repair (Codex 01a23026 / win-naji), isolated carrier from 52bf72685b: test-only PAPER facts, venue-owned limits and independent oracles. Non-qualifying x86 DIAG-P6-RISK-FIXTURE-FIRST-01A23026 had 330 PASS/14 FAIL; DIAG-P6-RISK-FOURTEEN-REPAIR-01A23026 passed 107 on dirty dbce9e4015. Historical 180f343dbf reproduced all 16 deterministic pins; independent full-leaf and stdlib hash comparison justified the explicit USER_SET scenario and current guard/limit facts. DIAG-P6-RISK-DETERMINISM-REPAIR-01A23026 passed 78 on dirty 47d28035a6; archive SHA-256 2fcd93492a06915412e071a88ee22a143d50525e339f2b7a54e7a83634322bef. These are DIAG associations, not qualification; preserve live guards and product defaults.
 
 ### P5 external additions (Root Codex 01a20925 / win-naji)
 

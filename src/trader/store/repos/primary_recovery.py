@@ -16,12 +16,14 @@ from trader_domain.recovered_primary import (
     _complete,
     _one_way_packet,
 )
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import ConfigKind
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader_domain.clock import Clock
-    from trader_domain.recon_model import ReadSet
-    from trader_domain.venue_models import VenueFill, VenuePosition
+    from trader_domain.recon_model import CapturedRead, ReadSet
+    from trader_domain.venue_models import VenueConfig, VenueFill, VenuePosition
     from trader_domain.venues import InstrumentKey
 
 
@@ -117,13 +119,41 @@ def record_account_position(
     Missing or untrustworthy position observations never prove flat. This function
     does not adopt fills, authorize a send, or assert that any stop is working.
     """
-    require_full(writer)
     packet = _one_way_packet(read, key)
-    positions = tuple(row for row in _complete(packet.positions) if row.key == key)
+    return record_account_position_captured(
+        writer, clock, packet.positions, packet.position_mode, read.boot_id, key
+    )
+
+
+def record_account_position_captured(
+    writer: WriterConnection,
+    clock: Clock,
+    positions_read: CapturedRead[tuple[VenuePosition, ...]] | None,
+    mode_read: CapturedRead[tuple[VenueConfig, ...]] | None,
+    receive_boot_id: str,
+    key: InstrumentKey,
+) -> RecoveredAccountPosition | None:
+    """Persist original position/mode receipts; the owning service checks their provenance."""
+    require_full(writer)
+    if positions_read is None or mode_read is None or positions_read.scope != mode_read.scope:
+        raise PrimaryRecoveryError("RECOVERY_COMPLETE_ORIGINAL_VENUE_READS_REQUIRED")
+    modes = _complete(mode_read)
+    if (
+        len(modes) != 1
+        or modes[0].scope != positions_read.scope
+        or modes[0].kind is not ConfigKind.POSITION_MODE
+        or modes[0].dual_side_position is not False
+        or positions_read.scope.segment is not key.segment
+        or positions_read.scope.book is not RiskBook.LIVE
+        or type(receive_boot_id) is not str
+        or not receive_boot_id
+    ):
+        raise PrimaryRecoveryError("RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED")
+    positions = tuple(row for row in _complete(positions_read) if row.key == key)
     if len(positions) != 1:
         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_EXACT_POSITION_REQUIRED")
     position = positions[0]
-    if position.scope != packet.scope or packet.positions is None:
+    if position.scope != positions_read.scope:
         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_SCOPE_CHANGED")
     audit = AuditLog(writer, clock)
     history = _account_rows(audit).get((position.scope, position.key), [])
@@ -134,7 +164,7 @@ def record_account_position(
         generation = _account_generation(history)
         value = RecoveredAccountPosition(
             _account_trade_ref(
-                position, generation, read.boot_id, packet.positions.received_mono_ns
+                position, generation, receive_boot_id, positions_read.received_mono_ns
             ),
             position,
             0,
@@ -160,8 +190,8 @@ def record_account_position(
         _ACCOUNT_ACTION,
         {
             "position_json": _ACCOUNT_CODEC.dump_json(value).decode("ascii"),
-            "receive_boot_id": read.boot_id,
-            "received_ns": packet.positions.received_mono_ns,
+            "receive_boot_id": receive_boot_id,
+            "received_ns": positions_read.received_mono_ns,
         },
         AuditContext("SYSTEM", "execution.oms.recover_account_position", position.scope.book),
     )

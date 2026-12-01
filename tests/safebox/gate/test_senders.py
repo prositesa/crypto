@@ -47,10 +47,13 @@ from tests.safebox.gate.loopback import (
     okx_key,
     okx_model,
 )
+from tests.safebox.guard.fakes import FakeVenue
+from tests.safebox.guard.test_lost_primary_cold_production import NativeReads
+from tests.safebox import guard_support as gs
 from tests.safebox.vault.test_writer_runtime import World, world
-from trader_safebox import venues, wire
+from trader_safebox import sbx, venues, wire
 from trader_safebox.gate.http import Connection, Connector, rehearsal_origins
-from trader_safebox.gate.journal import Journal
+from trader_safebox.gate.journal import Journal, StatusKind, WriteKey
 from trader_safebox.gate.senders import (
     WRITE_HOSTS,
     GateDispatcher,
@@ -73,12 +76,20 @@ from trader_safebox.gate.server import (
     Undelivered,
 )
 from trader_safebox.gate.weight import RateBook, WeightBook
-from trader_safebox.guard.shell import GUARD_READS, SignedGuardReader
+from trader_safebox.guard.shell import (
+    GUARD_READS,
+    GuardProtectSteps,
+    ShellParts,
+    SignedGuardReader,
+    _BoundProtectPermit,
+    compose_guard,
+)
+from trader_safebox.ledger import Ledger
 from trader_safebox.guard.view import ReadKind, parse_kraken_maker_protected
 from trader_safebox.sign import SigningRefusedError
 from trader_safebox.vault.keys import KeyAlgorithm, KeyManager, SigningKey
 from trader_safebox.venues import CanonicalRequest, Kind
-from trader_safebox.wire import FaultPhase, GateOutcomeKind, NotReadyReason, Venue
+from trader_safebox.wire import CeilingKey, FaultPhase, GateOutcomeKind, NotReadyReason, Venue
 
 __all__ = ("world",)
 
@@ -183,6 +194,202 @@ def timed(action: Callable[[], object]) -> tuple[object, float]:
     started = CLOCK.monotonic_ns()
     result = action()
     return result, (CLOCK.monotonic_ns() - started) / 1e9
+
+
+@pytest.mark.parametrize("invalidate", ["policy", "cancel"])
+def test_sender_worker_consumes_one_shot_permit_after_queue(
+    certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch, invalidate: str
+) -> None:
+    """A changed queued intent never reaches the real signer or opens a connection."""
+    from trader_safebox.gate import senders  # noqa: PLC0415 -- spy on the actual worker boundary
+
+    pool = SenderPool("permit", threads=1, per_host=1, reserved=0)
+    opener = Delayed(opener_for(certs, {FAPI: plain.port}), 0)
+    dispatcher = GateDispatcher(keys=keys(), opener=opener, spares=None, pool=pool, nonces=Nonces())
+    request = write(Venue.BINANCE, FAPI)
+    key = WriteKey(Venue.BINANCE.value, request.segment, "BTCUSDT", own_id("gps", 20))
+    unchanged = {"value": True}
+    permit = _BoundProtectPermit(key, request, lambda: unchanged["value"])
+    sign_calls: list[bool] = []
+    original_sign = senders.sign_request
+
+    def counted_sign(*args: object, **kwargs: object) -> object:
+        sign_calls.append(True)
+        return original_sign(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(senders, "sign_request", counted_sign)
+    entered, release = threading.Event(), threading.Event()
+    first = threading.Thread(
+        target=lambda: pool.run(FAPI, protect=True, work=lambda: (entered.set(), release.wait(10)))
+    )
+    results: list[object] = []
+    queued = threading.Thread(target=lambda: results.append(dispatcher.send_protected(
+        Venue.BINANCE, request, sign_basis_ms=FB_UTC_NS // 1_000_000, permit=permit
+    )))
+    try:
+        first.start()
+        assert entered.wait(5)
+        queued.start()
+
+        def waiting() -> bool:
+            with pool._cond:
+                return bool(pool._protect)
+
+        assert wait_until(waiting)
+        if invalidate == "policy":
+            unchanged["value"] = False
+        else:
+            pool.stop()
+        release.set()
+        queued.join(10)
+        first.join(10)
+        assert not queued.is_alive() and not first.is_alive()
+        assert results == [Undelivered(FaultPhase.CONNECT)]
+        assert not sign_calls and opener.opens == 0 and not plain.requests()
+        assert not permit.consume(Venue.BINANCE, request)
+    finally:
+        release.set()
+        pool.stop()
+        first.join(10)
+        if queued.ident is not None:
+            queued.join(10)
+
+
+def test_sender_worker_uses_an_unchanged_permit_only_once(certs: Certs, plain: HttpsFake) -> None:
+    pool = write_pool()
+    try:
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener_for(certs, {FAPI: plain.port}),
+            spares=None, pool=pool, nonces=Nonces(),
+        )
+        request = write(Venue.BINANCE, FAPI)
+        key = WriteKey(Venue.BINANCE.value, request.segment, "BTCUSDT", own_id("gps", 21))
+        permit = _BoundProtectPermit(key, request, lambda: True)
+        first = dispatcher.send_protected(
+            Venue.BINANCE, request, sign_basis_ms=FB_UTC_NS // 1_000_000, permit=permit
+        )
+        second = dispatcher.send_protected(
+            Venue.BINANCE, request, sign_basis_ms=FB_UTC_NS // 1_000_000, permit=permit
+        )
+        assert isinstance(first, Delivered)
+        assert second == Undelivered(FaultPhase.CONNECT)
+        assert len(plain.requests()) == 1
+    finally:
+        pool.stop()
+
+
+def test_sender_worker_refuses_a_request_different_from_its_bound_intent(
+    certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader_safebox.gate import senders  # noqa: PLC0415 -- verify the real signing boundary
+
+    pool = write_pool()
+    calls: list[bool] = []
+    original = senders.sign_request
+
+    def counted(*args: object, **kwargs: object) -> object:
+        calls.append(True)
+        return original(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(senders, "sign_request", counted)
+    try:
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener_for(certs, {FAPI: plain.port}),
+            spares=None, pool=pool, nonces=Nonces(),
+        )
+        request = write(Venue.BINANCE, FAPI)
+        key = WriteKey(Venue.BINANCE.value, request.segment, "BTCUSDT", own_id("gps", 22))
+        permit = _BoundProtectPermit(key, request, lambda: True)
+        different = replace(request, body=b"symbol=ETHUSDT")
+        assert dispatcher.send_protected(
+            Venue.BINANCE, different, sign_basis_ms=FB_UTC_NS // 1_000_000, permit=permit
+        ) == Undelivered(FaultPhase.CONNECT)
+        assert dispatcher.send_protected(
+            Venue.BINANCE, request, sign_basis_ms=FB_UTC_NS // 1_000_000, permit=permit
+        ) == Undelivered(FaultPhase.CONNECT)
+        assert not calls and not plain.requests()
+    finally:
+        pool.stop()
+
+
+def test_guard_policy_change_in_actual_worker_queue_retires_original_intent(
+    tmp_path: Path, certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real GuardShell, journal, dispatcher and TLS sender see a changed queued policy."""
+    from trader_safebox.gate import senders  # noqa: PLC0415 -- spy on production signing
+    from decimal import Decimal  # noqa: PLC0415 -- keep this fixture's amounts exact
+
+    pool = SenderPool("guard-permit", threads=1, per_host=1, reserved=0)
+    clock = FakeClock()
+    journal_dir = tmp_path / "journal"
+    journal_dir.mkdir()
+    journal = Journal(journal_dir, boot_id=BOOT_A, clock=clock)
+    ledger = Ledger(tmp_path / "sbox.db", clock=clock)
+    account = FakeVenue(venue=Venue.BINANCE, balance=Decimal(200))
+    account.open(gs.SYMBOL, "0.5", "100", leverage=10, liq="90")
+    opener = Delayed(opener_for(certs, {FAPI: plain.port}), 0)
+    dispatcher = GateDispatcher(keys=keys(), opener=opener, spares=None, pool=pool, nonces=Nonces())
+    weights = WeightBook()
+    config = replace(sbx.production_guard_config(gs.ceilings()), stars_path=tmp_path / "stars.db")
+    shell = compose_guard(
+        config,
+        ShellParts(
+            journal=journal, dispatcher=dispatcher, reader=NativeReads(account),  # type: ignore[arg-type]
+            clocks=known_clocks(clock), weights=weights, events=Events(), clock=clock,
+            streams={}, economic_ledger=ledger,
+        ),
+    )
+    sign_calls: list[bool] = []
+    original_sign = senders.sign_request
+
+    def counted(*args: object, **kwargs: object) -> object:
+        sign_calls.append(True)
+        return original_sign(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(senders, "sign_request", counted)
+    entered, release = threading.Event(), threading.Event()
+    blocker = threading.Thread(
+        target=lambda: pool.run(FAPI, protect=True, work=lambda: (entered.set(), release.wait(10)))
+    )
+    run: threading.Thread | None = None
+    try:
+        assert GuardProtectSteps(shell).restore(Venue.BINANCE).value == "RESTORED"
+        shell.sync(shell.now_ns())
+        read = shell.b1.listen_after_protect((Venue.BINANCE, gs.SYMBOL))
+        blocker.start()
+        assert entered.wait(5)
+        run = threading.Thread(target=lambda: shell.protect_now(read, shell.now_ns()))
+        run.start()
+
+        def waiting() -> bool:
+            with pool._cond:
+                return bool(pool._protect)
+
+        assert wait_until(waiting)
+        with shell.runtime.locked():
+            old = shell.runtime.ceilings
+            values = dict(old.values)
+            values[CeilingKey.RISK_PER_TRADE] = Decimal("0.00001")
+            shell.runtime.ceilings = replace(old, values=values)
+        release.set()
+        run.join(10)
+        blocker.join(10)
+        assert not run.is_alive() and not blocker.is_alive()
+        assert not sign_calls and opener.opens == 0 and not plain.requests()
+        (_action, client_id), = shell.writer.sent  # type: ignore[attr-defined]
+        assert journal.status(client_id, BOOT_A).kind is StatusKind.NEVER_SENT
+        assert not journal.unresolved()
+        assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
+    finally:
+        release.set()
+        pool.stop()
+        if run is not None:
+            run.join(10)
+        if blocker.ident is not None:
+            blocker.join(10)
+        shell.b1.stars().close()
+        journal.close()
+        ledger.close()
 
 
 # --- gate.write against FakeBinance --------------------------------------------------------------
@@ -451,14 +658,16 @@ def test_kraken_scheduled_instruments_without_economic_cap_keeps_rpc_limit(
             catalog_reader=reader,
         )
         ordinary = GUARD_READS[Venue.KRAKEN][ReadKind.BRACKETS]
-        assert guard.read(Venue.KRAKEN, replace(ordinary, economic_catalog=True)) is None
-        assert not server.requests()
+        catalog_result = guard.read(Venue.KRAKEN, replace(ordinary, economic_catalog=True))
         result = guard.read(Venue.KRAKEN, ordinary)
-        assert len(server.requests()) == 1
+        assert len(server.requests()) == 2
         if extra_byte:
+            assert catalog_result is None
             assert result is None
         else:
+            assert catalog_result is not None
             assert result is not None
+            assert catalog_result.body == result.body
             assert parse_kraken_maker_protected(result.body) == frozenset({"PF_XBTUSD"})
     finally:
         pool.stop()

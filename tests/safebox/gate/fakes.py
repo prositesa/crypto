@@ -18,6 +18,7 @@ from trader_safebox.gate.server import (
     Guard,
     NoView,
     OrderView,
+    ProtectedPermit,
     RiskIncreasingRefused,
     SignedEntries,
     TwoStopsRefusal,
@@ -87,6 +88,17 @@ class RecordingDispatcher:
 
     def ready(self, venue: Venue) -> bool:  # noqa: ARG002 - the seam's signature
         return self.is_ready
+
+    def send_protected(
+        self, venue: Venue, request: venues.CanonicalRequest, *, sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        try:
+            if not permit.consume(venue, request):
+                return Undelivered(wire.FaultPhase.CONNECT)
+            return self.send(venue, request, sign_basis_ms=sign_basis_ms, protect=True)
+        finally:
+            permit.retire()
 
     def send(
         self,

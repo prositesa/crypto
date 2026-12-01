@@ -525,6 +525,21 @@ class PositionFactsCapture(Protocol):
     ) -> object: ...
 
 
+@runtime_checkable
+class NativeAccountPositionObservation(Protocol):
+    """Native owner for a position/mode pair captured before history reads."""
+
+    async def observe_account_positions(
+        self,
+        reader: "VenueReads",
+        positions: CapturedRead[tuple[VenuePosition, ...]],
+        mode: CapturedRead[tuple[VenueConfig, ...]] | None,
+        local: ReconLocalState,
+        *,
+        deadline_ns: int,
+    ) -> None: ...
+
+
 @dataclass(frozen=True, slots=True)
 class ReconPass:
     """One reconciliation run: its read packet, the pure verdicts and what was done with them."""
@@ -1377,6 +1392,10 @@ class Recon:
         # "never treat a failed read as empty"; an instrument not read is not covered).
         judged = local if full else _scoped_local(local, targets)
         collected = _Collected()
+        early_positions = full and isinstance(self._async_local, NativeAccountPositionObservation)
+        if early_positions:
+            self._modes = await self._read_modes(collected)
+            self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
         segments: list[SegmentReads] = []
         for segment in SEGMENTS_OF[self._venue]:
             reader = self._reads.get(segment)
@@ -1390,8 +1409,9 @@ class Recon:
             )
             segments.append(packet)
         if full or self._modes is None or started >= self._modes_due_ns:
-            self._modes = await self._read_modes(collected)
-            self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
+            if not early_positions:
+                self._modes = await self._read_modes(collected)
+                self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
             segments = [
                 replace(packet, position_mode=collected.position_modes.get(packet.scope))
                 for packet in segments
@@ -1994,7 +2014,8 @@ class Recon:
         orders = self._capture(scope, orders_result, collected)
         algos = self._capture(scope, algos_result, collected)
         if full:
-            positions_result = await reader.positions(None, deadline_ns=self._deadline())
+            position_deadline = self._deadline()
+            positions_result = await reader.positions(None, deadline_ns=position_deadline)
             self._capture_position_receipt(reader, positions_result, collected)
         else:
             original_positions = []
@@ -2004,6 +2025,15 @@ class Recon:
                 original_positions.append(original_result)
             positions_result = await self._combined(original_positions)
         positions = self._capture(scope, positions_result, collected)
+        source: object = self._async_local
+        if full and isinstance(source, NativeAccountPositionObservation):
+            await source.observe_account_positions(
+                reader,
+                positions,
+                collected.position_modes.get(scope),
+                local,
+                deadline_ns=position_deadline,
+            )
         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
             for row in positions_result.snapshot:
                 collected.positions[row.key] = row

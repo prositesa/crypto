@@ -35,6 +35,7 @@ from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.primary_recovery import record_account_position_captured
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
     NativeProtectionSnapshot,
@@ -66,6 +67,7 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.recon_model import (
+    CapturedRead,
     ClientBinding,
     Quarantine,
     ReadSet,
@@ -85,8 +87,10 @@ from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
 from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import (
+    ConfigKind,
     OrderRequest,
     VenueAlgo,
+    VenueConfig,
     VenueFill,
     VenuePosition,
     VenueResult,
@@ -108,6 +112,7 @@ if TYPE_CHECKING:
         TermsSink,
     )
     from trader.risk.memory_store import DecisionReceipt
+    from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.exec_publication import PreparedReconPublication
     from trader_domain.venue_ports import VenueReads
@@ -1338,6 +1343,84 @@ class NativeLocalStateSource:
             if stop.covers(exposure.position):
                 return stop
         return None
+
+    async def observe_account_positions(
+        self,
+        reader: VenueReads,
+        positions: CapturedRead[tuple[VenuePosition, ...]],
+        mode: CapturedRead[tuple[VenueConfig, ...]] | None,
+        local: ReconLocalState,
+        *,
+        deadline_ns: int,
+    ) -> None:
+        """Retain the actual position/mode pair before unrelated history I/O."""
+        self._check()
+        recon, jobs = self._recon, self._jobs
+        if (
+            recon is None
+            or jobs is None
+            or asyncio.current_task() is not recon._pass_task
+            or self._admission_closed
+            or (local.book, local.venue_id) != (self._book, self._venue)
+            or dict(self._read_graph).get(reader.scope.segment) is not reader
+            or positions.scope != reader.scope
+            or (reader.scope.book, reader.scope.venue_id) != (self._book, self._venue)
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
+        if self._book is not RiskBook.LIVE or reader.scope.segment is not ContractVenue.USD_M:
+            return
+        if (
+            not positions.complete
+            or not positions.result.outcome.data_trustworthy
+            or positions.result.snapshot is None
+            or mode is None
+            or mode.scope != reader.scope
+            or not mode.complete
+            or not mode.result.outcome.data_trustworthy
+            or mode.result.snapshot is None
+            or len(mode.result.snapshot) != 1
+            or mode.result.snapshot[0].kind is not ConfigKind.POSITION_MODE
+            or mode.result.snapshot[0].dual_side_position is not False
+        ):
+            return  # UNKNOWN never becomes flat or a recoverable position.
+        known = {
+            (item.scope, item.key)
+            for item in (*local.orders, *local.trades)
+            if item.state not in TERMINAL and item.state is not TradeState.CLOSED
+        }
+        keys = tuple(
+            position.key
+            for position in positions.result.snapshot
+            if (position.scope, position.key) not in known
+        )
+        if not keys:
+            return
+        if jobs.uncollected:
+            raise NativeReconHeldError("RECON_NATIVE_OBSERVATION_UNCOLLECTED")
+
+        def before_mutation() -> None:
+            self._check()
+            if self._sample_now() >= deadline_ns:
+                raise TimeoutError("RECON_POSITION_OBSERVATION_DEADLINE_EXPIRED")
+
+        def write() -> str:
+            def transaction(writer: WriterConnection) -> str:
+                before_mutation()
+                with writer.transaction():
+                    for key in keys:
+                        before_mutation()
+                        record_account_position_captured(
+                            writer, self._clock, positions, mode, self._boot_id, key
+                        )
+                    before_mutation()
+                return "ACCOUNT_POSITIONS_RETAINED"
+
+            return self._writer.call(transaction)
+
+        jobs.start(write, deadline_ns=deadline_ns)
+        result = await jobs.collect(deadline_ns=deadline_ns)
+        if result != "ACCOUNT_POSITIONS_RETAINED":
+            raise NativeReconHeldError("RECON_POSITION_OBSERVATION_RESULT_CHANGED")
 
     async def _recover_primary(
         self, local: ReconLocalState, read: ReadSet, fills: list[VenueFill], deadline: int

@@ -94,6 +94,31 @@ class World:
     b1: B1Engine
 
 
+def test_backstop_writer_never_resends_a_colliding_client_id(tmp_path: Path) -> None:
+    gate = make_gate(tmp_path / "journal")
+    w = world(journal=gate.journal)
+    clock = FakeClock()
+    client_id = own_id("gps", 77)
+    writer = BackstopWriter(
+        journal=gate.journal, dispatcher=w.exchange, clocks=known_clocks(clock),
+        weights=WeightBook(), events=Events(), clock=clock, codes=CODES,
+        mint=lambda _role: client_id,
+    )
+    action = Action(
+        backstop=Backstop.B1, trigger=Trigger.START, role=Role.GPS, venue=BN,
+        symbol=SYM, closes=Side.LONG, form=Form.STOP_CLOSE_POSITION,
+        qty=None, price=D(99), attribution=Attribution.MARKET_BACKSTOP,
+    )
+    try:
+        first, _ = writer.place(action, authorize=lambda: True)
+        second, _ = writer.place(action, authorize=lambda: True)
+        assert first is Answer.ACKED
+        assert second is Answer.FAILED
+        assert len(w.exchange.algo_posts()) == 1
+    finally:
+        gate.journal.close()
+
+
 def world(
     *,
     journal: object | None = None,
@@ -153,7 +178,8 @@ def _held(w: World, *, stops: bool = False, star: str | None = None) -> str:
         account.open_stops.append(
             {"clientAlgoId": old, "symbol": SYM, "side": "SELL", "orderType": "STOP_MARKET",
              "triggerPrice": "99", "workingType": "MARK_PRICE", "closePosition": True,
-             "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH"}
+             "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH",
+             "algoId": 11, "algoStatus": "NEW", "actualOrderId": "", "timeInForce": "GTC"}
         )  # fmt: skip
     w.shell.tick()
     if star is not None:
@@ -361,7 +387,8 @@ def test_b1s_stop_winning_the_race_is_adopted_and_no_market_close_is_sent(tmp_pa
     w.rig.fakes[BN].open_stops.append(
         {"clientAlgoId": gps, "symbol": SYM, "side": "SELL", "orderType": "STOP_MARKET",
          "triggerPrice": "99.5", "workingType": "MARK_PRICE", "closePosition": True,
-         "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH"}
+         "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH",
+         "algoId": 12, "algoStatus": "NEW", "actualOrderId": "", "timeInForce": "GTC"}
     )  # fmt: skip
     answer = _replace(w, tmp_path, "99.5", old)
     assert answer["result"] == "MOVE_NOT_APPLIED"  # adopted, no retry
@@ -739,7 +766,8 @@ def test_listen_after_protect_stands_down_when_a_stop_already_covers(tmp_path: P
             {"clientAlgoId": own_id("stp", 5), "symbol": SYM, "side": "SELL",
              "orderType": "STOP_MARKET", "triggerPrice": "99", "workingType": "MARK_PRICE",
              "closePosition": True, "reduceOnly": True, "quantity": "0",
-             "priceProtect": False, "positionSide": "BOTH"}
+             "priceProtect": False, "positionSide": "BOTH", "algoId": 13,
+             "algoStatus": "NEW", "actualOrderId": "", "timeInForce": "GTC"}
         )  # fmt: skip
         gate = make_gate(tmp_path / "j")
         protect(gate.journal, GuardProtectSteps(w.shell))

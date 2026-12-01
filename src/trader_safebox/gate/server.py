@@ -1473,10 +1473,15 @@ class Listener:
             self._thread.join(THREAD_JOIN_S)
         with self._lock:
             live = list(self._live.items())
-        for lease, thread in live:
+        for lease, _thread in live:
             lease.shutdown()
+        for _lease, thread in live:
             thread.join(THREAD_JOIN_S)
         self.refusals.flush(force=True)
+        if (self._thread is not None and self._thread.is_alive()) or any(
+            thread.is_alive() for _lease, thread in live
+        ):
+            raise ServerError("listener retirement unconfirmed")
         if not self._address.startswith("\0"):
             path = Path(self._address)
             try:

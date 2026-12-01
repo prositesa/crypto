@@ -73,7 +73,6 @@ from trader_domain.brain_records import AiCallRecord, AiDispatchRecord, Provider
 from trader_domain.brain_wire import BrainReason, CallOutcome
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.market_quality import VerdictStatus
-from trader_domain.risk_verdict import VerdictDecision
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -449,10 +448,10 @@ def _assert_storm_health(runtime: BrainRuntime, health: BrainJournalHealth, *, r
     assert facts.ai_available is ready
     verdict, codes = health_data._with_facts(facts)
     if ready:
-        assert verdict in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+        assert verdict.value in {"APPROVED", "APPROVED_CLIPPED"}
         assert not codes & health_data.AI_CODES
     else:
-        assert verdict is VerdictDecision.REJECTED
+        assert verdict.value == "REJECTED"
         assert codes & health_data.AI_CODES
         result = step(
             EPISODE,

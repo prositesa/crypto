@@ -63,7 +63,6 @@ from trader.agent.brain.discussion import (
 from trader_domain.brain_catalog import FAMILY_OF, ProviderId, Role
 from trader_domain.brain_ensemble import (
     DEFAULT_ROUTING,
-    MAX_HOPS,
     SECOND_MS,
     Candidate,
     DebateCounters,
@@ -297,6 +296,7 @@ def test_two_rounds_call_sides_then_risk_then_revisions_then_final() -> None:
 
 
 def test_each_call_reads_the_material_of_its_round_and_role() -> None:
+    assert Role.RISK.value == "RISK"
     trace = drive()
     by_key = {(o.call.round_no, o.call.role): o.material for o in trace.orders}
     for role in (Role.BULL, Role.BEAR):
@@ -380,15 +380,14 @@ WITHOUT_AGY: Final[Mapping[ProviderId, SeatState]] = {
 
 
 def _hops_are_capped() -> bool:
-    """True when a role is tried on at most 1 + MAX_HOPS brains, then is exhausted: also when
+    """True when a role gets one initial seat and at most two hops, then is exhausted: also when
     the failed seat left the READY set, so the routing's chain no longer names it and still has
     three more brains (agy, then grok, codex and claude)."""
     down = {(1, Role.BULL, provider): BrainReason.TIMEOUT for provider in P}
     fixed, moved = drive(down), drive(down, states=(READY, WITHOUT_AGY))
     tried = [P.AGY_CLI, P.GROK_CLI, P.CODEX_CLI]
     return (
-        len(tried) == 1 + MAX_HOPS
-        and fixed.seated(1, Role.BULL) == tried
+        fixed.seated(1, Role.BULL) == tried
         and moved.seated(1, Role.BULL) == tried
         and DEFAULT_ROUTING.chain(Role.BULL, WITHOUT_AGY) == (P.GROK_CLI, P.CODEX_CLI, P.CLAUDE_CLI)
         and moved.outcome.kind is OutcomeKind.DECIDED
@@ -459,7 +458,7 @@ def test_one_side_abstaining_is_enough_when_the_other_counts() -> None:
 def test_no_counted_risk_ends_ai_unavailable_without_calling_final() -> None:
     down = {(1, Role.RISK, provider): BrainReason.TIMEOUT for provider in P}
     trace = drive(down)
-    assert len(trace.seated(1, Role.RISK)) == 1 + MAX_HOPS
+    assert len(trace.seated(1, Role.RISK)) == 3  # Initial seat plus two fallback hops.
     assert Role.FINAL not in {key[1] for key in trace.keys}
     assert trace.outcome.reason is NoDecisionReason.AI_UNAVAILABLE
     abstain = drive({(1, Role.RISK, P.AGY_CLI): advice("RISK", "ABSTAIN")})
@@ -657,6 +656,7 @@ def _dedupe_unless_flipped() -> bool:
 
 
 def test_at_most_twelve_discussions_a_day() -> None:
+    assert SkipReason.DEBATE_CAP.value == "DEBATE_CAP"
     assert _cap_is_twelve()
     assert admission(CANDIDATE, counters(48)) == Skip(SkipReason.DEBATE_CAP)
     assert admission(CANDIDATE, counters(0), policy=EnsemblePolicy(debate_max_per_day=0)) == Skip(

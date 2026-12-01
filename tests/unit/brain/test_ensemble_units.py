@@ -495,7 +495,7 @@ def test_a_unit_takes_the_most_severe_objection_of_its_members(first: str, secon
         (unit,) = ens.voting_units(answers)
         assert unit.objection_level is ObjectionLevel(worst)
         assert unit.relieving == (worst in {"NONE", "MINOR"})
-        assert (unit.role, unit.family) == (Role.RISK, ProviderFamily.GEMINI)
+        assert (unit.role.value, unit.family) == ("RISK", ProviderFamily.GEMINI)
         assert unit.members == tuple(sorted(members, key=lambda item: item.account_id))
 
 
@@ -509,14 +509,14 @@ def test_units_are_one_per_role_and_family_sorted_whatever_the_order() -> None:
         child(Role.BULL, P.CLAUDE_CLI, 1, advice("BULL", "LONG", "MINOR")),
     ]
     expected = [
-        (Role.BULL, ProviderFamily.CLAUDE, 2, ObjectionLevel.MINOR),
-        (Role.BEAR, ProviderFamily.CLAUDE, 1, ObjectionLevel.MINOR),
+        ("BULL", ProviderFamily.CLAUDE, 2, ObjectionLevel.MINOR),
+        ("BEAR", ProviderFamily.CLAUDE, 1, ObjectionLevel.MINOR),
         # Two providers of one family (claude_cli and anthropic_api) are one unit.
-        (Role.RISK, ProviderFamily.CLAUDE, 2, ObjectionLevel.MATERIAL),
-        (Role.RISK, ProviderFamily.GROK, 1, ObjectionLevel.MINOR),
+        ("RISK", ProviderFamily.CLAUDE, 2, ObjectionLevel.MATERIAL),
+        ("RISK", ProviderFamily.GROK, 1, ObjectionLevel.MINOR),
     ]
     units = ens.voting_units(answers)
-    assert [(u.role, u.family, len(u.members), u.objection_level) for u in units] == expected
+    assert [(u.role.value, u.family, len(u.members), u.objection_level) for u in units] == expected
     for order in itertools.permutations(answers):
         assert ens.voting_units(order) == units
     assert ens.voting_units([]) == ()

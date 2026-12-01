@@ -369,23 +369,24 @@ def checked_discussion_absence(
         update={"provider_id": provider, "model": request.model_id}
     )
 
-    scope = {
-        "request_id": original_id,
-        "cycle_id": CYCLE,
-        "episode_id": EPISODE,
-        "symbol": SYMBOL,
-        "role": role,
-        "round_no": round_no,
-        "attempt": 0,
-        "purpose": request.purpose,
-        "output_schema_id": schema,
-        "pack_ref": request.pack_ref,
-        "pack_sha256": request.pack_sha256,
-        "prompt_sha256": "a" * 64,
-        "deadline_utc_ns": deadline,
-    }
     first = debit(
-        clock, **scope, provider_id=provider, model_id=request.model_id, charter_sha256="c" * 64
+        clock,
+        request_id=original_id,
+        cycle_id=CYCLE,
+        episode_id=EPISODE,
+        symbol=SYMBOL,
+        role=role,
+        round_no=round_no,
+        attempt=0,
+        purpose=request.purpose,
+        output_schema_id=schema,
+        pack_ref=request.pack_ref,
+        pack_sha256=request.pack_sha256,
+        prompt_sha256="a" * 64,
+        deadline_utc_ns=deadline,
+        provider_id=provider,
+        model_id=request.model_id,
+        charter_sha256="c" * 64,
     )
     # A future runner timestamp is stale until the owner's clock has reached it.
     if reason is not BrainReason.STALE_RESPONSE:
@@ -397,7 +398,19 @@ def checked_discussion_absence(
     chain.add(first)
     chain.add(
         ai_call(
-            **scope,
+            request_id=first.request_id,
+            cycle_id=first.cycle_id,
+            episode_id=first.episode_id,
+            symbol=first.symbol,
+            role=first.role,
+            round_no=first.round_no,
+            attempt=first.attempt,
+            purpose=first.purpose,
+            output_schema_id=first.output_schema_id,
+            pack_ref=first.pack_ref,
+            pack_sha256=first.pack_sha256,
+            prompt_sha256=first.prompt_sha256,
+            deadline_utc_ns=first.deadline_utc_ns,
             result=result,
             at_utc_ns=clock.now_utc_ns(),
             check=CheckStatus.ABSTAIN,

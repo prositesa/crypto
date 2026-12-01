@@ -824,6 +824,7 @@ def test_two_accounts_of_one_provider_are_one_voter_of_the_plan() -> None:
 
 
 def test_a_tie_of_kinds_goes_to_the_member_declared_first() -> None:
+    assert EntryKind.LIMIT.value == "LIMIT"
     market = changed(long_row("66900"), "plan.order_kind", "MARKET")
     slow = changed(long_row("66800"), "plan.timeframe", "4h")
     for order in ([market, slow], [slow, market]):
@@ -1076,6 +1077,7 @@ def test_a_time_that_is_not_exchange_milliseconds_is_refused(bad: object) -> Non
 
 
 def test_the_visibility_table_is_the_plans_rounds() -> None:
+    assert Role.RISK.value == "RISK"
     assert set(VISIBILITY) == {
         (1, Role.BULL),
         (1, Role.BEAR),

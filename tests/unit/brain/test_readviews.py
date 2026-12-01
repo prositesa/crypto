@@ -40,7 +40,7 @@ from tests.unit.brain.test_scores import (
 )
 from trader.agent.brain import readviews, scores
 from trader_domain.brain_adminwire import READ_VERBS
-from trader_domain.brain_ids import MAX_INT64, cycle_id_of, prediction_id_of
+from trader_domain.brain_ids import cycle_id_of, prediction_id_of
 from trader_domain.brain_records import (
     AbortReason,
     AiCallRecord,
@@ -76,6 +76,7 @@ if TYPE_CHECKING:
 SOURCE_PATH: Final = Path(readviews.__file__)
 SOURCE: Final = SOURCE_PATH.read_text(encoding="utf-8")
 NS_PER_MS: Final = 1_000_000
+LAST_SIGNED_MS: Final = 2**63 - 1
 AS_OF_A: Final = ready_ms(1)
 """Cycles 0 and 1 are labelled; cycle 2 has not started."""
 AS_OF_B: Final = ready_ms(2)
@@ -280,7 +281,7 @@ def check_nothing_derived_is_visible_before_its_inputs(module: ModuleType) -> No
     assert any(type(row) is DecisionRecord for row in given.records)
     view = module.log_view(given.entries, as_of_ms=received)
     assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4
-    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B, MAX_INT64):
+    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B, LAST_SIGNED_MS):
         assert_inputs_shown_first(module, given, as_of)
 
 
@@ -450,7 +451,7 @@ def ending() -> World:
 
 def moments(given: World) -> list[int]:
     """Every boundary and receipt of ``given`` and the ms before it, and the ends of time."""
-    times = {0, AS_OF_A, AS_OF_B, MAX_INT64}
+    times = {0, AS_OF_A, AS_OF_B, LAST_SIGNED_MS}
     for row in given.records:
         if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2, CycleSkippedRecord)):
             times.add(row.boundary_exch_ms)
@@ -484,7 +485,7 @@ def check_a_cycle_end_counts_once_its_answers_are_in(module: ModuleType) -> None
     assert boundary(0) < zero < boundary(1) < one < boundary(2)
     assert [ends(at) for at in (boundary(0), zero - 1, zero)] == [(1, 0, 0), (1, 0, 0), (1, 1, 0)]
     assert [ends(at) for at in (boundary(1), one - 1, one)] == [(2, 1, 0), (2, 1, 0), (2, 1, 1)]
-    assert ends(MAX_INT64) == (3, 1, 1)
+    assert ends(LAST_SIGNED_MS) == (3, 1, 1)
 
 
 def check_a_finish_naming_an_unknown_answer_is_refused(module: ModuleType) -> None:
@@ -518,7 +519,7 @@ def check_a_repeat_written_later_is_the_same_record(module: ModuleType) -> None:
     originals = [next(row for row in given.records if type(row) is kind) for kind in kinds]
     repeats = [again(row, 1_000) for row in originals]
     after, before = given.plus(*repeats), given.plus(*repeats, front=True)
-    for as_of in (boundary(1), AS_OF_B, MAX_INT64):
+    for as_of in (boundary(1), AS_OF_B, LAST_SIGNED_MS):
         log = module.log_view(given.entries, as_of_ms=as_of)
         status = status_of(module, given.entries, as_of_ms=as_of)
         assert log.rows
@@ -993,7 +994,7 @@ def test_an_as_of_out_of_range_is_refused(value: Any) -> None:
         assert refusal(readviews, run) == "READ_AS_OF_REQUIRED"
 
 
-@pytest.mark.parametrize("limit", [0, readviews.MAX_LOG_ROWS + 1, True, "5"])
+@pytest.mark.parametrize("limit", [0, 4_097, True, "5"])
 def test_a_log_limit_out_of_range_is_refused(limit: Any) -> None:
     run = lambda: readviews.log_view(golden().entries, as_of_ms=AS_OF_B, limit=limit)  # noqa: E731
     assert refusal(readviews, run) == "READ_LIMIT_REFUSED"

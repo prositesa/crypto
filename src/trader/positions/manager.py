@@ -19,7 +19,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
 from enum import StrEnum
-from typing import Final, Protocol
+from typing import Final, Protocol, TypedDict, runtime_checkable
 
 from pydantic import TypeAdapter
 
@@ -359,6 +359,41 @@ class ManagementJournal(Protocol):
         ...
 
 
+@runtime_checkable
+class AsyncManagementJournal(Protocol):
+    """The same durable CAS boundary, observed without blocking the Core loop.
+
+    deadline_ns bounds this original DB call/collection only. It is not the
+    management execution horizon, which the actual P6 execution owner must bind
+    separately before venue I/O. No journal method may renew either horizon.
+    """
+
+    async def load_async(self, trade_ref: str, *, deadline_ns: int) -> ManagementRecord | None:
+        """Observe the complete committed snapshot through the retained physical owner."""
+        ...
+
+    async def commit_async(
+        self, expected_revision: int | None, record: ManagementRecord, *, deadline_ns: int
+    ) -> None:
+        """Observe actual FULL/CAS; cancellation retains physical work and completed results."""
+        ...
+
+
+class _JournalOptions(TypedDict, total=False):
+    journal_deadline_ns: int
+
+
+def _journal_options(journal_deadline_ns: int | None) -> _JournalOptions:
+    # Omit absent optional keywords for the existing synchronous test/mutant API.
+    return {} if journal_deadline_ns is None else {"journal_deadline_ns": journal_deadline_ns}
+
+
+def _journal_deadline(journal_deadline_ns: int | None) -> int:
+    if type(journal_deadline_ns) is not int or journal_deadline_ns <= 0:
+        raise ValueError("async management journal requires original journal_deadline_ns")
+    return journal_deadline_ns
+
+
 class ManagementExecutionPort(Protocol):
     """P5 adapter owns idempotent dispatch, state recheck and venue reconciliation.
 
@@ -436,7 +471,7 @@ class PositionManager:
 
     stop_interval_ns is the existing manage.trail.min_interval_s supplied by the
     composition root (converted to ns). No new product default is invented here.
-    Synchronous journal compare-and-swap owns mutations between await points. Actual Task
+    Journal compare-and-swap owns mutations; synchronous journals do not suspend. Actual Task
     ownership bounds each external intent attempt; no lock is held across journal or venue I/O.
     """
 
@@ -446,7 +481,7 @@ class PositionManager:
         clock: ExchangeClock,
         risk: RiskGate,
         execution: ManagementExecutionPort,
-        journal: ManagementJournal,
+        journal: ManagementJournal | AsyncManagementJournal,
         stop_interval_ns: int,
     ) -> None:
         _whole(stop_interval_ns, "stop move interval")
@@ -514,7 +549,12 @@ class PositionManager:
         return found
 
     def _load(self, trade_ref: str) -> ManagementRecord:
-        record = self._journal.load(trade_ref)
+        if isinstance(self._journal, AsyncManagementJournal):
+            raise TypeError("async management journal requires snapshot_async")
+        return self._checked_record(self._journal.load(trade_ref), trade_ref)
+
+    @staticmethod
+    def _checked_record(record: ManagementRecord | None, trade_ref: str) -> ManagementRecord:
         if record is None:
             raise KeyError(trade_ref)
         record = deepcopy(record)
@@ -542,18 +582,74 @@ class PositionManager:
         )
 
     def _save(self, previous: ManagementRecord, updated: ManagementRecord) -> ManagementRecord:
+        if isinstance(self._journal, AsyncManagementJournal):
+            raise TypeError("async management journal requires async persistence")
         record = replace(updated, revision=previous.revision + 1)
         self._journal.commit(previous.revision, deepcopy(record))
+        return record
+
+    async def _journal_load(
+        self, trade_ref: str, *, journal_deadline_ns: int | None
+    ) -> ManagementRecord | None:
+        if isinstance(self._journal, AsyncManagementJournal):
+            return await self._journal.load_async(
+                trade_ref, deadline_ns=_journal_deadline(journal_deadline_ns)
+            )
+        return self._journal.load(trade_ref)
+
+    async def _load_async(
+        self, trade_ref: str, *, journal_deadline_ns: int | None
+    ) -> ManagementRecord:
+        if not isinstance(self._journal, AsyncManagementJournal):
+            return self._load(trade_ref)
+        record = await self._journal_load(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        return self._checked_record(record, trade_ref)
+
+    async def _commit_async(
+        self,
+        expected_revision: int | None,
+        record: ManagementRecord,
+        *,
+        journal_deadline_ns: int | None,
+    ) -> None:
+        if isinstance(self._journal, AsyncManagementJournal):
+            await self._journal.commit_async(
+                expected_revision,
+                deepcopy(record),
+                deadline_ns=_journal_deadline(journal_deadline_ns),
+            )
+        else:
+            self._journal.commit(expected_revision, deepcopy(record))
+
+    async def _save_async(
+        self,
+        previous: ManagementRecord,
+        updated: ManagementRecord,
+        *,
+        journal_deadline_ns: int | None,
+    ) -> ManagementRecord:
+        if not isinstance(self._journal, AsyncManagementJournal):
+            return self._save(previous, updated)
+        record = replace(updated, revision=previous.revision + 1)
+        await self._commit_async(previous.revision, record, journal_deadline_ns=journal_deadline_ns)
         return record
 
     def snapshot(self, trade_ref: str) -> ManagementRecord:
         """An isolated snapshot; no pending transport state is treated as a venue effect."""
         return self._load(trade_ref)
 
-    async def open(self, trade: ManagedTrade) -> ManagementRecord:
+    async def snapshot_async(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        """Read the actual durable snapshot; no memory mirror stands in for native I/O."""
+        return await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+
+    async def open(
+        self, trade: ManagedTrade, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
         """Journal the actual first fill and freeze its profile exactly once."""
         trade = deepcopy(replace(trade))
-        old = self._journal.load(trade.trade_ref)
+        old = await self._journal_load(trade.trade_ref, journal_deadline_ns=journal_deadline_ns)
         if old is not None:
             if old.trade != trade:
                 raise ValueError("a trade id cannot adopt a different frozen entry profile")
@@ -567,13 +663,15 @@ class PositionManager:
             state=start_state(trade.profile, fill_ns=trade.fill_ns),
             last_clock_ns=now,
         )
-        self._journal.commit(None, deepcopy(record))
+        await self._commit_async(None, record, journal_deadline_ns=journal_deadline_ns)
         return deepcopy(record)
 
-    async def handle(self, event: ManagementEvent) -> ManagementRecord:
+    async def handle(
+        self, event: ManagementEvent, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
         """Evaluate code plus an optional review, persist, then dispatch through P5."""
         event = deepcopy(replace(event))
-        record = self._load(event.trade_ref)
+        record = await self._load_async(event.trade_ref, journal_deadline_ns=journal_deadline_ns)
         if event.sequence <= record.event_sequence or record.closed:
             return deepcopy(record)
         now = self._clock.corrected_utc_ns()
@@ -622,7 +720,7 @@ class PositionManager:
                     filters=record.trade.filters,
                 )
                 commands = self._prepare(record, state, event, decision, now)
-        record = self._save(
+        record = await self._save_async(
             record,
             replace(
                 record,
@@ -635,12 +733,21 @@ class PositionManager:
                 wind_down=record.wind_down or event.kind is EventKind.LIVE_STOPPED,
                 last_clock_ns=now,
             ),
+            journal_deadline_ns=journal_deadline_ns,
         )
         for pending in commands:
-            record = await self._send_decided(record, pending.command.intent.intent_id)
+            record = await self._send_decided(
+                record, pending.command.intent.intent_id, **_journal_options(journal_deadline_ns)
+            )
         return deepcopy(record)
 
-    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+    async def _send_decided(
+        self,
+        record: ManagementRecord,
+        intent_id: str,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         """Submit one request ``handle`` just journalled, in its decision's order (PM-8: the stop
         move first, then the reduction, then the trail; with a CLOSE, the CLOSE first, then the
         cancel of a working entry, then the fallback stop).
@@ -666,7 +773,9 @@ class PositionManager:
         submit delays the cancel and the fallback stop by design (PM-8: the CLOSE first).
         ``recover`` also retains useful stale protection through ``_unsent_fate``.
         """
-        record = self._load(record.trade.trade_ref)
+        record = await self._load_async(
+            record.trade.trade_ref, journal_deadline_ns=journal_deadline_ns
+        )
         pending = self._pending(record, intent_id)
         if (
             pending is None
@@ -677,15 +786,17 @@ class PositionManager:
         if pending.command.state_ver == record.state.state_ver and (
             not record.closed or pending.command.step.action is ManageAction.CANCEL_ENTRY
         ):
-            return await self._submit(record, intent_id)
+            return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
         never_sent = ExecutionProgress(
             intent_id=intent_id,
             sequence=pending.progress_sequence + 1,
             state=DispatchState.NOT_SENT,
         )
-        record, again = self._requeued(record, [(pending, never_sent)])
+        record, again = await self._requeued_async(
+            record, [(pending, never_sent)], journal_deadline_ns=journal_deadline_ns
+        )
         for again_id in again:
-            record = await self._submit(record, again_id)
+            record = await self._submit(record, again_id, **_journal_options(journal_deadline_ns))
         return record
 
     def _prepare(
@@ -733,7 +844,13 @@ class PositionManager:
             actions.add(step.action)
         return prepared
 
-    async def _submit(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+    async def _submit(
+        self,
+        record: ManagementRecord,
+        intent_id: str,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         """One owned external attempt, with current journal facts on both sides of every await.
 
         A state/ownership observation during Risk is durable and prevents the old request from
@@ -741,7 +858,7 @@ class PositionManager:
         A completed observation during submit remains complete when the late reply arrives.
         """
         trade_ref = record.trade.trade_ref
-        record = self._load(trade_ref)
+        record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
         pending = self._pending(record, intent_id)
         owner = (
             self._claim(pending)
@@ -753,12 +870,14 @@ class PositionManager:
         try:
             answer = await self._risk.evaluate(deepcopy(pending.command.intent))
             self._bind_risk_answer(pending.command.intent, answer)
-            record = self._load(trade_ref)
+            record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
             current = self._pending(record, intent_id)
             if current is None or current != pending:
                 return record
             if record.closed and current.command.step.action is not ManageAction.CANCEL_ENTRY:
-                return self._retire_unsent(record, current)
+                return await self._retire_unsent_async(
+                    record, current, journal_deadline_ns=journal_deadline_ns
+                )
             if (
                 record.availability is not ExecutionAvailability.ACTIVE
                 or current.command.state_ver != record.state.state_ver
@@ -766,18 +885,25 @@ class PositionManager:
             ):
                 return record
             if answer.verdict.decision is VerdictDecision.REJECTED:
-                return self._apply(
+                return await self._apply_async(
                     record,
                     ExecutionProgress(
                         intent_id=intent_id,
                         sequence=current.progress_sequence + 1,
                         state=DispatchState.REJECTED,
                     ),
+                    journal_deadline_ns=journal_deadline_ns,
                 )
             # An exception retains the pending lifetime. Only a later status proof permits a
             # retry; the port owns its original immutable deadline and physical cleanup.
             progress = await self._execution.submit(deepcopy(current.command), deepcopy(answer))
-            return self._apply(self._load(trade_ref), progress, expected_intent_id=intent_id)
+            record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+            return await self._apply_async(
+                record,
+                progress,
+                expected_intent_id=intent_id,
+                journal_deadline_ns=journal_deadline_ns,
+            )
         finally:
             self._release(intent_id, owner)
 
@@ -804,10 +930,39 @@ class PositionManager:
             retire_not_sent=True,
         )
 
-    async def progress(self, trade_ref: str, progress: ExecutionProgress) -> ManagementRecord:
+    async def _retire_unsent_async(
+        self,
+        record: ManagementRecord,
+        pending: PendingAction,
+        *,
+        journal_deadline_ns: int | None,
+    ) -> ManagementRecord:
+        if not isinstance(self._journal, AsyncManagementJournal):
+            return self._retire_unsent(record, pending)
+        return await self._apply_async(
+            record,
+            ExecutionProgress(
+                intent_id=pending.command.intent.intent_id,
+                sequence=pending.progress_sequence + 1,
+                state=DispatchState.NOT_SENT,
+            ),
+            retire_not_sent=True,
+            journal_deadline_ns=journal_deadline_ns,
+        )
+
+    async def progress(
+        self,
+        trade_ref: str,
+        progress: ExecutionProgress,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         """Commit a reconciled execution observation atomically with its cumulative cursor."""
         progress = deepcopy(replace(progress))
-        return deepcopy(self._apply(self._load(trade_ref), progress))
+        record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        return deepcopy(
+            await self._apply_async(record, progress, journal_deadline_ns=journal_deadline_ns)
+        )
 
     def _apply(
         self,
@@ -824,6 +979,35 @@ class PositionManager:
             retire_not_sent=retire_not_sent,
         )
         return record if updated is record else self._save(record, updated)
+
+    async def _apply_async(
+        self,
+        record: ManagementRecord,
+        progress: ExecutionProgress,
+        *,
+        journal_deadline_ns: int | None,
+        expected_intent_id: str | None = None,
+        retire_not_sent: bool = False,
+    ) -> ManagementRecord:
+        if not isinstance(self._journal, AsyncManagementJournal):
+            return self._apply(
+                record,
+                progress,
+                expected_intent_id=expected_intent_id,
+                retire_not_sent=retire_not_sent,
+            )
+        record = await self._load_async(
+            record.trade.trade_ref, journal_deadline_ns=journal_deadline_ns
+        )
+        updated = self._applied(
+            record,
+            progress,
+            expected_intent_id=expected_intent_id,
+            retire_not_sent=retire_not_sent,
+        )
+        if updated is record:
+            return record
+        return await self._save_async(record, updated, journal_deadline_ns=journal_deadline_ns)
 
     def _applied(
         self,
@@ -929,7 +1113,9 @@ class PositionManager:
                 state = trail_placed(state)
         return state
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
         """Read status first; only proven NOT_SENT permits same-id idempotent retry.
 
         Every pending request is read in journal order. One proven NOT_SENT of the current state
@@ -961,12 +1147,12 @@ class PositionManager:
         loops inside this invocation. A dependent member of an actually active decision is
         deferred without a wait, including when its predecessor has a successor intent id.
         """
-        record = self._load(trade_ref)
+        record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
         stale: list[_Unsent] = []
         cancels: list[_Unsent] = []
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            record = self._load(trade_ref)
+            record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
             current = self._pending(record, intent_id)
             if current is None:
                 continue
@@ -979,12 +1165,17 @@ class PositionManager:
                 self._release(intent_id, owner)
             if progress.intent_id != intent_id:
                 raise ValueError("status answered a different intent")
-            record = self._load(trade_ref)
+            record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
             current = self._pending(record, intent_id)
             if current is None:
                 continue
             if progress.state is not DispatchState.NOT_SENT:
-                record = self._apply(record, progress, expected_intent_id=intent_id)
+                record = await self._apply_async(
+                    record,
+                    progress,
+                    expected_intent_id=intent_id,
+                    journal_deadline_ns=journal_deadline_ns,
+                )
                 continue
             _check_never_sent(current, progress)
             if current.command.step.action is ManageAction.CANCEL_ENTRY:
@@ -992,19 +1183,29 @@ class PositionManager:
             elif self._unsent_fate(record, current) is _UnsentFate.REPREPARE:
                 stale.append((current, progress))
             else:
-                record = await self._resolved(record, (current, progress))
+                record = await self._resolved(
+                    record, (current, progress), **_journal_options(journal_deadline_ns)
+                )
         for group in _by_decision(stale):
-            record = await self._reprepared(record, group)
+            record = await self._reprepared(record, group, **_journal_options(journal_deadline_ns))
         for item in cancels:
-            record = await self._resolved(record, item)
-        return deepcopy(self._load(trade_ref))
+            record = await self._resolved(record, item, **_journal_options(journal_deadline_ns))
+        return deepcopy(await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns))
 
-    async def _resolved(self, record: ManagementRecord, item: _Unsent) -> ManagementRecord:
+    async def _resolved(
+        self,
+        record: ManagementRecord,
+        item: _Unsent,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         """``item``, proven NOT_SENT, by its fate in ``record`` as ``recover`` has it now
         (``_unsent_fate``): retried under its own id (SEND, only while ACTIVE), ended (END), or
         ended and re-prepared in one commit and its successor submitted (REPREPARE)."""
         old, progress = item
-        record = self._load(record.trade.trade_ref)
+        record = await self._load_async(
+            record.trade.trade_ref, journal_deadline_ns=journal_deadline_ns
+        )
         current = self._pending(record, old.command.intent.intent_id)
         if current is None or self._deferred(current.command):
             return record
@@ -1012,24 +1213,41 @@ class PositionManager:
         old = current
         fate = self._unsent_fate(record, old)
         if fate is _UnsentFate.REPREPARE:
-            return await self._reprepared(record, [item])
+            return await self._reprepared(record, [item], **_journal_options(journal_deadline_ns))
         if fate is _UnsentFate.END:
-            return self._apply(record, progress, retire_not_sent=True)
+            return await self._apply_async(
+                record,
+                progress,
+                retire_not_sent=True,
+                journal_deadline_ns=journal_deadline_ns,
+            )
         if record.availability is ExecutionAvailability.ACTIVE:
-            return await self._submit(record, old.command.intent.intent_id)
+            return await self._submit(
+                record, old.command.intent.intent_id, **_journal_options(journal_deadline_ns)
+            )
         return record
 
     async def _reprepared(
-        self, record: ManagementRecord, group: Sequence[_Unsent]
+        self,
+        record: ManagementRecord,
+        group: Sequence[_Unsent],
+        *,
+        journal_deadline_ns: int | None = None,
     ) -> ManagementRecord:
         """One journal step of ``recover``: ``group`` ended and re-prepared in ONE commit
         (``_requeued``), then each new id submitted, only while ACTIVE (Guard owns the symbol
         otherwise: the successor stays journalled PREPARED for the next recovery)."""
-        record = self._load(record.trade.trade_ref)
-        record, again = self._requeued(record, group)
+        record = await self._load_async(
+            record.trade.trade_ref, journal_deadline_ns=journal_deadline_ns
+        )
+        record, again = await self._requeued_async(
+            record, group, journal_deadline_ns=journal_deadline_ns
+        )
         for intent_id in again:
             if record.availability is ExecutionAvailability.ACTIVE:
-                record = await self._send_decided(record, intent_id)
+                record = await self._send_decided(
+                    record, intent_id, **_journal_options(journal_deadline_ns)
+                )
         return record
 
     @staticmethod
@@ -1085,6 +1303,33 @@ class PositionManager:
     def _requeued(
         self, record: ManagementRecord, group: Sequence[_Unsent]
     ) -> tuple[ManagementRecord, tuple[str, ...]]:
+        """The existing synchronous one-CAS re-prepare boundary."""
+        updated, again = self._requeue(record, group)
+        return (record if updated is record else self._save(record, updated)), again
+
+    async def _requeued_async(
+        self,
+        record: ManagementRecord,
+        group: Sequence[_Unsent],
+        *,
+        journal_deadline_ns: int | None,
+    ) -> tuple[ManagementRecord, tuple[str, ...]]:
+        if not isinstance(self._journal, AsyncManagementJournal):
+            return self._requeued(record, group)
+        record = await self._load_async(
+            record.trade.trade_ref, journal_deadline_ns=journal_deadline_ns
+        )
+        updated, again = self._requeue(record, group)
+        if updated is record:
+            return record, again
+        return (
+            await self._save_async(record, updated, journal_deadline_ns=journal_deadline_ns),
+            again,
+        )
+
+    def _requeue(
+        self, record: ManagementRecord, group: Sequence[_Unsent]
+    ) -> tuple[ManagementRecord, tuple[str, ...]]:
         """End the stale NOT_SENT requests of one journal step and journal their re-prepared
         equivalents in ONE commit.
 
@@ -1111,7 +1356,7 @@ class PositionManager:
             return record, ()
         successors = self._successors(retired, ended)
         if not successors:
-            return self._save(record, retired), ()
+            return retired, ()
         now = self._clock.corrected_utc_ns()
         _whole(now, "exchange time")
         if now < record.last_clock_ns:
@@ -1145,7 +1390,7 @@ class PositionManager:
             pending=(*retired.pending, *(PendingAction(command=c) for c in commands)),
             last_clock_ns=now,
         )
-        return self._save(record, journalled), tuple(c.intent.intent_id for c in commands)
+        return journalled, tuple(c.intent.intent_id for c in commands)
 
     @staticmethod
     def _successors(
@@ -1188,6 +1433,7 @@ class PositionManager:
         event_ref: str,
         quantity: Decimal,
         take_profit: TpSlice | None = None,
+        journal_deadline_ns: int | None = None,
     ) -> ManagementRecord:
         """External owned fill/TP event, using the same monotone source cursor as handle."""
         _whole(sequence, "fill sequence")
@@ -1195,7 +1441,7 @@ class PositionManager:
         _quantity(quantity)
         if quantity == 0:
             raise ValueError("a fill must reduce positive quantity")
-        record = self._load(trade_ref)
+        record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
         if sequence <= record.event_sequence or record.closed:
             return deepcopy(record)
         if quantity > record.state.quantity:
@@ -1208,7 +1454,7 @@ class PositionManager:
                 else after_reduce(record.state, quantity=quantity, take_profit=take_profit)
             )
         return deepcopy(
-            self._save(
+            await self._save_async(
                 record,
                 replace(
                     record,
@@ -1217,12 +1463,23 @@ class PositionManager:
                     event_sequence=sequence,
                     event_ref=event_ref,
                 ),
+                journal_deadline_ns=journal_deadline_ns,
             )
         )
 
-    async def shorten(self, trade_ref: str, *, deadline_ns: int) -> ManagementRecord:
+    async def shorten(
+        self,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         """Downward runtime change; frozen ExitProfile is never rewritten."""
         _whole(deadline_ns, "hard deadline")
-        record = self._load(trade_ref)
+        record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
         state = shorten_hold(record.state, deadline_ns=deadline_ns)
-        return deepcopy(self._save(record, replace(record, state=state)))
+        return deepcopy(
+            await self._save_async(
+                record, replace(record, state=state), journal_deadline_ns=journal_deadline_ns
+            )
+        )

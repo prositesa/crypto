@@ -636,7 +636,10 @@ class _ReductionFirstOnRecover(PositionManager):
     """Mutant: the product's recover, walking the pending actions in reverse (the reduction
     before the stop)."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in reversed(record.pending):
             intent_id = old.command.intent.intent_id
@@ -664,7 +667,10 @@ class _ReductionFirstOnRecover(PositionManager):
 class _RefireOnRecover(PositionManager):
     """Mutant: recover resends every pending action without reading its status first."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             record = await self._submit(record, old.command.intent.intent_id)
@@ -683,13 +689,17 @@ class _IgnoresFundingWindowEnd(PositionManager):
     ignores the end of the window [T_f - lead, T_f)), so the stale publication carried by the
     first evaluation after a reboot closes the trade."""
 
-    async def handle(self, event: ManagementEvent) -> ManagementRecord:
+    async def handle(
+        self, event: ManagementEvent, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
         funding = event.facts.funding
         now = self._clock.corrected_utc_ns()
         if isinstance(funding, FundingFacts) and funding.funding_time_ns <= now:
             ahead = replace(funding, funding_time_ns=now + 1)
             event = replace(event, facts=replace(event.facts, funding=ahead))
-        return await super().handle(event)
+        if journal_deadline_ns is None:
+            return await super().handle(event)
+        return await super().handle(event, journal_deadline_ns=journal_deadline_ns)
 
 
 class _SettlesFirstAfterRecover(PositionManager):
@@ -701,16 +711,26 @@ class _SettlesFirstAfterRecover(PositionManager):
         super().__init__(**kwargs)
         self.settling = False
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
-        record = await super().recover(trade_ref)
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        record = (
+            await super().recover(trade_ref)
+            if journal_deadline_ns is None
+            else await super().recover(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        )
         self.settling = True
         return record
 
-    async def handle(self, event: ManagementEvent) -> ManagementRecord:
+    async def handle(
+        self, event: ManagementEvent, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
         if self.settling:
             self.settling = False
             event = replace(event, availability=ExecutionAvailability.FROZEN)
-        return await super().handle(event)
+        if journal_deadline_ns is None:
+            return await super().handle(event)
+        return await super().handle(event, journal_deadline_ns=journal_deadline_ns)
 
 
 class _ExitsWaitForReview(PositionManager):
@@ -720,11 +740,19 @@ class _ExitsWaitForReview(PositionManager):
         super().__init__(**kwargs)
         self.reserved: Callable[[], bool] = _never_reserved
 
-    async def _submit(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+    async def _submit(
+        self,
+        record: ManagementRecord,
+        intent_id: str,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
         if pending.command.step.action in EXITS and self.reserved():
             return record
-        return await super()._submit(record, intent_id)
+        if journal_deadline_ns is None:
+            return await super()._submit(record, intent_id)
+        return await super()._submit(record, intent_id, journal_deadline_ns=journal_deadline_ns)
 
 
 class _ReservationNeverExpires(ReviewDue):

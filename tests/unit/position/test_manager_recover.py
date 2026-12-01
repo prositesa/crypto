@@ -270,7 +270,10 @@ def _first_completing(journal: _Journal, intent_id: str) -> ManagementRecord:
 class _StaleExitDropped(PositionManager):
     """Mutant: the recover before PP-8, which ends a stale NOT_SENT exit by version."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
@@ -288,7 +291,10 @@ class _StaleExitDropped(PositionManager):
 class _ExitBeforeProtection(PositionManager):
     """Mutant: a stale exit is re-prepared and sent where it is read, before later stops."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
@@ -312,10 +318,14 @@ class _ResentWithoutStatus(PositionManager):
 
     _recovered_once = False
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
         if not self._recovered_once:
             self._recovered_once = True
-            return await super().recover(trade_ref)
+            if journal_deadline_ns is None:
+                return await super().recover(trade_ref)
+            return await super().recover(trade_ref, journal_deadline_ns=journal_deadline_ns)
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             record = await self._submit(record, old.command.intent.intent_id)
@@ -352,7 +362,10 @@ class _GroupedRecover(PositionManager):
 
     cancel_first: ClassVar[bool] = False
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         fates = manager_module._UnsentFate
         record = self._load(trade_ref)
         stale: list[Unsent] = []

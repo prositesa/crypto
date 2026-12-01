@@ -10,6 +10,8 @@ import json
 import threading
 from collections.abc import Callable
 from copy import deepcopy
+from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -17,13 +19,21 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.position.test_manager_recover import (
     REDUCE,
+    TIGHTEN_STOP,
     _decided,
     _opened,
     _reduction_trade,
     _TransportError,
 )
-from tests.unit.risk.support import TRADE_ID
-from trader.positions.manager import ManagementRecord
+from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
+from tests.unit.risk.support import TRADE_ID, make_verdict
+from trader.positions.manager import (
+    DispatchState,
+    ExecutionProgress,
+    ManagementRecord,
+    ManagementRequest,
+    PositionManager,
+)
 from trader.positions.native_journal import (
     MANAGEMENT_STATE_ACTION,
     ManagementJournalConflictError,
@@ -37,7 +47,10 @@ from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.migrate import require_full
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, ManualClock, SystemClock
+from trader_domain.risk_intent import IntentEffect, TradeIntent
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_verdict import FeasibilityAnswer
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
@@ -55,7 +68,7 @@ async def _history() -> tuple[tuple[ManagementRecord, ...], ManagementRecord]:
     return tuple(deepcopy(journal.writes)), pending
 
 
-def _saved(writer: WriterConnection, clock: SystemClock, trade_ref: str) -> bytes | None:
+def _saved(writer: WriterConnection, clock: Clock, trade_ref: str) -> bytes | None:
     """Test-only replay of actual Core rows; no materialized state or extra table."""
     audit = AuditLog(writer, clock)
     audit.verify()
@@ -76,10 +89,11 @@ def _saved(writer: WriterConnection, clock: SystemClock, trade_ref: str) -> byte
 class _CoreOwner:
     """Fixture only: one retained job on the SAME actual Core WriterThread."""
 
-    def __init__(self, writer: WriterThread, clock: SystemClock) -> None:
+    def __init__(self, writer: WriterThread, clock: Clock) -> None:
         self.writer, self.clock = writer, clock
         self.entered, self.release = threading.Event(), threading.Event()
         self.pause_before_full = self.pause_after_full = False
+        self.pause_read = False
         self.deadlines: list[int] = []
         self._job: asyncio.Task[bytes | None] | None = None
         self._key: tuple[object, ...] | None = None
@@ -125,6 +139,9 @@ class _CoreOwner:
     async def read_state(self, trade_ref: str, *, deadline_ns: int) -> bytes | None:
         def read(writer: WriterConnection) -> bytes | None:
             self._current(deadline_ns)
+            if self.pause_read:
+                self._pause()
+                self._current(deadline_ns)
             return _saved(writer, self.clock, trade_ref)
 
         return await self._run(("read", trade_ref, deadline_ns), read, deadline_ns)
@@ -172,8 +189,10 @@ class _CoreOwner:
             await asyncio.to_thread(self.writer.close)
 
 
-async def _core(directory: Path) -> tuple[NativeManagementJournal, _CoreOwner]:
-    clock = SystemClock()
+async def _core(
+    directory: Path, *, clock: Clock | None = None
+) -> tuple[NativeManagementJournal, _CoreOwner]:
+    clock = SystemClock() if clock is None else clock
     writer = await asyncio.to_thread(
         WriterThread,
         core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
@@ -185,6 +204,114 @@ async def _core(directory: Path) -> tuple[NativeManagementJournal, _CoreOwner]:
 
 def _deadline(owner: _CoreOwner) -> int:
     return owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+
+
+class _KnownEntryPort:
+    """Declared Risk/execution fixture; reads actual FULL state before each submit.
+
+    Its venue-effect book is SYNTHETIC and survives only this test's manager/Core
+    restart. It establishes neither a real Risk verdict nor production E2 recovery.
+    """
+
+    def __init__(self, journal: NativeManagementJournal, deadline_ns: int) -> None:
+        self.journal, self.deadline_ns = journal, deadline_ns
+        self.position = _reduction_trade().profile.quantity
+        self.lose_reduce = False
+        self.submits: list[ManagementRequest] = []
+        self.queries: list[str] = []
+        self.refired: list[str] = []
+        self.book: dict[str, ExecutionProgress] = {}
+
+    async def _record(self) -> ManagementRecord:
+        saved = await self.journal.load_async(TRADE_ID, deadline_ns=self.deadline_ns)
+        assert saved is not None
+        return saved
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        saved = await self._record()
+        assert intent.intent_id in {item.command.intent.intent_id for item in saved.pending}
+        verdict = make_verdict(
+            intent_id=intent.intent_id,
+            book=intent.book,
+            venue=intent.venue,
+            effect=IntentEffect.RISK_REDUCING,
+            approved_quantity=None,
+            approved_notional_usd=None,
+            approved_notional_fraction=None,
+            effective_leverage=None,
+            margin_type=None,
+            margin_asset=None,
+            max_loss_fraction=None,
+            worst_case_loss_r=None,
+            liq_price_estimate=None,
+            liq_distance_fraction=None,
+            liq_required_fraction=None,
+            cvar_contribution_fraction=None,
+            utilization=(),
+            limit_set_hash=None,
+            limit_set_status=None,
+            valid_until_utc_ns=None,
+            reservation_id=None,
+        )
+        return GateAnswer(verdict=verdict, approval=None)
+
+    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
+        return await self.evaluate(intent)
+
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+        assert prior.verdict.intent_id == intent.intent_id
+        return await self.evaluate(intent)
+
+    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
+        return FeasibilityAnswer.of((await self.evaluate(intent)).verdict)
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        saved = await self._record()
+        pending = next(
+            item
+            for item in saved.pending
+            if item.command.intent.intent_id == command.intent.intent_id
+        )
+        assert pending.command == command
+        assert command.state_ver == saved.state.state_ver
+        assert answer.verdict.intent_id == command.intent.intent_id
+        assert command.step.action in {TIGHTEN_STOP, REDUCE}
+        self.submits.append(command)
+        intent_id = command.intent.intent_id
+        if intent_id in self.book:
+            self.refired.append(intent_id)
+            return self.book[intent_id]
+        filled = Decimal(0)
+        if command.step.action is REDUCE:
+            assert command.step.quantity is not None
+            assert command.step.quantity <= self.position
+            filled = command.step.quantity
+            self.position -= filled
+        outcome = ExecutionProgress(
+            intent_id=intent_id,
+            sequence=0,
+            state=DispatchState.COMPLETED,
+            cumulative_filled=filled,
+            confirmed_stop=command.step.stop if command.step.action is TIGHTEN_STOP else None,
+        )
+        self.book[intent_id] = outcome
+        if command.step.action is REDUCE and self.lose_reduce:
+            self.lose_reduce = False
+            raise _TransportError(dispatched=True)
+        return outcome
+
+    async def status(self, intent_id: str) -> ExecutionProgress:
+        self.queries.append(intent_id)
+        found = self.book.get(intent_id)
+        if found is None:
+            return ExecutionProgress(intent_id=intent_id, sequence=0, state=DispatchState.NOT_SENT)
+        return replace(found, sequence=1)
+
+
+def _manager(journal: NativeManagementJournal, port: _KnownEntryPort) -> PositionManager:
+    return PositionManager(
+        clock=_Clock(), risk=port, execution=port, journal=journal, stop_interval_ns=INTERVAL_NS
+    )
 
 
 def test_normal_codec_retains_supplied_profile_pending_and_completed_results() -> None:
@@ -250,6 +377,280 @@ def test_same_core_full_cas_and_reopen_restore_exact_supplied_normal_states(tmp_
             assert restored.completed_ids == history[-1].completed_ids
         finally:
             await current.close()
+
+    asyncio.run(scenario())
+
+
+def test_manager_async_journal_requires_original_bound_and_async_snapshot(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        journal, owner = await _core(tmp_path)
+        deadline = _deadline(owner)
+        port = _KnownEntryPort(journal, deadline)
+        manager = _manager(journal, port)
+        try:
+            with pytest.raises(ValueError, match="requires original journal_deadline_ns"):
+                await manager.open(_reduction_trade())
+            assert owner.deadlines == []
+            with pytest.raises(TypeError, match="requires snapshot_async"):
+                manager.snapshot(TRADE_ID)
+            opened = await manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+            current = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            assert current == opened
+            assert current.trade == _reduction_trade()
+            assert current.revision == 0
+            assert owner.deadlines
+            assert set(owner.deadlines) == {deadline}
+        finally:
+            await owner.close()
+
+    asyncio.run(scenario())
+
+
+def test_manager_lost_response_reopens_same_core_and_reads_pending_before_retry(
+    tmp_path: Path,
+) -> None:
+    """Actual manager/journal/Core restart; Risk and venue effects remain declared fixtures."""
+
+    async def scenario() -> None:
+        journal, owner = await _core(tmp_path)
+        deadline = _deadline(owner)
+        port = _KnownEntryPort(journal, deadline)
+        manager = _manager(journal, port)
+        try:
+            await manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+            port.lose_reduce = True
+            with pytest.raises(_TransportError):
+                await manager.handle(_decided(0, "102.5", 0), journal_deadline_ns=deadline)
+            stranded = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            (pending,) = stranded.pending
+            assert pending.command.step.action is REDUCE
+            assert pending.state is DispatchState.PREPARED
+            assert stranded.completed_ids
+            assert stranded.state.quantity == Decimal(10)
+            assert port.position == Decimal(7)
+            assert len(port.submits) == 2
+        finally:
+            await owner.close()
+
+        reopened, current = await _core(tmp_path)
+        deadline = _deadline(current)
+        port.journal, port.deadline_ns = reopened, deadline
+        resumed = _manager(reopened, port)
+        try:
+            restored = await resumed.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            assert restored == stranded
+            result = await resumed.recover(TRADE_ID, journal_deadline_ns=deadline)
+            assert port.queries == [pending.command.intent.intent_id]
+            assert len(port.submits) == 2
+            assert not port.refired
+            assert not result.pending
+            assert result.completed_ids == (
+                *stranded.completed_ids,
+                pending.command.intent.intent_id,
+            )
+            assert result.state.quantity == Decimal(7)
+            assert result.state.stop == Decimal("100.27")
+            assert result.trade == _reduction_trade()
+            assert await reopened.load_async(TRADE_ID, deadline_ns=deadline) == result
+            await current.writer.run(lambda writer: AuditLog(writer, current.clock).verify())
+        finally:
+            await current.close()
+
+    asyncio.run(scenario())
+
+
+def test_manager_recover_retains_collected_full_result_at_original_journal_deadline(
+    tmp_path: Path,
+) -> None:
+    """Real FULL finishes before its reply; an expired follow-up read cannot erase that result."""
+
+    async def scenario() -> None:
+        clock = ManualClock(start_utc_ns=_Clock().now)
+        journal, owner = await _core(tmp_path, clock=clock)
+        deadline = _deadline(owner)
+        port = _KnownEntryPort(journal, deadline)
+        manager = _manager(journal, port)
+        recovering: asyncio.Task[ManagementRecord] | None = None
+        try:
+            await manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+            port.lose_reduce = True
+            with pytest.raises(_TransportError):
+                await manager.handle(_decided(0, "102.5", 0), journal_deadline_ns=deadline)
+            stranded = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            (pending,) = stranded.pending
+            assert pending.command.step.action is REDUCE
+            assert pending.command.intent.intent_id in port.book
+            original_submits = tuple(port.submits)
+            owner.pause_after_full = True
+            recovering = asyncio.create_task(
+                manager.recover(TRADE_ID, journal_deadline_ns=deadline)
+            )
+            assert await asyncio.to_thread(owner.entered.wait, WAIT_S)
+            assert not recovering.done()
+            original_key = owner._key
+            assert original_key is not None
+            document = original_key[2]
+            assert type(document) is bytes
+            committed = management_record_from_bytes(document)
+            assert committed.revision == stranded.revision + 1
+            assert not committed.pending
+            assert committed.state.quantity == Decimal(7)
+            calls_at_full = len(owner.deadlines)
+            # The actual transaction has exited before this Writer pause. The
+            # asyncio observation timeout still has its original functional wall
+            # budget; advance only the injected native DB clock, then release.
+            clock.advance_ns(deadline - clock.monotonic_ns())
+            assert clock.monotonic_ns() == deadline
+            owner.release.set()
+            result = await recovering
+            assert result == committed
+            assert len(owner.deadlines) == calls_at_full, "recover read again after its final FULL"
+            assert set(owner.deadlines) == {deadline}
+            assert tuple(port.submits) == original_submits
+            assert port.queries == [pending.command.intent.intent_id]
+            assert owner._job is None
+            actual = await owner.writer.run(lambda writer: _saved(writer, clock, TRADE_ID))
+            assert actual == document
+        finally:
+            owner.release.set()
+            if recovering is not None:
+                await asyncio.gather(recovering, return_exceptions=True)
+            await owner.close()
+
+    asyncio.run(scenario())
+
+
+class _PauseAfterRead:
+    """Fixture suspension after a real Writer read releases its physical owner."""
+
+    def __init__(self, original: _CoreOwner) -> None:
+        self.original = original
+        self.entered, self.release = asyncio.Event(), asyncio.Event()
+        self.pause_once = True
+
+    async def read_state(self, trade_ref: str, *, deadline_ns: int) -> bytes | None:
+        document = await self.original.read_state(trade_ref, deadline_ns=deadline_ns)
+        if self.pause_once:
+            self.pause_once = False
+            self.entered.set()
+            remaining = (deadline_ns - self.original.clock.monotonic_ns()) / NS_PER_S
+            async with asyncio.timeout(remaining):
+                await self.release.wait()
+            self.original._current(deadline_ns)
+        return document
+
+    async def write_state(
+        self, expected_revision: int | None, document: bytes, *, deadline_ns: int
+    ) -> None:
+        await self.original.write_state(expected_revision, document, deadline_ns=deadline_ns)
+
+
+def test_manager_stale_read_cannot_overwrite_a_real_concurrent_fill_commit(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        journal, owner = await _core(tmp_path)
+        deadline = _deadline(owner)
+        port = _KnownEntryPort(journal, deadline)
+        current = _manager(journal, port)
+        suspended_owner = _PauseAfterRead(owner)
+        suspended = _manager(NativeManagementJournal(suspended_owner), port)
+        handle: asyncio.Task[ManagementRecord] | None = None
+        try:
+            await current.open(_reduction_trade(), journal_deadline_ns=deadline)
+            handle = asyncio.create_task(
+                suspended.handle(_decided(0, "102.5", 0), journal_deadline_ns=deadline)
+            )
+            async with asyncio.timeout(WAIT_S):
+                await suspended_owner.entered.wait()
+            assert not handle.done()
+            filled = await current.filled(
+                TRADE_ID,
+                sequence=1,
+                event_ref="actual-journal:concurrent-fill",
+                quantity=Decimal(1),
+                journal_deadline_ns=deadline,
+            )
+            suspended_owner.release.set()
+            with pytest.raises(ManagementJournalConflictError):
+                await handle
+            restored = await current.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            assert restored == filled
+            assert restored.state.quantity == Decimal(9)
+            assert restored.state.state_ver == 1
+            assert restored.event_sequence == 1
+            assert not restored.pending
+            assert not port.submits
+        finally:
+            suspended_owner.release.set()
+            if handle is not None:
+                await asyncio.gather(handle, return_exceptions=True)
+            await owner.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("during_read", [False, True])
+def test_cancelled_manager_open_retains_original_real_writer_result(
+    tmp_path: Path, during_read: bool
+) -> None:
+    """A direct retry cannot drain another key's retained FULL as a new read.
+
+    Explicit original-owner collection below is fixture lifecycle work. The
+    production service must retain/shield the logical manager operation; this
+    caller control does not establish that composition or add another queue.
+    """
+
+    async def scenario() -> None:
+        journal, owner = await _core(tmp_path)
+        deadline = _deadline(owner)
+        port = _KnownEntryPort(journal, deadline)
+        manager = _manager(journal, port)
+        owner.pause_read, owner.pause_after_full = during_read, not during_read
+        opening = asyncio.create_task(
+            manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+        )
+        try:
+            assert await asyncio.to_thread(owner.entered.wait, WAIT_S)
+            assert not opening.done(), "Core blocked until its actual journal Writer returned"
+            opening.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await opening
+            assert owner._job is not None
+            assert not owner._job.done()
+            original_job = owner._job
+            original_key = owner._key
+            if not during_read:
+                with pytest.raises(RuntimeError, match="original completion remains uncollected"):
+                    await manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+                assert owner._job is original_job
+                assert owner._key == original_key
+                assert not original_job.done()
+            owner.release.set()
+            if during_read:
+                assert await journal.load_async(TRADE_ID, deadline_ns=deadline) is None
+            else:
+                assert original_key is not None
+                document = original_key[2]
+                assert type(document) is bytes
+                supplied = management_record_from_bytes(document)
+                await journal.commit_async(None, supplied, deadline_ns=deadline)
+            owner.pause_read = owner.pause_after_full = False
+            opened = await manager.open(_reduction_trade(), journal_deadline_ns=deadline)
+            restored = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
+            assert restored == opened
+            assert restored.trade == _reduction_trade()
+            assert restored.revision == 0
+            assert owner.deadlines
+            assert set(owner.deadlines) == {deadline}
+            rows = await owner.writer.run(
+                lambda writer: AuditLog(writer, owner.clock).rows_with_prefix(
+                    "execution.position-management."
+                )
+            )
+            assert [action for action, _ in rows] == [MANAGEMENT_STATE_ACTION]
+        finally:
+            owner.release.set()
+            await asyncio.gather(opening, return_exceptions=True)
+            await owner.close()
 
     asyncio.run(scenario())
 

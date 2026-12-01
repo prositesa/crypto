@@ -297,14 +297,24 @@ class _StaleCancelSent(PositionManager):
     """Mutant: the handle before this fix, which submits every decided request as journalled, so
     the cancel goes out with the version the CLOSE's fill made stale."""
 
-    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+    async def _send_decided(
+        self,
+        record: ManagementRecord,
+        intent_id: str,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         return await self._submit(record, intent_id)
 
 
 class _ResentWithoutStatus(PositionManager):
     """Mutant: recover resends every pending request without reading its status first."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             record = await self._submit(record, old.command.intent.intent_id)
@@ -316,7 +326,14 @@ class _OnlyCancelRebased(PositionManager):
     CANCEL_ENTRY and submits every other journalled step of the decision as decided, so a step
     whose version an earlier step's reply moved goes out stale."""
 
-    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+    async def _send_decided(
+        self,
+        record: ManagementRecord,
+        intent_id: str,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
         command = pending.command
         if command.step.action is not CANCEL_ENTRY or command.state_ver == record.state.state_ver:
@@ -360,11 +377,17 @@ def _stale_state_version_accepted() -> type[PositionManager]:
         if isinstance(value, CodeType) and value.co_name == original.__name__
     ]
     assert not code.co_freevars
+    mutant = FunctionType(
+        code, vars(manager_module), original.__name__, argdefs=original.__defaults__
+    )
+    mutant.__kwdefaults__ = (
+        None if original.__kwdefaults__ is None else original.__kwdefaults__.copy()
+    )
 
     return type(
         "StaleVersionAccepted",
         (PositionManager,),
-        {original.__name__: FunctionType(code, vars(manager_module), original.__name__)},
+        {original.__name__: mutant},
     )
 
 
@@ -1133,7 +1156,13 @@ class _RestartAfterPartialCloseError(Exception):
 
 
 class _CutBeforeFallback(PositionManager):
-    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+    async def _send_decided(
+        self,
+        record: ManagementRecord,
+        intent_id: str,
+        *,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
         pending = next(
             item for item in record.pending if item.command.intent.intent_id == intent_id
         )
@@ -1143,7 +1172,11 @@ class _CutBeforeFallback(PositionManager):
             and not record.closed
         ):
             raise _RestartAfterPartialCloseError
-        return await super()._send_decided(record, intent_id)
+        if journal_deadline_ns is None:
+            return await super()._send_decided(record, intent_id)
+        return await super()._send_decided(
+            record, intent_id, journal_deadline_ns=journal_deadline_ns
+        )
 
 
 async def _interrupted_close(side: PositionDirection, mark: str, initial_stop: str) -> Runtime:

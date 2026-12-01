@@ -1055,7 +1055,10 @@ def test_mutant_port_never_reconciling_leaves_a_pending_action_red() -> None:
 class _RefireOnRecover(PositionManager):
     """Mutant: recover resends every pending action without reading its status first."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             record = await self._submit(record, old.command.intent.intent_id)
@@ -1065,7 +1068,10 @@ class _RefireOnRecover(PositionManager):
 class _ReductionFirstOnRecover(PositionManager):
     """Mutant: recover walks the pending actions in reverse (the reduction before the stop)."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in reversed(record.pending):
             intent_id = old.command.intent.intent_id
@@ -1084,7 +1090,10 @@ class _StaleExitDroppedOnRecover(PositionManager):
     """Mutant: the recover before the PP-8 fix, which ends a stale-version NOT_SENT exit by version
     and never re-prepares it (the defect db3ad503d recorded)."""
 
-    async def recover(self, trade_ref: str) -> ManagementRecord:
+    async def recover(
+        self, trade_ref: str, *, journal_deadline_ns: int | None = None
+    ) -> ManagementRecord:
+        del journal_deadline_ns  # This historical fault uses the synchronous journal double.
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id

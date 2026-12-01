@@ -24,6 +24,18 @@ the affected checks recorded below; these component results do not close the pha
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check and prepared spec/parser at the launch boundary. Capture the pinned CLIs' S01/S02/S10 or S11 events once at the end-of-build portal session; include exact Codex argv/device-auth/sign-out and musl behavior, authenticated Grok tool rejection and its status consumer. Finish installed-tree/runner checks and canaries. Determine quotas only from naturally observed output. |
 | Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
 
+The names/evidence/mutation mapping in [exit-checks-proposed.md](exit-checks-proposed.md)
+is a proposal only. It records no phase-gate results; exact-name presentation and
+registration remain at closure under EXIT-NAMES-P7-P8-20261113.
+
+The independent readiness audit added six finite local-role preparation cases in
+`tests/fixtures/ollama/local-role-workload.json`, consumed through the original
+request/pack codecs and `parse_output` validator. BP2 cards keep their candidate
+provenance; eighteen synthetic case/model identities grant no activation. Linux
+control validation is pending. Actual model conformance, installed prompts,
+latency and simultaneous residency remain open; the adapter HTTP mocks do not
+prove them.
+
 The controlling sources are the master prompt §§79–80 and 84, ARCHITECTURE AR-P-08,
 AI_PROVIDERS, the user decisions in `docs/spec/readme-answers.md`, the brain plan B5/B6 and
 B10–B14, its November 26 simplification amendment and November 27 three-model addendum.

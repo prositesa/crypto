@@ -428,7 +428,7 @@ def _guard_shell(  # noqa: PLR0913 - every part explicit
         return None
     # sbox's own Binance user stream and Kraken balances feed, from the relay (never core's).
     streams = {venue: relay.attach(venue) for venue in (Venue.BINANCE, Venue.KRAKEN)}
-    return factory(
+    shell = factory(
         ShellParts(
             journal=journal,
             dispatcher=io.dispatcher,
@@ -442,6 +442,8 @@ def _guard_shell(  # noqa: PLR0913 - every part explicit
             catalog_reader=io.catalog_reader,
         )
     )
+    shell.bind_facts_relay(relay)
+    return shell
 
 
 def guard_permits(shell: GuardShell) -> GuardPermits:

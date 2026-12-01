@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
@@ -21,6 +22,7 @@ from tests.unit.service.test_order_records import commit_created, compose_record
 from tests.unit.store.test_order_machine import SETTLE_NS, native_machine_risk
 from trader.adapters.base.sbox_verbs import GateReadRequest, SboxGateReader
 from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.admin.ctl.clock_service import _OwnedExchangeTime
 from trader.config import keys
 from trader.recon.recon import Recon, ReconKeys
 from trader.store import core_database_settings
@@ -37,14 +39,43 @@ from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeRea
 from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
+from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome, encode
 from trader_domain.recon_model import ReadSet, ReconLocalState, protection_join
 from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredPrimary
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueFill, VenueScope
+from trader_domain.venue_models import VenueFill, VenueReadClockReceipt, VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
+
+
+def _clock_receipt_evidence(receipt: VenueReadClockReceipt) -> dict[str, object]:
+    """Expected closed read-only Store payload from one actual completed gate read."""
+    point = receipt.observation
+    return {
+        "request_id": receipt.request_id,
+        "venue": receipt.venue.value,
+        "segment": receipt.segment,
+        "read_id": receipt.read_id,
+        "params": dict(receipt.params),
+        "outcome": json.loads(encode(receipt.outcome)),
+        "observation": (
+            None
+            if point is None
+            else json.loads(TypeAdapter(OwnedExchangeObservation).dump_json(point))
+        ),
+        "deadline_mono_ns": receipt.deadline_mono_ns,
+    }
+
+
+def _stored_clock_evidence(audit: AuditLog) -> tuple[dict[str, object], ...]:
+    """Read the original Store journal, selecting only the closed receipt action."""
+    return tuple(
+        payload
+        for action, payload in audit.rows_with_prefix("execution.account-recovery.")
+        if action == "execution.account-recovery.clock-receipt.v1"
+    )
 
 
 class AccountFrame:
@@ -305,6 +336,21 @@ def test_cancel_after_position_receipt_retains_only_within_original_deadline(
     )
 
 
+@pytest.mark.parametrize("refresh", ["first", "time", "mark"])
+def test_owned_position_clock_receipts_survive_store_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refresh: str
+) -> None:
+    """The actual position and stop receipt points survive the Store transaction."""
+    _account_recovery_lifecycle(
+        tmp_path,
+        monkeypatch,
+        "0.01",
+        retire=False,
+        expect_stop=True,
+        clock_durable_refresh=refresh,
+    )
+
+
 def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one actual Store and venue lifetime.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -316,6 +362,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
     expect_stop: bool = False,
     cancel_expired: bool | None = None,
     cancel_mode_missing: bool = False,
+    clock_durable_refresh: str | None = None,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -345,7 +392,12 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
             assert placed.status == 200
             order_id = json.loads(placed.body)["orderId"]
             venue.fill(order_id, quantity, "60000", commission="0.01", commission_asset="USDT")
-            if history_fault or mode_fault or cancel_expired is not None:
+            if (
+                history_fault
+                or mode_fault
+                or cancel_expired is not None
+                or clock_durable_refresh is not None
+            ):
                 stop_settings = {"workingType": "MARK_PRICE"} if expect_stop or mode_fault else {}
                 stopped = venue.handle(
                     algo_request(client_id="external-stop", quantity=quantity, **stop_settings)
@@ -357,6 +409,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
             release = asyncio.Event()
             reads: list[str] = []
             position_deadlines: list[int] = []
+            expected_clock_receipts: list[str] = []
 
             class CancelPositionFrame(AccountFrame):
                 async def send(self, frame: bytes) -> None:
@@ -380,11 +433,15 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
 
             monkeypatch.setattr(NativeReadOpener, "open", open_model)
 
-            async def run() -> None:  # noqa: PLR0915 -- Keep recovery, flat and restart in one lifetime.
+            async def run() -> None:  # noqa: C901, PLR0912, PLR0915 -- One Store and venue lifetime.
                 profile = NativeImageChannelProfile(settings, clock)
                 read = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
                 status = NativeReadOpener(clock, profile_source=profile, purpose="write.status")
                 gate = SboxGateReader(read, clock, status_opener=status)
+                if clock_durable_refresh is not None:
+                    gate.bind_exchange_clock(
+                        _OwnedExchangeTime(risk.durable.repository.clock_source(), clock)
+                    )
                 policy = ReconKeys.from_settings(
                     settings,
                     settle_window_ms=settings.get(keys.EXEC_SETTLE_WINDOW_MS),
@@ -488,6 +545,112 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                 return
                             report = await recon.full("S5_BOOT", boot=True, execute=False)
                             assert report is not None, recon.incidents
+                            if clock_durable_refresh is not None:
+                                initial = report
+                                active = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: recovered_account_positions(
+                                            AuditLog(writer, risk.runtime.clock)
+                                        )
+                                    )
+                                )
+                                (initial_position,) = active
+                                initial_ref = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: account_position_evidence_ref(
+                                            AuditLog(writer, risk.runtime.clock),
+                                            (initial_position.trade_ref,),
+                                        )
+                                    )
+                                )
+                                if clock_durable_refresh != "first":
+                                    clock.advance_ns(1_000_000)
+                                    if clock_durable_refresh == "mark":
+                                        venue.set_prices(
+                                            "fapi", "BTCUSDT", mark="60100", contract="60100"
+                                        )
+                                    report = await recon.full("CLOCK_RECEIPT_AGAIN", execute=False)
+                                    assert report is not None, recon.incidents
+                                    active = await asyncio.to_thread(
+                                        lambda: risk.runtime.core_writer.call(
+                                            lambda writer: recovered_account_positions(
+                                                AuditLog(writer, risk.runtime.clock)
+                                            )
+                                        )
+                                    )
+                                    (same_position,) = active
+                                    assert same_position.trade_ref == initial_position.trade_ref
+                                    assert same_position.state_ver == initial_position.state_ver
+                                    if clock_durable_refresh == "mark":
+                                        assert (
+                                            same_position.position.mark_price
+                                            != initial_position.position.mark_price
+                                        )
+                                    current_ref = await asyncio.to_thread(
+                                        lambda: risk.runtime.core_writer.call(
+                                            lambda writer: account_position_evidence_ref(
+                                                AuditLog(writer, risk.runtime.clock),
+                                                (same_position.trade_ref,),
+                                            )
+                                        )
+                                    )
+                                    assert current_ref == initial_ref
+                                (packet,) = (
+                                    row
+                                    for row in report.read.segments
+                                    if row.scope.segment is ContractVenue.USD_M
+                                )
+                                assert packet.positions is not None
+                                assert packet.algos is not None
+                                position_receipts = packet.positions.result.clock_receipts
+                                algo_receipts = packet.algos.result.clock_receipts
+                                assert len(position_receipts) == len(algo_receipts) == 1
+                                actual = (position_receipts[0], algo_receipts[0])
+                                assert all(receipt.observation is not None for receipt in actual)
+                                if clock_durable_refresh != "first":
+                                    (first_packet,) = (
+                                        row
+                                        for row in initial.read.segments
+                                        if row.scope.segment is ContractVenue.USD_M
+                                    )
+                                    assert first_packet.positions is not None
+                                    assert (
+                                        first_packet.positions.result.clock_receipts[0].request_id
+                                        != actual[0].request_id
+                                    )
+                                encoded = canonical_bytes(
+                                    [_clock_receipt_evidence(receipt) for receipt in actual]
+                                ).decode("ascii")
+                                expected_clock_receipts.append(encoded)
+                                payloads = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: _stored_clock_evidence(
+                                            AuditLog(writer, risk.runtime.clock)
+                                        )
+                                    )
+                                )
+                                assert payloads, "completed clock receipts absent from Store"
+                                assert set(payloads[-1]) == {
+                                    "scope_json",
+                                    "trade_ref",
+                                    "state_ver",
+                                    "uncertainty_epoch",
+                                    "receive_boot_id",
+                                    "clock_receipts_json",
+                                }
+                                assert payloads[-1]["clock_receipts_json"] == encoded
+                                assert payloads[-1]["trade_ref"] == initial_position.trade_ref
+                                assert payloads[-1]["state_ver"] == initial_position.state_ver
+                                assert payloads[-1]["scope_json"] == TypeAdapter(
+                                    VenueScope
+                                ).dump_json(packet.scope).decode("ascii")
+                                assert type(payloads[-1]["uncertainty_epoch"]) is int
+                                assert payloads[-1]["uncertainty_epoch"] == 0
+                                assert (
+                                    payloads[-1]["receive_boot_id"]
+                                    == current.records._machine.boot_id
+                                )
+                                return
                             (usd_m,) = (
                                 row
                                 for row in report.read.segments
@@ -631,17 +794,26 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
     finally:
         journal.close()
 
-    if retire:
+    if retire or clock_durable_refresh is not None:
         reopened = ExecutionStoreRuntime(ManualClock(stamp), journal_timeout_ms=wait_ms)
         try:
             reopened.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
-            machine = OrderMachineRepository(
-                reopened.core_writer, boot_id=BOOT_B, timeout_ms=wait_ms, settle_window_ns=SETTLE_NS
-            )
-            inventory = NativeReconRepository(
-                reopened.intents, machine, timeout_ms=wait_ms
-            ).inventory(book, account, digest)
-            assert not inventory.recovered
+            if retire:
+                machine = OrderMachineRepository(
+                    reopened.core_writer,
+                    boot_id=BOOT_B,
+                    timeout_ms=wait_ms,
+                    settle_window_ns=SETTLE_NS,
+                )
+                inventory = NativeReconRepository(
+                    reopened.intents, machine, timeout_ms=wait_ms
+                ).inventory(book, account, digest)
+                assert not inventory.recovered
+            if clock_durable_refresh is not None:
+                payloads = reopened.core_writer.call(
+                    lambda writer: _stored_clock_evidence(AuditLog(writer, reopened.clock))
+                )
+                assert payloads[-1]["clock_receipts_json"] == expected_clock_receipts[-1]
         finally:
             reopened.close()
 

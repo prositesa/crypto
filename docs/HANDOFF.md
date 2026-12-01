@@ -7,7 +7,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 
-- BOUNDED SYNC TAKEOVER 2026-12-01: Root Codex01a2302b/win-naji owns only push_refs/push_detail diagnostic retention and direct synthetic controls in scripts/sync_state.py/test_sync_state.py. Prior owner01a20925 is archived/stopped; actual last turn failed and no later active owner was found, so AGENTS3 requires no ACK. Preserve untouched PR20758a437 privacy/pack changes and all live locks. Candidate v2 pending independent closure/Linux; no live apply, policy/filter/deletion/force or competing watcher change. User reaffirmed continuous official sync/retry alongside independent work; retain failed publication until remote proof.
+- SYNC PUBLICATION OPEN 2026-12-01 Root01a2302b: PR251 diagnostics source7ac6b4cca is SAME review CLOSED0 and official Linux x86 B2098/A562 GREEN, clean/unchanged with verified archives and owned cleanup. Original adb8ee baseline RED proved lost stderr detail, not the real server cause. Diagnostic source lease returned after adoption; publication still needs an actual remote receipt. Preserve PR207 privacy/pack, all push/ref/filter/scrub/lock/deletion policy and live owners; official retries continue without blocking independent work.
 
 ## Now
 

@@ -119,7 +119,7 @@ class _Window:
         self.wx *= factor
         self.wxx *= factor
         if self.window_ns is not None:
-            while self.queue and self.queue[0].at_ns < now_ns - self.window_ns:
+            while self.queue and self.queue[0].at_ns <= now_ns - self.window_ns:
                 old = self.queue.popleft()
                 weight = (-(D(now_ns - old.at_ns) / D(half_life_ns)) * _TWO.ln()).exp()
                 self.w -= weight

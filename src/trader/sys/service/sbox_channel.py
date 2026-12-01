@@ -66,31 +66,65 @@ _POLICY_DIRECTORY_MODE: Final = 0o750
 _POLICY_FILE_MODE: Final = 0o440
 
 
-def _policy_body(*, write_status: bool = True) -> dict[str, object]:
+def _policy_body(*, write_status: bool = True, extended: bool = False) -> dict[str, object]:
+    if extended and not write_status:
+        raise ValueError("extended policy requires write.status")
     return {
-        "format": "trader.sbox-channel.policy.v2"
-        if write_status
-        else "trader.sbox-channel.policy.v1",
+        "format": (
+            "trader.sbox-channel.policy.v3"
+            if extended
+            else "trader.sbox-channel.policy.v2"
+            if write_status
+            else "trader.sbox-channel.policy.v1"
+        ),
         "peer_mode": "uid",
         "peer_uid": 1010,
         "socket_path": str(_SOCKET),
         "frame_deadline_ms": 1000,
         "max_frame_bytes": FRAME_CAP_BYTES,
         "core_connections": 6,
-        "purposes": ["gate.read", "stream.attach", "write.status"]
-        if write_status
-        else ["gate.read", "stream.attach"],
+        "purposes": (
+            [
+                "gate.read",
+                "stream.attach",
+                "write.status",
+                "charter.get",
+                "guard.facts",
+                "guard.leverage_bound",
+            ]
+            if extended
+            else ["gate.read", "stream.attach", "write.status"]
+            if write_status
+            else ["gate.read", "stream.attach"]
+        ),
     }
 
 
+_EXTENDED_POLICY: Final = canonical_bytes(_policy_body(extended=True)) + b"\n"
 _STATUS_POLICY: Final = canonical_bytes(_policy_body()) + b"\n"
 _LEGACY_POLICY: Final = canonical_bytes(_policy_body(write_status=False)) + b"\n"
 
 
-def _policy_bytes(raw: bytes, *, require_write_status: bool = False) -> bool:
-    # An old protected publication can serve its two original purposes.
-    return type(raw) is bytes and (
-        raw == _STATUS_POLICY or (not require_write_status and raw == _LEGACY_POLICY)
+def _policy_bytes(
+    raw: bytes, *, require_write_status: bool = False, purpose: str | None = None
+) -> bool:
+    # A protected old publication grants only its originally named purposes.
+    if type(raw) is not bytes:
+        return False
+    if purpose not in {
+        None,
+        "gate.read",
+        "stream.attach",
+        "write.status",
+        "charter.get",
+        "guard.facts",
+        "guard.leverage_bound",
+    }:
+        return False
+    if purpose in {"charter.get", "guard.facts", "guard.leverage_bound"}:
+        return raw == _EXTENDED_POLICY
+    return raw in (_EXTENDED_POLICY, _STATUS_POLICY) or (
+        not require_write_status and purpose != "write.status" and raw == _LEGACY_POLICY
     )
 
 
@@ -203,7 +237,7 @@ class NativeImageChannelProfile:
         return self._closed
 
     async def channel_profile(
-        self, *, deadline_ns: int, require_write_status: bool = False
+        self, *, deadline_ns: int, require_write_status: bool = False, purpose: str | None = None
     ) -> ChannelProfile | None:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
@@ -230,7 +264,9 @@ class NativeImageChannelProfile:
                 if (
                     self.closed_now()
                     or raw is None
-                    or not _policy_bytes(raw, require_write_status=require_write_status)
+                    or not _policy_bytes(
+                        raw, require_write_status=require_write_status, purpose=purpose
+                    )
                 ):
                     return None
                 return ChannelProfile(
@@ -384,6 +420,9 @@ class NativeReadOpener:
             "gate.read",
             "stream.attach",
             "write.status",
+            "charter.get",
+            "guard.facts",
+            "guard.leverage_bound",
         }:
             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
         self._clock, self._source, self._purpose = clock, profile_source, purpose
@@ -450,11 +489,16 @@ class NativeReadOpener:
         if sys.platform != "linux" or self._source is None:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         async with asyncio.timeout(self.remaining(deadline_ns)):
-            if self._purpose == "write.status":
+            if self._purpose in {
+                "write.status",
+                "charter.get",
+                "guard.facts",
+                "guard.leverage_bound",
+            }:
                 if type(self._source) is not NativeImageChannelProfile:
                     raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
                 profile = await self._source.channel_profile(
-                    deadline_ns=deadline_ns, require_write_status=True
+                    deadline_ns=deadline_ns, purpose=self._purpose
                 )
             else:
                 profile = await self._source.channel_profile(deadline_ns=deadline_ns)

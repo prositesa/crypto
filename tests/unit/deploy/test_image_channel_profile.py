@@ -24,14 +24,21 @@ from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 
 EXPECTED = {
-    "format": "trader.sbox-channel.policy.v2",
+    "format": "trader.sbox-channel.policy.v3",
     "peer_mode": "uid",
     "peer_uid": 1010,
     "socket_path": "/run/trader-sbox/sbox.sock",
     "frame_deadline_ms": 1000,
     "max_frame_bytes": 65536,
     "core_connections": 6,
-    "purposes": ["gate.read", "stream.attach", "write.status"],
+    "purposes": [
+        "gate.read",
+        "stream.attach",
+        "write.status",
+        "charter.get",
+        "guard.facts",
+        "guard.leverage_bound",
+    ],
 }
 
 

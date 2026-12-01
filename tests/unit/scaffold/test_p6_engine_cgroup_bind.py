@@ -32,6 +32,8 @@ if TYPE_CHECKING:
         "group_changed",
         "reopenwrongfs",
         "socket",
+        "runtime_exists",
+        "runtime_mode",
     ],
 )
 def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C901, PLR0915 -- Exercise the full child transaction.
@@ -97,6 +99,8 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         }
         if str(path) in names:
             return SimpleNamespace(st_dev=7, st_ino=states[names[str(path)]] + 1)
+        if str(path) == "/run/p6-engine":
+            return root_owned(original_stat(Path(socket_home.name) / "p6-engine", *args, **kwargs))
         return original_stat(path, *args, **kwargs)
 
     def fake_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
@@ -158,7 +162,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             raise OSError(errno.EBUSY, "synthetic fresh cgroup mount")
 
     def stop_after_verified(_control: Any) -> Any:
-        if case == "socket":
+        if case in {"socket", "runtime_exists", "runtime_mode"}:
             return SimpleNamespace(
                 unpack_engine=lambda *_args: None, copy_buildx=lambda *_args: None
             )
@@ -167,6 +171,8 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     def private_mkdir(path: Path, *args: Any, **kwargs: Any) -> None:
         if str(path) == "/run/p6-engine":
             path = Path(socket_home.name) / "p6-engine"
+            if case == "runtime_mode":
+                kwargs["mode"] = 0o755
         original_mkdir(path, *args, **kwargs)
 
     def socket_daemon(_timer: int, _program: Path, arguments: tuple[str, ...], _env: Any) -> Any:
@@ -194,8 +200,10 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(probe, "_egress", lambda: {"state": "RESPONSE", "http_status": 200})
     monkeypatch.setattr(probe, "_cgroup", lambda: {"state": "PRESENT", "controllers": []})
     monkeypatch.setattr(probe, "_load_artifacts", stop_after_verified)
-    if case == "socket":
+    if case in {"socket", "runtime_exists", "runtime_mode"}:
         monkeypatch.setattr(probe, "_Daemon", socket_daemon)
+    if case == "runtime_exists":
+        original_mkdir(Path(socket_home.name) / "p6-engine")
     try:
         control = ModuleType("control")
         control.__dict__["_role_active"] = lambda _timer: None
@@ -211,12 +219,17 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             owned_fd,
             ((), group.name, parent_identity),
         )
-        if case == "socket":
+        if case in {"socket", "runtime_exists", "runtime_mode"}:
             assert result.get("private_cgroup") == "CREATED", result.get("failure")
-            assert result["failure"]["message"] == "actual socket bind completed"
-            assert "--host=unix:///run/p6-engine/engine.sock" in daemon_arguments[0]
-            assert "--exec-root=/run/p6-engine/exec" in daemon_arguments[0]
-            assert "--pidfile=/run/p6-engine/daemon.pid" in daemon_arguments[0]
+            if case == "socket":
+                assert result["failure"]["message"] == "actual socket bind completed"
+                assert "--host=unix:///run/p6-engine/engine.sock" in daemon_arguments[0]
+                assert "--exec-root=/run/p6-engine/exec" in daemon_arguments[0]
+                assert "--pidfile=/run/p6-engine/daemon.pid" in daemon_arguments[0]
+            else:
+                assert not daemon_arguments
+                expected = "FileExistsError" if case == "runtime_exists" else "ProbeError"
+                assert result["failure"]["type"] == expected
         elif case in {"owned", "reopen"}:
             assert result.get("private_cgroup") == "CREATED", result.get("failure")
             assert (

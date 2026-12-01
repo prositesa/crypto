@@ -445,7 +445,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
         _verify_bound_cgroup(libc, owned_cgroup_fd)
         observations["private_cgroup"] = "CREATED"
         observations["cgroup"] = _cgroup()
-        for name in ("bin", "home", "config", "config/cli-plugins", "data", "exec", "tmp"):
+        for name in ("bin", "home", "config", "config/cli-plugins", "data", "tmp"):
             (path / name).mkdir(mode=0o700)
         loader = _load_artifacts(control)
         binary = os.open(path / "bin", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
@@ -457,7 +457,16 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             _close_fds((binary, plugins), sys.exception())
         config_file = path / "daemon.json"
         config_file.write_bytes(b"{}")
-        endpoint = "unix://" + str(path / "engine.sock")
+        runtime = Path("/run/p6-engine")
+        runtime.mkdir(mode=0o700)
+        runtime_info = runtime.lstat()
+        if not stat.S_ISDIR(runtime_info.st_mode) or (
+            runtime_info.st_uid,
+            runtime_info.st_gid,
+            stat.S_IMODE(runtime_info.st_mode),
+        ) != (0, 0, 0o700):
+            raise ProbeError("private engine runtime directory refused")  # noqa: TRY301
+        endpoint = "unix://" + str(runtime / "engine.sock")
         env = {
             "PATH": str(path / "bin") + ":/usr/bin:/bin",
             "HOME": str(path / "home"),
@@ -473,8 +482,8 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
                 "--host=" + endpoint,
                 "--config-file=" + str(config_file),
                 "--data-root=" + str(path / "data"),
-                "--exec-root=" + str(path / "exec"),
-                "--pidfile=" + str(path / "daemon.pid"),
+                "--exec-root=" + str(runtime / "exec"),
+                "--pidfile=" + str(runtime / "daemon.pid"),
                 "--iptables=false",
                 "--ip6tables=false",
                 "--ip-forward=false",

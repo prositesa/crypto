@@ -112,7 +112,7 @@ def unknown_management_history() -> ManagementHistoryV1:
 
 
 class ManagementProtectionV1(ManagementModel):
-    """Actual current protection observation, not historical initial risk."""
+    """Actual protection facts; whole scope never supplies an unreported quantity."""
 
     status: Literal["CONFIRMED", "MISSING", "UNCERTAIN"]
     evidence_ref: EvidenceRef
@@ -120,12 +120,14 @@ class ManagementProtectionV1(ManagementModel):
     stop_price: ManagementDecimal | ManagementUnknown
     quantity: ManagementDecimal | ManagementUnknown
     observed_ns: ManagementTime
+    whole: StrictBool | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def _confirmed(self) -> Self:
         fields = (self.order_ref, self.stop_price, self.quantity)
-        if self.status == "CONFIRMED" and UNKNOWN in fields:
-            raise ValueError("confirmed protection needs actual order/stop/quantity")
+        required = fields[:2] if self.whole is True else fields
+        if self.status == "CONFIRMED" and UNKNOWN in required:
+            raise ValueError("confirmed protection needs order/stop and quantity or whole scope")
         if self.status == "MISSING" and fields != (UNKNOWN, UNKNOWN, UNKNOWN):
             raise ValueError("missing protection cannot assert an existing order")
         return self

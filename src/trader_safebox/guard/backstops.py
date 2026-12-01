@@ -542,7 +542,7 @@ class Protected:
     ) -> None:
         if client_id is None or not same_exposure(original, self.position):
             return
-        if action.role is Role.GFL and answer in {Answer.ACKED, Answer.UNKNOWN}:
+        if action.role is Role.GFL and answer is Answer.ACKED:
             until = self.close_until_ns
         elif action.backstop is Backstop.B1 and action.role is Role.GPS and answer is Answer.ACKED:
             until = self.placing_until_ns
@@ -555,6 +555,7 @@ class Protected:
         receipt = self.receipt
         if (
             receipt is None
+            or receipt.answer is not Answer.ACKED
             or now >= receipt.until_ns
             or not same_exposure(receipt.position, position)
         ):

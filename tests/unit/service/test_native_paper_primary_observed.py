@@ -55,6 +55,7 @@ from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import (
+    EffectKind,
     EvidenceSource,
     LocalAction,
     LocalEvidence,
@@ -70,6 +71,7 @@ from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_records import canonical_json
 from trader_domain.risk_reservations import ReservationPhase, reservation_views
+from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -353,6 +355,64 @@ async def _assert_setting_graph_and_publication(
     assert case.owner._digest == graph_before
     assert case.owner.machine_snapshot().risk_digest == graph_before
     assert case.owner.machine_snapshot().publication_id == machine.publication_id
+
+
+@contextmanager
+def _defer_zero_fill_primary_query(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Test-only fault: leave one genuine zero-fill ACK debt for a later receiver.
+
+    This does not prove successful production delivery. The original method is restored
+    before the receiver is used, and all other deliveries retain their original behavior.
+    """
+    original = defining_source.NativePaperFinancialSource._verify_protected_primary_delivery
+    deferred: list[PaperPrimaryEffectDebt] = []
+
+    async def verify(
+        source: defining_source.NativePaperFinancialSource,
+        completed: defining_source._PrimaryCompletion,
+        key: DispatchKey,
+        publication_id: str,
+    ) -> None:
+        received = completed.progress.pending
+        event = None if received is None else received.event
+        if (
+            not deferred
+            and isinstance(event, OrderEvent)
+            and event.execution_type == "NEW"
+            and event.status is OrderStatus.NEW
+            and event.cumulative_quantity == 0
+            and event.trade_id is None
+        ):
+            assert received is not None
+            machine = completed.operation.binding.owners.repository.machine_snapshot()
+            assert machine.publication_id == publication_id
+            order = TypeAdapter(OrderRecord).validate_json(dict(machine.orders)[key], strict=True)
+            assert order.state is OrderState.ACKED
+            assert order.cumulative_quantity == 0
+            debts = await source.primary_effect_debts(
+                completed.operation.actor, deadline_ns=completed.deadline_ns
+            )
+            matching = tuple(
+                debt
+                for debt in debts
+                if debt.publication_id == publication_id
+                and debt.dispatch_key == key
+                and debt.saved_sequence == received.saved.sequence
+                and debt.event_ordinal == received.ordinal
+            )
+            assert len(matching) == 1
+            assert any(effect.kind is EffectKind.VERIFY_ORDER for effect in matching[0].effects)
+            assert all(effect.kind is not EffectKind.PROTECT_FILL for effect in matching[0].effects)
+            deferred.append(matching[0])
+            return
+        await original(source, completed, key, publication_id)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            defining_source.NativePaperFinancialSource, "_verify_protected_primary_delivery", verify
+        )
+        yield
+    assert len(deferred) == 1, "the original zero-fill ACK query was not deferred"
 
 
 async def _submit_primary_after_setting_as_production(

@@ -2,9 +2,11 @@
 
 The history is the real one of ``test_native_paper_primary_observed``: an actual MANUAL
 PRIMARY, sent and ACKED through the original Source, Engine, records and paper.db Writer,
-whose NEW receptions leave VERIFY_ORDER debts. The receiver is exercised only at the store
+whose NEW receptions create VERIFY_ORDER debts. A test-only interruption defers their automatic
+QUERY until submission returns; the original verifier is restored before each receiver assertion.
+The receiver is exercised only at the store
 boundary it is released for: a caller-held Writer FULL on the same paper.db owner. No
-startup wiring, Source method or recovery step is touched or claimed here.
+startup wiring or recovery step is qualified here.
 
 Two parts, kept apart on purpose:
 
@@ -710,9 +712,10 @@ async def _receiver_scenario(
         # Reuse the real setting/intake observations, then a separate production submit.
         # These helpers retain the original approval/setting identity and FULL assertions.
         await primary_cases._prepare_original_primary_for_source_error(actual)
-        report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
-            actual
-        )
+        with primary_cases._defer_zero_fill_primary_query(monkeypatch):
+            report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
+                actual
+            )
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline())
@@ -2564,7 +2567,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     async with system_cases._live_setting_peer(actual):
-                        census = await _positive_actual_manual_census(actual, deadline)
+                        await _positive_actual_manual_census(actual, deadline)
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
@@ -2596,6 +2599,10 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                                 await read_cases._stage(case, entered, subject)
                                 (work,) = selected
                                 _assert_original_positive_decision(case, work, subject)
+                                # _decide first expires due reservations in its own LIFECYCLE
+                                # FULL. Measure this DECISION after that completed work, while
+                                # its original publication is still held at the entry gate.
+                                census = await physical_census(case)
                                 async with _hold_actual_clock_measurement(
                                     case, metadata_change, deadline=deadline
                                 ) as release_clock:

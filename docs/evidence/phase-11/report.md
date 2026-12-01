@@ -10,8 +10,8 @@ Furthest proved: focused x86 component qualification and integrated source/evide
 
 - Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.
 - Audited predecessor: `a45f6b24a00642a5383e6930a8e20b082760d02d`.
-- Current main `4a7ba5d5cdae9d33b70436c262859bdef83e0f27` is integrated in
-  `eac9de1ed4`. The published continuation decision
+- Current main `46281d9cd23c40131098819899e9bfbfb315b4cd` is integrated in
+  `d81138dfcb`. The published continuation decision
   `P11-CONTINUE-TEST3-20261201` is on main at `d46ca8b7a5`.
 - Maintained feature lane `eef5a6b87c88d541ec91bdc3f50f9ee24e0dd0a1`
   integrated in `8a563d6257`, retaining the audited shared funding model,
@@ -110,3 +110,4 @@ not competing current status. Run results are appended here only when terminal.
 - `QUAL-P11-STATEVER-243B3-B`, exact `243b38d6f1182acf9ad6fe3dc2c6a8e80c5c08da`: **PREGATE_RED**, no pytest launched. Clean/unchanged frozen source; verified archive SHA256 `5b025fc8a91d5fae7c1bd442ae57ef828e017d06fa650cc9b07648a2ce4386f7`, owned frozen removed. Measured findings are Ruff's constant-setattr rule and one formatting span in the new mutation factory; Mypy reports no diagnostic. The successor constructs the dynamic subclass with the compiled actual-method namespace directly and compacts the parse call. The same causal predicate/oracle remains; exact-source qualification is still required.
 - `QUAL-P11-STATEVER-503C7-B` and `-A`, exact `503c740557be75971f6be9fe18a3b53792c457ea`, tree7844653, base64bb: full pre-gates GREEN, complete required `test_manager_exit_order.py`, **B40 passed /A40 passed**, no failures/skips/deselections. Clean/unchanged frozen sources, verified archives B SHA256 `47c2d3d015d07dc71784873b7426e73915179ee3028db6f3db075c9b4804b070`, A `4e02b3178489580beb50ad583538488bd6ad91de7bf0ed3aff042fd6da3eca9f`; owned frozen removed. Same independent evidence review CLOSED0 covers the added post-Risk stale-version mutant and full association through503. Original243 RED remains; product/rule/TOML inputs unchanged from64bb. Native/whole-phase acceptance stays OPEN.
 - Coordination-only PR255 accepted exacted6e13fa3b and ordinarily merged4a7ba5d5cd. Actual merge changes only HANDOFF; the three own responses and all parent foreign rows were verified. It publishes the P10 two-file release and P6 configuration/document candidate without accepting the candidate. Clean owned response worktree and readback-verified body temp removed. Merge into PR28 ineac9de1ed resolved only Root status/notice overlap, preserving the single stronger enum-decision record and all foreign rows. Runtime/test inputs remain byte-identical to503.
+- Latest main46281d9cd2 adds only P10's surge_params/test lease to HANDOFF relative to4a7ba5; the current branch includes it. Runtime/test/rule inputs remain identical to qualified503, so documentation consistency and unchanged-input proof reuse the completed qualification. Scoped sync-state8837b47 confirms14 of21 explicit eligible records; newest7 remain pending under the live official owner, with normal sync LOCK_HELD and no override.

@@ -356,7 +356,7 @@ class ELondBudget:
                 return None
             j = D(self.tests + 1)
             exact_threshold = j * (j + 1) / (self.alpha * D(self.discoveries + 1))
-            return exact_threshold.quantize(OUTPUT_QUANTUM, rounding=ROUND_CEILING)
+            return exact_threshold.quantize(OUTPUT_QUANTUM, rounding=ROUND_FLOOR)
 
     def advance(self, *, log_e_value: Decimal) -> tuple["ELondBudget", bool]:
         value = native_decimal(log_e_value)

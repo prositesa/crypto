@@ -153,7 +153,7 @@ class CusumState:
             k = (mu_ref - mu_bad) / (2 * sigma)
             h = h_for_arl0(k, arl0)
             return cls(
-                mu_bad if upper else mu_ref, sigma, k, h, upper, quantize(h / 2) if fir else D(0)
+                mu_ref, sigma, k, h, upper, quantize(h / 2) if fir else D(0)
             )
 
     def update(self, value: Decimal) -> "CusumState":

@@ -5,13 +5,122 @@ from pathlib import Path
 
 import pytest
 
-from tests.safebox.gate.fakes import FakeClock, make_gate
+from tests.safebox.gate.fakes import FakeClock, make_gate, own_id
 from tests.safebox.guard.test_shell import BN, SYM, world
-from trader_safebox.gate.server import ProtectError
+from trader_safebox.gate.journal import WriteAction, WriteKey, WriteState
+from trader_safebox.gate.server import ProtectError, protect
 from trader_safebox.guard.backstops import SqliteStars
 from trader_safebox.guard.economic_state import EconomicStore
 from trader_safebox.guard.shell import GuardProtectSteps, GuardShell
 from trader_safebox.ledger import Ledger
+
+
+def test_unresolved_order_query_never_prevents_existing_stop_protection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stars = SqliteStars(tmp_path / "stars.db")
+    stars.declare(BN, SYM, Decimal(99))
+    gate = make_gate(tmp_path / "journal")
+    ledger = Ledger(tmp_path / "sbox.db", clock=FakeClock())
+    try:
+        key = WriteKey(BN.value, "USD_M", SYM, own_id("ent", 41))
+        gate.journal.record(key, "original", WriteState.INTENT, action=WriteAction.PLACE)
+        w = world(journal=gate.journal, stars=stars)
+        store = EconomicStore(ledger)
+        store.entry_signing(BN, key.segment, key.symbol, key.client_id, arming=False)
+        w.shell.economic_store = store
+        w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+        original = w.reader.read
+        failed: list[str] = []
+
+        def query_failure(venue: object, row: object) -> object:
+            path = getattr(row, "path", "")
+            if path in {"/fapi/v1/order", "/fapi/v1/algoOrder"}:
+                failed.append(path)
+                return None
+            return original(venue, row)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(w.reader, "read", query_failure)
+        for _ in range(2):
+            with pytest.raises(ProtectError, match="unresolved"):
+                protect(gate.journal, GuardProtectSteps(w.shell))
+            assert gate.journal.unresolved() == (key,)
+            (stop,) = w.exchange.account.open_stops
+            assert stop["symbol"] == SYM
+            assert stop["side"] == "SELL"
+            assert stop["closePosition"] is True
+            assert stop["reduceOnly"] is True
+            assert len(w.exchange.algo_posts()) == 1
+        assert failed == ["/fapi/v1/order", "/fapi/v1/order"]
+    finally:
+        stars.close()
+        gate.journal.close()
+        ledger.close()
+
+
+@pytest.mark.parametrize("role", ["gps", "ent"])
+def test_unknown_guard_stop_is_not_duplicated_when_query_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, role: str
+) -> None:
+    stars = SqliteStars(tmp_path / "stars.db")
+    stars.declare(BN, SYM, Decimal(99))
+    gate = make_gate(tmp_path / "journal")
+    try:
+        # A client-id role alone does not prove the request was an entry.
+        key = WriteKey(BN.value, "USD_M", SYM, own_id(role, 42))
+        gate.journal.record(key, "prior-stop", WriteState.INTENT, action=WriteAction.PLACE)
+        w = world(journal=gate.journal, stars=stars)
+        w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+        original = w.reader.read
+
+        def query_failure(venue: object, row: object) -> object:
+            if getattr(row, "path", "") in {"/fapi/v1/order", "/fapi/v1/algoOrder"}:
+                return None
+            return original(venue, row)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(w.reader, "read", query_failure)
+        with pytest.raises(ProtectError, match="unresolved"):
+            protect(gate.journal, GuardProtectSteps(w.shell))
+        assert gate.journal.unresolved() == (key,)
+        assert not w.exchange.algo_posts()
+        assert not w.exchange.account.open_stops
+    finally:
+        stars.close()
+        gate.journal.close()
+
+
+def test_unknown_stop_blocks_only_its_own_instrument(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = "ETHUSDT"
+    stars = SqliteStars(tmp_path / "stars.db")
+    stars.declare(BN, SYM, Decimal(99))
+    stars.declare(BN, other, Decimal(99))
+    gate = make_gate(tmp_path / "journal")
+    try:
+        key = WriteKey(BN.value, "USD_M", SYM, own_id("gps", 43))
+        gate.journal.record(key, "prior-stop", WriteState.INTENT, action=WriteAction.PLACE)
+        w = world(journal=gate.journal, stars=stars)
+        item = w.rig.runtime.venues[BN]
+        item.meta[other] = item.meta[SYM]
+        w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+        w.exchange.account.open(other, "0.5", "100", leverage=10, liq="90")
+        original = w.reader.read
+
+        def query_failure(venue: object, row: object) -> object:
+            if getattr(row, "path", "") in {"/fapi/v1/order", "/fapi/v1/algoOrder"}:
+                return None
+            return original(venue, row)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(w.reader, "read", query_failure)
+        with pytest.raises(ProtectError, match="unresolved"):
+            protect(gate.journal, GuardProtectSteps(w.shell))
+        assert gate.journal.unresolved() == (key,)
+        assert [stop["symbol"] for stop in w.exchange.account.open_stops] == [other]
+        assert len(w.exchange.algo_posts()) == 1
+    finally:
+        stars.close()
+        gate.journal.close()
 
 
 @pytest.mark.parametrize("filled", ["1", "0.5"])

@@ -3887,9 +3887,7 @@ BINANCE_UNKNOWN_ORDER: Final = frozenset({-2013})
 
 
 class GuardProtectSteps:
-    """4.4 rule 5: (i) each venue restored from its own reads or marked unreachable, (ii) each
-    unresolved journal row resolved by an order-status read (or the protect phase stops),
-    (iii) every position of OURS covered at S*_pos (listen after protect), (iv) B2's round."""
+    """Protect eligible positions before resolving uncertain writes, then verify before listen."""
 
     def __init__(self, shell: GuardShell) -> None:
         self._shell = shell
@@ -3968,6 +3966,39 @@ class GuardProtectSteps:
             if item.positions.keys() - symbols:
                 raise ProtectError("new positions appeared before restore completed")
         return VenueRestore.RESTORED
+
+    def cover_early(self, venue: Venue, unresolved: tuple[WriteKey, ...]) -> None:
+        """Protect other symbols while a proven entry's status is still unavailable.
+
+        Only a durable GUARD_ENTRY receipt proves that an uncertain placement was an entry;
+        a client-id role alone cannot distinguish it from a possible protective write.
+        """
+        shell = self._shell
+        blocked: set[str] = set()
+        for key in unresolved:
+            if key.venue != venue.value:
+                continue
+            store = shell.economic_store
+            try:
+                entry = (
+                    None
+                    if store is None
+                    else store.entry_arming(venue, key.segment, key.symbol, key.client_id)
+                )
+            except (sqlite3.Error, EconomicStateError):
+                entry = None
+            if entry is None:
+                if not key.symbol:
+                    return  # its instrument is unknown, so no symbol is safe to duplicate
+                blocked.add(key.symbol)
+        shell.sync(shell.now_ns())
+        with shell.locked():
+            keys = [
+                key for key in shell.b1.tracked_keys() if key[0] is venue and key[1] not in blocked
+            ]
+            reads = tuple(shell.b1.listen_after_protect(key) for key in keys)
+        for read in reads:
+            shell.protect_now(read, shell.now_ns())
 
     def resolve(self, key: WriteKey) -> bool | None:
         """True: the venue knows the client id; False: it does not; None: unknown (stop)."""

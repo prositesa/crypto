@@ -854,9 +854,11 @@ class VenueRestore(StrEnum):
 
 
 class ProtectSteps(Protocol):
-    """4.4 rule 5: (i) restore or mark unreachable, (ii) resolve, (iii) cover, (iv) B2."""
+    """Restore, protect eligible positions, resolve, verify cover, then run B2."""
 
     def restore(self, venue: Venue) -> VenueRestore: ...
+
+    def cover_early(self, venue: Venue, unresolved: tuple[WriteKey, ...]) -> None: ...
 
     def resolve(self, key: WriteKey) -> bool | None: ...
 
@@ -872,6 +874,9 @@ class UnreachableVenues:
     def restore(self, venue: Venue) -> VenueRestore:  # noqa: ARG002 - the seam's signature
         return VenueRestore.UNREACHABLE
 
+    def cover_early(self, venue: Venue, unresolved: tuple[WriteKey, ...]) -> None:
+        del venue, unresolved
+
     def resolve(self, key: WriteKey) -> bool | None:  # noqa: ARG002 - the seam's signature
         return None
 
@@ -884,7 +889,12 @@ class UnreachableVenues:
 
 def protect(journal: Journal, steps: ProtectSteps) -> Protected:
     """Run the protect phase; return the proof the listeners need, or ProtectError."""
-    restored = {venue: steps.restore(venue) for venue in Venue}
+    restored = {}
+    for venue in Venue:
+        state = steps.restore(venue)
+        restored[venue] = state
+        if state is VenueRestore.RESTORED:
+            steps.cover_early(venue, journal.unresolved())
     for key in journal.unresolved():
         if restored.get(Venue(key.venue)) is not VenueRestore.RESTORED:
             continue

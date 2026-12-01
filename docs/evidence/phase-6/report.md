@@ -136,6 +136,28 @@ health and the HUMAN5000 read. The install/release observation
 `release-native-observe-hold` serves P6-07. P6S-21 still needs native calibration before
 the final installed checks can produce a release verdict.
 
+## P6S-45 keyless deployment route
+
+Build the ARM64 image once from the frozen, qualified PR217 commit. Record the commit,
+tree and tar SHA256, verify the archive on receipt and again before activation, and retain
+that artifact through the merge. If main has a different tree, deploy the qualified carrier
+or qualify the intervening change before using a different image. Use
+`scripts/sync_state.py deploy` with explicit manifest entries and the Root-owned
+`trader_release.py` intake. The user's P6S-23 RouterOS kit creates `trader-sbox`, recreates
+`trader-vps` with its existing persistent mounts, and enables the release entrypoint while
+preserving both AUTOSTART launchers for the recorder, public-market and history services.
+
+V0 on 2026-11-30 found the product vault absent and recorded only the environment name
+`AUTHORIZED_KEY`. The keyless route covers this installation. On 2026-12-01 the canonical
+sync-router manifest still listed 24 data-tool entries. The Core, Portal and SafeBox
+release entries and the standalone, RouterOS-checked installation/rollback kit are outstanding.
+The intake documents its activation hold. The release requires the measured P6S-21
+budgets and an installed first-slot witness on `test`.
+
+Visit A verifies the retained data services after V6, the real container pair, Core in
+PAPER, HTTP 200 on `/healthz`, SafeBox READY with KEY_MISSING, and the HUMAN5000 read.
+Pairing, mail, isolation and U26 use the executor map above. Deployment remains open.
+
 ## Open work
 
 - First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge

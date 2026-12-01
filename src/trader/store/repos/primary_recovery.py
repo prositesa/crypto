@@ -12,6 +12,9 @@ from pydantic import TypeAdapter
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import ReaderConnection, WriterConnection
 from trader.store.migrate import require_full
+from trader_domain.account_position_freshness import (
+    AccountPositionFreshnessSnapshot as AccountPositionFreshnessSnapshot,  # noqa: PLC0414 -- Preserve the Store import contract.
+)
 from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
 from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
@@ -501,21 +504,6 @@ def account_position_clock_snapshot(
                 receipts=receipts,
             )
     return latest
-
-
-@dataclass(frozen=True, slots=True)
-class AccountPositionFreshnessSnapshot:
-    """Original account read times and the Core domain that observed them."""
-
-    scope: VenueScope
-    trade_ref: str
-    state_ver: int
-    uncertainty_epoch: int
-    receive_boot_id: str
-    time_namespace: str
-    position_received_ns: int | None
-    mode_received_ns: int | None
-    algo_received_ns: int | None
 
 
 def account_position_freshness_snapshot(

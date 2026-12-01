@@ -1,8 +1,4 @@
-"""SI9 C5_complete_pins: the read-only ADV12 extension of Root's held format 1 pin table.
-
-Portable DATA controls: the canonical table (sbgk -> trader-sbox, bench -> trader-workshop),
-init completeness, and that no offer/generation path ever mints or pins the ADV12 identities.
-"""
+"""Root-held PA-1 tables and the closed PA-2 parser, using public DATA only."""
 
 import json
 from pathlib import Path
@@ -11,16 +7,12 @@ import pytest
 
 from trader_safebox.gate import peerauth
 from trader_safebox.gate.peerauth import (
-    ADV12_PEERS,
     CONTAINER_PEERS,
-    INIT_PIN_IDS,
     PINS_MAX_BYTES,
     PeerAuthError,
     Pin,
-    PinTable,
     parse_held_pins,
     parse_offer,
-    require_init_pins,
     write_offer,
 )
 
@@ -49,12 +41,7 @@ original_parser = peerauth._parse_pins  # The unchanged parser of load_pins and 
 GENUINE = {"sbgk": ("trader-sbox", SBGK), "bench": ("trader-workshop", BENCH)}
 
 
-def test_the_literals_are_the_supplements() -> None:
-    assert dict(ADV12_PEERS) == {
-        "trader-sbox": frozenset({"sbgk"}),
-        "trader-workshop": frozenset({"bench"}),
-    }
-    assert INIT_PIN_IDS == ("sbgk", "bench")
+def test_the_closed_offer_roles_are_unchanged() -> None:
     assert PINS_MAX_BYTES == 16_384
     # The PA-2 offer producer roles are unchanged: no ADV12 container offers anything.
     assert dict(CONTAINER_PEERS) == {
@@ -63,14 +50,13 @@ def test_the_literals_are_the_supplements() -> None:
     }
 
 
-def test_the_genuine_table_parses_and_is_complete_for_pa1() -> None:
-    held = parse_held_pins(table(GENUINE, seq=3))
+def test_pa1_accepts_an_empty_table_and_pa2_retains_its_rows() -> None:
+    held = parse_held_pins(table({}, seq=1))
+    assert held.seq == 1
+    assert dict(held.pins) == {}
+    held = parse_held_pins(table(PA2, seq=3))
     assert held.seq == 3
-    assert dict(held.pins) == {
-        "sbgk": Pin("trader-sbox", SBGK),
-        "bench": Pin("trader-workshop", BENCH),
-    }
-    require_init_pins(held)  # the image-pinned PEER_AUTH is "uid"
+    assert dict(held.pins) == {peer: Pin(container, key) for peer, (container, key) in PA2.items()}
 
 
 @pytest.mark.parametrize(
@@ -99,46 +85,9 @@ def test_parse_takes_bytes_only() -> None:
         parse_held_pins(table(GENUINE).decode("ascii"))  # type: ignore[arg-type]  # DATA.
 
 
-def held(pins: dict[str, tuple[str, str]], refused: frozenset[str] = frozenset()) -> PinTable:
-    parsed = parse_held_pins(table(pins))
-    return PinTable(parsed.pins, parsed.seq, refused)
-
-
-@pytest.mark.parametrize(
-    "pins",
-    [
-        {},
-        {"sbgk": GENUINE["sbgk"]},
-        {"bench": GENUINE["bench"]},
-        {"sbgk": ("trader-sbox", "0" * 64), "bench": GENUINE["bench"]},
-        {"sbgk": GENUINE["sbgk"], "bench": ("trader-workshop", "0" * 64)},
-        {"sbgk": ("trader-sbox", SBGK), "bench": ("trader-workshop", SBGK)},
-        {**GENUINE, "core": ("trader-vps", SBGK)},
-    ],
-)
-def test_incomplete_or_ambiguous_pins_never_allow_an_init(
-    pins: dict[str, tuple[str, str]],
-) -> None:
-    with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held(pins))
-
-
-def test_a_refused_changed_key_peer_is_never_complete() -> None:
-    with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held(GENUINE, frozenset({"core"})))
-    require_init_pins(held(GENUINE))  # the causal control
-
-
-def test_pa1_needs_no_pa2_peer_row() -> None:
-    require_init_pins(held({**GENUINE, **PA2}))
-
-
-def test_only_an_actual_pin_table_is_judged() -> None:
-    with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins({"sbgk": SBGK, "bench": BENCH})  # type: ignore[arg-type]
-
-
 def test_the_original_pins_and_offer_parsers_never_accept_adv12_rows() -> None:
+    with pytest.raises(PeerAuthError, match=r"^pins refused$"):
+        parse_held_pins(table(GENUINE))
     with pytest.raises(PeerAuthError, match=r"^pins refused$"):
         original_parser(table(GENUINE))  # what load_pins/pin_offers parse: unchanged
     offer = json.dumps(

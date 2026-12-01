@@ -90,7 +90,7 @@ def test_entrypoint_mount_observation_precedes_keys_and_child_and_has_closed_rol
     assert "--serve-sbox" in branch
     assert "3<<SBOX_KEY_PAYLOAD" in branch
     assert "env --default-signal=INT,QUIT -i" in branch
-    assert "vps | brain | sbox | workshop)" in text
+    assert "vps | brain | sbox)" in text
     assert "mkdir" not in branch
     assert "chown" not in branch
 

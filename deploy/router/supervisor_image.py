@@ -44,10 +44,8 @@ if TYPE_CHECKING:
     from deploy.router import trader_release as native_release_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
-ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
-ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
+KERNEL_SHA: Final = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -203,7 +201,6 @@ class Kernel(Protocol):
     image_role_identity: Callable[[int], tuple[str, int, int, int, str]]
     ImageRoleNotLiveError: type[kernel_types.SupervisorError]
     sbox_mount_observation: Callable[[], bool]
-    workshop_mount_observation: Callable[[], bool]
     source_private_mount: Callable[[], bool]
     _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
     _source_control_piece: Callable[[socket.socket], bytes]
@@ -3339,6 +3336,8 @@ class SboxImportModule(Protocol):
 
 
 class SboxInitModule(Protocol):
+    def publish_init_pins(self) -> None: ...
+
     def run_init(
         self,
         arguments: Sequence[str],
@@ -3380,38 +3379,10 @@ def _import_legacy(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox import unconfirmed") from None
 
 
-def _sbgk_identity(k: Kernel) -> str | None:
-    """ROLE=sbox start: the literal sbgk 1011 owner's own ADV-12 identity (ACK a17c8d43).
-
-    Called only after the observed /data/sb mount and the original IMAGE census, before FD3:
-    the first start creates the key once (owner-generated, Root custody), every start derives
-    it again and compares the immutable identity and any pinned row. None when it is ready,
-    else the owner's fixed HOLD/FROZEN word (the start stops: no FD3, no child, no health).
-    """
-    state = _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
-    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+def _sbox_init_pins(kernel: Kernel, state: SboxInitModule) -> None:
+    """Explicit init step 0: Root publishes PA-1's immutable empty pin table."""
     try:
-        keyowner.ensure_identity(k, state, "sbgk", generate=True)
-    except keyowner.KeyOwnerHold as hold:
-        return str(hold.word)
-    except (OSError, ValueError, RuntimeError, k.SupervisorError):
-        return str(keyowner.HELD_CUSTODY)
-    return None
-
-
-def _sbox_init_pins(kernel: Kernel, state: object) -> None:
-    """Explicit init step 0: publish or hold the genuine sbgk/bench pin table (Q7).
-
-    A missing or changed identity, an unqualified bench transport or key mode is a fixed HOLD
-    word and the init stops before INIT_BASIS or INIT_INTENT exist.
-    """
-    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
-    pins = _image_module(ADV12_PINS, "_trader_adv12_pins")
-    try:
-        pins.publish_pins(kernel, state=state, keyowner=keyowner)
-    except (keyowner.KeyOwnerHold, pins.PinsHold) as hold:
-        sys.stderr.write("SBOX_INIT_PINS_" + str(hold.word) + "\n")
-        raise ImageError("IMAGE sbox init held") from None
+        state.publish_init_pins()
     except (OSError, ValueError, RuntimeError, kernel.SupervisorError):
         raise ImageError("IMAGE sbox init held") from None
 
@@ -3653,7 +3624,7 @@ def _role_record(raw: bytes) -> dict[str, object]:
         set(record) != _ROLE_FIELDS
         or record["format"] != "trader.image-role.v1"
         or type(record["role"]) is not str
-        or record["role"] not in {"vps", "brain", "sbox", "workshop"}
+        or record["role"] not in {"vps", "brain", "sbox"}
         or type(record["stage"]) is not str
         or record["stage"] not in {"PENDING", "LIVE"}
     ):
@@ -3747,7 +3718,7 @@ def _role_owner_live(k: Kernel, record: dict[str, object]) -> bool:
 
 def _prepare_role(role: str) -> None:
     k = load_kernel()
-    if role not in {"vps", "brain", "sbox", "workshop"}:
+    if role not in {"vps", "brain", "sbox"}:
         raise ImageError("IMAGE role refused")
     if role == "sbox":
         with suppress(OSError, k.SupervisorError):
@@ -3832,44 +3803,13 @@ def _sbox_health() -> None:
 
 
 def _health(k: Kernel, words: tuple[str, ...]) -> int:
-    """The vps liveness, or the SafeBox/workshop word only under its original live role check."""
+    """The vps liveness or SafeBox health under its original live role check."""
     if words == ("--health-sbox",):
         _require_live_role(k, "sbox")
         _sbox_health()
         raise ImageError("IMAGE sbox health exec refused")
-    if words == ("--health-workshop",):
-        _require_live_role(k, "workshop")
-        return _workshop_health(k)
     _require_live_role(k, "vps")
     liveness(k)
-    return 0
-
-
-def _workshop_health(k: Kernel) -> int:
-    """ROLE=workshop health (ROOT_BENCH_LEAF_ACK Q-B7), after the live workshop role check.
-
-    Bounded and read only: the actual mount observation, then the existing export and the bench
-    owner's custody (``adv12_keyowner.workshop_health``). No derive, generation, census, probe,
-    key read, job or effect; it reports the export only (never READY) within the existing
-    Docker health timeout. A HOLD answers one fixed word and 78.
-    """
-    try:
-        mounted = k.workshop_mount_observation()
-    except (OSError, k.SupervisorError):
-        mounted = False
-    if not mounted:
-        sys.stderr.write("WORKSHOP_UNRESTORED_MOUNT\n")
-        return 78
-    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
-    try:
-        keyowner.workshop_health()
-    except keyowner.KeyOwnerHold as hold:
-        sys.stderr.write("WORKSHOP_HEALTH_" + str(hold.word) + "\n")
-        return 78
-    except (OSError, ValueError, RuntimeError, k.SupervisorError):
-        sys.stderr.write("WORKSHOP_HEALTH_" + str(keyowner.HELD_CUSTODY) + "\n")
-        return 78
-    sys.stdout.write("WORKSHOP_BENCH_EXPORTED\n")
     return 0
 
 
@@ -3981,11 +3921,6 @@ def _serve_sbox() -> int:
     if not mounted:
         sys.stderr.write("SBOX_UNRESTORED_MOUNT\n")
     _sbox_program()
-    if mounted:
-        held = _sbgk_identity(k)  # The owner's own identity, before FD3 is taken.
-        if held is not None:
-            sys.stderr.write("SBOX_SBGK_" + held + "\n")
-            return 78
     run = Path("/run/sbox-local")
     if not run.exists():
         run.mkdir(mode=0o700)
@@ -4009,60 +3944,6 @@ def _serve_sbox() -> int:
         keys.close()
 
 
-def _bench_identity(k: Kernel) -> str | None:
-    """ROLE=workshop start: the literal bench 1210 owner's identity and its Root export.
-
-    Called only after the observed /data/si and /data/si-out mounts and the original IMAGE
-    census (ROOT_BENCH_LEAF_ACK S3/S4). None when exported (or already identically exported),
-    else the owner's fixed HOLD/FROZEN word.
-    """
-    state = _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
-    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
-    try:
-        keyowner.workshop_first_start(k, state)
-    except keyowner.KeyOwnerHold as hold:
-        return str(hold.word)
-    except (OSError, ValueError, RuntimeError, k.SupervisorError):
-        return str(keyowner.HELD_CUSTODY)
-    return None
-
-
-def _workshop_idle() -> int:
-    """No job runtime until SI14: wait for TERM, INT or HUP only, with no child; never READY."""
-    wanted = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP}
-    signal.pthread_sigmask(signal.SIG_BLOCK, wanted)
-    signal.sigwait(wanted)
-    return 0
-
-
-def _serve_workshop() -> int:
-    """ROLE=workshop (ROOT_BENCH_LEAF_ACK S3): the bench first start and export, then idle.
-
-    A vault key never belongs here; the mounts are observed before any effect, then the
-    census-authenticated bootstrap venv the owner probes run, then the owner. Unlike sbox there
-    is nothing to serve unmounted: every HOLD exits 78 with one fixed word (Q-B4), and only
-    a completed export idles (EXPORTED, never READY or SI14 completion).
-    """
-    if any(name in os.environ for name in ("TRADER_VAULT_KEY", "TRADER_VAULT_KEY_NEXT")):
-        sys.stderr.write("WORKSHOP_VAULT_KEY_REFUSED\n")
-        return 78
-    k = load_kernel()
-    try:
-        mounted = k.workshop_mount_observation()  # before any effect
-    except (OSError, k.SupervisorError):
-        mounted = False
-    if not mounted:
-        sys.stderr.write("WORKSHOP_UNRESTORED_MOUNT\n")
-        return 78
-    _sbox_program()  # the census-authenticated bootstrap venv the owner probes run
-    held = _bench_identity(k)
-    if held is not None:
-        sys.stderr.write("WORKSHOP_BENCH_" + held + "\n")
-        return 78
-    sys.stderr.write("WORKSHOP_BENCH_EXPORTED\n")
-    return _workshop_idle()
-
-
 def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.
     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.
     if Path(sys.argv[0]).name == "trader-release":
@@ -4079,7 +3960,6 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words in {
                 ("--serve-sbox",),
                 ("--serve-brain",),
-                ("--serve-workshop",),
                 ("--serve",),
                 ("--serve", "--strict-modes-no"),
             }:
@@ -4088,8 +3968,6 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
                     if words == ("--serve-sbox",)
                     else "brain"
                     if words == ("--serve-brain",)
-                    else "workshop"
-                    if words == ("--serve-workshop",)
                     else "vps"
                 )
                 if role == "sbox":
@@ -4099,8 +3977,6 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
                 role_lease = _role_live(role)
             if words == ("--serve-sbox",):
                 return _serve_sbox()
-            if words == ("--serve-workshop",):
-                return _serve_workshop()
             if words in {("--serve-brain",), ("--health-brain",)} or (
                 words and words[0] == "--brain-control"
             ):
@@ -4111,7 +3987,7 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             k = load_kernel()
             if words and words[0] == "--release-job":
                 return _release_job(k, words[1:])
-            if words in {("--health",), ("--health-sbox",), ("--health-workshop",)}:
+            if words in {("--health",), ("--health-sbox",)}:
                 return _health(k, words)
             if words == ("--hup",):
                 _require_live_role(k, "vps")

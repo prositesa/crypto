@@ -39,7 +39,6 @@ from trader_safebox.gate.peerauth import (
     PeerAuthError,
     PinTable,
     parse_held_pins,
-    require_init_pins,
 )
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.vault.filekeys import FileKeys, derive_intake
@@ -177,8 +176,8 @@ def held_metadata(
 ) -> HeldInit:
     """Read and cross-check INIT_INTENT, pins.json and INIT_BASIS from their held descriptors.
 
-    The intent hashes the exact held pins and basis bytes; the pins are Root's genuine complete
-    table (both ADV12 identities). The production owner and paths are the defaults.
+    The intent hashes the exact held pins and basis bytes. PA-1 permits the empty pin table;
+    any PA-2 rows retain closed peer/container validation. Production owners and paths are defaults.
     """
     if type(descriptors) is not tuple or len(descriptors) != HELD_DESCRIPTORS:
         raise InitRefusedError("init needs three descriptors")
@@ -190,7 +189,6 @@ def held_metadata(
     try:
         intent = decode_intent(raw_intent)
         table = parse_held_pins(pins)
-        require_init_pins(table)
     except (StateBindingError, PeerAuthError):
         raise InitRefusedError("init metadata refused") from None
     if (

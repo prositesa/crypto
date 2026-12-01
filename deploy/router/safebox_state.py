@@ -12,8 +12,8 @@ SI9 init custody (ROOT_SI9_ENGINEERING_ACK c49baf55, supplement 1c5aa56b C4/C5):
 source census bytes, written once), INIT_INTENT (format trader.sbox-init-intent.v1:
 state_id, basis_sha256, pins_sha256; written once, no replace) and, after the
 daemon's BOUND correlation receipt and Root's own rechecks, INIT_RESULT (Root's
-durable completion record: the exact receipt). /data/sb/trust/pins.json (root 0400,
-published by the key owners, never here) must be genuine and complete. Every record
+durable completion record: the exact receipt). Root publishes the empty PA-1
+table at /data/sb/trust/pins.json (root 0400) before the explicit init. Every record
 is a single-link root 0400 file published atomically with no replace; a crash or an
 unknown outcome stays STUCK and only the identical held records may resume it.
 """
@@ -82,9 +82,7 @@ _INIT_ANSWER_FIELDS = frozenset(
     }
 )
 _BASIS_FORMAT = "trader.sbox-bootstrap-source.v1"
-# Root's standalone mirror of the held pin table (trader_safebox.gate.peerauth): the PA-2 offer
-# rows and the read-only ADV-12 rows; both ADV-12 identities are required for an init.
-_ADV12_PINS = {"sbgk": "trader-sbox", "bench": "trader-workshop"}
+# Root's standalone mirror of the closed PA-2 offer rows. PA-1 uses no peer key rows.
 _PA2_PINS = {
     "core": "trader-vps",
     "portal": "trader-vps",
@@ -243,15 +241,18 @@ def _directory(path: Path, uid: int, mode: int) -> int:
     if path.resolve(strict=True) != path:
         raise ImportControlError("import directory refused")
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
-    info = os.fstat(fd)
-    if (
-        not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid) != (uid, uid)
-        or stat.S_IMODE(info.st_mode) != mode
-        or snapshot(info) != snapshot(path.lstat())
-    ):
-        os.close(fd)
-        raise ImportControlError("import directory refused")
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid) != (uid, uid)
+            or stat.S_IMODE(info.st_mode) != mode
+            or snapshot(info) != snapshot(path.lstat())
+        ):
+            raise ImportControlError("import directory refused")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
+    except BaseException:
+        _close_owned([fd])
+        raise
     return fd
 
 
@@ -270,14 +271,53 @@ def _rename_owned_entry(parent: int, source: str, target: str) -> None:
         raise OSError(ctypes.get_errno(), "import owned publication refused")
 
 
+def _retire_temporary(
+    parent: int,
+    name: str,
+    identity: os.stat_result | None,
+    descriptor: int,
+    *,
+    published: bool,
+    directory: bool,
+    primary: BaseException | None,
+) -> None:
+    """Keep uncertain residue; retire only the captured entry and each owned FD once."""
+    failures: list[BaseException] = []
+    if not published:
+        try:
+            if identity is None:
+                raise ImportControlError("import temporary ownership unconfirmed")  # noqa: TRY301 -- Preserve residue with the original failure and still close the FD.
+            named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (named.st_dev, named.st_ino) != (identity.st_dev, identity.st_ino):
+                raise ImportControlError("import temporary cleanup unconfirmed")  # noqa: TRY301 -- A foreign replacement is never deleted; FD retirement still runs.
+            if directory:
+                os.rmdir(name, dir_fd=parent)
+            else:
+                os.unlink(name, dir_fd=parent)
+            os.fsync(parent)
+        except BaseException as cleanup:  # noqa: BLE001 -- Preserve every cleanup failure, including cancellation.
+            failures.append(cleanup)
+    if descriptor >= 0:
+        try:
+            os.close(descriptor)
+        except BaseException as cleanup:  # noqa: BLE001 -- No retry of a possibly closed numeric FD.
+            failures.append(cleanup)
+    if failures:
+        if primary is not None:
+            failures.insert(0, primary)
+        raise BaseExceptionGroup("owned publication cleanup failed", failures) from None
+
+
 def _publish_directory(parent: int, name: str, uid: int) -> None:
     """Publish an already-finalized owned directory, never a half-chowned target."""
     temporary = "." + name + "-" + os.urandom(16).hex()
     os.mkdir(temporary, MODE_DIRECTORY, dir_fd=parent)
     descriptor = -1
-    identity = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
+    identity: os.stat_result | None = None
     published = False
+    primary: BaseException | None = None
     try:
+        identity = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
         descriptor = os.open(
             temporary,
             os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
@@ -285,7 +325,7 @@ def _publish_directory(parent: int, name: str, uid: int) -> None:
         )
         held = os.fstat(descriptor)
         if (held.st_dev, held.st_ino) != (identity.st_dev, identity.st_ino):
-            raise ImportControlError("import directory creation changed")
+            raise ImportControlError("import directory creation changed")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
         os.fchown(descriptor, uid, uid)
         os.fchmod(descriptor, MODE_DIRECTORY)
         os.fsync(descriptor)
@@ -296,17 +336,19 @@ def _publish_directory(parent: int, name: str, uid: int) -> None:
         else:
             published = True
             os.fsync(parent)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        try:
-            if not published:
-                named = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
-                if (named.st_dev, named.st_ino) != (identity.st_dev, identity.st_ino):
-                    raise ImportControlError("import directory cleanup unconfirmed")
-                os.rmdir(temporary, dir_fd=parent)
-                os.fsync(parent)
-        finally:
-            if descriptor >= 0:
-                os.close(descriptor)
+        _retire_temporary(
+            parent,
+            temporary,
+            identity,
+            descriptor,
+            published=published,
+            directory=True,
+            primary=primary,
+        )
 
 
 def _child_directory(parent: int, name: str, uid: int) -> int:
@@ -315,15 +357,18 @@ def _child_directory(parent: int, name: str, uid: int) -> int:
     except FileNotFoundError:
         _publish_directory(parent, name, uid)
     fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
-    info = os.fstat(fd)
-    if (
-        not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid) != (uid, uid)
-        or stat.S_IMODE(info.st_mode) != MODE_DIRECTORY
-        or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
-    ):
-        os.close(fd)
-        raise ImportControlError("import directory refused")
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid) != (uid, uid)
+            or stat.S_IMODE(info.st_mode) != MODE_DIRECTORY
+            or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
+        ):
+            raise ImportControlError("import directory refused")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
+    except BaseException:
+        _close_owned([fd])
+        raise
     return fd
 
 
@@ -335,30 +380,36 @@ def _release_directory(parent: int) -> int:
     descriptor = os.open(
         "releases", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
     )
-    info = os.fstat(descriptor)
-    if (
-        not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid) != (ROOT_UID, ROOT_UID)
-        or stat.S_IMODE(info.st_mode) not in {MODE_DIRECTORY, 0o711}
-        or snapshot(info) != snapshot(os.stat("releases", dir_fd=parent, follow_symlinks=False))
-    ):
-        os.close(descriptor)
-        raise InitControlError("init release directory refused")
+    try:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid) != (ROOT_UID, ROOT_UID)
+            or stat.S_IMODE(info.st_mode) not in {MODE_DIRECTORY, 0o711}
+            or snapshot(info) != snapshot(os.stat("releases", dir_fd=parent, follow_symlinks=False))
+        ):
+            raise InitControlError("init release directory refused")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
+    except BaseException:
+        _close_owned([descriptor])
+        raise
     return descriptor
 
 
 def _regular(parent: int, name: str, uid: int, mode: int, *, single: bool) -> int:
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
-    info = os.fstat(fd)
-    if (
-        not stat.S_ISREG(info.st_mode)
-        or (info.st_uid, info.st_gid) != (uid, uid)
-        or stat.S_IMODE(info.st_mode) != mode
-        or (single and info.st_nlink != 1)
-        or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
-    ):
-        os.close(fd)
-        raise ImportControlError("import file refused")
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid) != (uid, uid)
+            or stat.S_IMODE(info.st_mode) != mode
+            or (single and info.st_nlink != 1)
+            or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
+        ):
+            raise ImportControlError("import file refused")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
+    except BaseException:
+        _close_owned([fd])
+        raise
     return fd
 
 
@@ -398,7 +449,7 @@ def _immutable(parent: int, name: str, raw: bytes) -> bytes:
                 raise ImportControlError("import immutable metadata differs")
             return raw
         finally:
-            os.close(old)
+            _close_owned([old])
     temporary = "." + os.urandom(16).hex() + ".tmp"
     fd = os.open(
         temporary,
@@ -406,14 +457,16 @@ def _immutable(parent: int, name: str, raw: bytes) -> bytes:
         MODE_RECORD,
         dir_fd=parent,
     )
-    identity = os.fstat(fd)
+    identity: os.stat_result | None = None
     published = False
+    primary: BaseException | None = None
     try:
+        identity = os.fstat(fd)
         offset = 0
         while offset < len(raw):
             count = os.write(fd, raw[offset:])
             if count <= 0:
-                raise ImportControlError("import metadata write failed")
+                raise ImportControlError("import metadata write failed")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
             offset += count
         os.fsync(fd)
         _rename_owned_entry(parent, temporary, name)
@@ -421,17 +474,14 @@ def _immutable(parent: int, name: str, raw: bytes) -> bytes:
         os.fsync(parent)
         held = os.fstat(fd)
         if snapshot(held) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False)):
-            raise ImportControlError("import metadata publication changed")
+            raise ImportControlError("import metadata publication changed")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        try:
-            if not published:
-                named = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
-                if (named.st_dev, named.st_ino) != (identity.st_dev, identity.st_ino):
-                    raise ImportControlError("import metadata cleanup unconfirmed")
-                os.unlink(temporary, dir_fd=parent)
-                os.fsync(parent)
-        finally:
-            os.close(fd)
+        _retire_temporary(
+            parent, temporary, identity, fd, published=published, directory=False, primary=primary
+        )
     return raw
 
 
@@ -1009,14 +1059,17 @@ def _prepare_attempt(
 
 def _close_owned(descriptors: list[int]) -> None:
     """Attempt each invocation-owned descriptor once; no foreign lease is closed."""
-    failed = False
+    original = sys.exception()
+    failures: list[BaseException] = []
     for fd in reversed(descriptors):
         try:
             os.close(fd)
-        except OSError:
-            failed = True
-    if failed:
-        raise ImportControlError("legacy import cleanup unconfirmed")
+        except BaseException as cleanup:  # noqa: BLE001 -- Retire every owned descriptor, then raise all failures.
+            failures.append(cleanup)
+    if failures:
+        if original is not None:
+            failures.insert(0, original)
+        raise BaseExceptionGroup("owned descriptor cleanup unconfirmed", failures) from None
 
 
 def _record_unknown(operation: int | None, attempt_id: str | None, intent_hash: str | None) -> None:
@@ -1183,7 +1236,7 @@ def _compact(value: object) -> bytes:
 
 
 def parse_init_pins(raw: bytes) -> dict[str, tuple[str, str]]:
-    """Root's genuine complete format 1 pin table (canonical, at most 16384 bytes)."""
+    """Root's held format 1 pin table; an empty PA-1 table is valid."""
     if type(raw) is not bytes or not 0 < len(raw) <= PINS_LIMIT:
         raise InitControlError("init pins refused")
     try:
@@ -1203,21 +1256,16 @@ def parse_init_pins(raw: bytes) -> dict[str, tuple[str, str]]:
         or type(value["pins"]) is not dict
     ):
         raise InitControlError("init pins refused")
-    known = {**_PA2_PINS, **_ADV12_PINS}
     pins: dict[str, tuple[str, str]] = {}
     for peer, row in value["pins"].items():
         if (
             type(row) is not dict
             or set(row) != {"container", "key"}
-            or known.get(peer) != row["container"]
+            or _PA2_PINS.get(peer) != row["container"]
             or not _hex(row["key"], 64)
         ):
             raise InitControlError("init pins refused")
         pins[peer] = (row["container"], row["key"])
-    keys = [key for _container, key in pins.values()]
-    for peer in _ADV12_PINS:
-        if peer not in pins or pins[peer][1] == _ZERO_KEY or keys.count(pins[peer][1]) != 1:
-            raise InitControlError("init pins incomplete")
     return pins
 
 
@@ -1330,6 +1378,45 @@ def _state_mount() -> list[str]:
     ]
 
 
+def publish_init_pins() -> None:
+    """Publish the fixed PA-1 table once; preserve every different existing table."""
+    if sys.platform != "linux" or os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
+        raise InitControlError("init pin publisher refused")
+    mount = _state_mount()
+    descriptors: list[int] = []
+    try:
+        mounted = _directory(MOUNT, ROOT_UID, 0o755)
+        descriptors.append(mounted)
+        trust = _child_directory(mounted, "trust", ROOT_UID)
+        descriptors.append(trust)
+        raw = _compact({"format": 1, "pins": {}, "seq": 1})
+        try:
+            os.stat(PINS, dir_fd=trust, follow_symlinks=False)
+        except FileNotFoundError:
+            releases = _release_directory(mounted)
+            descriptors.append(releases)
+            for name in (INIT_BASIS, INIT_INTENT, INIT_RESULT):
+                try:
+                    os.stat(name, dir_fd=releases, follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                raise InitControlError("init pins lost after initialization started") from None
+        _immutable(trust, PINS, raw)
+        held = _regular(trust, PINS, ROOT_UID, MODE_RECORD, single=True)
+        descriptors.append(held)
+        if _read(held, PINS_LIMIT) != raw:
+            raise InitControlError("init pin publication changed")
+        # Complete the same durable publication after an interrupted directory fsync.
+        os.fsync(held)
+        os.fsync(trust)
+        os.fsync(mounted)
+        if _state_mount() != mount:
+            raise InitControlError("init pin mount changed")
+        _held_unchanged([(held, trust, PINS, snapshot(os.fstat(held)))])
+    finally:
+        _close_owned(descriptors)
+
+
 def _held_unchanged(held: list[tuple[int, int, str, list[int]]]) -> None:
     for fd, parent, name, before in held:
         if (
@@ -1383,7 +1470,7 @@ def _prepare_init(
         raise InitControlError("init lock refused")
     _flock(lock, fcntl.LOCK_EX, clock)
     pins_fd, pins, pins_before = _hold(trust, PINS, PINS_LIMIT, descriptors)
-    parse_init_pins(pins)  # Missing, empty or incomplete genuine pins refuse the init.
+    parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.
     try:
         os.stat(INIT_BASIS, dir_fd=releases, follow_symlinks=False)
     except FileNotFoundError:

@@ -40,11 +40,8 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
 
 
-GENUINE = {
-    "bench": {"container": "trader-workshop", "key": "2b" * 32},
-    "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
-}
-PINS = canonical({"format": 1, "pins": GENUINE, "seq": 0})
+PA2 = {"core": {"container": "trader-vps", "key": "3c" * 32}}
+PINS = canonical({"format": 1, "pins": {}, "seq": 1})
 BASIS = canonical(
     {"files": {}, "format": "trader.sbox-bootstrap-source.v1", "source_bytes": 0, "source_files": 0}
 )
@@ -60,31 +57,21 @@ INTENT_SHA = hashlib.sha256(RAW_INTENT).hexdigest()
 # --- Root's standalone records mirror the SafeBox codecs exactly --------------------------------
 
 
-def test_root_pin_rows_mirror_the_safebox_parser() -> None:
-    adv12 = {peer: c for c, peers in peerauth.ADV12_PEERS.items() for peer in peers}
-    pa2 = {peer: c for c, peers in peerauth.CONTAINER_PEERS.items() for peer in peers}
-    assert adv12 == state._ADV12_PINS
-    assert pa2 == state._PA2_PINS
-    assert (state.PINS_LIMIT, state.INTENT_LIMIT, state.BASIS_LIMIT) == (16384, 1024, 65536)
-
-
 @pytest.mark.parametrize(
     "pins",
     [
-        GENUINE,
-        {**GENUINE, "core": {"container": "trader-vps", "key": "3c" * 32}},
-        {"sbgk": GENUINE["sbgk"]},
         {},
-        {**GENUINE, "bench": {"container": "trader-workshop", "key": "0" * 64}},
-        {**GENUINE, "bench": {"container": "trader-workshop", "key": "1a" * 32}},
-        {**GENUINE, "sbgk": {"container": "trader-vps", "key": "1a" * 32}},
-        {**GENUINE, "stranger": {"container": "trader-sbox", "key": "4d" * 32}},
+        PA2,
+        {"core": {"container": "trader-brain", "key": "3c" * 32}},
+        {"stranger": {"container": "trader-vps", "key": "4d" * 32}},
+        {"sbgk": {"container": "trader-sbox", "key": "1a" * 32}},
+        {"bench": {"container": "trader-workshop", "key": "2b" * 32}},
     ],
 )
-def test_root_and_daemon_agree_on_genuine_complete_pins(pins: dict[str, object]) -> None:
-    raw = canonical({"format": 1, "pins": pins, "seq": 0})
+def test_root_and_daemon_agree_on_pa1_and_closed_pa2_pins(pins: dict[str, object]) -> None:
+    raw = canonical({"format": 1, "pins": pins, "seq": 1})
     try:
-        peerauth.require_init_pins(peerauth.parse_held_pins(raw))
+        peerauth.parse_held_pins(raw)
     except peerauth.PeerAuthError:
         daemon = False
     else:
@@ -96,12 +83,19 @@ def test_root_and_daemon_agree_on_genuine_complete_pins(pins: dict[str, object])
     else:
         root = True
     assert root == daemon
-    assert root == (
-        pins in (GENUINE, {**GENUINE, "core": {"container": "trader-vps", "key": "3c" * 32}})
-    )
+    assert root == (pins in ({}, PA2))
 
 
-@pytest.mark.parametrize("raw", [PINS + b"\n", b"", PINS.replace(b'"seq":0', b'"seq":-1'), b"[]"])
+@pytest.mark.parametrize("format_value", [True, False, "1", None, 2])
+def test_root_and_daemon_reject_non_integer_or_foreign_pin_formats(format_value: object) -> None:
+    raw = canonical({"format": format_value, "pins": {}, "seq": 1})
+    with pytest.raises(state.InitControlError, match="pins refused"):
+        state.parse_init_pins(raw)
+    with pytest.raises(peerauth.PeerAuthError, match="pins refused"):
+        peerauth.parse_held_pins(raw)
+
+
+@pytest.mark.parametrize("raw", [PINS + b"\n", b"", PINS.replace(b'"seq":1', b'"seq":-1'), b"[]"])
 def test_root_refuses_non_canonical_or_malformed_pins(raw: bytes) -> None:
     with pytest.raises(state.InitControlError):
         state.parse_init_pins(raw)
@@ -200,6 +194,8 @@ def test_immutable_publication_writes_once_and_never_replaces(tmp_path: Path) ->
 
 def test_init_and_metadata_need_actual_root_before_any_io() -> None:
     assert os.geteuid() != 0
+    with pytest.raises(state.InitControlError, match="pin publisher refused"):
+        state.publish_init_pins()
 
     def forbidden() -> Mapping[str, object]:
         raise AssertionError("no role, mount or record IO before the operator check")
@@ -234,18 +230,10 @@ def test_safebox_wrapper_refuses_every_other_shape_before_any_kernel_io(
         image._wrapper("safebox", arguments)
 
 
-class _Hold(Exception):  # noqa: N818 -- Stand-in for the owners' fixed HOLD word exceptions.
-    def __init__(self, word: str) -> None:
-        super().__init__(word)
-        self.word = word
-
-
 def _modules(run_init: object, publish_pins: object) -> Callable[[Path, str], SimpleNamespace]:
     """Route DATA: the IMAGE loader by module name (no held bytes are executed here)."""
     table = {
-        "_trader_sbox_state": SimpleNamespace(run_init=run_init),
-        "_trader_adv12_keyowner": SimpleNamespace(KeyOwnerHold=_Hold),
-        "_trader_adv12_pins": SimpleNamespace(PinsHold=_Hold, publish_pins=publish_pins),
+        "_trader_sbox_state": SimpleNamespace(run_init=run_init, publish_init_pins=publish_pins),
     }
     return lambda _path, name: table[name]
 
@@ -272,9 +260,8 @@ def test_init_client_checks_the_live_role_then_authenticates_the_basis(
         seen.append(("run_init", tuple(arguments), clock, basis))
         return 0
 
-    def publish_pins(kernel: object, *, state: object, keyowner: object) -> bytes:
-        seen.append(("pins", kernel is api, type(state), type(keyowner)))
-        return PINS
+    def publish_pins() -> None:
+        seen.append("pins")
 
     monkeypatch.setattr(image, "load_kernel", lambda: api)
     monkeypatch.setattr(image, "_sbox_live_role", lambda _k: live_role)
@@ -284,30 +271,9 @@ def test_init_client_checks_the_live_role_then_authenticates_the_basis(
     assert seen == [
         "role",
         "program",
-        ("pins", True, SimpleNamespace, SimpleNamespace),  # step 0 before any init record
+        "pins",  # step 0 before any init record
         ("run_init", ("init",), "clock", BASIS),
     ]
-
-
-@pytest.mark.parametrize("word", ["MISSING_BENCH_IDENTITY", "FROZEN_KEY_CHANGED"])
-def test_init_client_holds_before_any_init_record_without_genuine_pins(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], word: str
-) -> None:
-    def held(_kernel: object, **_kwargs: object) -> bytes:
-        raise _Hold(word)
-
-    def forbidden(*_args: object, **_kwargs: object) -> int:
-        raise AssertionError("no INIT_BASIS/INIT_INTENT without published genuine pins")
-
-    monkeypatch.setattr(
-        image, "load_kernel", lambda: SimpleNamespace(NativeClock=object, SupervisorError=OSError)
-    )
-    monkeypatch.setattr(image, "_sbox_live_role", lambda _k: dict)
-    monkeypatch.setattr(image, "_sbox_program", lambda: BASIS)
-    monkeypatch.setattr(image, "_image_module", _modules(forbidden, held))
-    with pytest.raises(image.ImageError, match=r"^IMAGE sbox init held$"):
-        image._sbox_init(("init",))
-    assert capsys.readouterr().err == "SBOX_INIT_PINS_" + word + "\n"
 
 
 class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).
@@ -328,7 +294,7 @@ def test_init_client_maps_any_other_step_zero_failure_to_the_generic_hold(
 ) -> None:
     """Review R5: no HOLD word, no native text, no INIT_BASIS/INIT_INTENT after step 0 fails."""
 
-    def failing(_kernel: object, **_kwargs: object) -> bytes:
+    def failing() -> None:
         raise raised
 
     def forbidden(*_args: object, **_kwargs: object) -> int:
@@ -349,47 +315,14 @@ def test_init_client_maps_any_other_step_zero_failure_to_the_generic_hold(
     assert capsys.readouterr().err == ""  # a generic failure prints no owner word
 
 
-def test_ordinary_sbox_start_holds_on_the_sbgk_word_before_taking_fd3(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Q8/Q11: a changed or missing-pinned sbgk key stops the start: no FD3, child or slot."""
-    seen: list[str] = []
-
-    def forbidden(*_args: object) -> object:
-        raise AssertionError("no FD3 is taken after an sbgk HOLD")
-
-    api = SimpleNamespace(
-        SupervisorError=RuntimeError,
-        sbox_mount_observation=lambda: True,
-        take_root_key=forbidden,
-    )
-    monkeypatch.setattr(image, "load_kernel", lambda: api)
-
-    def census() -> bytes:
-        seen.append("census")
-        return BASIS
-
-    monkeypatch.setattr(image, "_sbox_program", census)
-
-    def identity(kernel: object) -> str:
-        assert kernel is api
-        seen.append("identity")
-        return "FROZEN_KEY_CHANGED"
-
-    monkeypatch.setattr(image, "_sbgk_identity", identity)
-    assert image._serve_sbox() == 78
-    assert seen == ["census", "identity"]
-    assert capsys.readouterr().err == "SBOX_SBGK_FROZEN_KEY_CHANGED\n"
-
-
-def test_unmounted_sbox_start_never_runs_the_sbgk_owner(
+def test_unmounted_sbox_start_retains_mount_refusal_before_fd3(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """No key is ever created on the per-version root dir: unmounted means no owner effect."""
     assert os.geteuid() != 0  # the IMAGE runtime-directory step after it refuses here
 
     def forbidden(*_args: object) -> object:
-        raise AssertionError("no sbgk owner effect (or FD3) without the observed /data/sb mount")
+        raise AssertionError("no FD3 without the observed /data/sb mount")
 
     api = SimpleNamespace(
         SupervisorError=RuntimeError,
@@ -398,7 +331,6 @@ def test_unmounted_sbox_start_never_runs_the_sbgk_owner(
     )
     monkeypatch.setattr(image, "load_kernel", lambda: api)
     monkeypatch.setattr(image, "_sbox_program", lambda: BASIS)
-    monkeypatch.setattr(image, "_sbgk_identity", forbidden)
     with pytest.raises((OSError, image.ImageError)):  # the next step: /run/sbox-local
         image._serve_sbox()
     assert "SBOX_UNRESTORED_MOUNT" in capsys.readouterr().err

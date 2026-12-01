@@ -4,35 +4,7 @@ set +x
 # Inspect names before vault transport or any external command. export's output
 # stays inside shell memory; values are never evaluated, printed or sent onward.
 ROLE=${ROLE-vps}
-case $ROLE in vps | brain | sbox | workshop) ;; *) exit 78 ;; esac
-if [ "$ROLE" = workshop ]; then
-    # SI9 ADV-12 bench first start only (IMAGE leaf, ROOT_BENCH_LEAF_ACK; SI14 owns every job):
-    # no vault key, no FD3, no sshd, no job. Any presence of a vault key name, an empty value
-    # included, refuses with builtins only before any external command; values never printed.
-    if [ -n "${TRADER_VAULT_KEY+x}${TRADER_VAULT_KEY_NEXT+x}" ]; then
-        unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
-        echo WORKSHOP_VAULT_KEY_REFUSED >&2
-        exit 78
-    fi
-    env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
-        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
-        --prepare-role workshop 3<&- || exit 78
-    # Backgrounded and waited, never exec'd: the live role requires this shell as its parent.
-    _workshop_pid=
-    _workshop_stop() { [ -z "$_workshop_pid" ] || kill -TERM "$_workshop_pid" 2>/dev/null || :; }
-    trap _workshop_stop HUP INT TERM QUIT
-    env --default-signal=INT,QUIT -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-        LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
-        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
-        --serve-workshop 3<&- &
-    _workshop_pid=$!
-    while :; do
-        if wait "$_workshop_pid"; then _workshop_rc=0; else _workshop_rc=$?; fi
-        kill -0 "$_workshop_pid" 2>/dev/null || break
-    done
-    trap - HUP INT TERM QUIT
-    exit "$_workshop_rc"
-fi
+case $ROLE in vps | brain | sbox) ;; *) exit 78 ;; esac
 if [ "$ROLE" = sbox ]; then
     # First native input: no key consumption, subprocess or mutable path precedes mountinfo.
     _sbox_mounts=0

@@ -17,12 +17,9 @@ Owner document: .cache/si-design/PLAN.md 4.4 "Peer authentication variants" (PLA
 - The handshake: each connection opens with a 32-byte server nonce; the peer answers with its
   peer id and an Ed25519 signature over nonce || socket path || peer id; the connection is bound
   to that peer id for its life and the matrix is keyed by it. One verify per connection.
-- Held ADV12 pins (SI9 supplement 1c5aa56b C5_complete_pins): Root holds ONE canonical format 1
-  table at /data/sb/trust/pins.json (root 0400) that may also carry the genuine ADV12 identities
-  ``sbgk`` (trader-sbox) and ``bench`` (trader-workshop). They are a read-only parser extension
-  (``ADV12_PEERS``, ``parse_held_pins``, ``require_init_pins``): offers, ``write_offer`` and
-  ``pin_offers`` never offer, generate or pin them, and ``CONTAINER_PEERS`` is unchanged. The
-  daemon never opens that Root path itself; it parses only bytes of a Root-held descriptor.
+- Root holds the canonical format 1 table at /data/sb/trust/pins.json (root 0400).
+  PA-1 uses the image-pinned uid identities and needs no PA-2 peer key rows. The daemon
+  parses only bytes of a Root-held descriptor; it never opens that Root path itself.
 - PEER_PINS: the supervisor exports {kind PEER_PINS, entries, seq} signed with the approval key;
   sictl verifies it against the approval key it pinned at first use and refuses a lower seq
   (``verify_peer_pins`` is the check sictl mirrors; no trader package imports this module).
@@ -61,18 +58,6 @@ CONTAINER_PEERS: Final = MappingProxyType(
 )
 """Which container offers which peer id (4.4: trader-vps for core, portal, deploy, sictl and
 root; trader-brain for attestd). An offer naming another container's peer is refused whole."""
-ADV12_PEERS: Final = MappingProxyType(
-    {
-        "trader-sbox": frozenset({"sbgk"}),
-        "trader-workshop": frozenset({"bench"}),
-    }
-)
-"""Read-only held-pin identities (ADV-12): sbgk's release signing key and the bench verdict key.
-Parsed only from Root's held table (``parse_held_pins``); never an offer or generated key."""
-INIT_PIN_IDS: Final = ("sbgk", "bench")
-"""The genuine ADV-12 pins an explicit init requires, each with its own container."""
-_HELD_PEERS: Final = MappingProxyType({**CONTAINER_PEERS, **ADV12_PEERS})
-_ZERO_KEY: Final = "0" * 64
 PEER_PINS_KIND: Final = "PEER_PINS"
 _PEER_ID: Final = re.compile(r"[a-z][a-z0-9_]{0,15}", re.ASCII)
 _HEX_KEY: Final = re.compile(r"[0-9a-f]{64}", re.ASCII)
@@ -259,6 +244,7 @@ def _parse_pins(data: bytes, peers: Mapping[str, frozenset[str]] = CONTAINER_PEE
     seq = value.get("seq")
     if (
         set(value) != {"format", "pins", "seq"}
+        or type(value["format"]) is not int
         or value["format"] != 1
         or type(seq) is not int
         or seq < 0
@@ -282,35 +268,14 @@ def _parse_pins(data: bytes, peers: Mapping[str, frozenset[str]] = CONTAINER_PEE
 
 
 def parse_held_pins(data: bytes) -> PinTable:
-    """Root's held format 1 table: the closed pins.json form plus the read-only ADV12 rows.
+    """Root's held format 1 table, including the empty table used by PA-1.
 
     The bytes come from a Root-held descriptor (at most PINS_MAX_BYTES); they are parsed, never
-    written or extended here. Completeness for an explicit init is ``require_init_pins``.
+    written or extended here. PA-2 rows retain the normal closed peer/container validation.
     """
     if type(data) is not bytes or not 0 < len(data) <= PINS_MAX_BYTES:
         raise PeerAuthError("pins refused")
-    return _parse_pins(data, _HELD_PEERS)
-
-
-def require_init_pins(table: PinTable) -> None:
-    """Genuine complete pins for an explicit init, else PeerAuthError (never a partial table).
-
-    Both ADV-12 identities are required in their own containers, nonzero and distinct from each
-    other and from every other pin. The image-pinned PA-1 needs no PA-2 peer row (no PA-2 init
-    completeness is built: SB-A/SI9/PEER-PINS). A refused (changed-key) peer is never complete.
-    """
-    if type(table) is not PinTable or table.refused:
-        raise PeerAuthError("init pins refused")
-    keys = [pin.key for pin in table.pins.values()]
-    for peer_id in INIT_PIN_IDS:
-        pin = table.pins.get(peer_id)
-        if (
-            pin is None
-            or peer_id not in ADV12_PEERS.get(pin.container, frozenset())
-            or pin.key == _ZERO_KEY
-            or keys.count(pin.key) != 1
-        ):
-            raise PeerAuthError("init pins refused")
+    return _parse_pins(data)
 
 
 def _pins_bytes(table: PinTable) -> bytes:

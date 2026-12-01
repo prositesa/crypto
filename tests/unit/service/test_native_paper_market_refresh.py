@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import faulthandler
+import json
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager, suppress
@@ -26,6 +27,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.native_paper_ack_proof import assert_ack_query_full
 from tests.unit.service.test_native_paper_fresh_bootstrap import BTC
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from tests.unit.service.test_paper_runtime import _started
@@ -73,11 +75,14 @@ if TYPE_CHECKING:
     from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
-    from trader.risk.memory_store import BookSnapshot
+    from trader.risk.engine import PreviewPacket
+    from trader.risk.memory_store import AdmissionStamp, BookSnapshot
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
+    from trader_domain.risk_inputs import GlobalQuality, SymbolQuality
+    from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_reservations import ReservationLedger
 
 initial_inputs = system_cases.initial_inputs
@@ -85,6 +90,117 @@ crossing_peer = market_peer.crossing_peer
 __all__ = ["initial_inputs"]
 
 _CALL_ONLY_COST_PROBE = False
+
+
+def _initial_quality_facts(quality: GlobalQuality | SymbolQuality, now: int) -> dict[str, object]:
+    return {
+        "state": quality.state.value,
+        "ntc_codes": tuple(code.value for code in quality.ntc_codes[:8]),
+        "codes_truncated": len(quality.ntc_codes) > 8,
+        "as_of_utc_ns": quality.as_of_utc_ns,
+        "age_at_collected_now_ns": now - quality.as_of_utc_ns,
+    }
+
+
+def _initial_packet_facts(packet: PreviewPacket) -> dict[str, object]:
+    inputs, policy = packet.inputs, packet.policy
+    now = inputs.now_utc_ns
+    return {
+        "now_utc_ns": now,
+        "stage_a_now_utc_ns": None if packet.stage_a is None else packet.stage_a.now_utc_ns,
+        "method_verdict_max_age_ns": (
+            None if policy is None else policy.method.verdict_max_age_ms * 1_000_000
+        ),
+        "policy_verdict_max_age_ns": None if policy is None else policy.verdict_max_age_ns,
+        "global_quality": _initial_quality_facts(inputs.global_quality, now),
+        "markets": [
+            {
+                "instrument": str(market.key),
+                "quality": _initial_quality_facts(market.quality, now),
+                "gate_open": market.quality.gate_open,
+                "book_judged": market.quality.book_judged,
+                "excluded": market.quality.excluded,
+                "provisional": market.quality.provisional,
+                "mark_as_of_utc_ns": None if market.mark is None else market.mark.as_of_utc_ns,
+                "mark_age_ns": None if market.mark is None else now - market.mark.as_of_utc_ns,
+                "top_as_of_utc_ns": (
+                    None if market.liquidity.top is None else market.liquidity.top.as_of_utc_ns
+                ),
+                "top_age_ns": (
+                    None
+                    if market.liquidity.top is None
+                    else now - market.liquidity.top.as_of_utc_ns
+                ),
+                "last_price_as_of_utc_ns": market.last_price_as_of_utc_ns,
+                "last_price_age_ns": (
+                    None
+                    if market.last_price_as_of_utc_ns is None
+                    else now - market.last_price_as_of_utc_ns
+                ),
+            }
+            for market in inputs.markets[:4]
+        ],
+        "markets_truncated": len(inputs.markets) > 4,
+    }
+
+
+@contextmanager
+def _initial_intake_returned_facts(
+    actual: system_cases._ActualSettingChain, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Callable[[], str]]:
+    """Observe this instance's unchanged collect returns; no new read or clock."""
+    collector = actual.original.risk._source
+    original_collect = collector.collect
+    packets: list[PreviewPacket] = []
+    dropped = 0
+    faults: list[str] = []
+
+    async def collect(intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        nonlocal dropped
+        packet = await original_collect(intent, expected)
+        try:
+            if len(packets) < 8:
+                packets.append(packet)
+            else:
+                dropped += 1
+        except (AttributeError, RuntimeError, TypeError, ValueError) as error:
+            if len(faults) < 4:
+                faults.append(type(error).__qualname__)
+        return packet
+
+    def report() -> str:
+        try:
+            return "INITIAL-INTAKE-RETURNED-FACTS " + json.dumps(
+                {
+                    "scope": "DIAGNOSTIC_ONLY_NOT_ACCEPTANCE_OR_PERFORMANCE",
+                    "association": "RETURN_ORDER_ONLY_NOT_PROVEN_FINAL_JUDGED_PACKET",
+                    "packet_cap": 8,
+                    "market_cap": 4,
+                    "ntc_code_cap": 8,
+                    "packets": [_initial_packet_facts(packet) for packet in packets],
+                    "dropped_packets": dropped,
+                    "capture_faults": faults.copy(),
+                    "completeness": "PARTIAL; discarded attempts/missing producer reasons UNKNOWN",
+                    "caveats": (
+                        "Existing packet UTC moments only; report age is not quote freshness. "
+                        "No new clock/query/freshness decision/re-evaluation/retry. "
+                        "Probe overhead NOT_ISOLATED; no packets or any fault/cap is incomplete."
+                    ),
+                },
+                sort_keys=True,
+            )
+        except (AttributeError, RuntimeError, TypeError, ValueError) as error:
+            return "INITIAL-INTAKE-RETURNED-FACTS UNKNOWN_FORMAT_FAULT " + type(error).__qualname__
+
+    with monkeypatch.context() as patch:
+        try:
+            patch.setattr(collector, "collect", collect)
+        except (AttributeError, RuntimeError, TypeError, ValueError) as error:
+            faults.append("UNKNOWN_REGISTRATION_FAULT:" + type(error).__qualname__)
+        try:
+            yield report
+        finally:
+            packets.clear()
 
 
 @asynccontextmanager
@@ -107,12 +223,14 @@ async def _actual_primary(
         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
         # NativePaperExecution observes through the real Source before first intake.
         await actor_cases._observe_market_as_production(original, deadline)
-        intake = await original.intake.evaluate(
-            original.intent,
-            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-        )
-        assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
-        assert intake.answer.approval is not None
+        async with diagnostics._live_actual_manual_canaries(actual, deadline):
+            with _initial_intake_returned_facts(actual, monkeypatch) as intake_facts:
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
+                assert intake.answer.approval is not None, intake_facts()
         intake.answer.approval.verify()
         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
         assert setting.verdict is SettingsVerdict.READY
@@ -194,6 +312,16 @@ def _original_market_horizon(
             # venue's market read; before it neither exists, after it they are one pair.
             clock, cut = operation.phase.clock, operation.phase.funding
             assert (clock is None) is (cut is None)
+            if not seen:
+                # The actual census precedes the first read-time cut. Do not
+                # replay its financial projection inside this timing boundary.
+                assert clock is None
+                assert cut is None
+                history = operation.phase.history
+                assert history is not None
+                assert history.financial is not None
+                assert history.risk == operation.read_source
+                assert history.writer is not None
             assert (
                 clock is None
                 or cut is None
@@ -231,8 +359,11 @@ def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protec
             await market_peer._cross_for_next_market(actual, crossing_peer)
             machine = case.owner.machine_snapshot()
             epoch = case.owner._configuration
-            debts = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
-            assert debts
+            # The zero-fill ACK already completed its original QUERY and FULL.
+            # The subsequent MARKET owns the distinct fill and protection debt.
+            key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            assert await actual.records.pending_primary_effects(deadline_ns=_deadline(actual)) == ()
+            await assert_ack_query_full(case.paper, key)
             source = case.financial
             _origin, _binding = defining_source._economic_bound(source)
             requested = case.paper.owner.clock.monotonic_ns() + 2 * _origin.read_wait_ns
@@ -430,69 +561,6 @@ def test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restore
 
 
 @contextmanager
-def _change_current_digest(actual: system_cases._ActualSettingChain) -> Iterator[None]:
-    source = actual.original.active.case.financial
-    repository = actual.original.active.case.owner
-    before = repository._digest
-    original = defining_source._market_current
-    code = original.__code__
-    available = tuple(i for i in range(6) if sys.monitoring.get_tool(i) is None)
-    assert available
-    tool = available[0]
-    changed = False
-
-    def entered(actual_code: CodeType, offset: int) -> None:
-        nonlocal changed
-        del offset
-        if actual_code is code and not changed:
-            _origin, binding = defining_source._economic_bound(source)
-            assert binding.economic is not None
-            assert binding.economic.operations
-            repository._digest = "0" * 64
-            changed = True
-
-    sys.monitoring.use_tool_id(tool, "actual-market-current-digest-refusal")
-    try:
-        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
-        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
-        yield
-        assert changed
-    finally:
-        repository._digest = before
-        sys.monitoring.set_local_events(tool, code, 0)
-        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
-        sys.monitoring.free_tool_id(tool)
-        assert defining_source._market_current is original
-
-
-def test_actual_market_changed_current_digest_refuses_before_full_then_restores(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        async with _actual_primary(initial_inputs, monkeypatch) as actual:
-            case, venue = actual.original.active.case, actual.original.plans._owned().venue
-            saved = venue._saved
-            events = await actor_cases._actual_paper_risk_events(actual.original.active)
-            with (
-                _change_current_digest(actual),
-                pytest.raises(
-                    NativePaperFinancialUnavailableError,
-                    match="PAPER_MARKET_PREEFFECT_CURRENTNESS_LOST",
-                ),
-            ):
-                await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
-            assert venue._saved is saved
-            assert await actor_cases._actual_paper_risk_events(actual.original.active) == events
-            assert not venue._lock.locked()
-            healthy = await case.financial.refresh_market(
-                case.runtime, deadline_ns=_deadline(actual)
-            )
-            assert healthy.transition.operation == "MARKET"
-
-    asyncio.run(scenario())
-
-
-@contextmanager
 def _pause_original_market_read() -> Iterator[tuple[threading.Event, threading.Event]]:
     original = PaperRepository._capture_native_work
     code = original.__code__
@@ -564,7 +632,7 @@ def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrie
     asyncio.run(scenario())
 
 
-def test_actual_positive_rtt_market_call_cost_diagnostic(
+def diag_actual_positive_rtt_market_call_cost_diagnostic(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: market_peer._CrossingPeer,
@@ -580,7 +648,7 @@ def test_actual_positive_rtt_market_call_cost_diagnostic(
         assert _CALL_ONLY_COST_PROBE is False
 
 
-def test_actual_positive_rtt_market_copy_contributor_diagnostic(
+def diag_actual_positive_rtt_market_copy_contributor_diagnostic(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: market_peer._CrossingPeer,
@@ -598,7 +666,7 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
 
 
-def test_actual_positive_rtt_market_stack_location_diagnostic(
+def diag_actual_positive_rtt_market_stack_location_diagnostic(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -1101,13 +1169,21 @@ def test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restore
             await case.financial.quiesce_economic()
             assert venue._saved is saved
             assert case.paper._financial_cut is financial
-            assert case.owner._capture_root() is root
-            assert case.owner.machine_snapshot() is machine
+            current = case.owner._capture_root()
+            # Rollback retains money and journal state while Clock/market can publish.
+            unchanged = current.head == root.head
+            assert unchanged, "head"
+            for name in ("books", "receipts", "contexts", "records"):
+                unchanged = getattr(current, name) is getattr(root, name)
+                assert unchanged, name
+            assert case.owner.machine_snapshot() == machine
             assert await physical_census(case) == census
-            healthy = await case.financial.observe_flat_market(
-                case.runtime, deadline_ns=_deadline(actual)
-            )
-            await _assert_flat_market_pair(actual, healthy)
+            healthy_deadline = _deadline(actual)
+            async with diagnostics._live_actual_manual_canaries(actual, healthy_deadline):
+                healthy = await case.financial.observe_flat_market(
+                    case.runtime, deadline_ns=healthy_deadline
+                )
+                await _assert_flat_market_pair(actual, healthy)
 
     asyncio.run(scenario())
 

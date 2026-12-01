@@ -1,7 +1,7 @@
 """Actual Linux subprocess contracts; no role, UID or syscall is substituted.
 
 These controls qualify the explicit test-harness options, not product authority.
-Only the timeout case subjects its real session to the five-second limit.
+Timeout controls subject their real sessions to the five-second limit.
 """
 
 from __future__ import annotations
@@ -106,7 +106,7 @@ def test_binary_output_and_checked_failure_preserve_invalid_utf8_bytes(exit_code
 
 
 def _process_state(pid: int) -> tuple[str, int, int] | None:
-    """Inspect only a PID emitted by this test's actual child, without signalling it."""
+    """Inspect only an actual Popen/child PID owned by this test, without signalling it."""
     try:
         raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -115,7 +115,9 @@ def _process_state(pid: int) -> tuple[str, int, int] | None:
     return fields[0], int(fields[2]), int(fields[3])
 
 
-def test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload() -> None:
+def test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_payload(  # noqa: PLR0915 -- Keep one real session/pipe/timeout/retirement proof together.
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     grandchild = (
         "import os,signal\n"
         "print('GRAND',os.getpid(),os.getsid(0),os.getpgrp(),flush=True)\n"
@@ -130,26 +132,66 @@ def test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_pa
     )
     command = [sys.executable, "-I", "-c", code]
     clock = SystemClock()
-    started = clock.monotonic_ns()
-    with pytest.raises(subprocess.TimeoutExpired) as caught:
-        run_bounded(command, cwd=None, env=None, timeout_s=TIMEOUT_SUBJECT_S)
-    elapsed_ns = clock.monotonic_ns() - started
+    original_communicate = subprocess.Popen.communicate
+    drained: list[tuple[bytes, bytes]] = []
+    owned_calls: list[subprocess.Popen[bytes]] = []
+    timed_out: list[tuple[subprocess.TimeoutExpired, bytes | str | None, bytes | str | None]] = []
+
+    def communicate(
+        process: subprocess.Popen[bytes],
+        input: bytes | None = None,  # noqa: A002 -- Match the real subprocess keyword.
+        timeout: float | None = None,
+    ) -> tuple[bytes, bytes]:
+        if process.args != command:
+            return original_communicate(process, input=input, timeout=timeout)
+        owned_calls.append(process)
+        try:
+            result = original_communicate(process, input=input, timeout=timeout)
+        except subprocess.TimeoutExpired as error:
+            timed_out.append((error, error.output, error.stderr))
+            raise
+        drained.append(result)
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(subprocess.Popen, "communicate", communicate)
+        started = clock.monotonic_ns()
+        with pytest.raises(subprocess.TimeoutExpired) as caught:
+            run_bounded(command, cwd=None, env=None, timeout_s=TIMEOUT_SUBJECT_S, text=False)
+        elapsed_ns = clock.monotonic_ns() - started
     failure = caught.value
     assert failure.cmd == command
     assert failure.timeout == TIMEOUT_SUBJECT_S
-    assert type(failure.stdout) is bytes
-    assert type(failure.stderr) is bytes
-    assert failure.stderr == b"bounded-stderr\n"
+    assert len(owned_calls) == 2
+    assert owned_calls[0] is owned_calls[1]
+    assert len(timed_out) == 1
+    first_error, first_stdout, first_stderr = timed_out[0]
+    assert failure is first_error
+    assert failure.stdout == first_stdout
+    assert failure.stderr == first_stderr
+    assert len(drained) == 1
+    stdout, stderr = drained[0]
+    assert type(stdout) is bytes
+    assert type(stderr) is bytes
+    assert stderr == b"bounded-stderr\n"
+    # TimeoutExpired records only output observed at its own deadline; None is valid.
+    if first_stdout is not None:
+        assert type(first_stdout) is bytes
+        assert stdout.startswith(first_stdout)
+    if first_stderr is not None:
+        assert type(first_stderr) is bytes
+        assert stderr.startswith(first_stderr)
     assert elapsed_ns >= int(TIMEOUT_SUBJECT_S * 1_000_000_000)
     assert elapsed_ns < REAP_TIMEOUT_S * 1_000_000_000
     observed: dict[bytes, tuple[int, int, int]] = {}
-    for line in failure.stdout.splitlines():
+    for line in stdout.splitlines():
         label, raw_pid, raw_session, raw_group = line.split()
         assert label in {b"PARENT", b"GRAND"}
         assert label not in observed
         observed[label] = int(raw_pid), int(raw_session), int(raw_group)
     assert set(observed) == {b"PARENT", b"GRAND"}
     parent_pid, session, group = observed[b"PARENT"]
+    assert owned_calls[0].pid == parent_pid
     grand_pid, grand_session, grand_group = observed[b"GRAND"]
     assert parent_pid > 0
     assert grand_pid > 0
@@ -161,6 +203,54 @@ def test_timeout_retires_actual_stdout_holding_grandchild_and_preserves_bytes_pa
     # A container PID1 may retain an orphan zombie. It has exited and owns no FDs;
     # its absence/reaping is not fabricated by signalling an unrelated process.
     assert grand_state is None or grand_state == ("Z", group, session)
+
+
+def test_a_silent_timeout_preserves_none_and_reaps_its_actual_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_communicate = subprocess.Popen.communicate
+    identity: list[tuple[int, int, int]] = []
+    drained: list[tuple[str, str]] = []
+    owned_calls: list[subprocess.Popen[str]] = []
+
+    def communicate(
+        process: subprocess.Popen[str],
+        input: str | None = None,  # noqa: A002 -- Match the real subprocess keyword.
+        timeout: float | None = None,
+    ) -> tuple[str, str]:
+        if process.args != command:
+            return original_communicate(process, input=input, timeout=timeout)
+        owned_calls.append(process)
+        if not identity:
+            identity.append((process.pid, os.getsid(process.pid), os.getpgid(process.pid)))
+        result = original_communicate(process, input=input, timeout=timeout)
+        drained.append(result)
+        return result
+
+    command = [sys.executable, "-I", "-c", "import signal; signal.pause()"]
+    clock = SystemClock()
+    with monkeypatch.context() as patch:
+        patch.setattr(subprocess.Popen, "communicate", communicate)
+        started = clock.monotonic_ns()
+        with pytest.raises(subprocess.TimeoutExpired) as caught:
+            run_bounded(command, cwd=None, env=None, timeout_s=TIMEOUT_SUBJECT_S)
+        elapsed_ns = clock.monotonic_ns() - started
+    failure = caught.value
+    assert failure.cmd == command
+    assert failure.timeout == TIMEOUT_SUBJECT_S
+    assert len(owned_calls) == 2
+    assert owned_calls[0] is owned_calls[1]
+    assert failure.stdout is None
+    assert failure.stderr is None
+    assert drained == [("", "")]  # Actual completed text-mode communicate result.
+    assert len(identity) == 1
+    pid, session, group = identity[0]
+    assert owned_calls[0].pid == pid
+    assert pid > 0
+    assert session == group == pid
+    assert _process_state(pid) is None
+    assert elapsed_ns >= int(TIMEOUT_SUBJECT_S * 1_000_000_000)
+    assert elapsed_ns < REAP_TIMEOUT_S * 1_000_000_000
 
 
 def test_stdin_and_pass_fds_reach_the_actual_inherited_pipe() -> None:

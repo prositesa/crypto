@@ -88,8 +88,11 @@ from trader_domain.brain_wire import (
     CallPurpose,
 )
 from trader_domain.canonical_json import canonical_bytes, nesting_depth
-from trader_domain.contract_family import decimal_text
+from trader_domain.contract_family import ContractFamily, decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
+from trader_domain.guard_wire import AuthorityKind, AuthoritySide
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import VenueId
 
 MAX_OUTPUT_BYTES: Final = MAX_OUTPUT_JSON_BYTES
 """Brain plan section 5.2 and task B2: an answer is at most 64 KiB of UTF-8."""
@@ -180,6 +183,7 @@ class OutputSchemaId(StrEnum):
     FORECAST = "brain.forecast.v1"
     ADVISOR = "brain.advisor.v1"
     DECISION = "brain.decision.v1"
+    ORDER_DECISION = "brain.decision.v2"
 
 
 class SchemaMode(StrEnum):
@@ -911,7 +915,116 @@ def _first_fault(checks: Sequence[tuple[bool, str]]) -> str | None:
     return next((message for holds, message in checks if not holds), None)
 
 
-def _no_trade_fault(decision: DecisionV1) -> str | None:
+class DecisionAuthority(OutputModel):
+    """Explicit BR-AUTH statement. A sizing request is never a size-factor default."""
+
+    kind: Literal[AuthorityKind.PLAN]
+    symbols: Annotated[tuple[SymbolText, ...], Field(min_length=1, max_length=64)]
+    families: Annotated[tuple[ContractFamily, ...], Field(max_length=16)]
+    excluded_symbols: Annotated[tuple[SymbolText, ...], Field(max_length=64)]
+    exclude_venues: Annotated[tuple[VenueId, ...], Field(max_length=4)]
+    sides: Annotated[tuple[AuthoritySide, ...], Field(min_length=1, max_length=2)]
+    size_factor: RatioText
+    valid_until_utc_ms: Annotated[StrictInt, Field(ge=0, le=9_223_372_036_854)]
+
+    @model_validator(mode="after")
+    def _closed_scope(self) -> Self:
+        factor = _price(self.size_factor)
+        if not 0 < factor <= 1:
+            raise ValueError("authority size_factor must lie in (0, 1]")
+        for values in (
+            self.symbols,
+            self.families,
+            self.excluded_symbols,
+            self.exclude_venues,
+            self.sides,
+        ):
+            if len(values) != len(set(values)):
+                raise ValueError("authority scope has duplicate members")
+        return self
+
+
+class DecisionV2(OutputModel):
+    """``brain.decision.v2``: the FINAL decision for one symbol, as a conditional plan.
+
+    ENTER_LONG and ENTER_SHORT describe a plan the fast layer executes WITHOUT waiting for any brain
+    (AMENDMENT 1): it is armed for ``valid_for_min`` minutes after the pack's ``as_of``, fires when
+    every trigger holds (none means at once), enters inside ``price_low..price_high`` and carries
+    its stop and take-profits. NO_TRADE carries no plan at all.
+    """
+
+    free_text: ClassVar[frozenset[str]] = frozenset(
+        {"thesis", "bull_case", "bear_case", "rationale", "key_risks", "reasons_not_to_trade"}
+    )
+
+    schema_id: Literal["brain.decision.v2"]
+    book: Literal[RiskBook.PAPER, RiskBook.SIMULATION]
+    authority: DecisionAuthority | None
+    pack_hash: PackHashText
+    symbol: SymbolText
+    action: DecisionAction
+    no_trade_reason: NoTradeReason
+    entry: Entry
+    stop: Stop
+    take_profits: Annotated[tuple[TakeProfit, ...], Field(max_length=MAX_TAKE_PROFITS)]
+    horizon: Horizon
+    probability_pct: Pct99
+    h1: Triplet
+    h4: Triplet
+    confidence_pct: Pct100
+    sizing: Sizing
+    leverage_request: Annotated[StrictInt, Field(ge=0, le=MAX_LEVERAGE)]
+    thesis: ThesisText
+    bull_case: RationaleText
+    bear_case: RationaleText
+    rationale: RationaleText
+    invalidation: Invalidation
+    key_risks: ItemList
+    reasons_not_to_trade: ItemList
+    decisive_factors: Annotated[tuple[Factor, ...], Field(max_length=LIST_MAX)]
+    advisors: AdvisorUse
+    self_critique: SelfCritique
+    stated_risk_reward: RatioText
+    stated_ev_r: RatioText
+    data_used: DataUsed
+    triggers: Annotated[tuple[Trigger, ...], Field(max_length=MAX_TRIGGERS)]
+    valid_for_min: Annotated[StrictInt, Field(ge=0, le=MAX_VALID_FOR_MIN)]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.action is DecisionAction.NO_TRADE:
+            fault = _no_trade_fault(self)
+        else:
+            fault = _entry_fault(self) or _geometry_fault(self) or _numbers_fault(self)
+        if fault is not None:
+            raise ValueError(fault)
+        _check_order_authority(self)
+        return self
+
+    @property
+    def is_entry(self) -> bool:
+        """True for ENTER_LONG and ENTER_SHORT."""
+        return self.action is not DecisionAction.NO_TRADE
+
+
+def _check_order_authority(answer: DecisionV2) -> None:
+    statement = answer.authority
+    if answer.action is DecisionAction.NO_TRADE:
+        if statement is not None:
+            raise ValueError("NO_TRADE carries no order authority")
+        return
+    side = AuthoritySide.LONG if answer.action is DecisionAction.ENTER_LONG else AuthoritySide.SHORT
+    if (
+        statement is None
+        or statement.symbols != (answer.symbol,)
+        or statement.families
+        or statement.sides != (side,)
+        or answer.symbol in statement.excluded_symbols
+    ):
+        raise ValueError("PLAN authority must cover exactly the FINAL symbol and side")
+
+
+def _no_trade_fault(decision: DecisionV1 | DecisionV2) -> str | None:
     entry, stop, sizing = decision.entry, decision.stop, decision.sizing
     return _first_fault(
         (
@@ -941,7 +1054,7 @@ def _no_trade_fault(decision: DecisionV1) -> str | None:
     )
 
 
-def _entry_fault(decision: DecisionV1) -> str | None:
+def _entry_fault(decision: DecisionV1 | DecisionV2) -> str | None:
     entry, stop, sizing = decision.entry, decision.stop, decision.sizing
     limit = entry.order_kind is EntryKind.LIMIT
     return _first_fault(
@@ -983,7 +1096,7 @@ def _entry_fault(decision: DecisionV1) -> str | None:
     )
 
 
-def _geometry_fault(decision: DecisionV1) -> str | None:
+def _geometry_fault(decision: DecisionV1 | DecisionV2) -> str | None:
     """Stop, take-profits and invalidation on the correct sides of the whole entry zone."""
     entry = decision.entry
     low, price, high = _price(entry.price_low), _price(entry.price), _price(entry.price_high)
@@ -1010,7 +1123,7 @@ def _geometry_fault(decision: DecisionV1) -> str | None:
     return None
 
 
-def _numbers_fault(decision: DecisionV1) -> str | None:
+def _numbers_fault(decision: DecisionV1 | DecisionV2) -> str | None:
     value = _price(decision.sizing.value)
     windows = [item for item in decision.triggers if item.kind is TriggerKind.TIME_WINDOW]
     return _first_fault(
@@ -1262,6 +1375,37 @@ def _decision_schema() -> dict[str, object]:
     )
 
 
+def _order_decision_schema() -> dict[str, object]:
+    schema = _decision_schema()
+    # This is a fresh V1-shaped DATA tree, not a retained/modified V1 schema.
+    schema["title"] = "brain.decision.v2"
+    properties = schema["properties"]
+    if not isinstance(properties, dict):
+        raise TypeError("decision schema properties required")
+    properties["schema_id"] = _choice("brain.decision.v2")
+    properties["book"] = _choice("PAPER", "SIMULATION")
+    properties["authority"] = {
+        "anyOf": [
+            {"type": "null"},
+            _closed(
+                kind=_choice("PLAN"),
+                symbols=_array(_text(32), max_items=64, min_items=1),
+                families=_array(_choice(*(item.value for item in ContractFamily)), max_items=16),
+                excluded_symbols=_array(_text(32), max_items=64),
+                exclude_venues=_array(_choice(*(item.value for item in VenueId)), max_items=4),
+                sides=_array(_choice("LONG", "SHORT"), max_items=2, min_items=1),
+                size_factor=_text(16),
+                valid_until_utc_ms=_integer(0, 9_223_372_036_854),
+            ),
+        ]
+    }
+    required = schema["required"]
+    if not isinstance(required, list):
+        raise TypeError("decision schema required fields required")
+    required.extend(("book", "authority"))
+    return schema
+
+
 def _frozen(value: object) -> object:
     """``value`` with every dict as a read-only mapping and every list as a tuple."""
     if isinstance(value, dict):
@@ -1283,6 +1427,7 @@ PORTABLE_SCHEMAS: Final[Mapping[OutputSchemaId, Mapping[str, object]]] = Mapping
         OutputSchemaId.FORECAST: _frozen_schema(_forecast_schema),
         OutputSchemaId.ADVISOR: _frozen_schema(_advisor_schema),
         OutputSchemaId.DECISION: _frozen_schema(_decision_schema),
+        OutputSchemaId.ORDER_DECISION: _frozen_schema(_order_decision_schema),
     }
 )
 """The hand-written portable schemas (read-only), one per output schema id."""
@@ -1299,22 +1444,26 @@ def schema_bytes(schema_id: str) -> bytes:
 
 # --- parsing ------------------------------------------------------------------------------------
 
-type OutputAnswer = ForecastV1 | AdvisorV1 | DecisionV1
+type OutputAnswer = ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
 
-_MODELS: Final[Mapping[OutputSchemaId, type[ForecastV1] | type[AdvisorV1] | type[DecisionV1]]] = (
-    MappingProxyType(
-        {
-            OutputSchemaId.FORECAST: ForecastV1,
-            OutputSchemaId.ADVISOR: AdvisorV1,
-            OutputSchemaId.DECISION: DecisionV1,
-        }
-    )
+_MODELS: Final[
+    Mapping[
+        OutputSchemaId, type[ForecastV1] | type[AdvisorV1] | type[DecisionV1] | type[DecisionV2]
+    ]
+] = MappingProxyType(
+    {
+        OutputSchemaId.FORECAST: ForecastV1,
+        OutputSchemaId.ADVISOR: AdvisorV1,
+        OutputSchemaId.DECISION: DecisionV1,
+        OutputSchemaId.ORDER_DECISION: DecisionV2,
+    }
 )
 _ROLES: Final[Mapping[OutputSchemaId, frozenset[Role]]] = MappingProxyType(
     {
         OutputSchemaId.FORECAST: frozenset({Role.FORECASTER, Role.SCREENER}),
         OutputSchemaId.ADVISOR: frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO}),
         OutputSchemaId.DECISION: frozenset({Role.FINAL}),
+        OutputSchemaId.ORDER_DECISION: frozenset({Role.FINAL}),
     }
 )
 """The roles that answer in each schema."""
@@ -1348,7 +1497,7 @@ class Parsed:
     """An answer that passed every check."""
 
     schema_id: OutputSchemaId
-    answer: ForecastV1 | AdvisorV1 | DecisionV1
+    answer: ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
 
 
 @dataclass(frozen=True, slots=True)
@@ -1606,6 +1755,12 @@ def _grounding_fault(
         return _forecast_fault(answer, pack, policy)
     if isinstance(answer, AdvisorV1):
         return _advisor_fault(answer, request, pack, symbol)
+    if isinstance(answer, DecisionV2) and answer.authority is not None:
+        expected = pack.as_of_exch_ms + answer.valid_for_min * 60_000
+        if answer.authority.valid_until_utc_ms != expected:
+            return _abstain(
+                BrainReason.UNGROUNDED_OUTPUT, "authority expiry differs from pack plan"
+            )
     return _decision_fault(answer, pack, symbol, policy)
 
 
@@ -1714,7 +1869,7 @@ def _advisor_fault(
 
 
 def _decision_fault(
-    answer: DecisionV1, pack: EvidencePack, symbol: str | None, policy: GroundingPolicy
+    answer: DecisionV1 | DecisionV2, pack: EvidencePack, symbol: str | None, policy: GroundingPolicy
 ) -> Abstain | None:
     fault = _subject_fault(answer.symbol, pack, symbol)
     refs = [*answer.data_used, *(factor.ref for factor in answer.decisive_factors)]
@@ -1761,3 +1916,22 @@ def structured_view(model: OutputModel) -> dict[str, object]:
         for name in kind.model_fields
         if name not in kind.free_text
     }
+
+
+def parse_recorded_output(raw: str, schema_id: str, *, mode: SchemaMode) -> Parsed | Abstain:
+    """Decode accepted journal answer DATA; alone this grants no registration or authority."""
+    target = OutputSchemaId(schema_id)
+    text = _text_of(raw)
+    if isinstance(text, Abstain):
+        return text
+    body = _extracted(text, mode)
+    if isinstance(body, Abstain):
+        return body
+    exact = _strict_json(body)
+    if isinstance(exact, Abstain):
+        return exact
+    try:
+        answer = _MODELS[target].model_validate_json(exact)
+    except (ValidationError, ArithmeticError):
+        return _abstain(BrainReason.INVALID_OUTPUT, "recorded answer is invalid")
+    return Parsed(target, answer)

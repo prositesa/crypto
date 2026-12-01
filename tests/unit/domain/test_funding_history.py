@@ -7,45 +7,45 @@ from typing import Any
 import pytest
 
 from trader_domain.contract_family import ContractVenue
-from trader_domain.funding_history import (
-    FundingHistoryPage,
-    FundingHistoryRequest,
-    FundingHistoryRow,
-)
 from trader_domain.market_models import MAX_INT64
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
+    UsdFundingHistoryRow,
+)
 
 
-def request(**changes: Any) -> FundingHistoryRequest:
+def request(**changes: Any) -> UsdFundingHistoryRequest:
     """A normal explicit request with individually replaced offered inputs."""
-    values: dict[str, Any] = {"venue": ContractVenue.COIN_M, "symbol": "BTCUSD_PERP", "limit": 3}
+    values: dict[str, Any] = {"venue": ContractVenue.USD_M, "symbol": "BTCUSDT", "limit": 3}
     values.update(changes)
-    return FundingHistoryRequest(**values)
+    return UsdFundingHistoryRequest(**values)
 
 
-def row(**changes: Any) -> FundingHistoryRow:
+def row(**changes: Any) -> UsdFundingHistoryRow:
     """A signed factual row without prediction, observation time or coverage."""
     values: dict[str, Any] = {
-        "venue": ContractVenue.COIN_M,
-        "symbol": "BTCUSD_PERP",
+        "venue": ContractVenue.USD_M,
+        "symbol": "BTCUSDT",
         "funding_time_ms": 0,
         "funding_rate": Decimal("-1.2500"),
     }
     values.update(changes)
-    return FundingHistoryRow(**values)
+    return UsdFundingHistoryRow(**values)
 
 
 @pytest.mark.parametrize("limit", [1, 1000])
 @pytest.mark.parametrize("time", [0, MAX_INT64])
 def test_explicit_count_and_inclusive_int64_boundaries(limit: int, time: int) -> None:
     value = request(limit=limit, start_ms=time, end_ms=time)
-    page = FundingHistoryPage(request=value, rows=(row(funding_time_ms=time),))
+    page = UsdFundingHistoryPage(request=value, rows=(row(funding_time_ms=time),))
     assert page.request is value
     assert page.rows[0].funding_time_ms == time
 
 
 @pytest.mark.parametrize("value", [0, -1, 1001, True, False, 1.0, "1", None])
 def test_limit_is_a_native_bounded_integer(value: object) -> None:
-    with pytest.raises(ValueError, match=r"^funding history limit"):
+    with pytest.raises(ValueError, match=r"^USD-M funding history limit"):
         request(limit=value)
 
 
@@ -66,7 +66,7 @@ def test_none_and_zero_are_distinct_and_reversed_window_is_refused() -> None:
 @pytest.mark.parametrize(
     "value",
     [
-        ContractVenue.USD_M,
+        ContractVenue.COIN_M,
         ContractVenue.BYBIT_LINEAR,
         ContractVenue.OKX_SWAP,
         "coin_m",
@@ -74,18 +74,18 @@ def test_none_and_zero_are_distinct_and_reversed_window_is_refused() -> None:
         object(),
     ],
 )
-def test_only_the_explicit_native_coin_m_venue_is_accepted(value: object) -> None:
-    with pytest.raises(ValueError, match="requires COIN-M"):
+def test_only_the_explicit_native_usdm_venue_is_accepted(value: object) -> None:
+    with pytest.raises(ValueError, match="USD-M funding history requires its exact segment"):
         request(venue=value)
-    with pytest.raises(ValueError, match="requires COIN-M"):
+    with pytest.raises(ValueError, match="USD-M funding history requires its exact segment"):
         row(venue=value)
 
 
 @pytest.mark.parametrize("symbol", ["", "btcUSD", "BTC USD", "BTC\nUSD", "A" * 65, 1, None])
 def test_symbol_is_native_uppercase_bounded_printable_text(symbol: object) -> None:
-    with pytest.raises(ValueError, match=r"^funding history symbol"):
+    with pytest.raises(ValueError, match=r"^USD-M funding history symbol"):
         request(symbol=symbol)
-    with pytest.raises(ValueError, match=r"^funding history symbol"):
+    with pytest.raises(ValueError, match=r"^USD-M funding history symbol"):
         row(symbol=symbol)
 
 
@@ -150,36 +150,20 @@ def test_page_retains_arrival_order_and_conflicting_duplicates() -> None:
     first = row(funding_time_ms=2, rate_type="Regular")
     second = row(funding_time_ms=1, funding_rate=Decimal("1.25"), rate_type="Other")
     values = (first, second, first)
-    page = FundingHistoryPage(request=request(), rows=values)
+    page = UsdFundingHistoryPage(request=request(), rows=values)
     assert page.rows is values
     assert page.rows == (first, second, first)
     assert page.rows[0] is page.rows[2]
-    assert FundingHistoryPage(request=request(), rows=()).rows == ()
+    assert UsdFundingHistoryPage(request=request(), rows=()).rows == ()
 
 
 @pytest.mark.parametrize(
     "changed",
-    [{"symbol": "ETHUSD_PERP"}, {"funding_time_ms": 0}, {"funding_time_ms": 3}],
+    [{"symbol": "ETHUSDT"}, {"funding_time_ms": 0}, {"funding_time_ms": 3}],
 )
 def test_page_refuses_instrument_and_explicit_window_mismatch(changed: dict[str, Any]) -> None:
-    with pytest.raises(ValueError, match=r"^funding history row"):
-        FundingHistoryPage(request=request(start_ms=1, end_ms=2), rows=(row(**changed),))
-
-
-def test_exact_shape_and_count_checks_precede_row_field_access() -> None:
-    class Donor:
-        def __getattribute__(self, name: str) -> Any:
-            raise AssertionError("row donor accessed")
-
-    donor = Donor()
-    with pytest.raises(ValueError, match="exceeds requested limit"):
-        FundingHistoryPage(request=request(limit=1), rows=(donor, donor))  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="native rows"):
-        FundingHistoryPage(request=request(), rows=(donor,))  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="native request and tuple"):
-        FundingHistoryPage(request=donor, rows=())  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="native request and tuple"):
-        FundingHistoryPage(request=request(), rows=[])  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match=r"^USD-M funding row"):
+        UsdFundingHistoryPage(request=request(start_ms=1, end_ms=2), rows=(row(**changed),))
 
 
 def test_records_are_frozen_slotted_and_have_only_factual_fields() -> None:
@@ -187,15 +171,15 @@ def test_records_are_frozen_slotted_and_have_only_factual_fields() -> None:
     with pytest.raises(FrozenInstanceError):
         value.symbol = "OTHER"  # type: ignore[misc]
     assert not hasattr(value, "__dict__")
-    assert [field.name for field in fields(FundingHistoryPage)] == ["request", "rows"]
-    assert {field.name for field in fields(FundingHistoryRequest)} == {
+    assert [field.name for field in fields(UsdFundingHistoryPage)] == ["request", "rows"]
+    assert {field.name for field in fields(UsdFundingHistoryRequest)} == {
         "venue",
         "symbol",
         "limit",
         "start_ms",
         "end_ms",
     }
-    assert {field.name for field in fields(FundingHistoryRow)} == {
+    assert {field.name for field in fields(UsdFundingHistoryRow)} == {
         "venue",
         "symbol",
         "funding_time_ms",

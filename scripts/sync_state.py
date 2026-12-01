@@ -158,6 +158,7 @@ MACHINE_FILE: Final = "machine"
 LOCK_FILE: Final = "lock"
 TRASH_DIR: Final = "trash"
 WATCH_LOG: Final = "watch.log"
+WATCH_GUARD: Final = "watch.guard"  # the one-watcher lock of the loop (WATCH-ONE-INSTANCE-20261127)
 TMP_SUFFIX: Final = ".sync-tmp"
 CONFLICT_MARK: Final = ".sync-conflict-"
 README_PATH: Final = "README.md"
@@ -3655,11 +3656,56 @@ class WatchLog:
             handle.write(line + "\n")
 
 
+def _lock_exclusive_nowait(fd: int) -> None:
+    """Take an OS-level exclusive lock on the first byte of ``fd`` without waiting; raises
+    OSError when another process holds it. The OS drops it when the process ends."""
+    if sys.platform == "win32":
+        import msvcrt  # noqa: PLC0415 - Windows-only module
+
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl  # noqa: PLC0415 - POSIX-only module
+
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+@contextlib.contextmanager
+def single_watcher(state_dir: Path) -> Iterator[bool]:
+    """Hold the one-watcher guard (``watch.guard`` in the state directory) for the loop's whole
+    life; yields False when another live loop holds it. Two launchers (the logon task and a
+    leftover Startup folder entry) once started two loops that fought over the sync lock for
+    hours; a second loop now ends at once instead. No pid is recorded, so nothing goes stale."""
+    state_dir.mkdir(parents=True, exist_ok=True)
+    fd = os.open(state_dir / WATCH_GUARD, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            _lock_exclusive_nowait(fd)
+        except OSError:
+            yield False
+            return
+        yield True
+    finally:
+        os.close(fd)
+
+
 def watch(
     ctx: Context, interval: float, stop: threading.Event, max_rounds: int | None = None
 ) -> int:
-    """Loop: sync, deploy --yes when auto_deploy, wait. Errors are logged; the loop goes on."""
+    """Loop: sync, deploy --yes when auto_deploy, wait. Errors are logged; the loop goes on.
+    Only one loop runs per state directory (single_watcher); a second one logs and ends."""
     log = WatchLog(ctx.state_dir / WATCH_LOG)
+    with single_watcher(ctx.state_dir) as alone:
+        if not alone:
+            log.write("[round 0] another watch loop holds the guard; this one ends")
+            return EXIT_OK
+        return _watch_rounds(ctx, interval, stop, max_rounds, log)
+
+
+def _watch_rounds(
+    ctx: Context, interval: float, stop: threading.Event, max_rounds: int | None, log: WatchLog
+) -> int:
+    """The rounds of the one watch loop."""
     rounds = 0
     while not stop.is_set():
         rounds += 1
@@ -3777,10 +3823,17 @@ def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
     if not done.ok:
         return _install_startup(ctx, command, done.detail())
     started = ctx.runner(["schtasks", "/Run", "/TN", TASK_NAME], env=ctx.env)
-    return (EXIT_OK if started.ok else EXIT_FAILED), [
+    lines = [
         f"install-task: {TASK_NAME!r} runs {command}",
         f"install-task: start: {started.detail()}",
     ]
+    entry = startup_file(ctx)
+    if entry.exists():
+        # One launcher only: a Startup entry left from an earlier refused install would start a
+        # second loop at every logon beside the task.
+        entry.unlink()
+        lines.append(f"install-task: removed the earlier Startup folder entry {entry}")
+    return (EXIT_OK if started.ok else EXIT_FAILED), lines
 
 
 # --- the command line -----------------------------------------------------------------------------

@@ -845,6 +845,10 @@ class RiskPublicationRepository:
                 step = native_mark_unknown(ledger, item.reservation_id, event)
             else:
                 raise AuditWriteError("DB_FINANCIAL_RECON_LIFECYCLE_REFUSED")
+            # Each financial step verifies its matching physical reservation
+            # revision. All steps still share the caller's ONE FULL transaction;
+            # a later failure rolls back every intermediate ledger and order.
+            keep_pending(writer, self.owner, step.ledger, ledger.revision)
             self._lifecycle_pending(
                 writer,
                 cursor,

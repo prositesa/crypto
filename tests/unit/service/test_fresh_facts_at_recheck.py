@@ -12,7 +12,7 @@ the observation reads the market's publication time and never restamps it.
 from __future__ import annotations
 
 import asyncio
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 from trader.sys.service.paper_execution import NativePaperExecution
@@ -62,10 +62,12 @@ def _run_submit(market: _Market) -> tuple[str, list[str]]:
             # OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan's observation (this stub engine
             # plans no TX1, so it never runs here).
             _observe_market_unless_current=observe_market,
-            _intake=SimpleNamespace(evaluate=evaluate),
+            _intake=SimpleNamespace(evaluate=evaluate, latest=lambda _intent: None),
             _occupancy=SimpleNamespace(occupied=lambda _intent: ()),
             _engine=SimpleNamespace(submit=submit),
         )
+        # The real wrapper delegates to its current result method; keep both original paths.
+        owner._submit_result = MethodType(NativePaperExecution._submit_result, owner)
         report = await NativePaperExecution._submit(
             cast("NativePaperExecution", owner), cast("TradeIntent", "intent"), 1
         )

@@ -15,7 +15,6 @@ from threading import get_ident
 from typing import TYPE_CHECKING, cast
 
 from trader.adapters.base.gate_face import GateFaceCore, NativeGateData
-from trader.adapters.base.sbox_client import SignedVenueClient
 from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.adapters.bybit.trade_face import BybitTradeFace
 from trader.adapters.okx.trade_face import OkxTradeFace
@@ -118,8 +117,8 @@ class NativeOrderRecords:
         )
         self._token = self._machine._bind_reader(self)
         gate = core._gate
-        if type(gate) is not SignedVenueClient:
-            raise ValueError("ORDER_RECORDS_NATIVE_SIGNED_CLIENT_REQUIRED")
+        if gate is None:
+            raise ValueError("ORDER_RECORDS_GATE_WRITER_REQUIRED")
         self._data = NativeGateData(gate, self._clock)
         channel, producer_token = self._machine._gate_channel(self._token)
         self._data.bind_signed_channel(channel, producer_token)
@@ -305,7 +304,7 @@ class NativeOrderRecords:
             or self._engine is None
             or engine._bounds != self._engine._bounds
             or contexts._timeout_ms != self._store.journal_timeout_ms
-            or type(face._gate) is not SignedVenueClient
+            or face._gate is None
         ):
             raise ValueError("ORDER_RECORDS_UNIQUE_NATIVE_ACTOR_SCOPE_REQUIRED")
         data = NativeGateData(face._gate, self._clock)

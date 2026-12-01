@@ -100,7 +100,7 @@ def _linux_load() -> dict[str, str]:
         "/sys/fs/cgroup/memory.current",
     ):
         try:
-            observed[name] = Path(name).read_text(encoding="ascii").strip()
+            observed[name] = Path(name).read_text(encoding="utf-8").strip()
         except OSError as exc:
             observed[name] = type(exc).__name__ + ":" + str(exc)
     return observed
@@ -1472,8 +1472,6 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
 ) -> None:
-    _measure_economic_predecessor(monkeypatch)
-
     async def run() -> None:
         async with market_cases._actual_primary(
             initial_inputs, monkeypatch, observe_cost=False
@@ -1549,6 +1547,7 @@ def test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt(
                 case.runtime, deadline_ns=market_cases._deadline(actual)
             )
             before = await _cursor(actual)
+            assert before is not None
             assert not await _received_rows(actual)
             # This is a real SQLite transaction failure at the new consumption append.
             await case.paper.owner.run(
@@ -1560,7 +1559,7 @@ def test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt(
                 )
             )
             try:
-                with pytest.raises(Exception, match="terminal delivery rollback"):
+                with pytest.raises(Exception, match="terminal delivery rollback") as failure:
                     await case.financial.refresh_market(
                         case.runtime, deadline_ns=market_cases._deadline(actual)
                     )
@@ -1568,34 +1567,56 @@ def test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt(
                 assert not await _received_rows(actual)
                 _origin, binding = paper_financial_source._economic_bound(case.financial)
                 assert binding.economic is not None
-                assert binding.economic.issued
-                assert binding.economic.failures
+                # The receipt FULL rolled back, so delivery stays durable and unacknowledged.
+                # The physically joined MARKET loan is retired, not the durable obligation.
+                assert not binding.economic.operations
+                assert not binding.economic.issued
+                assert not binding.economic.market_pending
+                assert not binding.economic.primary_results
+                assert not binding.economic.failures
+                protection = case.runtime.require_native_protection()
+                assert not protection._owner.pending
+                assert failure.value in protection._owner.failures
+                assert not paper_protection_source.has_pending(case.financial)
             finally:
                 await case.paper.owner.run(
                     lambda writer: writer.execute("DROP TRIGGER terminal_delivery_rollback")
                 )
+            # Removing the real abort trigger permits the original unacknowledged delivery
+            # to retry. Only an actual terminal receipt may then advance its durable cursor.
+            assert await _cursor(actual) == before
+            assert not await _received_rows(actual)
+            await case.financial.refresh_market(
+                case.runtime, deadline_ns=market_cases._deadline(actual)
+            )
+            after = await _cursor(actual)
+            assert after is not None
+            assert after > before
+            assert await _received_rows(actual)
+            assert failure.value in protection._owner.failures
+            assert not protection._owner.pending
+            assert not paper_protection_source.has_pending(case.financial)
 
-    async def refused() -> None:
-        with pytest.raises(
-            paper_financial_source.NativePaperFinancialUnavailableError,
-            match="UNRETIRED_OPERATION_DEBT",
-        ):
-            await run()
-
-    asyncio.run(refused())
+    asyncio.run(run())
 
 
-def test_cancelled_market_observer_keeps_loan_until_real_child_finally(
+def test_cancelled_market_observer_keeps_loan_until_real_child_finally(  # noqa: PLR0915 -- Original cancellation, exact child join and error custody stay together.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
 ) -> None:
-    async def run() -> None:
+    async def run() -> None:  # noqa: PLR0915 -- One real held child, cancellation and physical retirement.
         entered, release = asyncio.Event(), asyncio.Event()
         original = paper_protection_source._market_origin
         loans: list[object] = []
+        children: list[asyncio.Task[Any]] = []
+        market_tasks: tuple[asyncio.Task[object], ...] = ()
+        outcomes: tuple[object, ...] = ()
 
         async def held_origin(
             binding: paper_protection_source._ProtectionBinding, captured: object
         ) -> object:
+            child = asyncio.current_task()
+            assert child is not None
+            children.append(child)
             loans.append(captured)
             entered.set()
             await release.wait()
@@ -1622,29 +1643,55 @@ def test_cancelled_market_observer_keeps_loan_until_real_child_finally(
                     async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                         await entered.wait()
                     (loan,) = loans
+                    (child,) = children
+                    _origin, binding = paper_financial_source._economic_bound(case.financial)
+                    assert binding.economic is not None
+                    market_tasks = tuple(binding.economic.market_pending)
+                    (market_task,) = market_tasks
+                    protection = case.runtime.require_native_protection()
+                    assert protection._owner.pending[child] is market_task
+                    assert not child.done()
                     assert case.financial.protection_delivery_lent(loan)
                     observer.cancel()
                     with pytest.raises(asyncio.CancelledError):
                         await observer
                     assert case.financial.protection_delivery_lent(loan)
+                    assert not child.done()
+                    assert not market_task.done()
                     assert await _cursor(actual) == before
+                    assert not await _received_rows(actual)
                 finally:
                     release.set()
                     _origin, binding = paper_financial_source._economic_bound(case.financial)
                     assert binding.economic is not None
-                    await asyncio.gather(
-                        *tuple(binding.economic.market_pending), return_exceptions=True
+                    joining = tuple(
+                        dict.fromkeys((*market_tasks, *binding.economic.market_pending))
                     )
+                    outcomes = tuple(await asyncio.gather(*joining, return_exceptions=True))
                     await asyncio.gather(observer, return_exceptions=True)
+            # Joining real finally returns the loan, but cannot turn revocation into ACK.
+            (outcome,) = outcomes
+            assert isinstance(outcome, paper_financial_source._EconomicOutcome)
+            (child,) = children
+            assert child.done()
+            assert not child.cancelled()
+            original_error = child.exception()
+            assert isinstance(
+                original_error, paper_financial_source.NativePaperFinancialUnavailableError
+            )
+            assert str(original_error) == "PAPER_DELIVERY_REVOKED_OR_EXPIRED"
+            assert outcome.error is original_error
+            assert original_error in case.runtime.require_native_protection()._owner.failures
+            assert all(task.done() for task in market_tasks)
             assert not case.financial.protection_delivery_lent(loans[0])
             assert await _cursor(actual) == before
             assert not await _received_rows(actual)
+            assert not binding.economic.operations
+            assert not binding.economic.issued
+            assert not binding.economic.market_pending
+            assert not binding.economic.primary_results
+            assert not binding.economic.failures
+            assert not case.runtime.require_native_protection()._owner.pending
+            assert not paper_protection_source.has_pending(case.financial)
 
-    async def refused() -> None:
-        with pytest.raises(
-            paper_financial_source.NativePaperFinancialUnavailableError,
-            match="UNRETIRED_OPERATION_DEBT",
-        ):
-            await run()
-
-    asyncio.run(refused())
+    asyncio.run(run())

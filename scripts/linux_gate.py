@@ -55,14 +55,6 @@ before it takes the lock (``this_target_problems``).
 * ``arm64 --label L [--target T]``  the arm64 spot check, now native on the router: pip check, the
   VP-08 import check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
 * ``lock``  withdrawn: its aarch64 resolution ran in an emulated container.
-* ``router-role-retire --phase census|retire --run RUN --evidence DIR [--census-sha256 HEX]``
-  the governed disposition of the ONE retained d856 ADV-12 layout on trader-test (Root ACK
-  Q5-Q9, 2026-11-09): a read-only census first, deletion only for the census sha256 Root ACKed.
-  Root (never this tool) writes ``native-adv12-d856-retire/ROOT_CENSUS_ACK.json`` with exactly
-  ``{"census_sha256", "format": "linux-gate.role-retire-census-ack.v1", "program_sha256",
-  "run"}``; phase retire refuses without it, and unless the recovery source (head, tree,
-  linux_gate.py and program sha256) still equals the one recorded by the census.
-
 A router run packs the tracked and untracked files git does not ignore (no secret-named file) into
 ``/data/test-runs/<label>-<utc>/``, installs the hash-pinned locks into a venv cached per lock
 under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run at a time (a flock
@@ -169,7 +161,7 @@ import threading
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import AbstractContextManager, nullcontext, suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -812,6 +804,7 @@ ROUTER_SETUP: Final = ("snapshot", "venv")
 PART_SETUP: Final = ("tree", "install")
 SPOT_STEPS: Final = ("pip-check", "vp08-runtime", "vp08-dev", "ruff-src", "pytest-spot")
 ROUTER_BUSY_EXIT: Final = 75  # EX_TEMPFAIL: another run holds the router lock
+SSH_TRANSPORT_EXIT: Final = 255  # OpenSSH lost transport; never a native test verdict.
 BUSY_MARKER: Final = "LINUX-GATE-ROUTER-BUSY "
 VENV_BUILD_TIMEOUT_S: Final = 2400
 ROUTER_TRANSFER_TIMEOUT_S: Final = 600
@@ -831,7 +824,7 @@ ROUTER_SWEEP_AGE_S: Final = (
 )
 # The only pytest arguments a router run takes besides node ids under tests/ (review finding: an
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
-ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
+ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v", "-rP"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
 # A part's private directory is ``ROUTER_PRIVATE/<part>`` (root makes it for ROUTER_UID under the
 # lock, ``make_private``): its basetemp and reports, and these directories, its HOME and
@@ -2062,6 +2055,16 @@ def _kill(name: str) -> None:
     _docker(["docker", "kill", name])
 
 
+def _echo_output(chunk: bytes) -> bool:
+    """A disconnected observer must not interrupt the original job or its saved log."""
+    try:
+        sys.stdout.buffer.write(chunk)
+        sys.stdout.buffer.flush()
+    except BrokenPipeError:
+        return False
+    return True
+
+
 def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> None:
     """Copy a child's output line by line into ``handle`` (and to the terminal if ``echo``)."""
     if stream is None:
@@ -2069,14 +2072,14 @@ def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> 
     for chunk in iter(stream.readline, b""):
         handle.write(chunk)
         if echo:
-            sys.stdout.buffer.write(chunk)
-            sys.stdout.buffer.flush()
+            echo = _echo_output(chunk)
 
 
 def run_container(
     spec: ContainerSpec, log: Path, timeout_s: int, *, echo: bool = False
 ) -> ContainerOutcome:
     """Run one container in a slot; its output goes to ``log`` (and the terminal if ``echo``)."""
+    spec = _e18_docker_spec(spec, log)
     name = acquire_slot(spec)
     timed_out = threading.Event()
 
@@ -2190,7 +2193,7 @@ def tools_spec(tag: str, label: str, only: Sequence[str] = ()) -> ContainerSpec:
 def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
     """Test-only native UID broker; original inner argv/env runs irrevocably as1000."""
     command = (
-        VENV_PYTHON,
+        ROUTER_PYTHON,
         "-I",
         f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}",
         f"--lifetime={timeout_s + FIXTURE_GRACE_S}",
@@ -2594,7 +2597,6 @@ class RouterJob:
                 "cli-installed",
                 "core-trade",
                 "core-trade-portal",
-                "sbox-installed-adv12",
                 "si9b-prepare",
                 "si9b-observe",
                 "si9b-retire",
@@ -2604,6 +2606,7 @@ class RouterJob:
                 BRAIN_CLI_APPROVED_NATIVE_CASE,
                 BRAIN_COMPOSED_NATIVE_CASE,
                 BRAIN_SIGNIN_TTL_NATIVE_CASE,
+                "sbox-installed-gate-write",
             }
             or self.mode != "pytest"
             or self.args
@@ -2620,12 +2623,12 @@ class RouterJob:
             "cli-installed",
             "core-trade",
             "core-trade-portal",
-            "sbox-installed-adv12",
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
             BRAIN_SIGNIN_TTL_NATIVE_CASE,
+            "sbox-installed-gate-write",
         }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
@@ -2661,7 +2664,7 @@ class RouterJob:
 
 def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
     """The pytest arguments of a router run: node ids under tests/ and ``-k``/``-m`` (with a value
-    that is no option) and ``-x``, ``-q``, ``-v``; everything else is refused (an option such as
+    that is no option) and ``-x``, ``-q``, ``-v``, ``-rP``; everything else is refused (for example,
     ``--basetemp=/data/tape`` would make pytest delete the product data)."""
     checked: list[str] = []
     expect_value = False
@@ -2720,28 +2723,7 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise UsageError(f"the job document {path} cannot be read: {exc}") from exc
-    if not isinstance(document, dict) or document.get("schema") != ROUTER_JOB_SCHEMA:
-        raise UsageError(f"{path} is not a {ROUTER_JOB_SCHEMA} document")
-    args, files = document.get("args"), document.get("files")
-    if not isinstance(args, list) or type(files) is not int or files < 1:
-        raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
-    root_control = document.get("root_control", "")
-    if not isinstance(root_control, str):
-        raise UsageError("invalid Root control")
-    target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
-    acceptance = document.get("si9b_acceptance_json", "")
-    if type(acceptance) is not str:
-        raise UsageError("invalid si9b acceptance field")
-    job = RouterJob(
-        str(document.get("mode")),
-        str(document.get("leg")),
-        tuple(args),
-        root_control,
-        target,
-        acceptance,
-        document.get("si9b_derivative_json", ""),
-    )
-    return job, files, validate_venv_key(str(document.get("venv")))
+    return _loaded_job(document, path)
 
 
 # --- the router side (runs there with /usr/local/bin/python3.14, stdlib only) --------------------
@@ -3160,7 +3142,7 @@ class _RootRoleFence:
         if gate_read:
             if scope.directory is None:
                 raise InfraError("installed Gate scope retired")
-            _trade_portal_control_module()._data_module().prove_restored(scope.directory)  # noqa: SLF001 -- Original retained DATA inode restoration witness.
+            _root_role_module()._role_gate_data().prove_restored(scope.directory)  # noqa: SLF001 -- Same protected finished DATA helper; no Portal framework.
             try:
                 Path("/run/trader-sbox").lstat()
             except FileNotFoundError:
@@ -3502,7 +3484,9 @@ def prepare_private(private: Path, job: RouterJob, owner: int) -> None:
     make_private(private, [part for part, _part_job in job.parts()], owner)
 
 
-def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[str]:
+def clean_scratch(
+    runs: Path, scratch: Path, private: Path, run: str, *, e18_run: str = ""
+) -> list[str]:
     """``router-clean``: remove what runs leave (all of ``private``, the parts' private
     directories, and a killed UID broker's control directory in the root-owned /scratch; a link
     is removed, never followed) while no run holds the lock, which it takes for that (a stale
@@ -3514,6 +3498,8 @@ def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[st
         return []
     try:
         remove_stale_run(runs, lock.stale, run)
+        if e18_run:
+            _e18_stale_prefix(e18_run)
         left = (private, scratch / ROUTER_CONTROL)
         return [str(path) for path in left if _remove_entry(path)]
     finally:
@@ -3573,6 +3559,8 @@ def router_part_argv(run: str, key: str, job: RouterJob, part: str) -> list[str]
     runs ``router_child_argv``. The broker lives the part's budget plus ``FIXTURE_GRACE_S``."""
     budget = PYTEST_TIMEOUT_S if job.mode == "pytest" else ARM64_TIMEOUT_S
     fixture = f"{ROUTER_RUNS}/{validate_run(run)}/work/{FIXTURE_SCRIPT}"
+    if job.mode == "pytest" and _e18_selected(job.args):
+        fixture = E18_PREFIX + "/inputs/code/" + FIXTURE_SCRIPT
     return [
         ROUTER_PYTHON, "-I", fixture, f"--lifetime={budget + FIXTURE_GRACE_S}", "--",
         *router_child_argv(run, key, job, part),
@@ -3603,15 +3591,31 @@ def _run_child(
     last = b""
     tail: list[bytes] = []
     marker = RESULT_MARKER.encode("ascii")
-    if process.stdout is not None:
-        for line in iter(process.stdout.readline, b""):
-            if line.startswith(marker):
-                last = line
-                continue
-            tail = [*tail[1 - TAIL_LINES :], line]
-            sys.stdout.buffer.write(line)
-            sys.stdout.buffer.flush()
-    code = process.wait()
+    echo = True
+    failure: BaseException | None = None
+    try:
+        if process.stdout is not None:
+            for line in iter(process.stdout.readline, b""):
+                if line.startswith(marker):
+                    last = line
+                    continue
+                tail = [*tail[1 - TAIL_LINES :], line]
+                if echo:
+                    echo = _echo_output(line)
+    except BaseException as error:  # noqa: BLE001 -- Preserve the original interruption for rethrow.
+        failure = error
+    finally:
+        try:
+            if process.stdout is not None:
+                process.stdout.close()
+        except BaseException as error:  # noqa: BLE001 -- Attach close failures without losing the primary.
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note(f"secondary child pipe close: {type(error).__name__}: {error}")
+    if failure is not None:
+        raise failure
+    code = process.wait()  # Explicit cancellation still reaches the original owner cleanup.
     text = b"".join(tail).decode("utf-8", errors="replace")
     try:
         return code, find_result(last.decode("utf-8", errors="replace")), text
@@ -3657,7 +3661,7 @@ def _run_parts(
     return {**about, "steps": steps, "complete": complete}
 
 
-def _router_job(
+def _router_job(  # noqa: PLR0913 -- Preserve original ports plus the fixed protected work path.
     base: Path,
     loaded: tuple[RouterJob, int, str],
     *,
@@ -3666,9 +3670,10 @@ def _router_job(
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
     keep_fds: Sequence[int] = (),
+    protected_work: Path | None = None,
 ) -> dict[str, Any]:
     job, files, key = loaded
-    work = base / "work"
+    work = protected_work if protected_work is not None else base / "work"
     for name in ("home", "tmp"):
         (base / name).mkdir(mode=0o700, exist_ok=True)
     steps: dict[str, dict[str, Any]] = {"snapshot": check_unpacked(work, files)}
@@ -3711,7 +3716,12 @@ class RouterSide:
     drop: Callable[[int], None] = drop_to_tester
 
 
-def router_inner_main(run: str, side: RouterSide | None = None) -> int:
+def router_inner_main(
+    run: str,
+    side: RouterSide | None = None,
+    *,
+    e18_inputs: tuple[dict[str, bytes], dict[str, bytes], bytes] | None = None,
+) -> int:
     """The router side of a router job (``router-inner --run R``), started as root by the
     router's own Python under ionice and nice: read the job (it names the target the laptop aimed
     at), refuse any machine but that test container (``target`` with the target's own host name,
@@ -3730,7 +3740,11 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         print(f"router-inner starts as uid {side.uid} (root: the UID broker of each part needs "
               f"it), this is uid {os.getuid()}", flush=True)  # fmt: skip
         return EXIT_INFRA
-    loaded = load_job(base / ROUTER_JOB)  # a read only: nothing is made before the checks
+    loaded = (
+        _loaded_job(json.loads(e18_inputs[2]))
+        if e18_inputs is not None
+        else load_job(base / ROUTER_JOB)
+    )  # a read only: nothing is made before the checks
     problem = scratch_problem(side.scratch, side.uid)
     refused = [*side.target(target_hostname(loaded[0].target)), *([problem] if problem else [])]
     if refused:
@@ -3742,6 +3756,7 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
     except RouterBusyError as busy:
         print(BUSY_MARKER + json.dumps(busy.holder), flush=True)
         return ROUTER_BUSY_EXIT
+    capsule = None
     try:
         if remove_stale_run(side.runs, lock.stale, run):
             print(f"broke the stale lock of run {lock.stale}; removed its directory", flush=True)
@@ -3751,28 +3766,46 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         if remove_stale_control(side.scratch):
             print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
                   flush=True)  # fmt: skip
+        if e18_inputs is not None:
+            if lock.stale:
+                _e18_stale_prefix(lock.stale)
+            source, wheels, _captured_job = e18_inputs
+            capsule = _e18_module().e18_prepare(source, wheels, ROUTER_BUDGETS[loaded[0].mode], run)
         prepare_private(side.private, loaded[0], side.tester)
         give_pack(base / ROUTER_PACK, side.tester)
         side.drop(side.tester)
         result = _router_job(
             base, loaded, venvs=side.venvs, private=side.private, build=side.build,
             child=side.child, keep_fds=(lock.fd,),
+            protected_work=Path(E18_PREFIX) / "inputs/code" if capsule is not None else None,
         )  # fmt: skip
         result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
-        lock.release()
+        try:
+            if capsule is not None:
+                regain_root()
+                try:
+                    capsule.close()
+                finally:
+                    side.drop(side.tester)
+        finally:
+            lock.release()
     _write_json(base / ROUTER_RESULT, result)
-    print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
+    with suppress(BrokenPipeError):
+        print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
     return EXIT_GREEN if result["complete"] else EXIT_INFRA
 
 
-def router_clean_main(
+def router_clean_main(  # noqa: PLR0913 -- Original cleanup ports plus exact expected transport owner/job.
     run: str,
     *,
     runs: Path | None = None,
     scratch: Path | None = None,
     private: Path | None = None,
     grace_s: int = ROUTER_STOP_GRACE_S,
+    e18: bool = False,
+    expected_owner: Mapping[str, int] | None = None,
+    expected_job_sha256: str = "",
 ) -> int:
     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
     remove its directory and, while no run holds the lock, what runs left in /data/s and /scratch
@@ -3782,12 +3815,34 @@ def router_clean_main(
     scratch = scratch or Path(ROUTER_SCRATCH)
     private = private or Path(ROUTER_PRIVATE)
     base = runs / validate_run(run)
+    if expected_owner is not None:
+        current = _read_json_object(base / ROUTER_OWNER)
+        if (
+            set(expected_owner) != {"pgid", "leader_start"}
+            or any(type(v) is not int or v <= 0 for v in expected_owner.values())
+            or expected_owner["pgid"] <= 1
+            or current != dict(expected_owner)
+            or group_alive(current)
+            or re.fullmatch(r"[0-9a-f]{64}", expected_job_sha256) is None
+            or hashlib.sha256((base / ROUTER_JOB).read_bytes()).hexdigest() != expected_job_sha256
+        ):
+            print("original transport completion owner/job is foreign, changing or active")
+            return EXIT_INFRA
     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
         print(f"stopped the processes of run {run}", flush=True)
     shutil.rmtree(base, ignore_errors=True)
-    removed = clean_scratch(runs, scratch, private, run)
+    removed = (
+        clean_scratch(runs, scratch, private, run, e18_run=run)
+        if e18
+        else clean_scratch(runs, scratch, private, run)
+    )
     if removed:
         print(f"removed what runs left: {', '.join(removed)}", flush=True)
+    if e18 and Path(E18_PREFIX).exists():
+        owner = json.loads(_e18_module()._role_source_data(Path(E18_PREFIX) / "owner.json"))  # noqa: SLF001 -- Existing protected resource reader.
+        if owner == {"format": "si5-e18-inputs.v1", "run": run}:
+            print("E18 owned input prefix retirement is unconfirmed", flush=True)
+            return EXIT_INFRA
     if base.exists():
         print(f"{base} could not be removed", flush=True)
         return EXIT_INFRA
@@ -4872,17 +4927,13 @@ def _role_metadata_artifact(source: Mapping[str, bytes]) -> bytes:
 
 
 def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus fixed metadata extension.
-    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False
+    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False, packet: Path | None = None
 ) -> dict[str, bytes]:
     """Validate fixed current producer DATA; no installation or approval is inferred."""
-    packet = (
-        cache
-        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
-    )
-    if metadata:
-        packet = (
-            cache
-            / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-metadata-current-v1"
+    if packet is None:
+        packet = cache / (
+            "p6-full-closure/sbox-role-installed-cohort-20261106/"
+            + ("packet-arm-metadata-current-v1" if metadata else "packet-arm-namespace-current-v1")
         )
     raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
     record = json.loads(raw, object_pairs_hook=_role_record_pairs)
@@ -4972,6 +5023,101 @@ def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus
     return artifacts
 
 
+def _role_gate_current_packet(source: Mapping[str, bytes], cache: Path) -> Path:
+    """Actual current builder verification binds raw82 bytes to this exact source.
+
+    The raw build's head stays82da in its immutable origin. Only after ORIGINAL
+    distribution/source/ARM/metadata validation on the actual current snapshot is
+    a NEW current-producer record published. The original admission guard below
+    still requires exact current HEAD, complete archive, inventory and inputs.
+    """
+    raw = cache / "integration/p5-current-sbox-bootstrap-20261126/raw-build-82da06"
+    origin_raw = _role_host_artifact(raw / "build-result.json", 2 * 1024 * 1024)
+    origin = json.loads(origin_raw, object_pairs_hook=_role_record_pairs)
+    if origin.get("head") != "82da06718ec5bebda3b52beab6e2b6b924910e08":
+        raise InfraError("Gate raw producer origin changed")
+    names = {
+        "safebox.lock",
+        "source.json",
+        "trader_safebox_bootstrap-0-py3-none-any.whl",
+        "core-builder-subsets.json",
+        *_ROLE_ARM_WHEELS,
+    }
+    if type(origin.get("artifacts")) is not dict or set(origin["artifacts"]) != names:
+        raise InfraError("Gate raw producer artifact cohort changed")
+    artifacts: dict[str, bytes] = {}
+    for name in sorted(names):
+        data = _role_host_artifact(raw / name, 32 * 1024 * 1024)
+        row = origin["artifacts"][name]
+        if len(data) != row["bytes"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise InfraError("Gate raw producer bytes changed")
+        artifacts[name] = data
+    # This invokes the captured public ORIGINAL builder on current source.
+    _role_verify_distributions(
+        source,
+        {name: data for name, data in artifacts.items() if name != "core-builder-subsets.json"},
+    )
+    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"] or artifacts[
+        "core-builder-subsets.json"
+    ] != _role_metadata_artifact(source):
+        raise InfraError("Gate raw outputs differ from actual current builders")
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    archive = _role_git_bytes("archive", "--format=zip", head)
+    with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
+        original = {
+            member.filename: frozen.read(member)
+            for member in frozen.infolist()
+            if not member.is_dir()
+        }
+    if {name: data for name, data in original.items() if snapshot_refusal(name) is None} != source:
+        raise InfraError("Gate current producer source is not the committed snapshot")
+    inventory = {
+        "head": head,
+        "files": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
+        "archive_sha256": hashlib.sha256(archive).hexdigest(),
+    }
+    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+        "scripts/deploy/build_image_context.py",
+        *[
+            "src/trader/adapters/" + venue + "/trade_endpoints.py"
+            for venue in ("binance", "bybit", "okx")
+        ],
+    }
+    record = {
+        "format": "trader.sbox-role-artifacts.v2",
+        "source_head": head,
+        "source_zip_sha256": inventory["archive_sha256"],
+        "source_inventory_sha256": hashlib.sha256(
+            json.dumps(inventory, indent=2).encode("utf-8")
+        ).hexdigest(),
+        "source_files": len(original),
+        "inputs": {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(inputs)},
+        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+        "files": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(artifacts.items())
+        },
+    }
+    packet = (
+        cache / "integration/p5-current-sbox-bootstrap-20261126" / ("validated-current-" + head)
+    )
+    if packet.exists():
+        if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != _role_canonical(
+            record
+        ):
+            raise InfraError("Gate existing current producer record differs")
+        return packet  # Original admission re-reads and verifies every byte.
+    packet.mkdir(parents=True)
+    for name, data in artifacts.items():
+        (packet / name).write_bytes(data)
+    (packet / "RAW-ORIGIN.json").write_bytes(origin_raw)
+    (packet / "ARTIFACT_PACKET.json").write_bytes(_role_canonical(record))
+    return packet
+
+
 def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
     """Capture only the exact existing governed pack, including its separate job document."""
     rows: dict[str, bytes] = {}
@@ -5036,8 +5182,9 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
     cli: bool = False,
     core_trade: bool = False,
     trade_portal: bool = False,
+    gate_write: bool = False,
 ) -> dict[str, Any]:
-    """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
+    """Fixed source/payload DATA; original builder verification, no install or approval."""
     source, rows = _role_pack_inputs(pack)
     if trade_portal:
         try:
@@ -5060,9 +5207,15 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
             raise InfraError("closed native installer source or wheel payload refused") from error
     else:
         artifacts = (
-            _role_fresh_artifacts(source, cache, metadata=True)
-            if metadata or gate_read
-            else _role_fresh_artifacts(source, cache)
+            _role_fresh_artifacts(
+                source, cache, metadata=True, packet=_role_gate_current_packet(source, cache)
+            )
+            if gate_read or gate_write
+            else (
+                _role_fresh_artifacts(source, cache, metadata=True)
+                if metadata
+                else _role_fresh_artifacts(source, cache)
+            )
         )
     payload = staging / "payload.tar.gz"
     with (
@@ -5090,6 +5243,8 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
         if core_trade
         else "linux-gate.cli-installed-payload.v1"
         if cli
+        else "linux-gate.sbox-gate-write-payload.v1"
+        if gate_write
         else "linux-gate.sbox-gate-read-payload.v1"
         if gate_read
         else "linux-gate.sbox-metadata-payload.v1"
@@ -5137,7 +5292,7 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
             "format": "trader.sbox-role-artifacts.v2",
             "source_head": head,
             "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
-            + (7 if metadata or gate_read else 3),
+            + (7 if metadata or gate_read or gate_write else 3),
         },
         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
         "head": head,
@@ -6204,12 +6359,14 @@ def mkrun_command(label: str) -> str:
     return f"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}"
 
 
-def start_command(run: str, mode: str) -> str:
+def start_command(run: str, mode: str, *, e18_sha: str = "") -> str:
     """Unpack the runner's tree as root (the login), so uid 1000 cannot change the files root
     runs (router-inner, each part's UID broker); the pack stays: each part unpacks its own fresh
     tree from it as uid 1000. Then run ``router-inner`` with the router's Python, under coreutils
     ``timeout`` (the job's budget; it leads the process group of the whole run), ``ionice`` and
     ``nice -n 10``; the job itself is in the pack."""
+    if e18_sha:
+        return _e18_command(run, e18_sha, "start", mode)
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     if mode not in ROUTER_BUDGETS:
         raise UsageError(f"router job {mode!r} must be one of {list(ROUTER_MODES)}")
@@ -6222,11 +6379,26 @@ def start_command(run: str, mode: str) -> str:
     )
 
 
-def clean_command(run: str) -> str:
+def clean_command(
+    run: str, *, expected_owner: Mapping[str, int] | None = None, expected_job_sha256: str = ""
+) -> str:
     """Stop what still runs of the run and remove its directory (``router-clean``; on success, on
     failure and after Ctrl-C); a run that never unpacked its tree has no process to stop."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     script = f"{base}/work/scripts/linux_gate.py"
+    if expected_owner is not None:
+        if (
+            set(expected_owner) != {"pgid", "leader_start"}
+            or any(type(v) is not int or v <= 0 for v in expected_owner.values())
+            or expected_owner["pgid"] <= 1
+            or re.fullmatch(r"[0-9a-f]{64}", expected_job_sha256) is None
+        ):
+            raise UsageError("invalid original completion owner/job")
+        return (
+            f"exec {ROUTER_PYTHON} -I {script} router-clean --run {run} "
+            f"--owner-pgid {expected_owner['pgid']} --owner-start {expected_owner['leader_start']} "
+            f"--job-sha256 {expected_job_sha256}"
+        )
     return (
         f"if [ -f {script} ]; then exec {ROUTER_PYTHON} -I {script} router-clean --run {run}; "
         f"else rm -rf -- {base}; fi"
@@ -6483,9 +6655,29 @@ def _fetch_result(link: RouterLink, run: str, run_dir: Path, output: str) -> dic
         return None
 
 
-def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
+def _clean(
+    link: RouterLink,
+    run: str,
+    cwd: Path,
+    *,
+    e18_sha: str = "",
+    e18_unstarted: bool = False,
+    expected_owner: Mapping[str, int] | None = None,
+    expected_job_sha256: str = "",
+) -> bool:
     try:
-        code, output = link.remote(clean_command(run), cwd=cwd)
+        code, output = link.remote(
+            (
+                _e18_prestart_clean_command(run)
+                if e18_unstarted
+                else _e18_command(run, e18_sha, "clean")
+                if e18_sha
+                else clean_command(
+                    run, expected_owner=expected_owner, expected_job_sha256=expected_job_sha256
+                )
+            ),
+            cwd=cwd,
+        )
     except InfraError as exc:
         code, output = EXIT_INFRA, str(exc)
     if code != 0:
@@ -6493,12 +6685,52 @@ def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
     return code == 0
 
 
-def _router_run(
+def _transport_completion_owner(
+    link: RouterLink,
+    run: str,
+    run_dir: Path,
+    result: Mapping[str, Any] | None,
+    document: Mapping[str, Any],
+    files: int,
+) -> tuple[dict[str, int], str] | None:
+    """One original-run capture, never polling or restarting the original native deadline."""
+    if (
+        not result
+        or result.get("complete") is not True
+        or result.get("machine") != ROUTER_MACHINE
+        or result.get("router", {}).get("run") != run
+    ):
+        return None
+    for name in (ROUTER_JOB, ROUTER_OWNER):
+        code, _ = link.copy(
+            f"{link.target.host}:{ROUTER_RUNS}/{run}/{name}", f"./transport-{name}", cwd=run_dir
+        )
+        if code:
+            return None
+    job_path = run_dir / ("transport-" + ROUTER_JOB)
+    captured = _read_json_object(job_path)
+    owner = _read_json_object(run_dir / ("transport-" + ROUTER_OWNER))
+    if captured != {**document, "files": files}:
+        return None
+    try:
+        _loaded_job(captured, job_path)
+    except UsageError:
+        return None
+    if (
+        set(owner) != {"pgid", "leader_start"}
+        or any(type(v) is not int or v <= 0 for v in owner.values())
+        or owner["pgid"] <= 1
+    ):
+        return None
+    return cast("dict[str, int]", owner), hashlib.sha256(job_path.read_bytes()).hexdigest()
+
+
+def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/owned retirement lifetime.
     link: RouterLink, label: str, job: RouterJob, run_dir: Path
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
-    """Check the target (``check_target``), pack, create the run directory, upload, run, fetch
-    the result and ALWAYS stop the run and remove its directory (also after Ctrl-C); the run's
-    name, its result, whether it was removed and the pack's counts. A run directory whose name
+    """Check, pack, launch once and fetch the original result. Ordinary completion and explicit
+    cancellation use owned cleanup; unresolved network/deadline loss preserves the original run.
+    Return its name, judged result, removal proof and pack counts. A run directory whose name
     never came back is removed by a later run (``sweep_runs``)."""
     check_link(link, job)
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
@@ -6506,13 +6738,32 @@ def _router_run(
         check_target(link, staging)
         document = job_document(label, job, venv=venv_key(ROOT))
         counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
+        e18 = not job.root_control and any(
+            part.mode == "pytest" and _e18_selected(part.args) for _name, part in job.parts()
+        )
+        inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+        if inputs:
+            _write_json(run_dir / "e18-inputs.json", inputs)
         run = ""
         removed = False
+        courier_uploaded = False
+        preserve = False
+        completion_owner: dict[str, int] | None = None
+        completion_job_sha256 = ""
         try:
             run = _make_run(link, label, staging)
             print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} "
                   f"files, job {job.step}, {target_note(link.target)}, logs {shown(run_dir)}",
                   flush=True)  # fmt: skip
+            if inputs:
+                code, _output = link.copy(
+                    "./payload.tar.gz",
+                    f"{link.target.host}:/run/si5-e18-input-{run}.tar.gz",
+                    cwd=staging,
+                )
+                if code != 0:
+                    raise InfraError("E18 Root-only input upload failed")
+                courier_uploaded = True
             destination = f"{link.target.host}:{ROUTER_RUNS}/{run}/{ROUTER_PACK}"
             code, output = link.copy(f"./{ROUTER_PACK}", destination, cwd=staging)
             if code != 0:
@@ -6521,38 +6772,114 @@ def _router_run(
                 )
             log = run_dir / f"router-{job.step}.log"
             timeout_s = ROUTER_BUDGETS[job.mode] + ROUTER_MARGIN_S
-            code, output = link.remote(
-                start_command(run, job.mode), cwd=staging, timeout_s=timeout_s, log=log
-            )
+            try:
+                code, output = link.remote(
+                    (
+                        start_command(run, job.mode, e18_sha=str(inputs["sha256"]))
+                        if inputs
+                        else start_command(run, job.mode)
+                    ),
+                    cwd=staging,
+                    timeout_s=timeout_s,
+                    log=log,
+                )
+            except InfraError as error:
+                preserve = True
+                # Preserve any actual bytes that can be fetched, without assigning success
+                # to an exception whose original timeout/exit is not available here.
+                try:
+                    _fetch_result(link, run, run_dir, "")
+                except (KeyboardInterrupt, SystemExit):
+                    preserve = False  # Explicit cancellation still retires our original run.
+                    raise
+                except BaseException as fetch_error:  # noqa: BLE001 -- Attach fetch failure then rethrow the original transport error.
+                    error.add_note(
+                        f"original-run result fetch: {type(fetch_error).__name__}: {fetch_error}"
+                    )
+                raise
             if code == ROUTER_BUSY_EXIT:
                 raise InfraError(
                     f"the router is busy: run {_busy_holder(output)} holds "
                     f"{router_lock(link.target)}; one test run at a time on each test "
                     "container, start again when it has ended or choose another --target"
                 )
+            preserve = code in (SSH_TRANSPORT_EXIT, 124, 137)
             result = _fetch_result(link, run, run_dir, output)
+            if preserve:
+                observed = (
+                    _transport_completion_owner(
+                        link, run, run_dir, result, document, counts["files"]
+                    )
+                    if code == SSH_TRANSPORT_EXIT and not inputs
+                    else None
+                )
+                _write_json(
+                    run_dir / "transport.json",
+                    {
+                        "ssh_exit": code,
+                        "original_run": run,
+                        "target": target_record(link.target),
+                        "result_captured": result is not None,
+                        "matched_original_completion": observed is not None,
+                        "automatic_wait_or_relaunch": False,
+                    },
+                )
+                if observed is not None:
+                    completion_owner, completion_job_sha256 = observed
+                    preserve = False  # guarded cleanup still requires this owner inactive.
+                else:
+                    result = None  # Any captured bytes remain DATA, not a judged completion.
+        except (KeyboardInterrupt, SystemExit):
+            preserve = False  # User cancellation is not a network-disconnect disposition.
+            raise
         finally:
-            if run:
-                removed = _clean(link, run, staging)
+            if run and not preserve:
+                removed = (
+                    _clean(
+                        link,
+                        run,
+                        staging,
+                        e18_sha=str(inputs["sha256"]),
+                        e18_unstarted=not courier_uploaded,
+                    )
+                    if inputs
+                    else _clean(
+                        link,
+                        run,
+                        staging,
+                        expected_owner=completion_owner,
+                        expected_job_sha256=completion_job_sha256,
+                    )
+                )
+            elif run:
+                _echo_output(
+                    (
+                        f"warning: original run {ROUTER_RUNS}/{run} preserved; "
+                        "completion is unproven\n"
+                    ).encode()
+                )
             else:
                 print(f"warning: no run name came back; a later run removes what is left under "
                       f"{ROUTER_RUNS}", flush=True)  # fmt: skip
-    return run, result, removed, counts
+    if completion_owner is not None and not removed:
+        result = None  # Failed terminal/ownership retirement never becomes a judged completion.
+    return run, result, removed, {**counts, **({"e18_inputs": inputs} if inputs else {})}
 
 
 class _InstalledRoleControl(Protocol):
     # The loaded control's own declaration and read-only readers (the S3 precondition census).
     ROLE_PRECONDITIONS: Mapping[str, object]
     ROLE_UID: int
-    ADV12_UIDS: frozenset[int]
     ControlError: type[Exception]
+
+    def _role_gate_data(self) -> Any: ...  # noqa: ANN401 -- Same dynamically loaded stdlib resource helper.
 
     def run_installed_role(
         self,
         *,
         metadata: bool = False,
-        adv12: bool = False,
         gate_read: bool = False,
+        gate_write: bool = False,
         app_python: Path | None = None,
     ) -> dict[str, Any]: ...
 
@@ -6561,8 +6888,6 @@ class _InstalledRoleControl(Protocol):
     def _role_close(self, fds: tuple[int, ...]) -> None: ...
 
     def _role_uid_preabsence(self, uids: frozenset[int] = ...) -> None: ...
-
-    def _adv12_production_words(self) -> list[str]: ...
 
     def run_native_release(self) -> dict[str, Any]: ...
 
@@ -6659,604 +6984,7 @@ def _root_role_host_cleanup(
     return code == 0 and output.splitlines().count("ROOT-ROLE-NAMESPACE-REMOVED") == 1
 
 
-# --- Governed disposition of the retained d856 ADV-12 layout (Root ACK Q5-Q9, 2026-11-09) ------
-# ONE incident only: the exact nonce, its native creation identity, the binding/pack/raw-log
-# hashes and the MEASURED eight-entry sbgk tree of the C-SB-ADV12-1 custody line. The census is a
-# new explicit disposition input, never proof of the missing layout birth identity or runtime
-# authority. Phase retire runs only on the census sha256 Root ACKed separately. Neither the broad
-# fence retirement, _ROOT_ROLE_CLEAN nor the success path changes; the helper text this program
-# needs is an exact copy of _ROOT_ROLE_CLEAN's, pinned equal by a static test.
-_RETIRE_RUN: Final = "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb"
-_RETIRE_FAILED: Final[Mapping[str, Any]] = MappingProxyType(
-    {
-        "head": "d85690a4d2616d9f32f6f43169dc632eb55cfcda",
-        "binding_sha256": "a768e55ed7e9a89e6c960ec65aa7cbcc000296a5c35cd17258497913b518e483",
-        "source_pack_sha256": "e6c1523be0550d70ee6a54a334659286de65cfbc250eb72ec8e0c21fd6d81d69",
-        "raw_log_sha256": "881d206004eb450672801805cc498dfaea11c4e4e16952a257a561c20ae60bf5",
-        "native_case": "sbox-installed-adv12",
-        "grade": "ACTUAL_NATIVE_ARM_INFRA_CLEAN_SOURCE_LAYOUT_RETAINED_UNQUALIFIED",
-    }
-)
-_RETIRE_CREATION: Final[Mapping[str, Any]] = MappingProxyType(
-    {"dev": 27, "format": "linux-gate.role-staging.v1", "ino": 27399923, "run": _RETIRE_RUN}
-)
-# Relative to the run directory: (kind, uid, gid, mode, sorted names | exact size).
-_RETIRE_TREE: Final[Mapping[str, tuple[str, int, int, int, tuple[str, ...] | int]]] = (
-    MappingProxyType(
-        {
-            "adv12": ("d", 0, 0, 0o700, ("data",)),
-            "adv12/data": ("d", 0, 0, 0o755, ("sb",)),
-            "adv12/data/sb": ("d", 0, 0, 0o755, ("keys", "trust")),
-            "adv12/data/sb/keys": ("d", 0, 0, 0o711, ("sbgk",)),
-            "adv12/data/sb/keys/sbgk": ("d", 0, 1011, 0o750, ("sbgk.key",)),
-            "adv12/data/sb/keys/sbgk/sbgk.key": ("f", 1011, 1011, 0o600, 32),
-            "adv12/data/sb/trust": ("d", 0, 0, 0o700, ("sbgk.identity",)),
-            "adv12/data/sb/trust/sbgk.identity": ("f", 0, 0, 0o400, 149),
-        }
-    )
-)
-# The C-SB-ADV12-1 custody row names and the tree rows they measured.
-_RETIRE_CUSTODY: Final[Mapping[str, str]] = MappingProxyType(
-    {
-        "sb": "adv12/data/sb",
-        "keys": "adv12/data/sb/keys",
-        "keys/sbgk": "adv12/data/sb/keys/sbgk",
-        "sbgk.key": "adv12/data/sb/keys/sbgk/sbgk.key",
-        "trust": "adv12/data/sb/trust",
-        "sbgk.identity": "adv12/data/sb/trust/sbgk.identity",
-    }
-)
-_RETIRE_EVIDENCE: Final = "native-adv12-d856-failure"
-_RETIRE_DIRECTORY: Final = "native-adv12-d856-retire"
-_RETIRE_EVIDENCE_FILES: Final = frozenset(
-    {"creation.json", "source-guard.json", "summary.json", "root-role.log", "root-role-cleanup.log"}
-)
-_RETIRE_CENSUS_FILES: Final = frozenset({"census.log", "retire-census.json", "census-report.json"})
-# Root's census ACK record, beside the census files: written by Root, never by this tool.
-_RETIRE_ACK: Final = "ROOT_CENSUS_ACK.json"
-_RETIRE_ACK_FORMAT: Final = "linux-gate.role-retire-census-ack.v1"
-_RETIRE_ACK_LIMIT: Final = 4096
-# The recovery source fields the deleting run must share with the census run.
-_RETIRE_SOURCE_BINDING: Final = ("head", "tree", "linux_gate_sha256", "program_sha256")
-_RETIRE_PROGRESS: Final = "ROOT-ROLE-RETIRE-PROGRESS"
-_RETIRE_STAT_FIELDS: Final = 9  # dev, ino, mode, uid, gid, nlink, size, mtime_ns, ctime_ns
-_RETIRE_LOG_FIELDS: Final = 4  # ADV12-OBSERVED, control, elapsed, canonical DATA
-_RETIRE_MODE_BITS: Final = 0o7777
-_RETIRE_ROUTER_WORDS: Final = frozenset(
-    {
-        "ARGUMENTS",
-        "CREDENTIALS",
-        "ANCESTOR",
-        "CREATION",
-        "OWNER_LIVE",
-        "UID_LIVE",
-        "PREFIX_PRESENT",
-        "BINDING",
-        "MARKER",
-        "RUN_COMPLETED",
-        "DATA_METADATA",
-        "LAYOUT_GRAMMAR",
-        "CENSUS_CHANGED",
-        "REMOVE_IDENTITY",
-        "MARKER_RETIREMENT",
-        "NAMESPACE_FOREIGN",
-        "NAMESPACE_CENSUS",
-        "TIMER",
-        "FD_RETIREMENT",
-    }
-)
-_RETIRE_HOST_WORDS: Final = frozenset(
-    {
-        "EVIDENCE",
-        "CREATION",
-        "BINDING",
-        "CUSTODY_MISMATCH",
-        "SOURCE",
-        "SOURCE_CHANGED",
-        "ROOT_ACK",
-        "TARGET",
-        "RETIRE_DIR",
-        "CENSUS_CHANGED",
-        "TRANSPORT",
-        "OUTPUT",
-        "FETCH",
-        "CLEAN",
-    }
-)
-# Exact text copies of these _ROOT_ROLE_CLEAN helpers (static equality test, Root ACK Q9).
-_RETIRE_COPIED_HELPERS: Final = (
-    "identity",
-    "pairs",
-    "canonical",
-    "close_owned",
-    "active",
-    "read_file",
-    "require_retired_owner",
-    "capture",
-)
-
-_ROOT_ROLE_RETIRE: Final = (
-    _ROOT_NATIVE_NAMESPACE_SOURCE
-    + r"""
-import errno, hashlib, json, os, re, select, stat, sys, time
-RUN = "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb"
-DEV = 27
-INO = 27399923
-BINDING_SHA = "a768e55ed7e9a89e6c960ec65aa7cbcc000296a5c35cd17258497913b518e483"
-PACK_SHA = "e6c1523be0550d70ee6a54a334659286de65cfbc250eb72ec8e0c21fd6d81d69"
-# The exact measured d856 layout; any other name, type, owner, mode or size refuses.
-TREE = {
-    "adv12": ("d", 0, 0, 0o700, ("data",)),
-    "adv12/data": ("d", 0, 0, 0o755, ("sb",)),
-    "adv12/data/sb": ("d", 0, 0, 0o755, ("keys", "trust")),
-    "adv12/data/sb/keys": ("d", 0, 0, 0o711, ("sbgk",)),
-    "adv12/data/sb/keys/sbgk": ("d", 0, 1011, 0o750, ("sbgk.key",)),
-    "adv12/data/sb/keys/sbgk/sbgk.key": ("f", 1011, 1011, 0o600, 32),
-    "adv12/data/sb/trust": ("d", 0, 0, 0o700, ("sbgk.identity",)),
-    "adv12/data/sb/trust/sbgk.identity": ("f", 0, 0, 0o400, 149),
-}
-UIDS = (1010, 1011, 1012, 1013, 1201, 1202, 1203, 1204, 1205, 1206, 1210,
-        1221, 1222, 1223, 1224, 1225, 1226)
-PREFIXES = ("/usr/local/lib/trader-vps", "/opt/wheels", "/opt/bootstrap", "/opt/sbox-bootstrap",
-            "/run/sbox-local", "/run/trader-image-control", "/run/trader-sbox-channel")
-run = RUN
-expected_root = (DEV, INO)
-owned = []
-removed = []
-census_state = "ABSENT"
-marker_state = "PRESENT"
-reported = False
-timer = -1
-reason = "ARGUMENTS"
-
-def progress():
-    # Every effect already made, each recorded the moment it succeeded, printed exactly once.
-    global reported
-    if not reported and (removed or census_state != "ABSENT" or marker_state != "PRESENT"):
-        body = {"marker": marker_state, "namespace_census": census_state, "removed": removed}
-        print("ROOT-ROLE-RETIRE-PROGRESS " + json.dumps(body, sort_keys=True,
-                                                         separators=(",", ":")), flush=True)
-        reported = True
-
-def refuse():
-    word = reason
-    try:
-        if timer >= 0 and select.select([timer], [], [], 0)[0]:
-            word = "TIMER"
-    except (OSError, ValueError):
-        pass
-    progress()
-    raise SystemExit("ROOT_ROLE_RETIRE_REFUSED:" + word)
-
-arguments = sys.argv[1:]
-if arguments == ["census"]:
-    mode, acked = "census", ""
-elif (len(arguments) == 2 and arguments[0] == "retire"
-        and re.fullmatch(r"[0-9a-f]{64}", arguments[1]) is not None):
-    mode, acked = "retire", arguments[1]
-else:
-    refuse()
-reason = "CREDENTIALS"
-if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
-        or sys.version_info[:3] != (3, 14, 8)):
-    refuse()
-flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-
-def identity(meta):
-    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
-            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
-
-def pairs(items):
-    result = {}
-    for name, value in items:
-        if name in result:
-            refuse()
-        result[name] = value
-    return result
-
-def canonical(body):
-    return json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii")
-
-def close_owned(fd):
-    owned.remove(fd)
-    os.close(fd)
-
-def active():
-    if select.select([timer], [], [], 0)[0]:
-        refuse()
-
-def read_file(parent, name, limit):
-    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
-                 dir_fd=parent)
-    owned.append(fd)
-    before = os.fstat(fd)
-    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
-            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444
-            or not 0 < before.st_size <= limit):
-        refuse()
-    data = bytearray()
-    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
-        active()
-        data.extend(chunk)
-        if len(data) > before.st_size:
-            refuse()
-    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):
-        refuse()
-    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
-        refuse()
-    close_owned(fd)
-    return bytes(data)
-
-def require_retired_owner(parent):
-    # Candidate owner.json absence says NOTHING about the trusted initial process.
-    raw = read_file(parent, "bootstrap-owner.json", 4096)
-    body = json.loads(raw, object_pairs_hook=pairs)
-    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
-            "boot_id", "namespaces"}
-    if type(body) is not dict or set(body) != keys or raw != canonical(body):
-        refuse()
-    if body["format"] != "linux-gate.role-bootstrap-owner.v1" or body["run"] != run:
-        refuse()
-    for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
-        if type(body[key]) is not int or body[key] < (0 if key == "dev" else 1):
-            refuse()
-    if (body["dev"], body["ino"]) != expected_root:
-        refuse()
-    if not body["pid"] == body["pgid"] == body["session"] or body["pid"] == os.getpid():
-        refuse()
-    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
-        boot = stream.read(128).strip()
-    if body["boot_id"] != boot:
-        refuse()
-    namespaces = _native_namespace_view()
-    if (type(body["namespaces"]) is not dict
-            or canonical(body["namespaces"]) != canonical(namespaces)):
-        refuse()
-    try:
-        pidfd = os.pidfd_open(body["pid"])
-    except ProcessLookupError:
-        return  # No old process can be signalled. Success census is still mandatory.
-    owned.append(pidfd)
-    if not select.select([pidfd], [], [], 0)[0]:
-        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.
-    close_owned(pidfd)
-
-def capture(directory, prefix=""):
-    result = {}
-    for name in sorted(os.listdir(directory)):
-        active()
-        if not prefix and name == "namespace-census.json":
-            continue
-        relative = prefix + name
-        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)
-        if (meta.st_uid, meta.st_gid) != (0, 0):
-            refuse()
-        link = None
-        if stat.S_ISDIR(meta.st_mode):
-            fd = os.open(name, flags, dir_fd=directory)
-            owned.append(fd)
-            if identity(os.fstat(fd)) != identity(meta):
-                refuse()
-            result.update(capture(fd, relative + "/"))
-            close_owned(fd)
-        elif stat.S_ISLNK(meta.st_mode):
-            if meta.st_nlink != 1:
-                refuse()
-            link = os.readlink(name, dir_fd=directory)
-        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
-            refuse()
-        if identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != identity(meta):
-            refuse()
-        result[relative] = {"stat": list(identity(meta)), "link": link}
-    return result
-
-def read_public(parent, name, limit):
-    # A fixed public record of the courier upload: Root owned, never group/other writable.
-    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
-                 dir_fd=parent)
-    owned.append(fd)
-    before = os.fstat(fd)
-    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
-            or before.st_nlink != 1 or before.st_mode & 0o022
-            or not 0 < before.st_size <= limit):
-        refuse()
-    data = bytearray()
-    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
-        active()
-        data.extend(chunk)
-        if len(data) > before.st_size:
-            refuse()
-    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):
-        refuse()
-    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
-        refuse()
-    close_owned(fd)
-    return bytes(data)
-
-def absent(parent, name):
-    try:
-        os.stat(name, dir_fd=parent, follow_symlinks=False)
-    except FileNotFoundError:
-        return True
-    return False
-
-def prefixes_absent():
-    for path in PREFIXES:
-        if not absent(None, path):
-            refuse()
-
-def acl(names, name):
-    if names is None:
-        return "UNSUPPORTED"
-    return "PRESENT" if name in names else "ABSENT"
-
-try:
-    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
-    owned.append(timer)
-    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
-    reason = "ANCESTOR"
-    current = os.open("/", flags)
-    owned.append(current)
-    for name in (None, "scratch", "linux-gate-installed-role", run):
-        if name is not None:
-            parent = current
-            current = os.open(name, flags, dir_fd=parent)
-            owned.append(current)
-            before = os.fstat(current)
-            named = os.stat(name, dir_fd=parent, follow_symlinks=False)
-            if (before.st_dev, before.st_ino) != (named.st_dev, named.st_ino):
-                refuse()
-        meta = os.fstat(current)
-        if (not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
-                or meta.st_mode & 0o022):
-            refuse()
-        if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
-            refuse()
-    reason = "CREATION"
-    if (meta.st_dev, meta.st_ino) != expected_root:
-        refuse()
-    base = current
-    staging = {"format": "linux-gate.role-staging.v1", "run": run, "dev": DEV, "ino": INO}
-    if read_file(base, "staging.json", 4096) != canonical(staging):
-        refuse()
-    reason = "OWNER_LIVE"
-    require_retired_owner(base)
-    raw = read_file(base, "bootstrap-owner.json", 4096)
-    owner = json.loads(raw, object_pairs_hook=pairs)
-    if (type(owner) is not dict or raw != canonical(owner) or owner.get("run") != run
-            or type(owner.get("pid")) is not int or owner["pid"] <= 1
-            or owner.get("pgid") != owner["pid"] or owner.get("session") != owner["pid"]):
-        refuse()
-    leader = owner["pid"]
-    reason = "UID_LIVE"
-    for name in os.listdir("/proc"):
-        active()
-        if not name.isdecimal():
-            continue
-        try:
-            with open("/proc/" + name + "/status", "rb") as stream:
-                status = stream.read(65536)
-            with open("/proc/" + name + "/stat", "rb") as stream:
-                fields = stream.read(4096).rpartition(b") ")[2].split()
-        except (FileNotFoundError, ProcessLookupError):
-            continue  # An exited process is never signalled, adopted or inferred.
-        rows = [line.split()[1:] for line in status.split(b"\n") if line.startswith(b"Uid:")]
-        if len(rows) != 1 or len(rows[0]) != 4 or not all(word.isdigit() for word in rows[0]):
-            refuse()
-        if any(int(word) in UIDS for word in rows[0]):
-            refuse()
-        if len(fields) < 4 or not fields[2].isdigit() or not fields[3].isdigit():
-            refuse()
-        if leader in (int(fields[2]), int(fields[3])):
-            refuse()
-    reason = "PREFIX_PRESENT"
-    prefixes_absent()
-    reason = "BINDING"
-    raw = read_public(base, "binding.json", 4194304)
-    if hashlib.sha256(raw).hexdigest() != BINDING_SHA:
-        refuse()
-    binding = json.loads(raw, object_pairs_hook=pairs)
-    if type(binding) is not dict or binding.get("pack_sha256") != PACK_SHA:
-        refuse()
-    reason = "MARKER"
-    marker_raw = canonical({"format": "linux-gate.role-uncertainty.v1", "run": run})
-    marker = identity(os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False))
-    if marker[0] != DEV or read_file(base, "uncertainty.json", 4096) != marker_raw:
-        refuse()
-    if identity(os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)) != marker:
-        refuse()
-    reason = "RUN_COMPLETED"
-    if not absent(base, "result.json") or not absent(base, "namespace-census.json"):
-        refuse()
-    # Root ACK Q2: public /data metadata and the Root groups only, never a byte under /data.
-    reason = "DATA_METADATA"
-    try:
-        meta = os.stat("/data", follow_symlinks=False)
-    except FileNotFoundError:
-        data = "ABSENT"
-    else:
-        try:
-            names = os.listxattr("/data", follow_symlinks=False)
-        except OSError as error:
-            if error.errno != errno.EOPNOTSUPP:
-                raise
-            names = None
-        kind = "d" if stat.S_ISDIR(meta.st_mode) else "l" if stat.S_ISLNK(meta.st_mode) else "o"
-        data = {"kind": kind, "uid": meta.st_uid, "gid": meta.st_gid,
-                "mode": stat.S_IMODE(meta.st_mode),
-                "acl_access": acl(names, "system.posix_acl_access"),
-                "acl_default": acl(names, "system.posix_acl_default")}
-    reason = "LAYOUT_GRAMMAR"
-    layout = {}
-    held = {"": base}
-    for relative in sorted(TREE, key=lambda value: (value.count("/"), value)):
-        active()
-        above, _, name = relative.rpartition("/")
-        kind, uid, gid, mode_bits, extra = TREE[relative]
-        meta = os.stat(name, dir_fd=held[above], follow_symlinks=False)
-        row = identity(meta)
-        if (meta.st_dev != DEV
-                or (meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) != (uid, gid, mode_bits)):
-            refuse()
-        entries = None
-        if kind == "d":
-            if not stat.S_ISDIR(meta.st_mode):
-                refuse()
-            fd = os.open(name, flags, dir_fd=held[above])
-            owned.append(fd)
-            held[relative] = fd
-            if identity(os.fstat(fd)) != row:
-                refuse()
-            entries = sorted(os.listdir(fd))
-            if tuple(entries) != extra:
-                refuse()
-        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1 or meta.st_size != extra:
-            refuse()  # A layout regular file is never opened: lstat metadata only.
-        if identity(os.stat(name, dir_fd=held[above], follow_symlinks=False)) != row:
-            refuse()
-        layout[relative] = {"stat": list(row), "entries": entries}
-    for relative in sorted(held, key=lambda value: (-value.count("/"), value)):
-        if relative:
-            close_owned(held.pop(relative))
-    census = {
-        "format": "linux-gate.role-retire-census.v1", "run": run, "dev": DEV, "ino": INO,
-        "binding_sha256": BINDING_SHA, "pack_sha256": PACK_SHA, "owner": "RETIRED",
-        "uids": "ABSENT", "global_prefixes": "ABSENT", "marker": list(marker),
-        "result": "ABSENT", "namespace_census": "ABSENT", "data": data,
-        "root_groups": sorted(set(os.getgroups())), "layout": layout,
-    }
-    encoded = canonical(census)
-    active()
-    if mode == "census":
-        print("ROOT-ROLE-RETIRE-CENSUS " + encoded.decode("ascii"), flush=True)
-    else:
-        reason = "CENSUS_CHANGED"
-        if hashlib.sha256(encoded).hexdigest() != acked:
-            refuse()
-        # The whole preflight above completed before this first unlink.
-        reason = "REMOVE_IDENTITY"
-        for relative in sorted(layout, key=lambda value: (-value.count("/"), value)):
-            active()
-            parts = relative.split("/")
-            directory = base
-            intermediate = []
-            try:
-                for part in parts[:-1]:
-                    directory = os.open(part, flags, dir_fd=directory)
-                    owned.append(directory)
-                    intermediate.append(directory)
-                before = layout[relative]["stat"]
-                after = identity(os.stat(parts[-1], dir_fd=directory, follow_symlinks=False))
-                if stat.S_ISDIR(before[2]):
-                    if tuple(before[:5]) != after[:5]:
-                        refuse()
-                    os.rmdir(parts[-1], dir_fd=directory)
-                else:
-                    if tuple(before) != after:
-                        refuse()
-                    os.unlink(parts[-1], dir_fd=directory)
-                removed.append(relative)  # Recorded before any later step that can fail.
-                os.fsync(directory)
-            finally:
-                for fd in reversed(intermediate):
-                    close_owned(fd)
-        if not absent(base, "adv12"):
-            refuse()
-        reason = "PREFIX_PRESENT"
-        prefixes_absent()
-        # The rest of the namespace is recorded while the marker still blocks every run; the
-        # marker is the census marker row, never a namespace row, and it goes last.
-        reason = "NAMESPACE_FOREIGN"
-        entries = capture(base)
-        if any("\\" in name for name in entries):
-            refuse()
-        reason = "MARKER_RETIREMENT"
-        if entries.pop("uncertainty.json", None) != {"stat": list(marker), "link": None}:
-            refuse()
-        reason = "NAMESPACE_CENSUS"
-        namespace = canonical({"format": "linux-gate.role-namespace-census.v1", "run": run,
-                               "dev": DEV, "ino": INO, "entries": entries})
-        if not entries or len(entries) > 20000 or len(namespace) > 16777216:
-            refuse()  # The unchanged CLEAN grammar, checked before the marker can go.
-        os.umask(0o022)
-        fd = os.open("namespace-census.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
-                     os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=base)
-        census_state = "CREATED"
-        owned.append(fd)
-        left = memoryview(namespace)
-        while left:
-            active()
-            written = os.write(fd, left)
-            if written <= 0:
-                refuse()
-            left = left[written:]
-        os.fsync(fd)
-        meta = os.fstat(fd)
-        if (not stat.S_ISREG(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
-                or meta.st_nlink != 1 or stat.S_IMODE(meta.st_mode) != 0o444
-                or meta.st_size != len(namespace)):
-            refuse()
-        close_owned(fd)
-        os.fsync(base)
-        census_state = hashlib.sha256(namespace).hexdigest()
-        reason = "MARKER_RETIREMENT"
-        fd = os.open("uncertainty.json", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW |
-                     os.O_CLOEXEC, dir_fd=base)
-        owned.append(fd)
-        if (identity(os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)) != marker
-                or identity(os.fstat(fd)) != marker
-                or os.pread(fd, len(marker_raw) + 1, 0) != marker_raw):
-            refuse()
-        active()  # The very last router step, only inside the timer.
-        os.unlink("uncertainty.json", dir_fd=base)
-        marker_state = "REMOVED"
-        os.fsync(base)
-        close_owned(fd)
-        if not absent(base, "uncertainty.json"):
-            refuse()
-        done = {"format": "linux-gate.role-retired.v1", "removed": removed,
-                "marker": marker_state, "namespace_census_sha256": census_state}
-        print("ROOT-ROLE-RETIRED " + canonical(done).decode("ascii"), flush=True)
-except (OSError, ValueError, LookupError, TypeError):
-    refuse()  # An unexpected native error is never absence: the current closed word.
-finally:
-    failed = False
-    for fd in reversed(owned):
-        try:
-            os.close(fd)
-        except OSError:
-            failed = True
-    if failed:
-        progress()  # A removal before a failed FD retirement is still reported as removed.
-        raise SystemExit("ROOT_ROLE_RETIRE_REFUSED:FD_RETIREMENT")
-"""
-)
-
-
-def root_role_retire_command(phase: str, census_sha256: str | None = None) -> str:
-    """The fixed system Python runs the closed program; only the phase and the ACKed sha vary."""
-    if phase == "census" and census_sha256 is None:
-        tail: tuple[str, ...] = ("census",)
-    elif (
-        phase == "retire"
-        and census_sha256 is not None
-        and re.fullmatch(r"[0-9a-f]{64}", census_sha256) is not None
-    ):
-        tail = ("retire", census_sha256)
-    else:
-        raise UsageError("invalid installed-role retirement phase or census hash")
-    return shlex.join(("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", _ROOT_ROLE_RETIRE, *tail))
-
-
-class _RetireRefusedError(Exception):
-    """One closed laptop refusal word; nothing after it is attempted."""
-
-    def __init__(self, word: str) -> None:
-        super().__init__(word)
-        self.word = word
-
-
-def _retire_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
+def _census_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for name, value in items:
         if name in result:
@@ -7265,614 +6993,9 @@ def _retire_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _retire_json(raw: bytes, word: str) -> Any:  # noqa: ANN401 - closed JSON DATA, checked by callers
-    try:
-        return json.loads(raw.decode("utf-8"), object_pairs_hook=_retire_pairs)
-    except (ValueError, UnicodeError) as error:
-        raise _RetireRefusedError(word) from error
-
-
-def _retire_expected_custody() -> dict[str, list[Any]]:
-    """The C-SB-ADV12-1 custody row grammar the closed tree projects onto."""
-    rows: dict[str, list[Any]] = {}
-    for name, path in _RETIRE_CUSTODY.items():
-        kind, uid, gid, mode, extra = _RETIRE_TREE[path]
-        rows[name] = (
-            [uid, gid, mode, list(cast("tuple[str, ...]", extra))]
-            if kind == "d"
-            else [uid, gid, mode, 1, extra]
-        )
-    rows["sbgk.identity"].append("ENCODED")
-    return rows
-
-
-def _retire_custody(raw_log: bytes) -> dict[str, Any]:
-    """The one measured custody line of the d856 raw log: DATA, never birth proof."""
-    try:
-        text = raw_log.decode("utf-8")
-    except UnicodeError as error:
-        raise _RetireRefusedError("EVIDENCE") from error
-    lines = [line for line in text.splitlines() if line.startswith("ADV12-OBSERVED C-SB-ADV12-1 ")]
-    if len(lines) != 1:
-        raise _RetireRefusedError("EVIDENCE")
-    parts = lines[0].split(" ", 3)
-    if len(parts) != _RETIRE_LOG_FIELDS or re.fullmatch(r"(?:0|[1-9][0-9]*)ms", parts[2]) is None:
-        raise _RetireRefusedError("EVIDENCE")
-    body = _retire_json(parts[3].encode("utf-8"), "EVIDENCE")
-    if type(body) is not dict or type(body.get("custody")) is not dict:
-        raise _RetireRefusedError("EVIDENCE")
-    return cast("dict[str, Any]", body["custody"])
-
-
-def _retire_bind_evidence(evidence: Path) -> tuple[dict[str, str], dict[str, Any]]:
-    """Every failed-run input, on the laptop, before any router contact; never modified."""
-    failed = _RETIRE_FAILED
-    if evidence.name != _RETIRE_EVIDENCE or evidence.is_symlink() or not evidence.is_dir():
-        raise _RetireRefusedError("EVIDENCE")
-    if {path.name for path in evidence.iterdir()} != _RETIRE_EVIDENCE_FILES:
-        raise _RetireRefusedError("EVIDENCE")
-    files: dict[str, bytes] = {}
-    for name in sorted(_RETIRE_EVIDENCE_FILES):
-        path = evidence / name
-        if path.is_symlink() or not path.is_file():
-            raise _RetireRefusedError("EVIDENCE")
-        files[name] = path.read_bytes()
-    creation = _retire_json(files["creation.json"], "CREATION")
-    expected_creation = dict(_RETIRE_CREATION)
-    if type(creation) is not dict or _role_canonical(creation) != _role_canonical(
-        expected_creation
-    ):
-        raise _RetireRefusedError("CREATION")
-    guard = _retire_json(files["source-guard.json"], "BINDING")
-    inputs = guard.get("inputs") if type(guard) is dict else None
-    if (
-        type(guard) is not dict
-        or guard.get("held") is not True
-        or guard.get("head") != failed["head"]
-        or guard.get("source_pack_sha256") != failed["source_pack_sha256"]
-        or type(inputs) is not dict
-        or inputs.get("head") != failed["head"]
-        or inputs.get("binding_sha256") != failed["binding_sha256"]
-        or inputs.get("source_pack_sha256") != failed["source_pack_sha256"]
-    ):
-        raise _RetireRefusedError("BINDING")
-    summary = _retire_json(files["summary.json"], "EVIDENCE")
-    expected_summary = {
-        "verdict": "INFRA",
-        "qualification": "UNQUALIFIED",
-        "error_class": "InfraError",
-        "native_case": failed["native_case"],
-        "pytest_leg_accepted": False,
-        "phase_accepted": False,
-    }
-    if type(summary) is not dict or _role_canonical(summary) != _role_canonical(expected_summary):
-        raise _RetireRefusedError("EVIDENCE")
-    if hashlib.sha256(files["root-role.log"]).hexdigest() != failed["raw_log_sha256"]:
-        raise _RetireRefusedError("EVIDENCE")
-    if files["root-role-cleanup.log"] != b"ROOT_ROLE_CLEANUP_UNCONFIRMED\n":
-        raise _RetireRefusedError("EVIDENCE")
-    custody = _retire_custody(files["root-role.log"])
-    if _role_canonical(custody) != _role_canonical(_retire_expected_custody()):
-        raise _RetireRefusedError("CUSTODY_MISMATCH")
-    return {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}, custody
-
-
-def _retire_check_census(raw: bytes, custody: Mapping[str, Any]) -> dict[str, Any]:
-    """The router census, checked again on the laptop against the tree and the custody line."""
-    census = _retire_json(raw, "OUTPUT")
-    keys = {
-        "format",
-        "run",
-        "dev",
-        "ino",
-        "binding_sha256",
-        "pack_sha256",
-        "owner",
-        "uids",
-        "global_prefixes",
-        "marker",
-        "result",
-        "namespace_census",
-        "data",
-        "root_groups",
-        "layout",
-    }
-    if type(census) is not dict or set(census) != keys or raw != _role_canonical(census):
-        raise _RetireRefusedError("OUTPUT")
-    dev, ino = _RETIRE_CREATION["dev"], _RETIRE_CREATION["ino"]
-    fixed = {
-        "format": "linux-gate.role-retire-census.v1",
-        "run": _RETIRE_RUN,
-        "dev": dev,
-        "ino": ino,
-        "binding_sha256": _RETIRE_FAILED["binding_sha256"],
-        "pack_sha256": _RETIRE_FAILED["source_pack_sha256"],
-        "owner": "RETIRED",
-        "uids": "ABSENT",
-        "global_prefixes": "ABSENT",
-        "result": "ABSENT",
-        "namespace_census": "ABSENT",
-    }
-    if _role_canonical({key: census[key] for key in fixed}) != _role_canonical(fixed):
-        raise _RetireRefusedError("OUTPUT")
-    marker = census["marker"]
-    if (
-        type(marker) is not list
-        or len(marker) != _RETIRE_STAT_FIELDS
-        or any(type(value) is not int for value in marker)
-        or marker[0] != dev
-        or not stat.S_ISREG(marker[2])
-        or stat.S_IMODE(marker[2]) != ROOT_ROLE_FILE_MODE
-        or marker[3:6] != [0, 0, 1]
-    ):
-        raise _RetireRefusedError("OUTPUT")
-    data = census["data"]
-    words = {"PRESENT", "ABSENT", "UNSUPPORTED"}
-    if data != "ABSENT" and (
-        type(data) is not dict
-        or set(data) != {"kind", "uid", "gid", "mode", "acl_access", "acl_default"}
-        or data["kind"] not in {"d", "l", "o"}
-        or any(type(data[key]) is not int or data[key] < 0 for key in ("uid", "gid", "mode"))
-        or data["mode"] > _RETIRE_MODE_BITS
-        or data["acl_access"] not in words
-        or data["acl_default"] not in words
-    ):
-        raise _RetireRefusedError("OUTPUT")
-    groups = census["root_groups"]
-    if (
-        type(groups) is not list
-        or any(type(value) is not int or value < 0 for value in groups)
-        or groups != sorted(set(groups))
-    ):
-        raise _RetireRefusedError("OUTPUT")
-    _retire_check_layout(census["layout"], custody)
-    return census
-
-
-def _retire_check_layout(layout: object, custody: Mapping[str, Any]) -> None:
-    """Every census row against the closed tree, then against the measured custody line."""
-    dev = _RETIRE_CREATION["dev"]
-    if type(layout) is not dict or set(layout) != set(_RETIRE_TREE):
-        raise _RetireRefusedError("CUSTODY_MISMATCH")
-    projected: dict[str, list[Any]] = {}
-    for path, (kind, uid, gid, mode, extra) in _RETIRE_TREE.items():
-        row = layout[path]
-        if type(row) is not dict or set(row) != {"stat", "entries"}:
-            raise _RetireRefusedError("CUSTODY_MISMATCH")
-        values, entries = row["stat"], row["entries"]
-        if (
-            type(values) is not list
-            or len(values) != _RETIRE_STAT_FIELDS
-            or any(type(value) is not int for value in values)
-            or values[0] != dev
-        ):
-            raise _RetireRefusedError("CUSTODY_MISMATCH")
-        state = [values[3], values[4], stat.S_IMODE(values[2])]
-        if kind == "d":
-            if not stat.S_ISDIR(values[2]) or entries != list(cast("tuple[str, ...]", extra)):
-                raise _RetireRefusedError("CUSTODY_MISMATCH")
-            projected[path] = [*state, entries]
-        else:
-            if not stat.S_ISREG(values[2]) or entries is not None or values[6] != extra:
-                raise _RetireRefusedError("CUSTODY_MISMATCH")
-            projected[path] = [*state, values[5], values[6]]
-        if state != [uid, gid, mode] or (kind == "f" and values[5] != 1):
-            raise _RetireRefusedError("CUSTODY_MISMATCH")
-    # The census projection must equal the measured C-SB-ADV12-1 custody line itself.
-    measured = {name: projected[path] for name, path in _RETIRE_CUSTODY.items()}
-    measured["sbgk.identity"] = [*measured["sbgk.identity"], "ENCODED"]
-    if _role_canonical(measured) != _role_canonical(custody):
-        raise _RetireRefusedError("CUSTODY_MISMATCH")
-
-
-def _retire_git(*arguments: str) -> bytes:
-    """Read-only Git facts of the recovery source; optional index locks are never taken."""
-    try:
-        return subprocess.run(
-            ["git", "-C", str(ROOT), *arguments],
-            check=True,
-            capture_output=True,
-            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
-            timeout=QUICK_TIMEOUT_S,
-        ).stdout
-    except (OSError, subprocess.SubprocessError) as error:
-        raise _RetireRefusedError("SOURCE") from error
-
-
-def _retire_source_identity() -> dict[str, Any]:
-    """Lesson 12 identity of the recovery's own committed source (never the failed d856 one)."""
-    current = (ROOT / "scripts" / "linux_gate.py").read_bytes()
-    if current != _retire_git("show", "HEAD:scripts/linux_gate.py"):
-        raise _RetireRefusedError("SOURCE")
-    return {
-        "head": _retire_git("rev-parse", "HEAD").decode("ascii").strip(),
-        "tree": _retire_git("rev-parse", "HEAD^{tree}").decode("ascii").strip(),
-        "status_sha256": hashlib.sha256(
-            _retire_git("status", "--porcelain=v1", "-z", "--untracked-files=all")
-        ).hexdigest(),
-        "index_sha256": hashlib.sha256(_retire_git("ls-files", "--stage", "-z")).hexdigest(),
-        "linux_gate_sha256": hashlib.sha256(current).hexdigest(),
-        "program_sha256": hashlib.sha256(_ROOT_ROLE_RETIRE.encode("utf-8")).hexdigest(),
-    }
-
-
-def _retire_router_word(output: str) -> str | None:
-    words = re.findall(r"ROOT_ROLE_RETIRE_REFUSED:([A-Z_]+)", output)
-    if not words:
-        return None
-    return words[0] if len(words) == 1 and words[0] in _RETIRE_ROUTER_WORDS else "OUTPUT"
-
-
-def _retire_report(
-    phase: str, digests: Mapping[str, str], source: Mapping[str, Any]
-) -> dict[str, Any]:
-    return {
-        "format": "linux-gate.role-retire-report.v1",
-        "phase": phase,
-        "run": _RETIRE_RUN,
-        "creation": {"dev": _RETIRE_CREATION["dev"], "ino": _RETIRE_CREATION["ino"]},
-        "failed_run": {**_RETIRE_FAILED, "evidence_sha256": dict(sorted(digests.items()))},
-        "recovery_source": dict(source),
-        "recovery_source_held": False,
-        "phase1": None,
-        "root_census_ack_sha256": None,
-        "root_census_ack_record": None,
-        "phase2": None,
-        "clean": None,
-        "layout_regular_files_opened": 0,
-        "census_is_birth_proof": False,
-        "runtime_authority": False,
-        "verdict": "RETAINED",
-        "refusal": None,
-        "retained": ["LAYOUT", "MARKER", "NAMESPACE"],
-        "qualification": "DISPOSITION_ONLY_NO_NATIVE_ACCEPTANCE",
-        "d856_grade_unchanged": _RETIRE_FAILED["grade"],
-    }
-
-
-def _retire_write(path: Path, data: bytes) -> None:
+def _census_write_record(path: Path, data: bytes) -> None:
     with path.open("xb") as handle:  # O_EXCL: a record is written once, never replaced.
         handle.write(data)
-
-
-def _retire_finish(
-    retire_dir: Path, name: str, report: dict[str, Any], source: Mapping[str, Any]
-) -> int:
-    try:
-        report["recovery_source_held"] = _retire_source_identity() == dict(source)
-    except _RetireRefusedError:
-        report["recovery_source_held"] = False
-    encoded = json.dumps(report, indent=1, sort_keys=True).encode("utf-8") + b"\n"
-    _retire_write(retire_dir / name, encoded)
-    where = shown(retire_dir)
-    verdict = report["verdict"]
-    if verdict == "CENSUS_RECORDED":
-        census = report["phase1"]["census_sha256"]
-        print(
-            f"CENSUS {_RETIRE_RUN}: census_sha256 {census}; Root ACKs it in {_RETIRE_ACK} "
-            f"before retire ({where})"
-        )
-        return EXIT_GREEN
-    if verdict == "RETIRED":
-        print(f"RETIRED {_RETIRE_RUN}: layout, marker and namespace removed ({where})")
-        return EXIT_GREEN
-    print(f"RETAINED {_RETIRE_RUN}: {report['refusal']} ({where})")
-    return EXIT_INFRA
-
-
-def _retire_census_phase(
-    link: RouterLink,
-    retire_dir: Path,
-    report: dict[str, Any],
-    custody: Mapping[str, Any],
-    source: Mapping[str, Any],
-) -> int:
-    retire_dir.mkdir()  # O_EXCL: one census attempt per disposition directory.
-    try:
-        code, output = link.remote(
-            root_role_retire_command("census"), cwd=retire_dir, log=retire_dir / "census.log"
-        )
-    except (InfraError, OSError):
-        report["refusal"] = "TRANSPORT"
-        return _retire_finish(retire_dir, "census-report.json", report, source)
-    report["phase1"] = {"exit": code, "census_sha256": None, "custody_line_match": False}
-    word = _retire_router_word(output)
-    lines = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-RETIRE-CENSUS ")]
-    if code != 0 or word is not None or len(lines) != 1:
-        report["refusal"] = word or "OUTPUT"
-        return _retire_finish(retire_dir, "census-report.json", report, source)
-    raw = lines[0].removeprefix("ROOT-ROLE-RETIRE-CENSUS ").encode("ascii", "replace")
-    try:
-        census = _retire_check_census(raw, custody)
-    except _RetireRefusedError as refused:
-        report["refusal"] = refused.word
-        return _retire_finish(retire_dir, "census-report.json", report, source)
-    _retire_write(retire_dir / "retire-census.json", raw)
-    report["phase1"] = {
-        "exit": code,
-        "census_sha256": hashlib.sha256(raw).hexdigest(),
-        "custody_line_match": True,
-        "owner": census["owner"],
-        "uids": census["uids"],
-        "global_prefixes": census["global_prefixes"],
-        "marker": "PRESENT_EXACT",
-        "run_completed": False,
-        "data": census["data"],
-        "root_groups": census["root_groups"],
-        "layout": sorted(census["layout"]),
-    }
-    report["verdict"] = "CENSUS_RECORDED"
-    return _retire_finish(retire_dir, "census-report.json", report, source)
-
-
-def _retire_acked_census(
-    retire_dir: Path, census_sha256: str, custody: Mapping[str, Any], source: Mapping[str, Any]
-) -> str:
-    """Phase retire consumes only the exact recorded census whose sha256 Root ACKed, from the
-    same recovery source, and returns the sha256 of Root's ACK record."""
-    if retire_dir.is_symlink() or not retire_dir.is_dir():
-        raise _RetireRefusedError("RETIRE_DIR")
-    names = {path.name for path in retire_dir.iterdir()}
-    if names - {_RETIRE_ACK} != _RETIRE_CENSUS_FILES:
-        raise _RetireRefusedError("RETIRE_DIR")
-    raw = (retire_dir / "retire-census.json").read_bytes()
-    if hashlib.sha256(raw).hexdigest() != census_sha256:
-        raise _RetireRefusedError("CENSUS_CHANGED")
-    recorded = _retire_json((retire_dir / "census-report.json").read_bytes(), "RETIRE_DIR")
-    if (
-        type(recorded) is not dict
-        or recorded.get("format") != "linux-gate.role-retire-report.v1"
-        or recorded.get("verdict") != "CENSUS_RECORDED"
-        or type(recorded.get("phase1")) is not dict
-        or recorded["phase1"].get("census_sha256") != census_sha256
-    ):
-        raise _RetireRefusedError("RETIRE_DIR")
-    _retire_check_census(raw, custody)
-    # The deleting program and source are the very ones that produced the ACKed census.
-    held = recorded.get("recovery_source")
-    if type(held) is not dict or any(
-        type(held.get(key)) is not str or held.get(key) != source.get(key)
-        for key in _RETIRE_SOURCE_BINDING
-    ):
-        raise _RetireRefusedError("SOURCE_CHANGED")
-    return _retire_root_ack(retire_dir, names, census_sha256, source)
-
-
-def _retire_root_ack(
-    retire_dir: Path, names: set[str], census_sha256: str, source: Mapping[str, Any]
-) -> str:
-    """Root's own record naming this run, census sha256 and program; the tool never writes it."""
-    path = retire_dir / _RETIRE_ACK
-    if _RETIRE_ACK not in names or path.is_symlink() or not path.is_file():
-        raise _RetireRefusedError("ROOT_ACK")
-    raw = path.read_bytes()
-    if len(raw) > _RETIRE_ACK_LIMIT:
-        raise _RetireRefusedError("ROOT_ACK")
-    body = _retire_json(raw, "ROOT_ACK")
-    expected = {
-        "census_sha256": census_sha256,
-        "format": _RETIRE_ACK_FORMAT,
-        "program_sha256": source["program_sha256"],
-        "run": _RETIRE_RUN,
-    }
-    if type(body) is not dict or _role_canonical(body) != _role_canonical(expected):
-        raise _RetireRefusedError("ROOT_ACK")
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _retire_progress(output: str, *, closed: bool) -> dict[str, Any]:
-    """The removal rows, namespace census and marker state the router printed, never more.
-
-    The program prints one progress line whenever it made any effect, from refuse() and from a
-    failed FD retirement alike, so only a closed word without that line means untouched."""
-    unknown = {"removed": ["UNKNOWN"], "marker": "UNKNOWN", "namespace_census": "UNKNOWN"}
-    marked = [line for line in output.splitlines() if _RETIRE_PROGRESS in line]
-    if not marked and closed:
-        return {"removed": [], "marker": "PRESENT", "namespace_census": "ABSENT"}
-    if len(marked) != 1 or not marked[0].startswith(_RETIRE_PROGRESS + " "):
-        return unknown
-    try:
-        body = json.loads(marked[0].removeprefix(_RETIRE_PROGRESS + " "))
-    except ValueError:
-        return unknown
-    order = sorted(_RETIRE_TREE, key=lambda value: (-value.count("/"), value))
-    if (
-        type(body) is not dict
-        or set(body) != {"removed", "marker", "namespace_census"}
-        or type(body["removed"]) is not list
-        or body["removed"] != order[: len(body["removed"])]
-        or body["marker"] not in {"PRESENT", "REMOVED"}
-        or type(body["namespace_census"]) is not str
-        or (
-            body["namespace_census"] not in {"ABSENT", "CREATED"}
-            and re.fullmatch(r"[0-9a-f]{64}", body["namespace_census"]) is None
-        )
-    ):
-        return unknown
-    # The router's own order: every layout row, then the namespace census, then the marker.
-    complete = body["removed"] == order
-    written = body["namespace_census"] not in {"ABSENT", "CREATED"}
-    if (
-        not (body["removed"] or body["namespace_census"] != "ABSENT")
-        or (body["namespace_census"] != "ABSENT" and not complete)
-        or (body["marker"] == "REMOVED" and not written)
-    ):
-        return unknown
-    return cast("dict[str, Any]", body)
-
-
-def _retire_retained(removed: Sequence[str], marker: str, *, namespace: bool = True) -> list[str]:
-    order = sorted(_RETIRE_TREE, key=lambda value: (-value.count("/"), value))
-    return [
-        word
-        for word, kept in (
-            ("LAYOUT", list(removed) != order),
-            ("MARKER", marker != "REMOVED"),
-            ("NAMESPACE", namespace),
-        )
-        if kept
-    ]
-
-
-def _retire_retire_phase(
-    link: RouterLink,
-    retire_dir: Path,
-    report: dict[str, Any],
-    census_sha256: str,
-    ack_sha256: str,
-    source: Mapping[str, Any],
-) -> int:
-    report["root_census_ack_sha256"] = census_sha256
-    report["root_census_ack_record"] = {"name": _RETIRE_ACK, "sha256": ack_sha256}
-    try:
-        code, output = link.remote(
-            root_role_retire_command("retire", census_sha256),
-            cwd=retire_dir,
-            log=retire_dir / "retire.log",
-        )
-    except (InfraError, OSError):
-        report["refusal"] = "TRANSPORT"
-        report["retained"] = ["UNKNOWN"]
-        return _retire_finish(retire_dir, "retire-report.json", report, source)
-    word = _retire_router_word(output)
-    lines = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-RETIRED ")]
-    if code != 0 or word is not None or len(lines) != 1:
-        progress = _retire_progress(output, closed=word is not None and word != "OUTPUT")
-        report["phase2"] = {"exit": code, **progress}
-        report["refusal"] = word or "OUTPUT"
-        report["retained"] = _retire_retained(progress["removed"], progress["marker"])
-        return _retire_finish(retire_dir, "retire-report.json", report, source)
-    done = _retire_json(lines[0].removeprefix("ROOT-ROLE-RETIRED ").encode("utf-8"), "OUTPUT")
-    order = sorted(_RETIRE_TREE, key=lambda value: (-value.count("/"), value))
-    if (
-        type(done) is not dict
-        or set(done) != {"format", "removed", "marker", "namespace_census_sha256"}
-        or done["format"] != "linux-gate.role-retired.v1"
-        or done["removed"] != order
-        or done["marker"] != "REMOVED"
-        or type(done["namespace_census_sha256"]) is not str
-        or re.fullmatch(r"[0-9a-f]{64}", done["namespace_census_sha256"]) is None
-    ):
-        report["phase2"] = {
-            "exit": code,
-            "removed": ["UNKNOWN"],
-            "marker": "UNKNOWN",
-            "namespace_census": "UNKNOWN",
-        }
-        report["refusal"] = "OUTPUT"
-        report["retained"] = ["UNKNOWN"]
-        return _retire_finish(retire_dir, "retire-report.json", report, source)
-    namespace_sha = done["namespace_census_sha256"]
-    report["phase2"] = {
-        "exit": code,
-        "removed": done["removed"],
-        "layout": "ABSENT",
-        "marker": "REMOVED",
-        "namespace_census_sha256": namespace_sha,
-    }
-    report["retained"] = ["NAMESPACE"]
-    fetched = retire_dir / "namespace-census.json"
-    try:
-        copied, _output = link.copy(
-            f"{link.target.host}:{ROOT_ROLE_RUNS}/{_RETIRE_RUN}/namespace-census.json",
-            "./namespace-census.json",
-            cwd=retire_dir,
-        )
-    except (InfraError, OSError):
-        copied = -1
-    if (
-        copied != 0
-        or not fetched.is_file()
-        or hashlib.sha256(fetched.read_bytes()).hexdigest() != namespace_sha
-    ):
-        report["refusal"] = "FETCH"
-        return _retire_finish(retire_dir, "retire-report.json", report, source)
-    # The EXISTING success-path cleanup, unchanged: owner retired, marker absent, census sha.
-    removed = _root_role_host_cleanup(link, _RETIRE_RUN, _RETIRE_CREATION, retire_dir)
-    report["clean"] = {
-        "removed": removed,
-        "word": "ROOT-ROLE-NAMESPACE-REMOVED" if removed else None,
-    }
-    if not removed:
-        report["refusal"] = "CLEAN"
-        return _retire_finish(retire_dir, "retire-report.json", report, source)
-    report["retained"] = []
-    report["verdict"] = "RETIRED"
-    return _retire_finish(retire_dir, "retire-report.json", report, source)
-
-
-def _retire_prior(
-    retire_dir: Path,
-    census_sha256: str | None,
-    custody: Mapping[str, Any],
-    source: Mapping[str, Any],
-) -> str | None:
-    """Census needs a NEW directory; retire needs exactly the recorded census, from the same
-    source, with Root's ACK record naming it (the sha256 of that record is returned)."""
-    if census_sha256 is None:
-        if retire_dir.exists() or retire_dir.is_symlink():
-            raise _RetireRefusedError("RETIRE_DIR")
-        return None
-    return _retire_acked_census(retire_dir, census_sha256, custody, source)
-
-
-def _retire_link(cwd: Path) -> RouterLink:
-    """The default link, only to the fixed trader-test .3 on the int port 22 (never a bool or
-    another port, whatever the deploy manifest names), refused before any contact; then the
-    container must answer the target check."""
-    try:
-        link = RouterLink.default()
-        port = link.target.port
-        if (
-            link.target.host != ROUTER_TEST_HOST
-            or type(port) is not int
-            or port != ROUTER_DEFAULT_PORT
-        ):
-            raise _RetireRefusedError("TARGET")
-        check_target(link, cwd)
-    except InfraError as error:
-        raise _RetireRefusedError("TARGET") from error
-    return link
-
-
-def router_role_retire_main(phase: str, run: str, evidence: Path, census_sha256: str | None) -> int:
-    """Governed disposition of the retained d856 layout on the fixed trader-test only."""
-    if run != _RETIRE_RUN or phase not in {"census", "retire"}:
-        raise UsageError("router-role-retire serves only the retained d856 ADV-12 run")
-    if (phase == "census") != (census_sha256 is None):
-        raise UsageError("--census-sha256 is required by phase retire and refused by census")
-    if census_sha256 is not None and re.fullmatch(r"[0-9a-f]{64}", census_sha256) is None:
-        raise UsageError("--census-sha256 must be the 64 hex digits Root ACKed")
-    evidence = evidence.absolute()  # Never resolved: a linked evidence directory is refused.
-    retire_dir = evidence.parent / _RETIRE_DIRECTORY
-    try:
-        digests, custody = _retire_bind_evidence(evidence)
-        source = _retire_source_identity()
-        ack_sha256 = _retire_prior(retire_dir, census_sha256, custody, source)
-        link = _retire_link(evidence.parent)
-    except _RetireRefusedError as refused:
-        print(f"RETAINED {_RETIRE_RUN}: {refused.word} (nothing was changed on the router)")
-        return EXIT_INFRA
-    report = _retire_report(phase, digests, source)
-    if phase == "census":
-        return _retire_census_phase(link, retire_dir, report, custody, source)
-    return _retire_retire_phase(
-        link, retire_dir, report, cast("str", census_sha256), cast("str", ack_sha256), source
-    )
-
-
-def router_cli_incident_retire_main(phase: str, evidence: Path, root_ack: Path | None) -> int:
-    """Governed disposition of only the retained 81dd CLI fixture incident on test2."""
-    path = ROOT / "scripts/linux_cli_incident_retire.py"
-    name = "_governed_cli_incident_retire"
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise InfraError("closed CLI incident controller unavailable")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    controller = cast("Callable[[str, Path, Path | None, ModuleType], int]", module.main)
-    return controller(phase, evidence, root_ack, sys.modules[__name__])
 
 
 # --- Native precondition census of the installed-role controls (AGENTS.md lesson 75) -----------
@@ -7903,7 +7026,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
-        "sbox-installed-adv12",
+        "sbox-installed-gate-write",
         "cli-installed",
         "core-trade",
         "core-trade-portal",
@@ -8392,7 +7515,7 @@ def target_census_command(purpose: str, *, target: str = ROUTER_DEFAULT_TARGET) 
 def _precondition_census_document(purpose: str, raw: bytes) -> dict[str, Any]:
     if not 0 < len(raw) <= PRECONDITION_CENSUS_LIMIT:
         raise ValueError("size")
-    census = json.loads(raw, object_pairs_hook=_retire_pairs)
+    census = json.loads(raw, object_pairs_hook=_census_pairs)
     if (
         type(census) is not dict
         or set(census) != {"format", "purpose", "words", "raw"}
@@ -8567,7 +7690,7 @@ def _precondition_write(path: Path, record: dict[str, Any]) -> str:
         if record["enforced"]:
             record.update(refusals=[*record["refusals"], "SIZE"], verdict="REFUSED")
         raw = _role_canonical(record)
-    _retire_write(path, raw + b"\n")
+    _census_write_record(path, raw + b"\n")
     return hashlib.sha256(raw + b"\n").hexdigest()
 
 
@@ -8719,26 +7842,17 @@ def _root_role_native_words(
     words: dict[str, Any] = dict.fromkeys(sorted(_PRECONDITION_NATIVE_FIELDS), "UNSAMPLED")
     if "prefix_parents" in declared:
         words["prefix_parents"] = _root_role_prefix_parents_word(module)
-    for name, uids in (
-        ("uids_role", frozenset({module.ROLE_UID})),
-        ("uids_adv12", module.ADV12_UIDS),
-    ):
-        if name not in declared:
-            continue
+    if "uids_role" in declared:
         try:
-            module._role_uid_preabsence(uids)  # noqa: SLF001 - the control's own reader
+            module._role_uid_preabsence(frozenset({module.ROLE_UID}))  # noqa: SLF001
         except module.ControlError:
-            words[name] = "LIVE_OR_MALFORMED"  # refuses as UID_LIVE, the retire word
+            words["uids_role"] = "LIVE_OR_MALFORMED"  # refuses as UID_LIVE, the retire word
         except OSError as error:
-            words[name] = errno.errorcode.get(error.errno or 0, "UNKNOWN")  # ESRCH: transient
+            words["uids_role"] = errno.errorcode.get(error.errno or 0, "UNKNOWN")
         except ValueError:
-            words[name] = "REFUSED"
+            words["uids_role"] = "REFUSED"
         else:
-            words[name] = "ABSENT"
-    if "adv12_production" in declared:
-        production = list(module._adv12_production_words())  # noqa: SLF001 - control's reader
-        words["adv12_production"] = _precondition_combined(production)
-        words["adv12_production_paths"] = production
+            words["uids_role"] = "ABSENT"
     return words
 
 
@@ -8903,7 +8017,7 @@ def _precondition_read(path: Path) -> dict[str, Any] | None:
     """One canonical precondition record (file or log line payload), or None; never raises."""
     try:
         data = path.read_bytes().rstrip(b"\n")
-        record = json.loads(data, object_pairs_hook=_retire_pairs)
+        record = json.loads(data, object_pairs_hook=_census_pairs)
     except (OSError, ValueError, RecursionError):
         return None
     return record if type(record) is dict and data == _role_canonical(record) else None
@@ -8947,7 +8061,7 @@ def _precondition_control_line(run_dir: Path) -> tuple[dict[str, Any], str] | No
         return None
     try:
         payload = lines[0].encode("ascii")
-        record = json.loads(payload, object_pairs_hook=_retire_pairs)
+        record = json.loads(payload, object_pairs_hook=_census_pairs)
     except (ValueError, RecursionError):  # UnicodeError is a ValueError
         return None
     if type(record) is not dict or payload != _role_canonical(record):
@@ -9031,6 +8145,8 @@ def _role_courier_inputs(
         if job.root_control == "core-trade"
         else _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)
         if job.root_control == "cli-installed"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), gate_write=True)
+        if job.root_control == "sbox-installed-gate-write"
         else _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
         if job.root_control == "sbox-installed-gate-read"
         else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
@@ -9054,7 +8170,6 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
         "cli-installed",
         "core-trade",
         "core-trade-portal",
-        "sbox-installed-adv12",
     }:
         raise InfraError("native courier closed case refused")
     if job.root_control == BRAIN_CLI_APPROVED_NATIVE_CASE:
@@ -9348,7 +8463,7 @@ def _root_role_namespace_census(run: str) -> bytes:
         scope.close()
 
 
-def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
+def _root_role_case(
     module: _InstalledRoleControl,
     case: str,
     fence: _RootRoleFence,
@@ -9383,15 +8498,15 @@ def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and or
     elif case == RELEASE_NATIVE_CASE:
         report = module.run_native_release()
         fence.retire(scope, release=True)
-    elif case == "sbox-installed-gate-read":
-        report = module.run_installed_role(gate_read=True, app_python=app_python)
+    elif case in {"sbox-installed-gate-read", "sbox-installed-gate-write"}:
+        write = case == "sbox-installed-gate-write"
+        report = module.run_installed_role(
+            gate_read=not write, gate_write=write, app_python=app_python
+        )
         fence.retire(scope, gate_read=True)
     elif case == "sbox-installed-metadata":
         report = module.run_installed_role(metadata=True)
         fence.retire(scope, metadata=True)
-    elif case == "sbox-installed-adv12":
-        report = module.run_installed_role(adv12=True)
-        fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
     elif case == "sbox-installed-role":
         report = module.run_installed_role()
         fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
@@ -9431,12 +8546,12 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             "cli-installed",
             "core-trade",
             "core-trade-portal",
-            "sbox-installed-adv12",
             RELEASE_NATIVE_CASE,
             BRAIN_CLI_NATIVE_CASE,
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
             BRAIN_SIGNIN_TTL_NATIVE_CASE,
+            "sbox-installed-gate-write",
         }
         or job.mode != "pytest"
         or job.args
@@ -9486,7 +8601,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             _root_role_case(
                 module, job.root_control, fence, scope, app_python=_root_role_cached_app(_key)
             )
-            if job.root_control == "sbox-installed-gate-read"
+            if job.root_control in {"sbox-installed-gate-read", "sbox-installed-gate-write"}
             else _root_role_case(module, job.root_control, fence, scope)
         )
         result = {
@@ -9862,27 +8977,123 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
     return [] if matches else failure
 
 
-def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar.
+# Actual original external DATA-window receipt grammar constants.
+DATA_ENTRY_LIMIT = 256
+NAMESPACE_ID_FIELDS = 2
+
+
+def _role_gate_valid_data_window(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each external receipt field.
+    """External receipt grammar only; DATA decoding establishes no live native fact."""
+    if type(value) is not dict or set(value) != {
+        "before",
+        "after",
+        "ownership_window_applied",
+        "entries_preserved",
+        "restored",
+        "ctime_changed",
+    }:
+        return False
+    if value["entries_preserved"] is not True or value["restored"] is not True:
+        return False
+    before, after = value["before"], value["after"]
+    if type(before) is not dict or set(before) != {
+        "stat",
+        "disposition",
+        "xattr_names",
+        "entry_count",
+        "entry_metadata_sha256",
+        "reader_witness",
+    }:
+        return False
+    first = before["stat"]
+    fields = {"dev", "ino", "uid", "gid", "mode", "ctime_ns"}
+    for row in (first, after):
+        if type(row) is not dict or set(row) != fields:
+            return False
+        if any(type(number) is not int or number < 0 for number in row.values()):
+            return False
+    if any(first[key] != after[key] for key in fields - {"ctime_ns"}):
+        return False
+    disposition = before["disposition"]
+    states = {
+        "ROOT_SAFE": (0, 0, stat.S_IFDIR | 0o755),
+        "LEGACY": (1000, 1000, stat.S_IFDIR | 0o750),
+    }
+    if type(disposition) is not str or disposition not in states:
+        return False
+    if (first["uid"], first["gid"], first["mode"]) != states[disposition]:
+        return False
+    if value["ownership_window_applied"] is not (disposition == "LEGACY"):
+        return False
+    if value["ctime_changed"] is not (first["ctime_ns"] != after["ctime_ns"]):
+        return False
+    if type(before["xattr_names"]) is not list or before["xattr_names"]:
+        return False
+    if type(before["entry_count"]) is not int or not 0 <= before["entry_count"] <= DATA_ENTRY_LIMIT:
+        return False
+    pin = before["entry_metadata_sha256"]
+    if type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+        return False
+    reader = before["reader_witness"]
+    if reader is None:
+        return True
+    if type(reader) is not dict or set(reader) != {
+        "pid",
+        "start_ticks",
+        "uid",
+        "gid",
+        "groups",
+        "nnp",
+        "session_owned",
+        "caps",
+        "namespaces",
+    }:
+        return False
+    if any(type(reader[key]) is not int or reader[key] <= 0 for key in ("pid", "start_ticks")):
+        return False
+    if reader["uid"] != [1000] * 4 or reader["gid"] != [1000] * 4 or reader["groups"] != []:
+        return False
+    if type(reader["nnp"]) is not int or reader["nnp"] != 1 or reader["session_owned"] is not True:
+        return False
+    caps = reader["caps"]
+    if type(caps) is not dict or set(caps) != {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}:
+        return False
+    if any(type(number) is not int or number != 0 for number in caps.values()):
+        return False
+    namespaces = reader["namespaces"]
+    if type(namespaces) is not dict or set(namespaces) != {
+        "user",
+        "mnt",
+        "pid",
+        "net",
+        "ipc",
+        "uts",
+        "cgroup",
+    }:
+        return False
+    return all(
+        type(row) is list
+        and len(row) == NAMESPACE_ID_FIELDS
+        and all(type(number) is int and number >= 0 for number in row)
+        for row in namespaces.values()
+    )
+
+
+def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict grammar plus distinct Gate DATA receipt.
     result: Mapping[str, Any],
     inputs: Mapping[str, Any],
     *,
     metadata: bool = False,
-    adv12: bool = False,
     gate_read: bool = False,
+    gate_write: bool = False,
 ) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
     report = result.get("root_control")
-    if (metadata and adv12) or (gate_read and (metadata or adv12)):
+    if sum((metadata, gate_read, gate_write)) > 1:
         return failure
     if not isinstance(report, dict) or result.get("complete") is not True:
         return failure
-    if adv12:
-        # The one measured field has a closed domain and is never relabeled; all others are exact.
-        measured = report.get("root_initial_dac_caps")
-        if type(measured) is not str or measured not in {"PRESENT", "ABSENT"}:
-            return failure
-        report = {name: value for name, value in report.items() if name != "root_initial_dac_caps"}
     pid = report.get("root_pid")
     if type(pid) is not int or pid <= 0:
         return failure
@@ -9939,8 +9150,8 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
-    if gate_read:
-        if not _trade_portal_control_module().valid_data_window(report.get("data_window")):
+    if gate_read or gate_write:
+        if not _role_gate_valid_data_window(report.get("data_window")):
             return failure
         expected["data_window"] = report["data_window"]
         expected.update(
@@ -9972,194 +9183,54 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
-    if adv12:
-        # Route A component only: the exact closed observations of the source-pinned oracle.
+    if gate_write:
         expected.update(
-            format="linux-gate.root-control.sbox-installed-adv12.v1",
-            case="sbox-installed-adv12",
-            oracle_ast_sha256="5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0",
-            oracle_assertions=53,
-            layout_removed=True,
-            route="A",
-            route_b_claimed=False,
-            controls=[
-                "C-SB-ADV12-1",
-                "C-SB-ADV12-2",
-                "C-SB-ADV12-3",
-                "C-SB-ADV12-4",
-                "C-WS-ADV12-1",
-                "C-WS-ADV12-3",
-                "C-WS-ADV12-5",
-            ],
-            root_init_end_to_end="ROUTE_B_ONLY",
-            observations={
-                "C-SB-ADV12-1": {
-                    "first_start": {
-                        "key": "HEX64_NONZERO",
-                        "spawns": [["sbgk", "keygen"], ["sbgk", "derive"]],
-                        "forks": [["track_pidfd"], ["track_pidfd"]],
-                    },
-                    "custody": {
-                        "sb": [0, 0, 493, ["keys", "trust"]],
-                        "keys": [0, 0, 457, ["sbgk"]],
-                        "keys/sbgk": [0, 1011, 488, ["sbgk.key"]],
-                        "sbgk.key": [1011, 1011, 384, 1, 32],
-                        "trust": [0, 0, 448, ["sbgk.identity"]],
-                        "sbgk.identity": [0, 0, 256, 1, 149, "ENCODED"],
-                    },
-                    "probes": ["open_key", "stat_key", "list_keys", "open_identity"],
-                    "observers": {
-                        "1000": ["EACCES", "EACCES", "EACCES", "EACCES"],
-                        "1010": ["EACCES", "EACCES", "EACCES", "EACCES"],
-                        "1011": ["OK", "OK", "EACCES", "EACCES"],
-                        "1012": ["EACCES", "EACCES", "EACCES", "EACCES"],
-                        "1013": ["EACCES", "EACCES", "EACCES", "EACCES"],
-                    },
-                    "observer_process": [
-                        {
-                            "caps": [0, 0, 0, 0, 0],
-                            "fds": [0, 1, 2, 3, 4],
-                            "groups": [],
-                            "identity": "OBSERVER_UID_GID",
-                            "nnp": 1,
-                        }
-                    ],
-                    "restart": {
-                        "key": "SAME",
-                        "spawns": [["sbgk", "derive"]],
-                        "forks": [["track_pidfd"]],
-                        "key_identity": "UNCHANGED",
-                        "key_directory": "UNCHANGED",
-                        "identity_record": "UNCHANGED",
-                    },
-                },
-                "C-SB-ADV12-2": {
-                    "owner_level": {
-                        "word": "MISSING_IDENTITY",
-                        "spawns": [],
-                        "forks": [],
-                        "data_entries": [],
-                        "data_identity": "UNCHANGED",
-                    },
-                    "serve_sbox": {
-                        "prepare_exit": 0,
-                        "exit": 78,
-                        "stderr": ["SBOX_UNRESTORED_MOUNT", "IMAGE operation refused"],
-                        "fd3": "DEV_NULL_RDONLY",
-                        "literal_data_sb": {
-                            "uncapped_before_drop": "ABSENT",
-                            "capped": ["EACCES", "EACCES"],
-                        },
-                    },
-                    "data_parent": "DENIED",
-                    "mount_census": {
-                        "uncapped_before_drop": ["UNMOUNTED", "UNMOUNTED"],
-                        "capped_after_serve": ["UNMOUNTED", "UNMOUNTED"],
-                    },
-                    "mount_table": "UNCHANGED",
-                    "route_b_mounted_contrast": "OPEN",
-                },
-                "C-SB-ADV12-4": {
-                    "spawns": [["bench", "keygen"], ["bench", "derive"]],
-                    "forks": [["track_pidfd"], ["private_read", "track_pidfd"]],
-                    "derive_private_read": "BENCH_KEY_0400",
-                    "custody": {
-                        "keys": [0, 0, 448, ["bench", "bench.identity"]],
-                        "keys/bench": [0, 0, 448, ["bench.key"]],
-                        "bench.key": [0, 0, 256, 1, 32],
-                        "bench.identity": [0, 0, 256, 1, 154, "ENCODED"],
-                    },
-                    "root_open_bench_key": "OK",
-                    "fd7_observer": {
-                        "exit": 0,
-                        "fds": [0, 1, 2, 7],
-                        "fd0": "CHR",
-                        "fd1_fd2": "SAME_FIFO",
-                        "fd7": ["REG", 0, 0, 256, 32, "O_RDONLY", "BENCH_KEY"],
-                        "open_by_name": "EACCES",
-                        "uid": [1210, 1210, 1210],
-                        "gid": [1210, 1210, 1210],
-                        "groups": [],
-                        "caps": [0, 0, 0, 0, 0],
-                        "nnp": 1,
-                    },
-                    "probes": ["open_key", "stat_key", "open_identity"],
-                    "observers": {
-                        "1201": ["EACCES", "EACCES", "EACCES"],
-                        "1202": ["EACCES", "EACCES", "EACCES"],
-                        "1203": ["EACCES", "EACCES", "EACCES"],
-                        "1204": ["EACCES", "EACCES", "EACCES"],
-                        "1205": ["EACCES", "EACCES", "EACCES"],
-                        "1206": ["EACCES", "EACCES", "EACCES"],
-                        "1221": ["EACCES", "EACCES", "EACCES"],
-                        "1222": ["EACCES", "EACCES", "EACCES"],
-                        "1223": ["EACCES", "EACCES", "EACCES"],
-                        "1224": ["EACCES", "EACCES", "EACCES"],
-                        "1225": ["EACCES", "EACCES", "EACCES"],
-                        "1226": ["EACCES", "EACCES", "EACCES"],
-                        "1210": ["EACCES", "EACCES", "EACCES"],
-                    },
-                    "observer_process": [
-                        {
-                            "caps": [0, 0, 0, 0, 0],
-                            "fds": [0, 1, 2, 3, 4],
-                            "groups": [],
-                            "identity": "OBSERVER_UID_GID",
-                            "nnp": 1,
-                        }
-                    ],
-                },
-                "C-WS-ADV12-1": {
-                    "grade": "ROUTE_A_SETUP_COMPONENT_ONLY",
-                    "first_start": {
-                        "key": "HEX64_NONZERO",
-                        "export": [0, 0, 292, 1, 154, "EQUALS_OWNER_RECORD"],
-                        "si_out_entries": ["bench.identity"],
-                    },
-                    "restart": {
-                        "key": "SAME",
-                        "spawns": [["bench", "derive"]],
-                        "forks": [["private_read", "track_pidfd"]],
-                        "key_identity": "UNCHANGED",
-                        "identity_record": "UNCHANGED",
-                        "export": "UNCHANGED",
-                    },
-                },
-                "C-WS-ADV12-3": {
-                    "word": "FROZEN_KEY_MISSING",
-                    "spawns": [],
-                    "forks": [],
-                    "si_entries": [],
-                    "export": "UNCHANGED",
-                    "si_out_entries": ["bench.identity"],
-                },
-                "C-WS-ADV12-5": {
-                    "vault_key": [78, ["WORKSHOP_VAULT_KEY_REFUSED"]],
-                    "vault_key_next": [78, ["WORKSHOP_VAULT_KEY_REFUSED"]],
-                    "no_key_counter": [78, ["WORKSHOP_UNRESTORED_MOUNT"]],
-                    "prepare_exits": [0, 0, 0],
-                    "literal_data_si": {
-                        "uncapped_before_drop": "ABSENT",
-                        "capped": ["EACCES", "EACCES"],
-                    },
-                    "literal_data_si_out": {
-                        "uncapped_before_drop": "ABSENT",
-                        "capped": ["EACCES", "EACCES"],
-                    },
-                    "mount_census": ["UNMOUNTED", "UNMOUNTED"],
-                    "mount_table": "UNCHANGED",
-                    "placeholder_reported": False,
-                },
-                "C-SB-ADV12-3": {
-                    "dropped": ["CAP_DAC_OVERRIDE", "CAP_DAC_READ_SEARCH"],
-                    "after_drop": [0, 0, 0, 0, 0],
-                    "at_end": [0, 0, 0, 0, 0],
-                    "sbgk_key_open": "EACCES",
-                },
-            },
-            # Uncapped Root after the capped child exited: genuine absence, never an EACCES.
-            literal_data_uncapped_after_oracle=["ABSENT", "ABSENT", "ABSENT"],
+            format="linux-gate.root-control.sbox-installed-gate-write.v1",
+            case="sbox-installed-gate-write",
         )
+        expected.pop("gate_read")
+        expected["gate_write"] = {
+            "server": {"mode": "serve-keyed", "uid": [1010] * 3, "gid": [1010] * 3},
+            "core": {
+                "mode": "core-keyed",
+                "uid": [1001] * 3,
+                "positive": "SENT_200",
+                "software_lock": "SBOX_SOFTWARE_LOCK_MISSING",
+                "attacks": {
+                    "envelope": "GUARD.ALLOWLIST",
+                    "smuggled_auth": "GUARD.ALLOWLIST",
+                    "write_as_read": "GUARD.ALLOWLIST",
+                    "noncanonical_unicode": "CLOSED_NONCANONICAL",
+                    "oversize": "CLOSED_FRAME_CAP",
+                },
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "ordinary": {
+                "mode": "uid-negative",
+                "uid": [1000] * 3,
+                "socket": "CLOSED_AT_ACCEPT",
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "adversary": {
+                "mode": "uid-negative",
+                "uid": [1012] * 3,
+                "socket": "CLOSED_AT_ACCEPT",
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "complete": {
+                "mode": "complete-keyed",
+                "posts": 1,
+                "signed": "VERIFIED",
+                "time": "PROBED",
+                "journal": "SENT",
+                "audit": "VERIFIED",
+                "forbidden_uids": [1000, 1012],
+                "canary": "ABSENT",
+            },
+        }
     if _role_canonical(report) != _role_canonical(expected):
         return failure
     steps = result.get("steps")
@@ -12556,7 +11627,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             counts["role_inputs"],
             metadata=job.root_control == "sbox-installed-metadata",
             gate_read=job.root_control == "sbox-installed-gate-read",
-            adv12=job.root_control == "sbox-installed-adv12",
+            gate_write=job.root_control == "sbox-installed-gate-write",
         )
     )
     if not removed:
@@ -12586,12 +11657,12 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 if job.root_control == BRAIN_CLI_NATIVE_CASE
                 else "NATIVE_RELEASE_PARTIAL_HOLD_COMPONENT_ONLY"
                 if job.root_control == RELEASE_NATIVE_CASE
+                else "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY"
+                if job.root_control == "sbox-installed-gate-write"
                 else "NATIVE_GATE_READ_PREREQUISITE_ONLY"
                 if job.root_control == "sbox-installed-gate-read"
                 else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-metadata"
-                else "INSTALLED_ARM_ADV12_COMPONENT_ONLY"
-                if job.root_control == "sbox-installed-adv12"
                 else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
             ),
             "findings": findings,
@@ -12624,12 +11695,12 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "cli-installed",
         "core-trade",
         "core-trade-portal",
-        "sbox-installed-adv12",
         RELEASE_NATIVE_CASE,
         BRAIN_CLI_NATIVE_CASE,
         BRAIN_CLI_APPROVED_NATIVE_CASE,
         BRAIN_COMPOSED_NATIVE_CASE,
         BRAIN_SIGNIN_TTL_NATIVE_CASE,
+        "sbox-installed-gate-write",
     }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default(job.target)
@@ -12727,7 +11798,6 @@ def _parser() -> argparse.ArgumentParser:
             "cli-installed",
             "core-trade",
             "core-trade-portal",
-            "sbox-installed-adv12",
             "si9b-prepare",
             "si9b-observe",
             "si9b-retire",
@@ -12737,6 +11807,7 @@ def _parser() -> argparse.ArgumentParser:
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
             BRAIN_SIGNIN_TTL_NATIVE_CASE,
+            "sbox-installed-gate-write",
         ),
         default="",
     )
@@ -12773,42 +11844,26 @@ def _parser() -> argparse.ArgumentParser:
     for name in ("router-inner", "router-clean", "router-role-inner"):
         router_side = commands.add_parser(name, help=argparse.SUPPRESS)
         router_side.add_argument("--run", required=True)
-    retire = commands.add_parser(
-        "router-role-retire",
-        help="governed disposition of the retained d856 ADV-12 layout (Root-ACKed census only)",
-    )
-    retire.add_argument("--phase", choices=("census", "retire"), required=True)
-    retire.add_argument("--run", choices=(_RETIRE_RUN,), required=True)
-    retire.add_argument("--evidence", type=Path, required=True)
-    retire.add_argument(
-        "--census-sha256",
-        default=None,
-        help=f"phase retire: the census sha256 named by Root's own {_RETIRE_ACK}",
-    )
-    incident = commands.add_parser(
-        "router-cli-incident-retire",
-        help="fresh census and Root-ACKed retirement of only the retained 81dd CLI test2 incident",
-    )
-    incident.add_argument("--phase", choices=("census", "retire"), required=True)
-    incident.add_argument("--evidence", type=Path, required=True)
-    incident.add_argument("--root-ack", type=Path, default=None)
+        if name == "router-clean":
+            router_side.add_argument("--owner-pgid", type=int)
+            router_side.add_argument("--owner-start", type=int)
+            router_side.add_argument("--job-sha256", default="")
     return parser
 
 
 # The subcommands that run on the router itself (started by the laptop's remote commands only).
 ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
     "router-inner": lambda args: router_inner_main(args.run),
-    "router-clean": lambda args: router_clean_main(args.run),
+    "router-clean": lambda args: router_clean_main(
+        args.run,
+        expected_owner=(
+            {"pgid": args.owner_pgid, "leader_start": args.owner_start}
+            if args.owner_pgid is not None or args.owner_start is not None or args.job_sha256
+            else None
+        ),
+        expected_job_sha256=args.job_sha256,
+    ),
     "router-role-inner": lambda args: router_role_inner_main(args.run),
-}
-# Laptop subcommands without a label (no gate run of their own).
-_LAPTOP_UNLABELLED: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
-    "router-role-retire": lambda args: router_role_retire_main(
-        args.phase, args.run, args.evidence, args.census_sha256
-    ),
-    "router-cli-incident-retire": lambda args: router_cli_incident_retire_main(
-        args.phase, args.evidence, args.root_ack
-    ),
 }
 
 
@@ -12820,7 +11875,7 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "inner":
         args.rest = _rest(args.rest)
         return inner_main(args)
-    handler = ROUTER_SIDE.get(args.command) or _LAPTOP_UNLABELLED.get(args.command)
+    handler = ROUTER_SIDE.get(args.command)
     if handler is not None:
         return handler(args)
     if args.command == "image":
@@ -12937,6 +11992,322 @@ def _cli_control_module() -> Any:  # noqa: ANN401 - protected dynamically loaded
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
+E18_TEST: Final = "tests/integration/service/test_socket_linux.py"
+E18_NODE: Final = E18_TEST + "::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+E18_WRAPPER_HEAD_FIELDS: Final = 5
+E18_INPUT_MOUNT: Final = "/run/si5-e18-input"
+E18_PREFIX: Final = "/run/si5-e18-tool-fixture"
+
+
+def _e18_selected(args: Sequence[str]) -> bool:
+    """Resource preparation only; never a change to collection, scope or acceptance."""
+    paths: list[str] = []
+    value = False
+    for argument in args:
+        if value:
+            value = False
+        elif argument in ROUTER_PYTEST_VALUED:
+            value = True
+        elif argument.startswith("tests"):
+            paths.append(argument.rstrip("/"))
+    return not paths or any(
+        path == E18_NODE
+        or ("::" not in path and (path == E18_TEST or E18_TEST.startswith(path + "/")))
+        for path in paths
+    )
+
+
+def _e18_courier(staging: Path, pack: Path, arch: str) -> dict[str, Any]:
+    """Current governed source plus exact locked public wheel DATA, no cache execution."""
+    source, packed = _role_pack_inputs(pack)
+    manifest = json.loads(source["deps/lock-manifest.json"])
+    packages = manifest["locks"]["deps/locks/core.lock"]
+    rows = [
+        wheel
+        for package in packages
+        for wheel in package["wheels"]
+        if wheel["arch"] in {arch, "any"}
+    ]
+    if len(rows) != len(packages):
+        raise InfraError("E18 exact Core wheel architecture closure refused")
+    directory = _root_role_cache() / "p5-e18-native-uid-proof-20261126/core-wheels" / arch
+    wheels: dict[str, bytes] = {}
+    for row in rows:
+        name = row["wheel"]
+        if "/" in name or "\\" in name or not name.endswith(".whl"):
+            raise InfraError("E18 fixed wheel name refused")
+        data = _role_host_artifact(directory / name, 32 * 1024 * 1024)
+        if (
+            hashlib.sha256(data).hexdigest() != row["sha256"]
+            or ("--hash=sha256:" + row["sha256"]).encode("ascii")
+            not in source["deps/locks/core.lock"]
+        ):
+            raise InfraError("E18 approved locked wheel bytes unavailable")
+        wheels[name] = data
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as output,
+        gzip.GzipFile(fileobj=output, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w") as archive,
+    ):
+        files = {
+            **{"source/" + name: data for name, data in source.items()},
+            **{"wheels/" + name: data for name, data in wheels.items()},
+            "job.json": packed[ROUTER_JOB],
+        }
+        for name, data in sorted(files.items()):
+            archive.addfile(_tar_member(name, size=len(data)), io.BytesIO(data))
+    digest = _sha256_of(payload)
+    (staging / "payload.sha256").write_text(digest + "\n", encoding="utf-8")
+    evidence = {
+        "purpose": "original C4/E18 input custody only, not native or phase acceptance",
+        "sha256": digest,
+        "arch": arch,
+        "source_pack_sha256": _sha256_of(pack),
+        "core_lock_sha256": hashlib.sha256(source["deps/locks/core.lock"]).hexdigest(),
+        "wheels": {row["wheel"]: row["sha256"] for row in rows},
+    }
+    _write_json(staging / "inputs.json", evidence)
+    return evidence
+
+
+def _e18_docker_spec(spec: ContainerSpec, log: Path) -> ContainerSpec:
+    if (
+        len(spec.command) < E18_WRAPPER_HEAD_FIELDS
+        or spec.command[2] != f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}"
+    ):
+        return spec
+    original = spec.command[5:]
+    if "pytest" not in original:
+        return spec
+    tail = original[original.index("pytest") + 1 :]
+    if not _e18_selected(tail):
+        return spec
+    staging = log.parent / (log.stem + "-e18-inputs")
+    staging.mkdir()
+    pack = staging / ROUTER_PACK
+    write_pack(ROOT, snapshot_files(ROOT), pack, {"purpose": "e18-docker-source"})
+    _e18_courier(staging, pack, "x86_64")
+    return replace(
+        spec,
+        mounts=(
+            *spec.mounts,
+            Mount(target=E18_INPUT_MOUNT, source=str(staging), kind="bind", readonly=True),
+        ),
+    )
+
+
+def _e18_module() -> ModuleType:
+    # Both callers load these exact bytes from the official readonly/captured source first.
+    return sys.modules["_governed_e18_control"]
+
+
+def _e18_stale_prefix(expected_run: str) -> bool:
+    prefix = Path(E18_PREFIX)
+    if not prefix.exists() and not prefix.is_symlink():
+        return False
+    meta = prefix.lstat()
+    if (
+        not expected_run
+        or not stat.S_ISDIR(meta.st_mode)
+        or (meta.st_uid, meta.st_gid) != (0, 0)
+        or meta.st_mode & 0o022
+    ):
+        raise InfraError("E18 foreign or active input prefix refused")
+    owner = json.loads(_e18_module()._role_source_data(prefix / "owner.json"))  # noqa: SLF001 -- Existing protected Root resource reader.
+    if owner != {"format": "si5-e18-inputs.v1", "run": expected_run}:
+        raise InfraError("E18 prefix does not belong to the retired run")
+    # Caller holds RouterLock after its original real process-group retirement proof.
+    return _remove_entry(prefix)
+
+
+_E18_INPUT_BOOTSTRAP: Final = r"""
+import hashlib, importlib.util, io, os, re, stat, sys, tarfile
+from pathlib import Path
+run, expected, operation = sys.argv[1:]
+if (
+    re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run) is None
+    or re.fullmatch(r"[0-9a-f]{64}", expected) is None
+    or operation not in {"start", "clean"}
+):
+    raise SystemExit("E18_FIXED_INPUT_REFUSED")
+path = Path('/run') / ('si5-e18-input-' + run + '.tar.gz')
+fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+try:
+    before = os.fstat(fd)
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or (before.st_uid, before.st_gid) != (0,0)
+        or before.st_nlink != 1
+        or before.st_mode & 0o022
+        or not 0 < before.st_size <= 512*1024*1024
+    ):
+        raise SystemExit("E18_ROOT_INPUT_REFUSED")
+    os.fchmod(fd,0o600)
+    with os.fdopen(os.dup(fd),'rb') as stream:
+        raw = stream.read(before.st_size+1)
+    current = os.fstat(fd)
+    named = path.lstat()
+    if (
+        len(raw) != before.st_size
+        or (
+            before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns
+        ) != (
+            current.st_dev,current.st_ino,current.st_size,current.st_mtime_ns
+        )
+        or (current.st_dev,current.st_ino) != (named.st_dev,named.st_ino)
+        or hashlib.sha256(raw).hexdigest() != expected
+    ):
+        raise SystemExit("E18_CAPTURE_CHANGED")
+    with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:
+        member = archive.getmember('source/scripts/linux_si9_root_control.py')
+        if not member.isfile() or member.size > 32*1024*1024:
+            raise SystemExit("E18_HELPER_REFUSED")
+        with archive.extractfile(member) as stream:
+            helper = stream.read(member.size+1)
+    def load(name,data,file):
+        import types
+        module=types.ModuleType(name)
+        module.__file__=file
+        sys.modules[name]=module
+        exec(compile(data,file,'exec'),module.__dict__)
+        return module
+    root='/run/si5-e18-tool-fixture/inputs/code/'
+    control=load('_governed_e18_control',helper,root+'scripts/linux_si9_root_control.py')
+    source,wheels,job=control.e18_courier(raw)
+    gate=load('_governed_e18_gate',source['scripts/linux_gate.py'],root+'scripts/linux_gate.py')
+    if operation == 'start':
+        code=gate.router_inner_main(run,e18_inputs=(source,wheels,job))
+    else:
+        code=gate.router_clean_main(run,e18=True)
+        if code == 0:
+            now=path.lstat()
+            if (now.st_dev,now.st_ino) != (before.st_dev,before.st_ino):
+                raise SystemExit("E18_INPUT_RETIREMENT_REFUSED")
+            path.unlink()
+    raise SystemExit(code)
+finally:
+    os.close(fd)
+"""
+
+
+def _e18_command(run: str, digest: str, operation: str, mode: str = "pytest") -> str:
+    validate_run(run)
+    if re.fullmatch(r"[0-9a-f]{64}", digest) is None or operation not in {"start", "clean"}:
+        raise UsageError("E18 fixed input binding refused")
+    argv = [ROUTER_PYTHON, "-I", "-S", "-B", "-c", _E18_INPUT_BOOTSTRAP, run, digest, operation]
+    if operation == "start":
+        if mode not in ROUTER_BUDGETS:
+            raise UsageError("E18 unknown existing router mode")
+        argv = [
+            "timeout",
+            "-k",
+            str(ROUTER_KILL_GRACE_S),
+            str(ROUTER_BUDGETS[mode]),
+            *ROUTER_IONICE,
+            "nice",
+            "-n",
+            str(ROUTER_NICE),
+            *argv,
+        ]
+    return "exec " + shlex.join(argv)
+
+
+def _loaded_job(
+    document: object, path: Path = Path("<captured E18 job>")
+) -> tuple[RouterJob, int, str]:
+    if not isinstance(document, dict) or document.get("schema") != ROUTER_JOB_SCHEMA:
+        raise UsageError(f"{path} is not a {ROUTER_JOB_SCHEMA} document")
+    args, files = document.get("args"), document.get("files")
+    if not isinstance(args, list) or type(files) is not int or files < 1:
+        raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
+    root_control = document.get("root_control", "")
+    if not isinstance(root_control, str):
+        raise UsageError("invalid Root control")
+    target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
+    acceptance = document.get("si9b_acceptance_json", "")
+    if type(acceptance) is not str:
+        raise UsageError("invalid si9b acceptance field")
+    job = RouterJob(
+        str(document.get("mode")),
+        str(document.get("leg")),
+        tuple(args),
+        root_control,
+        target,
+        acceptance,
+        document.get("si9b_derivative_json", ""),
+    )
+    return job, files, validate_venv_key(str(document.get("venv")))
+
+
+# One closed cleanup before any native program starts. Uploaded bytes are never consumed here.
+_E18_PRESTART_CLEAN: Final = r"""
+import os, re, stat, sys
+run = sys.argv[1]
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run) is None:
+    raise SystemExit("E18_PRESTART_RUN_REFUSED")
+if os.getresuid() != (0,0,0) or os.getresgid() != (0,0,0):
+    raise SystemExit("E18_PRESTART_ROOT_REFUSED")
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+fds = []
+try:
+    parent = os.open('/run', flags)
+    fds.append(parent)
+    info = os.fstat(parent)
+    if (info.st_uid,info.st_gid) != (0,0) or info.st_mode & 0o022:
+        raise SystemExit("E18_PRESTART_PARENT_REFUSED")
+    leaf = 'si5-e18-input-' + run + '.tar.gz'
+    try:
+        fd = os.open(leaf, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     dir_fd=parent)
+    except FileNotFoundError:
+        pass
+    else:
+        fds.append(fd)
+        info = os.fstat(fd)
+        named = os.stat(leaf,dir_fd=parent,follow_symlinks=False)
+        if (not stat.S_ISREG(info.st_mode) or (info.st_uid,info.st_gid) != (0,0)
+                or info.st_nlink != 1 or info.st_mode & 0o022
+                or (info.st_dev,info.st_ino) != (named.st_dev,named.st_ino)):
+            raise SystemExit("E18_PRESTART_INPUT_REFUSED")
+        os.unlink(leaf,dir_fd=parent)
+    # The courier is attempted BEFORE the snapshot upload, so this owned run must be empty.
+    # Held parents/no-follow and rmdir refuse links, replacements and unexpected contents.
+    data = os.open('/data', flags)
+    fds.append(data)
+    runs = os.open('test-runs', flags, dir_fd=data)
+    fds.append(runs)
+    try:
+        directory = os.open(run, flags, dir_fd=runs)
+    except FileNotFoundError:
+        pass
+    else:
+        fds.append(directory)
+        info = os.fstat(directory)
+        named = os.stat(run,dir_fd=runs,follow_symlinks=False)
+        if ((info.st_uid,info.st_gid,stat.S_IMODE(info.st_mode)) != (1000,1000,0o700)
+                or (info.st_dev,info.st_ino) != (named.st_dev,named.st_ino)):
+            raise SystemExit("E18_PRESTART_DIRECTORY_REFUSED")
+        os.rmdir(run,dir_fd=runs)
+finally:
+    # Ambiguous numeric closes are never retried; attempt every independently owned FD.
+    failure = None
+    for fd in reversed(fds):
+        try:
+            os.close(fd)
+        except OSError as error:
+            failure = failure or error
+    if failure is not None:
+        raise failure
+"""
+
+
+def _e18_prestart_clean_command(run: str) -> str:
+    """Exact Root courier leaf plus empty owned run only; no uploaded code or new public API."""
+    validate_run(run)
+    return "exec " + shlex.join((ROUTER_PYTHON, "-I", "-S", "-B", "-c", _E18_PRESTART_CLEAN, run))
 
 
 if __name__ == "__main__":

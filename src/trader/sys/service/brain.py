@@ -55,6 +55,7 @@ from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader.sys.service.brain_status_listener import BrainStatusListener
+from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
@@ -485,6 +486,18 @@ class BrainService:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._packs = packs
+        self.order_authorities = (
+            None
+            if packs is None
+            else BrainOrderAuthorities(
+                journal,
+                packs,
+                runtime.clock,
+                runtime._specs,  # noqa: SLF001 -- The same actual runtime's provider schema modes.
+            )
+        )
+        if self.order_authorities is not None:
+            runtime.bind_order_decision_consumer(self.order_authorities.observe_result)
         self.admin = admin
         self._settings_file = settings_file
         self._status_listener = status_listener
@@ -689,6 +702,8 @@ class BrainService:
                 await self._cycle.close()
             await self.runtime.close()
         finally:
+            if self.order_authorities is not None:
+                self.order_authorities.close()
             try:
                 await self.server.close()
             finally:

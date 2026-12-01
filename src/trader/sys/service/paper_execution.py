@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from fractions import Fraction
 from functools import partial
 from typing import TYPE_CHECKING, Never
 
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+from trader.adapters.paper.market import PaperMarketUnavailableError
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
 from trader.config.keys import (
     EXEC_REPORT_WAIT_MS,
@@ -27,20 +29,25 @@ from trader.risk.engine import retry_observation
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
-from trader.sys.service import paper_inputs
+from trader.sys.service import paper_entry_cancel, paper_inputs
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
+    NativePaperPrimaryReceiver,
 )
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_machine import TERMINAL, EffectKind, PendingOp
+from trader_domain.guard_wire import GateOrigin
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -57,8 +64,10 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
+    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.venues import InstrumentKey
 
@@ -139,6 +148,18 @@ class _NativeUncertainty:
         return estimate.uncertainty_ns if estimate.usable_for_signing else None
 
 
+def _closed_opening_quantities(
+    cut: PaperFinancialCut,
+) -> dict[tuple[InstrumentKey, DispatchKey, str], Fraction]:
+    """Filled quantity attributed to each original admission by settled native roundtrips."""
+    closed: dict[tuple[InstrumentKey, DispatchKey, str], Fraction] = {}
+    for trade in cut.completed_roundtrips or ():
+        for leg in trade.opening_legs:
+            identity = (trade.key, leg.dispatch_key, leg.client_order_id)
+            closed[identity] = closed.get(identity, Fraction(0)) + Fraction(leg.quantity)
+    return closed
+
+
 class _NativeOccupancy:
     def __init__(self, owner: NativePaperExecution, records: NativePaperOrderRecords) -> None:
         self._owner = weakref.ref(owner)
@@ -149,25 +170,80 @@ class _NativeOccupancy:
         if owner is None:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_OWNER_RETIRED")
         owner._current(retiring=True)  # noqa: SLF001 -- Same loop; retiring allowed.
+        repository = owner._repository  # noqa: SLF001 -- Original execution owner and financial FULL.
+        coordinate = repository._financial_coordinate()  # noqa: SLF001
+        cut, _ = repository._source.economic_source.validated_originals()  # noqa: SLF001
+        closed = _closed_opening_quantities(cut)
+
         owners: dict[InstrumentKey, IntentOrigin] = {}
+        primary: set[tuple[InstrumentKey, str]] = set()
+        protected: set[tuple[InstrumentKey, str]] = set()
         for key in self._records.load_keys():
-            # Margin/leverage settings have no order or position to occupy the symbol.
-            if key.purpose in (DispatchPurpose.SETTING_MARGIN, DispatchPurpose.SETTING_LEVERAGE):
+            if key.purpose in (
+                DispatchPurpose.SETTING_MARGIN,
+                DispatchPurpose.SETTING_LEVERAGE,
+                DispatchPurpose.CANCEL_ENTRY,
+            ):
                 continue
             row = self._records.record(key)
-            if row is None:
+            if row is None or row.key != key:
                 raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RECORD_REQUIRED")
+            lineage = (row.instrument, key.intent_id)
+            if row.origin is GateOrigin.SYSTEM:
+                if (
+                    key.purpose is DispatchPurpose.PRIMARY
+                    or row.trade_id != "trd_" + key.intent_id.removeprefix("ti_")
+                    or self._records.dispatch_state(key) not in {"OUTCOME", "NOT_SENT"}
+                ):
+                    raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CONFLICT")
+                protected.add(lineage)
+                continue
+            if key.purpose is DispatchPurpose.PRIMARY:
+                primary.add(lineage)
+                order = self._records.order(key)
+                if (
+                    cut.completed_roundtrips is not None
+                    and order is not None
+                    and order.key == row.instrument
+                    and order.scope == row.scope
+                    and order.client_id == row.client_id
+                    and order.state in TERMINAL
+                    and order.pending_op is PendingOp.NONE
+                    and Fraction(order.cumulative_quantity)
+                    == closed.get((row.instrument, key, row.client_id), Fraction(0))
+                ):
+                    continue
             previous = owners.get(row.instrument)
             origin = IntentOrigin(row.origin.value)
             if previous is not None and previous is not origin:
                 raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CONFLICT")
             owners[row.instrument] = origin
+        exposed = {
+            engine.profile.key
+            for state in cut.states
+            for engine in state.engines
+            if engine.quantity != 0
+            or any(
+                not order.request.reduce_only
+                and order.status in (OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED)
+                for order in engine.orders
+            )
+        }
+        if not protected <= primary or not exposed <= owners.keys():
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CONFLICT")
+        if repository._financial_coordinate() != coordinate:  # noqa: SLF001
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_CHANGED")
         return OccupiedInstruments(owners)
 
 
 def _task_finished(task: asyncio.Task[object]) -> None:
     if not task.cancelled():
         task.exception()
+
+
+def _entry_origin_allowed(origin: object) -> bool:
+    """Retain the actual caller-origin boundary without typed-enum exhaustiveness."""
+    return origin in (IntentOrigin.MANUAL, IntentOrigin.AI)
 
 
 class NativePaperExecution:
@@ -210,7 +286,8 @@ class NativePaperExecution:
         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
         self._loop = asyncio.get_running_loop()
         self._clock, self._keys = parts.clock, parts.keys
-        self._wait_ns = _registered(parts.settings, EXEC_REPORT_WAIT_MS.name) * NS_PER_MS
+        report_wait = _registered(parts.settings, EXEC_REPORT_WAIT_MS.name)
+        self._wait_ns = paper_processing_wait_ms(report_wait) * NS_PER_MS
         self._facts_max_age_ns = observation_facts_max_age_ns(parts.settings)
         self._lock = asyncio.Lock()
         self._wake = asyncio.Event()
@@ -298,7 +375,7 @@ class NativePaperExecution:
                 raise NativePaperExecutionUnavailable(
                     "PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED"
                 )
-            self._recovery = self._loop.create_task(self._engine.resume())
+            self._recovery = self._loop.create_task(self._recover_orders())
             self._requests.add(self._recovery)
             self._recovery.add_done_callback(_task_finished)
         elif self._recovery not in self._requests:
@@ -308,6 +385,39 @@ class NativePaperExecution:
         await asyncio.shield(recovery)
         self._current()
         self._requests.discard(recovery)
+
+    async def _recover_orders(self) -> tuple[ExecutionReport, ...]:
+        """Drain real durable effects before the original closed-obligations/S9 check."""
+        reports = await self._engine.resume()
+        self._current()
+        deadline = self._clock.monotonic_ns() + self._wait_ns
+        debts = await self._records.pending_primary_effects(deadline_ns=deadline)
+        self._current()
+        if not debts:
+            return reports
+        # The observed fill owns the debt. No delivery, approval, fill or
+        # completion is supplied by this caller; each parent is replayed once.
+        protected: set[DispatchKey] = set()
+        for debt in debts:
+            if debt.dispatch_key in protected or not any(
+                effect.kind is EffectKind.PROTECT_FILL for effect in debt.effects
+            ):
+                continue
+            await self._runtime.require_native_protection().recover_primary(
+                debt.publication_id, debt.event_ordinal, deadline_ns=deadline
+            )
+            self._current()
+            protected.add(debt.dispatch_key)
+        # One genuine query per PRIMARY key closes the original whole debts
+        # through the original atomic publisher. HELD still blocks the real S9
+        # Source gate; this caller never manufactures READY.
+        receiver = NativePaperPrimaryReceiver(self._runtime)
+        for key in await receiver.open(deadline_ns=deadline):
+            await receiver.verify(key)
+            self._current()
+        await receiver.finish()
+        self._current()
+        return reports
 
     async def start(self) -> None:
         self._current()
@@ -430,13 +540,26 @@ class NativePaperExecution:
                     continue
                 try:
                     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
-                except (NativePaperFinancialUnavailableError, TimeoutError) as failure:
+                except (
+                    NativePaperFinancialUnavailableError,
+                    PaperMarketUnavailableError,
+                    TimeoutError,
+                ) as failure:
                     self._last_error = failure
                 except BaseException as failure:
                     self._last_error = failure
                     raise
 
     async def _observe_market(self, deadline_ns: int) -> None:
+        # A closed market gate cancels already-working zero-fill entries before
+        # any new observation/entry. A missing book must not block its own exit.
+        await paper_entry_cancel.cancel_closed_entries(
+            self._records, self._financial, self._hub, deadline_ns=deadline_ns
+        )
+        if any(not self._hub.view.verdict(key.symbol).gate_open for key in self._keys):
+            # The actual Hub NoTrade remains visible to Risk. No matching frame,
+            # financial observation or fresh coordinate exists while the gate is closed.
+            return
         dirty = self._dirty
         snapshot = self._repository.machine_snapshot()
         if not snapshot.orders and not snapshot.dispatches and not snapshot.dispatch_states:
@@ -470,7 +593,7 @@ class NativePaperExecution:
             not self._started
             or type(intent) is not TradeIntent
             or intent.book is not RiskBook.PAPER
-            or intent.origin is not IntentOrigin.MANUAL
+            or not _entry_origin_allowed(intent.origin)
             or intent.action not in NEW_TRADE_ACTIONS
             or intent.instrument_key not in self._keys
             or type(deadline_ns) is not int
@@ -519,7 +642,18 @@ class NativePaperExecution:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_REQUIRED")
         return await self._retain(self._submit(intent, deadline_ns))
 
+    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+        self._admit(intent, deadline_ns)
+        if intent.origin is not IntentOrigin.AI:
+            raise NativePaperExecutionUnavailable("PAPER_TOOL_AI_ORIGIN_REQUIRED")
+        return await self._retain(self._submit_result(intent, deadline_ns))
+
     async def _submit(self, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:
+        return (await self._submit_result(intent, deadline_ns)).report
+
+    async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
+        from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
+
         async with self._lock:
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
@@ -536,7 +670,10 @@ class NativePaperExecution:
                 # market observation (the same production step), not the facts of the
                 # start-of-submit observation; every limit is unchanged.
                 await self._observe_market(deadline_ns)
-                return await self._engine.submit(intent, deadline_ns=deadline_ns)
+                report = await self._engine.submit(intent, deadline_ns=deadline_ns)
+                final = self._intake.latest(intent)
+                verdict = None if final is None or final.answer is None else final.answer.verdict
+                return ToolSubmission(verdict, report)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         self._admit(intent, deadline_ns)

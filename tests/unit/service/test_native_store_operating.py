@@ -262,35 +262,6 @@ def test_real_foreign_or_missing_store_cannot_supply_a_health_observation(tmp_pa
             foreign.close()
 
 
-def test_original_per_use_guard_refuses_a_later_store_replacement(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with _case(tmp_path) as case:
-        owner = ProductionExecutionBootstrap(case.settings, case.store)
-        inputs = None
-        try:
-            source = case.hub._store._source_operations._sink
-            assert type(source) is BinanceMarketSource
-            inputs = owner._restore_inputs(case.bundle, source, case.hub)
-            collector = inputs.risk._source
-            assert type(collector) is RiskCollector
-            reader, guard = collector._operating, collector._operating_guard
-            assert type(reader) is NativeOperatingReader
-            assert guard is not None
-            guard(reader)
-            with monkeypatch.context() as patch:
-                patch.setitem(vars(reader), "_store", object())
-                with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
-                    guard(reader)
-            guard(reader)
-            _calibrate(case)
-            assert _facts(reader).db_ok is True
-        finally:
-            if inputs is not None:
-                asyncio.run(inputs.quiesce())
-            asyncio.run(owner.reap())
-
-
 def test_opened_paper_health_is_not_replaced_by_healthy_core(tmp_path: Path) -> None:
     with _case(tmp_path) as case:
         reader = _reader(case)

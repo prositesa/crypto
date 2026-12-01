@@ -60,9 +60,6 @@ def _module(name: str) -> ModuleType:
 class _RuntimeMetadata:
     key: object
 
-    def check(self) -> None:
-        """Compatibility shim; actual lifetime checks live on the runtime."""
-
 
 def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:
     """Current actual runtime fields consumed by preparation and physical cleanup."""
@@ -276,6 +273,14 @@ def _runtime_capture(
     return runtime, metadata, storage, clock, wait, (), publisher, configured
 
 
+def _runtime_processing_wait_ms(runtime: object) -> int:
+    """The original PAPER owner's processing window, separate from journal metadata."""
+    wait = getattr(runtime, "_processing_read_wait", None)
+    if type(wait) is not int or wait <= 0:
+        raise InvalidCommit("PAPER_PREPARATION_PROCESSING_WAIT_REQUIRED")
+    return wait
+
+
 def _prepared_retained_receipt(
     repository: NativePaperRiskRepository, original: TradeIntent
 ) -> tuple[DecisionReceipt, object]:
@@ -313,14 +318,15 @@ async def _prepare_native_paper_entry(
     original = _model(TradeIntent, intent)
     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
         raise InvalidCommit("PAPER_PREPARATION_PAPER_ENTRY_REQUIRED")
-    runtime, metadata, storage, clock, wait, pins, publisher, configured = _runtime_capture(
-        repository
+    runtime, metadata, storage, clock, _registered_wait, pins, publisher, configured = (
+        _runtime_capture(repository)
     )
-    deadline = clock.monotonic_ns() + wait * 1_000_000
+    processing_wait = _runtime_processing_wait_ms(runtime)
+    deadline = clock.monotonic_ns() + processing_wait * 1_000_000
     backend, writer = repository._store, repository._store._writer
     configuration, controller = repository._configuration, repository._clock_controller
     task = _prepared_original_task()
-    async with asyncio.timeout(wait / 1000) as observation:
+    async with asyncio.timeout(processing_wait / 1000) as observation:
         async with repository.admission(RiskBook.PAPER):
             if runtime.require_configuration_store() is not storage.get("_store"):
                 raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")
@@ -375,16 +381,10 @@ def _prepared_capture(entry: NativePaperPreparedEntry) -> _Capture:
     return entry._capture()
 
 
-_PUBLISHER_CHECK = NativePaperPublisher.check
-
-
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _EntryPlanMetadata:
     take: Callable[..., Any]
     check_stage: Callable[..., Any]
-
-    def check(self) -> None:
-        """Compatibility shim for remaining plan consumers."""
 
 
 def _entry_plan_metadata() -> _EntryPlanMetadata:
@@ -393,11 +393,6 @@ def _entry_plan_metadata() -> _EntryPlanMetadata:
         module._take_native_paper_entry_stage,
         module._check_native_paper_entry_stage,
     )
-
-
-def _complete_paper_entry_plan_metadata() -> _EntryPlanMetadata:
-    """Plain compatibility accessor for an older plan EOF consumer."""
-    return _entry_plan_metadata()
 
 
 @dataclass(frozen=True, slots=True)
@@ -530,11 +525,3 @@ def _finish_native_paper_entry(loan: object) -> None:
 
 def _entry_plan_data_type() -> type[_EntryPlanData]:
     return _EntryPlanData
-
-
-def _entry_plan_metadata_type() -> type[_EntryPlanMetadata]:
-    return _EntryPlanMetadata
-
-
-def _entry_loan_type() -> type[_EntryLoan]:
-    return _EntryLoan

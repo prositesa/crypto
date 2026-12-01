@@ -65,7 +65,11 @@ def test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs(
             # The $1 adverse mark is already in E_v, so it is not charged twice.
             stress = Fraction(199495, 10000) + Fraction(12, 100) - 1
             assert Fraction(venue.open_at_risk_usd) == stress
-            assert venue.headroom_daily_usd == D("19979.88")
+            # No close has realized a loss. Daily has its own closed-net basis;
+            # marked drawdown still includes the actual current equity decrease.
+            assert venue.realized_day_net_usd == 0
+            assert Fraction(venue.headroom_daily_usd) == Fraction(20000) - stress
+            assert venue.headroom_drawdown_usd == D("24979.88")
             assert not guard.live_on
             assert not venue.unrestored
             assert guard.consent_id is None

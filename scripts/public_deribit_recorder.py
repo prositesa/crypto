@@ -11,15 +11,20 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import datetime as dt
 import email.utils
 import fcntl
-import importlib.util
+import gzip
+import hashlib
 import json
 import logging
 import math
 import os
+import re
 import signal
-import sys
+import stat
+import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -52,6 +57,120 @@ FLUSH_INTERVAL_S = 1.0
 AREA = "options/deribit"
 HEARTBEAT_ID = 2
 Record = dict[str, Any]
+
+# Own copies of the public_market_recorder.py helpers this worker uses (LIVE-DESIGN 11,
+# step L0): the worker no longer loads the recorder file at run time, so a recorder deploy
+# cannot change it without its own release and restart. test_public_journal_copies.py pins
+# each copy's AST to the recorder's.
+NAME = re.compile(r"[A-Za-z0-9_-]+\Z")
+FLOOR_EXTRA_BYTES = 20 * 10**9
+
+
+def now_ms() -> int:
+    # Raw host receive time for this standalone interim recorder, never a trading clock.
+    return time.time_ns() // 1_000_000  # noqa: TID251 -- Same interim recorder receive-time contract as tape_recorder.py.
+
+
+def monotonic_s() -> float:
+    return time.monotonic()  # noqa: TID251 -- Standalone public recorder pacing/reconnect timer, no execution deadline.
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def fsync_directory(folder: Path) -> None:
+    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def durable_directory(folder: Path) -> None:
+    """Create each directory only after its parent's link is durable, including retries."""
+    missing: list[Path] = []
+    anchor = folder
+    while True:
+        try:
+            mode = anchor.stat().st_mode
+        except FileNotFoundError:
+            missing.append(anchor)
+            anchor = anchor.parent
+        else:
+            if not stat.S_ISDIR(mode):
+                raise NotADirectoryError(anchor)
+            break
+    # The previous attempt may have created the anchor then failed its parent fsync.
+    fsync_directory(anchor.parent)
+    for child in reversed(missing):
+        try:
+            child.mkdir()
+        except FileExistsError:
+            if not child.is_dir():
+                raise
+        fsync_directory(child.parent)
+
+
+def publish_bytes(path: Path, body: bytes, *, replace: bool = False) -> None:
+    """Durable complete publication; an existing archive is never overwritten."""
+    durable_directory(path.parent)
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".publish-", delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(body)
+            handle.flush()
+            os.fsync(handle.fileno())
+        except BaseException:
+            handle.close()
+            temporary.unlink()
+            raise
+    try:
+        if temporary.read_bytes() != body:
+            raise OSError("publication read-back differs")
+        if replace:
+            temporary.replace(path)
+        else:
+            try:
+                os.link(temporary, path)
+            except FileExistsError:
+                if path.is_symlink() or path.read_bytes() != body:
+                    raise OSError(f"existing publication differs: {path}") from None
+        fsync_directory(path.parent)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+class Journal:
+    """Compressed immutable batches; reserve refusal is visible, never eviction."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        durable_directory(root)
+
+    def publish(self, area: str, rows: list[dict[str, Any]]) -> int:
+        if not rows:
+            return 0
+        if any(NAME.fullmatch(part) is None for part in area.split("/")):
+            raise ValueError("invalid journal area")
+        stat = os.statvfs(self.root)
+        if stat.f_bavail * stat.f_frsize < stat.f_blocks * stat.f_frsize // 10 + FLOOR_EXTRA_BYTES:
+            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+        days: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            stamp = row["ts"]
+            if type(stamp) is not int or stamp < 0:
+                raise ValueError("integer nonnegative source timestamp required")
+            day = dt.datetime.fromtimestamp(stamp / 1000, dt.UTC).strftime("%Y-%m-%d")
+            days.setdefault(day, []).append(row)
+        for day, samples in days.items():
+            plain = b"".join(canonical(row) + b"\n" for row in samples)
+            packed = gzip.compress(plain, compresslevel=1, mtime=0)
+            if gzip.decompress(packed) != plain:
+                raise OSError("gzip read-back differs")
+            digest = hashlib.sha256(plain).hexdigest()
+            publish_bytes(self.root / area / day / f"{digest}.jsonl.gz", packed)
+        return len(rows)
 
 
 class Writer(Protocol):
@@ -108,7 +227,6 @@ class Buffer:
         self.changed = asyncio.Condition()
         self.flush_lock = asyncio.Lock()
         self.batch: list[Record] | None = None
-        self.failures = 0
 
     async def emit(self, row: Record) -> None:
         size = len(encoded(row))
@@ -144,7 +262,6 @@ class Buffer:
             try:
                 await self.flush()
             except OSError:
-                self.failures += 1
                 LOG.exception("durable publication paused; backlog retained, no history deleted")
                 backoff = min(MAX_BACKOFF_S, backoff * 2)
             else:
@@ -705,17 +822,8 @@ def main() -> int:
     args = parser.parse_args()
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
-    # Installed sibling only: shared Journal durability and the four approved clock helpers.
-    spec = importlib.util.spec_from_file_location(
-        "public_deribit_journal", Path(__file__).with_name("public_market_recorder.py")
-    )
-    if spec is None or spec.loader is None:
-        raise RuntimeError("installed public journal unavailable")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    clock = Clock(module.now_ms, module.monotonic_s)
-    writer = module.Journal(args.root)
+    clock = Clock(now_ms, monotonic_s)
+    writer = Journal(args.root)
 
     async def start() -> None:
         stop = asyncio.Event()

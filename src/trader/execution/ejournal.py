@@ -108,6 +108,7 @@ def safety_record(record: DispatchRecord) -> bool:
                 DispatchPurpose.PROTECT_TP,
                 DispatchPurpose.PROTECT_TRAIL,
                 DispatchPurpose.CANCEL_ENTRY,
+                DispatchPurpose.CLEANUP,
             }
         )
     )

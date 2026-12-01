@@ -514,7 +514,12 @@ class OwnedMarketController:
         # repair resolves its own matching previously closed association.
         fences = _compact_fences(market.fences)
         blocked = _index_blocked(fences, invocation.family, invocation.key)
-        if blocked:
+        # The invalidation receipt describes removed data. Publishing that receipt
+        # cannot reopen its instrument scope; a genuine later row repairs its symbol.
+        invalidates_instruments = invocation.family is _SourceFamily.INSTRUMENT and any(
+            type(patch) is _InvalidationUpdate for patch in delta.updates
+        )
+        if blocked and not invalidates_instruments:
             fences = _fence_step(
                 fences,
                 _MarketFence(

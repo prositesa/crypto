@@ -1,6 +1,11 @@
 """Free public Bybit/OKX liquidations beside the existing Binance/Kraken tape.
 
-Bybit covers its published linear and inverse contract streams. OKX explicitly
+Only USDT- and USDC-margined perpetual contracts are recorded
+(LIQ-PERPETUALS-ONLY-20261127): Bybit's linear perpetuals (its LinearFutures are not
+subscribed) and OKX's USDT- and USDC-margined swaps (its FUTURES, MARGIN and OPTION
+channels are not subscribed). Coin-margined (inverse) contracts are not recorded
+(COIN-M-REMOVED-20261127): no Bybit inverse stream, and coin-margined OKX swap rows
+are dropped before writing. OKX explicitly
 publishes only a subset of liquidations; neither reconnects nor this recorder can
 reconstruct events missed while disconnected. Raw payloads, receive timestamps,
 subscription observations and gaps remain available for honest downstream use.
@@ -12,16 +17,21 @@ import argparse
 import asyncio
 import base64
 import contextlib
+import datetime as dt
 import fcntl
-import importlib.util
+import gzip
+import hashlib
 import json
 import logging
 import os
 import re
 import signal
-import sys
+import stat
+import tempfile
+import time
 import urllib.error
 import urllib.parse
+import urllib.request
 from collections import deque
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import AbstractAsyncContextManager
@@ -36,8 +46,9 @@ LOG = logging.getLogger("public-liquidations")
 BYBIT_HTTP = "https://api.bybit.com/v5/market/instruments-info"
 BYBIT_WS = "wss://stream.bybit.com/v5/public/"
 OKX_WS = "wss://ws.okx.com/ws/v5/public"
-BYBIT_CATEGORIES = ("linear", "inverse")
-OKX_PRODUCTS = ("SWAP", "FUTURES", "MARGIN", "OPTION")
+BYBIT_CATEGORIES = ("linear",)
+OKX_PRODUCTS = ("SWAP",)
+OKX_SETTLEMENTS = ("USDT", "USDC")
 MAX_ARGS_BYTES = 21_000
 MAX_SYMBOLS = 20_000
 MAX_PAGES = 100
@@ -54,6 +65,135 @@ MAX_BACKOFF_S = 60.0
 REFUSAL_BACKOFF_S = 600.0
 SYMBOL = re.compile(r"[^\s./\\\x00-\x1f]{1,128}\Z")
 Record = dict[str, Any]
+
+# Own copies of the public_market_recorder.py helpers this worker uses (LIVE-DESIGN 11,
+# step L0): the worker no longer loads the recorder file at run time, so a recorder deploy
+# cannot change it without its own release and restart. test_public_journal_copies.py pins
+# each copy's AST to the recorder's. HOSTS keeps only the host this worker reads, and
+# PublicAPIRefusalError is the recorder's PublicRefusalError renamed so that it does not
+# collide with this worker's own subscription refusal below. PublicHTTP._get is the
+# recorder's closed-host GET.
+HOSTS = {
+    "bybit": "https://api.bybit.com",
+}
+NAME = re.compile(r"[A-Za-z0-9_-]+\Z")
+FLOOR_EXTRA_BYTES = 20 * 10**9
+
+
+def now_ms() -> int:
+    # Raw host receive time for this standalone interim recorder, never a trading clock.
+    return time.time_ns() // 1_000_000  # noqa: TID251 -- Same interim recorder receive-time contract as tape_recorder.py.
+
+
+def monotonic_s() -> float:
+    return time.monotonic()  # noqa: TID251 -- Standalone public recorder pacing/reconnect timer, no execution deadline.
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def fsync_directory(folder: Path) -> None:
+    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def durable_directory(folder: Path) -> None:
+    """Create each directory only after its parent's link is durable, including retries."""
+    missing: list[Path] = []
+    anchor = folder
+    while True:
+        try:
+            mode = anchor.stat().st_mode
+        except FileNotFoundError:
+            missing.append(anchor)
+            anchor = anchor.parent
+        else:
+            if not stat.S_ISDIR(mode):
+                raise NotADirectoryError(anchor)
+            break
+    # The previous attempt may have created the anchor then failed its parent fsync.
+    fsync_directory(anchor.parent)
+    for child in reversed(missing):
+        try:
+            child.mkdir()
+        except FileExistsError:
+            if not child.is_dir():
+                raise
+        fsync_directory(child.parent)
+
+
+def publish_bytes(path: Path, body: bytes, *, replace: bool = False) -> None:
+    """Durable complete publication; an existing archive is never overwritten."""
+    durable_directory(path.parent)
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".publish-", delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(body)
+            handle.flush()
+            os.fsync(handle.fileno())
+        except BaseException:
+            handle.close()
+            temporary.unlink()
+            raise
+    try:
+        if temporary.read_bytes() != body:
+            raise OSError("publication read-back differs")
+        if replace:
+            temporary.replace(path)
+        else:
+            try:
+                os.link(temporary, path)
+            except FileExistsError:
+                if path.is_symlink() or path.read_bytes() != body:
+                    raise OSError(f"existing publication differs: {path}") from None
+        fsync_directory(path.parent)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+class Journal:
+    """Compressed immutable batches; reserve refusal is visible, never eviction."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        durable_directory(root)
+
+    def publish(self, area: str, rows: list[dict[str, Any]]) -> int:
+        if not rows:
+            return 0
+        if any(NAME.fullmatch(part) is None for part in area.split("/")):
+            raise ValueError("invalid journal area")
+        stat = os.statvfs(self.root)
+        if stat.f_bavail * stat.f_frsize < stat.f_blocks * stat.f_frsize // 10 + FLOOR_EXTRA_BYTES:
+            raise OSError("disk free-space floor reached; recording paused, nothing deleted")
+        days: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            stamp = row["ts"]
+            if type(stamp) is not int or stamp < 0:
+                raise ValueError("integer nonnegative source timestamp required")
+            day = dt.datetime.fromtimestamp(stamp / 1000, dt.UTC).strftime("%Y-%m-%d")
+            days.setdefault(day, []).append(row)
+        for day, samples in days.items():
+            plain = b"".join(canonical(row) + b"\n" for row in samples)
+            packed = gzip.compress(plain, compresslevel=1, mtime=0)
+            if gzip.decompress(packed) != plain:
+                raise OSError("gzip read-back differs")
+            digest = hashlib.sha256(plain).hexdigest()
+            publish_bytes(self.root / area / day / f"{digest}.jsonl.gz", packed)
+        return len(rows)
+
+
+class PublicAPIRefusalError(ValueError):
+    """A public endpoint answered with a non-zero venue code (retCode/code) and its message."""
+
+    def __init__(self, code: object, message: object) -> None:
+        super().__init__(f"public API refused: {code}")
+        self.code = str(code)
+        self.message = str(message)
 
 
 class Writer(Protocol):
@@ -264,20 +404,38 @@ class PublicHTTP:
                     exc.close()
                 raise
 
+    # The recorder's closed-host GET (step L0 above), the transport main() passes as request.
+    @staticmethod
+    def _get(url: str) -> object:
+        if urllib.parse.urlsplit(url).scheme != "https" or urllib.parse.urlsplit(
+            url
+        ).netloc not in {urllib.parse.urlsplit(host).netloc for host in HOSTS.values()}:
+            raise ValueError("fixed public HTTPS host required")
+        request = urllib.request.Request(url, headers={"User-Agent": "trader-vps-public-data/1"})  # noqa: S310 -- Scheme and closed host set checked above.
+        with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310 -- Fixed public HTTPS host.
+            body = response.read(16 * 1024 * 1024 + 1)
+        if len(body) > 16 * 1024 * 1024:
+            raise ValueError("public response too large")
+        value: object = json.loads(body)
+        if isinstance(value, dict) and (
+            value.get("retCode", 0) != 0 or value.get("code", "0") != "0"
+        ):
+            code = value.get("retCode", value.get("code"))
+            raise PublicAPIRefusalError(code, value.get("retMsg", value.get("msg", "")))
+        return value
 
-def bybit_instrument(value: object, category: str) -> str | None:
+
+def bybit_instrument(value: object) -> str | None:
     row = mapping(value)
     symbol = row.get("symbol")
     if not isinstance(symbol, str) or SYMBOL.fullmatch(symbol) is None:
         raise ValueError("invalid public Bybit contract symbol")
     if row.get("status") != "Trading":
         return None
-    allowed = (
-        ("LinearPerpetual", "LinearFutures")
-        if category == "linear"
-        else ("InversePerpetual", "InverseFutures")
-    )
-    if row.get("contractType") not in allowed:
+    contract = row.get("contractType")
+    if contract == "LinearFutures":
+        return None  # Dated futures are not recorded (LIQ-PERPETUALS-ONLY-20261127).
+    if contract != "LinearPerpetual":
         raise ValueError("Bybit contract type differs from requested category")
     return symbol
 
@@ -294,7 +452,7 @@ async def bybit_catalogue(http: GET, category: str) -> list[str]:
         if result.get("category") != category:
             raise ValueError("Bybit public instrument category differs")
         for value in sequence(result.get("list")):
-            symbol = bybit_instrument(value, category)
+            symbol = bybit_instrument(value)
             if symbol is not None:
                 symbols.add(symbol)
             if len(symbols) > MAX_SYMBOLS:
@@ -353,30 +511,19 @@ def bybit_frame(spec: Subscription, frame: Record) -> list[int]:
     return timestamps
 
 
-def okx_detail(detail: Record, product: str) -> int:
-    if product in ("SWAP", "FUTURES"):
-        number(detail.get("bkPx"), positive=True)
-        number(detail.get("sz"), positive=True)
-        if detail.get("side") not in ("buy", "sell") or detail.get("posSide") not in (
-            "long",
-            "short",
-            "net",
-        ):
-            raise ValueError("OKX contract liquidation side and position side required")
-    elif product == "MARGIN":
-        number(detail.get("sz"), positive=True)
-        if not isinstance(detail.get("ccy"), str):
-            raise ValueError("OKX margin liquidation currency required")
-    for name in ("bkPx", "sz", "bkLoss"):
-        if detail.get(name) not in (None, ""):
-            positive = (name == "sz" and product in ("SWAP", "FUTURES", "MARGIN")) or (
-                name == "bkPx" and product in ("SWAP", "FUTURES")
-            )
-            number(detail[name], positive=positive)
-    if detail.get("side") not in (None, "", "buy", "sell"):
-        raise ValueError("invalid OKX liquidation order side")
-    if detail.get("posSide") not in (None, "", "long", "short", "net"):
-        raise ValueError("invalid OKX liquidation position side")
+def okx_detail(detail: Record) -> int:
+    """One liquidation of an OKX SWAP row: bankruptcy price, size, side and position side are
+    required; a published bankruptcy loss must be a decimal."""
+    number(detail.get("bkPx"), positive=True)
+    number(detail.get("sz"), positive=True)
+    if detail.get("side") not in ("buy", "sell") or detail.get("posSide") not in (
+        "long",
+        "short",
+        "net",
+    ):
+        raise ValueError("OKX contract liquidation side and position side required")
+    if detail.get("bkLoss") not in (None, ""):
+        number(detail["bkLoss"])
     return stamp(detail.get("ts"))
 
 
@@ -396,10 +543,29 @@ def liquidation_frame(spec: Subscription, frame: Record) -> list[int]:
             or not row["instId"]
         ):
             raise ValueError("OKX liquidation instrument type or identity differs")
-        timestamps.extend(
-            okx_detail(mapping(item), row["instType"]) for item in sequence(row.get("details"))
-        )
+        timestamps.extend(okx_detail(mapping(item)) for item in sequence(row.get("details")))
     return timestamps
+
+
+def okx_stablecoin_perpetual(row: Record) -> bool:
+    """A USDT- or USDC-margined OKX perpetual swap, the only OKX rows recorded
+    (LIQ-PERPETUALS-ONLY-20261127).
+
+    BTC-USDT-SWAP and BTC-USDC-SWAP are; the coin-margined BTC-USD-SWAP is not
+    (COIN-M-REMOVED-20261127), and no FUTURES, MARGIN or OPTION row is.
+    """
+    quote = row["instId"].split("-")[1:2]
+    return row["instType"] == "SWAP" and len(quote) == 1 and quote[0] in OKX_SETTLEMENTS
+
+
+def okx_recorded(frame: Record) -> Record | None:
+    """A validated frame with only its USDT- and USDC-margined swap rows; None when no such
+    row remains."""
+    rows = sequence(frame.get("data"))
+    kept = [row for row in rows if okx_stablecoin_perpetual(mapping(row))]
+    if rows and not kept:
+        return None
+    return frame if len(kept) == len(rows) else {**frame, "data": kept}
 
 
 class PublicRefusalError(ConnectionError):
@@ -507,6 +673,12 @@ async def session(spec: Subscription, socket: Socket, emit: Emit, clock: Clock) 
                         "liquidation data preceded its subscription acknowledgement"
                     )
                 timestamps = liquidation_frame(spec, frame)
+                if spec.venue == "okx":
+                    recorded = okx_recorded(frame)
+                    if recorded is None:
+                        continue  # No USDT- or USDC-margined swap row: nothing recorded.
+                    if recorded is not frame:
+                        frame, timestamps = recorded, liquidation_frame(spec, recorded)
                 await emit(
                     spec.area,
                     observation(
@@ -697,17 +869,9 @@ def main() -> int:
     args = parser.parse_args()
     os.umask(0o077)
     logging.basicConfig(level=logging.INFO)
-    spec = importlib.util.spec_from_file_location(
-        "public_liquidation_journal", Path(__file__).with_name("public_market_recorder.py")
-    )
-    if spec is None or spec.loader is None:
-        raise RuntimeError("installed public journal unavailable")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    clock = Clock(module.now_ms, module.monotonic_s)
-    writer = module.Journal(args.root)
-    http = PublicHTTP(clock, module.PublicHTTP._get)  # noqa: SLF001 -- Reuse the existing closed-host bounded public HTTP transport.
+    clock = Clock(now_ms, monotonic_s)
+    writer = Journal(args.root)
+    http = PublicHTTP(clock, PublicHTTP._get)  # noqa: SLF001 -- The copied closed-host bounded public HTTP transport.
 
     async def start() -> None:
         stop = asyncio.Event()

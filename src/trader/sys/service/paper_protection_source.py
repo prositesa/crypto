@@ -28,6 +28,7 @@ from trader.store.repos.paper import _NativeEconomicCommit
 from trader.store.repos.paper_protection import (
     PaperProtectionOrigin,
     ProtectionCheckpointDeliveryData,
+    read_recovery_outcome,
 )
 from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.sys.service import paper_financial_source as source_module
@@ -36,6 +37,7 @@ from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
@@ -43,6 +45,7 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from types import FunctionType
 
@@ -233,7 +236,9 @@ def protection_stage(
     return stage
 
 
-def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
+def _stage_current(
+    stage: _ProtectionStage, *, cleanup: bool = False, deadline_ns: int | None = None
+) -> None:
     if type(stage) is not _ProtectionStage:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_REQUIRED")
     binding = stage.binding
@@ -256,7 +261,8 @@ def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED")
     if not cleanup:
         owner = records_module._cleanup_owned(binding.records)
-        if owner.clock.monotonic_ns() >= stage.deadline_ns:
+        bound = stage.deadline_ns if deadline_ns is None else deadline_ns
+        if owner.clock.monotonic_ns() >= bound:
             raise InvalidCommit("PAPER_PROTECTION_STAGE_HORIZON_EXPIRED")
 
 
@@ -355,7 +361,7 @@ def require_protection(
 
 def actor_operations(
     binding: _EconomicBinding,
-) -> tuple[object, ExecEngine, dict[str, FunctionType]] | None:
+) -> tuple[object, ExecEngine, Mapping[str, FunctionType]] | None:
     """Fixed original protection actor path; never a settings/ENTRY role alias."""
     issuer = records_module._NATIVE_PAPER_PROTECTION_ISSUER
     if type(binding.records) is not issuer.actor:
@@ -986,8 +992,6 @@ async def begin_market_stage(
     binding: _ProtectionBinding,
     captured: object,
     desk: ProtectionDesk,
-    *,
-    verify_deadline_ms: int,
 ) -> tuple[_ProtectionStage, AlgoEvent | OrderEvent, tuple[VenueFill, ...]]:
     """Adopt the actual retained MARKET delivery through original Store/Source checks."""
     observed, data = await _market_origin(binding, captured)
@@ -996,7 +1000,7 @@ async def begin_market_stage(
         observed,
         desk,
         deadline_ns=data.deadline_ns,
-        verify_deadline_ms=verify_deadline_ms,
+        verify_deadline_ms=records_module.original_verify_deadline_ms(observed),
     )
     stage.delivery = data
     _stage_current(stage)
@@ -1108,6 +1112,77 @@ def prepare_request(stage: _ProtectionStage, request: object) -> None:
     stage.request = cast("AlgoRequest | OrderRequest | CancelRequest", request)
 
 
+async def recover_stop(stage: _ProtectionStage) -> None:
+    """Query the original id and restore its paired FULL projection, never resend."""
+    _stage_current(stage)
+    cover = stage.cover
+    if cover is None or cover.algo is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RECOVERY_COVER_REQUIRED")
+    actor = stage.binding.records
+    request = cover.algo.request
+    record = actor.record(request.dispatch_key)
+    if record is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RECOVERY_RECORD_REQUIRED")
+    recovered_state = actor.dispatch_state(record.key)
+    if recovered_state not in {"SENT", "OUTCOME"}:
+        return  # Original Guard still decides; the closed-debt S9 gate is unchanged.
+    records_module.check_reducing_dispatch(record, request, stage.origin)
+    prepare_request(stage, request)
+    result = await ProtectionReads(stage.binding).algo_by_client_id(
+        record.instrument, request.client_id, deadline_ns=stage.deadline_ns
+    )
+    _stage_current(stage)
+    row = result.snapshot
+    if (
+        not result.outcome.data_trustworthy
+        or row is None
+        or (row.scope, row.key, row.client_id)
+        != (record.scope, record.instrument, record.client_id)
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_RECOVERY_QUERY_UNAVAILABLE")
+    paper = source_module._paper(source_module._CHECK_SOURCE(stage.binding.source).bound[0])
+    saved, publication_id, transition_sha256, sent = await paper.owner.run(
+        lambda writer: read_recovery_outcome(
+            paper,
+            writer,
+            record,
+            stage.binding.economic.venue._dispatch_id(record.key),
+            deadline_ns=stage.deadline_ns,
+        )
+    )
+    _stage_current(stage)
+    if actor.record(record.key) != record or actor.dispatch_state(record.key) != recovered_state:
+        raise InvalidCommit("PAPER_PROTECTION_RECOVERY_SENT_CHANGED")
+    # Reapply the actual historical TX2, never now as a replacement send stamp.
+    if cover.algo.state is AlgoState.CREATED:
+        cover.algo, _effects = apply_algo_evidence(cover.algo, sent)
+    if recovered_state == "SENT":
+        from pydantic import TypeAdapter  # noqa: PLC0415 -- Same native-result codec as the original producer.
+
+        payload = canonical_bytes(
+            {
+                "format": "trader.native-paper-protection-outcome.v1",
+                "transition_event_id": saved.event_id,
+                "transition_audit_sequence": saved.audit_sequence,
+                "transition_sha256": transition_sha256,
+                "publication_id": publication_id,
+                "reply_kind": saved.transition.reply_kind,
+                "reply_json": saved.transition.reply_json,
+                "observed_result_json": canonical_bytes(
+                    loads_strict(TypeAdapter(type(result)).dump_json(result))
+                ).decode("ascii"),
+            }
+        ).decode("ascii")
+        stage.outcome = _ProtectionOutcome(stage, record, saved, payload, result)
+        # The unchanged native SYSTEM publisher repeats the complete actual
+        # Saved/financial ancestry join inside its own Writer FULL.
+        await actor.record_outcome()
+        _stage_current(stage)
+    retire_request(stage)
+    await stage.desk._algo_result(cover, result, EvidenceSource.QUERY)
+    _stage_current(stage)
+
+
 def retain_outcome(operation: _EconomicOperation, result: object) -> None:
     """Retain the actual installed Source FULL, including an uncertain observed reply."""
     stage = operation.protection
@@ -1126,18 +1201,14 @@ def retain_outcome(operation: _EconomicOperation, result: object) -> None:
     saved = receipt.full.saved
     if saved.transition.operation_id != operation.binding.venue._dispatch_id(operation.record.key):
         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_SAVED_DISPATCH_CHANGED")
-    from hashlib import sha256  # noqa: PLC0415
-
     from pydantic import TypeAdapter  # noqa: PLC0415 -- Typed original result DATA only.
-
-    from trader_domain.paper_ports import encode_transition  # noqa: PLC0415
 
     payload = canonical_bytes(
         {
             "format": "trader.native-paper-protection-outcome.v1",
             "transition_event_id": saved.event_id,
             "transition_audit_sequence": saved.audit_sequence,
-            "transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
+            "transition_sha256": receipt.full.transition_sha256,
             "publication_id": receipt.publication.event_id,
             "reply_kind": saved.transition.reply_kind,
             "reply_json": saved.transition.reply_json,
@@ -1150,12 +1221,16 @@ def retain_outcome(operation: _EconomicOperation, result: object) -> None:
     stage.outcome = proof
 
 
-def outcome_payload(records: NativePaperProtectionRecords, proof: object) -> str:
+def outcome_payload(
+    records: NativePaperProtectionRecords, proof: object, *, deadline_ns: int
+) -> str:
     if type(proof) is not _ProtectionOutcome:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_PROOF_REQUIRED")
     if proof.stage.binding.records is not records or proof.stage.outcome is not proof:
         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_PROOF_CHANGED")
-    _stage_current(proof.stage)
+    # This is the already completed FULL's durable truth, under its captured
+    # PROTECTION_OUTCOME report budget; it grants no new wire/stage permission.
+    _stage_current(proof.stage, deadline_ns=deadline_ns)
     return proof.payload
 
 
@@ -1279,11 +1354,11 @@ class _ReceiverQuery:
     loan: object
     reads: int = 0
     used: bool = False
+    queries: dict[object, _ReceiverQuery] | None = field(default=None, init=False, repr=False)
 
 
-# Operational read scope only: Source's issued immutable loan remains the authority.
-# Entries exist only across the ONE actual VenueReads invocation and its finally.
-_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}
+# The actual primary lifecycle owns active loans. The scope retains its chosen map only
+# across the one VenueReads invocation, so finally can retire it after revocation.
 
 
 def _receiver_loan(scope: _ReceiverQuery) -> _PrimaryReadLoan:
@@ -1351,9 +1426,11 @@ def _query_saved(scope: _ProtectionStage | _ReceiverQuery, saved: object) -> Non
 
 
 def _query_scope_retire(scope: _ReceiverQuery) -> None:
-    if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:
+    queries = scope.queries
+    if queries is None or queries.get(scope.loan) is not scope or scope.reads != 1:
         raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
-    del _RECEIVER_QUERIES[scope.loan]
+    del queries[scope.loan]
+    scope.queries = None
     scope.reads -= 1
 
 
@@ -1371,11 +1448,16 @@ def _query_enter(scope: _ProtectionStage | _ReceiverQuery) -> None:
         scope.reads += 1
         return
     loan = _receiver_current(scope)
-    if scope.used or scope.reads or loan in _RECEIVER_QUERIES:
+    life = loan.lifecycle()
+    if life is None:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
+    queries = life.read_queries
+    if scope.used or scope.reads or loan in queries:
         raise InvalidCommit("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED")
     scope.used = True
     scope.reads += 1
-    _RECEIVER_QUERIES[loan] = scope
+    scope.queries = queries
+    queries[loan] = scope
 
 
 def _query_exit(scope: _ProtectionStage | _ReceiverQuery, error: BaseException | None) -> None:
@@ -1578,7 +1660,10 @@ def query_current(
     source_module._CHECK_SOURCE(source)
     loan = source_module.NativePaperFinancialSource.primary_read_loan(source, venue)
     if loan is not None:
-        scope = _RECEIVER_QUERIES.get(loan)
+        life = loan.lifecycle()
+        if life is None:
+            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
+        scope = life.read_queries.get(loan)
         if scope is not None:
             if type(scope) is not _ReceiverQuery or scope.reads != 1:
                 raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")

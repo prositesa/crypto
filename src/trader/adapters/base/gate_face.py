@@ -52,7 +52,6 @@ from trader.adapters.base.sbox_client import (
     ChannelPhase,
     ClientRefusedError,
     ProtocolRefusedError,
-    SignedVenueClient,
 )
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractVenue
@@ -109,32 +108,22 @@ class GateFaceRefusedError(ValueError):
 class NativeGateData:
     """One native PRIMARY reply slot, DATA only, with no permission or SQL effect.
 
-    The actual face brackets its original authenticated client call. Fake writers,
-    copied observations and an unsafe constructor cannot populate this owner.
-    Unconsumed data is retained rather than overwritten by another PRIMARY call.
+    The actual face brackets its GateWriter call and captures its original result.
+    This DATA supplies no authentication or trading authority. Unconsumed data is
+    retained rather than overwritten by another PRIMARY call.
     """
 
-    def __init__(self, gate: SignedVenueClient, clock: Clock) -> None:
-        if not isinstance(gate, SignedVenueClient):
-            raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_REQUIRED")
+    def __init__(self, gate: GateWriter, clock: Clock) -> None:
         self._gate, self.clock = gate, clock
         self._face: object | None = None
         self._signed_slot: Queue[tuple[object, DispatchKey, str, int, str]] | None = None
         self._signed_token: object | None = None
-        self._profile = gate._profile_source  # noqa: SLF001 -- Bind the actual original channel producers.
-        self._lock = gate._live_lock  # noqa: SLF001 -- Bind the actual original channel producers.
         self._active: tuple[object, asyncio.Task[object], DispatchKey, bytes] | None = None
         self._reply: tuple[DispatchKey, bytes, bytes | None] | None = None
         self._check()
 
     def _check(self) -> None:
-        gate = self._gate
-        if (
-            (self._signed_slot is not None and self._signed_slot.maxsize != 1)
-            or gate._clock is not self.clock  # noqa: SLF001 -- SAME native channel Clock.
-            or gate._profile_source is not self._profile  # noqa: SLF001 -- Actual producer identity.
-            or gate._live_lock is not self._lock  # noqa: SLF001 -- Actual producer identity.
-        ):
+        if self._signed_slot is not None and self._signed_slot.maxsize != 1:
             raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_CHANGED")
 
     def bind_signed_channel(

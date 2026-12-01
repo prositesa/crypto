@@ -8,10 +8,11 @@ No venue transition, approval or durability is inferred from a parsed payload.
 import re
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
-from typing import Annotated, Any, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -31,6 +32,7 @@ from trader.risk.native_paper import (
     _primary_observed_data,
     _primary_query_data,
     decode_paper_step,
+    native_entry_cancel_data,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -41,9 +43,9 @@ from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
 from trader.store.repos.risk import _head, checked_record
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import MarginType
+from trader_domain.exchange_models import AlgoStatus, MarginType
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
     EffectKind,
@@ -58,6 +60,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.financial_job_scope import once_by_bytes_detached
 from trader_domain.guard_wire import GateEffect, WriteRequest, decode
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
 from trader_domain.paper_config import (
@@ -72,7 +75,14 @@ from trader_domain.paper_financial import (
     decode_financial,
     encode_financial,
 )
-from trader_domain.paper_ports import PaperDelivery, PaperSaved, encode_transition
+from trader_domain.paper_ports import (
+    PaperDelivery,
+    PaperSaved,
+    encode_transition,
+    project_algo,
+    project_order,
+)
+from trader_domain.paper_protection import protection_journal_data
 from trader_domain.risk_evaluate import (
     check_setting_change,
 )
@@ -82,7 +92,7 @@ from trader_domain.risk_inputs import (
     NativePaperSourceV2,
     RiskInputs,
 )
-from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_intent import OrderKind, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, canonical_json, content_hash, plain_object
@@ -90,6 +100,7 @@ from trader_domain.risk_reservations import ReservationEvent, ReservationEventKi
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.user_events import AccountEvent, OrderEvent, UserEvent
 from trader_domain.venue_models import (
+    AlgoRequest,
     ConfigKind,
     OrderRequest,
     SettingRequest,
@@ -98,6 +109,11 @@ from trader_domain.venue_models import (
     VenueResult,
 )
 from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from trader_domain.paper_ports import PaperEngineRecord
+    from trader_domain.venue_core import CoreOrder
+
 
 _EVIDENCE: TypeAdapter[Evidence] = TypeAdapter(Evidence)
 _ORDER: TypeAdapter[OrderRecord] = TypeAdapter(OrderRecord)
@@ -157,6 +173,15 @@ def _canonical_text(value: str) -> bytes:
     return encoded
 
 
+def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
+    """Decode supplied dispatch DATA; no currentness or physical authority."""
+
+    def parse() -> DispatchRecord:
+        return DispatchRecord.from_body(loads_strict(data))
+
+    return once_by_bytes_detached("paper_risk.DispatchRecord.from_json", data, parse, deepcopy)
+
+
 class PaperRiskEvent(BaseModel):
     """Exact original native publication references; never runtime authority."""
 
@@ -208,7 +233,7 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ENTRY_RECORD_REQUIRED")
         else:
             raw = _canonical_text(self.dispatch_json)
-            record = DispatchRecord.from_body(loads_strict(raw))
+            record = _dispatch_record_from_json(raw)
             if record.scope.book is not RiskBook.PAPER or canonical_bytes(record.body()) != raw:
                 raise ValueError("PAPER_RISK_ORIGINAL_PAPER_DISPATCH_REQUIRED")
             if genesis:
@@ -230,7 +255,7 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ORIGINAL_PAPER_ORDER_REQUIRED")
             if self.dispatch_json is None:
                 raise ValueError("PAPER_RISK_ORDER_DISPATCH_REQUIRED")
-            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))
             if (order.scope, order.key, order.family, order.client_id) != (
                 dispatch.scope,
                 dispatch.instrument,
@@ -249,7 +274,7 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED")
             if self.dispatch_json is None:
                 raise ValueError("PAPER_RISK_EVIDENCE_DISPATCH_REQUIRED")
-            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))
             original_note = loads_strict(note_payload(dispatch.key, evidence))
             if (
                 not isinstance(original_note, dict)
@@ -259,14 +284,14 @@ class PaperRiskEvent(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def origin_bindings(self) -> Self:
+    def origin_bindings(self) -> Self:  # noqa: C901 -- Preserve each original closed schema plus the distinct zero-fill cancel schema.
         if self.operation == "GENESIS" and any(
             value is not None
             for value in (self.order_json, self.order_evidence_json, self.plan_origin_json)
         ):
             raise ValueError("PAPER_RISK_GENESIS_CANNOT_CARRY_ORDER")
         if self.dispatch_json is not None:
-            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))
             new_primary = (
                 dispatch.key.purpose is DispatchPurpose.PRIMARY
                 and self.dispatch_previous_sha256 is None
@@ -302,6 +327,12 @@ class PaperRiskEvent(BaseModel):
                 and origin.get("format") == "trader.native-paper-primary-query.v1"
             ):
                 _native_primary_query_origin(self, origin)
+                return self
+            if (
+                isinstance(origin, dict)
+                and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+            ):
+                _validate_entry_cancel_event(self)
                 return self
             expected = {
                 "format",
@@ -397,18 +428,43 @@ class PaperRiskEvent(BaseModel):
             raise ValueError("PAPER_RISK_PLAN_MODELS_DISAGREE")
 
     def to_bytes(self) -> bytes:
-        if type(self) is not PaperRiskEvent:
-            raise TypeError("PAPER_RISK_EXACT_EVENT_REQUIRED")
-        checked = PaperRiskEvent.model_validate_json(self.model_dump_json(), strict=True)
-        return canonical_bytes(checked.model_dump(mode="json"))
+        data = canonical_bytes(self.model_dump(mode="json"))
+        if type(self) is PaperRiskEvent:
+            # Reuse only constructed DATA in this same job; physical replay checks still run.
+            once_by_bytes_detached(
+                "paper_risk.PaperRiskEvent.from_bytes",
+                data,
+                lambda: self.model_copy(deep=True),
+                lambda value: value.model_copy(deep=True),
+            )
+        return data
 
     @classmethod
     def from_bytes(cls, data: bytes) -> Self:
-        value = cls.model_validate_json(data, strict=True)
-        # The strict boundary already ran every semantic check; retain its exact canonical form.
-        if canonical_bytes(value.model_dump(mode="json")) != data:
-            raise ValueError("PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED")
-        return value
+        # Preserve normal subclass decoding; the cache is for this base DATA codec only.
+        if cls is not PaperRiskEvent:
+            return _paper_risk_event_from_bytes_full(cls, data)
+
+        def parse(kind: type[Self] = cls) -> Self:
+            return _paper_risk_event_from_bytes_full(kind, data)
+
+        def detach(value: Self) -> Self:
+            return value.model_copy(deep=True)
+
+        return once_by_bytes_detached(
+            "paper_risk.PaperRiskEvent.from_bytes",
+            data,
+            parse,
+            detach,
+        )
+
+
+def _paper_risk_event_from_bytes_full[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
+    value = cls.model_validate_json(data, strict=True)
+    # The strict boundary already ran every semantic check; retain its exact canonical form.
+    if canonical_bytes(value.model_dump(mode="json")) != data:
+        raise ValueError("PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED")
+    return value
 
 
 class _SettingAuditData(BaseModel):
@@ -493,7 +549,7 @@ def _native_primary_observed_origin(value: PaperRiskEvent, origin: object) -> di
         or checked["evidence_json"] != value.order_evidence_json
     ):
         raise ValueError("PAPER_PRIMARY_OBSERVED_OUTER_BINDING_CHANGED")
-    record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+    record = _dispatch_record_from_json(value.dispatch_json.encode("ascii"))
     evidence = TypeAdapter(OrderEvidence).validate_json(value.order_evidence_json, strict=True)
     if (
         record.key.purpose is not DispatchPurpose.PRIMARY
@@ -611,11 +667,20 @@ def _native_setting_origin(value: PaperRiskEvent, origin: dict[str, object]) -> 
         text = origin[name]
         if type(text) is not str:
             raise ValueError("PAPER_NATIVE_SETTING_MODEL_REQUIRED")
-        raw = _canonical_text(text)
-        result = TypeAdapter(kind).validate_json(raw, strict=True)
-        if canonical_bytes(plain_object(result)) != raw:
-            raise ValueError("PAPER_NATIVE_SETTING_MODEL_NONCANONICAL")
-        return result
+
+        def parse() -> T:
+            raw = _canonical_text(text)
+            result = TypeAdapter(kind).validate_json(raw, strict=True)
+            if canonical_bytes(plain_object(result)) != raw:
+                raise ValueError("PAPER_NATIVE_SETTING_MODEL_NONCANONICAL")
+            return result
+
+        def detach(value: T) -> T:
+            return value.model_copy(deep=True)
+
+        return once_by_bytes_detached(
+            f"paper_risk.native_setting_origin.{name}", text, parse, detach
+        )
 
     intent = model("intent_json", TradeIntent)
     answer = model("answer_json", GateAnswer)
@@ -700,6 +765,87 @@ def _native_setting_origin(value: PaperRiskEvent, origin: dict[str, object]) -> 
     return request
 
 
+def _entry_cancel_origin(value: PaperRiskEvent) -> bool:
+    if value.plan_origin_json is None:
+        return False
+    origin = loads_strict(value.plan_origin_json.encode("ascii"))
+    return (
+        isinstance(origin, dict)
+        and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+    )
+
+
+def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
+    if value.plan_origin_json is None:
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
+    data, _primary, _initial, _current, _request, record = native_entry_cancel_data(
+        value.plan_origin_json
+    )
+    if (
+        value.operation != "JOURNAL"
+        or value.risk_codec != "UNCHANGED"
+        or value.dispatch_json != data["record_json"]
+        or value.order_json is not None
+        or value.order_previous_sha256 is not None
+        or value.effects
+    ):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_CLOSED_JOURNAL_REQUIRED")
+    evidence = (
+        None
+        if value.order_evidence_json is None
+        else _EVIDENCE.validate_json(value.order_evidence_json, strict=True)
+    )
+    phase = data["phase"]
+    if (
+        (phase in {"TX1", "PROTECTION_OUTCOME"} and evidence is not None)
+        or (
+            phase == "TX2"
+            and (
+                type(evidence) is not LocalEvidence
+                or evidence.action is not LocalAction.TX2_COMMITTED
+            )
+        )
+        or (
+            phase == "O2"
+            and (type(evidence) is not LocalEvidence or evidence.action is not LocalAction.NOT_SENT)
+        )
+        or record.key.purpose is not DispatchPurpose.CANCEL_ENTRY
+    ):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGINAL_PHASE_EVIDENCE_REQUIRED")
+
+
+def _check_entry_cancel_economic(value: PaperRiskEvent, saved: PaperSaved | None) -> None:
+    if value.plan_origin_json is None:
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ORIGIN_REQUIRED")
+    data, _primary, _initial, current, request, _record = native_entry_cancel_data(
+        value.plan_origin_json
+    )
+    if data["phase"] != "PROTECTION_OUTCOME":
+        return
+    if saved is None:
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ACTUAL_SAVED_OUTCOME_REQUIRED")
+    outcome = loads_strict(data["outcome_json"].encode("ascii"))
+    if not isinstance(outcome, dict):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_OUTCOME_OBJECT_REQUIRED")
+    transition = saved.transition
+    actual = VenueOrder.model_validate_json(transition.reply_json, strict=True)
+    if (
+        outcome["saved_event_id"] != saved.event_id
+        or outcome["saved_sequence"] != saved.sequence
+        or outcome["transition_sha256"] != sha256(encode_transition(transition)).hexdigest()
+        or transition.operation != "CANCEL_ORDER"
+        or transition.reply_kind != "ORDER"
+        or transition.scope != request.scope
+        or actual.scope != current.scope
+        or actual.key != current.key
+        or actual.client_id != current.client_id
+        or actual.order_id != current.order_id
+        or actual.executed_quantity != 0
+        or actual.status.value != "CANCELED"
+    ):
+        raise AuditIntegrityError("PAPER_ENTRY_CANCEL_SAVED_TARGET_OUTCOME_CHANGED")
+
+
 @dataclass(frozen=True, slots=True)
 class _PaperMachineState:
     """Verified replay DATA under the existing journal owner, not a second ledger."""
@@ -734,6 +880,14 @@ def _next_machine(value: PaperRiskEvent, before: _PaperMachineState) -> _PaperMa
         and value.order_json is None
     ):
         raise AuditIntegrityError("PAPER_NATIVE_PRIMARY_CREATED_ORDER_REQUIRED")
+    cancel_text = value.plan_origin_json
+    if cancel_text is not None and _entry_cancel_origin(value):
+        data, primary, _initial, _current, _request, _record = native_entry_cancel_data(cancel_text)
+        if (
+            dispatches.get(primary.key) != data["primary_json"]
+            or orders.get(primary.key) != data["current_order_json"]
+        ):
+            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ACTUAL_PREDECESSOR_CHANGED")
     old_order = orders.get(record.key)
     expected_order = None if old_order is None else sha256(old_order.encode("ascii")).hexdigest()
     if value.order_previous_sha256 != expected_order:
@@ -789,6 +943,16 @@ def _setting_dispatch_outcome(
     if value.operation != "JOURNAL" or value.plan_origin_json is None:
         return False
     origin = loads_strict(_canonical_text(value.plan_origin_json))
+    if (
+        isinstance(origin, dict)
+        and _entry_cancel_origin(value)
+        and origin.get("phase") == "PROTECTION_OUTCOME"
+    ):
+        _validate_entry_cancel_event(value)
+        if old_dispatch is None or states.get(record.key) != "SENT":
+            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_OUTCOME_FROM_STATE_REFUSED")
+        states[record.key] = "OUTCOME"
+        return True
     if (
         isinstance(origin, dict)
         and origin.get("format") == "trader.native-paper-protection-origin.v1"
@@ -885,7 +1049,16 @@ def _native_system_journal_value(
             )
             _next_machine(value, current.machine)
             return value
-    if (
+    is_entry_cancel = False
+    if type(origin_json) is str:
+        document = loads_strict(origin_json.encode("ascii"))
+        is_entry_cancel = (
+            isinstance(document, dict)
+            and document.get("format") == "trader.native-paper-entry-cancel-origin.v1"
+        )
+        if is_entry_cancel:
+            native_entry_cancel_data(origin_json)
+    if not is_entry_cancel and (
         type(current) is not PaperRiskPublication
         or type(origin_json) is not str
         or type(record) is not DispatchRecord
@@ -2421,6 +2594,8 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_RISK_PUBLICATION_ORDER_CHANGED")
         if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
+        if _entry_cancel_origin(value):
+            _check_entry_cancel_economic(value, economic_saved)
         self._check_setting_economic(writer, value, cut, economic_saved)
         self._check_primary_observed_economic(writer, value, cut, economic_saved, observed_saved)
         self._check_primary_query(writer, value, query_served)
@@ -2448,15 +2623,10 @@ class PaperRiskRepository:
         if not writer.transaction_active:
             raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
         with nullcontext() if read_check is None else writer.read_budget(read_check):
-            # VALIDATE-ONCE-AT-PUBLISH-20261122 (measured DIAG-DCOMMIT-8cda3c8d-B: this round
-            # trip took 0.34-0.40 s of a decision commit's publish_pending on the router and the
-            # payload's own to_bytes validated the event a fourth time inside the 0.39-0.46 s
-            # audit append): to_bytes strictly validates
-            # every field from its JSON once and gives the canonical bytes; the checked model is
-            # the strict model of exactly those bytes and the payload is read from them. The
-            # durable row is still decoded with its canonical-bytes check when it is replayed.
-            raw = value.to_bytes()
-            checked = PaperRiskEvent.model_validate_json(raw, strict=True)
+            # Constructors validate event DATA. Encode those values without repeating their
+            # validators; the physical joins below remain current for this FULL transaction.
+            # Durable input is still strictly decoded and checked for canonical bytes on replay.
+            raw, checked = value.to_bytes(), value
             rows = writer.query(
                 "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
                 (PAPER_RISK_EVENT_KIND,),
@@ -2564,6 +2734,102 @@ class PaperRiskRepository:
         ):
             raise AuditIntegrityError("PAPER_NATIVE_SETTING_ORIGINAL_OPERATION_RESULT_CHANGED")
 
+    def _check_protection_core_projection(
+        self,
+        writer: WriterConnection,
+        saved: PaperSaved,
+        engine: "PaperEngineRecord",
+        order: "CoreOrder",
+        body: str,
+    ) -> None:
+        """Join a native reducing order to its own audited SYSTEM dispatch and venue facts."""
+        from trader.store.repos.paper_protection import read_items  # noqa: PLC0415 -- The protection replay module imports this event schema.
+
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? "
+            "AND json_extract(payload_json,'$.operation')='JOURNAL' "
+            "AND json_extract(payload_json,'$.dispatch_previous_sha256') IS NULL "
+            "AND json_extract(payload_json,'$.dispatch_json')=? AND seq<? LIMIT 2",
+            (PAPER_RISK_EVENT_KIND, body, saved.sequence),
+        )
+        if len(rows) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        if (
+            event.kind != PAPER_RISK_EVENT_KIND
+            or event.audit_sequence >= saved.audit_sequence
+            or AuditLog(writer, self.owner.clock).payload(event.audit_sequence) != event.payload
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        if value.plan_origin_json is None or value.dispatch_json != body:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        data = protection_journal_data(value.plan_origin_json)
+        if data.phase != "TX1" or data.record.key != order.request.dispatch_key:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        request = data.request
+        if isinstance(request, OrderRequest):
+            expected = request.model_copy(update={"envelope": None})
+        elif isinstance(request, AlgoRequest):
+            parents = tuple(
+                row
+                for row in read_items(writer, engine.algos)
+                if row.child_order_id == order.order_id
+                and row.request.dispatch_key == data.record.key
+            )
+            if (
+                len(parents) != 1
+                or parents[0].status is not AlgoStatus.TRIGGERED
+                or parents[0].request != request.model_copy(update={"envelope": None})
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_CORE_TRIGGERED_PARENT_REQUIRED")
+            parent = parents[0]
+            facts = tuple(
+                row
+                for row in read_items(writer, saved.transition.orders)
+                if row.context.dispatch_key == data.record.key
+                and row.context.origin == "SYSTEM"
+                and row.normal is not None
+                and row.normal.order_id == order.order_id
+                and row.normal.key == request.key
+            )
+            if (
+                len(facts) != 1
+                or facts[0].normal is None
+                or facts[0].normal != project_order(engine.profile, order)
+                or facts[0].conditional != project_algo(engine.profile, parent)
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_CORE_NATIVE_CHILD_REQUIRED")
+            # A whole-position stop carries no quantity until the venue activates it.
+            quantity = facts[0].normal.quantity if request.close_position else request.quantity
+            if quantity is None or quantity <= 0:
+                raise AuditIntegrityError("PAPER_PROTECTION_CORE_NATIVE_CHILD_REQUIRED")
+            expected = OrderRequest(
+                scope=request.scope,
+                key=request.key,
+                dispatch_key=request.dispatch_key,
+                envelope=None,
+                client_id=request.client_id,
+                side=request.side,
+                stp=request.stp,
+                resp_type=request.resp_type,
+                order_type=OrderKind.MARKET if request.limit_price is None else OrderKind.LIMIT,
+                quantity=quantity,
+                price=request.limit_price,
+                tif=request.tif,
+                good_till_date_ms=request.good_till_date_ms,
+                reduce_only=True,
+            )
+        else:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        if (
+            order.ownership is not Ownership.OWN
+            or order.request != expected
+            or canonical_bytes(order.request.model_dump(mode="json"))
+            != canonical_bytes(expected.model_dump(mode="json"))
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_EXACT_PROJECTION_CHANGED")
+
     def check_primary_core_projection(self, writer: WriterConnection, saved: PaperSaved) -> None:
         """Replay the exact Core DATA/full ENTRY wire join, never issue a send."""
         current = self._publication
@@ -2575,6 +2841,9 @@ class PaperRiskRepository:
                 body = dict(current.machine.dispatches).get(order.request.dispatch_key)
                 if body is None:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_DISPATCH_REQUIRED")
+                if order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY:
+                    self._check_protection_core_projection(writer, saved, engine, order, body)
+                    continue
                 rows = writer.query(
                     "SELECT event_id FROM event_outbox WHERE kind=? "
                     "AND json_extract(payload_json,'$.operation')='ENTRY' "
@@ -2632,7 +2901,7 @@ class PaperRiskRepository:
         if (
             parent.operation != "ECONOMIC"
             or original_cut.policy_sha256 != cut.policy_sha256
-            or economic_saved.transition.operation not in {"SUBMIT_ORDER", "MARKET"}
+            or economic_saved.transition.operation not in {"SUBMIT_ORDER", "MARKET", "CANCEL_ORDER"}
             or economic_saved.transition.scope != observed_saved.transition.scope
             or origin["economic_event_id"] != economic.event_id
             or origin["economic_audit_sequence"] != economic.audit_sequence
@@ -2733,7 +3002,7 @@ class PaperRiskRepository:
         if (origin["disposition"] == "DUPLICATE") != duplicate:
             raise AuditIntegrityError("PAPER_PRIMARY_DUPLICATE_DISPOSITION_CHANGED")
 
-    def _protection_prefix_parent(
+    def _protection_prefix_parent(  # noqa: C901, PLR0912 -- Preserve original ordered replay and its distinct canonical entry-cancel prefix.
         self,
         writer: WriterConnection,
         expected_parent: str | None,
@@ -2754,6 +3023,25 @@ class PaperRiskRepository:
             else:
                 if item.plan_origin_json is None:
                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
+                if _entry_cancel_origin(item):
+                    cancel, primary, _initial, _current, _request, _cancel_record = (
+                        native_entry_cancel_data(item.plan_origin_json)
+                    )
+                    if primary.key != record.key or primary.scope != record.scope:
+                        raise AuditIntegrityError("PAPER_PRIMARY_ENTRY_CANCEL_PREFIX_CHANGED")
+                    if cancel["outcome_json"] is not None:
+                        outcome = loads_strict(cancel["outcome_json"].encode("ascii"))
+                        if (
+                            not isinstance(outcome, dict)
+                            or type(outcome.get("publication_id")) is not str
+                        ):
+                            raise AuditIntegrityError(
+                                "PAPER_ENTRY_CANCEL_OUTCOME_PUBLICATION_REQUIRED"
+                            )
+                        economic.add(outcome["publication_id"])
+                    visited.add(expected_parent)
+                    expected_parent = item.parent_publication_id
+                    continue
                 data = protection_journal_data(item.plan_origin_json)
                 if data.record.scope != record.scope:
                     raise AuditIntegrityError("PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED")
@@ -2846,11 +3134,7 @@ class PaperRiskRepository:
         result = evidence.result
         if result is None:
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
-        if canonical_bytes(
-            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(result))
-        ) != canonical_bytes(
-            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(expected))
-        ):
+        if result != expected:
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
         old = dict(current.machine.orders).get(record.key)
         graph = self._risk_graph
@@ -3167,6 +3451,8 @@ class PaperRiskRepository:
             if type(publication_id) is not str or _DIGEST_TEXT.fullmatch(publication_id) is None:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
             debt = self._event(writer, publication_id)
+            if debt.kind != PAPER_RISK_EVENT_KIND:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
             pending = primary_effect_debt(
                 debt.event_id, PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
             )
@@ -3346,6 +3632,7 @@ class PaperRiskRepository:
                             (debt.publication_id, completed[debt.publication_id][0].event_id)
                         )
                         continue
+                    protection = None
                     try:
                         expected: _PrimaryEffectCompletionValue
                         if not _is_primary_query(value.plan_origin_json) and all(
@@ -3359,13 +3646,22 @@ class PaperRiskRepository:
                                 PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
                             )
                         else:
+                            protection = (
+                                None
+                                if self._protection_completion is None
+                                or not any(
+                                    effect.kind is EffectKind.PROTECT_FILL
+                                    for effect in debt.effects
+                                )
+                                else self._protection_completion(writer, query.event, actual)
+                            )
                             expected = derive_primary_effect_completion_v2(
                                 actual.event_id,
                                 actual.audit_sequence,
                                 value,
                                 debt=actual,
                                 queries=queries,
-                                protection=None,
+                                protection=protection,
                             )
                             kind, action = (
                                 PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
@@ -3403,6 +3699,7 @@ class PaperRiskRepository:
                         audit.payload(row.audit_sequence),
                         queries=queries,
                         head_sequence=query.event.sequence,
+                        protection=protection,
                     )
                     if checked != expected:
                         raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")

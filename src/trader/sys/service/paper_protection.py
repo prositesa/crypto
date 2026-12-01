@@ -25,6 +25,10 @@ from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+from trader_domain.exchange_models import AlgoStatus, OrderStatus
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.paper_protection import terminal_child_fill_prefix
+from trader_domain.user_events import AlgoEvent, OrderEvent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -41,6 +45,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_models import OrderRequest, VenueFill
 
 
 class _NoEntry:
@@ -239,7 +244,37 @@ class NativePaperProtection:
             await _join_market_retirement(retained)
             raise
 
-    async def _run(self, publication_id: str, event_ordinal: int, deadline_ns: int) -> None:
+    async def recover_primary(
+        self, publication_id: str, event_ordinal: int, *, deadline_ns: int
+    ) -> None:
+        """Retain the original debt's cold QUERY/Guard work before S9, never an entry."""
+        owner = _owner(self)
+        actor = records_module._owned(owner.records)
+        caller = asyncio.current_task()
+        if (
+            caller is None
+            or owner.closed
+            or owner.pending
+            or type(deadline_ns) is not int
+            or actor.clock.monotonic_ns() >= deadline_ns
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_FRESH_RETAINED_CALL_REQUIRED")
+        retained = asyncio.create_task(
+            self._run(publication_id, event_ordinal, deadline_ns, recovery=True)
+        )
+        owner.pending[retained] = caller
+        retained.add_done_callback(_observe_task)
+        try:
+            async with asyncio.timeout((deadline_ns - actor.clock.monotonic_ns()) / 1_000_000_000):
+                await asyncio.shield(retained)
+        except BaseException:
+            source_module.revoke(owner.binding, retained)
+            await _join_market_retirement(retained)
+            raise
+
+    async def _run(
+        self, publication_id: str, event_ordinal: int, deadline_ns: int, *, recovery: bool = False
+    ) -> None:
         owner = _owner(self)
         stage = None
         failure: BaseException | None = None
@@ -250,21 +285,35 @@ class NativePaperProtection:
                 event_ordinal,
                 deadline_ns=deadline_ns,
             )
-            deadline_ns = min(
-                deadline_ns, origin.first_fill_mono_ns + owner.keys.verify_deadline_ms * 1_000_000
-            )
+            # A settings default upgrade cannot reinterpret an approved old
+            # origin, including a resting PRIMARY that fills after the upgrade.
+            verify_deadline_ms = records_module.original_verify_deadline_ms(origin)
+            if not recovery:
+                deadline_ns = min(
+                    deadline_ns,
+                    origin.first_fill_mono_ns + verify_deadline_ms * 1_000_000,
+                )
+            # Cold QUERY uses its caller's configured READ budget. The restored
+            # cover's first-fill deadline and every TX/send cap remain original.
             binding, fills = records_module.initial_binding(
                 origin,
                 current_boot_id=owner.engine._boot_id,
-                verify_deadline_ms=owner.keys.verify_deadline_ms,
+                verify_deadline_ms=verify_deadline_ms,
             )
             stage = await source_module.begin_stage(
                 owner.binding,
                 origin,
                 owner.desk,
                 deadline_ns=deadline_ns,
-                verify_deadline_ms=owner.keys.verify_deadline_ms,
+                verify_deadline_ms=verify_deadline_ms,
             )
+            if recovery:
+                await source_module.recover_stop(stage)
+                source_module._stage_current(stage)
+                # Replay retires the dead process's placement call stack after
+                # its real CID/FULL projection. SENT and already-OUTCOME cuts
+                # keep every financial/pending/retry duty and original deadline.
+                owner.desk.cover(origin.trade_id).depth = 0
             owner.guard.enqueue(
                 GuardJob(
                     kind=GuardJobKind.PROTECT,
@@ -327,9 +376,11 @@ class NativePaperProtection:
                 owner.binding,
                 captured,
                 owner.desk,
-                verify_deadline_ms=owner.keys.verify_deadline_ms,
             )
-            await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
+            child, fills = _stop_child_progress(stage, event, fills)
+            await owner.desk.on_native_event(
+                stage.origin.trade_id, event, fills, working_child=child
+            )
             # Desk's intermediate checkpoints never consume this delivery. The
             # original Source issues its terminal capture only after processing.
             await source_module.finish_market_stage(stage, captured)
@@ -351,6 +402,43 @@ class NativePaperProtection:
         await source_module.quiesce(owner.binding.source)
         if owner.pending or any(isinstance(result, BaseException) for result in results):
             raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
+
+
+def _stop_child_progress(
+    stage: source_module._ProtectionStage,
+    event: AlgoEvent | OrderEvent,
+    fills: tuple[VenueFill, ...],
+) -> tuple[OrderRequest | None, tuple[VenueFill, ...]]:
+    """Read actual child progress at this ordinal of the original Saved delivery."""
+    data = stage.delivery
+    if data is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DELIVERY_REQUIRED")
+    if isinstance(event, OrderEvent):
+        if event.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+            return None, fills
+        child_id = event.order_id
+    else:
+        if event.status is not AlgoStatus.TRIGGERED or event.child_order_id is None:
+            return None, fills
+        child_id = event.child_order_id
+    for engine in data.saved.transition.state.engines:
+        if engine.profile.key != event.key:
+            continue
+        for order in engine.orders:
+            if (
+                order.order_id != child_id
+                or order.request.dispatch_key.purpose is not DispatchPurpose.PROTECT_STOP
+            ):
+                continue
+            if order.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+                return order.request, fills
+            if isinstance(event, OrderEvent):
+                prefix = terminal_child_fill_prefix(
+                    event, order, fills, data.saved.transition.events[data.event_ordinal + 1 :]
+                )
+                source_module._stage_current(stage)
+                return order.request, fills[:prefix]
+    return None, fills
 
 
 async def _retire_protection(

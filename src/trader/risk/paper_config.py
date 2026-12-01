@@ -94,7 +94,6 @@ from trader_domain.virtual_account import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from _typeshed import DataclassInstance
     from pydantic import BaseModel
 
     from trader.risk.memory_store import (
@@ -290,7 +289,16 @@ class _Prepared:
     signing_cap_ns: int
 
 
-def _record(original: object, kind: type[DataclassInstance]) -> dict[str, object]:
+def _record(
+    original: object,
+    kind: type[
+        ClockBracketRead
+        | PaperConfigActivationPayload
+        | PaperConfigActivation
+        | PaperConfigView
+        | PaperConfigClosure
+    ],
+) -> dict[str, object]:
     if type(original) is not kind:
         raise TypeError("paper configuration evidence has an invalid record type")
     return {field.name: getattr(original, field.name) for field in fields(kind)}
@@ -1004,7 +1012,7 @@ class PaperConfigurationOwner:
             raise PaperConfigurationUnavailable(
                 "owned risk selection differs from registered model"
             )
-        if not self._fee_current(root, active, ()):
+        if not self._fee_current(self._repository._capture_root(), active, ()):
             raise PaperConfigurationUnavailable("owned risk source closed during read")
         return result
 
@@ -1582,7 +1590,6 @@ class NativePaperConfigurationOwner:
             raise PaperConfigurationUnavailable(
                 "native configuration retained publisher unavailable"
             )
-        publisher.check(repository)
         work = NativePaperConfigurationWork(self)
         self._works[work] = work._capture
         try:
@@ -1590,7 +1597,6 @@ class NativePaperConfigurationOwner:
 
             work._backend._returned(work, result)
             work.check(caller=True)
-            publisher.check(repository)
             work._backend._current(work)
             if result.work is not work or result.capture is not work._capture:
                 raise PaperConfigurationUnavailable("native configuration result identity changed")  # noqa: TRY301 -- Fail closed through physical cleanup.
@@ -1916,8 +1922,6 @@ class NativePaperConfigurationWork:
         """Original final bracket/plan math at the actual publisher's effect point."""
         self.check(caller=False)
         captured = self._capture
-        if SystemClock.read_bracket is not SystemClock.read_bracket:
-            raise PaperConfigurationUnavailable("native configuration bracket primitive changed")
         reading = SystemClock.read_bracket(captured.clock)
         match = check_clock_plan(captured.plan, reading=reading)
         if (

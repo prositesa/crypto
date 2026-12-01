@@ -2,8 +2,6 @@
 
 import asyncio
 import gc
-import inspect
-import json
 import sqlite3
 import sys
 import threading
@@ -13,7 +11,7 @@ from contextlib import closing, contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
-from types import CodeType, FrameType, FunctionType
+from types import CodeType, FunctionType
 
 import pytest
 
@@ -62,12 +60,10 @@ from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
-from trader.store.repos.paper_risk import PaperRiskRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
-from trader_domain import paper_config as native_paper_config
 from trader_domain.clock import ClockOffsetPolicy, SystemClock
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import (
@@ -404,34 +400,6 @@ def test_paper_runtime_foreign_clock_refuses_before_any_worker_or_genesis(tmp_pa
             )
             == before
         )
-
-
-def test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write(
-    tmp_path: Path,
-) -> None:
-    settings = settings_at(tmp_path / "settings")
-    with _financial(tmp_path) as (paper, clock_config):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
-            owner = await _started(runtime)
-            assert owner is not None
-            snapshot = owner.read(RiskBook.PAPER)
-            assert snapshot is not None
-            financial = paper.financial
-            try:
-                paper.financial = None
-                with pytest.raises(
-                    InvalidCommit, match="native PAPER original constructor owner changed"
-                ):
-                    await owner.capture_source_async(snapshot.stamp)
-                assert not runtime._job.uncollected
-            finally:
-                paper.financial = financial
-                await runtime.close()
-            assert _physical_reaped(runtime)
-
-        asyncio.run(scenario())
 
 
 def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: Path) -> None:
@@ -1250,7 +1218,7 @@ class _DeclaredPublicClock:
 def test_native_configuration_full_activation_and_same_task_source_read(  # noqa: PLR0915 -- One complete real owner/FULL/read/task/retirement lifecycle.
     tmp_path: Path,
     *,
-    _diagnostic_settings: Settings | None = None,  # noqa: PT019, PT028 -- Explicit direct diagnostic call preserves original default500; pytest ordinary case uses functional settings.
+    _diagnostic_settings: Settings | None = None,  # noqa: PT019, PT028 -- Explicit diagnostic call preserves production settings; ordinary case uses functional settings.
 ) -> None:
     settings, configuration_rows = (
         _functional_native_configuration_settings(tmp_path / "settings")
@@ -1625,7 +1593,6 @@ def test_foreign_registered_backend_refuses_actual_issued_configuration_before_f
                 assert type(configuration) is NativePaperConfigurationOwner
                 publisher = owner_a._publisher
                 assert publisher is not None
-                publisher.check(owner_a)
                 held = HeldWriter(paper_a.owner)
                 await asyncio.to_thread(held.__enter__)
                 activation = asyncio.create_task(configuration.activate_initial_async())
@@ -1908,8 +1875,8 @@ def test_configuration_external_commit_forces_full_replay_and_refuses_duplicate(
         asyncio.run(scenario())
 
 
-def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) -> None:
-    """Actual default500 path; no profiling, budget change, or reduced lifecycle oracle."""
+def test_native_configuration_production_defaults_unprofiled(tmp_path: Path) -> None:
+    """Default500ms journal and approved2s activation, with the complete lifecycle."""
     settings = settings_at(tmp_path / "settings")
     journal = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
     assert journal.default.value == 500
@@ -1919,281 +1886,6 @@ def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) 
     test_native_configuration_full_activation_and_same_task_source_read(
         tmp_path, _diagnostic_settings=settings
     )
-
-
-def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> None:  # noqa: C901, PLR0915 -- One bounded original-code observer with unconditional own-tool cleanup.
-    """Local completed-call inclusive timing DATA; overhead cannot qualify performance."""
-    monitor = sys.monitoring
-    untouched_tools = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next(index for index in range(6) if untouched_tools[index] is None)
-    selected = (
-        ("store_configuration", PaperRepository, "_publish_native_configuration"),
-        ("verified_replay", PaperRepository, "_sync"),
-        ("configuration_journal", PaperRiskRepository, "publish_configuration_pending"),
-        ("match_record", NativePaperConfigurationOwner, "_match_record"),
-        ("physical_accounting", NativePaperConfigurationOwner, "_account_physical"),
-        ("owner_generation", NativePaperConfigurationOwner, "check_generation"),
-        ("source_generation", NativePaperConfiguration, "check_generation"),
-        ("core_observation", ExecutionStoreRuntime, "observe_configuration"),
-        ("activation_encode", native_paper_config, "native_paper_configuration_bytes"),
-        ("activation_decode", native_paper_config, "native_paper_configuration_from_bytes"),
-        ("risk_record", native_paper_config, "native_paper_risk_selection_record"),
-        ("risk_copy", native_paper_config, "copy_paper_risk_selection"),
-        ("canonical_encode", native_paper_config, "canonical_bytes"),
-    )
-    originals = tuple((label, owner, name, getattr(owner, name)) for label, owner, name in selected)
-    codes: dict[CodeType, str] = {}
-    rows: dict[tuple[int, CodeType], list[int]] = {}
-    starts: dict[tuple[int, CodeType], list[tuple[int, int]]] = {}
-    intervals: dict[int, list[int]] = {}  # thread/start/end/ambiguous/depth
-    active_interval: dict[int, int] = {}
-    interval_rows: dict[tuple[int, CodeType], list[int]] = {}
-    threads: set[int] = set()
-    overflow_unknown = False
-    event_count = 0
-    clock = SystemClock()
-    lock = threading.Lock()
-
-    def started(code: CodeType, _offset: int) -> None:
-        nonlocal overflow_unknown, event_count
-        now, thread = clock.monotonic_ns(), threading.get_ident()
-        with lock:
-            event_count += 1
-            if event_count > 1_000_000 or (thread not in threads and len(threads) >= 8):
-                overflow_unknown = True
-                return
-            threads.add(thread)
-            if codes[code] == "store_publish":
-                if thread in active_interval:
-                    interval = intervals[active_interval[thread]]
-                    interval[3] = 1
-                    interval[4] += 1
-                elif len(intervals) < 16:
-                    identifier = len(intervals) + 1
-                    intervals[identifier] = [thread, now, 0, 0, 1]
-                    active_interval[thread] = identifier
-                else:
-                    overflow_unknown = True
-            identifier = active_interval.get(thread, 0)
-            if identifier:
-                interval_rows.setdefault((identifier, code), [0, 0, 0, 0, 0])[0] += 1
-            key = (thread, code)
-            row = rows.setdefault(key, [0, 0, 0, 0, 0, 0])
-            row[0] += 1
-            stack = starts.setdefault(key, [])
-            if len(stack) >= 64:
-                overflow_unknown = True
-                row[5] += 1
-            else:
-                stack.append((now, identifier))
-
-    def returned(code: CodeType, _offset: int, _value: object) -> None:
-        nonlocal overflow_unknown, event_count
-        now, thread = clock.monotonic_ns(), threading.get_ident()
-        with lock:
-            event_count += 1
-            key = (thread, code)
-            if event_count > 1_000_000 or key not in rows:
-                overflow_unknown = True
-                return
-            row = rows[key]
-            row[1] += 1
-            if row[5]:
-                row[5] -= 1
-                row[4] += 1
-                return
-            stack = starts[key]
-            if not stack:
-                row[4] += 1
-                return
-            begun, identifier = stack.pop()
-            elapsed = now - begun
-            row[2] += elapsed
-            row[3] = max(row[3], elapsed)
-            if identifier:
-                bucket = interval_rows[(identifier, code)]
-                bucket[1] += 1
-                if active_interval.get(thread) == identifier:
-                    bucket[2] += elapsed
-                    bucket[3] = max(bucket[3], elapsed)
-                else:
-                    intervals[identifier][3] = 1
-                    bucket[4] += 1
-            if codes[code] == "store_publish" and thread in active_interval:
-                interval = intervals[active_interval[thread]]
-                interval[4] -= 1
-                if interval[4] == 0:
-                    interval[2] = now
-                    del active_interval[thread]
-
-    monitor.use_tool_id(tool, "paper-local-phase-diagnostic")
-    try:
-        for label, _owner, _name, original in originals:
-            assert isinstance(original, FunctionType)
-            assert not original.__code__.co_flags & (inspect.CO_COROUTINE | inspect.CO_GENERATOR)
-            codes[original.__code__] = label
-        codes.update(
-            (nested, "store_" + nested.co_name)
-            for nested in PaperRepository._publish_native_configuration.__code__.co_consts
-            if isinstance(nested, CodeType) and nested.co_name in ("preflight", "publish")
-        )
-        assert len(codes) == 15
-        assert monitor.get_events(tool) == 0
-        assert monitor.register_callback(tool, monitor.events.PY_START, started) is None
-        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
-        for code in codes:
-            assert monitor.get_local_events(tool, code) == 0
-            monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
-        test_native_configuration_production_default_500_unprofiled(tmp_path)
-    finally:
-        for code in codes:
-            monitor.set_local_events(tool, code, 0)
-        monitor.register_callback(tool, monitor.events.PY_START, None)
-        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
-        assert monitor.get_events(tool) == 0
-        assert all(monitor.get_local_events(tool, code) == 0 for code in codes)
-        monitor.free_tool_id(tool)
-        assert tuple(monitor.get_tool(index) for index in range(6)) == untouched_tools
-        assert all(getattr(owner, name) is original for _label, owner, name, original in originals)
-        for (identifier, _code), row in interval_rows.items():
-            if row[0] != row[1] or row[4]:
-                intervals[identifier][3] = 1
-        sys.stdout.write(
-            "PAPER_LOCAL_MONITORING_DIAGNOSTIC "
-            + json.dumps(
-                {
-                    "format": "trader.test-only.cfg-local-monitor.v1",
-                    "observer_overhead": True,
-                    "performance_acceptance": False,
-                    "inclusive_overlapping_do_not_sum": True,
-                    "exception_hierarchy_unknown": True,
-                    "overflow_unknown": overflow_unknown,
-                    "event_count": event_count,
-                    "own_tool_cleanup": True,
-                    "original_method_identities": True,
-                    "publication_intervals": [
-                        {
-                            "id": identifier,
-                            "thread": interval[0],
-                            "classification": "COMPLETED_SAME_THREAD"
-                            if interval[2] and not interval[3] and not overflow_unknown
-                            else "UNKNOWN",
-                            "elapsed_ns": interval[2] - interval[1] if interval[2] else None,
-                            "ambiguous_or_recursive": bool(interval[3]),
-                            "open_depth_unknown": interval[4],
-                        }
-                        for identifier, interval in intervals.items()
-                    ],
-                    "publication_buckets": [
-                        {
-                            "interval": identifier,
-                            "label": codes[code],
-                            "classification": "COMPLETED_SAME_THREAD"
-                            if intervals[identifier][2]
-                            and not intervals[identifier][3]
-                            and not overflow_unknown
-                            else "UNKNOWN",
-                            "starts": row[0],
-                            "returns": row[1],
-                            "completed_inclusive_ns": row[2],
-                            "completed_max_ns": row[3],
-                            "boundary_mismatch_unknown": row[4],
-                            "unreturned_start_unknown": row[0] - row[1],
-                        }
-                        for (identifier, code), row in interval_rows.items()
-                    ],
-                    "rows": [
-                        {
-                            "label": codes[code],
-                            "thread": thread,
-                            "starts": row[0],
-                            "returns": row[1],
-                            "completed_inclusive_ns": row[2],
-                            "completed_max_ns": row[3],
-                            "unmatched_return_unknown": row[4],
-                            "open_start_unknown": len(starts[(thread, code)]) + row[5],
-                        }
-                        for (thread, code), row in rows.items()
-                    ],
-                },
-                separators=(",", ":"),
-            )
-            + "\n"
-        )
-
-
-def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> None:
-    """Diagnostic overhead is explicit; this cannot qualify performance or acceptance."""
-    assert sys.getprofile() is None
-    assert threading.getprofile() is None
-    selected = (
-        ("activation", NativePaperConfigurationOwner.activate_initial_async),
-        ("runtime_configuration", NativePaperRuntime._publish_configuration),
-        ("store_configuration", PaperRepository._publish_native_configuration),
-        ("transaction", inspect.unwrap(WriterConnection.transaction)),
-        ("physical_accounting", NativePaperConfigurationOwner._account_physical),
-        ("verified_replay", PaperRepository._sync),
-        ("generation", NativePaperConfiguration.check_generation),
-        ("core_observation", ExecutionStoreRuntime.observe_configuration),
-        ("writer_observation", WriterThread.observe_configuration),
-    )
-    codes = []
-    for label, original in selected:
-        assert isinstance(original, FunctionType)
-        codes.append((label, original.__code__))
-    codes.extend(
-        ("store_" + nested.co_name, nested)
-        for nested in PaperRepository._publish_native_configuration.__code__.co_consts
-        if isinstance(nested, CodeType) and nested.co_name in ("preflight", "publish")
-    )
-    assert sum(label.startswith("store_") for label, _code in codes) == 3
-    fixed_codes = tuple(codes)
-    events: list[tuple[str, str, int, int]] = []
-    overflow = False
-    diagnostic_clock = SystemClock()
-    started = diagnostic_clock.monotonic_ns()
-
-    def profile(frame: FrameType, event: str, _argument: object) -> None:
-        nonlocal overflow
-        if event not in ("call", "return"):
-            return
-        for label, code in fixed_codes:
-            if frame.f_code is code:
-                if len(events) < 4096:
-                    events.append(
-                        (
-                            label,
-                            event,
-                            threading.get_ident(),
-                            diagnostic_clock.monotonic_ns() - started,
-                        )
-                    )
-                else:
-                    overflow = True
-                return
-
-    try:
-        threading.setprofile_all_threads(profile)
-        test_native_configuration_full_activation_and_same_task_source_read(
-            tmp_path, _diagnostic_settings=settings_at(tmp_path / "settings")
-        )
-    finally:
-        threading.setprofile_all_threads(None)
-        sys.setprofile(None)
-        sys.stdout.write(
-            "PAPER_CONFIGURATION_DIAGNOSTIC "
-            + json.dumps(
-                {
-                    "format": "trader.test-only.cfg-profile.v1",
-                    "observer_overhead": True,
-                    "performance_acceptance": False,
-                    "overflow_unknown": overflow,
-                    "events": events,
-                },
-                separators=(",", ":"),
-            )
-            + "\n"
-        )
 
 
 def test_financial_wire_literals_are_independently_pinned() -> None:

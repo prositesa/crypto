@@ -70,6 +70,7 @@ from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
 from trader_safebox.mail.budget import DAY_NS
 from trader_safebox.mail.identity import Identity, MailIdentity
 from trader_safebox.mail.queue import Outbox
+from trader_safebox.mail.risk_notices import queue_total_loss_notice as queue_total_loss_alert
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import Venue, VenueSwitchState
 
@@ -583,6 +584,12 @@ class Consent:
                      "decision": decision},
                 )  # fmt: skip
             return decision
+
+    def queue_total_loss_notice(self, venue: Venue, generation: int) -> bool:
+        """The selected venue's durable total-loss notice through the existing outbox owner."""
+        return queue_total_loss_alert(
+            self._ledger, self.outbox, self._clock, venue=venue, generation=generation
+        )
 
     def queue_digest(self, gap_exposure_usd: Decimal) -> bool:
         """The daily digest (C29): sbox.db's chain head and the gap exposure, queued at most once

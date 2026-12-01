@@ -12,6 +12,7 @@ from tests.unit.service.test_binance_capabilities import _native_parts, _publish
 from tests.unit.sys.venues.mv21_support import Ledger, account_of
 from trader.adapters.base.sbox_verbs import StreamHub
 from trader.adapters.binance.endpoints import HostKind
+from trader.config.keys import RISK_GUARD_FACTS_MAX_AGE_MS
 from trader.store.repos.account_seed import read_seed, write_seed
 from trader.sys.service.guard_stream import NativeGuardFacts
 from trader.sys.service.native_binance_stage import (
@@ -30,9 +31,9 @@ from trader_safebox.wire import Venue
 
 
 @pytest.mark.parametrize(
-    "state", ["missing", "empty", "connected", "other", "prior-exposure", "coin-exposure"]
+    "state", ["missing", "empty", "connected", "other", "prior-exposure", "coin-exposure", "stale"]
 )
-def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- One owned construction and cleanup.
+def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: C901, PLR0915 -- One owned construction and cleanup.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
 ) -> None:
     """Guard publication is a test seam; all retained owners and the Writer are real."""
@@ -41,7 +42,7 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
     with handoff_rig(directory) as current:
         _publish_data(monkeypatch)
 
-        async def scenario() -> None:  # noqa: PLR0915 -- One retained graph and cleanup.
+        async def scenario() -> None:  # noqa: PLR0912, PLR0915 -- One retained graph and cleanup.
             async with _native_parts(tmp_path / "market", current) as (capabilities, clock):
                 bundle, source, hub = capabilities._bundle, capabilities._source, capabilities._hub
                 metadata = capabilities._registry
@@ -141,6 +142,14 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                         )
                         assert persisted == previous
                         return
+                    if state == "stale":
+                        clock.advance_ns(settings.get(RISK_GUARD_FACTS_MAX_AGE_MS) * 1_000_000 + 1)
+                        assert await owner.prepare(deadline_ns=deadline) is None
+                        assert owner.status == "GUARD_UNKNOWN"
+                        assert owner.seed is owner.streams is None
+                        actual_guard.clock.now_ns = bundle.exchange_time.corrected_utc_ns()
+                        facts = decode(GuardFacts, actual_guard.publish().raw)
+                        receipt = clock.monotonic_ns()
                     registry = await owner.prepare(deadline_ns=deadline)
                     if state in {"missing", "empty"}:
                         assert registry is None

@@ -45,7 +45,9 @@ from trader_safebox.vault.keys import KeyAlgorithm
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from trader_safebox.ledger import LedgerTransaction
     from trader_safebox.vault.clock import Clock
+    from trader_safebox.vault.init_owner import BoundState
 
 FRAME_CAP: Final = 65_536
 CHUNK_BYTES: Final = 32_768
@@ -219,6 +221,13 @@ class StoredAttestation:
         }
 
 
+def seed_initial_schema(transaction: LedgerTransaction) -> None:
+    """Create the evidence table in the original first-init transaction only."""
+    if transaction.rows("SELECT 1 FROM sqlite_master WHERE name = 'attest_v1'"):
+        raise AttestError("STORE_FAILED")
+    transaction.change(_SCHEMA)
+
+
 class AttestStore:
     """Only an EXISTING sbox.db, WAL+FULL. This never initialises the SafeBox state.
 
@@ -228,6 +237,34 @@ class AttestStore:
     """
 
     def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:
+        # Existing DATA/test composition retains the historical expand-only operation.
+        self._open(path, clock=clock, approval=approval, require_existing=False)
+
+    @classmethod
+    def from_bound(cls, bound: BoundState, path: Path, *, clock: Clock) -> AttestStore:
+        """Production opens actual bound history only; it never recreates a lost table."""
+        from trader_safebox.vault.init_owner import BoundState  # noqa: PLC0415 -- Real bound startup only.
+        from trader_safebox.vault.keys import KeyManager  # noqa: PLC0415 -- Product-owned key manager.
+
+        if type(bound) is not BoundState:
+            raise AttestError("STORE_FAILED")
+        result = cls.__new__(cls)
+        result._open(  # noqa: SLF001 -- Construct the same owner with existing-history-only semantics.
+            path,
+            clock=clock,
+            approval=ApprovalKeyProducer(KeyManager(bound.vault, clock)),
+            require_existing=True,
+        )
+        return result
+
+    def _open(
+        self,
+        path: Path,
+        *,
+        clock: Clock,
+        approval: ApprovalKeyProducer | None,
+        require_existing: bool,
+    ) -> None:
         self._clock, self._approval = clock, approval
         self._lock = threading.Lock()
         self._closed = False
@@ -272,12 +309,12 @@ class AttestStore:
             raise AttestError("STORE_FAILED") from None
         self._db = opened_db
         try:
-            self._schema()
+            self._schema(require_existing=require_existing)
         except (sqlite3.Error, AttestError):
             self._db.close()
             raise AttestError("STORE_FAILED") from None
 
-    def _schema(self) -> None:
+    def _schema(self, *, require_existing: bool) -> None:
         if self._db.execute("PRAGMA journal_mode=WAL").fetchone() != ("wal",):
             raise AttestError("STORE_FAILED")
         self._db.execute("PRAGMA synchronous=FULL")
@@ -288,6 +325,8 @@ class AttestStore:
             "SELECT sql FROM sqlite_master WHERE type='table' AND name='attest_v1'"
         ).fetchone()
         if found is None:
+            if require_existing:
+                raise AttestError("STORE_FAILED")
             self._db.execute(_SCHEMA)
         elif found != (_SCHEMA,):
             raise AttestError("STORE_FAILED")
@@ -413,12 +452,14 @@ class Receiver:
         lease.require_verb(verb)
         if lease.max_frame_bytes != FRAME_CAP or lease.frame_deadline_ms != FRAME_DEADLINE_MS:
             raise AttestError
-        for old in list(self._sessions):
-            if old.closed:
-                del self._sessions[old]
+        with self._lock:
+            for old in list(self._sessions):
+                if old.closed:
+                    del self._sessions[old]
 
     def _session(self, lease: AcceptedConnection) -> _Session:
-        current = self._sessions.get(lease)
+        with self._lock:
+            current = self._sessions.get(lease)
         if current is None:
             raise AttestError
         if current.fingerprint != self._store.fingerprint():
@@ -439,15 +480,15 @@ class Receiver:
     def attest(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object]:
-        with self._lock:
-            try:
-                self._lease(lease, "attest")
-                return self._attest(lease, payload)
-            except (AttestError, AdmissionError) as error:
-                if type(lease) is AcceptedConnection:
+        try:
+            self._lease(lease, "attest")
+            return self._attest(lease, payload)
+        except (AttestError, AdmissionError) as error:
+            if type(lease) is AcceptedConnection:
+                with self._lock:
                     self._sessions.pop(lease, None)
-                code = error.code if isinstance(error, AttestError) else "INVALID_PAYLOAD"
-                return {"type": "attest.refused", "format": 1, "code": code}
+            code = error.code if isinstance(error, AttestError) else "INVALID_PAYLOAD"
+            return {"type": "attest.refused", "format": 1, "code": code}
 
     def _attest(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -493,11 +534,12 @@ class Receiver:
         fingerprint = self._store.fingerprint()
         if hash_text(payload["approval_sha256"]) != fingerprint:
             raise AttestError("APPROVAL_MISMATCH")
-        if lease not in self._sessions and len(self._sessions) >= MAX_CONNECTIONS:
-            raise AttestError
-        if lease in self._sessions and self._sessions[lease].upload is not None:
-            raise AttestError
-        self._sessions[lease] = _Session(fingerprint)
+        with self._lock:
+            if lease not in self._sessions and len(self._sessions) >= MAX_CONNECTIONS:
+                raise AttestError
+            if lease in self._sessions and self._sessions[lease].upload is not None:
+                raise AttestError
+            self._sessions[lease] = _Session(fingerprint)
         return {
             "type": "attest.hello",
             "format": 1,
@@ -525,13 +567,12 @@ class Receiver:
     def charter_get(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object]:
-        with self._lock:
-            try:
-                self._lease(lease, "charter.get")
-                return self._charter_reply(lease, payload)
-            except (AttestError, AdmissionError, OSError, RuntimeError, UnicodeError) as error:
-                code = error.code if isinstance(error, AttestError) else "CHARTER_UNAVAILABLE"
-                return {"type": "attest.refused", "format": 1, "code": code}
+        try:
+            self._lease(lease, "charter.get")
+            return self._charter_reply(lease, payload)
+        except (ValueError, AdmissionError, OSError, RuntimeError, UnicodeError) as error:
+            code = error.code if isinstance(error, AttestError) else "CHARTER_UNAVAILABLE"
+            return {"type": "attest.refused", "format": 1, "code": code}
 
     def _charter_reply(
         self, lease: AcceptedConnection, payload: Mapping[str, object]

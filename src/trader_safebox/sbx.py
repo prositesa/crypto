@@ -63,6 +63,8 @@ from trader_safebox.consent.charter import CharterGet, CharterStore
 from trader_safebox.consent.confirmed_charter import ConfirmedCharter
 from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
 from trader_safebox.consent.venues import ACTOR_START, SwitchReason
+from trader_safebox.gate.admission import AcceptedConnection
+from trader_safebox.gate.attest import AttestError, AttestStore, Receiver
 from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.decoder import settle_heap
 from trader_safebox.gate.http import Origins
@@ -367,6 +369,7 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     consent: Consent,
     shell: GuardShell | None = None,
     charter: ConfirmedCharter | None = None,
+    attest_state: Mapping[str, str] | None = None,
 ) -> dict[str, VerbHandler]:
     inner: MoveDecider = seams.move_guard if shell is None else shell.runtime
     move_guard = LatchMoveGuard(inner, stops, unstable)  # a move skips LatchGuard
@@ -388,7 +391,12 @@ def _verbs(  # noqa: PLR0913 - every part explicit
         "gate.replace_stop": replace_stop,
         "halt": Halt(stops),
         "venue.stop": VenueStop(stops),
-        "status": Status(stops, word, charter=None if charter is None else charter.status),
+        "status": Status(
+            stops,
+            word,
+            charter=None if charter is None else charter.status,
+            attest_store=attest_state,
+        ),
         "ceilings.get": CeilingsGet(consent),
         "charter.get": CharterGet(charter),
         "mail.send": MailSend(consent, ledger),
@@ -880,6 +888,7 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
     web: _WebStores | None = None
     extra_devices: Devices | None = None
+    attest_store: AttestStore | None = None
     try:
         protected = protect(journal, steps)
         if shell is not None:
@@ -894,10 +903,32 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
             charter = ConfirmedCharter(
                 CharterStore(ledger, devices, clock, ceilings=consent.ceilings)
             )
+        attest_state: Mapping[str, str] | None = None
+        if seams.bound_state is not None and layout.attest_address is not None:
+            try:
+                attest_store = AttestStore.from_bound(
+                    seams.bound_state, layout.state / "sbox.db", clock=clock
+                )
+            except AttestError:
+                attest_state = {"state": "HELD", "reason": "STORE_UNAVAILABLE"}
+
+                def unavailable(
+                    _lease: AcceptedConnection, _payload: Mapping[str, object]
+                ) -> Mapping[str, object]:
+                    return {"type": "attest.refused", "format": 1, "code": "STORE_FAILED"}
+
+                seams = replace(
+                    seams, attest_handlers={"attest": unavailable, "charter.get": unavailable}
+                )
+            else:
+                attest_state = {"state": "AVAILABLE", "reason": "STORE_OPEN"}
+                seams = replace(
+                    seams, attest_handlers=Receiver(attest_store, charter=charter).handlers()
+                )
         verbs = _verbs(
             journal=journal, pipeline=pipeline, reads=reads, stops=stops, unstable=unstable,
             word=word, seams=seams, ledger=ledger, clock=clock, consent=consent, shell=shell,
-            charter=charter,
+            charter=charter, attest_state=attest_state,
         )  # fmt: skip
         listeners = _listeners(
             layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
@@ -929,8 +960,12 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
         try:
             _stop_run(shell, io, web)
         finally:
-            if extra_devices is not None:
-                extra_devices.close()
+            try:
+                if attest_store is not None:
+                    attest_store.close()
+            finally:
+                if extra_devices is not None:
+                    extra_devices.close()
     return EXIT_OK
 
 

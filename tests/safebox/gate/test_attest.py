@@ -458,3 +458,29 @@ def test_closed_hello_rejects_caller_trust_fields(
         )
         assert response["type"] == "attest.refused"
     assert database.store.lookup("call-1") is None
+
+
+def test_charter_held_and_key_io_do_not_hold_session_lock(
+    database: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class UnavailableCharter:
+        def read_core(self) -> bytes:
+            assert receiver._lock.acquire(blocking=False)
+            receiver._lock.release()
+            raise ValueError("held")
+
+    receiver = owner.Receiver(database.store, charter=UnavailableCharter())
+    fingerprint = database.store.fingerprint
+
+    def checked_fingerprint() -> str:
+        assert receiver._lock.acquire(blocking=False)
+        receiver._lock.release()
+        return fingerprint()
+
+    monkeypatch.setattr(database.store, "fingerprint", checked_fingerprint)
+    with synthetic_lease() as lease:
+        assert hello(receiver, lease)["type"] == "attest.hello"
+        reply = receiver.charter_get(
+            lease, {"op": "get", "format": 1, "approval_sha256": FINGERPRINT}
+        )
+        assert reply == {"type": "attest.refused", "format": 1, "code": "CHARTER_UNAVAILABLE"}

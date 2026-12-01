@@ -11,6 +11,7 @@ import pytest
 
 from tests.safebox.consent.support import RELEASE, book
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from trader_safebox.approve.web import render_numbers
 from trader_safebox.consent.acts import numbers_answer
 from trader_safebox.consent.ceilings import (
     CHARTER_DEFAULT_BYTES,
@@ -37,7 +38,14 @@ def test_legacy_document_and_live_consent_keep_their_original_identity(tmp_path:
             "SELECT version, sha256, document FROM ceiling_set ORDER BY version"
         )
         assert "brain_charter_max_bytes" not in json.loads(str(before[0][2]))
-        assert "brain_charter_max_bytes" not in numbers_answer(first.consent)["numbers"]
+        answer = numbers_answer(first.consent)
+        assert "brain_charter_max_bytes" not in answer["numbers"]
+        assert answer["effective"] == {"brain_charter_max_bytes": 3072}
+        assert answer["sha256"] == first.consent.ceilings.current().sha256
+        rendered = render_numbers({"available": True, **answer})
+        assert 'data-num="brain_charter_max_bytes"' in rendered
+        assert 'data-old="3072"' in rendered
+        assert "brain_charter_max_bytes" not in answer["numbers"]
         consent_before = first.consent.state()
     with book(tmp_path) as reopened:
         assert (

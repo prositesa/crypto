@@ -706,10 +706,12 @@ class Status:
         word: Callable[[], str],
         *,
         charter: Callable[[], Mapping[str, str]] | None = None,
+        attest_store: Mapping[str, str] | None = None,
     ) -> None:
         self._stops = stops
         self._word = word
         self._charter = charter
+        self._attest_store = attest_store
 
     def __call__(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -727,6 +729,8 @@ class Status:
         }
         if self._charter is not None:
             answer["charter"] = dict(self._charter())
+        if self._attest_store is not None:
+            answer["attest_store"] = dict(self._attest_store)
         return answer
 
 

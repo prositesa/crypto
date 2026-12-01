@@ -634,7 +634,8 @@ class Activation:
         self.jobs: list[_OwnedJob] = []
         self.began: int | None = None
         self.confirmed = False
-        self.charter_result: dict[str, object] | None = None
+        self.charter_state: str | None = None
+        self.charter_error: Exception | None = None
         self.exported = False
         self.last_vault_identity: tuple[int, ...] | None = None
         self.operation = secrets.token_hex(16)
@@ -1035,8 +1036,8 @@ class Activation:
             if self.confirmed
             else self._confirm_local(observation, pid, start, pidfd, deadline)
         )
-        if not self.confirmed:
-            return
+        if not self.confirmed or self.charter_state != "READY":
+            return  # Confirmed child keeps protection; Charter debt blocks export/admission.
         self._export_current(pid, health)
 
     def _setup_tick(self) -> None:
@@ -1190,11 +1191,22 @@ class Activation:
             "tries": 0,
         }
         _atomic("STATE", _canonical(self.state))
-        self._confirm_charter(pid, deadline)
-        self.confirmed = True
+        self._after_confirmed_full(pid, deadline)
         return health
 
-    def _confirm_charter(self, pid: int, deadline: int) -> None:
+    def _after_confirmed_full(self, pid: int, deadline: int) -> None:
+        self.confirmed = True  # This durable slot confirmation has already completed.
+        try:
+            self.charter_state = cast("str", self._confirm_charter(pid, deadline)["state"])
+        except Exception as error:  # noqa: BLE001 -- Keep protection while exposing and retaining this one component failure.
+            self.charter_error = error
+            self.charter_state = "HELD"
+            sys.stderr.write(f"SBOX_CHARTER_HELD {type(error).__name__}\n")
+        else:
+            if self.charter_state == "HELD":
+                sys.stderr.write("SBOX_CHARTER_HELD HISTORY_UNAVAILABLE_OR_DIFFERENT\n")
+
+    def _confirm_charter(self, pid: int, deadline: int) -> dict[str, object]:
         """Pass this actual confirmed slot to the existing SafeBox state owner."""
         descriptors: list[int] = []
         primary: BaseException | None = None
@@ -1228,7 +1240,6 @@ class Activation:
                 not in {("READY", "CONFIRMED_SLOT"), ("HELD", "HISTORY_UNAVAILABLE_OR_DIFFERENT")}
             ):
                 raise SboxReleaseError("SBOX_ACTIVATION_CHARTER_CONFIRM_REFUSED")  # noqa: TRY301 -- Preserve the primary through descriptor retirement.
-            self.charter_result = result
         except BaseException as error:  # noqa: BLE001 -- Retire every owned descriptor before propagating cancellation.
             primary = error
         try:
@@ -1241,6 +1252,7 @@ class Activation:
             raise
         if primary is not None:
             raise primary
+        return result
 
     def _export_current(self, pid: int, health: dict[str, object] | None) -> None:
         if self.exported:
@@ -1326,15 +1338,24 @@ class Activation:
             )
 
     def close(self, deadline: int) -> None:
-        if self.jobs:
-            raise SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED")
-        if self.web is not None:
-            self.web.close(deadline)
-            self.web = None
-        if self.lock >= 0:
-            os.close(self.lock)
-            self.lock = -1
-        self._close_metadata()
+        try:
+            if self.jobs:
+                raise SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- Preserve it with the retained Charter failure.
+            if self.web is not None:
+                self.web.close(deadline)
+                self.web = None
+            if self.lock >= 0:
+                os.close(self.lock)
+                self.lock = -1
+            self._close_metadata()
+        except BaseException as cleanup:
+            if self.charter_error is not None:
+                raise BaseExceptionGroup(
+                    "charter failure and activation retirement", [self.charter_error, cleanup]
+                ) from None
+            raise
+        if self.charter_error is not None:
+            raise self.charter_error
 
 
 def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:

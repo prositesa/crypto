@@ -15,6 +15,8 @@ import signal
 import socket
 import ssl
 import struct
+import subprocess
+import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
@@ -1041,3 +1043,85 @@ def test_data_connected_peer_never_sends_after_absolute_deadline_or_cancel(
         os.close(descriptor)
         if worker is not None:
             worker.join(WAIT)
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_confirmed_charter_failure_retains_live_child_and_blocks_export(  # noqa: PLR0915 -- Own and retire the real child and pidfd.
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], cancel: bool
+) -> None:
+    """Real child/pidfd and activation tick; prior durable slot is declared test DATA."""
+    code = "import sys; sys.stdin.buffer.read(1)"
+    compile(code, "<owned-child>", "exec")
+    child = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE)
+    assert child.stdin is not None
+    pidfd = os.pidfd_open(child.pid)
+    kernel_data = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=NativeClock.mono_ns),
+        _proc_group_record=native_supervisor._proc_group_record,
+    )
+    activation = owner.Activation(kernel_data, owner.Timing(*([FUNCTIONAL_JOURNAL_WAIT_MS] * 4)))
+    activation.setup_only = False
+    activation.owner_written = activation.web_prepared = True
+    activation.web = SimpleNamespace(tick=lambda _now: object(), close=lambda _deadline: None)
+    activation.sv = "b" * 40
+    attempts: list[int] = []
+    exports: list[int] = []
+    error: BaseException = KeyboardInterrupt() if cancel else OSError("public charter failure")
+
+    def confirm(_pid: int, _deadline: int) -> dict[str, object]:
+        attempts.append(1)
+        raise error
+
+    def previously_confirmed(
+        _observation: object, pid: int, _start: int, _fd: int, deadline: int
+    ) -> dict[str, object]:
+        activation._after_confirmed_full(pid, deadline)
+        return {}
+
+    monkeypatch.setattr(activation, "_confirm_charter", confirm)
+    monkeypatch.setattr(activation, "_confirm_local", previously_confirmed)
+    monkeypatch.setattr(activation, "_export_current", lambda *_args: exports.append(1))
+    try:
+        start = native_supervisor._proc_group_record(child.pid)[3]
+        if cancel:
+            with pytest.raises(KeyboardInterrupt):
+                activation.tick(NativeClock.mono_ns(), child.pid, start, pidfd)
+        else:
+            activation.tick(NativeClock.mono_ns(), child.pid, start, pidfd)
+            activation.tick(NativeClock.mono_ns(), child.pid, start, pidfd)
+            assert activation.confirmed
+            assert activation.charter_state == "HELD"
+            assert activation.charter_error is error
+            assert attempts == [1]
+            assert exports == []
+            assert "SBOX_CHARTER_HELD OSError" in capsys.readouterr().err
+            assert child.poll() is None
+            with pytest.raises(OSError, match="public charter failure") as caught:
+                activation.close(NativeClock.mono_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * owner.NS)
+            assert caught.value is error
+    finally:
+        os.close(pidfd)
+        child.stdin.write(b"x")
+        child.stdin.flush()
+        child.stdin.close()
+        try:
+            child.wait(timeout=WAIT)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=WAIT)
+            raise
+
+
+def test_charter_debt_and_activation_cleanup_failure_both_survive() -> None:
+    activation = owner.Activation(kernel(), None)
+    primary = OSError("charter debt")
+    cleanup = OSError("web retirement debt")
+    activation.charter_error = primary
+
+    def close_web(_deadline: int) -> None:
+        raise cleanup
+
+    activation.web = SimpleNamespace(close=close_web)
+    with pytest.raises(ExceptionGroup) as caught:
+        activation.close(1)
+    assert caught.value.exceptions == (primary, cleanup)

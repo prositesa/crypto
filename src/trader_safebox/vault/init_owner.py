@@ -254,6 +254,9 @@ def _genesis_ledger(path: Path, held: HeldInit, *, uid: int, clock: Clock) -> Le
                     basis_sha256=held.intent.basis_sha256,
                     at_ns=clock.now_utc_ns(),
                 )
+                from trader_safebox.gate.attest import seed_initial_schema  # noqa: PLC0415 -- First init only.
+
+                seed_initial_schema(transaction)
         else:
             verified_genesis(ledger, held.intent)  # resuming: any other genesis is refused
     except BaseException:

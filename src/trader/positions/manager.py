@@ -19,9 +19,9 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
 from enum import StrEnum
-from typing import Annotated, Final, Protocol, TypedDict, runtime_checkable
+from typing import Final, Protocol, TypedDict, runtime_checkable
 
-from pydantic import Field, TypeAdapter
+from pydantic import TypeAdapter
 
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_eval import (
@@ -37,7 +37,6 @@ from trader_domain.manage_eval import (
     trail_placed,
 )
 from trader_domain.manage_vocab import (
-    INTENT_ACTION_OF,
     ContinuousFundingFacts,
     ExitProfile,
     FundingFacts,
@@ -50,9 +49,11 @@ from trader_domain.manage_vocab import (
     ReviewDirective,
     TpSlice,
 )
+from trader_domain.management_command import ManagementRequest as _ManagementRequest
+from trader_domain.management_command import validate_management_reference as _ref
+from trader_domain.management_command import validate_management_whole as _whole
 from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.risk_intent import (
-    MAX_REF_CHARS,
     NO_TARGET,
     IntentAction,
     IntentEffect,
@@ -64,6 +65,8 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.risk_verdict import VerdictDecision
+
+ManagementRequest = _ManagementRequest
 
 
 class EventKind(StrEnum):
@@ -108,21 +111,6 @@ class ExchangeClock(Protocol):
     def corrected_utc_ns(self) -> int:
         """Raise while corrected time is unavailable; never fall back to host UTC."""
         ...
-
-
-def _whole(value: int, name: str) -> None:
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{name} must be a nonnegative native integer")
-
-
-def _ref(value: str) -> None:
-    if (
-        type(value) is not str
-        or not value
-        or len(value) > MAX_REF_CHARS
-        or any(not "!" <= c <= "~" for c in value)
-    ):
-        raise ValueError("event references must be nonempty printable ASCII")
 
 
 def _quantity(value: Decimal) -> None:
@@ -232,52 +220,6 @@ class ManagementEvent:
             object.__setattr__(self, "review", replace(self.review))
         if (self.review is not None) != (self.kind is EventKind.REVIEW):
             raise ValueError("a review directive belongs exactly to a REVIEW event")
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ManagementRequest:
-    """One SYSTEM code decision, to be checked again by P5 before dispatch.
-
-    step.quantity is exact. The finite decimal REDUCE fraction rounds down if its
-    rational is repeating; the execution port must never exceed step.quantity and
-    must derive the actual step-aligned size using its existing P5 sizing path.
-    decision_step is this command's ordinal in the original deciding evaluation;
-    re-preparation preserves it when the intent id or even an exit action changes.
-    operation_horizon retains the original Core call, not the trigger event or
-    the DB wait bound. None is legacy DATA, never execution authority.
-    """
-
-    intent: TradeIntent
-    state_ver: int
-    step: ManageStep
-    event_ref: str
-    created_ns: int
-    parent_decision_id: str
-    decision_step: int
-    source: str = "SYSTEM"
-    operation_horizon: Annotated[
-        ManagementOperationHorizonV1 | None, Field(exclude_if=lambda value: value is None)
-    ] = None
-
-    def __post_init__(self) -> None:
-        _whole(self.state_ver, "request state version")
-        _whole(self.created_ns, "request time")
-        _whole(self.decision_step, "decision step")
-        _ref(self.event_ref)
-        _ref(self.parent_decision_id)
-        object.__setattr__(self, "step", replace(self.step))
-        if self.operation_horizon is not None and not isinstance(
-            self.operation_horizon, ManagementOperationHorizonV1
-        ):
-            raise TypeError("native original management operation horizon required")
-        if self.source != "SYSTEM" or self.intent.action is not INTENT_ACTION_OF[self.step.action]:
-            raise ValueError("a management request carries its SYSTEM action")
-        if self.parent_decision_id != self.intent.decision_id:
-            raise ValueError("management must retain its parent decision provenance")
-        if self.intent.trigger_ref != self.event_ref:
-            raise ValueError("request and intent trigger differ")
-        if self.intent.created_utc_ns != self.created_ns:
-            raise ValueError("request and intent time differ")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -801,7 +801,7 @@ def apply_change(
     if direction is not p.declared_direction:
         raise ValueError("declared direction differs from the computed direction")
     if p.freeze in (None, FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE) or (
-        p.freeze is FreezeMode.HOLD and direction is not Direction.TIGHTEN
+        p.freeze is FreezeMode.HOLD and direction is Direction.LOOSEN
     ):
         raise ValueError("freeze state refuses the candidate")
     human_restore = (

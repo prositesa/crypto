@@ -1,0 +1,262 @@
+{
+  "result": "PINNED_OLLAMA_SERVER_SOURCE_TRACE",
+  "version": "v0.40.3",
+  "revision": "eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21",
+  "scope": "Static inspection of official commit-addressed source and previously authenticated candidate bytes. No daemon, model, template engine, target or project test ran for this trace.",
+  "source_verification": "For each file, the SHA-1 of the Git blob (blob header plus original bytes) matched the official GitHub contents entry for the pinned commit. SHA-256 and byte count are over unchanged local source bytes. Flattened local filenames substitute a dot for each directory separator.",
+  "sources": [
+    {
+      "path": "model/renderers/thinking.go",
+      "bytes": 1124,
+      "sha256": "0713489210843d06951cdfaf78cdfadfeabb3109dde863ba70be9536a273f0fb",
+      "git_blob_sha1": "40632e10b42f7d2387325302594f6bb37e2c140b",
+      "upstream_git_blob_sha1": "40632e10b42f7d2387325302594f6bb37e2c140b"
+    },
+    {
+      "path": "server/model_thinking.go",
+      "bytes": 3788,
+      "sha256": "8f200422cd5b083b7ec585827ff14a1715c4485b976d0266f494fe65436d570e",
+      "git_blob_sha1": "88d1347a226b00d579ee490068c4f9caa6d12f87",
+      "upstream_git_blob_sha1": "88d1347a226b00d579ee490068c4f9caa6d12f87"
+    },
+    {
+      "path": "envconfig/config.go",
+      "bytes": 16343,
+      "sha256": "0b0ea669b31cfe2b54313427257326a2b7a909bbc7bf8a671035efc446fb1895",
+      "git_blob_sha1": "0379a2aec2a9573d542deb840766a93694f63ffe",
+      "upstream_git_blob_sha1": "0379a2aec2a9573d542deb840766a93694f63ffe"
+    },
+    {
+      "path": "internal/modelref/modelref.go",
+      "bytes": 2693,
+      "sha256": "d6b803d02a21c2276c0956a1bfcc3587258c319e856fbdadf03791639c372df7",
+      "git_blob_sha1": "e58fa22ee2c01eb3893b15cbebdcbef0fe8b61c4",
+      "upstream_git_blob_sha1": "e58fa22ee2c01eb3893b15cbebdcbef0fe8b61c4"
+    },
+    {
+      "path": "manifest/manifest.go",
+      "bytes": 42368,
+      "sha256": "2b534fa50c385a71d7b6e4d4bb6664feb8e65df209f91af84562424d8858936e",
+      "git_blob_sha1": "f476743b4f1c9367707d8438fd048df8510a8cf7",
+      "upstream_git_blob_sha1": "f476743b4f1c9367707d8438fd048df8510a8cf7"
+    },
+    {
+      "path": "manifest/paths.go",
+      "bytes": 10402,
+      "sha256": "ce16336074693e19fa8c75147c67b155b9be03542a5dd77500e8be42dba8ff04",
+      "git_blob_sha1": "cf3bfa2569bf1a3fbc69ef12455566e259515a2d",
+      "upstream_git_blob_sha1": "cf3bfa2569bf1a3fbc69ef12455566e259515a2d"
+    },
+    {
+      "path": "server/gguf_metadata.go",
+      "bytes": 9880,
+      "sha256": "e0362171f79e244495bd4c70472de3edde501cff0db53ac8955c4db53eceba2b",
+      "git_blob_sha1": "aec8836f21b2ec14e3f0255b89918e93342ec0e9",
+      "upstream_git_blob_sha1": "aec8836f21b2ec14e3f0255b89918e93342ec0e9"
+    },
+    {
+      "path": "server/images.go",
+      "bytes": 53880,
+      "sha256": "550d1c3f870cacec72f0484f543c53a8f442dd136499c89c30ba37d923d4eda7",
+      "git_blob_sha1": "7df4dd179322ce3540c8717663adf89e2c92a961",
+      "upstream_git_blob_sha1": "7df4dd179322ce3540c8717663adf89e2c92a961"
+    },
+    {
+      "path": "server/model_list.go",
+      "bytes": 7444,
+      "sha256": "3228de78ecde79183701e9a60c1c933f99576bb341df341339882852b0d0164a",
+      "git_blob_sha1": "6be2862816f5ba2d6101812a1a03ee98fc079b8d",
+      "upstream_git_blob_sha1": "6be2862816f5ba2d6101812a1a03ee98fc079b8d"
+    },
+    {
+      "path": "server/model_resolver.go",
+      "bytes": 4039,
+      "sha256": "0f2c876aaed6c59cc51ad8f5ffcd18e06b5bd01bb553bc1cfdc85175874051c2",
+      "git_blob_sha1": "4929e306d77f2ffe549e33301cf98f0d1a02ea71",
+      "upstream_git_blob_sha1": "4929e306d77f2ffe549e33301cf98f0d1a02ea71"
+    },
+    {
+      "path": "server/prompt.go",
+      "bytes": 4362,
+      "sha256": "79411c4e15ff27fb8bac4dcd96076407e035ec407c0ab1a1840035f9668b4654",
+      "git_blob_sha1": "17b50efc652865d9098801d0ab27570be7060cc0",
+      "upstream_git_blob_sha1": "17b50efc652865d9098801d0ab27570be7060cc0"
+    },
+    {
+      "path": "server/routes.go",
+      "bytes": 104940,
+      "sha256": "d4cfd09d850db6e1790a4bf35fe2bbcad5fca16da97641d2ea197c27ac937e82",
+      "git_blob_sha1": "a93fda47f7da33c6f1302c3591f0caf5cc5308e5",
+      "upstream_git_blob_sha1": "a93fda47f7da33c6f1302c3591f0caf5cc5308e5"
+    },
+    {
+      "path": "template/template.go",
+      "bytes": 15235,
+      "sha256": "2d4c711badec3832e2d92095c25dd4e1f893af26614c4cd604ae8319c83db1bc",
+      "git_blob_sha1": "d906e1ddcb6103bc82a263a7da8db6ec658dd512",
+      "upstream_git_blob_sha1": "d906e1ddcb6103bc82a263a7da8db6ec658dd512"
+    },
+    {
+      "path": "thinking/template.go",
+      "bytes": 4230,
+      "sha256": "2fc7af6bf1838307b77938a7d810f0ec5d69b41b94a983a2ce71ed7abf4c1193",
+      "git_blob_sha1": "7fffcad35a3e8f07637b86bc749e264fa64aa6ba",
+      "upstream_git_blob_sha1": "7fffcad35a3e8f07637b86bc749e264fa64aa6ba"
+    },
+    {
+      "path": "types/model/config.go",
+      "bytes": 1790,
+      "sha256": "bdfe2d5564cc06d67b3eb421188ec2a2debcd43b4611a97541c4c8a4106330ec",
+      "git_blob_sha1": "3aa6bbe47b3fa7b27d432c87f1d4f34f6ffd626e",
+      "upstream_git_blob_sha1": "3aa6bbe47b3fa7b27d432c87f1d4f34f6ffd626e"
+    },
+    {
+      "path": "types/model/name.go",
+      "bytes": 10108,
+      "sha256": "5a57960ce67a46383dc8a0e96df648be7e137ffa6510c39982e74dea793a0cd7",
+      "git_blob_sha1": "311326d4cc96dc86c104a8e59b79578529715a84",
+      "upstream_git_blob_sha1": "311326d4cc96dc86c104a8e59b79578529715a84"
+    }
+  ],
+  "candidate": {
+    "name": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+    "request_with_explicit_local_source": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M:local",
+    "distribution_commit": "3b746d1e068211efd0c7e0481ecb3bafe1616101",
+    "manifest_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+    "config_sha256": "c29b7f6dd04d29d67cc10468a41474418533e072f61e21a7bdecf3f31a18e6b0",
+    "format": "gguf",
+    "family": "qwen35",
+    "absent_config_fields": [
+      "remote_model",
+      "remote_host",
+      "renderer",
+      "parser"
+    ],
+    "embedded_template_sha256": "02d01fc2955dfad64d469780ae92245461a06f467dde7d3d157f823eda681abc",
+    "embedded_verified_byte_offset": 10935048,
+    "embedded_verified_bytes": 9059,
+    "embedded_marker_counts": {
+      "tools": 6,
+      "tool_call": 28,
+      "<think>": 4,
+      "</think>": 5
+    },
+    "go_layer_sha256": "f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8",
+    "go_layer_bytes": 182,
+    "earlier_fixed_input_receipt": "../third-candidate-template-receipt.json",
+    "earlier_fixed_input_receipt_sha256": "d81a710fa949b3acc7041aa501e1503a3ea25f57f1e7659c446042375b0fd4e0"
+  },
+  "findings": [
+    {
+      "assertion": "The normal local model reader opens the installed manifest and config. Missing GGUF metadata sidecar falls back to metadata extraction from the local model blob. Cached metadata and source data must belong to the provisioned store.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L712-L749",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L773-L815",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/gguf_metadata.go#L112-L133"
+      ]
+    },
+    {
+      "assertion": "The GGUF source has tools and paired think tags. Its two capabilities outrank the legacy Go layer, which contains no .Tools, .Suffix, or .Thinking in a .Messages range and has no tool round-trip. Its literal think tags alone add no Go capability.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L235-L252",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/thinking/template.go#L13-L21",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L280-L324",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/thinking/template.go#L77-L132",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L339-L354"
+      ]
+    },
+    {
+      "assertion": "For the authenticated config and metadata, unset/empty OLLAMA_GO_TEMPLATE leads to preference for the embedded chat template. A true override selects the legacy Go template. For this model a false override disables Go. Invalid nonempty Boolean values parse as true. Generation sends system/user messages and the supplied think flag to the native runner when no template/suffix override is present.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L855-L863",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L80-L90",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L98-L104",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/envconfig/config.go#L177-L189",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/envconfig/config.go#L217-L218",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L2827-L2856",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L605-L633",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L651-L685"
+      ]
+    },
+    {
+      "assertion": "For this config, template-only generic thinking metadata is nil. ResolveThinking preserves an explicit false and the default-on path applies only when the request think field remains nil. The native request therefore receives false.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/model_thinking.go#L97-L103",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/model/renderers/thinking.go#L30-L44",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L511-L536",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L651-L660"
+      ]
+    },
+    {
+      "assertion": "Generate parses an explicit per-request override as Go and executes it directly. Debug-render-only still schedules the installed runner before native rendering. It returns rendered_template before r.Completion. This is a runner-dependent no-generation observation.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L561-L575",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L593-L602",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L651-L680",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L704-L727",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L761-L778"
+      ]
+    },
+    {
+      "assertion": "Only explicit source suffixes select Cloud or Local. The bare fully qualified HF tag has unspecified source and is resolved from installed manifests. Missing local files return an error before scheduling. Pull belongs to a separate handler. A stored remote-mapped model can proxy a plain name if its config contains both remote host and remote model. Explicit :local rejects that configuration before creating a remote client.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/internal/modelref/modelref.go#L28-L47",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/internal/modelref/modelref.go#L99-L117",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/model_resolver.go#L40-L61",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L334-L378",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L386-L405",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L458-L463",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/types/model/config.go#L6-L22",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L1570-L1592",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L1486-L1498",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L2301-L2303",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L2327-L2329"
+      ]
+    },
+    {
+      "assertion": "Local completion and debug echo the exact original request model (including :local if supplied). Nonstream combines outputs without changing Model. Only explicit-cloud or stored-remote paths rewrite the request model in GenerateHandler.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L340-L347",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L386-L412",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L717-L727",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L774-L779",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L854-L866",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L887-L893"
+      ]
+    },
+    {
+      "assertion": "Model lookup checks manifests-v2 before legacy manifests. The host aliases rewritten are registry.ollama.ai and ollama.com. The legacy HF path is manifests/hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/Q4_K_M. The same suffix follows manifests-v2 for an HF host. Case-insensitive lookup uses stored spelling; exact spelling is needed for the adapter's approved identity.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/types/model/name.go#L140-L176",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/types/model/name.go#L292-L314",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/manifest/paths.go#L65-L89",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/manifest/paths.go#L118-L151",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/manifest/paths.go#L225-L255",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/manifest/paths.go#L275-L306",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/manifest/manifest.go#L1595-L1612"
+      ]
+    },
+    {
+      "assertion": "The HF candidate is a single manifest. /api/tags reads installed manifests, emits the full stored name including hf.co and namespace with no request-source suffix, and emits its manifest digest as bare hex. /api/ps uses the loaded model's display name and selected manifest digest with fallback to the model digest. /api/tags can enrich an unknown quantization field from GGUF.",
+      "permalinks": [
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/model_list.go#L19-L45",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/model_list.go#L52-L75",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/model_list.go#L184-L201",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/model_list.go#L209-L224",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/types/model/name.go#L230-L248",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L719-L731",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L2712-L2721",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L2742-L2752",
+        "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/manifest/manifest.go#L1453-L1467"
+      ]
+    }
+  ],
+  "native_observation": {
+    "required_inputs": [
+      "Permitted supported Linux target with capacity, verified daemon and authenticated staged local store, effective OLLAMA_GO_TEMPLATE setting and loopback isolation recorded.",
+      "Use the earlier two fixed distinct user strings with one fixed system string, stream false, think false, no raw or template override, and explicit source :local.",
+      "Use normal selected model options bounded by the operator's measured target and a finite diagnostic keepalive/time budget. Request _debug_render_only=true only in a diagnostic harness. Compare actual returned model, system/user boundaries, preserved input, assistant generation delimiter and exact reference hashes from earlier receipt. Capture errors or divergence."
+    ],
+    "remaining": "The source trace proves how the selected server code routes the request, given the described inputs. Exact native renderer result, runtime build identity, throughput, resident working set, cgroup events, three-model concurrent residency and sustained bot/CLI headroom require target measurements."
+  }
+}

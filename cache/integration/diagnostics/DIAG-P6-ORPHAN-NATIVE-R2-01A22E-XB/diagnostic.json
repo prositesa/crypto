@@ -1,0 +1,49 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-ORPHAN-NATIVE-R2-01A22E-XB",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "b65b0b865a3729b60681213a515d93136b1ff185",
+ "status_before": [
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M src/trader_safebox/gate/decoder.py",
+  " M src/trader_safebox/guard/backstops.py",
+  " M src/trader_safebox/guard/shell.py",
+  " M src/trader_safebox/guard/view.py",
+  " M src/trader_safebox/ledger.py",
+  " M tests/safebox/gate/test_senders.py",
+  " M tests/safebox/guard/test_native_economic_feed.py",
+  " M tests/safebox/guard/test_review_fixes.py",
+  " M tests/safebox/guard/test_shell.py",
+  "?? src/trader_safebox/guard/day_rebuild.py",
+  "?? tests/safebox/guard/test_economic_storage_recovery.py",
+  "?? tests/safebox/guard/test_independent_economic_cut.py",
+  "?? tests/safebox/guard/test_lost_primary_recovery.py",
+  "?? tests/safebox/guard/test_native_day_rebuild.py",
+  "?? tests/safebox/guard/test_native_flow_valuation.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-ORPHAN-NATIVE-R2-01A22E-XB: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M src/trader_safebox/gate/decoder.py",
+  " M src/trader_safebox/guard/backstops.py",
+  " M src/trader_safebox/guard/shell.py",
+  " M src/trader_safebox/guard/view.py",
+  " M src/trader_safebox/ledger.py",
+  " M tests/safebox/gate/test_senders.py",
+  " M tests/safebox/guard/test_native_economic_feed.py",
+  " M tests/safebox/guard/test_review_fixes.py",
+  " M tests/safebox/guard/test_shell.py",
+  "?? src/trader_safebox/guard/day_rebuild.py",
+  "?? tests/safebox/guard/test_economic_storage_recovery.py",
+  "?? tests/safebox/guard/test_independent_economic_cut.py",
+  "?? tests/safebox/guard/test_lost_primary_recovery.py",
+  "?? tests/safebox/guard/test_native_day_rebuild.py",
+  "?? tests/safebox/guard/test_native_flow_valuation.py"
+ ],
+ "head_after": "b65b0b865a3729b60681213a515d93136b1ff185"
+}

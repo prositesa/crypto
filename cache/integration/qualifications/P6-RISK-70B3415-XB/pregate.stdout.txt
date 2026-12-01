@@ -1,0 +1,25 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base de8d013aa9655bcf3d668f3bf126c43a35b3dc35 merge-base de8d013aa, HEAD 70b341515, 118 changed files (107 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-70b3415153-sam9f8k6
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=70b3415153
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:984: src/trader/sys/service/paper_recovery.py sha256=f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1007: src/trader/sys/service/paper_recovery.py sha256=f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1170: src/trader/execution/protection.py sha256=f60783930dafd18b46ead233ab91948d4cef41740b846ac0a27b4448c520063a verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1604: src/trader/risk/engine.py sha256=e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1606: src/trader/sys/service/paper_execution.py sha256=74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1642: src/trader/risk/engine.py sha256=e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1644: src/trader/sys/service/paper_execution.py sha256=74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1680: src/trader/config/keys.py sha256=ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1681: src/trader/sys/service/paper_protection_records.py sha256=49bccf25d5d79a32917d7151db11140dab5ca259261425c1218e270c1a575d4a verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1682: src/trader/sys/service/paper_protection.py sha256=ba9b03f4044c3269ccfc99b72aad0f906618af534947b7901aa595089864b418 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1684: src/trader/sys/service/paper_financial_source.py sha256=9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2002: tests/unit/service/test_default_paper_execution.py sha256=3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2101: src/trader/store/repos/paper.py sha256=3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13 verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - guard (text encoding, 8d): scripts/replay_archived_decision.py:91 ENC-3 .read_text(): encoding 'ascii'; leg B's ENC tripwire refuses it: name encoding='utf-8'
+ - guard (text encoding, 8d): scripts/replay_archived_decision.py:97 ENC-3 .read_text(): encoding 'ascii'; leg B's ENC tripwire refuses it: name encoding='utf-8'
+ - guard (text encoding, 8d): scripts/replay_archived_decision.py:151 ENC-3 .write_text(): encoding 'ascii'; leg B's ENC tripwire refuses it: name encoding='utf-8'
+ - guard (text encoding, 8d): scripts/replay_archived_decision.py:152 ENC-3 .write_text(): encoding 'ascii'; leg B's ENC tripwire refuses it: name encoding='utf-8'

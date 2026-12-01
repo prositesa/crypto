@@ -1,0 +1,166 @@
+{
+  "utc": "2026-12-01T01:52:34.639401+00:00",
+  "scope": "Offline construction and streaming file verification of real pinned model data",
+  "host": "Windows",
+  "python": "3.14.6",
+  "model": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+  "source_commit": "08905107f3799a98a78531eed59184b585ac4733",
+  "source": {
+    "scripts/deploy/build_ollama_model_bundle.py": {
+      "git_blob": "0619e61dcd65105610ca73d89fa0c2644e49b336",
+      "sha256": "fdd5fefac3ca3cf87724637c3f57f6a846c6808d5e86dca64bf05371786e5d91"
+    },
+    "scripts/deploy/verify_ollama_model_bundle.py": {
+      "git_blob": "c2d9e41c0d406e5a126295d17438d4facc000642",
+      "sha256": "ffc92c0198b95057cbdf100163fee84501004d7c47fa94d376acf04b8bfef5ca"
+    }
+  },
+  "input": {
+    "root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\deepseek-v4-pro-qwen3.5-4b-q4_k_m",
+    "manifest_bytes": 863,
+    "manifest_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+    "provenance_sha256": "582b27a8a1d3bbf3de600603c26edddd10adcbc7408d16fb826350a7fbcd96d3",
+    "distribution_commit": "3b746d1e068211efd0c7e0481ecb3bafe1616101",
+    "registry_descriptors": [
+      {
+        "digest": "sha256:c29b7f6dd04d29d67cc10468a41474418533e072f61e21a7bdecf3f31a18e6b0",
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 629
+      },
+      {
+        "digest": "sha256:533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2",
+        "mediaType": "application/vnd.ollama.image.model",
+        "size": 2783448672
+      },
+      {
+        "digest": "sha256:f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8",
+        "mediaType": "application/vnd.ollama.image.template",
+        "size": 182
+      },
+      {
+        "digest": "sha256:2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7",
+        "mediaType": "application/vnd.ollama.image.projector",
+        "size": 366894816
+      },
+      {
+        "digest": "sha256:6669e2993fff085b1f6e715a0840feb94a2b4d21d43081095238a20ebc6bbf29",
+        "mediaType": "application/vnd.ollama.image.params",
+        "size": 71
+      }
+    ]
+  },
+  "retained_file": "model.tar.gz",
+  "build_count": 2,
+  "independent_sha256_both": true,
+  "full_byte_comparison_equal": true,
+  "both_streaming_verifications_equal": true,
+  "build_reports": [
+    {
+      "artifact_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+      "blob_bytes": 3150344370,
+      "blob_count": 5,
+      "bundle_bytes": 3082646983,
+      "bundle_sha256": "b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1",
+      "executed": false,
+      "format": "trader.ollama-model-bundle.v1",
+      "installed": false,
+      "installed_layout_measured": false,
+      "loaded": false,
+      "model": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+      "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+      "provider": "ollama",
+      "signature_verified": false,
+      "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+      "tar_bytes": 3150356480,
+      "tar_sha256": "7508094425ab246cdd17d348089637430655abce3c23e3e93bbd6f9e1bb7e0b4",
+      "version": "Q4_K_M"
+    },
+    {
+      "artifact_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+      "blob_bytes": 3150344370,
+      "blob_count": 5,
+      "bundle_bytes": 3082646983,
+      "bundle_sha256": "b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1",
+      "executed": false,
+      "format": "trader.ollama-model-bundle.v1",
+      "installed": false,
+      "installed_layout_measured": false,
+      "loaded": false,
+      "model": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+      "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+      "provider": "ollama",
+      "signature_verified": false,
+      "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+      "tar_bytes": 3150356480,
+      "tar_sha256": "7508094425ab246cdd17d348089637430655abce3c23e3e93bbd6f9e1bb7e0b4",
+      "version": "Q4_K_M"
+    }
+  ],
+  "streaming_verification": {
+    "artifact_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+    "blob_bytes": 3150344370,
+    "blob_count": 5,
+    "bundle_bytes": 3082646983,
+    "bundle_sha256": "b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1",
+    "executed": false,
+    "format": "trader.ollama-model-bundle.v1",
+    "installed": false,
+    "installed_layout_measured": false,
+    "loaded": false,
+    "model": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+    "model_store_plan": {
+      "effects_performed": false,
+      "mode": "0700",
+      "owner": "ai-local",
+      "root": "/data/ollama/models",
+      "rows": [
+        {
+          "bytes": 863,
+          "member": "artifact/manifests/hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/Q4_K_M",
+          "path": "manifests/hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/Q4_K_M",
+          "sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331"
+        },
+        {
+          "bytes": 629,
+          "member": "artifact/blobs/sha256-c29b7f6dd04d29d67cc10468a41474418533e072f61e21a7bdecf3f31a18e6b0",
+          "path": "blobs/sha256-c29b7f6dd04d29d67cc10468a41474418533e072f61e21a7bdecf3f31a18e6b0",
+          "sha256": "c29b7f6dd04d29d67cc10468a41474418533e072f61e21a7bdecf3f31a18e6b0"
+        },
+        {
+          "bytes": 2783448672,
+          "member": "artifact/blobs/sha256-533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2",
+          "path": "blobs/sha256-533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2",
+          "sha256": "533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2"
+        },
+        {
+          "bytes": 182,
+          "member": "artifact/blobs/sha256-f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8",
+          "path": "blobs/sha256-f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8",
+          "sha256": "f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8"
+        },
+        {
+          "bytes": 366894816,
+          "member": "artifact/blobs/sha256-2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7",
+          "path": "blobs/sha256-2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7",
+          "sha256": "2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7"
+        },
+        {
+          "bytes": 71,
+          "member": "artifact/blobs/sha256-6669e2993fff085b1f6e715a0840feb94a2b4d21d43081095238a20ebc6bbf29",
+          "path": "blobs/sha256-6669e2993fff085b1f6e715a0840feb94a2b4d21d43081095238a20ebc6bbf29",
+          "sha256": "6669e2993fff085b1f6e715a0840feb94a2b4d21d43081095238a20ebc6bbf29"
+        }
+      ],
+      "variable": "OLLAMA_MODELS"
+    },
+    "open_reason": "MODEL_STORE_CONTRACT_OPEN",
+    "provider": "ollama",
+    "signature_verified": false,
+    "status": "BUNDLE_VERIFIED_RUNTIME_OPEN",
+    "tar_bytes": 3150356480,
+    "tar_sha256": "7508094425ab246cdd17d348089637430655abce3c23e3e93bbd6f9e1bb7e0b4",
+    "version": "Q4_K_M"
+  },
+  "template_status": "Original publisher bytes retained; prompt rendering unmeasured",
+  "runtime": "NOT_INSTALLED_OR_LOADED"
+}

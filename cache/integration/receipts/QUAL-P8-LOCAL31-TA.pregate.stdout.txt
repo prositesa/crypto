@@ -1,0 +1,15 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base b028e8db02c0b3dc5d39e337980c753deaabac03 merge-base b028e8db0, HEAD 31ffcfc7e, 24 changed files (16 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-31ffcfc7ea-xjpygjke
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=31ffcfc7ea
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening", "tests/unit/brain/test_ollama_adapter.py", "tests/unit/brain/test_prep_copilot.py", "tests/unit/brain/test_prep_grok.py", "tests/unit/brain/test_prep_kimi.py", "tests/unit/deploy/test_build_ollama_model_bundle.py", "tests/unit/deploy/test_build_pinned_cli_bundle.py", "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py", "tests/unit/deploy/test_verify_ollama_model_bundle.py"]
+PREGATE-LEG-A ["tests/unit/brain/test_ollama_adapter.py", "tests/unit/deploy/test_verify_ollama_model_bundle.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 10 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/hardening tests/unit/brain/test_ollama_adapter.py tests/unit/brain/test_prep_copilot.py tests/unit/brain/test_prep_grok.py tests/unit/brain/test_prep_kimi.py tests/unit/deploy/test_build_ollama_model_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle_grok.py tests/unit/deploy/test_verify_ollama_model_bundle.py
+  leg A as well, on 2 paths, only because these changed files touch text/file I/O: src/trader_harness/providers/local/ollama.py, tests/unit/brain/test_ollama_adapter.py, tests/unit/deploy/test_verify_ollama_model_bundle.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/brain/test_ollama_adapter.py tests/unit/deploy/test_verify_ollama_model_bundle.py

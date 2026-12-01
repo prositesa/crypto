@@ -1,0 +1,92 @@
+{
+  "inspection": "Offline static inspection of pinned Linux arm64 archives",
+  "method": "SHA-256 of archive and sole regular tar member, then in-memory byte inspection with Python standard-library readers. Copilot's nested gzip/tar members were read as data. Offsets are zero-based bytes relative to the named uncompressed member.",
+  "copilot": {
+    "version": "1.0.95",
+    "archive": {
+      "name": "copilot-1.0.95/copilot-linux-arm64.tar.gz",
+      "bytes": 115973697,
+      "sha256": "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44"
+    },
+    "member": {
+      "name": "copilot",
+      "bytes": 180095744,
+      "sha256": "6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a"
+    },
+    "embedded_tar_gzip_offset": 103148083,
+    "main": {
+      "name": "package/cli-main.js",
+      "bytes": 8156841,
+      "sha256": "f0df8f0e9d9956be0dd9056cc7184ebd3282043353dcd0bb00fd2768bd3b4c8b"
+    },
+    "native": {
+      "name": "package/prebuilds/linux-arm64/cli-native.node",
+      "bytes": 7664408,
+      "sha256": "4fc14ee8c0cab55ff0663a71c380c7636352ea9d1e8c9f3662d6ba311cea88cd"
+    },
+    "native_option_metadata": {
+      "prompt mode (-p)": 633401,
+      "silent mode": 633472,
+      "model": 633625,
+      "log-level": 635778,
+      "output-format": 635984,
+      "disable-builtin-mcps": 636826,
+      "deny-tool": 638818,
+      "no-custom-instructions": 643221,
+      "no-auto-update": 643336,
+      "no-ask-user": 643525,
+      "login --device-code (embedded usage example)": 647368
+    },
+    "output": "The native option description identifies json output as JSONL. Event names, result selection, refusal handling and model provenance require clean runtime evidence.",
+    "deny_tool": {
+      "native_option_offset": 638818,
+      "main_normalizer_offset": 4269771,
+      "main_denied_rules_offset": 8100691,
+      "observed": "The denied-rule handler passes the option value array to a normalizer. It flattens entries, separates commas outside parentheses, trims whitespace, discards empty entries and invokes the native rule-value parser on each resulting pattern.",
+      "project_recipe": "The public .cache/ai-tools/plan.txt probe uses five repeated --deny-tool options at lines 1459-1462. The same plan uses a single comma-separated option at line 1655.",
+      "coverage": "The bundled permission help describes shell, write, url and MCP pattern forms. Internal code handles read and memory permission kinds (main offsets 7472375 and 5881518). Effective denial of each of the five names, and repeated-flag transfer through the native argv parser, still require execution-derived evidence."
+    },
+    "update_settings": {
+      "native_boolean_autoUpdate_schema_offset": 549939,
+      "member_COPILOT_AUTO_UPDATE_offset": 103050171,
+      "member_no_auto_update_flag_offset": 103050261,
+      "member_COPILOT_HOME_offset": 103051028,
+      "observed": "The persistent settings schema types autoUpdate as a boolean controlling CLI downloads. The bootstrap updater separately checks the no-auto-update argument and a case-insensitive false value for COPILOT_AUTO_UPDATE. The project recipe writes the boolean false in ~/.copilot/settings.json (plan.txt lines 735-742)."
+    }
+  },
+  "kimi": {
+    "version": "2.1.1",
+    "archive": {
+      "name": "kimi-code-2.1.1/kimi-code-linux-arm64.tar.gz",
+      "bytes": 65342666,
+      "sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd"
+    },
+    "member": {
+      "name": "kimi",
+      "bytes": 188484736,
+      "sha256": "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8"
+    },
+    "options": {
+      "-m, --model": 139842527,
+      "-p, --prompt": 139842661,
+      "--output-format": 139842764,
+      "--skills-dir": 139842899,
+      "login (device-code flow)": 134876829
+    },
+    "output": "The option definition accepts text and stream-json for prompt mode. The public probe uses -p with --output-format stream-json (plan.txt lines 1464-1465).",
+    "permission": {
+      "schema_near": 123080000,
+      "serializer": 123147947,
+      "user_rule_deny_branch_near": 133429293,
+      "observed": "The rule schema defines allow/deny/ask, scope default user, a validated nonempty pattern and optional reason. The serializer uses permission.rules and the user-rule evaluator explicitly returns a denial for a matching deny rule. No literal --deny-tool was present in the complete uncompressed member. Enforcement across the project's fifteen tools in -p mode remains a runtime canary."
+    },
+    "environment": {
+      "KIMI_CODE_NO_AUTO_UPDATE (truthy parser)": 142988253,
+      "KIMI_DISABLE_TELEMETRY (truthy values include 1)": 133828512,
+      "KIMI_DISABLE_CRON (disabled setting)": 131482039,
+      "KIMI_DISABLE_CRON=1 (scheduling-disabled handler)": 131523929,
+      "observed": "The update environment parser accepts 1, true, yes and on. The persisted [upgrade].auto_install preference is consulted separately. The project's public plan sets all three environment switches to 1 at line 471."
+    }
+  },
+  "verification_boundary": "Static package evidence only. Runtime --version/--help on the approved target, rule acceptance and denied operations, and credential-custodied signed-in success/refusal/unknown-output samples for decoder and end-to-end verification remain separate. This inspection performed no vendor execution, sign-in, network use, or container action."
+}

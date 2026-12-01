@@ -1,0 +1,99 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_economic_storage_recovery.py tests/safebox/guard/test_independent_economic_cut.py tests/safebox/guard/test_native_flow_valuation.py tests/safebox/guard/test_native_economic_feed.py tests/safebox/gate/test_senders.py
+...........................................                              [100%]
+==================================== ERRORS ====================================
+___________ ERROR collecting guard/test_economic_storage_recovery.py ___________
+tests/safebox/guard/test_economic_storage_recovery.py:11: in <module>
+    from tests.safebox.guard.test_shell import world
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/safebox/guard/test_shell.py:653: in <module>
+    (BN, b'{"code":-1013}', Answer.UNCONFIRMED),
+                            ^^^^^^^^^^^^^^^^^^
+E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'
+___________ ERROR collecting guard/test_independent_economic_cut.py ____________
+tests/safebox/guard/test_independent_economic_cut.py:13: in <module>
+    from tests.safebox.guard.test_native_economic_feed import NativeReader, run_history_window
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/safebox/guard/test_native_economic_feed.py:14: in <module>
+    from tests.safebox.guard.test_shell import world
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/safebox/guard/test_shell.py:653: in <module>
+    (BN, b'{"code":-1013}', Answer.UNCONFIRMED),
+                            ^^^^^^^^^^^^^^^^^^
+E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'
+_____________ ERROR collecting guard/test_native_flow_valuation.py _____________
+tests/safebox/guard/test_native_flow_valuation.py:11: in <module>
+    from tests.safebox.guard.test_native_economic_feed import (
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/safebox/guard/test_native_economic_feed.py:14: in <module>
+    from tests.safebox.guard.test_shell import world
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/safebox/guard/test_shell.py:653: in <module>
+    (BN, b'{"code":-1013}', Answer.UNCONFIRMED),
+                            ^^^^^^^^^^^^^^^^^^
+E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'
+_____________ ERROR collecting guard/test_native_economic_feed.py ______________
+tests/safebox/guard/test_native_economic_feed.py:14: in <module>
+    from tests.safebox.guard.test_shell import world
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/safebox/guard/test_shell.py:653: in <module>
+    (BN, b'{"code":-1013}', Answer.UNCONFIRMED),
+                            ^^^^^^^^^^^^^^^^^^
+E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'
+=========================== short test summary info ============================
+ERROR tests/safebox/guard/test_economic_storage_recovery.py - AttributeError:...
+ERROR tests/safebox/guard/test_independent_economic_cut.py - AttributeError: ...
+ERROR tests/safebox/guard/test_native_flow_valuation.py - AttributeError: typ...
+ERROR tests/safebox/guard/test_native_economic_feed.py - AttributeError: type...
+43 passed, 4 errors in 23.32s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T01:36:42.182781+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 105976, "steps": {"snapshot": {"exit": 0, "seconds": 27.3, "tail": "{\"files\": 2785, \"directories\": 206, \"skipped\": 0}", "files": 2785, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 24.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 4, "passed": 43}, "deselected": 0, "failures": [{"id": "guard/test_economic_storage_recovery.py", "kind": "collect", "fingerprint": "2c3f9bd964a3f78de50a9b0f75786b3844806aaba0054fb9bca659eaf71c38cc", "lines": ["E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'"]}, {"id": "guard/test_independent_economic_cut.py", "kind": "collect", "fingerprint": "2c3f9bd964a3f78de50a9b0f75786b3844806aaba0054fb9bca659eaf71c38cc", "lines": ["E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'"]}, {"id": "guard/test_native_flow_valuation.py", "kind": "collect", "fingerprint": "2c3f9bd964a3f78de50a9b0f75786b3844806aaba0054fb9bca659eaf71c38cc", "lines": ["E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'"]}, {"id": "guard/test_native_economic_feed.py", "kind": "collect", "fingerprint": "2c3f9bd964a3f78de50a9b0f75786b3844806aaba0054fb9bca659eaf71c38cc", "lines": ["E   AttributeError: type object 'Answer' has no attribute 'UNCONFIRMED'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - collect: guard/test_economic_storage_recovery.py
+  - collect: guard/test_independent_economic_cut.py
+  - collect: guard/test_native_flow_valuation.py
+  - collect: guard/test_native_economic_feed.py
+RED DIAG-P6-ECONOMIC-STORAGE-R3-01A22E-XB: pytest-B: 5 finding(s)

@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-LOGIN-433229-XA",
+ "label": "QUAL-P7-LOGIN-433229-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P7-LOGIN-433229-XA",
+  "--",
+  "tests/unit/deploy/test_brain_spawn_helper.py",
+  "tests/unit/deploy/test_brain_status_cancel_native.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T01:50:39Z",
+  "head": "43322935949837e12dde97ba028228ae06f4015f",
+  "tree": "57fd2df1a862c2c3d614c9b2e58159716b8fc3ee",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "ba62f58fd21005aa986ca65974ecb798e85fdc565dcb95f8cc1553acbf02ea12"
+ },
+ "after": {
+  "utc": "2026-12-01T01:51:37Z",
+  "head": "43322935949837e12dde97ba028228ae06f4015f",
+  "tree": "57fd2df1a862c2c3d614c9b2e58159716b8fc3ee",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "ba62f58fd21005aa986ca65974ecb798e85fdc565dcb95f8cc1553acbf02ea12"
+ },
+ "scope": {
+  "base": "3e4540e1dbc658a4eb3bd9a6d7bfcebc4fcd3eb0",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "pregate_stdout_sha256": "c1c3133176c6cac4f9e6257d6691adc9bd38bd244d535e2d06048df7827a6951",
+   "source_head": "43322935949837e12dde97ba028228ae06f4015f",
+   "source_tree": "57fd2df1a862c2c3d614c9b2e58159716b8fc3ee",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-LOGIN-433229-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 25088
+}

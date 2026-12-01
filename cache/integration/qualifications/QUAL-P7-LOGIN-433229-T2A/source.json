@@ -1,0 +1,61 @@
+{
+ "label": "QUAL-P7-LOGIN-433229-T2A",
+ "head": "43322935949837e12dde97ba028228ae06f4015f",
+ "base": "3e4540e1dbc658a4eb3bd9a6d7bfcebc4fcd3eb0",
+ "leg": "A",
+ "target": "test2",
+ "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test2",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-LOGIN-433229-T2A",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 737440,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-LOGIN-433229-T2A.json",
+ "before": {
+  "utc": "2026-12-01T01:55:29Z",
+  "head": "43322935949837e12dde97ba028228ae06f4015f",
+  "tree": "57fd2df1a862c2c3d614c9b2e58159716b8fc3ee",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "ba62f58fd21005aa986ca65974ecb798e85fdc565dcb95f8cc1553acbf02ea12"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "pregate_stdout_sha256": "3366031845fdf1dfe136693f9acae1c9f5c0dcb95ec71a859780be57bc9478a8",
+  "source_head": "43322935949837e12dde97ba028228ae06f4015f",
+  "source_tree": "57fd2df1a862c2c3d614c9b2e58159716b8fc3ee",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "required": [
+  "tests/unit/deploy/test_brain_spawn_helper.py",
+  "tests/unit/deploy/test_brain_status_cancel_native.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T01:57:24Z",
+  "head": "43322935949837e12dde97ba028228ae06f4015f",
+  "tree": "57fd2df1a862c2c3d614c9b2e58159716b8fc3ee",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "ba62f58fd21005aa986ca65974ecb798e85fdc565dcb95f8cc1553acbf02ea12"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

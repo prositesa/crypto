@@ -1,0 +1,91 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-LOCAL31-XB",
+ "label": "QUAL-P8-LOCAL31-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-LOCAL31-XB",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/brain/test_ollama_adapter.py",
+  "tests/unit/brain/test_prep_copilot.py",
+  "tests/unit/brain/test_prep_grok.py",
+  "tests/unit/brain/test_prep_kimi.py",
+  "tests/unit/deploy/test_build_ollama_model_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+  "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T02:00:34Z",
+  "head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+  "tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "9147700370e2f1529ee716e00828ef744c3ee71d188cd048e737fc9facf65b52"
+ },
+ "after": null,
+ "scope": {
+  "base": "b028e8db02c0b3dc5d39e337980c753deaabac03",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/brain/test_ollama_adapter.py",
+   "tests/unit/brain/test_prep_copilot.py",
+   "tests/unit/brain/test_prep_grok.py",
+   "tests/unit/brain/test_prep_kimi.py",
+   "tests/unit/deploy/test_build_ollama_model_bundle.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+   "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/brain/test_ollama_adapter.py",
+    "tests/unit/brain/test_prep_copilot.py",
+    "tests/unit/brain/test_prep_grok.py",
+    "tests/unit/brain/test_prep_kimi.py",
+    "tests/unit/deploy/test_build_ollama_model_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/brain/test_ollama_adapter.py",
+    "tests/unit/brain/test_prep_copilot.py",
+    "tests/unit/brain/test_prep_grok.py",
+    "tests/unit/brain/test_prep_kimi.py",
+    "tests/unit/deploy/test_build_ollama_model_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+   ],
+   "pregate_stdout_sha256": "dcac40811544d987a7912847003987ccc4eef020c89350ce045f2988768483be",
+   "source_head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+   "source_tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 122096
+}

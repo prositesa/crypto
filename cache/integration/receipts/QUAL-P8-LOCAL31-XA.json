@@ -1,0 +1,69 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-LOCAL31-XA",
+ "label": "QUAL-P8-LOCAL31-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P8-LOCAL31-XA",
+  "--",
+  "tests/unit/brain/test_ollama_adapter.py",
+  "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T01:57:51Z",
+  "head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+  "tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "9147700370e2f1529ee716e00828ef744c3ee71d188cd048e737fc9facf65b52"
+ },
+ "after": {
+  "utc": "2026-12-01T01:58:37Z",
+  "head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+  "tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2799,
+  "tracked_index_sha256": "9147700370e2f1529ee716e00828ef744c3ee71d188cd048e737fc9facf65b52"
+ },
+ "scope": {
+  "base": "b028e8db02c0b3dc5d39e337980c753deaabac03",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/brain/test_ollama_adapter.py",
+   "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/brain/test_ollama_adapter.py",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+   ],
+   "required": [
+    "tests/unit/brain/test_ollama_adapter.py",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+   ],
+   "pregate_stdout_sha256": "376f4cd23535268742afb966e70f80728c772c05dc2547cb9f5a13d372629b45",
+   "source_head": "31ffcfc7ea317e8d8c621e38dd0a685ae0ff069c",
+   "source_tree": "57dde945a38b8d8b0263650219ffce4a0b2fd513",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-LOCAL31-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 75680
+}

@@ -1,0 +1,32 @@
+{
+ "scenario": "S15",
+ "provider": "claude_cli",
+ "title": "the server throttles (not the user's limit)",
+ "provenance": "SYNTHETIC",
+ "source": "DOC code.claude.com/docs/en/errors; derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)",
+ "derivation": "the S01 stream, the result an error with the DOC text (mutation M31)",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"type\":\"system\",\"subtype\":\"ui_invalidate\",\"event\":\"ui.render\",\"uuid\":\"<redacted:uuid>\",\"session_id\":\"<redacted:uuid>\"}",
+   "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"/home/trader/ai-probe/empty\",\"session_id\":\"<redacted:uuid>\",\"tools\":[\"StructuredOutput\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[],\"apiKeySource\":\"none\",\"claude_code_version\":\"2.1.292\",\"output_style\":\"default\",\"agents\":[\"claude\",\"Explore\",\"general-purpose\",\"Plan\",\"statusline-setup\"],\"skills\":[],\"plugins\":[{\"name\":\"cc-plugin-agents-md\",\"path\":\"builtin\",\"source\":\"cc-plugin-agents-md@builtin\"},{\"name\":\"cc-plugin-plugin-authoring\",\"path\":\"builtin\",\"source\":\"cc-plugin-plugin-authoring@builtin\"}],\"capabilities\":[\"interrupt_receipt_v1\",\"interrupt_cancel_queued_v1\",\"interrupt_send_now_v1\",\"msg_lifecycle_v1\",\"sdk_mcp_tools_list_changed\",\"sdk_mcp_manifests\",\"mcp_read_resource_v1\",\"mcp_tool_ui_meta_v1\",\"ui_surface_v1\"],\"analytics_disabled\":true,\"product_feedback_disabled\":true,\"uuid\":\"<redacted:uuid>\",\"memory_paths\":{\"auto\":\"/home/trader/.<redacted:long-token>\"},\"messaging_socket_path\":\"/tmp/claude-cap.<rand>/tmp/cc-socks/2060.sock\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"per_turn_effort_active\":true,\"view_mode\":\"default\"}",
+   "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_<redacted:id>\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_<redacted:id>\",\"name\":\"StructuredOutput\",\"input\":{\"side\":\"HOLD\",\"confidence\":0.5},\"caller\":{\"type\":\"direct\"}}],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":1141,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":1141},\"output_tokens\":24,\"service_tier\":\"standard\",\"inference_geo\":\"global\"},\"input_transformations\":[],\"diagnostics\":null,\"context_management\":null},\"parent_tool_use_id\":null,\"session_id\":\"<redacted:uuid>\",\"uuid\":\"<redacted:uuid>\",\"timestamp\":\"2026-10-15T18:59:24.830Z\",\"request_id\":\"req_<redacted:id>\"}",
+   "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_<redacted:id>\",\"type\":\"tool_result\",\"content\":\"Structured output provided successfully\"}]},\"parent_tool_use_id\":null,\"session_id\":\"<redacted:uuid>\",\"uuid\":\"<redacted:uuid>\",\"timestamp\":\"2026-10-15T18:59:24.852Z\",\"tool_use_result\":\"Structured output provided successfully\"}",
+   "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed_warning\",\"resetsAt\":1792652400,\"rateLimitType\":\"seven_day\",\"utilization\":0.46,\"isUsingOverage\":false,\"unifiedWindows\":{\"five_hour\":{\"utilization\":0.13,\"resetsAt\":1792107000},\"seven_day\":{\"utilization\":0.46,\"resetsAt\":1792652400}}},\"uuid\":\"<redacted:uuid>\",\"session_id\":\"<redacted:uuid>\"}",
+   "{\"duration_api_ms\":1694,\"stop_reason\":\"tool_use\",\"session_id\":\"<redacted:uuid>\",\"total_cost_usd\":\"<redacted:cost>\",\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":1141,\"cache_read_input_tokens\":0,\"output_tokens\":79,\"output_tokens_details\":{\"thinking_tokens\":0},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":1141,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"global\",\"iterations\":[],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-sonnet-5-5\":{\"inputTokens\":2,\"outputTokens\":79,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":1141,\"webSearchRequests\":0,\"costUSD\":\"<redacted:cost>\",\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":0,\"canonicalModel\":\"claude-sonnet-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":true,\"num_turns\":2,\"subtype\":\"success\",\"api_error_status\":null,\"result\":\"Server is temporarily limiting requests (not your usage limit)\",\"ttft_ms\":1855,\"type\":\"result\",\"duration_ms\":1901,\"uuid\":\"<redacted:uuid>\",\"ttft_stream_ms\":1234,\"time_to_request_ms\":208,\"first_content_frame_ms\":1235,\"queued_turn_count\":0,\"result_index\":0}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.SERVER_THROTTLED",
+  "detail_code": "claude_cli.text2",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

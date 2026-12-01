@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart tests/unit/store/test_paper_protection_history.py::test_genuine_unfilled_primary_history_does_not_query_pending_or_fabricate_protection tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen tests/unit/service/test_native_paper_ack_query.py tests/unit/service/test_native_paper_market_refresh.py
+.....PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283167, "first_depth": {"E": 1796088564664, "T": 1796088564664, "U": 11781065283166, "pu": 11781065283165, "u": 11781065283167}, "limit": "82760", "previous_update_id": 11781065283165}
+..............................                                      [100%]
+35 passed in 377.96s (0:06:17)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T01:25:50.740842+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 446872, "steps": {"snapshot": {"exit": 0, "seconds": 23.5, "tail": "{\"files\": 2782, \"directories\": 206, \"skipped\": 0}", "files": 2782, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 380.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 35}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-ACK-REOPEN-R11-01A22E-XB: pytest-B

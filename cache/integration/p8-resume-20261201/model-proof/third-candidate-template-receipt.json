@@ -1,0 +1,162 @@
+{
+  "result": "OFFLINE_FIXED_INPUT_TEMPLATE_DIVERGENCE",
+  "quantized_repository": "mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF",
+  "distribution_commit": "3b746d1e068211efd0c7e0481ecb3bafe1616101",
+  "vendor_manifest_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+  "comparison_inputs": {
+    "messages": [
+      "one system string",
+      "one user string"
+    ],
+    "tools": [],
+    "add_generation_prompt": true,
+    "enable_thinking": false,
+    "response": "absent"
+  },
+  "embedded_template": {
+    "metadata_key": "tokenizer.chat_template",
+    "utf8_bytes": 9059,
+    "gguf_value_offset": 10935048,
+    "sha256": "02d01fc2955dfad64d469780ae92245461a06f467dde7d3d157f823eda681abc",
+    "selected_branch_source_lines": [
+      4,
+      5,
+      48,
+      49,
+      55,
+      56,
+      59,
+      73,
+      74,
+      89,
+      90,
+      91,
+      92,
+      189,
+      190,
+      191,
+      192
+    ],
+    "text_expression_lines": {
+      "74": "{{- '<|im_start|>system\\n' + merged_system + '<|im_end|>\\n' }}",
+      "92": "{{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}",
+      "190": "{{- '<|im_start|>assistant\\n' }}",
+      "192": "{{- '<think>\\n\\n</think>\\n\\n' }}"
+    }
+  },
+  "registry_template": {
+    "sha256": "f40af5231eaf9930131fc0c9247322211dac401cf3ae2f5232b958a3bf79c5a8",
+    "utf8_bytes": 182,
+    "response_boundary": "{{ .Response }}",
+    "prefix_method": "Limited literal and field trace before the response action."
+  },
+  "fixed_inputs_and_results": [
+    {
+      "system": "system-only",
+      "user": "user-only",
+      "embedded_static_reference": {
+        "text": "<|im_start|>system\nsystem-only<|im_end|>\n<|im_start|>user\nuser-only<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "utf8_bytes": 119,
+        "sha256": "bfd1f31338fb09e1f929e7acdd964b897d244add8fca147c08cc4d06244220f6"
+      },
+      "registry_static_pre_response": {
+        "text": "<|im_start|>system\nsystem-only<|im_end|>\n .Prompt }}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "utf8_bytes": 104,
+        "sha256": "69e9e9350987b3a0f543c92939d11f32f6b901a0d236c3013a8194550c61986f"
+      }
+    },
+    {
+      "system": "system-only",
+      "user": "user-alternate",
+      "embedded_static_reference": {
+        "text": "<|im_start|>system\nsystem-only<|im_end|>\n<|im_start|>user\nuser-alternate<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "utf8_bytes": 124,
+        "sha256": "22976dec27fde84abeee6cdd54ffaf4fb91449578d461d1c171fa6a477ddaabb"
+      },
+      "registry_static_pre_response": {
+        "text": "<|im_start|>system\nsystem-only<|im_end|>\n .Prompt }}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "utf8_bytes": 104,
+        "sha256": "69e9e9350987b3a0f543c92939d11f32f6b901a0d236c3013a8194550c61986f"
+      }
+    }
+  ],
+  "tensor_sections": [
+    {
+      "model": "qwen3.5-2b-q4_K_M",
+      "role": "projector",
+      "sha256": "5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b",
+      "file_bytes": 671372768,
+      "gguf_version": 3,
+      "tensor_count": 298,
+      "alignment_bytes": 32,
+      "first_tensor_file_offset": 17888,
+      "tensor_region_bytes_including_alignment": 671354880,
+      "general.file_type": 32
+    },
+    {
+      "model": "qwen3.5-2b-q4_K_M",
+      "role": "model",
+      "sha256": "20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c",
+      "file_bytes": 1274396992,
+      "gguf_version": 3,
+      "tensor_count": 320,
+      "alignment_bytes": 32,
+      "first_tensor_file_offset": 10961984,
+      "tensor_region_bytes_including_alignment": 1263435008,
+      "general.file_type": 15
+    },
+    {
+      "model": "llama3.2-3b",
+      "role": "model",
+      "sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+      "file_bytes": 2019377376,
+      "gguf_version": 3,
+      "tensor_count": 255,
+      "alignment_bytes": 32,
+      "first_tensor_file_offset": 7837664,
+      "tensor_region_bytes_including_alignment": 2011539712,
+      "general.file_type": 15
+    },
+    {
+      "model": "deepseek-v4-pro-qwen3.5-4b-q4_k_m",
+      "role": "model",
+      "sha256": "533c6a3c834ee4ba1779871f4f991b4eb1e6e48cf26db304ce8646675b8916a2",
+      "file_bytes": 2783448672,
+      "gguf_version": 3,
+      "tensor_count": 441,
+      "alignment_bytes": 32,
+      "first_tensor_file_offset": 10970720,
+      "tensor_region_bytes_including_alignment": 2772477952,
+      "general.file_type": 15
+    },
+    {
+      "model": "deepseek-v4-pro-qwen3.5-4b-q4_k_m",
+      "role": "projector",
+      "sha256": "2034316f89ab20526553fb49f4c493c233d796232d2d6693f6a2829c0b5fd6f7",
+      "file_bytes": 366894816,
+      "gguf_version": 3,
+      "tensor_count": 298,
+      "alignment_bytes": 32,
+      "first_tensor_file_offset": 18144,
+      "tensor_region_bytes_including_alignment": 366876672,
+      "general.file_type": 7
+    }
+  ],
+  "tensor_section_bytes": {
+    "three_text_weights": 6047452672,
+    "two_projectors": 1038231552,
+    "combined": 7085684224
+  },
+  "recorded_test3_limits": {
+    "source": "crypto/docs/evidence/phase-8/report.md lines 29-31",
+    "memory_max": 4294967296,
+    "memory_high": 3758096384
+  },
+  "analysis": [
+    "Changing only the user text changes the authenticated embedded reference. Both registry prefixes are identical and contain the literal .Prompt }}.",
+    "The loopback adapter supplies ordinary separate system/prompt fields, with think false, and does not supply raw or template overrides.",
+    "The extracted model template is Jinja; the registry template is Go. Pinned Ollama 0.40.3 API types document a template override and raw mode, but do not establish rendering equivalence or runtime behavior.",
+    "The on-disk tensor sections include alignment. Their byte counts describe artifacts, not observed RSS. Three full text tensor sections alone exceed the recorded 4 GiB test3 maximum. The loaded working set, KV cache, bot/CLI overhead and required headroom remain unmeasured.",
+    "Scope is two fixed text-only inputs under the selected branches. No model load, template engine, inference, provider invocation or project test was performed."
+  ]
+}

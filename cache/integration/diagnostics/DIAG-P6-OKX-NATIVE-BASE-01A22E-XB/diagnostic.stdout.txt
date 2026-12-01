@@ -1,0 +1,120 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/guard/test_native_economic_feed.py tests/unit/risk/test_published_p5_replay.py tests/unit/scaffold/test_archived_decision_replay.py
+..F.F.....F.F............                                                [100%]
+=================================== FAILURES ===================================
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:648: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert not shell.runtime.venues[venue].economic_source_pending
+E   AssertionError: assert not True
+E    +  where True = VenueRuntime(venue=<Venue.OKX: 'OKX'>, unrestored=False, restore_first_ns=None, round_equity_ns=1792000003000000000, round_positions_ns=1792000003000000000, switch=<VenueSwitchState.STARTED: 'STARTED'>, switch_reason=None, equity_at_ns=1792000003000000000, positions_at_ns=1792000003000000000, protect_at_ns=1792000000000000000, stream_at_ns=None, kraken_margin_at_ns=None, pools=(PoolBalance(pool_id='OKX.USDT', wallet_usd=Decimal('191.5'), margin_balance_usd=Decimal('191.5')),), flex=None, other_assets=frozenset(), positions={'BTC-USDT-SWAP': PositionRead(symbol='BTC-USDT-SWAP', side=<Side.LONG: 'LONG'>, qty=Decimal('5'), entry=Decimal('100'), liquidation=Decimal('90'), margin_usd=Decimal('50'), leverage=10, margin_mode=<MarginMode.ISOLATED: 'ISOLATED'>)}, ours=set(), declared={}, stars={}, stops={}, grew_at={}, arming=set(), orders={}, unresolved={}, pending={}, pending_signed={}, meta={'BTC-USDT-SWAP': SymbolMeta(family=<Family.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, coin='BTC', instrument=Instrument(contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_size=Decimal('0.001'), tiers=TierTable(basis=<TierBasis.CONTRACTS: 'CONTRACTS'>, tiers=(Tier(floor=Decimal('0'), maintenance_rate=Decimal('0.004'), initial_rate=None),), sha256='1111111111111111111111111111111111111111111111111111111111111111'), tiers_age_ms=0, listed_at_ns=0, quote_volume_24h=Decimal('1000000000'), kraken_im_multiplier=None), economic=Instrument(venue=<Venue.OKX: 'OKX'>, segment='OKX_SWAP', symbol='BTC-USDT-SWAP', settle_asset='USDT', quantity_multiplier=Fraction(1, 10), family=<Family.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>))}, margin_modes={'BTCUSDT': <MarginMode.ISOLATED: 'ISOLATED'>}, flows=FlowBook(held_usd=Decimal('0'), seen=set()), nav=NavLedger(units=Decimal('200'), hwm_nav=Decimal('1'), total_hwm_nav=Decimal('1')), day_start_usd=Decimal('200'), day_index=20740, day_unbuilt=False, last_fresh_ns=1792000000000000000, last_fresh_equity_usd=Decimal('200'), reference_usd=Decimal('200'), realized_day_net_usd=None, realized_closes={}, economic_tracking=True, economic_pending=True, economic_generation=2, economic_source_revision=2, before_wallet_change=AccountValuation(at_ns=1792000000000000000, wallet=Fraction(200, 1), equity=Decimal('200')), economic_start_seq=0, economic_genesis_allowed=True, economic_source_pending=True, arming_day=ArmingDay(realized_pnl_usd=Decimal('-8.5'), fees_usd=Decimal('0'), funding_usd=Decimal('0')), snapshot=None, since=SignedSince(w_usd=Decimal('0'), arming_w_usd=Decimal('0'), new_pairs=0), gap_snapshot_usd=None, journal_pairs=0, journal_writable=True, star_writable=True, fee_sample=None, p_last=None, p_at_ns=None, unified_balances=None, separate_wallet_confirmed=False, spot_side_seen=False, maker_protected=None, request_end_ns=None, ledger_last_id=None, pnl_usd=set(), stream_state_at_ns=None).economic_source_pending
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE] _
+src/trader_safebox/guard/steps.py:89: in _strict_object
+    result = dict(pairs)
+             ^^^^^^^^^^^
+E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ff73db96020>
+
+The above exception was the direct cause of the following exception:
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7ff73db96020>: None
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX] _
+tests/safebox/guard/test_native_economic_feed.py:648: in test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
+    assert not shell.runtime.venues[venue].economic_source_pending
+E   AssertionError: assert not True
+E    +  where True = VenueRuntime(venue=<Venue.OKX: 'OKX'>, unrestored=False, restore_first_ns=None, round_equity_ns=1792000004000200000, round_positions_ns=1792000004000200000, switch=<VenueSwitchState.STARTED: 'STARTED'>, switch_reason=None, equity_at_ns=1792000004000200000, positions_at_ns=1792000004000200000, protect_at_ns=1792000000000000000, stream_at_ns=None, kraken_margin_at_ns=None, pools=(PoolBalance(pool_id='OKX.USDT', wallet_usd=Decimal('241.5'), margin_balance_usd=Decimal('241.5')),), flex=None, other_assets=frozenset(), positions={'BTC-USDT-SWAP': PositionRead(symbol='BTC-USDT-SWAP', side=<Side.LONG: 'LONG'>, qty=Decimal('5'), entry=Decimal('100'), liquidation=Decimal('90'), margin_usd=Decimal('50'), leverage=10, margin_mode=<MarginMode.ISOLATED: 'ISOLATED'>)}, ours=set(), declared={}, stars={}, stops={}, grew_at={}, arming=set(), orders={}, unresolved={}, pending={}, pending_signed={}, meta={'BTC-USDT-SWAP': SymbolMeta(family=<Family.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, coin='BTC', instrument=Instrument(contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_size=Decimal('0.001'), tiers=TierTable(basis=<TierBasis.CONTRACTS: 'CONTRACTS'>, tiers=(Tier(floor=Decimal('0'), maintenance_rate=Decimal('0.004'), initial_rate=None),), sha256='1111111111111111111111111111111111111111111111111111111111111111'), tiers_age_ms=0, listed_at_ns=0, quote_volume_24h=Decimal('1000000000'), kraken_im_multiplier=None), economic=Instrument(venue=<Venue.OKX: 'OKX'>, segment='OKX_SWAP', symbol='BTC-USDT-SWAP', settle_asset='USDT', quantity_multiplier=Fraction(1, 10), family=<Family.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>))}, margin_modes={'BTCUSDT': <MarginMode.ISOLATED: 'ISOLATED'>}, flows=FlowBook(held_usd=Decimal('0'), seen=set()), nav=NavLedger(units=Decimal('200'), hwm_nav=Decimal('1'), total_hwm_nav=Decimal('1')), day_start_usd=Decimal('200'), day_index=20740, day_unbuilt=False, last_fresh_ns=1792000000000000000, last_fresh_equity_usd=Decimal('200'), reference_usd=Decimal('200'), realized_day_net_usd=None, realized_closes={}, economic_tracking=True, economic_pending=True, economic_generation=3, economic_source_revision=3, before_wallet_change=AccountValuation(at_ns=1792000004000000000, wallet=Fraction(383, 2), equity=Decimal('191.5')), economic_start_seq=0, economic_genesis_allowed=True, economic_source_pending=True, arming_day=ArmingDay(realized_pnl_usd=Decimal('-8.5'), fees_usd=Decimal('0'), funding_usd=Decimal('0')), snapshot=None, since=SignedSince(w_usd=Decimal('0'), arming_w_usd=Decimal('0'), new_pairs=0), gap_snapshot_usd=None, journal_pairs=0, journal_writable=True, star_writable=True, fee_sample=None, p_last=None, p_at_ns=None, unified_balances=None, separate_wallet_confirmed=False, spot_side_seen=False, maker_protected=None, request_end_ns=None, ledger_last_id=None, pnl_usd=set(), stream_state_at_ns=None).economic_source_pending
+_ test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE] _
+/usr/local/lib/python3.14/pathlib/__init__.py:255: in __str__
+    return self._str
+           ^^^^^^^^^
+E   AttributeError: 'pathlib.PosixPath' object has no attribute '_str'
+
+During handling of the above exception, another exception occurred:
+/usr/local/lib/python3.14/pathlib/__init__.py:345: in drive
+    return self._drv
+           ^^^^^^^^^
+E   AttributeError: 'pathlib.PosixPath' object has no attribute '_drv'
+
+During handling of the above exception, another exception occurred:
+/usr/local/lib/python3.14/pathlib/__init__.py:330: in _raw_path
+    @property
+E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ff73d15be20>
+
+The above exception was the direct cause of the following exception:
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7ff73d15be20>: None
+=========================== short test summary info ============================
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]
+FAILED tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]
+4 failed, 21 passed in 14.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T01:57:45.850565+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123348, "steps": {"snapshot": {"exit": 0, "seconds": 52.8, "tail": "{\"files\": 2794, \"directories\": 207, \"skipped\": 0}", "files": 2794, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]", "kind": "failed", "fingerprint": "7f9da42c5bc8e83a2034cb4964efabca7c203d210c37df4fe0c8e21cc713cc56", "lines": ["E   AssertionError: assert not True", "E    +  where True = VenueRuntime(venue=<Venue.OKX: 'OKX'>, unrestored=False, restore_first_ns=None, round_equity_ns=1792000003000000000, round_positions_ns=1792000003000000000, switch=<VenueSwitchState.STARTED: 'STARTED'>, switch_reason=None, equity_at_ns=1792000003000000000, positions_at_ns=1792000003000000000, protect_at_ns=1792000000000000000, stream_at_ns=None, kraken_margin_at_ns=None, pools"]}, {"id": "tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]", "kind": "failed", "fingerprint": "c3d81af2ab340b4d0fcf017266d4792b40c6fad96c502cffe30770c3552843e2", "lines": ["E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}, {"id": "tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]", "kind": "failed", "fingerprint": "2760aad73d66ab52b07c5801772a047dffc855353cc24c4d682e1069b371a865", "lines": ["E   AssertionError: assert not True", "E    +  where True = VenueRuntime(venue=<Venue.OKX: 'OKX'>, unrestored=False, restore_first_ns=None, round_equity_ns=1792000004000200000, round_positions_ns=1792000004000200000, switch=<VenueSwitchState.STARTED: 'STARTED'>, switch_reason=None, equity_at_ns=1792000004000200000, positions_at_ns=1792000004000200000, protect_at_ns=1792000000000000000, stream_at_ns=None, kraken_margin_at_ns=None, pools"]}, {"id": "tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]", "kind": "failed", "fingerprint": "f867ba0466754fb22f3fe2dc7957122cf3840191526b5d7a8a492fdb4c916141", "lines": ["E   AttributeError: 'pathlib.PosixPath' object has no attribute '_str'", "E   AttributeError: 'pathlib.PosixPath' object has no attribute '_drv'", "E   ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed0-OKX]
+  - failed: tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[False-closed1-BINANCE]
+  - failed: tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed0-OKX]
+  - failed: tests/safebox/guard/test_native_economic_feed.py::test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart[True-closed1-BINANCE]
+RED DIAG-P6-OKX-NATIVE-BASE-01A22E-XB: pytest-B: 5 finding(s)

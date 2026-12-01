@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_ollama_adapter.py tests/unit/deploy/test_verify_ollama_model_bundle.py
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 79%]
+.........................................................                [100%]
+273 passed in 6.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T01:57:58.945087+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86368, "steps": {"snapshot": {"exit": 0, "seconds": 27.1, "tail": "{\"files\": 2800, \"directories\": 213, \"skipped\": 0}", "files": 2800, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 7.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 273}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-P8-LOCAL31-XA: pytest-A

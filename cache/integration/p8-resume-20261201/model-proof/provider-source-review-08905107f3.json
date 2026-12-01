@@ -1,0 +1,22 @@
+{
+  "kind": "independent_phase8_source_review",
+  "source_head": "08905107f3799a98a78531eed59184b585ac4733",
+  "source_tree": "b885a9fdc9a714052d8e7784f265fce272b76e14",
+  "base": "27ef183004ad8809c64052e9fd0fb7b1b2d01260",
+  "reviewer": "integrated_review",
+  "unresolved_source_findings": 0,
+  "checked": [
+    "The Copilot pre-call check binds HOME and COPILOT_HOME to the trusted leased home and requires both an environment value of false and a persistent JSON boolean false.",
+    "The third model row matches the 863-byte Hugging Face registry manifest and the 629-byte config. It accounts for the different ordering of the template and projector in the two documents.",
+    "The builder verifies each pinned blob and the model and projector GGUF headers. The streaming verifier limits legacy model envelopes to the two earlier model rows.",
+    "Ollama's pinned name parser and Filepath preserve the supplied host, namespace, model name, tag and case for the new candidate store path.",
+    "The changed direct tests cover both config order and namespace. Neither the adapter model allowlist nor a provider enable switch changed."
+  ],
+  "vendor_manifest_sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331",
+  "ollama_name_source": "https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/types/model/name.go#L266-L285",
+  "open": [
+    "Copilot launch integration, pinned runner behavior and authenticated wire evidence",
+    "Third model installation, server-selected template, inference and native resident memory under load",
+    "Phase qualification and dependency acceptance"
+  ]
+}

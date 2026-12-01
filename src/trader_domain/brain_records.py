@@ -184,6 +184,7 @@ from trader_domain.canonical_json import (
     canonical_sha256,
     loads_strict,
 )
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 TERMINAL_RECORD_VERSION: Final = 2
 CHARTER_INVOCATION_RECORD_VERSION: Final = 3
@@ -832,6 +833,25 @@ class ManagementReviewRecord(JournalRecord):
             or not self.at_utc_ns < self.scope.deadline_utc_ns
         ):
             raise ValueError("management original request binding differs")
+        return self
+
+
+class ManagementReviewRecordV2(ManagementReviewRecord):
+    """An original request carrying its producer's retained native operation cap."""
+
+    v: Literal[2] = 2  # type: ignore[assignment]
+    operation_horizon: ManagementOperationHorizonV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _original_horizon(self) -> Self:
+        horizon = self.operation_horizon
+        if horizon is not None and (
+            horizon.original_request_ref != self.scope.original_request_ref
+            or horizon.deadline_utc_ns != self.scope.deadline_utc_ns
+        ):
+            raise ValueError("management horizon and original request differ")
         return self
 
 
@@ -2209,6 +2229,7 @@ RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
 Revision10 also reads AI_INVOCATION/version3, the original expected charter binding.
+It also reads MANAGEMENT_REVIEW/version2 with the supplied original operation horizon.
 Its exact closed pair capability must be combined with the released ordinary timing pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
 Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
@@ -2231,6 +2252,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.AI_DISPATCH, 2): AiDispatchRecordV2,
         (RecordKind.AI_CALL, 2): AiCallRecordV2,
         (RecordKind.AI_INVOCATION, 3): AiInvocationRecordV3,
+        (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
     }
 )
 """Exact closed native pairs.

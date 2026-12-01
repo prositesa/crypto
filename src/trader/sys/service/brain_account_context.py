@@ -46,6 +46,8 @@ from trader_domain.brain_records import (
     CheckpointRecordV2,
     DayAnchorRecord,
     JournalEntry,
+    ManagementReviewRecord,
+    ManagementReviewRecordV2,
     read_entry,
 )
 from trader_domain.brain_wire import (
@@ -65,6 +67,7 @@ if TYPE_CHECKING:
 
     from trader_domain.brain_wire import AccountOperationRequestV1
     from trader_domain.clock import Clock
+    from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 _ROOT: Final = Path("/run/trader-brain-context")
 _MOUNTINFO: Final = Path("/proc/self/mountinfo")
@@ -705,6 +708,26 @@ class AccountContextPublisher:
         _require(condition=type(identity) is ContextIdentity)
         identity.__post_init__()
         return identity
+
+    def _management_window(
+        self, horizon: ManagementOperationHorizonV1
+    ) -> tuple[int, int, ContextIdentity]:
+        """Use the retained original native cap, with the existing export lifetime bound."""
+        identity = self._measured()
+        issued = self.clock.monotonic_ns()
+        remaining = horizon.remaining_ns(
+            monotonic_ns=issued,
+            boot_id=identity.boot_id,
+            time_namespace=identity.time_namespace,
+        )
+        if remaining is None:
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        return issued, min(horizon.deadline_mono_ns, issued + _LIFETIME_NS), identity
+
+    def check_management_horizon(self, horizon: ManagementOperationHorizonV1) -> int:
+        """Actual current-domain check; the caller cannot renew the supplied original cap."""
+        issued, _, _ = self._management_window(horizon)
+        return horizon.deadline_mono_ns - issued
 
     def publish_post_signin_status(
         self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
@@ -1484,8 +1507,28 @@ class AccountContextPublisher:
                 condition=(debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
                 == (native.scope if isinstance(native, ManagementCallRequest) else None)
             )
-            issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
-            identity = self._measured()
+            horizon = None
+            if isinstance(native, ManagementCallRequest):
+                originals = [
+                    entry for entry in entries if entry.record_hash == context.scope_record_hash
+                ]
+                _require(condition=len(originals) == 1)
+                original = originals[0].record
+                if not isinstance(original, ManagementReviewRecord):
+                    raise _held()
+                _require(
+                    condition=entries.index(originals[0]) < entries.index(dispatch)
+                    and original.scope == native.scope
+                    and original.request_id == native.request_id
+                    and original.request_sha256 == context.request_sha256
+                )
+                if isinstance(original, ManagementReviewRecordV2):
+                    horizon = original.operation_horizon
+            if horizon is None:
+                issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
+                identity = self._measured()
+            else:
+                issued, expires, identity = self._management_window(horizon)
             digest = hashlib.sha256(body).hexdigest()
             self._publish(
                 "calls",

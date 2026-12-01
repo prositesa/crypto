@@ -26,10 +26,12 @@ from trader_domain.brain_records import (
     CheckStatus,
     JournalEntry,
     ManagementReviewRecord,
+    ManagementReviewRecordV2,
 )
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import content_id
 from trader_domain.manage_review import ReviewV2
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +53,7 @@ class ManagementReviewDelivery:
     pack_document: bytes
     answer: ReviewV2 | None
     refusal_reason: BrainReason | None
+    operation_horizon: ManagementOperationHorizonV1 | None = None
 
     @property
     def pack(self) -> ManagementPack:
@@ -108,6 +111,8 @@ class ManagementReviewResults:
                 family = (
                     AiInvocationRecord
                     if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+                    else ManagementReviewRecord
+                    if isinstance(entry.record, ManagementReviewRecord)
                     else type(entry.record)
                 )
                 key = (family, entry.record.request_id)
@@ -188,6 +193,11 @@ class ManagementReviewResults:
                     pack_document=request.pack_document.encode("ascii"),
                     answer=answer,
                     refusal_reason=parsed.reason if isinstance(parsed, Abstain) else None,
+                    operation_horizon=(
+                        request.operation_horizon
+                        if isinstance(request, ManagementReviewRecordV2)
+                        else None
+                    ),
                 )
             )
         return tuple(results)

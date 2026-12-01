@@ -22,12 +22,16 @@ from trader.sys.service.sbox_channel import NativeReadOpener
 from trader.sys.venues.registry import RegistryPhase
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GuardFacts, decode
+from trader_domain.risk_inputs import AccountState
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.wire import Venue
 
 
-@pytest.mark.parametrize("state", ["missing", "empty", "connected", "other", "prior-exposure"])
+@pytest.mark.parametrize(
+    "state", ["missing", "empty", "connected", "other", "prior-exposure", "coin-exposure"]
+)
 def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- One owned construction and cleanup.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
 ) -> None:
@@ -57,6 +61,31 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                     facts = decode(GuardFacts, publication.raw)
                     receipt = clock.monotonic_ns()
                     monkeypatch.setattr(guard, "facts_with_receipt", lambda: (facts, receipt))
+                if state == "connected":
+                    for invalid_scope in (
+                        VenueScope(
+                            book=RiskBook.LIVE,
+                            venue_id=VenueId.BINANCE,
+                            segment=ContractVenue.COIN_M,
+                        ),
+                        VenueScope(
+                            book=RiskBook.PAPER,
+                            venue_id=VenueId.BINANCE,
+                            segment=ContractVenue.USD_M,
+                        ),
+                    ):
+                        with pytest.raises(TypeError, match="NATIVE_BINANCE_STAGE_ORIGINAL_OWNERS"):
+                            NativeBinanceStage(
+                                settings,
+                                current.runtime,
+                                bundle,
+                                source,
+                                hub,
+                                guard,
+                                metadata,
+                                scope=invalid_scope,
+                                on_failure=failures.append,
+                            )
                 owner = NativeBinanceStage(
                     settings,
                     current.runtime,
@@ -65,14 +94,24 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                     hub,
                     guard,
                     metadata,
+                    scope=capabilities._scope,
                     on_failure=failures.append,
                 )
                 try:
-                    if state == "prior-exposure":
+                    if state in {"prior-exposure", "coin-exposure"}:
+                        previous_venue = (
+                            VenueId.BYBIT if state == "prior-exposure" else VenueId.BINANCE
+                        )
                         previous = account_of(
-                            VenueId.BYBIT, Ledger.fresh(VenueId.BYBIT), clock.now_utc_ns()
+                            previous_venue, Ledger.fresh(previous_venue), clock.now_utc_ns()
                         )
                         assert previous.positions
+                        if state == "coin-exposure":
+                            document = previous.model_dump(mode="python")
+                            rows = list(document["positions"])
+                            rows[0]["venue"] = ContractVenue.COIN_M
+                            document["positions"] = tuple(rows)
+                            previous = AccountState.model_validate(document)
                         await asyncio.to_thread(
                             current.runtime.core_writer.call,
                             lambda writer: write_seed(writer, clock, RiskBook.LIVE, previous),
@@ -87,7 +126,7 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                         assert owner.seed is None
                         assert owner.registry is None
                         return
-                    if state == "prior-exposure":
+                    if state in {"prior-exposure", "coin-exposure"}:
                         with pytest.raises(
                             NativeBinanceStageUnavailableError,
                             match="NATIVE_STAGE_RETAINED_EXPOSURE_UNACCOUNTED",
@@ -95,10 +134,10 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                             await owner.prepare(deadline_ns=deadline)
                         assert owner.registry is None
                         assert owner.seed is not None
-                        assert owner.seed.durable(VenueId.BYBIT, RiskBook.LIVE) == previous
+                        assert owner.seed.durable(previous_venue, RiskBook.LIVE) == previous
                         persisted = await asyncio.to_thread(
                             current.runtime.core_writer.call,
-                            lambda writer: read_seed(writer, clock, RiskBook.LIVE, VenueId.BYBIT),
+                            lambda writer: read_seed(writer, clock, RiskBook.LIVE, previous_venue),
                         )
                         assert persisted == previous
                         return
@@ -123,7 +162,8 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                     assert owner.seed is not None
                     assert owner.streams is not None
                     assert owner.seed.books == frozenset({RiskBook.LIVE})
-                    assert len(owner.streams._streams) == 2
+                    assert tuple(owner.streams._streams) == (capabilities._scope,)
+                    assert capabilities._scope.segment is ContractVenue.USD_M
                     assert not owner.streams._started
                     governor = registry.parts(VenueId.BINANCE).governor
                     assert (
@@ -136,7 +176,7 @@ def test_stage_uses_existing_seed_stream_and_budget_owners(  # noqa: PLR0915 -- 
                     clock.step_utc_ns(1_000_000_000)
                     assert not failures
                 finally:
-                    if state in {"other", "prior-exposure"}:
+                    if state in {"other", "prior-exposure", "coin-exposure"}:
                         with pytest.raises(BaseExceptionGroup):
                             await owner.close()
                     else:

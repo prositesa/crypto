@@ -32,6 +32,7 @@ from trader.sys.service.guard_stream import NativeGuardFacts
 from trader.sys.service.native_venue_stream import NativeVenueStreams
 from trader.sys.service.sbox_channel import NativeImageRegistry
 from trader.sys.venues.registry import VenueRegistry, VenueStageSpec, stage_registry
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import RateLimitInterval, RateLimitType
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import GuardUnavailable
@@ -43,7 +44,6 @@ if TYPE_CHECKING:
 
     from trader.adapters.base.face_context import RegistryInput
     from trader.store.connection import WriterConnection
-    from trader_domain.contract_family import ContractVenue
 
 
 class NativeBinanceStageUnavailableError(RuntimeError):
@@ -68,6 +68,7 @@ class NativeBinanceStage:
         guard: NativeGuardFacts,
         metadata: RegistryInput,
         *,
+        scope: VenueScope,
         on_failure: Callable[[BaseException], None],
     ) -> None:
         from trader.adapters.base.sbox_verbs import StreamHub  # noqa: PLC0415 -- Existing relay owner.
@@ -81,6 +82,10 @@ class NativeBinanceStage:
             or type(hub) is not MarketHub
             or type(guard) is not NativeGuardFacts
             or type(stream_hub) is not StreamHub
+            or type(scope) is not VenueScope
+            or scope.book is not RiskBook.LIVE
+            or scope.venue_id is not VenueId.BINANCE
+            or scope.segment is not ContractVenue.USD_M
             or type(metadata.source) is not NativeImageRegistry
             or metadata.source._venue is not VenueId.BINANCE
             or metadata.source._settings is not settings
@@ -98,6 +103,7 @@ class NativeBinanceStage:
             raise TypeError("NATIVE_BINANCE_STAGE_ORIGINAL_OWNERS_REQUIRED")
         self.settings, self.store, self.bundle = settings, store, bundle
         self.source, self.hub, self.guard, self.metadata = source, hub, guard, metadata
+        self.scope = scope
         self.stream_hub = stream_hub
         self._on_failure = on_failure
         self.seed: AccountSeedStore | None = None
@@ -255,6 +261,13 @@ class NativeBinanceStage:
         ):
             self.status = "RETAINED_EXPOSURE_UNACCOUNTED"
             raise NativeBinanceStageUnavailableError("NATIVE_STAGE_RETAINED_EXPOSURE_UNACCOUNTED")
+        if any(
+            row.venue is not self.scope.segment
+            for account in seeds.get(VenueId.BINANCE, {}).values()
+            for row in (*account.positions, *account.working_entries)
+        ):
+            self.status = "RETAINED_EXPOSURE_UNACCOUNTED"
+            raise NativeBinanceStageUnavailableError("NATIVE_STAGE_RETAINED_EXPOSURE_UNACCOUNTED")
         if self._closed or self._connected() != connected:
             raise NativeBinanceStageUnavailableError("NATIVE_STAGE_CONNECTION_CHANGED")
         if clock.monotonic_ns() >= deadline_ns:
@@ -265,15 +278,12 @@ class NativeBinanceStage:
         ):
             raise NativeBinanceStageUnavailableError("NATIVE_STAGE_LISTING_CHANGED")
         streams = {
-            VenueScope(
-                book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=segment
-            ): BinanceUserStream(
-                VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=segment),
+            self.scope: BinanceUserStream(
+                self.scope,
                 hub=self.stream_hub,
                 clock=clock,
                 attribution=attribution,
             )
-            for segment in BINANCE_SEGMENTS
         }
         self.streams = NativeVenueStreams(streams, on_failure=self._on_failure)
 

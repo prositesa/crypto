@@ -2689,12 +2689,16 @@ class Worktree:
     branch: str
 
 
+def _worktree_fields(git: Git) -> list[list[str]]:
+    """Every registration record, including bare and prunable worktrees."""
+    out = git.must("worktree", "list", "--porcelain", "-z")
+    return [split_z(block) for block in out.split(b"\0\0")]
+
+
 def list_worktrees(git: Git) -> list[Worktree]:
     """Every usable worktree (not bare, not prunable, with a commit)."""
-    out = git.must("worktree", "list", "--porcelain", "-z")
     found: list[Worktree] = []
-    for block in out.split(b"\0\0"):
-        fields = split_z(block)
+    for fields in _worktree_fields(git):
         values = {item.split(" ", 1)[0]: item.partition(" ")[2] for item in fields}
         if "worktree" not in values or "bare" in values or "prunable" in values:
             continue
@@ -2871,11 +2875,46 @@ def wip_names(ctx: Context, worktrees: Sequence[Worktree]) -> dict[Path, str]:
     return names
 
 
+def _worktree_retired(git: Git, path: Path) -> bool:
+    """A captured path is gone only when its registration is gone too."""
+    records = _worktree_fields(git)
+    registrations = records[:-1]
+    if not registrations or records[-1]:
+        return False
+    captured = os.path.normcase(os.path.normpath(path))
+    seen: set[str] = set()
+    for fields in registrations:
+        paths = [
+            field.removeprefix("worktree ") for field in fields if field.startswith("worktree ")
+        ]
+        if len(paths) != 1 or not Path(paths[0]).is_absolute():
+            return False
+        registered = os.path.normcase(os.path.normpath(paths[0]))
+        if registered == captured or registered in seen:
+            return False
+        seen.add(registered)
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    return False
+
+
 def snapshot_worktree(
     ctx: Context, worktree: Worktree, name: str, report: Report
 ) -> tuple[str, str] | None:
     """Record one worktree in the report; the WIP snapshot commit and ref when it is dirty."""
-    paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
+    try:
+        paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
+    except SyncError as exc:
+        try:
+            retired = _worktree_retired(ctx.git, worktree.path)
+        except (OSError, SyncError) as recheck:
+            raise SyncError(f"{exc}; retirement recheck failed: {recheck}") from exc
+        if not retired:
+            raise
+        report.notes.append(f"retired worktree {worktree.path} after capture; status: {exc}")
+        return None
     report.worktrees.append(
         {
             "path": str(worktree.path),

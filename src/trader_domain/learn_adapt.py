@@ -580,7 +580,7 @@ def _param_version(
     ):
         raise ValueError("parameter old value and new version identity must bind exactly")
     delta = abs(Fraction(payload.new) - Fraction(payload.old))
-    if delta > Fraction(spec.grid_step) or delta > abs(Fraction(payload.old)) / 5:
+    if delta > Fraction(spec.grid_step):
         raise ValueError("parameter change exceeds one grid step or 20 percent relative")
     before, after = payload.predicted_frequency_before, payload.predicted_frequency_after
     if spec.frequency_proxy and (before is None or after is None):

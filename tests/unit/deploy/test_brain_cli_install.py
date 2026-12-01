@@ -49,6 +49,7 @@ from deploy.router import brain_spawn_helper as helper
 from deploy.router import trader_release as release
 from scripts.deploy import build_claude_bundle as builder
 from scripts.deploy import verify_claude_bundle as verifier
+from tests.unit.deploy import test_brain_cli_install_ollama as ollama_controls
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -1501,6 +1502,9 @@ def test_install_from_intake_refuses_nonroot_before_any_effect(tmp_path: Path) -
 
 # Every closed code and the control that turns it RED when its guard is removed. Codes
 # whose control needs actual root run in the native mode below (UNRUN on uid-1000 legs).
+_ollama_transition_control = (
+    ollama_controls.test_ollama_public_install_is_held_before_any_directory_effect
+)
 _CONTROLS = {
     "BUNDLE_INPUT": "test_request_and_input_types_are_closed",
     "BUNDLE_NOT_APPROVED": "test_request_and_input_types_are_closed",
@@ -1526,6 +1530,7 @@ _CONTROLS = {
     "MANIFEST_INVALID": "test_manifest_mutation_is_refused_with_its_own_code",
     "MANIFEST_BINDING": "test_manifest_mutation_is_refused_with_its_own_code",
     "INSTALL_NOT_ROOT": "test_install_refuses_nonroot_before_any_filesystem_effect",
+    "INSTALL_TRANSITION_HELD": "_ollama_transition_control",
     "INSTALL_PARENT": "_native_parent_refusals",
     "INSTALL_BUSY": "_native_busy_and_digest",
     "INSTALL_TARGET_DIFFERS": "_native_existing_target",

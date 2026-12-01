@@ -460,21 +460,21 @@ def ollama_link_leaf(path: str, target: str) -> str:
     return current
 
 
-def _ollama_close(descriptor: int) -> None:
-    primary = sys.exception()
+def _ollama_close(descriptor: int, primary: BaseException | None) -> None:
+    """Retire the owning operation's FD; ambient caller exceptions are irrelevant."""
     try:
         os.close(descriptor)
-    except OSError:
-        if primary is not None:
-            primary.add_note("OLLAMA_TREE_FD_CLOSE_UNCONFIRMED")
-        else:
-            raise helper.HelperError("Ollama tree descriptor close unconfirmed") from None
+    except BaseException:  # Cleanup cannot replace this operation's primary.
+        if primary is None:
+            raise
+        primary.add_note("OLLAMA_TREE_FD_CLOSE_UNCONFIRMED")
 
 
 def _ollama_file(parent: int, name: str, before: os.stat_result) -> tuple[int, str]:
     descriptor = os.open(
         name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
     )
+    primary: BaseException | None = None
     try:
         identity = _file_identity(before)
         if (
@@ -482,40 +482,47 @@ def _ollama_file(parent: int, name: str, before: os.stat_result) -> tuple[int, s
             or before.st_nlink != 1
             or not 0 < before.st_size <= _OLLAMA_FILE_LIMIT
         ):
-            raise helper.HelperError("Ollama file identity refused")
+            raise helper.HelperError("Ollama file identity refused")  # noqa: TRY301 -- FD primary.
         digest = hashlib.sha256()
         count = 0
         while chunk := os.read(descriptor, _READ_CHUNK):
             count += len(chunk)
             if count > before.st_size:
-                raise helper.HelperError("Ollama file changed")
+                raise helper.HelperError("Ollama file changed")  # noqa: TRY301 -- FD primary.
             digest.update(chunk)
         if (
             count != before.st_size
             or _file_identity(os.fstat(descriptor)) != identity
             or _file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity
         ):
-            raise helper.HelperError("Ollama file changed")
+            raise helper.HelperError("Ollama file changed")  # noqa: TRY301 -- FD primary.
         return count, digest.hexdigest()
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        _ollama_close(descriptor)
+        _ollama_close(descriptor, primary)
 
 
 def _ollama_child(
     directory: int, name: str, path: str, details: os.stat_result, rows: list[list[object]]
 ) -> None:
     child = os.open(name, _OLLAMA_DIRECTORY_FLAGS, dir_fd=directory)
+    primary: BaseException | None = None
     try:
         if _file_identity(os.fstat(child)) != _file_identity(details):
-            raise helper.HelperError("Ollama directory changed")
+            raise helper.HelperError("Ollama directory changed")  # noqa: TRY301 -- FD primary.
         rows.append([path, "dir", _OLLAMA_DIRECTORY_MODE, 0, None, None])
         _ollama_walk(child, path + "/", rows)
         if _file_identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != _file_identity(
             details
         ):
-            raise helper.HelperError("Ollama directory changed")
+            raise helper.HelperError("Ollama directory changed")  # noqa: TRY301 -- FD primary.
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        _ollama_close(child)
+        _ollama_close(child, primary)
 
 
 def _ollama_walk(directory: int, prefix: str, rows: list[list[object]]) -> None:
@@ -562,15 +569,19 @@ def ollama_tree_sha256(root: Path) -> str:
     helper._root_parents(root)  # noqa: SLF001 -- Same IMAGE ancestor custody; no caller flag.
     descriptor = os.open(root, _OLLAMA_DIRECTORY_FLAGS)
     rows: list[list[object]] = []
+    primary: BaseException | None = None
     try:
         before = os.fstat(descriptor)
         if _file_identity(root.lstat()) != _file_identity(before):
-            raise helper.HelperError("Ollama root directory changed")
+            raise helper.HelperError("Ollama root directory changed")  # noqa: TRY301 -- FD primary.
         _ollama_walk(descriptor, "", rows)
         if _file_identity(root.lstat()) != _file_identity(before):
-            raise helper.HelperError("Ollama root directory changed")
+            raise helper.HelperError("Ollama root directory changed")  # noqa: TRY301 -- FD primary.
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        _ollama_close(descriptor)
+        _ollama_close(descriptor, primary)
     expected = set(OLLAMA_CPU_DIRECTORIES) | set(OLLAMA_CPU_FILES) | set(OLLAMA_CPU_LINKS)
     if {row[0] for row in rows} != expected:
         raise helper.HelperError("Ollama CPU tree is incomplete")

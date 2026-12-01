@@ -142,6 +142,7 @@ REFUSALS: Final = frozenset(
         "MANIFEST_INVALID",
         "MANIFEST_BINDING",
         "INSTALL_NOT_ROOT",
+        "INSTALL_TRANSITION_HELD",
         "INSTALL_PARENT",
         "INSTALL_BUSY",
         "INSTALL_TARGET_DIFFERS",
@@ -917,6 +918,7 @@ class _Run:
     provider: int = -1
     stage: str | None = None
     provider_residue: str | None = None
+    ollama_stage: bool = False
 
 
 def _stage(
@@ -938,6 +940,61 @@ def _stage(
     os.fsync(directory)
     os.fchmod(stage_fd, _DIRECTORY_MODE)
     os.fsync(stage_fd)
+    os.fsync(provider)
+
+
+def _ollama_new_file(parent: int, name: str, entry: _OllamaEntry) -> None:
+    """Write one verified CPU file into the private stage with its immutable mode."""
+    descriptor = os.open(
+        name,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        _CREATE_MODE,
+        dir_fd=parent,
+    )
+    primary: BaseException | None = None
+    try:
+        _write_all(descriptor, entry.content)
+        os.fchmod(descriptor, entry.mode)
+        os.fsync(descriptor)
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_all((descriptor,), original=primary)
+
+
+def _stage_ollama(provider: int, stage: str, verified: VerifiedBundle, state: _Run) -> None:
+    """Prepare only the fixed CPU layout; public v2 publication remains held.
+
+    All names and literal links come from the protected policy. Content and modes were
+    already validated once by verify_bundle; staging does not parse or rehash the bundle.
+    """
+    state.provider = provider
+    state.stage = stage
+    state.ollama_stage = True
+    try:
+        stage_fd = _new_directory(provider, stage, mode=_PRIVATE_MODE)
+    except FileExistsError:
+        state.stage = None
+        raise
+    state.held.append(stage_fd)
+    directories = {"": stage_fd}
+    for path in policy.OLLAMA_CPU_DIRECTORIES:
+        parent, _, name = path.rpartition("/")
+        descriptor = _new_directory(directories[parent], name, mode=_PRIVATE_MODE)
+        state.held.append(descriptor)
+        directories[path] = descriptor
+    entries = {entry.path: entry for entry in verified.ollama_entries}
+    for path in policy.OLLAMA_CPU_FILES:
+        parent, _, name = path.rpartition("/")
+        _ollama_new_file(directories[parent], name, entries[path])
+    for path, target in policy.OLLAMA_CPU_LINKS.items():
+        parent, _, name = path.rpartition("/")
+        os.symlink(target, name, dir_fd=directories[parent])
+    for path in reversed(("", *policy.OLLAMA_CPU_DIRECTORIES)):
+        descriptor = directories[path]
+        os.fchmod(descriptor, _FILE_MODE)
+        os.fsync(descriptor)
     os.fsync(provider)
 
 
@@ -1034,6 +1091,63 @@ def _remove_stage(provider: int, stage: str, binary: str) -> bool:
     return True
 
 
+def _clear_ollama_directory(directory: int, prefix: str) -> None:
+    """Retire only fixed names in this run's owned private CPU stage, never unknown names."""
+    os.fchmod(directory, _PRIVATE_MODE)
+    for path in (*policy.OLLAMA_CPU_FILES, *policy.OLLAMA_CPU_LINKS):
+        parent, _, name = path.rpartition("/")
+        if parent == prefix:
+            _remove_name(directory, name, is_directory=False)
+    for path in reversed(policy.OLLAMA_CPU_DIRECTORIES):
+        parent, _, name = path.rpartition("/")
+        if parent != prefix:
+            continue
+        try:
+            child = os.open(name, _DIRECTORY_FLAGS, dir_fd=directory)
+        except FileNotFoundError:
+            continue
+        primary: BaseException | None = None
+        try:
+            _clear_ollama_directory(child, path)
+        except BaseException as exc:
+            primary = exc
+            raise
+        finally:
+            _close_all((child,), original=primary)
+        _remove_name(directory, name, is_directory=True)
+    os.fsync(directory)
+
+
+def _remove_ollama_stage(provider: int, stage: str) -> bool:
+    """Clean the owned CPU stage; interruption, unknown entries and failed closes stay debt."""
+    try:
+        descriptor = os.open(stage, _DIRECTORY_FLAGS, dir_fd=provider)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    primary: BaseException | None = None
+    try:
+        _clear_ollama_directory(descriptor, "")
+    except OSError as exc:
+        primary = exc
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_all((descriptor,), original=primary)
+    if primary is not None:
+        return False
+    try:
+        os.rmdir(stage, dir_fd=provider)
+        os.fsync(provider)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    return True
+
+
 def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ...]:
     """Best-effort removal of this run's own staging tree; what stays is visible debt.
 
@@ -1045,7 +1159,11 @@ def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ..
     if state.stage is None:
         return ()
     try:
-        removed = _remove_stage(state.provider, state.stage, binary)
+        removed = (
+            _remove_ollama_stage(state.provider, state.stage)
+            if state.ollama_stage
+            else _remove_stage(state.provider, state.stage, binary)
+        )
     except BaseException:  # noqa: BLE001 - the original failure stays the raised one.
         original.add_note("CLI_INSTALL_REMOVE_FAILED")
         removed = False
@@ -1056,6 +1174,10 @@ def install_tree(verified: VerifiedBundle) -> dict[str, object]:
     """Install one immutable root tree; preserve the first failure and any cleanup debt."""
     _root()
     row = _APPROVED[(verified.provider, verified.version)]
+    if (verified.provider, verified.version) == policy.OLLAMA_CPU_KEY:
+        # No trusted cold-IMAGE/old-generation retirement proof exists on this base yet.
+        # Do not route a v2 tar through the legacy single-file install or held-flock I/O.
+        raise CliInstallError("INSTALL_TRANSITION_HELD")
     bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
     state = _Run()
     primary: BaseException | None = None

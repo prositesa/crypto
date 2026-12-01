@@ -644,14 +644,19 @@ def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHeal
 class _ServicePrimary:
     """Keep an actual service body failure primary through its original shutdown."""
 
-    def __init__(self, body: "_ServicePrimary | None" = None) -> None:
+    def __init__(
+        self,
+        body: "_ServicePrimary | None" = None,
+        runtime_failures: Sequence[BaseException] = (),
+    ) -> None:
         self.body = body
         self.primary: BaseException | None = None
+        self.runtime_failures = runtime_failures
 
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(
+    def __exit__(  # noqa: C901 -- Preserve the original, prior cause and all actual shutdown debts.
         self,
         kind: type[BaseException] | None,
         error: BaseException | None,
@@ -660,8 +665,50 @@ class _ServicePrimary:
         del kind, traceback
         if self.body is None:
             self.primary = error
-        elif error is not None and self.body.primary is not None and error is not self.body.primary:
-            raise self.body.primary from error
+            return
+        primary = self.body.primary if self.body.primary is not None else error
+        if primary is None:
+            _raise_runtime_failures(self.runtime_failures)
+            return
+
+        # A cleanup group may itself contain the original failure. Exclude its
+        # identity (and group members) from the cause, not the independent debt.
+        seen: set[int] = set()
+
+        def remember(item: BaseException) -> None:
+            seen.add(id(item))
+            if isinstance(item, BaseExceptionGroup):
+                for member in item.exceptions:
+                    remember(member)
+
+        def distinct(item: BaseException | None) -> BaseException | None:
+            if item is None or id(item) in seen:
+                return None
+            if isinstance(item, BaseExceptionGroup):
+                _, item = item.split(lambda member: id(member) in seen)
+                if item is None:
+                    return None
+            remember(item)
+            return item
+
+        remember(primary)
+        previous = distinct(primary.__cause__)
+        debts = [
+            item for candidate in (error, *self.runtime_failures) if (item := distinct(candidate))
+        ]
+        if debts:
+            if previous is not None:
+                debts.insert(0, previous)
+            cause = (
+                debts[0]
+                if len(debts) == 1
+                else BaseExceptionGroup("service cleanup failures", debts)
+            )
+            raise primary from cause
+        if error is not None and self.body.primary is not None and error is not primary:
+            # Cleanup may repeat the already-recorded cause. It remains a debt,
+            # but must not replace its original service failure.
+            raise primary
 
 
 def _raise_runtime_failures(errors: Sequence[BaseException]) -> None:
@@ -709,9 +756,16 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             halted.set()
 
     def runtime_failed(error: BaseException) -> None:
-        # Seed callbacks may originate on the retained worker. Only this loop
-        # mutates admission/lifetime state; the original failure object is kept.
-        loop.call_soon_threadsafe(receive_failure, error)
+        # Native streams report on this loop; retained workers report across
+        # threads. Only the loop mutates admission/lifetime state.
+        try:
+            current = asyncio.get_running_loop()
+        except RuntimeError:
+            current = None
+        if current is loop:
+            receive_failure(error)
+        else:
+            loop.call_soon_threadsafe(receive_failure, error)
 
     try:
         with primary:
@@ -901,7 +955,7 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             _raise_runtime_failures(runtime_failures)
             return EXIT_OK
     finally:
-        with _ServicePrimary(primary):
+        with _ServicePrimary(primary, runtime_failures):
             resources.stopping = True
             if type(ports.bootstrap) is ProductionExecutionBootstrap:
                 ports.bootstrap.revoke()
@@ -915,8 +969,9 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                 finally:
                     for signum in installed:
                         asyncio.get_running_loop().remove_signal_handler(signum)
-            if primary.primary is None:
-                _raise_runtime_failures(runtime_failures)
+                    # Reaped workers can have queued their final report from
+                    # another thread immediately before retirement completed.
+                    await asyncio.sleep(0)
 
 
 @dataclass(frozen=True, slots=True)

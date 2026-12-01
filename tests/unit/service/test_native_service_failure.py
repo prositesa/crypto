@@ -130,3 +130,58 @@ def test_native_error_during_cleanup_remains_visible_with_the_original_primary(
     finally:
         asyncio.run(bootstrap.reap())
         store.close()
+
+
+def test_native_cleanup_retains_previous_cause_and_group_without_primary_cycle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = settings_at(tmp_path)
+    clock = SystemClock()
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    ports = replace(make_ports([], clock=clock), store=store, bootstrap=bootstrap)
+    wiring = cast("FakeWiring", ports.wiring)
+    original = OSError("startup failure")
+    previous = ValueError("original cause")
+    late = OSError("late native failure")
+    cleanup = RuntimeError("vault cleanup failure")
+
+    async def start() -> None:
+        raise original from previous
+
+    def close() -> None:
+        handler = bootstrap._runtime_failure_port
+        assert handler is not None
+        handler(late)
+        raise ExceptionGroup("actual cleanup failures", [original, cleanup])
+
+    def leaves(error: BaseException) -> list[BaseException]:
+        if isinstance(error, BaseExceptionGroup):
+            return [leaf for member in error.exceptions for leaf in leaves(member)]
+        return [error]
+
+    async def scenario() -> None:
+        with monkeypatch.context() as patch:
+            patch.setattr(wiring.hub, "start", start)
+            patch.setattr(ports.vault, "close", close)
+            with pytest.raises(OSError, match="startup failure") as caught:
+                await asyncio.wait_for(
+                    app.run_service(settings, ports), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+            assert caught.value is original
+            cause = original.__cause__
+            assert cause is not None
+            items = leaves(cause)
+            assert len(items) == 3
+            assert all(
+                any(item is expected for item in items) for expected in (previous, late, cleanup)
+            )
+            assert all(item is not original for item in items)
+            assert bootstrap.workers_retired
+            assert store._closed
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        asyncio.run(bootstrap.reap())
+        store.close()

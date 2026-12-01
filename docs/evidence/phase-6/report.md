@@ -167,7 +167,7 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 
 ## Open work
 
-- The ordinary integration carrier is `cc7a9986d9` (not an accepted release). It contains
+- The ordinary integration carrier includes bf7 fixture repairs and the reviewed app5cc source (not an accepted release). It contains
   PR217/PR239, current main0c38, reviewed TLS/fixture retirement, Root/SafeBox lifetime,
   atomic original account-clock evidence, the recovered review packet and async/native Charter
   binding. Core profile/Guard/ceiling/staged startup joins are being integrated separately;
@@ -193,6 +193,8 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   GUARD_ENTRY witness DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026 measured one failure/two passes.
   Both unknown-type STOP duplicate controls passed; no missing record permits an invented price
   or automatic close. Keep these RED packets and qualify their actual repairs before native proof.
+- The native engine prerequisite is running through the original diagnostic B/test path on clean4c267 (source dc198 plus review text only). Public Engine/Buildx inputs and owned cleanup were independently reviewed; no actual ARM daemon, full IMAGE build or build-egress success is claimed before its terminal report. The workflow allocation stays diagnostic-only.
+- App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

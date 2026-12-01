@@ -341,9 +341,7 @@ def _stale_state_version_accepted() -> type[PositionManager]:
     original = PositionManager._submit
     lines, first = inspect.getsourcelines(original)
     module = ast.parse(textwrap.dedent("".join(lines)))
-    comparison = ast.parse(
-        "current.command.state_ver != record.state.state_ver", mode="eval"
-    ).body
+    comparison = ast.parse("current.command.state_ver != record.state.state_ver", mode="eval").body
     target = ast.dump(comparison)
     removed = 0
     for node in ast.walk(module):
@@ -363,11 +361,11 @@ def _stale_state_version_accepted() -> type[PositionManager]:
     ]
     assert not code.co_freevars
 
-    class Mutant(PositionManager):
-        """The current manager with only stale-version admission enabled."""
-
-    setattr(Mutant, "_submit", FunctionType(code, vars(manager_module), original.__name__))
-    return Mutant
+    return type(
+        "StaleVersionAccepted",
+        (PositionManager,),
+        {original.__name__: FunctionType(code, vars(manager_module), original.__name__)},
+    )
 
 
 # ---------------------------------------------------------------------------------------------

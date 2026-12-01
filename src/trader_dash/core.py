@@ -188,6 +188,63 @@ async def _close_exchange(writer: asyncio.StreamWriter | None, endpoint: _Endpoi
         endpoint.close()
 
 
+_WriteReply = aw.AdminStateV2 | aw.AdminActionStateV2 | aw.AdminRefusedV2
+
+
+def _write_request(
+    verb: AdminVerb, provider: ProviderId, device: DeviceRecord, fields: dict[str, object]
+) -> aw.AdminWriteV2 | aw.AdminActionV2 | aw.AdminSignInCodeV2:
+    identity = {
+        "v": _VERSION,
+        "request_id": os.urandom(16).hex(),
+        "device_id": device.token_digest,
+        "provider_id": provider,
+    }
+    if verb is AdminVerb.SIGNIN_CODE:
+        return aw.AdminSignInCodeV2.model_validate(
+            {**fields, **identity, "verb": verb.value}, strict=True
+        )
+    if verb in aw.ACTION_VERBS:
+        return aw.AdminActionV2.model_validate(
+            {
+                "account_id": None, "plan": None, "switch_reason": None, "session_id": None,
+                **fields, **identity, "verb": verb,
+            },
+            strict=True,
+        )
+    return aw.AdminWriteV2.model_validate(
+        {**fields, **identity, "verb": verb, "changes": ()}, strict=True
+    )
+
+
+def _write_reply(
+    message: aw.AdminWriteV2 | aw.AdminActionV2 | aw.AdminSignInCodeV2, reply: aw.AdminReply
+) -> _WriteReply:
+    if isinstance(reply, aw.AdminRefusedV2):
+        return reply
+    if isinstance(message, aw.AdminWriteV2) and isinstance(reply, aw.AdminStateV2):
+        return reply
+    if not isinstance(reply, aw.AdminActionStateV2):
+        raise PortalCoreRefusedError
+    if isinstance(message, aw.AdminActionV2):
+        account, session = message.account_id, message.session_id
+    elif isinstance(message, aw.AdminSignInCodeV2):
+        account, session = None, message.session_id
+    else:
+        raise PortalCoreRefusedError
+    _require(
+        condition=reply.action == message.verb
+        and reply.provider_id is message.provider_id
+        and reply.account_id is not None
+        and (account is None or reply.account_id == account)
+        and (
+            reply.session_id is not None if message.verb == AdminVerb.SIGNIN_START
+            else reply.session_id == session
+        )
+    )
+    return reply
+
+
 class PortalCoreClient:
     """Single owned in-flight read; constructor path is configuration DATA only.
 
@@ -295,6 +352,39 @@ class PortalCoreClient:
         settings_sha256: str,
     ) -> aw.AdminStateV2 | aw.AdminRefusedV2:
         """One original HUMAN disable; no grant survives a connection await."""
+        reply = await self._write(
+            security, facts, cookie, provider, AdminVerb.PROVIDER_DISABLE,
+            {"if_settings_sha256": settings_sha256},
+        )
+        if isinstance(reply, aw.AdminActionStateV2):
+            raise PortalCoreRefusedError
+        return reply
+
+    async def claude_write(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        verb: AdminVerb,
+        fields: dict[str, object],
+    ) -> _WriteReply:
+        """Claude-only HTTP adapter for the existing Core-owned commands."""
+        _require(
+            condition=verb in (
+                *aw.ACTION_VERBS, AdminVerb.SIGNIN_CODE, AdminVerb.PROVIDER_ENABLE, AdminVerb.TEST
+            )
+        )
+        return await self._write(security, facts, cookie, ProviderId.CLAUDE_CLI, verb, fields)
+
+    async def _write(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        provider: ProviderId,
+        verb: AdminVerb,
+        fields: dict[str, object],
+    ) -> _WriteReply:
         _require(
             condition=not self._closed
             and not self._busy
@@ -304,6 +394,7 @@ class PortalCoreClient:
             and type(facts) is RequestFacts
             and type(provider) is ProviderId
         )
+        method = WriteMethod.DELETE if verb is AdminVerb.ACCOUNT_REMOVE else WriteMethod.POST
         endpoint = _Endpoint(self._path)
         writer: asyncio.StreamWriter | None = None
         self._busy, self._operation = True, asyncio.current_task()
@@ -313,20 +404,12 @@ class PortalCoreClient:
                     endpoint.open()
                     reader, writer = await asyncio.open_unix_connection(self._path)
                     original = _peer(writer, endpoint)
-                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                    with security.paired_write(facts, cookie, method):
                         token = security._cookie(cookie)  # noqa: SLF001 -- Original same-owner cookie delegate, freshly source-checked above.
                         device = security._custody.lookup(token)  # noqa: SLF001 -- Original held custody lookup; only its record digest reaches this frame.
                         if type(device) is not DeviceRecord:
                             raise PortalCoreRefusedError
-                        message = aw.AdminWriteV2(
-                            v=2,
-                            request_id=os.urandom(16).hex(),
-                            verb=AdminVerb.PROVIDER_DISABLE,
-                            device_id=device.token_digest,
-                            provider_id=provider,
-                            if_settings_sha256=settings_sha256,
-                            changes=(),
-                        )
+                        message = _write_request(verb, provider, device, fields)
                         frame = aw.encode_request(message)
                         _require(condition=not self._closed and _peer(writer, endpoint) == original)
                         writer.write(frame)
@@ -338,9 +421,7 @@ class PortalCoreClient:
                     _require(
                         condition=reply.request_id == message.request_id and reply.v == _VERSION
                     )
-                    if not isinstance(reply, (aw.AdminStateV2, aw.AdminRefusedV2)):
-                        raise PortalCoreRefusedError
-                    _require(condition=type(reply) in (aw.AdminStateV2, aw.AdminRefusedV2))
+                    reply = _write_reply(message, reply)
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):

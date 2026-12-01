@@ -11,8 +11,33 @@
   });
   const PAIR_ROUTE = "/api/v1/devices/pair";
   const BRAINS_ROUTE = "/api/v1/brains/";
+  const CLAUDE = "claude_cli";
+  const CLAUDE_ROUTE = BRAINS_ROUTE + CLAUDE;
   const SHA256 = /^[a-f0-9]{64}$/;
   const ACCOUNT_ID = /^acc_[0-9A-HJKMNP-TV-Z]{26}$/;
+  const SIGNIN_ID = /^sgn_[0-9A-HJKMNP-TV-Z]{26}$/;
+  const PASTE_CODE = /^[\x21-\x7e]{8,2048}$/;
+  const CLAUDE_HOSTS = new Set(["claude.ai", "claude.com"]);
+  const CLAUDE_PLANS = new Set(["CLAUDE_FREE", "CLAUDE_PRO", "CLAUDE_MAX", "CLAUDE_TEAM", "CLAUDE_ENTERPRISE"]);
+  const SWITCH_REASONS = new Set(["BLOCKED", "SIGNED_OUT", "PLAN_CHANGE", "REPLACED", "OTHER"]);
+  const SIGNIN_FINAL = new Set(["DONE_OK", "FAILED", "EXPIRED", "CANCELLED"]);
+  const SIGNIN_LABELS = Object.freeze({
+    STARTING: "بدأ طلب الدخول. حدّث الحالة يدويًا.",
+    WAITING_USER: "أكمل الدخول في صفحة Claude الرسمية.",
+    CODE_SUBMITTED: "أُرسل الرمز. حدّث الحالة لمعرفة النتيجة.",
+    VERIFYING: "التحقق جارٍ. حدّث الحالة يدويًا.",
+    DONE_OK: "اكتمل تسجيل الدخول. اعرض حالة الحساب للتحقق من الجاهزية.",
+    FAILED: "تعذّر تسجيل الدخول.",
+    EXPIRED: "انتهت صلاحية جلسة الدخول.",
+    CANCELLED: "أُلغيت جلسة الدخول.",
+  });
+  const ACCOUNT_ACTIONS = Object.freeze({
+    activate: ["تفعيل الحساب", "سيُرسل طلب تفعيل الحساب المحدد. قد يؤجل النظام التبديل عند وجود عمل جارٍ."],
+    signout: ["تسجيل الخروج", "سيُرسل طلب تسجيل الخروج من الحساب المحدد."],
+    remove: ["إزالة الحساب", "سيُرسل طلب إزالة الحساب المحدد."],
+    enable: ["تمكين Claude", "سيُرسل طلب تمكين Claude."],
+    test: ["اختبار اتصال Claude", "يمكن أن يستخدم اختبار الاتصال جزءًا من حصة حساب Claude. ستظهر نتيجته عند تحديث الحالة."],
+  });
   const CSRF = /^[A-Za-z0-9_-]{43}$/;
   const FRAME_BYTES = 256 * 1024;
   const SSE_FRAME_BYTES = FRAME_BYTES + 64;
@@ -20,6 +45,7 @@
   const state = {
     provider: "codex_cli", account: "", view: null, csrf: null,
     busy: false, controller: null, disableTarget: null,
+    accountTarget: null, signin: null, signinExpiry: null,
   };
   const byId = (id) => document.getElementById(id);
   const elements = Object.fromEntries([
@@ -28,6 +54,12 @@
     "models", "account-list", "account-page", "signin-state", "next-page", "disable-open",
     "write-help", "device-state", "pair-form", "pair-code", "pair-submit", "disable-dialog",
     "disable-form", "disable-provider", "disable-confirm", "disable-cancel", "disable-submit",
+    "claude-controls", "claude-plan", "claude-add-form", "claude-add", "claude-enable", "claude-test",
+    "claude-action-dialog", "claude-action-title", "claude-action-detail", "claude-action-form",
+    "claude-action-close", "claude-quota-warning", "claude-reason-field", "claude-reason",
+    "claude-signin-dialog", "claude-signin-status", "claude-signin-expiry", "claude-signin-link",
+    "claude-signin-device", "claude-signin-code-form", "claude-signin-code", "claude-signin-send",
+    "claude-signin-refresh", "claude-signin-cancel", "claude-signin-close",
   ].map((id) => [id, byId(id)]));
 
   class RequestRefused extends Error {
@@ -72,14 +104,36 @@
     elements["account-select"].disabled = busy || !state.view;
     elements["next-page"].disabled = busy || !state.view?.nextAfter || Boolean(state.account);
     elements["disable-open"].disabled = busy || !state.view || !state.csrf;
+    const claude = state.provider === CLAUDE && Boolean(state.view);
+    const claudeWritable = claude && Boolean(state.csrf) && !busy;
+    elements["claude-controls"].hidden = !claude;
+    for (const id of ["claude-plan", "claude-add", "claude-enable", "claude-test"]) {
+      elements[id].disabled = !claudeWritable;
+    }
+    for (const button of elements["account-list"].querySelectorAll("button")) {
+      button.disabled = !claudeWritable;
+    }
+    elements["claude-signin-refresh"].disabled = busy || !state.signin;
+    elements["claude-signin-cancel"].disabled = !claudeWritable || !state.signin || state.signin.final;
+    elements["claude-signin-send"].disabled = !claudeWritable || elements["claude-signin-code-form"].hidden;
+    elements["claude-signin-code"].disabled = elements["claude-signin-send"].disabled;
+    elements["claude-signin-close"].disabled = busy;
     elements["write-help"].textContent = state.csrf
-      ? "طلب التعطيل يتطلب تأكيدك ويستخدم العرض المقروء حاليًا."
+      ? (claude ? "تتطلب إجراءات Claude تأكيدك وتستخدم بيانات الجهاز المقترن."
+        : "طلب التعطيل يتطلب تأكيدك ويستخدم العرض المقروء حاليًا.")
       : "القراءة متاحة للجهاز المقترن. لإجراء تغييرات، أقرنه في الصفحة الحالية.";
   }
 
   function clearPrivate() {
     state.view = null;
     state.disableTarget = null;
+    state.accountTarget = null;
+    state.signin = null;
+    elements["claude-plan"].value = "";
+    clearChallenge();
+    elements["claude-signin-status"].textContent = "";
+    if (elements["claude-signin-dialog"].open) elements["claude-signin-dialog"].close();
+    if (elements["claude-action-dialog"].open) elements["claude-action-dialog"].close();
     elements["account-count"].textContent = "—";
     elements["account-count-note"].textContent = "البيانات غير معروضة";
     elements["active-account"].textContent = "غير معلوم";
@@ -117,8 +171,8 @@
 
   async function jsonRequestNow(path, method, body, signal, exact) {
     const headers = { Accept: "application/json" };
-    if (method === "POST") headers["Content-Type"] = "application/json";
-    if (method === "POST" && path !== PAIR_ROUTE) {
+    if (method !== "GET") headers["Content-Type"] = "application/json";
+    if (method !== "GET" && path !== PAIR_ROUTE) {
       if (!state.csrf) throw new RequestRefused(403);
       headers["X-Trader-CSRF"] = state.csrf;
     }
@@ -188,12 +242,17 @@
         throw new RequestRefused();
       }
     }
-    // Retain only fields this read-only display consumes. Challenge material is not retained.
+    // Retain the scoped sign-in identity separately from transient challenge material.
+    const signin = value.signin;
+    if (state.provider === CLAUDE && signin !== null
+        && (!accountId(signin.account_id) || !SIGNIN_ID.test(signin.session_id))) throw new RequestRefused();
     return {
       accounts: value.accounts, total: value.total_accounts, models: value.models,
       active: value.active?.account_id ?? null, settingsSha: value.settings.sha256,
       journalTip: value.journal_tip, nextAfter: value.next_after_account_id,
       asOf: value.as_of_utc_ns, signinState: value.signin?.state ?? null,
+      signinScope: state.provider === CLAUDE && signin !== null && !SIGNIN_FINAL.has(signin.state)
+        ? { account: signin.account_id, session: signin.session_id, final: false } : null,
     };
   }
 
@@ -202,11 +261,11 @@
       ? new Intl.NumberFormat("en-US").format(value) : "غير متاح";
   }
 
-  function timeLabel(value) {
-    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return "وقت العرض غير متاح";
+  function momentLabel(value) {
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
     const date = new Date(Math.trunc(value / 1000000));
-    if (!Number.isFinite(date.getTime())) return "وقت العرض غير متاح";
-    return "وقت العرض: " + new Intl.DateTimeFormat("ar-SA-u-nu-latn", {
+    if (!Number.isFinite(date.getTime())) return null;
+    return new Intl.DateTimeFormat("ar-SA-u-nu-latn", {
       timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", day: "numeric", month: "short",
     }).format(date);
   }
@@ -215,7 +274,8 @@
     elements["account-count"].textContent = count(view.total);
     elements["account-count-note"].textContent = "من عرض المزوّد المحدد";
     elements["active-account"].textContent = view.active ? "يوجد حساب مفعّل" : "لا يوجد";
-    elements["view-time"].textContent = timeLabel(view.asOf);
+    const asOf = momentLabel(view.asOf);
+    elements["view-time"].textContent = asOf ? "وقت العرض: " + asOf : "وقت العرض غير متاح";
     elements["signin-state"].textContent = view.signinState
       ? "جلسة الدخول: " + text(view.signinState) : "لا توجد جلسة دخول معروضة";
     const modelLabels = { forecaster: "التوقع", advisor: "المشورة", final: "القرار النهائي" };
@@ -231,10 +291,20 @@
       const details = node("div", "", "account-meta");
       details.append(node("span", "الخطة: " + (account.plan === null ? "غير مسجّلة" : text(account.plan))));
       details.append(node("span", "حالة الشروط: " + text(account.terms.status)));
+      if (state.provider === CLAUDE) appendClaudeTerms(details, account);
       details.append(node("span", account.account_id === view.active ? "الحساب المفعّل" : "حساب مسجّل"));
       if (account.removed_utc_ns !== null) details.append(node("span", "أُزيل الحساب"));
       details.append(node("span", "آخر سجل: " + (account.last_state ? text(account.last_state.display) : "لا يوجد")));
       row.append(heading, details, node("p", "الهوية الحالية غير معلومة؛ آخر سجل لا يثبت الجاهزية.", "muted small"));
+      if (state.provider === CLAUDE) {
+        if (account.last_state?.display === "UNAVAILABLE" && account.last_state.disabled_reason === "AUTH_METHOD") {
+          const explanation = node("p", "Subscription integration unavailable through an officially supported mechanism.", "muted small");
+          explanation.dir = "ltr";
+          explanation.lang = "en";
+          row.append(explanation);
+        }
+        if (account.removed_utc_ns === null) row.append(claudeAccountButtons(account.account_id, view));
+      }
       return row;
     });
     elements["account-select"].replaceChildren(...options);
@@ -251,6 +321,204 @@
     controls();
   }
 
+  function appendClaudeTerms(details, account) {
+    const terms = account.terms;
+    details.append(
+      node("span", "مصدر الشروط: " + text(terms.source)),
+      node("span", "تاريخ مراجعة الشروط: " + text(terms.checked_utc)),
+    );
+    if (terms.warn === true) details.append(node("span", "مراجعة الشروط قديمة", "chip neutral"));
+  }
+
+  function claudeButton(label, onClick) {
+    const button = node("button", label, "button");
+    button.type = "button";
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  function claudeAccountButtons(account, view) {
+    const actions = node("div", "", "card-actions");
+    actions.append(claudeButton("دخول Claude", () => openSignin(account)));
+    if (account !== view.active) {
+      const label = view.active ? "التبديل إلى هذا الحساب" : "تفعيل الحساب";
+      actions.append(claudeButton(label, () => openClaudeAction("activate", account)));
+    }
+    actions.append(
+      claudeButton("تسجيل الخروج", () => openClaudeAction("signout", account)),
+      claudeButton("إزالة الحساب", () => openClaudeAction("remove", account)),
+    );
+    return actions;
+  }
+
+  function ensureClaudeWrite() {
+    if (state.provider !== CLAUDE || !state.view || !state.csrf) throw new RequestRefused(403);
+  }
+
+  async function claudeAction(path, action, body = {}, { method = "POST", account = null, session = null } = {}) {
+    ensureClaudeWrite();
+    const reply = await jsonRequest(CLAUDE_ROUTE + path, method, JSON.stringify(body));
+    if (reply?.v !== 2 || reply.verb !== "brain.action" || reply.action !== action
+        || reply.provider_id !== CLAUDE || !sha256(reply.journal_hash) || !sha256(reply.accounts_sha256)
+        || !accountId(reply.account_id) || (account !== null && reply.account_id !== account)
+        || !["APPLIED", "DEFERRED"].includes(reply.state)) throw new RequestRefused();
+    if (action === "brain.signin.start") {
+      if (!SIGNIN_ID.test(reply.session_id)) throw new RequestRefused();
+    } else if (reply.session_id !== session) {
+      throw new RequestRefused();
+    }
+    return reply;
+  }
+
+  function presentClaudeAction(target, previous) {
+    const [title, detail] = ACCOUNT_ACTIONS[target.action];
+    state.accountTarget = target;
+    elements["claude-action-title"].textContent = title;
+    elements["claude-action-detail"].textContent = detail;
+    const switching = target.action === "activate";
+    const reason = elements["claude-reason"];
+    reason.value = "";
+    reason.required = switching;
+    elements["claude-reason-field"].hidden = !switching;
+    const quota = switching && previous?.state === "QUOTA";
+    const warning = elements["claude-quota-warning"];
+    warning.hidden = !quota;
+    const reset = quota ? momentLabel(previous.until_utc_ns) : null;
+    warning.textContent = quota ? "آخر حالة للحساب المفعّل تشير إلى بلوغ الحصة."
+      + (reset ? " موعد التجدد المسجّل: " + reset : " موعد التجدد غير معلوم.") : "";
+    elements["claude-action-dialog"].showModal();
+  }
+
+  function openClaudeAction(action, account = null) {
+    if (state.busy || state.provider !== CLAUDE || !state.view || !state.csrf) return;
+    const target = { action, account, view: state.view };
+    const active = state.view.active;
+    const previous = state.view.accounts.find((row) => row.account_id === active);
+    if (action !== "activate" || !active || previous) {
+      presentClaudeAction(target, previous?.last_state);
+      return;
+    }
+    perform(async () => {
+      const view = privateView(await jsonRequest(CLAUDE_ROUTE + "?account_id=" + active));
+      const old = view.accounts.find((row) => row.account_id === active);
+      if (!old || view.active !== active) throw new RequestRefused();
+      presentClaudeAction(target, old.last_state);
+      notice("تمت قراءة آخر حالة للحساب المفعّل.");
+    });
+  }
+
+  async function refreshAfterAction(message) {
+    try {
+      await loadView();
+      notice(message);
+    } catch (error) {
+      clearPrivate();
+      if (error instanceof RequestRefused && (error.status === 401 || error.status === 403)) {
+        state.csrf = null;
+        elements["device-state"].textContent = "يلزم التحقق من الجهاز";
+      }
+      notice(message + " تعذّر تحديث العرض؛ يمكن تحديثه يدويًا.", true);
+    }
+  }
+
+  function clearChallenge() {
+    window.clearTimeout(state.signinExpiry);
+    state.signinExpiry = null;
+    const link = elements["claude-signin-link"];
+    link.removeAttribute("href");
+    link.hidden = true;
+    const device = elements["claude-signin-device"];
+    device.textContent = "";
+    device.hidden = true;
+    elements["claude-signin-expiry"].textContent = "";
+    elements["claude-signin-code"].value = "";
+    elements["claude-signin-code-form"].hidden = true;
+  }
+
+  function signinLink(value) {
+    if (typeof value !== "string" || !/^https:\/\/[\x21-\x7e]+$/.test(value)) throw new RequestRefused();
+    const url = new URL(value);
+    if (!CLAUDE_HOSTS.has(url.hostname) || url.username || url.password || url.port) throw new RequestRefused();
+    return url.href;
+  }
+
+  function showSignin(value, scope) {
+    if (!value || value.provider_id !== CLAUDE || value.account_id !== scope.account
+        || value.session_id !== scope.session || !Object.hasOwn(SIGNIN_LABELS, value.state)
+        || typeof value.challenge_expired !== "boolean" || typeof value.needs_paste !== "boolean"
+        || (value.user_code !== null && (typeof value.user_code !== "string"
+          || !/^[A-Za-z0-9-]{4,32}$/.test(value.user_code)))) throw new RequestRefused();
+    clearChallenge();
+    scope.final = SIGNIN_FINAL.has(value.state);
+    const status = elements["claude-signin-status"];
+    status.textContent = SIGNIN_LABELS[value.state];
+    const expiry = value.expires_utc_ns;
+    const expiryLabel = momentLabel(expiry);
+    const remaining = expiryLabel ? Math.floor(expiry / 1000000) - Date.now() : null;
+    if (scope.final || value.challenge_expired || (remaining !== null && remaining <= 0)) {
+      if (!scope.final) status.textContent = "انتهت صلاحية رمز الدخول. حدّث حالة الجلسة.";
+      controls();
+      return;
+    }
+    if (value.url !== null) {
+      const link = elements["claude-signin-link"];
+      link.href = signinLink(value.url);
+      link.hidden = false;
+    }
+    if (value.user_code !== null) {
+      const device = elements["claude-signin-device"];
+      device.textContent = value.user_code;
+      device.hidden = false;
+    }
+    elements["claude-signin-code-form"].hidden = !value.needs_paste || value.state !== "WAITING_USER";
+    if (expiryLabel) {
+      elements["claude-signin-expiry"].textContent = "موعد انتهاء صلاحية الدخول: " + expiryLabel;
+      // Core provides the deadline. Expiry clears the browser only; it never sends a write.
+      state.signinExpiry = window.setTimeout(() => {
+        clearChallenge();
+        status.textContent = "انتهت صلاحية رمز الدخول. حدّث حالة الجلسة.";
+        controls();
+      }, Math.min(remaining, 2147483647));
+    }
+    controls();
+  }
+
+  function showSigninDialog(message) {
+    clearChallenge();
+    elements["claude-signin-status"].textContent = message;
+    if (!elements["claude-signin-dialog"].open) elements["claude-signin-dialog"].showModal();
+    controls();
+  }
+
+  async function readSignin() {
+    const scope = state.signin;
+    if (!scope || state.provider !== CLAUDE) throw new RequestRefused();
+    const view = await jsonRequest(CLAUDE_ROUTE + "/signin/" + scope.session + "?account_id=" + scope.account);
+    showSignin(view, scope);
+    if (scope.final) {
+      await refreshAfterAction("قُرئت الحالة النهائية لجلسة الدخول.");
+    } else {
+      notice("قُرئت حالة جلسة الدخول.");
+    }
+  }
+
+  function openSignin(account) {
+    if (state.busy || state.provider !== CLAUDE || !state.view) return;
+    const current = state.signin?.account === account ? state.signin : state.view.signinScope;
+    if (current?.account === account && !current.final) {
+      state.signin = current;
+      showSigninDialog("حدّث حالة جلسة الدخول لعرض تعليماتها.");
+      perform(readSignin, false, true);
+      return;
+    }
+    perform(async () => {
+      const reply = await claudeAction("/accounts/" + account + "/signin", "brain.signin.start", {}, { account });
+      state.signin = { account, session: reply.session_id, final: false };
+      showSigninDialog(SIGNIN_LABELS.STARTING);
+      notice("سُجّل طلب بدء تسجيل الدخول.");
+    }, true);
+  }
+
   async function loadView(next = false) {
     const query = new URLSearchParams();
     if (state.account) query.set("account_id", state.account);
@@ -265,7 +533,7 @@
     render(state.view);
   }
 
-  async function perform(action, mutation = false) {
+  async function perform(action, mutation = false, signinOperation = false) {
     if (state.busy) return;
     state.busy = true;
     state.controller = new AbortController();
@@ -274,14 +542,22 @@
     try {
       await action();
     } catch (error) {
-      clearPrivate();
       if (error instanceof RequestRefused && (error.status === 401 || error.status === 403)) {
+        clearPrivate();
         state.csrf = null;
         elements["device-state"].textContent = "يلزم التحقق من الجهاز";
         notice("تعذّر قبول الطلب. تحقّق من إقران هذا الجهاز وصلاحية وصوله.", true);
+      } else if (signinOperation && state.signin) {
+        clearChallenge();
+        elements["claude-signin-status"].textContent = mutation
+          ? "لم تتأكد نتيجة الطلب. حدّث حالة الجلسة قبل إعادة المحاولة."
+          : "حالة جلسة الدخول غير متاحة الآن. يمكنك تحديثها يدويًا.";
+        notice("تعذّر تأكيد حالة جلسة الدخول.", true);
       } else if (mutation) {
+        clearPrivate();
         notice("لم تتأكد نتيجة الطلب. حدّث العرض قبل محاولة جديدة يدويًا.", true);
       } else {
+        clearPrivate();
         notice("البيانات غير متاحة الآن. لا توجد نتيجة بديلة محفوظة؛ يمكنك التحديث يدويًا.", true);
       }
     } finally {

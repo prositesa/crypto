@@ -117,6 +117,22 @@
       <div class="section-heading"><div><h2 id="accounts-title">الحسابات والإعدادات</h2><p class="muted small" id="account-page">لم تُقرأ الحسابات بعد.</p></div><span class="chip neutral" id="signin-state">حالة الدخول غير معلومة</span></div>
       <div class="models" id="models"><p class="muted">النماذج المهيّأة غير معروضة بعد.</p></div>
       <p class="muted small">ملاحظات الهوية الحالية غير متاحة؛ لا يُستنتج بريد الحساب من سجل تفعيله.</p>
+      <div id="claude-controls" hidden>
+        <form id="claude-add-form" method="dialog">
+          <label class="field-label" for="claude-plan">خطة Claude</label>
+          <div class="card-actions">
+            <select id="claude-plan" required>
+              <option value="">اختر الخطة</option>
+              <option value="CLAUDE_FREE">Free</option><option value="CLAUDE_PRO">Pro</option>
+              <option value="CLAUDE_MAX">Max</option><option value="CLAUDE_TEAM">Team</option>
+              <option value="CLAUDE_ENTERPRISE">Enterprise</option>
+            </select>
+            <button class="button primary" id="claude-add" type="submit">إضافة حساب Claude</button>
+            <button class="button" id="claude-enable" type="button">تمكين Claude</button>
+            <button class="button" id="claude-test" type="button">اختبار اتصال Claude</button>
+          </div>
+        </form>
+      </div>
       <div class="account-list" id="account-list"><p class="empty-copy">اقرأ عرض المزوّد لعرض الحسابات الفعلية.</p></div>
       <div class="card-actions"><button class="button" id="next-page" type="button" disabled>الصفحة التالية</button><button class="button danger" id="disable-open" type="button" disabled>تعطيل المزوّد</button></div>
       <p class="muted small" id="write-help">لإجراء تغييرات، أقرن هذا الجهاز في الصفحة الحالية.</p>
@@ -143,6 +159,39 @@
       <input id="disable-confirm" type="text" autocomplete="off" required>
       <div class="card-actions"><button class="button danger" id="disable-submit" type="submit">إرسال طلب التعطيل</button><button class="button" id="disable-cancel" type="button">إلغاء</button></div>
     </form>
+  </dialog>
+  <dialog id="claude-action-dialog" aria-labelledby="claude-action-title" aria-describedby="claude-action-detail">
+    <form id="claude-action-form" method="dialog">
+      <h2 id="claude-action-title"></h2>
+      <p id="claude-action-detail"></p>
+      <p class="muted" id="claude-quota-warning" hidden></p>
+      <div id="claude-reason-field" hidden>
+        <label class="field-label" for="claude-reason">سبب التفعيل أو تبديل الحساب</label>
+        <select id="claude-reason">
+          <option value="">اختر السبب</option><option value="BLOCKED">الحساب محظور</option>
+          <option value="SIGNED_OUT">انتهى تسجيل الدخول</option><option value="PLAN_CHANGE">تغيّرت الخطة</option>
+          <option value="REPLACED">استبدال الحساب</option><option value="OTHER">سبب آخر</option>
+        </select>
+      </div>
+      <div class="card-actions"><button class="button primary" type="submit">إرسال الطلب</button><button class="button" id="claude-action-close" type="button">إلغاء</button></div>
+    </form>
+  </dialog>
+  <dialog id="claude-signin-dialog" aria-labelledby="claude-signin-title">
+    <h2 id="claude-signin-title">دخول Claude</h2>
+    <p id="claude-signin-status" role="status"></p>
+    <p id="claude-signin-expiry" class="muted"></p>
+    <p><a id="claude-signin-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>فتح صفحة Claude الرسمية</a></p>
+    <p id="claude-signin-device" dir="ltr" hidden></p>
+    <form id="claude-signin-code-form" method="dialog" autocomplete="off" hidden>
+      <label class="field-label" for="claude-signin-code">ألصق الرمز من صفحة Claude</label>
+      <input id="claude-signin-code" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="2048" required>
+      <button class="button primary" id="claude-signin-send" type="submit">إرسال الرمز</button>
+    </form>
+    <div class="card-actions">
+      <button class="button" id="claude-signin-refresh" type="button">تحديث حالة الدخول</button>
+      <button class="button danger" id="claude-signin-cancel" type="button">طلب إلغاء الدخول</button>
+      <button class="button" id="claude-signin-close" type="button">إغلاق العرض</button>
+    </div>
   </dialog>
 </body>
 </html>

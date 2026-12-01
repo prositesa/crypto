@@ -16,7 +16,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 
 | Item | Evidence (details in report.md) |
 |---|---|
-| P7-S1/S2: owned temporary staging; untrusted bundle bytes verified once | delivered; carried byte-for-byte by PR217 (`deploy/router/brain_cli_install.py`, `deploy/router/trader_release.py`); three causal mutants plus the quota mutant killed |
+| P7-S1/S2: owned temporary staging; untrusted bundle bytes verified once | delivered at 5473b3f73b with three causal mutants and the quota control. PR217 carries the shared successor; its installer/intake/tests have since changed, so reuse is scoped to each unchanged subject and its consumers before final integration. |
 | B5 parser/spec, S01-S26 with CAPTURED S01, S02, S10/S11 | on main (9956bf270b; merge 9777d0c02) |
 | B10 "bundle builds twice with the same sha256" | Linux two-build proof on 0eb40fd6b4; rerun only if the builder or its inputs change (P7-CLOSURE/B10-TWOBUILD) |
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
@@ -68,6 +68,12 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 8. Mutations: each mutant once on x86 leg B, recorded kills reused (P7-CLOSURE/EXIT-MUTATIONS,
    P7-BRAIN/B5-MUTATIONS, P7-BRAIN/B6-MUTATIONS). P7 requalifies once wave B removes the
    self-tamper fences (P7-BRAIN/CP-HYG8-DEBT).
+   Current independent controls are M24/M28/M29 provider-spec faults, M14 stderr drain,
+   M60 hard sign-in code grammar and relay-unit M63 expiry. Retained M23 init/lockdown and
+   M58a prompt-secret kills retain their recorded scope. Shared helper/process/image,
+   static credential/environment rules and the changed installer `install_tree` subject
+   need the P6 carrier's exact evidence association. The relay M63 control does not replace
+   the composed native process-group expiry.
 9. Final train: ONE x86 whole gate plus ONE test2 router A/B run on the same frozen commit, ONE
    integrated review, verified merge, release and deploy; the exit names of
    exit-checks-proposed.md shown at closure (EXIT-NAMES-P7-P8-20261113); the single portal

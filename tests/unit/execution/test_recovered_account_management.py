@@ -269,8 +269,15 @@ def test_dust_close_is_finalized_and_audited_before_risk_with_original_advice_un
     request = request_with(original, action=advice, final_command=command)
     assert request.action.action is ReviewV2Action.REDUCE
     assert request.action.reduce_fraction == D("0.75")
-    answer = approved(request)
+    risk_filters = management_filters(actual.spec)
+    risk_source = Source(lambda packet: replace(packet, current_filters=risk_filters))
+    repository = make_repository()
+    answer = asyncio.run(RiskEngine(repository, risk_source).evaluate_recovered(request))
     assert answer.verdict.decision.value == "APPROVED"
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    assert receipt.request.intent.action == advice
+    assert receipt.request.intent.final_command == command
     source, guard, writer = FreshSource(actual), Guard(), Writer()
     rig = filled_rig(serial=915)
     adapter = RecoveredAccountManagement(

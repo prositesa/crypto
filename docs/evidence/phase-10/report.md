@@ -1,6 +1,6 @@
 # Phase 10 continuation
 
-Status: OPEN. Authority: `P10-CONTINUE-TEST2-20261201`, the closing amendment and addenda of canonical `.cache/p10-design/PLAN.md`, and the later decisions in `docs/spec/readme-answers.md`. Formal exits retain dependency order. P10 may share test2 under its official lock after x86; no production test, sign-in, credential or LIVE authority is added.
+Status: OPEN. Authority: `P10-CONTINUE-TEST2-20261201`, the closing amendment and addenda of canonical `.cache/p10-design/PLAN.md`, and the later decisions in `docs/spec/readme-answers.md`. Formal exit uses P10's own acceptance under PHASE-EXIT-DEPENDENCY-ONLY-20261202 (merged PR257, main a0025ce799); it does not wait for formal closure of phases 6-9. Required runtime contracts and all P10 acceptance evidence remain P10 work. P10 may share test2 under its official lock after x86; no production test, sign-in, credential or LIVE authority is added.
 
 This is the current remaining-work list, continuing the five P10 rows of canonical `.cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json`. Product acceptance is not inferred from static checks or component results. Upstream interface returns enable the unfinished P10 runtime composition, native measurements and final qualification listed here; those obligations still require their own implementation and actual acceptance.
 

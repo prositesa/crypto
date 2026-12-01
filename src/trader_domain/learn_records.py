@@ -250,7 +250,7 @@ def shortfall(value: ShortfallInput) -> Shortfall:
     )
     scale = sign * multiplier / risk
     signal = scale * (exit_decision - total * decision)
-    delay = -scale * (arrival - total * decision)
+    delay = scale * (arrival - total * decision)
     spread = -scale * (filled_in - arrival)
     exit_cost = scale * (filled_out - exit_decision)
     gross = sign * multiplier * (filled_out - filled_in)

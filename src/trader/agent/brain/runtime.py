@@ -48,10 +48,13 @@ from trader_domain.brain_invocation import (
 from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
 from trader_domain.brain_records import (
+    AiCallPlannedRecord,
     AiCallRecord,
     AiCallRecordV2,
+    AiCallRecordV3,
     AiDispatchRecord,
     AiDispatchRecordV2,
+    AiDispatchRecordV3,
     AiInvocationRecord,
     CanaryVerdict,
     CanaryVerdictRecordV1,
@@ -61,9 +64,13 @@ from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     DecisionRecord,
     DecisionRecordV2,
+    DecisionRecordV3,
     DisabledReason,
+    EpisodeOpenedRecord,
+    ExchangeTimingV1,
     GateVerdict,
     JournalEntry,
     ManagementReviewRecord,
@@ -109,12 +116,14 @@ from trader_domain.brain_wire import (
 )
 from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
 from trader_domain.canonical_json import canonical_sha256, loads_strict
+from trader_domain.charter import CharterDigest
 from trader_domain.clock import NS_PER_S, Clock
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from trader_domain.brain_pack import EvidencePack
+    from trader_domain.clock_service import OwnedExchangeObservation
     from trader_domain.risk_intent import RiskBook
 
 _FAULT_TRIP = 3
@@ -349,6 +358,7 @@ class BrainJob:
     probe_echo: str | None
     invocation: InvocationIntent | None = None
     management: PreparedManagementContext | None = None
+    plan: AiCallPlannedRecord | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -363,6 +373,14 @@ class _Queued:
     job: BrainJob
     future: asyncio.Future[CallReceipt]
     retry_utc_ns: int = 0
+    charter_deadline_mono_ns: int | None = None
+    planned_record_hash: str | None = None
+
+
+class CharterDigestReader(Protocol):
+    """The actual Core read port; SafeBox owns the current immutable digest."""
+
+    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest: ...
 
 
 @dataclass(slots=True, repr=False)
@@ -566,7 +584,7 @@ class CoreInvocationProducer:
             != (request.cycle_id, job.symbol, request.pack_ref)
             or candidate.at_utc_ns > self.clock.now_utc_ns()
             or any(
-                isinstance(entry.record, DecisionRecord | DecisionRecordV2)
+                isinstance(entry.record, DecisionRecord | DecisionRecordV2 | DecisionRecordV3)
                 and entry.record.episode_id == job.episode_id
                 for entry in entries
             )
@@ -579,13 +597,14 @@ class CoreInvocationProducer:
         starts = [
             entry
             for entry in entries
-            if type(entry.record) in {CycleStartedRecord, CycleStartedRecordV2}
+            if type(entry.record)
+            in {CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3}
             and getattr(entry.record, "cycle_id", None) == request.cycle_id
         ]
         if len(starts) != 1:
             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
         start = starts[0].record
-        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2)):
+        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
         if (
             job.episode_id is not None
@@ -667,7 +686,7 @@ class CoreInvocationProducer:
         matches = [
             entry
             for entry in entries
-            if type(entry.record) in {AiDispatchRecord, AiDispatchRecordV2}
+            if type(entry.record) in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3}
             and entry.record == debit
         ]
         if len(matches) != 1 or any(
@@ -745,6 +764,8 @@ class BrainRuntime:
         self.budget = CallBudget(journal, clock, settings)
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
+        self._charter_reader: CharterDigestReader | None = None
+        self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
         self._sessions: dict[ProviderId, Session] = {}
         self._reports: dict[ProviderId, ProviderStatusReport] = {}
         self._canaries: set[tuple[ProviderId, str, str]] = set()
@@ -779,6 +800,41 @@ class BrainRuntime:
         self._sending: dict[ProviderId, int] = {}
         # A transport delivery attempt is conservative activity, not helper-start proof.
         self._signin_delivery: set[str] = set()
+
+    def bind_timing_observer(self, observer: Callable[[], OwnedExchangeObservation]) -> None:
+        """Retain the existing owned clock's observation port before activity."""
+        if (
+            self._timing_observer is not None
+            or self._task is not None
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("TIMING_OWNER_BINDING_REFUSED")
+        self._timing_observer = observer
+
+    def observe_timing(self) -> ExchangeTimingV1:
+        """Capture once at this boundary; absent facts never become a host fallback."""
+        if self._timing_observer is None:
+            return ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+        try:
+            return ExchangeTimingV1.from_owned(self._timing_observer())
+        except (OSError, RuntimeError):
+            return ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+
+    def bind_charter_reader(self, reader: CharterDigestReader) -> None:
+        """Bind the actual async Core reader before this owner begins activity."""
+        if (
+            self._charter_reader is not None
+            or not callable(getattr(reader, "charter_digest", None))
+            or self._task is not None
+            or self._sessions
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CHARTER_OWNER_BINDING_REFUSED")
+        self._charter_reader = reader
 
     def _bind_installation(self, owner: InstallationAdmissionOwner) -> None:
         if (
@@ -1860,7 +1916,7 @@ class BrainRuntime:
         rechecks session/account/model/charter/canary before its durable debit.
         Unknown plan staysNone and is never used to seat FINAL here.
         """
-        if not self.available or self._charter is None:
+        if not self.available or (self._charter is None and self._charter_reader is None):
             return ()
         self.book.rebuild()
         routes: dict[ProviderId, ForecastRoute] = {}
@@ -1897,7 +1953,7 @@ class BrainRuntime:
                 previous = [
                     entry.record.at_utc_ns
                     for entry in self.journal.replay()
-                    if isinstance(entry.record, AiDispatchRecord)
+                    if isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV3))
                     and entry.record.provider_id is provider
                     and entry.record.role is Role.FORECASTER
                     and entry.record.purpose is CallPurpose.DECISION
@@ -1928,7 +1984,7 @@ class BrainRuntime:
         """
         if type(role) is not Role:
             raise RuntimeRefusedError("NATIVE_ROLE_REQUIRED")
-        if not self.available or self._charter is None:
+        if not self.available or (self._charter is None and self._charter_reader is None):
             return ()
         group = (
             "forecaster"
@@ -2722,6 +2778,88 @@ class BrainRuntime:
         if any(isinstance(entry.record, AiCallRecordV2) for entry in self.journal.replay()):
             event.set()
 
+    def _plan_scope(self, plan: AiCallPlannedRecord) -> None:
+        entries = self.journal.replay()
+        starts = [
+            entry.record
+            for entry in entries
+            if entry.record_hash == plan.started_record_hash
+            and isinstance(entry.record, CycleStartedRecordV3)
+        ]
+        if len(starts) != 1 or (
+            starts[0].cycle_id,
+            starts[0].pack_sha256,
+            starts[0].pack_ref,
+        ) != (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref):
+            raise RuntimeRefusedError("PLANNED_START_BINDING_REFUSED")
+        if plan.episode_id is None:
+            if (
+                plan.provider_id not in starts[0].providers
+                or plan.original_deadline != starts[0].forecast_deadline
+            ):
+                raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+            return
+        opened = [
+            entry.record
+            for entry in entries
+            if entry.record_hash == plan.episode_opened_record_hash
+            and isinstance(entry.record, EpisodeOpenedRecord)
+        ]
+        if len(opened) != 1 or (
+            opened[0].cycle_id,
+            opened[0].episode_id,
+            opened[0].symbol,
+            opened[0].started_record_hash,
+            opened[0].pack_sha256,
+        ) != (
+            plan.request.cycle_id,
+            plan.episode_id,
+            plan.symbol,
+            plan.started_record_hash,
+            plan.request.pack_sha256,
+        ):
+            raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+        if (
+            plan.original_deadline.deadline_utc_ns > opened[0].deadline.deadline_utc_ns
+            or plan.original_deadline.deadline_exch_ms > opened[0].deadline.deadline_exch_ms
+        ):
+            raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+        original_chain = opened[0].original_routing.to_routing().chains.get(plan.request.role, ())
+        if plan.provider_id not in original_chain:
+            raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
+
+    def _plan_job(self, job: BrainJob) -> str | None:
+        if job.plan is None:
+            return None
+        if not isinstance(job.request, BrainCallRequest):
+            raise RuntimeRefusedError("ORDINARY_PLAN_REQUIRED")
+        plan = AiCallPlannedRecord.model_validate(job.plan.model_dump(mode="python"), strict=True)
+        if (
+            plan.request,
+            plan.provider_id,
+            plan.episode_id,
+            plan.symbol,
+            plan.round_no,
+            plan.attempt,
+        ) != (job.request, job.provider_id, job.episode_id, job.symbol, job.round_no, job.attempt):
+            raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
+        # The raw request/material must not reach a journal before this boundary.
+        self._check_prompt(job)
+        if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        self._plan_scope(plan)
+        previous = [
+            entry
+            for entry in self.journal.replay()
+            if isinstance(entry.record, AiCallPlannedRecord)
+            and entry.record.request.request_id == plan.request.request_id
+        ]
+        if previous:
+            # A replayed plan has no current queue/clock lifetime. Replaying it
+            # never renews a timeout or retries a potentially delivered request.
+            raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
+        return self.journal.append(plan).record_hash
+
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
             raise RuntimeRefusedError("CORE_UNAVAILABLE")
@@ -2743,9 +2881,16 @@ class BrainRuntime:
             job.probe_echo,
             job.invocation,
             job.management,
+            job.plan,
         )
-        future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
-        queued = _Queued(held, future)
+        loop = asyncio.get_running_loop()
+        planned_record_hash = self._plan_job(held)
+        future: asyncio.Future[CallReceipt] = loop.create_future()
+        queued = _Queued(held, future, planned_record_hash=planned_record_hash)
+        if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
+            # Convert once for this queue lifetime. Budget retries never renew it.
+            remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
+            queued.charter_deadline_mono_ns = self.clock.monotonic_ns() + remaining
         priority = 0 if request.role is Role.FORECASTER else 1
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
         self._queued.add(request.request_id)
@@ -2757,7 +2902,61 @@ class BrainRuntime:
         validate_dispatch_binding(graph, binding)
         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
 
-    def _prepare(self, queued: _Queued) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+    def _check_prompt(self, job: BrainJob) -> None:
+        request = job.request
+        if any(
+            self._prompt_guard(text) is not False
+            for text in (request.system_text, request.user_text)
+        ):
+            self.security(
+                SecurityEventKind.SECRET_IN_PROMPT,
+                provider=job.provider_id,
+                request_id=request.request_id,
+            )
+            raise RuntimeRefusedError("PROMPT_REFUSED")
+
+    async def _read_charter(self, queued: _Queued) -> CharterDigest | None:
+        request, reader = queued.job.request, self._charter_reader
+        if request.purpose is not CallPurpose.DECISION or reader is None:
+            return None
+        self._check_prompt(queued.job)
+        deadline = queued.charter_deadline_mono_ns
+        if deadline is None:
+            raise RuntimeRefusedError("CHARTER_DEADLINE_REQUIRED")
+        remaining = min(
+            deadline - self.clock.monotonic_ns(),
+            request.deadline_utc_ns - self.clock.now_utc_ns(),
+        )
+        if remaining <= 0:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        try:
+            async with asyncio.timeout(remaining / NS_PER_S):
+                digest = await reader.charter_digest(deadline_ns=deadline)
+        except (TimeoutError, OSError):
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE") from None
+        # Revalidate public DATA, retaining both fields of this one actual read.
+        return CharterDigest(digest.revision, digest.sha256)
+
+    def _charter_value(self, digest: CharterDigest | None) -> str:
+        if self._charter_reader is not None:
+            if digest is None:
+                raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+            return digest.sha256
+        if self._charter is None:
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+        return self._charter()
+
+    def _check_queued(self, queued: _Queued) -> None:
+        if queued.future.done():
+            raise RuntimeRefusedError("REQUEST_CANCELLED")
+        if self._closed:
+            raise RuntimeRefusedError("CORE_STOPPED")
+        if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+
+    def _prepare(
+        self, queued: _Queued, *, charter: CharterDigest | None = None
+    ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
         job, request = queued.job, queued.job.request
         provider = job.provider_id
         self._installation_check(provider)
@@ -2789,24 +2988,17 @@ class BrainRuntime:
             raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
         if provider is ProviderId.OLLAMA and request.role not in LOCAL_ROLES:
             raise RuntimeRefusedError("LOCAL_ROLE_REFUSED")
-        if any(
-            self._prompt_guard(text) is not False
-            for text in (request.system_text, request.user_text)
-        ):
-            self.security(
-                SecurityEventKind.SECRET_IN_PROMPT, provider=provider, request_id=request.request_id
-            )
-            raise RuntimeRefusedError("PROMPT_REFUSED")
-        charter, check = None, None
+        self._check_prompt(job)
+        charter_sha256, check = None, None
         if request.purpose is CallPurpose.DECISION:
-            if self._charter is None:
+            if self._charter_reader is None and self._charter is None:
                 raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
             if (provider, request.account_id, request.model_id) not in self._canaries:
                 raise RuntimeRefusedError("CURRENT_CANARY_REQUIRED")
             check_pack = job.management if isinstance(request, ManagementCallRequest) else job.pack
             if check_pack is None:
                 raise RuntimeRefusedError("EVIDENCE_PACK_REQUIRED")
-            charter = self._charter()
+            charter_sha256 = self._charter_value(charter)
             check = OutputCheck(
                 request, check_pack, self.clock, provider=provider, symbol=job.symbol
             )
@@ -2824,16 +3016,29 @@ class BrainRuntime:
             )
         )
         debit_type = (
-            AiDispatchRecordV2 if isinstance(request, ManagementCallRequest) else AiDispatchRecord
+            AiDispatchRecordV2
+            if isinstance(request, ManagementCallRequest)
+            else AiDispatchRecordV3
+            if queued.planned_record_hash is not None
+            else AiDispatchRecord
         )
         management_fields = (
             {"scope_kind": "MANAGEMENT", "scope": request.scope}
             if isinstance(request, ManagementCallRequest)
             else {}
         )
+        timing_fields = (
+            {
+                "planned_record_hash": queued.planned_record_hash,
+                "dispatched": self.observe_timing(),
+            }
+            if queued.planned_record_hash is not None
+            else {}
+        )
         debit = debit_type.model_validate(
             {
                 **management_fields,
+                **timing_fields,
                 "at_utc_ns": self.clock.now_utc_ns(),
                 "request_id": request.request_id,
                 "cycle_id": request.cycle_id,
@@ -2850,7 +3055,7 @@ class BrainRuntime:
                 "pack_sha256": request.pack_sha256,
                 "pack_ref": request.pack_ref,
                 "prompt_sha256": canonical_sha256((request.system_text, request.user_text)),
-                "charter_sha256": charter,
+                "charter_sha256": charter_sha256,
                 "context_ref": "core:" + activation[:59],
                 "context_generation": generation,
                 "context_sha256": context,
@@ -2895,7 +3100,11 @@ class BrainRuntime:
     async def _one(self, queued: _Queued) -> bool:
         request = queued.job.request
         try:
-            session, debit, check = self._prepare(queued)
+            charter = await self._read_charter(queued)
+            self._check_queued(queued)
+            # Every session/STATUS/model/canary/account fact is reread after I/O.
+            # There is no await between this recheck and the durable budget debit.
+            session, debit, check = self._prepare(queued, charter=charter)
             self._installation_check(queued.job.provider_id)
             debit = self.budget.reserve(debit)
             self._installation_waiting.discard(queued.job.provider_id)
@@ -3033,6 +3242,7 @@ class BrainRuntime:
             or type(result) is not BrainCallResult
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        received = self.observe_timing()
         native = BrainCallResult.model_validate(
             result.model_dump(mode="python", warnings="error"), strict=True
         )
@@ -3068,6 +3278,7 @@ class BrainRuntime:
             self._canaries.discard((native.provider_id, native.account_id, native.model))
             return None
         parsed = None if pending.check is None else pending.check.check(native)
+        parsed = self._timed_answer(pending, parsed, received)
         answered = (
             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
         )
@@ -3081,15 +3292,27 @@ class BrainRuntime:
         reason = parsed.reason if type(parsed) is Abstain and answered else None
         message = parsed.message if type(parsed) is Abstain and answered else None
         debit = pending.debit
-        record_type = AiCallRecordV2 if isinstance(debit, AiDispatchRecordV2) else AiCallRecord
+        record_type = (
+            AiCallRecordV2
+            if isinstance(debit, AiDispatchRecordV2)
+            else AiCallRecordV3
+            if isinstance(debit, AiDispatchRecordV3)
+            else AiCallRecord
+        )
         management_fields = (
             {"scope_kind": "MANAGEMENT", "scope": debit.scope}
             if isinstance(debit, AiDispatchRecordV2)
             else {}
         )
+        timing_fields = (
+            {"dispatch_record_hash": self._debit_record_hash(debit), "received": received}
+            if isinstance(debit, AiDispatchRecordV3)
+            else {}
+        )
         record = record_type.model_validate(
             {
                 **management_fields,
+                **timing_fields,
                 "at_utc_ns": self.clock.now_utc_ns(),
                 "request_id": debit.request_id,
                 "cycle_id": debit.cycle_id,
@@ -3127,9 +3350,37 @@ class BrainRuntime:
         if isinstance(record, AiCallRecordV2):
             if self._management_result_event is not None:
                 self._management_result_event.set()
-        elif self._order_decision_consumer is not None:
+        elif isinstance(record, AiCallRecord) and self._order_decision_consumer is not None:
             self._order_decision_consumer(record)
         return receipt
+
+    @staticmethod
+    def _timed_answer(
+        pending: _Pending,
+        parsed: Parsed | Abstain | None,
+        received: ExchangeTimingV1,
+    ) -> Parsed | Abstain | None:
+        if not isinstance(pending.debit, AiDispatchRecordV3) or not isinstance(parsed, Parsed):
+            return parsed
+        plan = pending.queued.job.plan
+        if plan is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        if received.exchange_ms is None:
+            return Abstain(BrainReason.STALE_RESPONSE, "Original Core exchange receipt unavailable")
+        if received.exchange_ms > plan.original_deadline.deadline_exch_ms:
+            return Abstain(BrainReason.LATE, "Original Core exchange deadline elapsed")
+        return parsed
+
+    def _debit_record_hash(self, debit: NativeAiDispatch) -> str:
+        matches = [
+            entry.record_hash
+            for entry in self.journal.replay()
+            if isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3))
+            and entry.record == debit
+        ]
+        if len(matches) != 1:
+            raise RuntimeRefusedError("DURABLE_DISPATCH_REQUIRED")
+        return matches[0]
 
     def _probe_current(self, pending: _Pending) -> bool:
         """A completed probe grants readiness only in its original still-current context."""
@@ -3332,7 +3583,7 @@ class BrainRuntime:
             faults = 0
             for entry in reversed(self.journal.replay()):
                 row = entry.record
-                if isinstance(row, (AiCallRecord, AiCallRecordV2)) and (
+                if isinstance(row, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)) and (
                     row.result.provider_id,
                     row.result.account_id,
                 ) == (result.provider_id, result.account_id):

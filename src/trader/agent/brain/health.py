@@ -29,6 +29,7 @@ from trader_domain.brain_catalog import FAMILY_OF, ProviderFamily, ProviderId
 from trader_domain.brain_records import (
     AiCallRecord,
     AiCallRecordV2,
+    AiCallRecordV3,
     BrainAdminRecord,
     BrainAdminRecordV2,
     CheckStatus,
@@ -131,7 +132,7 @@ class BrainJournalHealth:
             elif isinstance(record, BrainAdminRecord | BrainAdminRecordV2):
                 accounts_changed = True
             elif (
-                isinstance(record, (AiCallRecord, AiCallRecordV2))
+                isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
                 and record.purpose is CallPurpose.DECISION
             ):
                 key = (record.result.provider_id, record.result.account_id)

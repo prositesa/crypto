@@ -16,8 +16,10 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
     AiCallRecordV2,
+    AiCallRecordV3,
     AiDispatchRecord,
     AiDispatchRecordV2,
+    AiDispatchRecordV3,
     BrainAdminRecord,
     CheckStatus,
     JournalEntry,
@@ -74,11 +76,11 @@ def _debits(
     completed: dict[str, NativeAiCall] = {}
     for entry in entries:
         record = entry.record
-        if isinstance(record, (AiDispatchRecord, AiDispatchRecordV2)):
+        if isinstance(record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3)):
             if record.request_id in dispatched or record.request_id in completed:
                 raise JournalBrokenError
             dispatched[record.request_id] = record
-        elif isinstance(record, (AiCallRecord, AiCallRecordV2)):
+        elif isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)):
             if record.request_id in completed:
                 raise JournalBrokenError
             debit = dispatched.get(record.request_id)
@@ -392,10 +394,14 @@ class CallBudget:
         return cadence
 
     def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch:
-        if type(record) not in {AiDispatchRecord, AiDispatchRecordV2}:
+        if type(record) not in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3}:
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         held = read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
-        if type(held) is not AiDispatchRecord and type(held) is not AiDispatchRecordV2:
+        if (
+            type(held) is not AiDispatchRecord
+            and type(held) is not AiDispatchRecordV2
+            and type(held) is not AiDispatchRecordV3
+        ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
         if held.at_utc_ns > now or held.deadline_utc_ns < now:

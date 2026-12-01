@@ -16,6 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from trader.adapters.base.sbox_verbs import LinkFailureError, VerbRefusedError
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
@@ -23,6 +24,7 @@ from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
     AccountOperationHeldError,
     BrainRuntime,
+    CharterDigestReader,
     CoreInvocationProducer,
     InstallationHeldError,
     RuntimeRefusedError,
@@ -61,6 +63,7 @@ from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, Brai
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
+from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
     from trader.agent.brain.cycle import BrainCycleEngine
@@ -69,6 +72,7 @@ if TYPE_CHECKING:
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.brain_wire import RunnerHello
+    from trader_domain.charter import CharterDigest
     from trader_domain.clock import Clock
     from trader_domain.clock_service import OwnedExchangeTime
 
@@ -102,6 +106,19 @@ class BrainServicePort(Protocol):
 
 class BrainFactory(Protocol):
     def __call__(self, settings: Settings, clock: Clock, log: BrainLog) -> BrainServicePort: ...
+
+
+class _CoreCharterReader:
+    """Map the existing bounded IPC refusal to the existing brain admission path."""
+
+    def __init__(self, reader: CharterDigestReader) -> None:
+        self._reader = reader
+
+    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:
+        try:
+            return await self._reader.charter_digest(deadline_ns=deadline_ns)
+        except (LinkFailureError, VerbRefusedError, OSError):
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE") from None
 
 
 def _private_child(parent: Path, name: str) -> Path:
@@ -461,6 +478,10 @@ class _InstallationOwner:
 
 
 class BrainService:
+    def bind_charter_reader(self, reader: CharterDigestReader) -> None:
+        """Production composition supplies its actual SafeBox reader before start."""
+        self.runtime.bind_charter_reader(_CoreCharterReader(reader))
+
     def __init__(  # noqa: PLR0913 -- Optional owned STATUS component preserves existing constructor callers.
         self,
         runtime: BrainRuntime,
@@ -559,6 +580,8 @@ class BrainService:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
         self._exchange_time = exchange_time
+        if isinstance(exchange_time, ObservedExchangeTime):
+            self.runtime.bind_timing_observer(exchange_time.observe)
         if self._settings_file is not None and self._packs is not None:
             self._cycle = production_cycle(
                 self.runtime, self._settings_file, self.build_pack, exchange_time, self._packs

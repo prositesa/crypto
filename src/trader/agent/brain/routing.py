@@ -11,6 +11,7 @@ from typing import Protocol
 
 from pydantic import TypeAdapter
 
+from trader.agent.brain.prompts import CompiledBrainCall
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_ids import MAX_INT64, AccountId, ModelId, Sha256Hex
@@ -60,7 +61,7 @@ class ForecastPreparer(Protocol):
         deadline_utc_ns: int,
         attempt: int,
         repair_message: str | None,
-    ) -> PreparedGroundedContext: ...
+    ) -> PreparedGroundedContext | CompiledBrainCall: ...
 
 
 @dataclass(frozen=True, slots=True)

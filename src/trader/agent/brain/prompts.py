@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from decimal import Decimal
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal
 
@@ -27,8 +28,9 @@ from trader_domain.brain_context import prepare_grounded_context
 from trader_domain.brain_ids import request_id_of
 from trader_domain.brain_outputs import OutputSchemaId, SchemaMode
 from trader_domain.brain_pack import EvidencePack, pack_bytes
-from trader_domain.brain_wire import BrainCallRequest, CallPurpose
-from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.brain_records import AiCallPlannedRecord, OriginalDeadlineV1
+from trader_domain.brain_wire import BrainCallRequest, CallPurpose, request_sha256
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
@@ -38,6 +40,7 @@ if TYPE_CHECKING:
     from trader.agent.brain.discussion import RoundMaterial
     from trader.agent.brain.discussion_engine import SeatRoute
     from trader.agent.brain.routing import ForecastRoute
+    from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_context import PreparedGroundedContext
 
 
@@ -53,6 +56,48 @@ class CompiledBrainCall:
     original_pack_document: bytes
     original_material_document: bytes | None
     original_material_sha256: str | None
+
+    def plan(  # noqa: PLR0913 -- Explicit original lifecycle references, not caller authority.
+        self,
+        *,
+        provider_id: ProviderId,
+        episode_id: str | None,
+        symbol: str | None,
+        round_no: int,
+        attempt: int,
+        started_record_hash: str,
+        episode_opened_record_hash: str | None,
+        original_deadline: OriginalDeadlineV1,
+        at_utc_ns: int,
+    ) -> AiCallPlannedRecord:
+        """Retain this compilation's exact originals; Runtime guards before append."""
+        request, view = self.prepared.outbound_request(), self.prepared.inspection()
+        if view.provider_id != provider_id.value:
+            raise ValueError("PROMPT_PLAN_PROVIDER_REFUSED")
+        return AiCallPlannedRecord(
+            at_utc_ns=at_utc_ns,
+            provider_id=provider_id,
+            request=request,
+            request_sha256=request_sha256(request),
+            prompt_sha256=canonical_sha256((request.system_text, request.user_text)),
+            episode_id=episode_id,
+            symbol=symbol,
+            round_no=round_no,
+            attempt=attempt,
+            started_record_hash=started_record_hash,
+            episode_opened_record_hash=episode_opened_record_hash,
+            original_deadline=original_deadline,
+            pack_document=self.original_pack_document.decode("ascii"),
+            pack_document_sha256=hashlib.sha256(self.original_pack_document).hexdigest(),
+            material_document=(
+                None
+                if self.original_material_document is None
+                else self.original_material_document.decode("ascii")
+            ),
+            material_sha256=self.original_material_sha256,
+            schema_mode=SchemaMode(view.mode),
+            max_entry_deviation=Decimal(view.max_entry_deviation),
+        )
 
 
 def _document_object(document: bytes) -> dict[str, object]:

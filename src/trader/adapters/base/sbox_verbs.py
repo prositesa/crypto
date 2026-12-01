@@ -41,9 +41,10 @@ from typing import Final, Protocol
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.charter import CharterDigest
 from trader_domain.clock import Clock
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import CeilingView, GateOutcome, GuardFacts, WireError, decode
-from trader_domain.venues import VenueId
+from trader_domain.venues import VenueId, venue_of
 
 READ_VERB: Final = "gate.read"
 STREAM_VERB: Final = "stream.attach"
@@ -554,6 +555,7 @@ class StreamItemKind(StrEnum):
     FRAME = "FRAME"
     GAP = "GAP"
     PING = "PING"
+    SESSION = "SESSION"
 
 
 @dataclass(frozen=True, slots=True)
@@ -561,6 +563,9 @@ class StreamItem:
     kind: StreamItemKind
     seq: int | None = None
     text: str | None = None
+    segment: ContractVenue | None = None
+    state: str | None = None
+    generation: int | None = None
 
 
 def attach_body(venue: VenueId) -> bytes:
@@ -568,6 +573,17 @@ def attach_body(venue: VenueId) -> bytes:
     if type(venue) is not VenueId:
         raise VerbRefusedError("SBOX_ATTACH_REFUSED")
     return _outer(STREAM_VERB, {"venue": venue.value})
+
+
+def session_attach_body(venue: VenueId, segment: ContractVenue) -> bytes:
+    """Request the original private-session state on the existing stream."""
+    if (
+        type(venue) is not VenueId
+        or type(segment) is not ContractVenue
+        or venue_of(segment) is not venue
+    ):
+        raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED")
+    return _outer(STREAM_VERB, {"venue": venue.value, "segment": segment.value})
 
 
 def _seq(value: object) -> int | None:
@@ -602,6 +618,34 @@ def decode_relay_item(body: bytes) -> tuple[VenueId | None, StreamItem]:
             and _seq(payload["seq"]) is not None
         ):
             found = venue, StreamItem(StreamItemKind.GAP, seq=_seq(payload["seq"]))
+        elif (
+            keys == {"venue", "segment", "state", "generation", "seq"}
+            and (venue := _venue_named(payload["venue"])) is not None
+            and type(payload["segment"]) is str
+            and type(payload["state"]) is str
+            and payload["state"] in {"UNKNOWN", "LIVE", "DOWN"}
+            and type(payload["generation"]) is int
+            and payload["generation"] >= 0
+            and (payload["state"] != "UNKNOWN" or payload["generation"] == 0)
+            and (payload["state"] == "UNKNOWN" or payload["generation"] > 0)
+            and _seq(payload["seq"]) is not None
+        ):
+            try:
+                segment = ContractVenue(payload["segment"])
+            except ValueError:
+                raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED") from None
+            if venue_of(segment) is not venue:
+                raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED")
+            found = (
+                venue,
+                StreamItem(
+                    StreamItemKind.SESSION,
+                    seq=_seq(payload["seq"]),
+                    segment=segment,
+                    state=payload["state"],
+                    generation=payload["generation"],
+                ),
+            )
         elif (
             keys == {"frame", "seq", "venue"}
             and (venue := _venue_named(payload["venue"])) is not None
@@ -656,8 +700,11 @@ the consumer asked for itself)."""
 class HubSubscription:
     """One consumer of one venue's items on the hub's single connection."""
 
-    def __init__(self, hub: "StreamHub", venue: VenueId | None) -> None:
+    def __init__(
+        self, hub: "StreamHub", venue: VenueId | None, segment: ContractVenue | None = None
+    ) -> None:
         self.venue = venue
+        self.segment = segment
         self._hub = hub
         self._queue: asyncio.Queue[tuple[int, HubItem]] = asyncio.Queue()
         self._lifetime = object()
@@ -679,14 +726,18 @@ class HubSubscription:
                 self._guard_latest = None
             if overflow:
                 self._revision += 1  # Overflow invalidates pending observations too.
+                if self.venue is not None and self.segment is not None:
+                    self._hub._request_session(self.venue, self.segment)  # noqa: SLF001 -- Same bounded subscription lifetime.
                 last: HubSignal | None = None
                 while not self._queue.empty():
                     _, dropped = self._queue.get_nowait()
-                    if isinstance(dropped, HubSignal):
+                    if self.segment is None and isinstance(dropped, HubSignal):
                         last = dropped
                 self._queue.put_nowait((self._revision, StreamItem(StreamItemKind.GAP)))
                 if last is not None:
                     self._queue.put_nowait((self._revision, last))
+                if self.segment is not None and isinstance(item, HubSignal) and item.opened:
+                    item = None  # An overflow requires a new session snapshot after the GAP.
             self._queue.put_nowait((self._revision, item))
             if (
                 self.venue is None
@@ -770,6 +821,9 @@ class StreamHub:
         self._guard_pending: float | None = None
         self._guard_supported: bool | None = None
         self._attached: set[VenueId] = set()
+        self._session_requested: set[tuple[VenueId, ContractVenue]] = set()
+        self._session_generations: dict[tuple[VenueId, ContractVenue], int] = {}
+        self._session_supported = False
         self._pending: dict[VenueId, float] = {}
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
@@ -792,6 +846,18 @@ class StreamHub:
             subscription.put(HubSignal(opened=True))
         self._wake.set()
         return subscription
+
+    def subscribe_session(self, venue: VenueId, segment: ContractVenue) -> HubSubscription:
+        """Subscribe to one original session, without treating local attach as live."""
+        session_attach_body(venue, segment)
+        subscription = HubSubscription(self, venue, segment)
+        self._subscribers.setdefault(venue, []).append(subscription)
+        self._request_session(venue, segment)
+        return subscription
+
+    def _request_session(self, venue: VenueId, segment: ContractVenue) -> None:
+        self._session_requested.discard((venue, segment))
+        self._wake.set()
 
     def subscribe_guard(self) -> HubSubscription:
         """Subscribe to the SafeBox publication on this same multiplexed connection."""
@@ -843,6 +909,8 @@ class StreamHub:
 
     def _signal(self, venue: VenueId | None, signal: HubSignal) -> None:
         for subscription in tuple(self._subscribers.get(venue, ())):
+            if signal.opened and subscription.segment is not None:
+                continue  # ATTACHED is only the local relay, not the private session.
             subscription.put(signal)
 
     async def run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One multiplexed connection lifecycle.
@@ -865,6 +933,7 @@ class StreamHub:
                 self.connections_opened += 1
                 self._last_in = loop.time()
                 self._guard_supported = getattr(link, "guard_facts_allowed", True) is True
+                self._session_supported = getattr(link, "session_liveness_allowed", False) is True
                 for venue in self._wanted():  # attach first: sbox answers ATTACHED to each
                     self._pending[venue] = loop.time() + OPEN_TIMEOUT_S
                     await link.send(attach_body(venue))
@@ -894,6 +963,9 @@ class StreamHub:
                     attempt = 0
                 self._attached.clear()
                 self._pending.clear()
+                self._session_requested.clear()
+                self._session_generations.clear()
+                self._session_supported = False
                 guard_lost = self._guard_attached or self._guard_pending is not None
                 self._guard_attached = False
                 self._guard_seq = 0
@@ -940,7 +1012,7 @@ class StreamHub:
             self._invalidate_guard(LinkEnd.DISCONNECTED)
             self._finish(ended, LinkEnd.DISCONNECTED)
 
-    def _dispatch(self, venue: VenueId | None, item: StreamItem) -> None:
+    def _dispatch(self, venue: VenueId | None, item: StreamItem) -> None:  # noqa: C901, PLR0912 -- One ordered multiplexed stream.
         if item.kind in {StreamItemKind.PING, StreamItemKind.PONG}:
             return  # liveness only
         if venue is None:
@@ -951,9 +1023,31 @@ class StreamHub:
             del self._pending[venue]
             self._attached.add(venue)
             self._signal(venue, HubSignal(opened=True))
+            self._wake.set()
             return
         if venue not in self._attached:
             raise VerbRefusedError("SBOX_STREAM_NOT_ATTACHED")
+        if item.kind is StreamItemKind.SESSION:
+            if item.segment is None or item.generation is None:
+                raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED")
+            scope = venue, item.segment
+            prior = self._session_generations.get(scope, -1)
+            if scope not in self._session_requested or item.generation < prior:
+                raise VerbRefusedError("SBOX_SESSION_GENERATION_REFUSED")
+            self._session_generations[scope] = item.generation
+            for subscription in tuple(self._subscribers.get(venue, ())):
+                if subscription.segment is item.segment:
+                    subscription.put(
+                        HubSignal(
+                            opened=item.state == "LIVE",
+                            end=None if item.state == "LIVE" else LinkEnd.DISCONNECTED,
+                        )
+                    )
+            return
+        if item.kind is StreamItemKind.GAP:
+            for subscription in tuple(self._subscribers.get(venue, ())):
+                if subscription.segment is not None:
+                    self._request_session(venue, subscription.segment)
         for subscription in tuple(self._subscribers.get(venue, ())):
             subscription.put(item)
 
@@ -992,7 +1086,7 @@ class StreamHub:
             for subscription in tuple(self._subscribers.get(None, ())):
                 subscription.put(item)
 
-    async def _keep(self, link: FrameLink, ended: asyncio.Future[LinkEnd]) -> None:
+    async def _keep(self, link: FrameLink, ended: asyncio.Future[LinkEnd]) -> None:  # noqa: C901, PLR0912 -- One connection and its scoped subscriptions.
         """Attach every wanted venue and ping each attached one every ``ping_s``; silence for
         ``silence_s``, or an ATTACHED answer later than ``OPEN_TIMEOUT_S``, ends the connection."""
         loop = asyncio.get_running_loop()
@@ -1023,6 +1117,15 @@ class StreamHub:
                     if venue not in self._attached and venue not in self._pending:
                         self._pending[venue] = now + OPEN_TIMEOUT_S
                         await link.send(attach_body(venue))
+                    if venue in self._attached and self._session_supported:
+                        for subscription in tuple(self._subscribers.get(venue, ())):
+                            segment = subscription.segment
+                            if (
+                                segment is not None
+                                and (venue, segment) not in self._session_requested
+                            ):
+                                self._session_requested.add((venue, segment))
+                                await link.send(session_attach_body(venue, segment))
                 if now >= next_ping:
                     for venue in sorted(self._attached):
                         await link.send(attach_body(venue))

@@ -29,6 +29,7 @@ does here, for every venue:
 
 from collections import deque
 from collections.abc import AsyncIterator, Iterable
+from contextlib import aclosing
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -283,7 +284,22 @@ class RelayedUserStream:
         in arrival order, before any later one. The hub receives, pings and judges silence in its
         own tasks, so they continue while the consumer is busy with its FULL run. Never ends until
         ``close``; a lost connection is reopened by the hub after its next reconnect pause."""
-        subscription = self._hub.subscribe(self._venue)
+        async with aclosing(self._events(session=False)) as events:
+            async for event in events:
+                yield event
+
+    async def session_events(self) -> AsyncIterator[UserEvent]:
+        """Events gated by this scope's actual private-session liveness."""
+        async with aclosing(self._events(session=True)) as events:
+            async for event in events:
+                yield event
+
+    async def _events(self, *, session: bool) -> AsyncIterator[UserEvent]:
+        subscription = (
+            self._hub.subscribe_session(self._venue, self._scope.segment)
+            if session
+            else self._hub.subscribe(self._venue)
+        )
         self._subscription = subscription
         self._hub.start()
         try:
@@ -343,6 +359,9 @@ class RelayedUserStream:
         self._counts["gaps"] += 1
         lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
         self._new_epoch()
+        if self._subscription is not None and self._subscription.segment is not None:
+            # A GAP is not proof that the original private session has reopened.
+            return (*released, self._tag(lost))
         return (
             *released,
             self._tag(lost),

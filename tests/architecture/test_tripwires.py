@@ -445,6 +445,9 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
     )
+    (ollama_post,) = _ollama_generate_grants()
+    assert sum(ollama_post.matches(finding) for finding in stream) == 1
+    allowed += (ollama_post,)
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
     expected = {(grant.path, grant.detail) for grant in allowed}
@@ -1150,6 +1153,7 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     """Retain Kraken identity; Phase5 type rows and exact SI4 signing rows are additional."""
     exempt = pinned_kraken_stream_grants()
+    exempt += _ollama_generate_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
         (
@@ -1252,6 +1256,16 @@ def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
 
 
 # --- the early brain (.cache/brain-design/PLAN.md, tasks B6/B13): its packages and grants ------
+
+
+def _ollama_generate_grants() -> tuple[Grant, ...]:
+    """B14 owns one POST method at the fixed loopback generate endpoint."""
+    return tuple(
+        grant
+        for grant in EARLY_BRAIN_GRANTS
+        if (grant.path, grant.rule, grant.detail)
+        == ("src/trader_harness/providers/local/ollama.py", "SCOPE-STREAM", "literal 'POST'")
+    )
 
 
 def test_the_early_brain_grants_name_a_file_that_exists_and_the_plan() -> None:

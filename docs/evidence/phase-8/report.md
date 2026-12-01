@@ -30,6 +30,33 @@ routing and externally available AI quorum. A read-only check on `trader-test3` 
 `memory.max=4294967296` and `memory.high=3758096384`. Its 4 GiB limit is below the plan's
 7–9 GB estimate for the three models. Combined residency has not been demonstrated.
 
+### Cross-phase requirements checked against the source
+
+- Of 30 published Phase 8 development and related P7/P8 branch heads reviewed, 28 are
+  ancestors of `50c0903fed`. The separate Grok audit contributes a historical HANDOFF
+  entry. The local adapter branch supplies the code and fixtures incorporated here.
+  The Codex provenance patch under `hunks/codex-copilot` still needs its P6 source owner.
+  PR217 already contains a separate fix and test for signed-out STATUS with nonzero exit.
+- B13 retains a 7,200-second default cadence for Copilot and excludes Copilot Free from
+  FINAL. B14 retains a 3,600-second local cadence and a 0.15 local weight cap. The current
+  shared budget still returns the global cadence for these providers. Reconcile this at
+  the P6/P9 budget join and verify it with the actual scheduling consumer.
+- The November 22 local-role decision covers screening, news classification, extra market
+  analysis, execution analysis after conformance, trade reviews and reduce-only position
+  management. The admitted wire roles today are FORECASTER and SCREENER. Prove the mapping
+  and use the approved roles in the native workload. Emergency protection runs independently.
+- AR-P-08 calls for one schema repair at most, then an abstention for that round and
+  fallback where available. B12 uses P7's Claude result and requires Gemini through a real
+  cycle, the provider tile, first-candidate discussion room, C8–C14 and brain-only rollback
+  while the market feed continues. The terms indicator is informational. Gemini health
+  uses a canary following the user's official portal sign-in.
+- The saved model-store proposal includes five native filesystem transactions, a stable
+  producer before publishing, and measured approval pins. The x86 format tests do not
+  qualify an installation. The original distributor identifies the approved GGUF candidate
+  as `hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M`.
+  [Original model](https://huggingface.co/Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B)
+  and [GGUF distribution](https://huggingface.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF).
+
 ## Audit consolidation, 2026-11-27
 
 The branch audit `.cache/claude-85437152/branch-audit-p6-p11-20261127/REPORT.md` (P8-1 to P8-9)

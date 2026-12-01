@@ -4,6 +4,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 - Native test targets (P7-RESUME-TEST3-20261201): P7 = test3 / trader-test3 (172.31.0.5), P6 = test (172.31.0.3); original P5 acceptance keeps its historical test3 receipts. Existing data-tool test2 authority is unchanged; one native job per target, preserve every active/held foreign run. trader-vps is never a test target; test-target reassignment changes no deployment destination.
 - Phase 8 native tests use test3 when needed (P8-RESUME-TEST3-20261201). Respect the existing runner lock.
+- P8 shared test scope on PR205 covers the two global stream-grant assertions in `tests/architecture/test_tripwires.py` for the single B14 Ollama loopback generate POST. Other phases retain their existing rows and owners.
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 

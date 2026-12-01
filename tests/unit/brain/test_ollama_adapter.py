@@ -324,252 +324,273 @@ def test_tags_classifies_mixed_metadata(metadata: dict[str, object], reason: Bra
     assert result.reason is reason
 
 
-@pytest.mark.asyncio
-async def test_actual_httpx_transport_uses_fixed_requests_without_cookies() -> None:
-    calls: list[httpx2.Request] = []
-    bodies: list[Body] = []
+def test_actual_httpx_transport_uses_fixed_requests_without_cookies() -> None:
+    async def exercise() -> None:
+        calls: list[httpx2.Request] = []
+        bodies: list[Body] = []
 
-    def handle(request: httpx2.Request) -> httpx2.Response:
-        calls.append(request)
-        stream = Body((_data() if request.method == "POST" else _data("synthetic-tags.json"),))
-        bodies.append(stream)
-        return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=stream)
+        def handle(request: httpx2.Request) -> httpx2.Response:
+            calls.append(request)
+            stream = Body((_data() if request.method == "POST" else _data("synthetic-tags.json"),))
+            bodies.append(stream)
+            return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=stream)
 
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1_000_000_000), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
-        assert type(await adapter.generate(_call())) is ollama.LocalReply
-        assert type(await adapter.tags()) is ollama.LocalTags
-    assert [(r.method, str(r.url)) for r in calls] == [
-        ("POST", "http://127.0.0.1:11434/api/generate"),
-        ("GET", "http://127.0.0.1:11434/api/tags"),
-    ]
-    assert all("cookie" not in r.headers and "authorization" not in r.headers for r in calls)
-    assert all(stream.closed == 1 for stream in bodies)
-    assert json.loads(calls[0].content)["think"] is False
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1_000_000_000), transport=httpx2.MockTransport(handle)
+        )
+        async with adapter:
+            assert type(await adapter.generate(_call())) is ollama.LocalReply
+            assert type(await adapter.tags()) is ollama.LocalTags
+        assert [(r.method, str(r.url)) for r in calls] == [
+            ("POST", "http://127.0.0.1:11434/api/generate"),
+            ("GET", "http://127.0.0.1:11434/api/tags"),
+        ]
+        assert all("cookie" not in r.headers and "authorization" not in r.headers for r in calls)
+        assert all(stream.closed == 1 for stream in bodies)
+        assert json.loads(calls[0].content)["think"] is False
 
-
-@pytest.mark.asyncio
-async def test_set_cookie_and_redirect_are_not_replayed_or_followed() -> None:
-    calls: list[httpx2.Request] = []
-
-    def handle(request: httpx2.Request) -> httpx2.Response:
-        calls.append(request)
-        headers = {"Content-Type": "application/json"}
-        if len(calls) == 1:
-            headers["Set-Cookie"] = "session=untrusted"
-        return httpx2.Response(200, headers=headers, stream=Body((_data(),)))
-
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
-        first = await adapter.generate(_call())
-        assert isinstance(first, ollama.LocalFailure)
-        assert first.reason is BrainReason.LOCKDOWN_VIOLATION
-        assert type(await adapter.generate(_call())) is ollama.LocalReply
-    assert len(calls) == 2
-    assert all("cookie" not in request.headers for request in calls)
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
+def test_set_cookie_and_redirect_are_not_replayed_or_followed() -> None:
+    async def exercise() -> None:
+        calls: list[httpx2.Request] = []
+
+        def handle(request: httpx2.Request) -> httpx2.Response:
+            calls.append(request)
+            headers = {"Content-Type": "application/json"}
+            if len(calls) == 1:
+                headers["Set-Cookie"] = "session=untrusted"
+            return httpx2.Response(200, headers=headers, stream=Body((_data(),)))
+
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+        )
+        async with adapter:
+            first = await adapter.generate(_call())
+            assert isinstance(first, ollama.LocalFailure)
+            assert first.reason is BrainReason.LOCKDOWN_VIOLATION
+            assert type(await adapter.generate(_call())) is ollama.LocalReply
+        assert len(calls) == 2
+        assert all("cookie" not in request.headers for request in calls)
+
+    asyncio.run(exercise())
+
+
 @pytest.mark.parametrize(
     ("status", "reason"),
     [(302, BrainReason.CLI_ERROR), (429, BrainReason.CLI_ERROR), (503, BrainReason.OVERLOADED)],
 )
-async def test_http_status_never_borrows_subscription_quota(
-    status: int, reason: BrainReason
-) -> None:
-    calls = 0
+def test_http_status_never_borrows_subscription_quota(status: int, reason: BrainReason) -> None:
+    async def exercise() -> None:
+        calls = 0
 
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        nonlocal calls
-        calls += 1
-        return httpx2.Response(
-            status, headers={"Location": "https://elsewhere"}, stream=Body((b"private",))
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            calls += 1
+            return httpx2.Response(
+                status, headers={"Location": "https://elsewhere"}, stream=Body((b"private",))
+            )
+
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
         )
+        async with adapter:
+            result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is reason
+        assert calls == 1
 
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
-        result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is reason
-    assert calls == 1
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_busy_call_and_close_refuse_until_original_cancel_cleanup() -> None:
-    entered, wait = asyncio.Event(), asyncio.Event()
-    stream = Body((_data(),), entered=entered, wait=wait)
-    adapter = ollama.OllamaAdapter(
-        _limits(),
-        ManualClock(1),
-        transport=httpx2.MockTransport(
-            lambda _request: httpx2.Response(
-                200, headers={"Content-Type": "application/json"}, stream=stream
-            )
-        ),
-    )
-    task = asyncio.create_task(adapter.generate(_call()))
-    await entered.wait()
-    result = await adapter.tags()
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.SLOT_BUSY
-    with pytest.raises(RuntimeError, match="LOCAL_BUSY"):
-        await adapter.aclose()
-    task.cancel("original cancellation")
-    with pytest.raises(asyncio.CancelledError, match="original cancellation"):
-        await task
-    assert stream.closed == 1
-    assert not adapter.cleanup_failed
-    await adapter.aclose()
-
-
-@pytest.mark.asyncio
-async def test_failed_close_preserves_primary_and_forbids_reuse() -> None:
-    stream = Body((), read_error=httpx2.ReadError("not echoed"), close_error=OSError("not echoed"))
-    adapter = ollama.OllamaAdapter(
-        _limits(),
-        ManualClock(1),
-        transport=httpx2.MockTransport(
-            lambda _request: httpx2.Response(
-                200, headers={"Content-Type": "application/json"}, stream=stream
-            )
-        ),
-    )
-    result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.NETWORK_UNREACHABLE
-    assert result.cleanup_failed
-    assert adapter.cleanup_failed
-    assert stream.closed == 1
-    refused = await adapter.generate(_call())
-    assert isinstance(refused, ollama.LocalFailure)
-    assert refused.reason is BrainReason.DISABLED
-    with pytest.raises(OSError, match=r"^not echoed$"):
+def test_busy_call_and_close_refuse_until_original_cancel_cleanup() -> None:
+    async def exercise() -> None:
+        entered, wait = asyncio.Event(), asyncio.Event()
+        stream = Body((_data(),), entered=entered, wait=wait)
+        adapter = ollama.OllamaAdapter(
+            _limits(),
+            ManualClock(1),
+            transport=httpx2.MockTransport(
+                lambda _request: httpx2.Response(
+                    200, headers={"Content-Type": "application/json"}, stream=stream
+                )
+            ),
+        )
+        task = asyncio.create_task(adapter.generate(_call()))
+        await entered.wait()
+        result = await adapter.tags()
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is BrainReason.SLOT_BUSY
+        with pytest.raises(RuntimeError, match="LOCAL_BUSY"):
+            await adapter.aclose()
+        task.cancel("original cancellation")
+        with pytest.raises(asyncio.CancelledError, match="original cancellation"):
+            await task
+        assert stream.closed == 1
+        assert not adapter.cleanup_failed
         await adapter.aclose()
 
-    assert adapter.cleanup_failed
-    later = await adapter.generate(_call())
-    assert isinstance(later, ollama.LocalFailure)
-    assert later.reason is BrainReason.DISABLED
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_byte_cap_and_clock_deadline_refuse() -> None:
-    clock = ManualClock(1)
-    stream = Body((b"1234", b"5"))
-    adapter = ollama.OllamaAdapter(
-        _limits(max_response_bytes=4),
-        clock,
-        transport=httpx2.MockTransport(
-            lambda _request: httpx2.Response(
-                200, headers={"Content-Type": "application/json"}, stream=stream
-            )
-        ),
-    )
-    async with adapter:
+def test_failed_close_preserves_primary_and_forbids_reuse() -> None:
+    async def exercise() -> None:
+        stream = Body(
+            (), read_error=httpx2.ReadError("not echoed"), close_error=OSError("not echoed")
+        )
+        adapter = ollama.OllamaAdapter(
+            _limits(),
+            ManualClock(1),
+            transport=httpx2.MockTransport(
+                lambda _request: httpx2.Response(
+                    200, headers={"Content-Type": "application/json"}, stream=stream
+                )
+            ),
+        )
         result = await adapter.generate(_call())
         assert isinstance(result, ollama.LocalFailure)
-        assert result.reason is BrainReason.OUTPUT_TOO_LARGE
-        late = await adapter.generate(_call(deadline_utc_ns=1))
-        assert isinstance(late, ollama.LocalFailure)
-        assert late.reason is BrainReason.TIMEOUT
-    assert stream.closed == 1
+        assert result.reason is BrainReason.NETWORK_UNREACHABLE
+        assert result.cleanup_failed
+        assert adapter.cleanup_failed
+        assert stream.closed == 1
+        refused = await adapter.generate(_call())
+        assert isinstance(refused, ollama.LocalFailure)
+        assert refused.reason is BrainReason.DISABLED
+        with pytest.raises(OSError, match=r"^not echoed$"):
+            await adapter.aclose()
+
+        assert adapter.cleanup_failed
+        later = await adapter.generate(_call())
+        assert isinstance(later, ollama.LocalFailure)
+        assert later.reason is BrainReason.DISABLED
+
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_http_timeout_is_timeout_not_network_error() -> None:
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        raise httpx2.ReadTimeout("not echoed")
+def test_byte_cap_and_clock_deadline_refuse() -> None:
+    async def exercise() -> None:
+        clock = ManualClock(1)
+        stream = Body((b"1234", b"5"))
+        adapter = ollama.OllamaAdapter(
+            _limits(max_response_bytes=4),
+            clock,
+            transport=httpx2.MockTransport(
+                lambda _request: httpx2.Response(
+                    200, headers={"Content-Type": "application/json"}, stream=stream
+                )
+            ),
+        )
+        async with adapter:
+            result = await adapter.generate(_call())
+            assert isinstance(result, ollama.LocalFailure)
+            assert result.reason is BrainReason.OUTPUT_TOO_LARGE
+            late = await adapter.generate(_call(deadline_utc_ns=1))
+            assert isinstance(late, ollama.LocalFailure)
+            assert late.reason is BrainReason.TIMEOUT
+        assert stream.closed == 1
 
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
+    asyncio.run(exercise())
+
+
+def test_http_timeout_is_timeout_not_network_error() -> None:
+    async def exercise() -> None:
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            raise httpx2.ReadTimeout("not echoed")
+
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+        )
+        async with adapter:
+            result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is BrainReason.TIMEOUT
+
+    asyncio.run(exercise())
+
+
+def test_successful_read_cannot_hide_response_close_failure() -> None:
+    async def exercise() -> None:
+        body = Body((_data(),), close_error=OSError("synthetic close refusal"))
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+        )
         result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.TIMEOUT
+        assert result == ollama.LocalFailure(
+            BrainReason.CLI_ERROR, "local_cleanup", cleanup_failed=True
+        )
+        assert adapter.cleanup_failed
+        with pytest.raises(OSError, match=r"^synthetic close refusal$"):
+            await adapter.aclose()
+
+        assert adapter.cleanup_failed
+        later = await adapter.generate(_call())
+        assert isinstance(later, ollama.LocalFailure)
+        assert later.reason is BrainReason.DISABLED
+
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_successful_read_cannot_hide_response_close_failure() -> None:
-    body = Body((_data(),), close_error=OSError("synthetic close refusal"))
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
-    )
-    result = await adapter.generate(_call())
-    assert result == ollama.LocalFailure(
-        BrainReason.CLI_ERROR, "local_cleanup", cleanup_failed=True
-    )
-    assert adapter.cleanup_failed
-    with pytest.raises(OSError, match=r"^synthetic close refusal$"):
+def test_client_close_failure_never_becomes_a_closed_success() -> None:
+    async def exercise() -> None:
+        transport = ClosingTransport(Body((_data(),)), fail=True)
+        adapter = ollama.OllamaAdapter(_limits(), ManualClock(1), transport=transport)
+        with pytest.raises(OSError, match="synthetic close refusal"):
+            await adapter.aclose()
+        assert transport.closed == 1
+        assert adapter.cleanup_failed
+        result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is BrainReason.DISABLED
+
+    asyncio.run(exercise())
+
+
+def test_cancelled_read_preserves_cancellation_when_close_fails() -> None:
+    async def exercise() -> None:
+        entered, wait = asyncio.Event(), asyncio.Event()
+        body = Body((), entered=entered, wait=wait, close_error=OSError("close failed"))
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+        )
+        task = asyncio.create_task(adapter.generate(_call()))
+        await entered.wait()
+        task.cancel("owned original cancel")
+        with pytest.raises(asyncio.CancelledError, match="owned original cancel"):
+            await task
+        assert adapter.cleanup_failed
+        assert body.closed == 1
+        with pytest.raises(OSError, match=r"^close failed$"):
+            await adapter.aclose()
+
+        assert adapter.cleanup_failed
+        later = await adapter.generate(_call())
+        assert isinstance(later, ollama.LocalFailure)
+        assert later.reason is BrainReason.DISABLED
+
+    asyncio.run(exercise())
+
+
+def test_clock_regression_after_header_prevents_answer_and_records_debt() -> None:
+    async def exercise() -> None:
+        clock = ManualClock(100)
+        body = Body((_data(),))
+
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            clock._utc_ns = 99
+            return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=body)
+
+        adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
+        result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.detail_code == "local_clock"
+        assert not adapter.cleanup_failed
+        assert body.closed == 1
         await adapter.aclose()
 
-    assert adapter.cleanup_failed
-    later = await adapter.generate(_call())
-    assert isinstance(later, ollama.LocalFailure)
-    assert later.reason is BrainReason.DISABLED
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_client_close_failure_never_becomes_a_closed_success() -> None:
-    transport = ClosingTransport(Body((_data(),)), fail=True)
-    adapter = ollama.OllamaAdapter(_limits(), ManualClock(1), transport=transport)
-    with pytest.raises(OSError, match="synthetic close refusal"):
-        await adapter.aclose()
-    assert transport.closed == 1
-    assert adapter.cleanup_failed
-    result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.DISABLED
-
-
-@pytest.mark.asyncio
-async def test_cancelled_read_preserves_cancellation_when_close_fails() -> None:
-    entered, wait = asyncio.Event(), asyncio.Event()
-    body = Body((), entered=entered, wait=wait, close_error=OSError("close failed"))
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
-    )
-    task = asyncio.create_task(adapter.generate(_call()))
-    await entered.wait()
-    task.cancel("owned original cancel")
-    with pytest.raises(asyncio.CancelledError, match="owned original cancel"):
-        await task
-    assert adapter.cleanup_failed
-    assert body.closed == 1
-    with pytest.raises(OSError, match=r"^close failed$"):
-        await adapter.aclose()
-
-    assert adapter.cleanup_failed
-    later = await adapter.generate(_call())
-    assert isinstance(later, ollama.LocalFailure)
-    assert later.reason is BrainReason.DISABLED
-
-
-@pytest.mark.asyncio
-async def test_clock_regression_after_header_prevents_answer_and_records_debt() -> None:
-    clock = ManualClock(100)
-    body = Body((_data(),))
-
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        clock._utc_ns = 99
-        return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=body)
-
-    adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
-    result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.detail_code == "local_clock"
-    assert not adapter.cleanup_failed
-    assert body.closed == 1
-    await adapter.aclose()
-
-
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "headers",
     [
@@ -577,238 +598,263 @@ async def test_clock_regression_after_header_prevents_answer_and_records_debt() 
         {"Content-Type": "application/json", "Content-Encoding": "gzip"},
     ],
 )
-async def test_content_headers_refuse_before_body(headers: dict[str, str]) -> None:
-    body = Body((), read_error=AssertionError("must not read"))
-    adapter = ollama.OllamaAdapter(
-        _limits(),
-        ManualClock(1),
-        transport=httpx2.MockTransport(
-            lambda _request: httpx2.Response(200, headers=headers, stream=body)
-        ),
-    )
-    async with adapter:
-        result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.detail_code == "local_content_type"
-    assert body.closed == 1
-
-
-@pytest.mark.asyncio
-async def test_early_size_refusal_retires_actual_iterator_before_return() -> None:
-    body = FinalizingBody((b"1234", b"5"))
-    adapter = ollama.OllamaAdapter(
-        _limits(max_response_bytes=4), ManualClock(1), transport=ClosingTransport(body, fail=False)
-    )
-    async with adapter:
-        result = await adapter.generate(_call())
+def test_content_headers_refuse_before_body(headers: dict[str, str]) -> None:
+    async def exercise() -> None:
+        body = Body((), read_error=AssertionError("must not read"))
+        adapter = ollama.OllamaAdapter(
+            _limits(),
+            ManualClock(1),
+            transport=httpx2.MockTransport(
+                lambda _request: httpx2.Response(200, headers=headers, stream=body)
+            ),
+        )
+        async with adapter:
+            result = await adapter.generate(_call())
         assert isinstance(result, ollama.LocalFailure)
-        assert result.reason is BrainReason.OUTPUT_TOO_LARGE
-        assert body.finalized == 1
+        assert result.detail_code == "local_content_type"
         assert body.closed == 1
 
-
-@pytest.mark.asyncio
-async def test_iterator_finalizer_cannot_replace_external_cancellation() -> None:
-    entered, wait = asyncio.Event(), asyncio.Event()
-    body = FinalizingBody((), fail_finally=True, wait=wait, entered=entered)
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
-    )
-    task = asyncio.create_task(adapter.generate(_call()))
-    await entered.wait()
-    task.cancel("original despite iterator error")
-    with pytest.raises(asyncio.CancelledError, match="original despite iterator error"):
-        await task
-    assert body.finalized == 1
-    assert body.closed == 1
-    assert adapter.cleanup_failed
-    refused = await adapter.generate(_call())
-    assert isinstance(refused, ollama.LocalFailure)
-    assert refused.reason is BrainReason.DISABLED
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
-        await adapter.aclose()
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_parser_work_is_included_in_final_clock_check(
+def test_early_size_refusal_retires_actual_iterator_before_return() -> None:
+    async def exercise() -> None:
+        body = FinalizingBody((b"1234", b"5"))
+        adapter = ollama.OllamaAdapter(
+            _limits(max_response_bytes=4),
+            ManualClock(1),
+            transport=ClosingTransport(body, fail=False),
+        )
+        async with adapter:
+            result = await adapter.generate(_call())
+            assert isinstance(result, ollama.LocalFailure)
+            assert result.reason is BrainReason.OUTPUT_TOO_LARGE
+            assert body.finalized == 1
+            assert body.closed == 1
+
+    asyncio.run(exercise())
+
+
+def test_iterator_finalizer_cannot_replace_external_cancellation() -> None:
+    async def exercise() -> None:
+        entered, wait = asyncio.Event(), asyncio.Event()
+        body = FinalizingBody((), fail_finally=True, wait=wait, entered=entered)
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+        )
+        task = asyncio.create_task(adapter.generate(_call()))
+        await entered.wait()
+        task.cancel("original despite iterator error")
+        with pytest.raises(asyncio.CancelledError, match="original despite iterator error"):
+            await task
+        assert body.finalized == 1
+        assert body.closed == 1
+        assert adapter.cleanup_failed
+        refused = await adapter.generate(_call())
+        assert isinstance(refused, ollama.LocalFailure)
+        assert refused.reason is BrainReason.DISABLED
+        with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+            await adapter.aclose()
+
+    asyncio.run(exercise())
+
+
+def test_parser_work_is_included_in_final_clock_check(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    clock = ManualClock(1)
-    original = ollama.parse_generate
+    async def exercise() -> None:
+        clock = ManualClock(1)
+        original = ollama.parse_generate
 
-    def slow_parse(raw: bytes, model: str) -> ollama.LocalReply | ollama.LocalFailure:
-        result = original(raw, model)
-        clock._utc_ns = 61_000_000_001
-        return result
+        def slow_parse(raw: bytes, model: str) -> ollama.LocalReply | ollama.LocalFailure:
+            result = original(raw, model)
+            clock._utc_ns = 61_000_000_001
+            return result
 
-    monkeypatch.setattr(ollama, "parse_generate", slow_parse)
-    adapter = ollama.OllamaAdapter(
-        _limits(), clock, transport=ClosingTransport(Body((_data(),)), fail=False)
-    )
-    async with adapter:
-        result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.TIMEOUT
-
-
-@pytest.mark.asyncio
-async def test_cleanup_reserve_refuses_short_deadline_before_http() -> None:
-    calls = 0
-
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        nonlocal calls
-        calls += 1
-        raise AssertionError("must not send")
-
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
-        result = await adapter.generate(_call(deadline_utc_ns=5_000_000_001))
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.DEADLINE_TOO_SHORT
-    assert calls == 0
-
-
-@pytest.mark.asyncio
-async def test_original_request_mutation_does_not_change_retained_snapshot() -> None:
-    request = _call()
-
-    def handle(sent: httpx2.Request) -> httpx2.Response:
-        request.__dict__["model_id"] = "qwen3.5:2b-q4_K_M"
-        request.__dict__["deadline_utc_ns"] = 0
-        assert json.loads(sent.content)["model"] == "llama3.2:3b"
-        return httpx2.Response(
-            200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+        monkeypatch.setattr(ollama, "parse_generate", slow_parse)
+        adapter = ollama.OllamaAdapter(
+            _limits(), clock, transport=ClosingTransport(Body((_data(),)), fail=False)
         )
+        async with adapter:
+            result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is BrainReason.TIMEOUT
 
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
-        result = await adapter.generate(request)
-    assert type(result) is ollama.LocalReply
-    assert result.model_reported == "llama3.2:3b"
+    asyncio.run(exercise())
 
 
-@pytest.mark.asyncio
-async def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    entered, wait = asyncio.Event(), asyncio.Event()
-    body = FinalizingBody((), fail_finally=True, wait=wait, entered=entered)
-    original = asyncio.timeout
-    scopes: list[asyncio.Timeout] = []
+def test_cleanup_reserve_refuses_short_deadline_before_http() -> None:
+    async def exercise() -> None:
+        calls = 0
 
-    def recorded(delay: float | None) -> asyncio.Timeout:
-        scope = original(delay)
-        scopes.append(scope)
-        return scope
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            calls += 1
+            raise AssertionError("must not send")
 
-    monkeypatch.setattr(asyncio, "timeout", recorded)
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
-    )
-    task = asyncio.create_task(adapter.generate(_call()))
-    await entered.wait()
-    # Reschedule the real owned timeout only after the body actually waits.
-    scopes[0].reschedule(0)
-    result = await task
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.reason is BrainReason.TIMEOUT
-    assert result.cleanup_failed
-    assert body.finalized == 1
-    assert body.closed == 1
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
-        await adapter.aclose()
-
-
-@pytest.mark.asyncio
-async def test_exhausted_monotonic_budget_retains_cleanup_until_explicit_close() -> None:
-    clock = ManualClock(1)
-    body = FinalizingBody((_data(),))
-
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        clock._monotonic_ns = 60_000_000_000
-        return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=body)
-
-    adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
-    result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.cleanup_failed
-    assert body.closed == 0
-    refused = await adapter.generate(_call())
-    assert isinstance(refused, ollama.LocalFailure)
-    assert refused.reason is BrainReason.DISABLED
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
-        await adapter.aclose()
-    assert body.closed == 1
-
-
-@pytest.mark.asyncio
-async def test_cleanup_timeout_uses_remaining_original_monotonic_budget(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    clock = ManualClock(1)
-    original = asyncio.timeout
-    budgets: list[float | None] = []
-
-    def traced(delay: float | None) -> asyncio.Timeout:
-        budgets.append(delay)
-        return original(delay)
-
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        clock._monotonic_ns = 58_000_000_000
-        return httpx2.Response(
-            200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
         )
-
-    monkeypatch.setattr(asyncio, "timeout", traced)
-    adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
-    async with adapter:
-        assert type(await adapter.generate(_call())) is ollama.LocalReply
-    assert budgets == [55.0, 2.0, 5]
-
-
-@pytest.mark.asyncio
-async def test_failed_retained_cleanup_can_be_retried_by_explicit_owner() -> None:
-    body = Body((_data(),), close_error=OSError("retained close fails"))
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
-    )
-    result = await adapter.generate(_call())
-    assert isinstance(result, ollama.LocalFailure)
-    assert result.cleanup_failed
-    with pytest.raises(OSError, match="retained close fails"):
-        await adapter.aclose()
-    assert body.closed == 2
-    body.close_error = None
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
-        await adapter.aclose()
-    assert body.closed == 3
-    refused = await adapter.generate(_call())
-    assert isinstance(refused, ollama.LocalFailure)
-    assert refused.reason is BrainReason.DISABLED
-
-
-@pytest.mark.asyncio
-async def test_expired_unsent_call_leaves_no_cleanup_debt_and_next_call_works() -> None:
-    calls = 0
-
-    def handle(_request: httpx2.Request) -> httpx2.Response:
-        nonlocal calls
-        calls += 1
-        return httpx2.Response(
-            200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
-        )
-
-    adapter = ollama.OllamaAdapter(
-        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
-    )
-    async with adapter:
-        result = await adapter.generate(_call(deadline_utc_ns=1))
-        assert result == ollama.LocalFailure(BrainReason.TIMEOUT, "local_deadline")
-        assert not adapter.cleanup_failed
+        async with adapter:
+            result = await adapter.generate(_call(deadline_utc_ns=5_000_000_001))
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is BrainReason.DEADLINE_TOO_SHORT
         assert calls == 0
-        assert type(await adapter.generate(_call())) is ollama.LocalReply
-        assert calls == 1
+
+    asyncio.run(exercise())
+
+
+def test_original_request_mutation_does_not_change_retained_snapshot() -> None:
+    async def exercise() -> None:
+        request = _call()
+
+        def handle(sent: httpx2.Request) -> httpx2.Response:
+            request.__dict__["model_id"] = "qwen3.5:2b-q4_K_M"
+            request.__dict__["deadline_utc_ns"] = 0
+            assert json.loads(sent.content)["model"] == "llama3.2:3b"
+            return httpx2.Response(
+                200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+            )
+
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+        )
+        async with adapter:
+            result = await adapter.generate(request)
+        assert type(result) is ollama.LocalReply
+        assert result.model_reported == "llama3.2:3b"
+
+    asyncio.run(exercise())
+
+
+def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        entered, wait = asyncio.Event(), asyncio.Event()
+        body = FinalizingBody((), fail_finally=True, wait=wait, entered=entered)
+        original = asyncio.timeout
+        scopes: list[asyncio.Timeout] = []
+
+        def recorded(delay: float | None) -> asyncio.Timeout:
+            scope = original(delay)
+            scopes.append(scope)
+            return scope
+
+        monkeypatch.setattr(asyncio, "timeout", recorded)
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+        )
+        task = asyncio.create_task(adapter.generate(_call()))
+        await entered.wait()
+        # Reschedule the real owned timeout only after the body actually waits.
+        scopes[0].reschedule(0)
+        result = await task
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.reason is BrainReason.TIMEOUT
+        assert result.cleanup_failed
+        assert body.finalized == 1
+        assert body.closed == 1
+        with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+            await adapter.aclose()
+
+    asyncio.run(exercise())
+
+
+def test_exhausted_monotonic_budget_retains_cleanup_until_explicit_close() -> None:
+    async def exercise() -> None:
+        clock = ManualClock(1)
+        body = FinalizingBody((_data(),))
+
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            clock._monotonic_ns = 60_000_000_000
+            return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=body)
+
+        adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
+        result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.cleanup_failed
+        assert body.closed == 0
+        refused = await adapter.generate(_call())
+        assert isinstance(refused, ollama.LocalFailure)
+        assert refused.reason is BrainReason.DISABLED
+        with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+            await adapter.aclose()
+        assert body.closed == 1
+
+    asyncio.run(exercise())
+
+
+def test_cleanup_timeout_uses_remaining_original_monotonic_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        clock = ManualClock(1)
+        original = asyncio.timeout
+        budgets: list[float | None] = []
+
+        def traced(delay: float | None) -> asyncio.Timeout:
+            budgets.append(delay)
+            return original(delay)
+
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            clock._monotonic_ns = 58_000_000_000
+            return httpx2.Response(
+                200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+            )
+
+        monkeypatch.setattr(asyncio, "timeout", traced)
+        adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
+        async with adapter:
+            assert type(await adapter.generate(_call())) is ollama.LocalReply
+        assert budgets == [55.0, 2.0, 5]
+
+    asyncio.run(exercise())
+
+
+def test_failed_retained_cleanup_can_be_retried_by_explicit_owner() -> None:
+    async def exercise() -> None:
+        body = Body((_data(),), close_error=OSError("retained close fails"))
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+        )
+        result = await adapter.generate(_call())
+        assert isinstance(result, ollama.LocalFailure)
+        assert result.cleanup_failed
+        with pytest.raises(OSError, match="retained close fails"):
+            await adapter.aclose()
+        assert body.closed == 2
+        body.close_error = None
+        with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+            await adapter.aclose()
+        assert body.closed == 3
+        refused = await adapter.generate(_call())
+        assert isinstance(refused, ollama.LocalFailure)
+        assert refused.reason is BrainReason.DISABLED
+
+    asyncio.run(exercise())
+
+
+def test_expired_unsent_call_leaves_no_cleanup_debt_and_next_call_works() -> None:
+    async def exercise() -> None:
+        calls = 0
+
+        def handle(_request: httpx2.Request) -> httpx2.Response:
+            nonlocal calls
+            calls += 1
+            return httpx2.Response(
+                200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+            )
+
+        adapter = ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+        )
+        async with adapter:
+            result = await adapter.generate(_call(deadline_utc_ns=1))
+            assert result == ollama.LocalFailure(BrainReason.TIMEOUT, "local_deadline")
+            assert not adapter.cleanup_failed
+            assert calls == 0
+            assert type(await adapter.generate(_call())) is ollama.LocalReply
+            assert calls == 1
+
+    asyncio.run(exercise())

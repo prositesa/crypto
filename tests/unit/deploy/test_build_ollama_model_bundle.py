@@ -1488,5 +1488,8 @@ def test_qwen_projector_control_detects_the_removed_check(
         ),
         mutant.__dict__,
     )
-    mutant.__dict__["PINS"] = builder.PINS
+    row = dataclasses.replace(
+        mutant.PINS[QWEN], manifest_bytes=len(inputs.vendor), manifest_sha256=_sha(inputs.vendor)
+    )
+    monkeypatch.setattr(mutant, "PINS", MappingProxyType({**mutant.PINS, QWEN: row}))
     assert _outcome(mutant, inputs, QWEN) == "BUILT"

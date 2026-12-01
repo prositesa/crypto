@@ -1,1 +1,1 @@
-"""Kimi Code CLI provider. The brain plan B14 defines its pre-call tool policy."""
+"""Kimi Code pre-call tool policy for .cache/brain-design/PLAN.md B14."""

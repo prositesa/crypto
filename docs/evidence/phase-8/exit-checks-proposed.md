@@ -38,7 +38,7 @@ external-input validation, durable results and recovery remain required.
 
 Ten phase-specific names plus the three unchanged common names are proposed.
 A GREEN component is usable only within its original source/input/proof scope;
-it does not set a phase result. E1-E9 below identify the existing records.
+it does not set a phase result. E1-E10 below identify the existing records.
 
 | Proposed name | Existing obligation and evidence now | Readiness / missing proof |
 |---|---|---|
@@ -51,9 +51,9 @@ it does not set a phase result. E1-E9 below identify the existing records.
 | `official_portal_account_canary_status_green` | M79/M80 and B6/B7/B11/B12: official portal account actions, exact device-auth/sign-out flow, actual account check/canary, honest Connected/Authentication Required/Unavailable/Rate Limited/Error projection. Existing provider status parsers and static options are reusable preparations. | OPEN. One end-of-build portal session under SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 / BUILD-ALL-THEN-PORTAL-SIGNIN-20261126. Current Codex argv/device-auth/sign-out/musl, authenticated Grok tool refusal/status consumer and pinned provider captures remain owed. No early sign-in, paid call, renewal request, guessed quota or fabricated readiness. |
 | `router_native_container_green` | B10/B12/C8-C14 and current target decision: actual native test3 image/UID/process/container checks, source identity, receipt/archive and owned cleanup. E2/E3 native filesystem results and native A are useful within their scopes. | OPEN. Native9 is component-only; DIAG518 and historical held-SI5 B2204 are non-qualifying. Original SI5 p99911.141ms versus10ms remains RED_HELD_BY_P6; do not retry it or raise the limit here. Actual integrated native acceptance is outstanding. |
 | `b12_gemini_read_only_cycle_green` | B12 as amended by P7-CLOSURE/B12-GEMINI-HALF: both containers RUNNING, read-only C8-C14, actual Gemini PREDICTION through the real core cycle and Gemini tile, pool/first-candidate discussion, brain-only rollback with market data unaffected. Reuse the actual P7 Claude half. | OPEN. Requires P6 shared runtime, P7 Claude acceptance and the P9 discussion/Core consumer. One schema repair at most, then abstention/fallback as AR-P-08 requires. This row grants no order/LIVE authority; the separately required native start-to-PAPER/durable-result/restart-recovery closure proof remains cross-phase and cannot be replaced by a fake runner cycle. |
-| `local_models_conformance_residency_green` | Existing B14 and selected-model amendment: all three exact selected models, effective native prompts, bot-role schema/correctness, one local call at a time and bounded threads, keep_alive=-1/MAX_LOADED_MODELS=3 without eviction, latency and resident total under full bot/CLI load, raised Ollama oom_score_adj and monitored free-memory floor. E5 proves source/bundle bytes only. | OPEN. Jackrong/Gemma stay inventory-only; generation admits Llama only pending native prompt/semantic conformance. Existing admitted wire roles are FORECASTER/SCREENER; broader role mapping is a P6/P9 join, not permission to add votes/FINAL/ai_available. Last test3 cap4GiB is not a residency pass; old7-9GB/Qwen estimates cannot size Gemma or authorize a cap increase. |
+| `local_models_conformance_residency_green` | Existing B14 and selected-model amendment: all three exact selected models, effective native prompts, bot-role schema/correctness, one local call at a time and bounded threads, keep_alive=-1/MAX_LOADED_MODELS=3 without eviction, latency and resident total under full bot/CLI load, raised Ollama oom_score_adj and monitored free-memory floor. E5 proves source/bundle bytes; E10 proves finite workload preparation only. | OPEN. Jackrong/Gemma stay inventory-only; generation admits Llama only pending native prompt/semantic conformance. Existing admitted wire roles are FORECASTER/SCREENER; broader role mapping is a P6/P9 join, not permission to add votes/FINAL/ai_available. Last test3 cap4GiB is not a residency pass; old7-9GB/Qwen estimates cannot size Gemma or authorize a cap increase. |
 | `regression_green` | Unchanged COMMON3: one initial whole x86 gate and one native router A/B final train, then impact-based repair qualification with exact old/new source evidence association and required A/file-I/O subset. Official focused E2-E5 results remain reusable at their proved scope. | OPEN. No component, selected scope or DIAG supplies the whole phase. Freeze the integrated accepted source and preserve source custody, failures and owned cleanup; no extra whole rerun without an impact reason. |
-| `docs_updated` | Unchanged COMMON3: truthful report, source/receipt/archive association, remaining rows, HANDOFF and canonical memory. E1-E8 and the report are the current evidence, including publication debt now closed by E8. | OPEN. This proposal records no passed result; retain original RED/UNKNOWN and historical source/target limits. |
+| `docs_updated` | Unchanged COMMON3: truthful report, source/receipt/archive association, remaining rows, HANDOFF and canonical memory. E1-E10 and the report are the current evidence, including publication debt now closed by E8. | OPEN. This proposal records no passed result; retain original RED/UNKNOWN and historical source/target limits. |
 | `user_approval` | Unchanged COMMON3 and existing EXIT-NAMES decision: present exact names and their real evidence at closure, then record the actual user phase result through the original phase-gate path. | OPEN / NOT_RECORDED. Continue/plan/build approval is not a fabricated phase result. Registration and formal presentation occur at closure; LIVE remains a separate user act. |
 
 ## Source-specific evidence association
@@ -73,6 +73,7 @@ maps its obligations to proposed names and preserves evidence limits.
 | E7 | `.cache/phase8-kimi-assignment-20261106/continuation-20261117/integration/openmausbot-benefit/P8_BENEFIT.json` | Completed allocated REFERENCE_ONLY comparison,79544B/SHA256 `607c7a04ff840bf1c60184e97af83052242d9c0accc01d95f90a775ddf0a3398`; no adopted runtime/dependency. Not an extra exit name. |
 | E8 | report:357-370, remote `sync-state` commit `4920eebe27a7037892fce2cd5a4699c02a3493b0` | Existing bounded metadata-publication debt closed:34 critical local blob OIDs/sizes matched. Earlier rejection/refusals remain historical facts. Publication does not establish installation/runtime/phase acceptance. |
 | E9 | `.cache/brain-impl/B5/results.json` and `mutations.json`; `.cache/brain-impl/B5-FIX/results.json` and `mutations.json`; approved simplification:15-19,34-38 | Original8 and22 source mutants respectively are recorded KILLED. Result SHAs are `d8acd28555e416208a13e8ff7f5628785867650bee09f4f1a453bacc6baff45e` and `f5fc25729579f5dde588fb107d4c3efd556880919d5658d63369217440fdafb7`. Read-only48d audit: all8 B5 anchors match once;21/22 B5-FIX anchors match once. P4 has two global occurrences, one in original parse_agy_envelope and one in later parse_grok_envelope; retain the original agy subject association. These are existing proofs, not missing historical packets. |
+| E10 | `QUAL-P8-ROLE-AD4D-XB` and `QUAL-P8-ROLE-AD4D-XA` canonical qualification result/receipt files; exact source `ad4def315ccb09bacd15fdbd7bf50045dd051977`, base `1d8f2169e47952959e96c669e099456001a25898` | Official Linux x86 B14/A14 passed, zero failures/skips; original schema/grounding validator and six finite candidate tasks,18 synthetic model/case identities. Same review CLOSED0; source clean/unchanged, archives verified and owned frozen worktrees removed. No model or endpoint was called; no actual conformance, prompt activation, native residency or phase result follows. Archive digests are in the report. |
 
 ## Applicable mutation reconciliation
 
@@ -108,7 +109,7 @@ questions and capture-dependent gaps.
 
 ## Independent preparation and actual dependencies
 
-The names/proof map can be prepared now; registration/results wait for closure.
+The names/proof map is prepared; registration and phase results remain for closure.
 The approved Codex first two proofs are reused without adding a stronger harness.
 The B5/B5-FIX anchor findings identify reuse scope and actual changed-path review,
 not an automatic new campaign or a claim that every independent item is complete.
@@ -117,7 +118,7 @@ and its companion Markdown defines six finite cases through original request/pac
 codecs and `brain_outputs.parse_output`. Its BP2 role cards remain candidates,
 UNMEASURED_NOT_ACTIVATED. Eighteen synthetic case/model identities do not dispatch
 a model or establish native conformance, future-price accuracy or arbitrary
-free-text truth. Linux preparation results are recorded in the report when terminal.
+free-text truth. E10 records Linux preparation results; native conformance remains open.
 
 P6-owned launch/profile/policy adoption and the P6/P9 cadence/role consumer joins
 need their actual owners, but source integration need not wait for formal phase

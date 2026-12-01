@@ -31,8 +31,16 @@ registration remain at closure under EXIT-NAMES-P7-P8-20261113.
 The independent readiness audit added six finite local-role preparation cases in
 `tests/fixtures/ollama/local-role-workload.json`, consumed through the original
 request/pack codecs and `parse_output` validator. BP2 cards keep their candidate
-provenance; eighteen synthetic case/model identities grant no activation. Linux
-control validation is pending. Actual model conformance, installed prompts,
+provenance; eighteen synthetic case/model identities grant no activation. Official
+Linux x86 preparation controls passed 14 in B and 14 in A on exact
+`ad4def315ccb09bacd15fdbd7bf50045dd051977`, base
+`1d8f2169e47952959e96c669e099456001a25898`; the pre-gate selected only the new
+workload test file. Both receipts prove clean/unchanged source, verified archives
+and owned frozen-worktree cleanup. The same candidate review is CLOSED0. Archive
+SHA256 is `6bc1a957963e59288f698de53c7072adc8b08c37462b76cdcdb523e13f7477ff`
+for B and `b2c13fd80e55565c95c794c3f1dd131e1c0a1544cfa6af08d41149fc77890297`
+for A. Production P8 source remains byte-identical to48d; current main was merged
+by ordinary history before qualification. Actual model conformance, installed prompts,
 latency and simultaneous residency remain open; the adapter HTTP mocks do not
 prove them.
 

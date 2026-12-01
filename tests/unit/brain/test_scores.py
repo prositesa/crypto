@@ -964,6 +964,24 @@ def test_a_new_model_is_one_voter_with_its_predecessors_prior() -> None:
     assert (unlabelled.model_id, unlabelled.n_eff) == ("model-b", 0)
 
 
+def test_a_successor_waits_for_its_original_exchange_receipt() -> None:
+    given = world([Answer(A)], [Answer(A, model="model-b")])
+    received = {
+        row.receipt_exch_ms
+        for row in given.records
+        if isinstance(row, PredictionRecord) and row.model_id == "model-b"
+    }
+    (receipt_ms,) = received
+    for as_of, expected in ((receipt_ms - 1, "model-a"), (receipt_ms, "model-b")):
+        result = books(scores, given, as_of)
+        assert {
+            member.model_id for weight in result.weights for member in weight.snapshot.members
+        } == {expected}
+        assert result.calibration is not None
+        models = {row.cell.model_id for row in result.calibration.snapshot.cells}
+        assert ("model-b" in models) is (as_of == receipt_ms)
+
+
 def test_the_policy_is_injected_and_the_share_stays_initial_below_the_floor() -> None:
     given = world([Answer(A)])
     result = scores.score_books(

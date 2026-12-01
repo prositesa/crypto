@@ -458,10 +458,26 @@ async def retire_close_callers(
         except asyncio.CancelledError:
             if caller is not cancelled:
                 raise
+        except BaseExceptionGroup as retired_group:
+            if (
+                caller is not cancelled
+                or len(retired_group.exceptions) != 2
+                or retired_group.exceptions[0] is not failure
+                or not isinstance(retired_group.exceptions[1], asyncio.CancelledError)
+            ):
+                raise
     if not service.runtime._closed:
         # The original subject can lose admission ownership. Retire the actual
         # Runtime port only after the causal assertion has already failed.
         await asyncio.wait_for(service.runtime.close(), WAIT_S)
+
+
+async def observe_cancelled_close(caller: asyncio.Task[None], failure: OSError) -> None:
+    with pytest.raises(BaseExceptionGroup, match="CLEANUP_AND_CANCELLATION") as retired:
+        await asyncio.wait_for(asyncio.shield(caller), WAIT_S)
+    original_error, cancellation = retired.value.exceptions
+    assert original_error is failure
+    assert isinstance(cancellation, asyncio.CancelledError)
 
 
 @pytest.mark.parametrize("cancel_caller", ["none", "initiator", "joiner"])
@@ -485,8 +501,6 @@ def test_service_close_joiners_retain_owned_cleanup_and_its_original_error(
                 if cancel_caller == "initiator":
                     cancelled = first
                     first.cancel()
-                    with pytest.raises(asyncio.CancelledError):
-                        await first
                 joining = asyncio.Event()
 
                 async def join_close() -> None:
@@ -500,8 +514,6 @@ def test_service_close_joiners_retain_owned_cleanup_and_its_original_error(
                 if cancel_caller == "joiner":
                     cancelled = second
                     second.cancel()
-                    with pytest.raises(asyncio.CancelledError):
-                        await second
                 assert not gate.interrupted.is_set()
                 assert not gate.finished.is_set()
                 assert gate.calls == 1
@@ -514,6 +526,8 @@ def test_service_close_joiners_retain_owned_cleanup_and_its_original_error(
                     ) as retired:
                         await asyncio.wait_for(asyncio.shield(caller), WAIT_S)
                     assert retired.value is failure
+                if cancelled is not None:
+                    await observe_cancelled_close(cancelled, failure)
                 assert gate.finished.is_set()
                 assert not gate.interrupted.is_set()
                 assert gate.calls == 1

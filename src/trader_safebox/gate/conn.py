@@ -123,6 +123,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
         raise FrameError("incomplete frame")
     started = previous = _now(clock)
     deadline = started + connection.frame_deadline_ms * 1_000_000
+    if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
+        connection._begin_frame(clock, started, deadline)  # noqa: SLF001 -- The actual received frame owns this deadline.
 
     def exact(count: int) -> bytes:
         nonlocal previous
@@ -137,6 +139,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
             if finished < previous or finished >= deadline:
                 raise FrameError("frame deadline exceeded")
             previous = finished
+            if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
+                connection._frame_progress(finished)  # noqa: SLF001 -- Preserve the actual frame's latest observed clock.
             if not chunk:
                 raise FrameError("incomplete frame")
             result.extend(chunk)

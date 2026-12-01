@@ -12,7 +12,7 @@ import os
 import socket
 import sqlite3
 import threading
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
@@ -209,6 +209,94 @@ def test_close_during_actual_sqlite_work_returns_debt_and_preserves_completed_re
     database.store.close()
     with pytest.raises(owner.AttestError, match="STORE_FAILED"):
         database.store.lookup("call-1")
+
+
+@pytest.mark.parametrize("deny_commit", [False, True])
+def test_completed_attestation_survives_deferred_close_failure(  # noqa: PLR0915 -- Own the actual database and concurrent close witness.
+    database: Database, deny_commit: bool
+) -> None:
+    store = owner.AttestStore(database.path, clock=database.clock, approval=database.approval)
+    actual = store._db
+    primary_close = OSError("public sqlite retirement failure")
+    entered, release = threading.Event(), threading.Event()
+    recorded: list[owner.StoredAttestation] = []
+    failures: list[BaseException] = []
+    wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    raw = wire.encode(sample_frame(call_id="deferred-close"))
+
+    class CloseFailure:
+        def __getattr__(self, name: str) -> object:
+            return getattr(actual, name)
+
+        def close(self) -> None:
+            actual.close()
+            raise primary_close
+
+    def observe(statement: str) -> None:
+        if statement == "BEGIN IMMEDIATE":
+            entered.set()
+            release.wait(wait)
+
+    def write() -> None:
+        try:
+            recorded.append(store.record(raw, approval_sha256=FINGERPRINT))
+        except BaseException as error:  # noqa: BLE001 -- Retain the owned worker's failure.
+            failures.append(error)
+
+    actual.set_trace_callback(observe)
+    if deny_commit:
+
+        def deny(
+            action: int,
+            first: str | None,
+            _second: str | None,
+            _db: str | None,
+            _trigger: str | None,
+        ) -> int:
+            return (
+                sqlite3.SQLITE_DENY
+                if action == sqlite3.SQLITE_TRANSACTION and first == "COMMIT"
+                else sqlite3.SQLITE_OK
+            )
+
+        actual.set_authorizer(deny)
+    store._db = CloseFailure()  # type: ignore[assignment] -- Actual SQLite with a measured post-close error.
+    worker = threading.Thread(target=write)
+    worker.start()
+    try:
+        assert entered.wait(wait)
+        with pytest.raises(owner.AttestError, match="STORE_FAILED"):
+            store.close()
+        assert store.retirement_status() == {"state": "HELD", "reason": "RETIRING"}
+    finally:
+        release.set()
+        worker.join(wait)
+    assert not worker.is_alive()
+    if deny_commit:
+        assert recorded == []
+        assert len(failures) == 1
+        assert isinstance(failures[0], ExceptionGroup)
+        primary, cleanup = failures[0].exceptions
+        assert isinstance(primary, owner.AttestError)
+        assert cleanup is primary_close
+    else:
+        assert failures == []
+        assert len(recorded) == 1
+        assert recorded[0].frame == raw
+    assert store.retirement_status() == {"state": "HELD", "reason": "RETIREMENT_FAILED"}
+    if deny_commit:
+        with pytest.raises(ExceptionGroup) as error:
+            store.close()
+        assert error.value is failures[0]
+    else:
+        with pytest.raises(OSError, match="public sqlite retirement failure") as error:
+            store.close()
+        assert error.value is primary_close
+    with closing(sqlite3.connect(database.path)) as connection:
+        row = connection.execute(
+            "SELECT frame FROM attest_v1 WHERE call_id = ?", ("deferred-close",)
+        ).fetchone()
+        assert row == (None if deny_commit else (raw,))
 
 
 def test_actual_approval_public_fingerprint_matches_export_spki(database: Database) -> None:

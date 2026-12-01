@@ -994,13 +994,13 @@ sha256 = "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb"
 [[file]]
 path = "src/trader_safebox/gate/admission.py"
 kind = "FILE"
-sha256 = "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+sha256 = "b2dd6ab5780d85eb808f794acc512b3aceaeb629e8d2b0d434840873b9aa96df"
 
 
 [[file]]
 path = "src/trader_safebox/gate/conn.py"
 kind = "FILE"
-sha256 = "5626c6953118f49f3beedf2e49e56f8547d7c1cd74395dfc8468d7859fda85c8"
+sha256 = "521d73aefdd926e2f295bf0dfb943f400bc1bf30e536e77cb897133b7b16eed7"
 
 
 [[file]]
@@ -1084,7 +1084,7 @@ sha256 = "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e"
 [[file]]
 path = "src/trader_safebox/gate/server.py"
 kind = "FILE"
-sha256 = "ecb599b602fc344315a05ff144ea07f59c694b8ab7cc36e111ca8e2e211ba9e4"
+sha256 = "1394bd8aa4cc2c42988b8e1ac3a51147cfb3df2c84d44f68e4f2fe32d08d2e44"
 
 
 [[file]]
@@ -1582,7 +1582,7 @@ sha256 = "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c"
 [[file]]
 path = "src/trader_safebox/gate/attest.py"
 kind = "FILE"
-sha256 = "b4ec03ae0950d91a51174c4a716d27e4b51766803c9a452b36221e3b7b2d989b"
+sha256 = "70eddf167b8012abb0c98df76c1afb9c814737c31af359c73417f6cb988aa202"
 
 
 [[file]]
@@ -1594,7 +1594,7 @@ sha256 = "0294ad31567d72736ef78f158b12981a91faaec89dcb146b3b086df53c32ad94"
 [[file]]
 path = "tests/safebox/gate/test_attest.py"
 kind = "FILE"
-sha256 = "eaf82961f3fb9e60535cdf4eec4a59e3fa6ad8c0fa1ad2aebaaca8320cc25bc3"
+sha256 = "a17ea12af75a6043bbc00ad744569e2060cdb950857a5c2ffac3a6bf7d1dbf21"
 
 
 [[file]]
@@ -1827,7 +1827,7 @@ sha256 = "81a4cc617d83d9953e7fbe2fe83cac1a873901b1be9b0932669b91158156c90a"
 [[file]]
 path = "tests/safebox/test_unrestored_root_runtime.py"
 kind = "FILE"
-sha256 = "132847fb7a163d85392272a212161d3e9575ff9ff9e64e88218878346f48902b"
+sha256 = "c4c7a5c3033ab83615a196c61eb5ee1ef5accec875e6852508e9adfb93f2b766"
 
 
 [[file]]
@@ -2246,3 +2246,43 @@ sha256 = "92d333f0301502ce6bb9b692b5a6796643bf12174388fe8b745b58279ad48f00"
 path = "tests/safebox/gate/test_charter_root_retirement.py"
 kind = "FILE"
 sha256 = "34b44ea991be3e78a80df019dae3ba32ab660fe4e737164031b8ee9621f7f79c"
+
+[[file]]
+path = "tests/safebox/gate/test_attest_admission.py"
+kind = "FILE"
+sha256 = "90b37b1c120e580fc5d00ea55c656777e9761fea61bbae5810f5fb8c908cec79"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_retirement_races.py"
+kind = "FILE"
+sha256 = "979389bfe9626edda0dee233ed5b91e480a2c579d7bd6dad69734ab9a278235a"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_start_retirement.py"
+kind = "FILE"
+sha256 = "0b7783ab5d7224651144f5312795c761406fb8235b077fe80ebfbe257c529978"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_shutdown_debt.py"
+kind = "FILE"
+sha256 = "0f3030c5ddd4ad1557a22358a7e21ae07ad34feb8196e18f0e40a4410c2306ed"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_retained_close_debt.py"
+kind = "FILE"
+sha256 = "5268067227033d2e7a4e9fbfa53c50af920c2fc8e6a2dcddd7d4dc210ca71e51"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_accept_start_race.py"
+kind = "FILE"
+sha256 = "877522295b588697eca9c01b3e50179487a96a553c384cbf4bf7f63a24636a27"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_bind_failure.py"
+kind = "FILE"
+sha256 = "7287b24f78d6b0f42dbe8064b14d91929574c76244ac1f307cb0931150e2169a"
+
+[[file]]
+path = "tests/safebox/gate/test_listener_stop_deadline.py"
+kind = "FILE"
+sha256 = "07713d93259b7bd8fea7db9302a2779cce0b766fbb805ba66a31f49e561d4efb"
